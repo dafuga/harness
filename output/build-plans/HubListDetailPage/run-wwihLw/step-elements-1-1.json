@@ -1,0 +1,49 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the complete enclosing element for a single component. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. For a repeated part select one complete representative instance. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"To do list\",\"description\":\"Heading with the unfinished item count and the list of open items. Each row has a done checkbox, a drag handle for reordering, and an optional added-by note and 'New' tag.\",\"priorIds\":[\"e76\",\"e82\"],\"failed\":[\"The heading reads only 'To do /' and shows no unfinished item count. The list is cut off at the bottom edge after 'Birthday card for Dad'. The visible rows do show checkboxes, drag handles, added-by notes, and 'New' tags, but the heading and the list's full body are incomplete.\"]},{\"name\":\"Alerts group\",\"description\":\"Labelled group of attention links shown in the page header.\",\"priorIds\":[\"e51\"],\"failed\":[\"Shows three alert chips (Laptop overloaded, 4 need you, 3 reminders due), but no group label is visible, so the labelled group is not fully shown.\"]},{\"name\":\"Count chip\",\"description\":\"Small numeric badge beside a section heading showing how many items are in To do or Done.\",\"priorIds\":[\"e78\"],\"failed\":[\"Shows only a bare numeral '7' on a plain background with no visible badge fill, border, or shape, so the chip container cannot be identified.\"]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|aside||||224x904\ne3|e2|div||||192x40\ne4|e3|i||||24x24\ne5|e3|b|||Harness Hub|96x24\ne6|e2|nav||Pages||192x384\ne7|e6|a||||192x48\ne8|e7|svg||||24x24\ne10|e7|span|||Home|40x24\ne11|e6|a||||192x48\ne12|e11|svg||||24x24\ne14|e11|span|||Tasks|40x24\ne15|e11|b|||4|24x24\ne16|e6|a||||192x48\ne17|e16|svg||||24x24\ne19|e16|span|||Reminders|72x24\ne20|e16|b|||3|24x24\ne21|e6|a||||192x48\ne22|e21|svg||||24x24\ne24|e21|span|||Lists|32x24\ne25|e6|a||||192x48\ne26|e25|svg||||24x24\ne28|e25|span|||Agents|48x24\ne29|e6|a||||192x48\ne30|e29|svg||||24x24\ne32|e29|span|||Projects|56x24\ne33|e6|a||||192x48\ne34|e33|svg||||24x24\ne36|e33|span|||Scheduled|72x24\ne37|e6|a||||192x48\ne38|e37|svg||||24x24\ne40|e37|span|||Plans|40x24\ne41|e2|div||||192x392\ne42|e2|nav||Account||192x48\ne43|e42|a||||192x48\ne44|e43|svg||||24x24\ne46|e43|span|||Settings|56x24\ne47|e1|div||||1224x904\ne48|e47|header||||1224x64\ne49|e48|h1|||Groceries|144x24\ne50|e49|span|||Lists /|56x24\ne51|e48|div||Alerts||432x48\ne52|e51|a||||160x48\ne53|e52|svg||||16x16\ne55|e52|span|||Laptop overloaded|112x16\ne57|e51|a||||112x48\ne58|e57|i||||8x8\ne59|e57|span|||4 need you|64x16\ne60|e51|a||||144x48\ne61|e60|svg||||16x16\ne63|e60|span|||3 reminders due|96x16\ne65|e47|main||||1224x840\ne66|e65|div||||1160x48\ne67|e66|span|||Personal list · 12 items · 7 left|176x24\ne68|e66|a|||Edit list|104x48\ne69|e68|svg||||16x16\ne71|e66|a|||Delete list|120x48\ne72|e71|svg||||16x16\ne74|e65|div||||1160x680\ne75|e74|section||||744x680\ne76|e75|div||||736x48\ne77|e76|h3|||To do|40x24\ne78|e76|span|||7|8x16\ne79|e75|div||||736x64\ne80|e79|span|textbox|Add an item|Add an item|648x48\ne81|e79|a|||Add|56x48\ne82|e75|ul||||736x376\ne83|e82|li||||736x56\ne84|e83|span|button|Drag to reorder||32x48\ne85|e84|svg||||16x16\ne87|e83|span|checkbox|Oat milk||48x48\ne88|e87|i||||24x24\ne89|e88|svg||||16x16\ne91|e83|span||||600x48\ne92|e91|b|||Oat milk|600x24\ne93|e91|small|||Family added · 18:36|600x16\ne94|e83|span||||40x24\ne95|e94|span|||New|40x24\ne96|e82|li||||736x56\ne97|e96|span|button|Drag to reorder||32x48\ne98|e97|svg||||16x16\ne100|e96|span|checkbox|Candles for Saturday||48x48\ne101|e100|i||||24x24\ne102|e101|svg||||16x16\ne104|e96|span||||600x48\ne105|e104|b|||Candles for Saturday|600x24\ne106|e104|small|||Family added · 18:36|600x16\ne107|e96|span||||40x24\ne108|e107|span|||New|40x24\ne109|e82|li||||736x56\ne110|e109|span|button|Drag to reorder||32x48\ne111|e110|svg||||16x16\ne113|e109|span|checkbox|Lemons||48x48\ne114|e113|i||||24x24\ne115|e114|svg||||16x16\ne117|e109|span||||632x32\ne118|e117|b|||Lemons|632x24\ne120|e82|li||||736x56\ne121|e120|span|button|Drag to reorder||32x48\ne122|e121|svg||||16x16\ne124|e120|span|checkbox|Olive oil||48x48\ne125|e124|i||||24x24\ne126|e125|svg||||16x16\ne128|e120|span||||600x32\ne129|e128|b|||Olive oil|600x24\ne130|e120|span||||40x40\ne131|e130|button||Delete Olive oil||40x40\ne132|e131|svg||||16x16\ne134|e82|li||||736x56\ne135|e134|span|button|Drag to reorder||32x48\ne136|e135|svg||||16x16\ne138|e134|span|checkbox|Coffee beans||48x48\ne139|e138|i||||24x24\ne140|e139|svg||||16x16\ne142|e134|span||||632x32\ne143|e142|b|||Coffee beans|632x24\ne145|e82|li||||736x56\ne146|e145|span|button|Drag to reorder||32x48\ne147|e146|svg||||16x16\ne149|e145|span|checkbox|Dishwasher tablets||48x48\ne150|e149|i||||24x24\ne151|e150|svg||||16x16\ne153|e145|span||||632x48\ne154|e153|b|||Dishwasher tablets|632x24\ne155|e153|small|||Chores added · Mon 30 Nov|632x16\ne157|e82|li||||736x56\ne158|e157|span|button|Drag to reorder||32x48\ne159|e158|svg||||16x16\ne161|e157|span|checkbox|Birthday card for Dad||48x48\ne162|e161|i||||24x24\ne163|e162|svg||||16x16\ne165|e157|span||||632x32\ne166|e165|b|||Birthday card for Dad|632x24\ne168|e75|div|||Done|736x48\ne169|e168|span|||5|8x16\ne170|e168|a|||Clear done|72x48\ne171|e75|ul||||736x104\ne172|e171|li||||736x56\ne176|e172|span|checkbox|Bread||48x48\ne177|e176|i||||24x24\ne178|e177|svg||||16x16\ne180|e172|span||||632x32\ne181|e180|b|||Bread|632x24\ne183|e171|li||||736x56\ne187|e183|span|checkbox|Eggs||48x48\ne188|e187|i||||24x24\ne189|e188|svg||||16x16\ne191|e183|span||||632x32\ne192|e191|b|||Eggs|632x24\ne194|e75|div||||736x48\ne195|e194|a|||Show 3 more|80x48\ne196|e74|div||||400x536\ne197|e196|section||||400x144\ne198|e197|div||||400x48\ne199|e198|h3|||Progress|64x24\ne200|e197|div||||400x96\ne201|e200|span|||5 of 12|368x32\ne202|e201|small|||done|32x16\ne203|e200|div|img|5 of 12 done||368x8\ne204|e203|span||||368x8\ne205|e204|i||||152x8\ne206|e200|span|||7 left · last change 18:36 by Family|368x16\ne207|e196|section||||400x216\ne208|e207|div||||400x48\ne209|e208|h3|||Tracking|56x24\ne210|e208|span||||8x8\ne211|e208|a|||Change the date|104x48\ne212|e207|div||||400x56\ne213|e212|span||||312x40\ne214|e213|b|||Show on Home|312x24\ne215|e213|small|||Progress in the Lists card on Home|312x16\ne216|e212|i|switch|Show on Home||48x24\ne217|e207|div||||400x56\ne218|e217|span||||256x40\ne219|e218|b|||Due|256x24\ne220|e218|small|||On Reminders and the calendar|256x16\ne221|e217|span|||Sat 5 Dec, 10:00|104x16\ne222|e207|div||||400x56\ne223|e222|span||||256x40\ne224|e223|b|||Reminder|256x24\ne225|e223|small|||In Hub and on iPhone|256x16\ne226|e222|span|||Fri 4 Dec, 18:00|96x16\ne227|e196|section||||400x152\ne228|e227|div||||400x48\ne229|e228|h3|||Agents that can add|136x24\ne230|e227|div||||400x56\ne231|e230|span|||Family|120x40\ne232|e231|span|||FA|24x24\ne233|e231|span|button|Remove Family|×|24x24\ne234|e230|span|||Chores|120x40\ne235|e234|span|||CH|24x24\ne236|e234|span|button|Remove Chores|×|24x24\ne237|e230|a|||Add an agent|112x40\ne238|e227|p|||They add items and tick the ones they finish. Only you rename, reorder or delete.|368x32",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-1",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "costUsd": 0.016912,
+    "minutes": 0.11146242831666653,
+    "usage": {
+      "input_tokens": 4961,
+      "output_tokens": 699,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "To do list",
+        "ids": [
+          "e76",
+          "e82"
+        ]
+      },
+      {
+        "name": "Alerts group",
+        "ids": [
+          "e51"
+        ]
+      },
+      {
+        "name": "Count chip",
+        "ids": [
+          "e169"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

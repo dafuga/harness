@@ -1,0 +1,37 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"Count chip\",\"description\":\"Small numeric badge beside a section heading showing how many items are in To do or Done.\"}]",
+    "images": [
+      "a6376d268a9dd6de0bcd11fa50b5e3bece9bf5073f38bc58df1c0d8fd67310cd"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-2-0",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "costUsd": 0.012444,
+    "minutes": 0.08092466665000005,
+    "usage": {
+      "input_tokens": 1401,
+      "output_tokens": 342,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Count chip",
+        "ok": true,
+        "reason": "The crop shows the heading \"To do\" with a small gray numeric count \"7\" right beside it. The 7 is fully visible and not cut off, so the count chip can be identified as a complete instance."
+      }
+    ]
+  },
+  "validation": "passed"
+}

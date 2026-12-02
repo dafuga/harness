@@ -1,0 +1,43 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"Agent chip\",\"description\":\"Chip with an agent name and initials avatar, shown for each agent that can add items.\"},{\"name\":\"Remove agent button\",\"description\":\"Icon-only x button that removes an agent, labelled Remove with the agent name.\"}]",
+    "images": [
+      "bc9544cbf1d6483e18515bb8dbba3120d414c86270ebe9811ec4a6105b708787",
+      "e4c67af95b1903215e06ddfc7c3a43714ff7e8fb97d76affd8cac81458a1853b"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-30",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0004713,
+    "minutes": 0.0793119101666666,
+    "usage": {
+      "input_tokens": 1458,
+      "output_tokens": 651,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Agent chip",
+        "ok": true,
+        "reason": "The crop shows a complete pill-shaped chip with an initials avatar reading 'FA', the name 'Family', and a trailing x. The chip body is intact and not clipped."
+      },
+      {
+        "name": "Remove agent button",
+        "ok": true,
+        "reason": "The crop shows a small, clearly drawn x icon on a light background. It is an icon-only control with an unclipped, recognizable shape. The Remove label and agent name are not visible in pixels, so this is judged on the icon alone."
+      }
+    ]
+  },
+  "validation": "passed"
+}

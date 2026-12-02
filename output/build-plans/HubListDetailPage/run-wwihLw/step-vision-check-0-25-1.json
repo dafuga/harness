@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"Done list row\",\"description\":\"Ticked item row with a checked checkbox and struck-through text, without a drag handle or attribution line.\"},{\"name\":\"Clear done link\",\"description\":\"Text action link that clears the ticked items from the Done list.\"},{\"name\":\"Inline text link\",\"description\":\"Plain text link for Show 3 more, Change the date and Add an agent.\"},{\"name\":\"Tracking setting row\",\"description\":\"Row with a bold label, a small explanatory line and a right-aligned value such as a date or time.\"},{\"name\":\"Show on Home switch\",\"description\":\"On or off switch for the Show on Home setting.\"}]",
+    "images": [
+      "5ed1b843885b247a0cd5f5008557cf7bd77b5977e24e5b75fd31292bd4fd1cb1",
+      "2da1bce499f235bd67908f769a283331bd206a64d7b886caf76f7df896d18bf3",
+      "e67079e7b5240ac06f8620c7e3823962cde5cc32d8276295864a0b0edb1fa38c",
+      "2d06f26a5b9b2e69665af5f85004cbe97661c2fe0caa167e9ddb94c8460d14fe",
+      "2d8c9d07b9a116ddc46537e5540ac0c362c6aa08f3693c6760b51647436303c5"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-25",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007161,
+    "minutes": 0.09869593236666648,
+    "usage": {
+      "input_tokens": 1686,
+      "output_tokens": 1095,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Done list row",
+        "ok": true,
+        "reason": "Shows a full ticked row: a green checked checkbox at left, followed by the struck-through text 'Bread' on a light background. No drag handle or attribution line is present, as specified."
+      },
+      {
+        "name": "Clear done link",
+        "ok": true,
+        "reason": "Shows the complete text link 'Clear done' in blue, fully within the crop and not clipped."
+      },
+      {
+        "name": "Inline text link",
+        "ok": true,
+        "reason": "Shows the complete underlined text link 'Change the date' in dark text, fully within the crop. This is a valid representative instance of the inline link style."
+      },
+      {
+        "name": "Tracking setting row",
+        "ok": true,
+        "reason": "Shows the full row: bold label 'Due', the small grey explanatory line 'On Reminders and the calendar' beneath it, and the right-aligned bold value 'Sat 5 Dec, 10:00'."
+      },
+      {
+        "name": "Show on Home switch",
+        "ok": true,
+        "reason": "Shows a complete on-state toggle: a green pill-shaped track with a white knob at the right end. The small size still leaves the shape clear."
+      }
+    ]
+  },
+  "validation": "passed"
+}

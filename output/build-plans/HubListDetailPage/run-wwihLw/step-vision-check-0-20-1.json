@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"List item row\",\"description\":\"Row with drag handle, tick checkbox, item text, optional attribution line and optional New badge.\"},{\"name\":\"Drag handle button\",\"description\":\"Icon-only control labelled Drag to reorder at the start of an open item row.\"},{\"name\":\"Item tick checkbox\",\"description\":\"Checkbox control at the start of an item row that ticks the item off.\"},{\"name\":\"New badge\",\"description\":\"Small status badge reading New on items added since the list was last opened.\"},{\"name\":\"Delete item icon button\",\"description\":\"Icon-only button labelled Delete with the item name, shown on the Olive oil row.\"}]",
+    "images": [
+      "402ef980bbbea74cf25569457d2eab26af44330de525488d60ca5dd73533b216",
+      "2a9eb880709e96b19bb4957869e680c76048ab371c1e27e654aa7a52c451cb86",
+      "2fa031635c011cb888c5d3e42e15a9c9f4e0e19f07ec24a1c7c815d11c3fd211",
+      "4df2636bf9ca91df7a9390112bc72cc821bf2604910f33385483775c8a209bc8",
+      "bc3314829be291d7c41e8eb1c64114b0b7997535e79cf4bb4238da485f075454"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-20",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007157999999999999,
+    "minutes": 0.10532239033333317,
+    "usage": {
+      "input_tokens": 1638,
+      "output_tokens": 1104,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "List item row",
+        "ok": true,
+        "reason": "Full row is visible: grip dots at the start, an empty tick checkbox, the text 'Oat milk', the attribution line 'Family added · 18:36', and a 'New' badge at the end."
+      },
+      {
+        "name": "Drag handle button",
+        "ok": true,
+        "reason": "A small grip icon of six dots in two columns and three rows is visible. The shape is clear enough to identify it as a drag handle, though the crop is tiny."
+      },
+      {
+        "name": "Item tick checkbox",
+        "ok": true,
+        "reason": "A rounded-square empty checkbox outline is visible and clearly rendered, with no clipping."
+      },
+      {
+        "name": "New badge",
+        "ok": true,
+        "reason": "A small pill-shaped badge with the word 'New' in blue text on a light blue background is fully visible."
+      },
+      {
+        "name": "Delete item icon button",
+        "ok": true,
+        "reason": "A trash-can glyph is visible and its shape is clear. The icon has no visible label or background, but as an icon-only control the glyph is the visible component."
+      }
+    ]
+  },
+  "validation": "passed"
+}

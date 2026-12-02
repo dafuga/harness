@@ -1,0 +1,34 @@
+| Component | Verdict | Visual finding | Image |
+| --- | --- | --- | --- |
+| HubListDetailPage | OK | The full app window is visible at small scale: sidebar navigation, the header with breadcrumb and chips, the summary bar, the To do list, and the right-hand Progress and details panels. The layout is clear enough to confirm the whole primary page. | [artboard-0.png](artboard-0.png) |
+| Page header | OK | The crop shows the top bar of the main area with the 'Lists /' breadcrumb and the 'Groceries' title. The three attention chips also appear on the right, which the header contains. | [main-0.png](main-0.png) |
+| Attention alerts | OK | The full strip is visible: 'Laptop overloaded' with a monitor icon, '4 need you' with a red dot, and '3 reminders due' with a bell icon. All three chips are intact. | [main-1.png](main-1.png) |
+| List summary and actions | OK | The one-line summary 'Personal list · 12 items · 7 left' is visible, along with the 'Edit list' button with a pencil icon and the red 'Delete list' button with a trash icon. | [main-2.png](main-2.png) |
+| To do list | fixed | Shows the 'To do 7' heading, an add-item input with an Add button, and several rows. Each row has a drag handle and a checkbox. Some rows show 'Family added' or 'Chores added' notes and 'New' tags, and one row shows a delete icon. | [main-3.png](main-3.png) |
+| Add item | OK | Shows the full text field with the placeholder 'Add an item' and the yellow 'Add' button beside it, so the entire component is visible. | [main-4.png](main-4.png) |
+| Done list | OK | Shows the 'Done 5' heading, two struck-through finished items (Bread, Eggs) with green tick boxes, a 'Show 3 more' control, and a 'Clear done' action. | [main-5.png](main-5.png) |
+| Progress | OK | Shows the 'Progress' card with '5 of 12 done', a partially filled green progress bar, and the line '7 left · last change 18:36 by Family'. | [main-6.png](main-6.png) |
+| Tracking | OK | Shows the 'Tracking' title with a 'Change the date' action, an enabled 'Show on Home' switch, the Due date (Sat 5 Dec, 10:00), and the Reminder time (Fri 4 Dec, 18:00). | [main-7.png](main-7.png) |
+| Agents that can add | OK | Shows the card title, two agent chips (Family, Chores) each with an x remove control, a dashed 'Add an agent' chip, and the explanatory note about what agents can and cannot do. | [main-8.png](main-8.png) |
+| Page title with list breadcrumb | OK | Shows the breadcrumb 'Lists /' followed by the bold 'Groceries' heading, which is the full page title with list breadcrumb. | [shared-0.png](shared-0.png) |
+| Alerts group | fixed | Shows three attention pills in a row: 'Laptop overloaded', '4 need you' and '3 reminders due'. Together they form the group of header alert links. No group label is visible, but the group itself is intact. | [shared-1.png](shared-1.png) |
+| Alert link | OK | Shows one intact link chip with a monitor icon and the message 'Laptop overloaded' fully inside its rounded border. | [shared-2.png](shared-2.png) |
+| List summary line | OK | Shows the full text line 'Personal list · 12 items · 7 left', covering list type, item count and items left. | [shared-3.png](shared-3.png) |
+| List action link | OK | Shows an intact pencil icon with the 'Edit list' text link, which is a representative instance of the icon-and-text action link. | [shared-4.png](shared-4.png) |
+| Progress meter | OK | Shows the '5 of 12 done' label with 'done' in small text, the full horizontal meter track with a green fill, and the '7 left · last change 18:36 by Family' footer line. | [shared-5.png](shared-5.png) |
+| Section panel frame | OK | Shows a bordered, rounded panel containing the 'Tracking' heading row and its body rows (Show on Home toggle, Due, Reminder). | [shared-6.png](shared-6.png) |
+| Panel heading | OK | Shows a heading row with the bold 'Progress' title on the panel's top edge, matching the listed Progress heading use. | [shared-7.png](shared-7.png) |
+| Count chip | fixed | The crop shows the heading "To do" with a small gray numeric count "7" right beside it. The 7 is fully visible and not cut off, so the count chip can be identified as a complete instance. | [shared-8.png](shared-8.png) |
+| Add item field with Add button | OK | Shows a single-line text field with the 'Add an item' placeholder and a yellow 'Add' button at its right end. | [shared-9.png](shared-9.png) |
+| List item row | OK | Full row is visible: grip dots at the start, an empty tick checkbox, the text 'Oat milk', the attribution line 'Family added · 18:36', and a 'New' badge at the end. | [shared-10.png](shared-10.png) |
+| Drag handle button | OK | A small grip icon of six dots in two columns and three rows is visible. The shape is clear enough to identify it as a drag handle, though the crop is tiny. | [shared-11.png](shared-11.png) |
+| Item tick checkbox | OK | A rounded-square empty checkbox outline is visible and clearly rendered, with no clipping. | [shared-12.png](shared-12.png) |
+| New badge | OK | A small pill-shaped badge with the word 'New' in blue text on a light blue background is fully visible. | [shared-13.png](shared-13.png) |
+| Delete item icon button | OK | A trash-can glyph is visible and its shape is clear. The icon has no visible label or background, but as an icon-only control the glyph is the visible component. | [shared-14.png](shared-14.png) |
+| Done list row | OK | Shows a full ticked row: a green checked checkbox at left, followed by the struck-through text 'Bread' on a light background. No drag handle or attribution line is present, as specified. | [shared-15.png](shared-15.png) |
+| Clear done link | OK | Shows the complete text link 'Clear done' in blue, fully within the crop and not clipped. | [shared-16.png](shared-16.png) |
+| Inline text link | OK | Shows the complete underlined text link 'Change the date' in dark text, fully within the crop. This is a valid representative instance of the inline link style. | [shared-17.png](shared-17.png) |
+| Tracking setting row | OK | Shows the full row: bold label 'Due', the small grey explanatory line 'On Reminders and the calendar' beneath it, and the right-aligned bold value 'Sat 5 Dec, 10:00'. | [shared-18.png](shared-18.png) |
+| Show on Home switch | OK | Shows a complete on-state toggle: a green pill-shaped track with a white knob at the right end. The small size still leaves the shape clear. | [shared-19.png](shared-19.png) |
+| Agent chip | OK | The crop shows a complete pill-shaped chip with an initials avatar reading 'FA', the name 'Family', and a trailing x. The chip body is intact and not clipped. | [shared-20.png](shared-20.png) |
+| Remove agent button | OK | The crop shows a small, clearly drawn x icon on a light background. It is an icon-only control with an unclipped, recognizable shape. The Remove label and agent name are not visible in pixels, so this is judged on the icon alone. | [shared-21.png](shared-21.png) |

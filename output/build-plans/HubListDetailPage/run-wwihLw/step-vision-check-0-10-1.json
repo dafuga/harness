@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"Page title with list breadcrumb\",\"description\":\"Groceries heading with the Lists / breadcrumb label in the page header.\"},{\"name\":\"Alerts group\",\"description\":\"Labelled group of attention links shown in the page header.\"},{\"name\":\"Alert link\",\"description\":\"Link row with a small icon or dot and a count or message, such as Laptop overloaded, 4 need you and 3 reminders due.\"},{\"name\":\"List summary line\",\"description\":\"Text line stating the list type, item count and items left, for example Personal list, 12 items, 7 left.\"},{\"name\":\"List action link\",\"description\":\"Icon and text link for Edit list and Delete list, placed beside the list summary.\"}]",
+    "images": [
+      "d062aa97d5d3dee36a9edde2ef214c19c2bc5e7a7f818e2bc1e0bb04b358ca6c",
+      "80078bdf05a3ecc103c75dcbdd76a24113cebb499b05c0183ca518fd7e44e875",
+      "90322f20d96ae5634ee8eeb6dabb615c0972cabb66bc0e2c9709969acb54e7f9",
+      "93819a550643fc46588afc6af90ca68620f193ca13720ee1ebc989768ac09f6e",
+      "9ee751c158fc0cfa09006804d38f3debbb6bd1ad8ca20f7d7207b1b27232ab64"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007255,
+    "minutes": 0.0997324206,
+    "usage": {
+      "input_tokens": 1655,
+      "output_tokens": 1120,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Page title with list breadcrumb",
+        "ok": true,
+        "reason": "Shows the breadcrumb 'Lists /' followed by the bold 'Groceries' heading, which is the full page title with list breadcrumb."
+      },
+      {
+        "name": "Alerts group",
+        "ok": false,
+        "reason": "Shows three alert chips (Laptop overloaded, 4 need you, 3 reminders due), but no group label is visible, so the labelled group is not fully shown."
+      },
+      {
+        "name": "Alert link",
+        "ok": true,
+        "reason": "Shows one intact link chip with a monitor icon and the message 'Laptop overloaded' fully inside its rounded border."
+      },
+      {
+        "name": "List summary line",
+        "ok": true,
+        "reason": "Shows the full text line 'Personal list · 12 items · 7 left', covering list type, item count and items left."
+      },
+      {
+        "name": "List action link",
+        "ok": true,
+        "reason": "Shows an intact pencil icon with the 'Edit list' text link, which is a representative instance of the icon-and-text action link."
+      }
+    ]
+  },
+  "validation": "passed"
+}

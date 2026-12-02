@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"Progress meter\",\"description\":\"Meter bar with the N of M done label, the done count in small text and the items-left footer line.\"},{\"name\":\"Section panel frame\",\"description\":\"Bordered panel that holds a section heading and its content.\"},{\"name\":\"Panel heading\",\"description\":\"Heading row with an h3 title, used for To do, Done, Progress, Tracking and Agents that can add.\"},{\"name\":\"Count chip\",\"description\":\"Small numeric badge beside a section heading showing how many items are in To do or Done.\"},{\"name\":\"Add item field with Add button\",\"description\":\"Single-line text field with the Add an item placeholder and an Add button at its end.\"}]",
+    "images": [
+      "2ff1dda2d0346ce0a06054fcab67b24fe02203d2da68b20ffa1b8cefc5f615aa",
+      "58b05a99d0afe8abae15e9e7dbac9b68ccd6c3cc619c11dab7d5cfbee056088d",
+      "8597d29c5b6bb369c81c950089f86ef0f8484d13a0cbcb6690ddc77107591068",
+      "389c79bb4b1a7181d7819cb21ff5a541111f835e331082791c14c06982707fb2",
+      "ee4fd3d78d9cdf1bc18699e53c5e8e0fa6a455f103c2180b33aba3c1bb9fccb6"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-15",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007893,
+    "minutes": 0.11645097144999987,
+    "usage": {
+      "input_tokens": 1838,
+      "output_tokens": 1211,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Progress meter",
+        "ok": true,
+        "reason": "Shows the '5 of 12 done' label with 'done' in small text, the full horizontal meter track with a green fill, and the '7 left · last change 18:36 by Family' footer line."
+      },
+      {
+        "name": "Section panel frame",
+        "ok": true,
+        "reason": "Shows a bordered, rounded panel containing the 'Tracking' heading row and its body rows (Show on Home toggle, Due, Reminder)."
+      },
+      {
+        "name": "Panel heading",
+        "ok": true,
+        "reason": "Shows a heading row with the bold 'Progress' title on the panel's top edge, matching the listed Progress heading use."
+      },
+      {
+        "name": "Count chip",
+        "ok": false,
+        "reason": "Shows only a bare numeral '7' on a plain background with no visible badge fill, border, or shape, so the chip container cannot be identified."
+      },
+      {
+        "name": "Add item field with Add button",
+        "ok": true,
+        "reason": "Shows a single-line text field with the 'Add an item' placeholder and a yellow 'Add' button at its right end."
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,48 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "To do list",
+      "image": "main-3.png",
+      "elementIds": [
+        "e76",
+        "e82"
+      ],
+      "verdict": "rejected",
+      "reason": "The heading reads only 'To do /' and shows no unfinished item count. The list is cut off at the bottom edge after 'Birthday card for Dad'. The visible rows do show checkboxes, drag handles, added-by notes, and 'New' tags, but the heading and the list's full body are incomplete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6172193c4e386c938476640e8e72ca675f7b762064be2f1bdcf3fc6399901676",
+      "priorFailures": [
+        "The heading reads only 'To do /' and shows no unfinished item count. The list is cut off at the bottom edge after 'Birthday card for Dad'. The visible rows do show checkboxes, drag handles, added-by notes, and 'New' tags, but the heading and the list's full body are incomplete."
+      ]
+    },
+    {
+      "name": "Alerts group",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e51"
+      ],
+      "verdict": "rejected",
+      "reason": "Shows three alert chips (Laptop overloaded, 4 need you, 3 reminders due), but no group label is visible, so the labelled group is not fully shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "62407cb00fd3470265f3e76d3d95a3fefb74657671177b6b8a34ad3909549a54",
+      "priorFailures": [
+        "Shows three alert chips (Laptop overloaded, 4 need you, 3 reminders due), but no group label is visible, so the labelled group is not fully shown."
+      ]
+    },
+    {
+      "name": "Count chip",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e78"
+      ],
+      "verdict": "rejected",
+      "reason": "Shows only a bare numeral '7' on a plain background with no visible badge fill, border, or shape, so the chip container cannot be identified.",
+      "model": "claude-haiku-5-5",
+      "sha256": "50507dfe206dc80335612ce5574382d5df60094fa1c5f7f780d9d807511a806e",
+      "priorFailures": [
+        "Shows only a bare numeral '7' on a plain background with no visible badge fill, border, or shape, so the chip container cannot be identified."
+      ]
+    }
+  ]
+}

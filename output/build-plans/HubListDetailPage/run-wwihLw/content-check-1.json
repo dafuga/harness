@@ -1,0 +1,20 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Count chip",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e169"
+      ],
+      "verdict": "rejected",
+      "reason": "The crop is a tiny image with only the digit '5'. It has no visible chip shape or background and no adjacent section heading, so it can't be identified as a count badge.",
+      "model": "claude-sonnet-5-5",
+      "sha256": "fe8ba6db68f37461001046b6a6ed1c97f66caee2bec16cb7f490ec3b4bf69ca7",
+      "priorFailures": [
+        "Shows only a bare numeral '7' on a plain background with no visible badge fill, border, or shape, so the chip container cannot be identified.",
+        "The crop is a tiny image with only the digit '5'. It has no visible chip shape or background and no adjacent section heading, so it can't be identified as a count badge."
+      ]
+    }
+  ]
+}

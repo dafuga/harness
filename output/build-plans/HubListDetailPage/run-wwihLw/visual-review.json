@@ -1,0 +1,396 @@
+[
+  {
+    "name": "HubListDetailPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "verdict": "OK",
+    "reason": "The full app window is visible at small scale: sidebar navigation, the header with breadcrumb and chips, the summary bar, the To do list, and the right-hand Progress and details panels. The layout is clear enough to confirm the whole primary page.",
+    "model": "claude-haiku-5-5",
+    "sha256": "394c72947754ca874bc05cdd9b75a6dec90699a7fa19615926f5134d8ebcf50d",
+    "priorFailures": []
+  },
+  {
+    "name": "Page header",
+    "image": "main-0.png",
+    "elementIds": [
+      "e48"
+    ],
+    "verdict": "OK",
+    "reason": "The crop shows the top bar of the main area with the 'Lists /' breadcrumb and the 'Groceries' title. The three attention chips also appear on the right, which the header contains.",
+    "model": "claude-haiku-5-5",
+    "sha256": "217a7e965c71b881992ce20876fb511a99bf49de1792f752229a778a67d4aa49",
+    "priorFailures": []
+  },
+  {
+    "name": "Attention alerts",
+    "image": "main-1.png",
+    "elementIds": [
+      "e51"
+    ],
+    "verdict": "OK",
+    "reason": "The full strip is visible: 'Laptop overloaded' with a monitor icon, '4 need you' with a red dot, and '3 reminders due' with a bell icon. All three chips are intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "62407cb00fd3470265f3e76d3d95a3fefb74657671177b6b8a34ad3909549a54",
+    "priorFailures": []
+  },
+  {
+    "name": "List summary and actions",
+    "image": "main-2.png",
+    "elementIds": [
+      "e66"
+    ],
+    "verdict": "OK",
+    "reason": "The one-line summary 'Personal list · 12 items · 7 left' is visible, along with the 'Edit list' button with a pencil icon and the red 'Delete list' button with a trash icon.",
+    "model": "claude-haiku-5-5",
+    "sha256": "fdee6a57232b81bd880e81337d00f7ade3ab4a07cc7eefbbd89ec60442443321",
+    "priorFailures": []
+  },
+  {
+    "name": "To do list",
+    "image": "main-3.png",
+    "elementIds": [
+      "e76",
+      "e82"
+    ],
+    "verdict": "fixed",
+    "reason": "Shows the 'To do 7' heading, an add-item input with an Add button, and several rows. Each row has a drag handle and a checkbox. Some rows show 'Family added' or 'Chores added' notes and 'New' tags, and one row shows a delete icon.",
+    "model": "claude-sonnet-5-5",
+    "sha256": "6172193c4e386c938476640e8e72ca675f7b762064be2f1bdcf3fc6399901676",
+    "priorFailures": [
+      "The heading reads only 'To do /' and shows no unfinished item count. The list is cut off at the bottom edge after 'Birthday card for Dad'. The visible rows do show checkboxes, drag handles, added-by notes, and 'New' tags, but the heading and the list's full body are incomplete."
+    ]
+  },
+  {
+    "name": "Add item",
+    "image": "main-4.png",
+    "elementIds": [
+      "e80",
+      "e81"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the full text field with the placeholder 'Add an item' and the yellow 'Add' button beside it, so the entire component is visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c31c473c1be413d942f1f7792c7128120d093f334883084d6ee52747d778a125",
+    "priorFailures": []
+  },
+  {
+    "name": "Done list",
+    "image": "main-5.png",
+    "elementIds": [
+      "e168",
+      "e194"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the 'Done 5' heading, two struck-through finished items (Bread, Eggs) with green tick boxes, a 'Show 3 more' control, and a 'Clear done' action.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6ad7323ad05b20af1d622d675fb9dace1bf8fc03e38f60a4bf7d03efaf8f2a5f",
+    "priorFailures": []
+  },
+  {
+    "name": "Progress",
+    "image": "main-6.png",
+    "elementIds": [
+      "e197"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the 'Progress' card with '5 of 12 done', a partially filled green progress bar, and the line '7 left · last change 18:36 by Family'.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b5d8df265d10239282fc7074b921a79db810ea5fa0ef530b631d86cce99a40eb",
+    "priorFailures": []
+  },
+  {
+    "name": "Tracking",
+    "image": "main-7.png",
+    "elementIds": [
+      "e207"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the 'Tracking' title with a 'Change the date' action, an enabled 'Show on Home' switch, the Due date (Sat 5 Dec, 10:00), and the Reminder time (Fri 4 Dec, 18:00).",
+    "model": "claude-haiku-5-5",
+    "sha256": "b98914ac104478fa4f2346454ee4ce589cf181a0f62eb799dd657c7f9d46f25b",
+    "priorFailures": []
+  },
+  {
+    "name": "Agents that can add",
+    "image": "main-8.png",
+    "elementIds": [
+      "e227"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the card title, two agent chips (Family, Chores) each with an x remove control, a dashed 'Add an agent' chip, and the explanatory note about what agents can and cannot do.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9fe648545ff76c18aa20a5c36be5dc674ffb3ccad28b67afbf90415ce9e6def5",
+    "priorFailures": []
+  },
+  {
+    "name": "Page title with list breadcrumb",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e49",
+      "e50"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the breadcrumb 'Lists /' followed by the bold 'Groceries' heading, which is the full page title with list breadcrumb.",
+    "model": "claude-haiku-5-5",
+    "sha256": "74ab3ba8e3f6dfa7fc5e4efd2a3c3beb5edff1d999ef4c0a07f22c5fab8bd909",
+    "priorFailures": []
+  },
+  {
+    "name": "Alerts group",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e51"
+    ],
+    "verdict": "fixed",
+    "reason": "Shows three attention pills in a row: 'Laptop overloaded', '4 need you' and '3 reminders due'. Together they form the group of header alert links. No group label is visible, but the group itself is intact.",
+    "model": "claude-sonnet-5-5",
+    "sha256": "62407cb00fd3470265f3e76d3d95a3fefb74657671177b6b8a34ad3909549a54",
+    "priorFailures": [
+      "Shows three alert chips (Laptop overloaded, 4 need you, 3 reminders due), but no group label is visible, so the labelled group is not fully shown."
+    ]
+  },
+  {
+    "name": "Alert link",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e52"
+    ],
+    "verdict": "OK",
+    "reason": "Shows one intact link chip with a monitor icon and the message 'Laptop overloaded' fully inside its rounded border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "51c9a6b63cd56c545251fc624584df694617209795c0310a96e3863349cf2fbf",
+    "priorFailures": []
+  },
+  {
+    "name": "List summary line",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e67"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the full text line 'Personal list · 12 items · 7 left', covering list type, item count and items left.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d1a10e99a048253bb6815c3ad833eb80c540553babf0ebb335795967ccaf994a",
+    "priorFailures": []
+  },
+  {
+    "name": "List action link",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e68"
+    ],
+    "verdict": "OK",
+    "reason": "Shows an intact pencil icon with the 'Edit list' text link, which is a representative instance of the icon-and-text action link.",
+    "model": "claude-haiku-5-5",
+    "sha256": "81c575dd467df6af2a7923e2c5c9e04ed9c3cde965ca3df9e6c02107834cad4d",
+    "priorFailures": []
+  },
+  {
+    "name": "Progress meter",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e200"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the '5 of 12 done' label with 'done' in small text, the full horizontal meter track with a green fill, and the '7 left · last change 18:36 by Family' footer line.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7464b98df522baef6d605bb45186084a551cd3cdf0a17cbbd9a0f3e55d49b02d",
+    "priorFailures": []
+  },
+  {
+    "name": "Section panel frame",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e207"
+    ],
+    "verdict": "OK",
+    "reason": "Shows a bordered, rounded panel containing the 'Tracking' heading row and its body rows (Show on Home toggle, Due, Reminder).",
+    "model": "claude-haiku-5-5",
+    "sha256": "b98914ac104478fa4f2346454ee4ce589cf181a0f62eb799dd657c7f9d46f25b",
+    "priorFailures": []
+  },
+  {
+    "name": "Panel heading",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e198"
+    ],
+    "verdict": "OK",
+    "reason": "Shows a heading row with the bold 'Progress' title on the panel's top edge, matching the listed Progress heading use.",
+    "model": "claude-haiku-5-5",
+    "sha256": "47317c1dd12308a48bc19d464a1c7e5ed92828621633ecc0beb1e6a18fd988eb",
+    "priorFailures": []
+  },
+  {
+    "name": "Count chip",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e77",
+      "e78"
+    ],
+    "verdict": "fixed",
+    "reason": "The crop shows the heading \"To do\" with a small gray numeric count \"7\" right beside it. The 7 is fully visible and not cut off, so the count chip can be identified as a complete instance.",
+    "model": "claude-opus-5-5",
+    "sha256": "0c026b0fcec55921dbfbca40418c3d315421a7a9034e1fb36a3fd720dc9db32b",
+    "priorFailures": [
+      "Shows only a bare numeral '7' on a plain background with no visible badge fill, border, or shape, so the chip container cannot be identified.",
+      "The crop is a tiny image with only the digit '5'. It has no visible chip shape or background and no adjacent section heading, so it can't be identified as a count badge."
+    ]
+  },
+  {
+    "name": "Add item field with Add button",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e79"
+    ],
+    "verdict": "OK",
+    "reason": "Shows a single-line text field with the 'Add an item' placeholder and a yellow 'Add' button at its right end.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9267b289c9500db53125c62631c7e528b042e57a31c3228c89bf06539404bdcc",
+    "priorFailures": []
+  },
+  {
+    "name": "List item row",
+    "image": "shared-10.png",
+    "elementIds": [
+      "e83"
+    ],
+    "verdict": "OK",
+    "reason": "Full row is visible: grip dots at the start, an empty tick checkbox, the text 'Oat milk', the attribution line 'Family added · 18:36', and a 'New' badge at the end.",
+    "model": "claude-haiku-5-5",
+    "sha256": "023332441d40a305992006ca45096bff7cdd3bd3d8f2e3e11b9f36c666eafc51",
+    "priorFailures": []
+  },
+  {
+    "name": "Drag handle button",
+    "image": "shared-11.png",
+    "elementIds": [
+      "e84"
+    ],
+    "verdict": "OK",
+    "reason": "A small grip icon of six dots in two columns and three rows is visible. The shape is clear enough to identify it as a drag handle, though the crop is tiny.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1e0b319f87648ae8cc5eb570dd1607c35df79c3f53f39c9cccb27f8dcc744acd",
+    "priorFailures": []
+  },
+  {
+    "name": "Item tick checkbox",
+    "image": "shared-12.png",
+    "elementIds": [
+      "e87"
+    ],
+    "verdict": "OK",
+    "reason": "A rounded-square empty checkbox outline is visible and clearly rendered, with no clipping.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c5f12909a8aa3a8867136916feb45c996586b5cc1ecdc23152cdbecf600fe3ef",
+    "priorFailures": []
+  },
+  {
+    "name": "New badge",
+    "image": "shared-13.png",
+    "elementIds": [
+      "e94"
+    ],
+    "verdict": "OK",
+    "reason": "A small pill-shaped badge with the word 'New' in blue text on a light blue background is fully visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "87f78d7fd8c9d02b3fc3d9ad2376f463eda88525d0b3e92b1daa75cdcd1f717f",
+    "priorFailures": []
+  },
+  {
+    "name": "Delete item icon button",
+    "image": "shared-14.png",
+    "elementIds": [
+      "e131"
+    ],
+    "verdict": "OK",
+    "reason": "A trash-can glyph is visible and its shape is clear. The icon has no visible label or background, but as an icon-only control the glyph is the visible component.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e6c199b6e7f5aaea72a2e412bd10268be9764742093d633b290ea3d2f57e6ed1",
+    "priorFailures": []
+  },
+  {
+    "name": "Done list row",
+    "image": "shared-15.png",
+    "elementIds": [
+      "e172"
+    ],
+    "verdict": "OK",
+    "reason": "Shows a full ticked row: a green checked checkbox at left, followed by the struck-through text 'Bread' on a light background. No drag handle or attribution line is present, as specified.",
+    "model": "claude-haiku-5-5",
+    "sha256": "837d8924f8f17a8099dd811e2f1e01aaa5a8570b9c29414be6acbed14d9d7b05",
+    "priorFailures": []
+  },
+  {
+    "name": "Clear done link",
+    "image": "shared-16.png",
+    "elementIds": [
+      "e170"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the complete text link 'Clear done' in blue, fully within the crop and not clipped.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9593b8ba4dcc1de7087f39e7660c05f4aa9c0922cf435cf65abc92ff40283f69",
+    "priorFailures": []
+  },
+  {
+    "name": "Inline text link",
+    "image": "shared-17.png",
+    "elementIds": [
+      "e211"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the complete underlined text link 'Change the date' in dark text, fully within the crop. This is a valid representative instance of the inline link style.",
+    "model": "claude-haiku-5-5",
+    "sha256": "373dc557bf7bf8dd788f914568ec936f646ad67ef3aad4713e55f4c4d71b3791",
+    "priorFailures": []
+  },
+  {
+    "name": "Tracking setting row",
+    "image": "shared-18.png",
+    "elementIds": [
+      "e217"
+    ],
+    "verdict": "OK",
+    "reason": "Shows the full row: bold label 'Due', the small grey explanatory line 'On Reminders and the calendar' beneath it, and the right-aligned bold value 'Sat 5 Dec, 10:00'.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6d7bc76876aec672dc3b1fbbf89b6f65997272366077d92e6f62751592049d98",
+    "priorFailures": []
+  },
+  {
+    "name": "Show on Home switch",
+    "image": "shared-19.png",
+    "elementIds": [
+      "e216"
+    ],
+    "verdict": "OK",
+    "reason": "Shows a complete on-state toggle: a green pill-shaped track with a white knob at the right end. The small size still leaves the shape clear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "194cb8c489ae6312f80786f52a7ea8fe0e44b8904fd3f15ea0fb6bbd1ccca846",
+    "priorFailures": []
+  },
+  {
+    "name": "Agent chip",
+    "image": "shared-20.png",
+    "elementIds": [
+      "e231"
+    ],
+    "verdict": "OK",
+    "reason": "The crop shows a complete pill-shaped chip with an initials avatar reading 'FA', the name 'Family', and a trailing x. The chip body is intact and not clipped.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d1ccce5f5b002258d3e1cc04b14034ff52733e477e5c11d9cded4d27392088b4",
+    "priorFailures": []
+  },
+  {
+    "name": "Remove agent button",
+    "image": "shared-21.png",
+    "elementIds": [
+      "e233"
+    ],
+    "verdict": "OK",
+    "reason": "The crop shows a small, clearly drawn x icon on a light background. It is an icon-only control with an unclipped, recognizable shape. The Remove label and agent name are not visible in pixels, so this is judged on the icon alone.",
+    "model": "claude-haiku-5-5",
+    "sha256": "033d37611d8f064f548497034a03a768cffe442c8fb0e5a96f0dd299d8eea664",
+    "priorFailures": []
+  }
+]

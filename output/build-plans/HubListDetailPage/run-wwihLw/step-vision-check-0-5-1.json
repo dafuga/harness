@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"Add item\",\"description\":\"Text field for typing a new item name and an Add button that puts the item in the To do list.\"},{\"name\":\"Done list\",\"description\":\"Heading with the finished item count, the finished items with tick boxes, a 'Show more' control for hidden finished items, and a 'Clear done' action.\"},{\"name\":\"Progress\",\"description\":\"Progress card showing the number done out of the total, the number left, a progress bar, and a line about the last change and who made it.\"},{\"name\":\"Tracking\",\"description\":\"Card with the 'Show on Home' switch, the list's due date and time, the reminder time, and a 'Change the date' action.\"},{\"name\":\"Agents that can add\",\"description\":\"Card listing the agents allowed to add items to this list, each with a remove control, an 'Add an agent' link, and a note explaining what agents can and cannot do.\"}]",
+    "images": [
+      "a9b57e56f0162fb632abcc5642f9475f8fe48b46d8e1964a2da19e202d6a2736",
+      "5bb43d90b385e3fdf9a7279ff16c83fa700bc6bc45bf1343dff525fca3c0c474",
+      "0ed78ccdfe5fe6ef9dfb5f0f66259e1491d15fbad92aa63d82b1ec758b9ebfbc",
+      "58b05a99d0afe8abae15e9e7dbac9b68ccd6c3cc619c11dab7d5cfbee056088d",
+      "5a8fc5b7f0f5c4bfdc9a313501770434b9fa8213a6f097fed470dc336b712680"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0006108,
+    "minutes": 0.09025323353333321,
+    "usage": {
+      "input_tokens": 2133,
+      "output_tokens": 795,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Add item",
+        "ok": true,
+        "reason": "Shows the full text field with the placeholder 'Add an item' and the yellow 'Add' button beside it, so the entire component is visible."
+      },
+      {
+        "name": "Done list",
+        "ok": true,
+        "reason": "Shows the 'Done 5' heading, two struck-through finished items (Bread, Eggs) with green tick boxes, a 'Show 3 more' control, and a 'Clear done' action."
+      },
+      {
+        "name": "Progress",
+        "ok": true,
+        "reason": "Shows the 'Progress' card with '5 of 12 done', a partially filled green progress bar, and the line '7 left · last change 18:36 by Family'."
+      },
+      {
+        "name": "Tracking",
+        "ok": true,
+        "reason": "Shows the 'Tracking' title with a 'Change the date' action, an enabled 'Show on Home' switch, the Due date (Sat 5 Dec, 10:00), and the Reminder time (Fri 4 Dec, 18:00)."
+      },
+      {
+        "name": "Agents that can add",
+        "ok": true,
+        "reason": "Shows the card title, two agent chips (Family, Chores) each with an x remove control, a dashed 'Add an agent' chip, and the explanatory note about what agents can and cannot do."
+      }
+    ]
+  },
+  "validation": "passed"
+}

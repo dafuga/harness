@@ -1,0 +1,2451 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubListDetailPage",
+    "designRevision": "b465618725422f5828e2f18d71eadddf819ce6b6",
+    "approvalItem": "rkvbena0rh",
+    "imageFolder": "output/build-plans/HubListDetailPage/run-wwihLw",
+    "pictures": [
+      {
+        "name": "HubListDetailPage",
+        "file": "artboard-0.png",
+        "sha256": "394c72947754ca874bc05cdd9b75a6dec90699a7fa19615926f5134d8ebcf50d",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "main-0.png",
+        "sha256": "217a7e965c71b881992ce20876fb511a99bf49de1792f752229a778a67d4aa49",
+        "width": 1220,
+        "height": 64,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Attention alerts",
+        "file": "main-1.png",
+        "sha256": "62407cb00fd3470265f3e76d3d95a3fefb74657671177b6b8a34ad3909549a54",
+        "width": 433,
+        "height": 45,
+        "x": 975,
+        "y": 9
+      },
+      {
+        "name": "List summary and actions",
+        "file": "main-2.png",
+        "sha256": "fdee6a57232b81bd880e81337d00f7ade3ab4a07cc7eefbbd89ec60442443321",
+        "width": 1156,
+        "height": 44,
+        "x": 252,
+        "y": 88
+      },
+      {
+        "name": "To do list",
+        "file": "main-3.png",
+        "sha256": "6172193c4e386c938476640e8e72ca675f7b762064be2f1bdcf3fc6399901676",
+        "width": 738,
+        "height": 481,
+        "x": 253,
+        "y": 157
+      },
+      {
+        "name": "Add item",
+        "file": "main-4.png",
+        "sha256": "c31c473c1be413d942f1f7792c7128120d093f334883084d6ee52747d778a125",
+        "width": 710,
+        "height": 44,
+        "x": 269,
+        "y": 205
+      },
+      {
+        "name": "Done list",
+        "file": "main-5.png",
+        "sha256": "6ad7323ad05b20af1d622d675fb9dace1bf8fc03e38f60a4bf7d03efaf8f2a5f",
+        "width": 738,
+        "height": 196,
+        "x": 253,
+        "y": 638
+      },
+      {
+        "name": "Progress",
+        "file": "main-6.png",
+        "sha256": "b5d8df265d10239282fc7074b921a79db810ea5fa0ef530b631d86cce99a40eb",
+        "width": 400,
+        "height": 140,
+        "x": 1008,
+        "y": 156
+      },
+      {
+        "name": "Tracking",
+        "file": "main-7.png",
+        "sha256": "b98914ac104478fa4f2346454ee4ce589cf181a0f62eb799dd657c7f9d46f25b",
+        "width": 400,
+        "height": 215,
+        "x": 1008,
+        "y": 311
+      },
+      {
+        "name": "Agents that can add",
+        "file": "main-8.png",
+        "sha256": "9fe648545ff76c18aa20a5c36be5dc674ffb3ccad28b67afbf90415ce9e6def5",
+        "width": 400,
+        "height": 149,
+        "x": 1008,
+        "y": 541
+      },
+      {
+        "name": "Page title with list breadcrumb",
+        "file": "shared-0.png",
+        "sha256": "74ab3ba8e3f6dfa7fc5e4efd2a3c3beb5edff1d999ef4c0a07f22c5fab8bd909",
+        "width": 145,
+        "height": 27,
+        "x": 252,
+        "y": 18
+      },
+      {
+        "name": "Alerts group",
+        "file": "shared-1.png",
+        "sha256": "62407cb00fd3470265f3e76d3d95a3fefb74657671177b6b8a34ad3909549a54",
+        "width": 433,
+        "height": 45,
+        "x": 975,
+        "y": 9
+      },
+      {
+        "name": "Alert link",
+        "file": "shared-2.png",
+        "sha256": "51c9a6b63cd56c545251fc624584df694617209795c0310a96e3863349cf2fbf",
+        "width": 162,
+        "height": 45,
+        "x": 975,
+        "y": 9
+      },
+      {
+        "name": "List summary line",
+        "file": "shared-3.png",
+        "sha256": "d1a10e99a048253bb6815c3ad833eb80c540553babf0ebb335795967ccaf994a",
+        "width": 172,
+        "height": 20,
+        "x": 252,
+        "y": 100
+      },
+      {
+        "name": "List action link",
+        "file": "shared-4.png",
+        "sha256": "81c575dd467df6af2a7923e2c5c9e04ed9c3cde965ca3df9e6c02107834cad4d",
+        "width": 103,
+        "height": 44,
+        "x": 1175,
+        "y": 88
+      },
+      {
+        "name": "Progress meter",
+        "file": "shared-5.png",
+        "sha256": "7464b98df522baef6d605bb45186084a551cd3cdf0a17cbbd9a0f3e55d49b02d",
+        "width": 398,
+        "height": 94,
+        "x": 1009,
+        "y": 201
+      },
+      {
+        "name": "Section panel frame",
+        "file": "shared-6.png",
+        "sha256": "b98914ac104478fa4f2346454ee4ce589cf181a0f62eb799dd657c7f9d46f25b",
+        "width": 400,
+        "height": 215,
+        "x": 1008,
+        "y": 311
+      },
+      {
+        "name": "Panel heading",
+        "file": "shared-7.png",
+        "sha256": "47317c1dd12308a48bc19d464a1c7e5ed92828621633ecc0beb1e6a18fd988eb",
+        "width": 398,
+        "height": 44,
+        "x": 1009,
+        "y": 157
+      },
+      {
+        "name": "Count chip",
+        "file": "shared-8.png",
+        "sha256": "0c026b0fcec55921dbfbca40418c3d315421a7a9034e1fb36a3fd720dc9db32b",
+        "width": 52,
+        "height": 20,
+        "x": 269,
+        "y": 169
+      },
+      {
+        "name": "Add item field with Add button",
+        "file": "shared-9.png",
+        "sha256": "9267b289c9500db53125c62631c7e528b042e57a31c3228c89bf06539404bdcc",
+        "width": 738,
+        "height": 60,
+        "x": 253,
+        "y": 201
+      },
+      {
+        "name": "List item row",
+        "file": "shared-10.png",
+        "sha256": "023332441d40a305992006ca45096bff7cdd3bd3d8f2e3e11b9f36c666eafc51",
+        "width": 738,
+        "height": 55,
+        "x": 253,
+        "y": 261
+      },
+      {
+        "name": "Drag handle button",
+        "file": "shared-11.png",
+        "sha256": "1e0b319f87648ae8cc5eb570dd1607c35df79c3f53f39c9cccb27f8dcc744acd",
+        "width": 28,
+        "height": 44,
+        "x": 261,
+        "y": 267
+      },
+      {
+        "name": "Item tick checkbox",
+        "file": "shared-12.png",
+        "sha256": "c5f12909a8aa3a8867136916feb45c996586b5cc1ecdc23152cdbecf600fe3ef",
+        "width": 44,
+        "height": 44,
+        "x": 293,
+        "y": 267
+      },
+      {
+        "name": "New badge",
+        "file": "shared-13.png",
+        "sha256": "87f78d7fd8c9d02b3fc3d9ad2376f463eda88525d0b3e92b1daa75cdcd1f717f",
+        "width": 43,
+        "height": 20,
+        "x": 940,
+        "y": 279
+      },
+      {
+        "name": "Delete item icon button",
+        "file": "shared-14.png",
+        "sha256": "e6c199b6e7f5aaea72a2e412bd10268be9764742093d633b290ea3d2f57e6ed1",
+        "width": 36,
+        "height": 36,
+        "x": 943,
+        "y": 433
+      },
+      {
+        "name": "Done list row",
+        "file": "shared-15.png",
+        "sha256": "837d8924f8f17a8099dd811e2f1e01aaa5a8570b9c29414be6acbed14d9d7b05",
+        "width": 738,
+        "height": 53,
+        "x": 253,
+        "y": 683
+      },
+      {
+        "name": "Clear done link",
+        "file": "shared-16.png",
+        "sha256": "9593b8ba4dcc1de7087f39e7660c05f4aa9c0922cf435cf65abc92ff40283f69",
+        "width": 71,
+        "height": 44,
+        "x": 908,
+        "y": 639
+      },
+      {
+        "name": "Inline text link",
+        "file": "shared-17.png",
+        "sha256": "373dc557bf7bf8dd788f914568ec936f646ad67ef3aad4713e55f4c4d71b3791",
+        "width": 102,
+        "height": 45,
+        "x": 1293,
+        "y": 312
+      },
+      {
+        "name": "Tracking setting row",
+        "file": "shared-18.png",
+        "sha256": "6d7bc76876aec672dc3b1fbbf89b6f65997272366077d92e6f62751592049d98",
+        "width": 398,
+        "height": 57,
+        "x": 1009,
+        "y": 412
+      },
+      {
+        "name": "Show on Home switch",
+        "file": "shared-19.png",
+        "sha256": "194cb8c489ae6312f80786f52a7ea8fe0e44b8904fd3f15ea0fb6bbd1ccca846",
+        "width": 44,
+        "height": 27,
+        "x": 1347,
+        "y": 372
+      },
+      {
+        "name": "Agent chip",
+        "file": "shared-20.png",
+        "sha256": "d1ccce5f5b002258d3e1cc04b14034ff52733e477e5c11d9cded4d27392088b4",
+        "width": 116,
+        "height": 37,
+        "x": 1025,
+        "y": 586
+      },
+      {
+        "name": "Remove agent button",
+        "file": "shared-21.png",
+        "sha256": "033d37611d8f064f548497034a03a768cffe442c8fb0e5a96f0dd299d8eea664",
+        "width": 21,
+        "height": 21,
+        "x": 1113,
+        "y": 594
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.004486,
+          "minutes": 0.5013182180833333,
+          "usage": {
+            "input_tokens": 9980,
+            "output_tokens": 6976,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0030038,
+          "minutes": 0.2950035401166667,
+          "usage": {
+            "input_tokens": 12613,
+            "output_tokens": 3485,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0088203,
+          "minutes": 0.9109238841000001,
+          "usage": {
+            "input_tokens": 27293,
+            "output_tokens": 12182,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0036343,
+          "minutes": 0.4290176178166667,
+          "usage": {
+            "input_tokens": 6403,
+            "output_tokens": 5988,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001057,
+          "minutes": 0.14965546056666693,
+          "usage": {
+            "input_tokens": 2070,
+            "output_tokens": 1700,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0006108,
+          "minutes": 0.09025323353333321,
+          "usage": {
+            "input_tokens": 2133,
+            "output_tokens": 795,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007255,
+          "minutes": 0.0997324206,
+          "usage": {
+            "input_tokens": 1655,
+            "output_tokens": 1120,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007893,
+          "minutes": 0.11645097144999987,
+          "usage": {
+            "input_tokens": 1838,
+            "output_tokens": 1211,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-20",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007157999999999999,
+          "minutes": 0.10532239033333317,
+          "usage": {
+            "input_tokens": 1638,
+            "output_tokens": 1104,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-25",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007161,
+          "minutes": 0.09869593236666648,
+          "usage": {
+            "input_tokens": 1686,
+            "output_tokens": 1095,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-30",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004713,
+          "minutes": 0.0793119101666666,
+          "usage": {
+            "input_tokens": 1458,
+            "output_tokens": 651,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.016912,
+          "minutes": 0.11146242831666653,
+          "usage": {
+            "input_tokens": 4961,
+            "output_tokens": 699,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.006898,
+          "minutes": 0.061059888783333495,
+          "usage": {
+            "input_tokens": 1849,
+            "output_tokens": 320,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-2",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.025852,
+          "minutes": 0.07589368121666679,
+          "usage": {
+            "input_tokens": 4723,
+            "output_tokens": 348,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-2-0",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.012444,
+          "minutes": 0.08092466665000005,
+          "usage": {
+            "input_tokens": 1401,
+            "output_tokens": 342,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 3.2050262441000004,
+      "costUsd": 0.0871362,
+      "artboard": "designs/lists/ListDesktop.html",
+      "artboardBlob": "bd3207a05cf340e38f492c41c2ba92e57d92cf08"
+    },
+    "main": [
+      {
+        "name": "HubListDetailPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Page header",
+        "description": "Top bar of the main content area with the current list's title and the 'Lists /' location breadcrumb.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Attention alerts",
+        "description": "Strip of alert links shown in the header, currently 'Laptop overloaded' with '4 need you' and '3 reminders due'.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "List summary and actions",
+        "description": "One-line summary of the list with its item count and number of items left, plus the Edit list and Delete list actions.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "To do list",
+        "description": "Heading with the unfinished item count and the list of open items. Each row has a done checkbox, a drag handle for reordering, and an optional added-by note and 'New' tag.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Add item",
+        "description": "Text field for typing a new item name and an Add button that puts the item in the To do list.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Done list",
+        "description": "Heading with the finished item count, the finished items with tick boxes, a 'Show more' control for hidden finished items, and a 'Clear done' action.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-5.png"
+      },
+      {
+        "name": "Progress",
+        "description": "Progress card showing the number done out of the total, the number left, a progress bar, and a line about the last change and who made it.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-6.png"
+      },
+      {
+        "name": "Tracking",
+        "description": "Card with the 'Show on Home' switch, the list's due date and time, the reminder time, and a 'Change the date' action.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-7.png"
+      },
+      {
+        "name": "Agents that can add",
+        "description": "Card listing the agents allowed to add items to this list, each with a remove control, an 'Add an agent' link, and a note explaining what agents can and cannot do.",
+        "usedBy": [
+          "HubListDetailPage"
+        ],
+        "image": "main-8.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Page title with list breadcrumb",
+        "description": "Groceries heading with the Lists / breadcrumb label in the page header.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Alerts group",
+        "description": "Labelled group of attention links shown in the page header.",
+        "usedBy": [
+          "Attention alerts"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Alert link",
+        "description": "Link row with a small icon or dot and a count or message, such as Laptop overloaded, 4 need you and 3 reminders due.",
+        "usedBy": [
+          "Attention alerts"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "List summary line",
+        "description": "Text line stating the list type, item count and items left, for example Personal list, 12 items, 7 left.",
+        "usedBy": [
+          "List summary and actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "List action link",
+        "description": "Icon and text link for Edit list and Delete list, placed beside the list summary.",
+        "usedBy": [
+          "List summary and actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Progress meter",
+        "description": "Meter bar with the N of M done label, the done count in small text and the items-left footer line.",
+        "usedBy": [
+          "Progress"
+        ],
+        "decision": "adapt",
+        "designMatch": "List card",
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Section panel frame",
+        "description": "Bordered panel that holds a section heading and its content.",
+        "usedBy": [
+          "To do list",
+          "Done list",
+          "Progress",
+          "Tracking",
+          "Agents that can add"
+        ],
+        "decision": "adapt",
+        "designMatch": "List items",
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Panel heading",
+        "description": "Heading row with an h3 title, used for To do, Done, Progress, Tracking and Agents that can add.",
+        "usedBy": [
+          "To do list",
+          "Done list",
+          "Progress",
+          "Tracking",
+          "Agents that can add"
+        ],
+        "decision": "adapt",
+        "designMatch": "List items",
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Count chip",
+        "description": "Small numeric badge beside a section heading showing how many items are in To do or Done.",
+        "usedBy": [
+          "To do list",
+          "Done list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Add item field with Add button",
+        "description": "Single-line text field with the Add an item placeholder and an Add button at its end.",
+        "usedBy": [
+          "Add item"
+        ],
+        "decision": "reuse",
+        "designMatch": "List items",
+        "image": "shared-9.png"
+      },
+      {
+        "name": "List item row",
+        "description": "Row with drag handle, tick checkbox, item text, optional attribution line and optional New badge.",
+        "usedBy": [
+          "To do list"
+        ],
+        "decision": "reuse",
+        "designMatch": "List items",
+        "image": "shared-10.png"
+      },
+      {
+        "name": "Drag handle button",
+        "description": "Icon-only control labelled Drag to reorder at the start of an open item row.",
+        "usedBy": [
+          "To do list"
+        ],
+        "decision": "reuse",
+        "designMatch": "List items",
+        "image": "shared-11.png"
+      },
+      {
+        "name": "Item tick checkbox",
+        "description": "Checkbox control at the start of an item row that ticks the item off.",
+        "usedBy": [
+          "To do list",
+          "Done list"
+        ],
+        "decision": "reuse",
+        "designMatch": "List items",
+        "image": "shared-12.png"
+      },
+      {
+        "name": "New badge",
+        "description": "Small status badge reading New on items added since the list was last opened.",
+        "usedBy": [
+          "To do list"
+        ],
+        "decision": "reuse",
+        "designMatch": "List items",
+        "image": "shared-13.png"
+      },
+      {
+        "name": "Delete item icon button",
+        "description": "Icon-only button labelled Delete with the item name, shown on the Olive oil row.",
+        "usedBy": [
+          "To do list"
+        ],
+        "decision": "reuse",
+        "designMatch": "List items",
+        "image": "shared-14.png"
+      },
+      {
+        "name": "Done list row",
+        "description": "Ticked item row with a checked checkbox and struck-through text, without a drag handle or attribution line.",
+        "usedBy": [
+          "Done list"
+        ],
+        "decision": "adapt",
+        "designMatch": "List items",
+        "image": "shared-15.png"
+      },
+      {
+        "name": "Clear done link",
+        "description": "Text action link that clears the ticked items from the Done list.",
+        "usedBy": [
+          "Done list"
+        ],
+        "decision": "reuse",
+        "designMatch": "List items",
+        "image": "shared-16.png"
+      },
+      {
+        "name": "Inline text link",
+        "description": "Plain text link for Show 3 more, Change the date and Add an agent.",
+        "usedBy": [
+          "To do list",
+          "Tracking",
+          "Agents that can add"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-17.png"
+      },
+      {
+        "name": "Tracking setting row",
+        "description": "Row with a bold label, a small explanatory line and a right-aligned value such as a date or time.",
+        "usedBy": [
+          "Tracking"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-18.png"
+      },
+      {
+        "name": "Show on Home switch",
+        "description": "On or off switch for the Show on Home setting.",
+        "usedBy": [
+          "Tracking"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-19.png"
+      },
+      {
+        "name": "Agent chip",
+        "description": "Chip with an agent name and initials avatar, shown for each agent that can add items.",
+        "usedBy": [
+          "Agents that can add"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-20.png"
+      },
+      {
+        "name": "Remove agent button",
+        "description": "Icon-only x button that removes an agent, labelled Remove with the agent name.",
+        "usedBy": [
+          "Agents that can add"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-21.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Hub name",
+        "description": "The product name shown as the sidebar brand label.",
+        "usedBy": [
+          "Sidebar brand label 'Harness Hub' (e5)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Main navigation destinations",
+        "description": "The list of app sections the user can go to, each with an icon and a label: Home, Tasks, Reminders, Lists, Agents, Projects, Scheduled, Plans.",
+        "usedBy": [
+          "Pages navigation (e6) and its eight links (e7 to e40)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Open item counts per section",
+        "description": "Number of items still needing attention in a section. Shown as 4 for Tasks and 3 for Reminders.",
+        "usedBy": [
+          "Tasks count badge (e15)",
+          "Reminders count badge (e20)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Account destination",
+        "description": "A link to account settings, with an icon and the label Settings.",
+        "usedBy": [
+          "Account navigation (e42) and Settings link (e43 to e46)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Current list name",
+        "description": "The name of the list being viewed, used as the page title. Shows 'Groceries'. Note: the summary line (e67) calls the same list 'Personal list', so the approved design has two different names for it. Confirm which one the summary should use.",
+        "usedBy": [
+          "Page title 'Groceries' (e49)",
+          "List summary line (e67) for the name mismatch"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Location breadcrumb",
+        "description": "A label showing where the user is in the app, shown before the list name as 'Lists /'.",
+        "usedBy": [
+          "Breadcrumb 'Lists /' (e50)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Attention alerts",
+        "description": "A set of alert messages, each with a short title, a count or detail, an icon, and a link. Shown: 'Laptop overloaded' with '4 need you', and '3 reminders due'.",
+        "usedBy": [
+          "Alerts strip (e51)",
+          "Laptop overloaded alert (e52, e55, e57, e58, e59)",
+          "Reminders due alert (e60, e63)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "List summary",
+        "description": "A one-line summary of the list: its name, total item count (12), and number of items still left (7).",
+        "usedBy": [
+          "Summary line 'Personal list · 12 items · 7 left' (e67)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Edit list action",
+        "description": "A control that lets the user change the list's details.",
+        "usedBy": [
+          "Edit list link with icon (e68, e69)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Delete list action",
+        "description": "A control that lets the user delete the whole list.",
+        "usedBy": [
+          "Delete list link with icon (e71, e72)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Unfinished item count",
+        "description": "Number of items still to do, shown beside the To do heading (7).",
+        "usedBy": [
+          "To do heading count (e77, e78)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "To do items",
+        "description": "The unfinished items in the list, in order. Each has a name, a done checkbox, and a drag handle for reordering. Visible items: Oat milk, Candles for Saturday, Lemons, Olive oil, Coffee beans, Dishwasher tablets, Birthday card for Dad.",
+        "usedBy": [
+          "To do item list (e82) with its seven rows (e83 to e166)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Item added-by note",
+        "description": "A small line under an item showing who added it and when, such as 'Family added · 18:36' or 'Chores added · Mon 30 Nov'.",
+        "usedBy": [
+          "Oat milk note (e93)",
+          "Candles for Saturday note (e106)",
+          "Dishwasher tablets note (e155)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "New item marker",
+        "description": "A small tag on items added recently. Shown on Oat milk and Candles for Saturday.",
+        "usedBy": [
+          "'New' tag on Oat milk (e94, e95)",
+          "'New' tag on Candles for Saturday (e107, e108)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Reorder items",
+        "description": "The user can drag unfinished items to change their order. Each To do item has a drag handle; Done items do not show one.",
+        "usedBy": [
+          "Drag to reorder handles on To do items (e84, e97, e110, e121, e135, e146, e158)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Mark item done or not done",
+        "description": "The user can tick an item to finish it or untick it to make it open again.",
+        "usedBy": [
+          "Done checkboxes on To do items (e87, e100, e113, e124, e138, e149, e161)",
+          "Done checkboxes on Bread and Eggs (e176, e187)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Delete item",
+        "description": "The user can remove a single item from the list. Only the Olive oil row shows a delete control in this design, while the other rows do not. This may be a hover or focus state. Confirm it before relying on it.",
+        "usedBy": [
+          "Delete Olive oil button (e130, e131)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Add item",
+        "description": "The user types a new item name into a text field and adds it to the To do list.",
+        "usedBy": [
+          "Add an item text field (e79, e80)",
+          "Add button (e81)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Done item count",
+        "description": "Number of finished items, shown beside the Done heading (5).",
+        "usedBy": [
+          "Done heading count (e168, e169)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Done items",
+        "description": "The finished items. Each has a name and a tick box. Two are visible (Bread, Eggs) and three more are hidden behind 'Show 3 more'.",
+        "usedBy": [
+          "Done item list (e171) with Bread (e172) and Eggs (e183)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Show more done items",
+        "description": "A control that reveals the rest of the finished items. The count is 3 more.",
+        "usedBy": [
+          "Show 3 more link (e195)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Clear done items",
+        "description": "A control that removes all finished items from the list at once.",
+        "usedBy": [
+          "Clear done link (e170)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Progress totals",
+        "description": "Number of finished items out of the total (5 of 12), the number left (7), and a progress bar showing the share done.",
+        "usedBy": [
+          "Progress count '5 of 12 done' (e201, e202)",
+          "Progress bar labelled '5 of 12 done' (e203, e204, e205)",
+          "'7 left' count (e206)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Last change record",
+        "description": "The time and the person or agent behind the most recent change to the list. Shown as 'last change 18:36 by Family'.",
+        "usedBy": [
+          "Progress footer text (e206)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Show on Home setting",
+        "description": "An on or off switch that controls whether this list's progress appears in the Lists card on Home. Labelled 'Show on Home', with the description 'Progress in the Lists card on Home'.",
+        "usedBy": [
+          "Show on Home switch (e213, e214, e215, e216)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Due date",
+        "description": "The date and time the list is due, shown as 'Sat 5 Dec, 10:00'. Labelled 'On Reminders and the calendar'.",
+        "usedBy": [
+          "Due date row (e217 to e221)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Change due date action",
+        "description": "A control that lets the user change the due date.",
+        "usedBy": [
+          "Change the date link (e211)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Reminder time",
+        "description": "The time a reminder for this list fires, shown as 'Fri 4 Dec, 18:00'. Labelled 'In Hub and on iPhone'.",
+        "usedBy": [
+          "Reminder row (e222 to e226)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Agents with add permission",
+        "description": "The agents allowed to add items to this list. Shown: Family (initials FA) and Chores (initials CH).",
+        "usedBy": [
+          "Agents that can add list (e230, e231, e232, e234, e235)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Remove agent action",
+        "description": "A control on each agent that removes its permission to add items to the list.",
+        "usedBy": [
+          "Remove Family button (e233)",
+          "Remove Chores button (e236)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Add agent action",
+        "description": "A link that lets the user give another agent permission to add items to the list.",
+        "usedBy": [
+          "Add an agent link (e237)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Agent permission explanation",
+        "description": "Fixed text saying what agents can do: add items and tick the ones they finish. Only the owner can rename, reorder or delete.",
+        "usedBy": [
+          "Permissions note (e238)"
+        ],
+        "status": "Implied by design"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubListDetailPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "verdict": "OK",
+        "reason": "The full app window is visible at small scale: sidebar navigation, the header with breadcrumb and chips, the summary bar, the To do list, and the right-hand Progress and details panels. The layout is clear enough to confirm the whole primary page.",
+        "model": "claude-haiku-5-5",
+        "sha256": "394c72947754ca874bc05cdd9b75a6dec90699a7fa19615926f5134d8ebcf50d",
+        "priorFailures": []
+      },
+      {
+        "name": "Page header",
+        "image": "main-0.png",
+        "elementIds": [
+          "e48"
+        ],
+        "verdict": "OK",
+        "reason": "The crop shows the top bar of the main area with the 'Lists /' breadcrumb and the 'Groceries' title. The three attention chips also appear on the right, which the header contains.",
+        "model": "claude-haiku-5-5",
+        "sha256": "217a7e965c71b881992ce20876fb511a99bf49de1792f752229a778a67d4aa49",
+        "priorFailures": []
+      },
+      {
+        "name": "Attention alerts",
+        "image": "main-1.png",
+        "elementIds": [
+          "e51"
+        ],
+        "verdict": "OK",
+        "reason": "The full strip is visible: 'Laptop overloaded' with a monitor icon, '4 need you' with a red dot, and '3 reminders due' with a bell icon. All three chips are intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "62407cb00fd3470265f3e76d3d95a3fefb74657671177b6b8a34ad3909549a54",
+        "priorFailures": []
+      },
+      {
+        "name": "List summary and actions",
+        "image": "main-2.png",
+        "elementIds": [
+          "e66"
+        ],
+        "verdict": "OK",
+        "reason": "The one-line summary 'Personal list · 12 items · 7 left' is visible, along with the 'Edit list' button with a pencil icon and the red 'Delete list' button with a trash icon.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fdee6a57232b81bd880e81337d00f7ade3ab4a07cc7eefbbd89ec60442443321",
+        "priorFailures": []
+      },
+      {
+        "name": "To do list",
+        "image": "main-3.png",
+        "elementIds": [
+          "e76",
+          "e82"
+        ],
+        "verdict": "fixed",
+        "reason": "Shows the 'To do 7' heading, an add-item input with an Add button, and several rows. Each row has a drag handle and a checkbox. Some rows show 'Family added' or 'Chores added' notes and 'New' tags, and one row shows a delete icon.",
+        "model": "claude-sonnet-5-5",
+        "sha256": "6172193c4e386c938476640e8e72ca675f7b762064be2f1bdcf3fc6399901676",
+        "priorFailures": [
+          "The heading reads only 'To do /' and shows no unfinished item count. The list is cut off at the bottom edge after 'Birthday card for Dad'. The visible rows do show checkboxes, drag handles, added-by notes, and 'New' tags, but the heading and the list's full body are incomplete."
+        ]
+      },
+      {
+        "name": "Add item",
+        "image": "main-4.png",
+        "elementIds": [
+          "e80",
+          "e81"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the full text field with the placeholder 'Add an item' and the yellow 'Add' button beside it, so the entire component is visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c31c473c1be413d942f1f7792c7128120d093f334883084d6ee52747d778a125",
+        "priorFailures": []
+      },
+      {
+        "name": "Done list",
+        "image": "main-5.png",
+        "elementIds": [
+          "e168",
+          "e194"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the 'Done 5' heading, two struck-through finished items (Bread, Eggs) with green tick boxes, a 'Show 3 more' control, and a 'Clear done' action.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6ad7323ad05b20af1d622d675fb9dace1bf8fc03e38f60a4bf7d03efaf8f2a5f",
+        "priorFailures": []
+      },
+      {
+        "name": "Progress",
+        "image": "main-6.png",
+        "elementIds": [
+          "e197"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the 'Progress' card with '5 of 12 done', a partially filled green progress bar, and the line '7 left · last change 18:36 by Family'.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b5d8df265d10239282fc7074b921a79db810ea5fa0ef530b631d86cce99a40eb",
+        "priorFailures": []
+      },
+      {
+        "name": "Tracking",
+        "image": "main-7.png",
+        "elementIds": [
+          "e207"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the 'Tracking' title with a 'Change the date' action, an enabled 'Show on Home' switch, the Due date (Sat 5 Dec, 10:00), and the Reminder time (Fri 4 Dec, 18:00).",
+        "model": "claude-haiku-5-5",
+        "sha256": "b98914ac104478fa4f2346454ee4ce589cf181a0f62eb799dd657c7f9d46f25b",
+        "priorFailures": []
+      },
+      {
+        "name": "Agents that can add",
+        "image": "main-8.png",
+        "elementIds": [
+          "e227"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the card title, two agent chips (Family, Chores) each with an x remove control, a dashed 'Add an agent' chip, and the explanatory note about what agents can and cannot do.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9fe648545ff76c18aa20a5c36be5dc674ffb3ccad28b67afbf90415ce9e6def5",
+        "priorFailures": []
+      },
+      {
+        "name": "Page title with list breadcrumb",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e49",
+          "e50"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the breadcrumb 'Lists /' followed by the bold 'Groceries' heading, which is the full page title with list breadcrumb.",
+        "model": "claude-haiku-5-5",
+        "sha256": "74ab3ba8e3f6dfa7fc5e4efd2a3c3beb5edff1d999ef4c0a07f22c5fab8bd909",
+        "priorFailures": []
+      },
+      {
+        "name": "Alerts group",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e51"
+        ],
+        "verdict": "fixed",
+        "reason": "Shows three attention pills in a row: 'Laptop overloaded', '4 need you' and '3 reminders due'. Together they form the group of header alert links. No group label is visible, but the group itself is intact.",
+        "model": "claude-sonnet-5-5",
+        "sha256": "62407cb00fd3470265f3e76d3d95a3fefb74657671177b6b8a34ad3909549a54",
+        "priorFailures": [
+          "Shows three alert chips (Laptop overloaded, 4 need you, 3 reminders due), but no group label is visible, so the labelled group is not fully shown."
+        ]
+      },
+      {
+        "name": "Alert link",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e52"
+        ],
+        "verdict": "OK",
+        "reason": "Shows one intact link chip with a monitor icon and the message 'Laptop overloaded' fully inside its rounded border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "51c9a6b63cd56c545251fc624584df694617209795c0310a96e3863349cf2fbf",
+        "priorFailures": []
+      },
+      {
+        "name": "List summary line",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e67"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the full text line 'Personal list · 12 items · 7 left', covering list type, item count and items left.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d1a10e99a048253bb6815c3ad833eb80c540553babf0ebb335795967ccaf994a",
+        "priorFailures": []
+      },
+      {
+        "name": "List action link",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e68"
+        ],
+        "verdict": "OK",
+        "reason": "Shows an intact pencil icon with the 'Edit list' text link, which is a representative instance of the icon-and-text action link.",
+        "model": "claude-haiku-5-5",
+        "sha256": "81c575dd467df6af2a7923e2c5c9e04ed9c3cde965ca3df9e6c02107834cad4d",
+        "priorFailures": []
+      },
+      {
+        "name": "Progress meter",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e200"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the '5 of 12 done' label with 'done' in small text, the full horizontal meter track with a green fill, and the '7 left · last change 18:36 by Family' footer line.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7464b98df522baef6d605bb45186084a551cd3cdf0a17cbbd9a0f3e55d49b02d",
+        "priorFailures": []
+      },
+      {
+        "name": "Section panel frame",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e207"
+        ],
+        "verdict": "OK",
+        "reason": "Shows a bordered, rounded panel containing the 'Tracking' heading row and its body rows (Show on Home toggle, Due, Reminder).",
+        "model": "claude-haiku-5-5",
+        "sha256": "b98914ac104478fa4f2346454ee4ce589cf181a0f62eb799dd657c7f9d46f25b",
+        "priorFailures": []
+      },
+      {
+        "name": "Panel heading",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e198"
+        ],
+        "verdict": "OK",
+        "reason": "Shows a heading row with the bold 'Progress' title on the panel's top edge, matching the listed Progress heading use.",
+        "model": "claude-haiku-5-5",
+        "sha256": "47317c1dd12308a48bc19d464a1c7e5ed92828621633ecc0beb1e6a18fd988eb",
+        "priorFailures": []
+      },
+      {
+        "name": "Count chip",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e77",
+          "e78"
+        ],
+        "verdict": "fixed",
+        "reason": "The crop shows the heading \"To do\" with a small gray numeric count \"7\" right beside it. The 7 is fully visible and not cut off, so the count chip can be identified as a complete instance.",
+        "model": "claude-opus-5-5",
+        "sha256": "0c026b0fcec55921dbfbca40418c3d315421a7a9034e1fb36a3fd720dc9db32b",
+        "priorFailures": [
+          "Shows only a bare numeral '7' on a plain background with no visible badge fill, border, or shape, so the chip container cannot be identified.",
+          "The crop is a tiny image with only the digit '5'. It has no visible chip shape or background and no adjacent section heading, so it can't be identified as a count badge."
+        ]
+      },
+      {
+        "name": "Add item field with Add button",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e79"
+        ],
+        "verdict": "OK",
+        "reason": "Shows a single-line text field with the 'Add an item' placeholder and a yellow 'Add' button at its right end.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9267b289c9500db53125c62631c7e528b042e57a31c3228c89bf06539404bdcc",
+        "priorFailures": []
+      },
+      {
+        "name": "List item row",
+        "image": "shared-10.png",
+        "elementIds": [
+          "e83"
+        ],
+        "verdict": "OK",
+        "reason": "Full row is visible: grip dots at the start, an empty tick checkbox, the text 'Oat milk', the attribution line 'Family added · 18:36', and a 'New' badge at the end.",
+        "model": "claude-haiku-5-5",
+        "sha256": "023332441d40a305992006ca45096bff7cdd3bd3d8f2e3e11b9f36c666eafc51",
+        "priorFailures": []
+      },
+      {
+        "name": "Drag handle button",
+        "image": "shared-11.png",
+        "elementIds": [
+          "e84"
+        ],
+        "verdict": "OK",
+        "reason": "A small grip icon of six dots in two columns and three rows is visible. The shape is clear enough to identify it as a drag handle, though the crop is tiny.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1e0b319f87648ae8cc5eb570dd1607c35df79c3f53f39c9cccb27f8dcc744acd",
+        "priorFailures": []
+      },
+      {
+        "name": "Item tick checkbox",
+        "image": "shared-12.png",
+        "elementIds": [
+          "e87"
+        ],
+        "verdict": "OK",
+        "reason": "A rounded-square empty checkbox outline is visible and clearly rendered, with no clipping.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c5f12909a8aa3a8867136916feb45c996586b5cc1ecdc23152cdbecf600fe3ef",
+        "priorFailures": []
+      },
+      {
+        "name": "New badge",
+        "image": "shared-13.png",
+        "elementIds": [
+          "e94"
+        ],
+        "verdict": "OK",
+        "reason": "A small pill-shaped badge with the word 'New' in blue text on a light blue background is fully visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "87f78d7fd8c9d02b3fc3d9ad2376f463eda88525d0b3e92b1daa75cdcd1f717f",
+        "priorFailures": []
+      },
+      {
+        "name": "Delete item icon button",
+        "image": "shared-14.png",
+        "elementIds": [
+          "e131"
+        ],
+        "verdict": "OK",
+        "reason": "A trash-can glyph is visible and its shape is clear. The icon has no visible label or background, but as an icon-only control the glyph is the visible component.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e6c199b6e7f5aaea72a2e412bd10268be9764742093d633b290ea3d2f57e6ed1",
+        "priorFailures": []
+      },
+      {
+        "name": "Done list row",
+        "image": "shared-15.png",
+        "elementIds": [
+          "e172"
+        ],
+        "verdict": "OK",
+        "reason": "Shows a full ticked row: a green checked checkbox at left, followed by the struck-through text 'Bread' on a light background. No drag handle or attribution line is present, as specified.",
+        "model": "claude-haiku-5-5",
+        "sha256": "837d8924f8f17a8099dd811e2f1e01aaa5a8570b9c29414be6acbed14d9d7b05",
+        "priorFailures": []
+      },
+      {
+        "name": "Clear done link",
+        "image": "shared-16.png",
+        "elementIds": [
+          "e170"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the complete text link 'Clear done' in blue, fully within the crop and not clipped.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9593b8ba4dcc1de7087f39e7660c05f4aa9c0922cf435cf65abc92ff40283f69",
+        "priorFailures": []
+      },
+      {
+        "name": "Inline text link",
+        "image": "shared-17.png",
+        "elementIds": [
+          "e211"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the complete underlined text link 'Change the date' in dark text, fully within the crop. This is a valid representative instance of the inline link style.",
+        "model": "claude-haiku-5-5",
+        "sha256": "373dc557bf7bf8dd788f914568ec936f646ad67ef3aad4713e55f4c4d71b3791",
+        "priorFailures": []
+      },
+      {
+        "name": "Tracking setting row",
+        "image": "shared-18.png",
+        "elementIds": [
+          "e217"
+        ],
+        "verdict": "OK",
+        "reason": "Shows the full row: bold label 'Due', the small grey explanatory line 'On Reminders and the calendar' beneath it, and the right-aligned bold value 'Sat 5 Dec, 10:00'.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6d7bc76876aec672dc3b1fbbf89b6f65997272366077d92e6f62751592049d98",
+        "priorFailures": []
+      },
+      {
+        "name": "Show on Home switch",
+        "image": "shared-19.png",
+        "elementIds": [
+          "e216"
+        ],
+        "verdict": "OK",
+        "reason": "Shows a complete on-state toggle: a green pill-shaped track with a white knob at the right end. The small size still leaves the shape clear.",
+        "model": "claude-haiku-5-5",
+        "sha256": "194cb8c489ae6312f80786f52a7ea8fe0e44b8904fd3f15ea0fb6bbd1ccca846",
+        "priorFailures": []
+      },
+      {
+        "name": "Agent chip",
+        "image": "shared-20.png",
+        "elementIds": [
+          "e231"
+        ],
+        "verdict": "OK",
+        "reason": "The crop shows a complete pill-shaped chip with an initials avatar reading 'FA', the name 'Family', and a trailing x. The chip body is intact and not clipped.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d1ccce5f5b002258d3e1cc04b14034ff52733e477e5c11d9cded4d27392088b4",
+        "priorFailures": []
+      },
+      {
+        "name": "Remove agent button",
+        "image": "shared-21.png",
+        "elementIds": [
+          "e233"
+        ],
+        "verdict": "OK",
+        "reason": "The crop shows a small, clearly drawn x icon on a light background. It is an icon-only control with an unclipped, recognizable shape. The Remove label and agent name are not visible in pixels, so this is judged on the icon alone.",
+        "model": "claude-haiku-5-5",
+        "sha256": "033d37611d8f064f548497034a03a768cffe442c8fb0e5a96f0dd299d8eea664",
+        "priorFailures": []
+      }
+    ],
+    "pictures": 32,
+    "main": 10,
+    "shared": 22,
+    "behaviors": 32,
+    "chargedAttempts": 15
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubListDetailPage.json",
+    "artboards": [
+      {
+        "name": "A list: add, tick, reorder and delete items (web)",
+        "path": "designs/lists/ListDesktop.html",
+        "blob": "bd3207a05cf340e38f492c41c2ba92e57d92cf08"
+      },
+      {
+        "name": "A work list an agent keeps up to date (Mac)",
+        "path": "designs/lists/ListMac.html",
+        "blob": "684c9de658103e5552f242342426016e5c8475f7"
+      },
+      {
+        "name": "A list on iPhone: add at the bottom, tick with one tap",
+        "path": "designs/lists/ListPhone.html",
+        "blob": "c85dd121248020ffd5118d049821e6fbcac5f19f"
+      }
+    ],
+    "library": [
+      {
+        "name": "List card",
+        "path": "designs/lists/ListCardStates.html",
+        "blob": "453e22753b6e0c28322d86b24dc9384f9ff2f78c"
+      },
+      {
+        "name": "List items",
+        "path": "designs/lists/ListItemStates.html",
+        "blob": "4cf29eeab1768ce4be1f7da10cb04c5942b5b319"
+      },
+      {
+        "name": "Agent-kept rows",
+        "path": "designs/lists/AgentRowStates.html",
+        "blob": "5996fb7db5137943bec6a83e1ecda1b03f61d403"
+      },
+      {
+        "name": "Refresh states and the live card on the Lists page",
+        "path": "designs/lists/RefreshStates.html",
+        "blob": "498ada81e518f7aff8f4b97d8ef21600db6c8301"
+      },
+      {
+        "name": "Live list on Home, on Scheduled and as a session card",
+        "path": "designs/lists/LiveCardStates.html",
+        "blob": "244e8daf5e75340f94b2f5baef49eea133b9536e"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Hub name",
+          "description": "The product name shown as the sidebar brand label.",
+          "usedBy": [
+            "Sidebar brand label 'Harness Hub' (e5)"
+          ]
+        },
+        {
+          "name": "Main navigation destinations",
+          "description": "The list of app sections the user can go to, each with an icon and a label: Home, Tasks, Reminders, Lists, Agents, Projects, Scheduled, Plans.",
+          "usedBy": [
+            "Pages navigation (e6) and its eight links (e7 to e40)"
+          ]
+        },
+        {
+          "name": "Open item counts per section",
+          "description": "Number of items still needing attention in a section. Shown as 4 for Tasks and 3 for Reminders.",
+          "usedBy": [
+            "Tasks count badge (e15)",
+            "Reminders count badge (e20)"
+          ]
+        },
+        {
+          "name": "Account destination",
+          "description": "A link to account settings, with an icon and the label Settings.",
+          "usedBy": [
+            "Account navigation (e42) and Settings link (e43 to e46)"
+          ]
+        },
+        {
+          "name": "Current list name",
+          "description": "The name of the list being viewed, used as the page title. Shows 'Groceries'. Note: the summary line (e67) calls the same list 'Personal list', so the approved design has two different names for it. Confirm which one the summary should use.",
+          "usedBy": [
+            "Page title 'Groceries' (e49)",
+            "List summary line (e67) for the name mismatch"
+          ]
+        },
+        {
+          "name": "Location breadcrumb",
+          "description": "A label showing where the user is in the app, shown before the list name as 'Lists /'.",
+          "usedBy": [
+            "Breadcrumb 'Lists /' (e50)"
+          ]
+        },
+        {
+          "name": "Attention alerts",
+          "description": "A set of alert messages, each with a short title, a count or detail, an icon, and a link. Shown: 'Laptop overloaded' with '4 need you', and '3 reminders due'.",
+          "usedBy": [
+            "Alerts strip (e51)",
+            "Laptop overloaded alert (e52, e55, e57, e58, e59)",
+            "Reminders due alert (e60, e63)"
+          ]
+        },
+        {
+          "name": "List summary",
+          "description": "A one-line summary of the list: its name, total item count (12), and number of items still left (7).",
+          "usedBy": [
+            "Summary line 'Personal list · 12 items · 7 left' (e67)"
+          ]
+        },
+        {
+          "name": "Edit list action",
+          "description": "A control that lets the user change the list's details.",
+          "usedBy": [
+            "Edit list link with icon (e68, e69)"
+          ]
+        },
+        {
+          "name": "Delete list action",
+          "description": "A control that lets the user delete the whole list.",
+          "usedBy": [
+            "Delete list link with icon (e71, e72)"
+          ]
+        },
+        {
+          "name": "Unfinished item count",
+          "description": "Number of items still to do, shown beside the To do heading (7).",
+          "usedBy": [
+            "To do heading count (e77, e78)"
+          ]
+        },
+        {
+          "name": "To do items",
+          "description": "The unfinished items in the list, in order. Each has a name, a done checkbox, and a drag handle for reordering. Visible items: Oat milk, Candles for Saturday, Lemons, Olive oil, Coffee beans, Dishwasher tablets, Birthday card for Dad.",
+          "usedBy": [
+            "To do item list (e82) with its seven rows (e83 to e166)"
+          ]
+        },
+        {
+          "name": "Item added-by note",
+          "description": "A small line under an item showing who added it and when, such as 'Family added · 18:36' or 'Chores added · Mon 30 Nov'.",
+          "usedBy": [
+            "Oat milk note (e93)",
+            "Candles for Saturday note (e106)",
+            "Dishwasher tablets note (e155)"
+          ]
+        },
+        {
+          "name": "New item marker",
+          "description": "A small tag on items added recently. Shown on Oat milk and Candles for Saturday.",
+          "usedBy": [
+            "'New' tag on Oat milk (e94, e95)",
+            "'New' tag on Candles for Saturday (e107, e108)"
+          ]
+        },
+        {
+          "name": "Reorder items",
+          "description": "The user can drag unfinished items to change their order. Each To do item has a drag handle; Done items do not show one.",
+          "usedBy": [
+            "Drag to reorder handles on To do items (e84, e97, e110, e121, e135, e146, e158)"
+          ]
+        },
+        {
+          "name": "Mark item done or not done",
+          "description": "The user can tick an item to finish it or untick it to make it open again.",
+          "usedBy": [
+            "Done checkboxes on To do items (e87, e100, e113, e124, e138, e149, e161)",
+            "Done checkboxes on Bread and Eggs (e176, e187)"
+          ]
+        },
+        {
+          "name": "Delete item",
+          "description": "The user can remove a single item from the list. Only the Olive oil row shows a delete control in this design, while the other rows do not. This may be a hover or focus state. Confirm it before relying on it.",
+          "usedBy": [
+            "Delete Olive oil button (e130, e131)"
+          ]
+        },
+        {
+          "name": "Add item",
+          "description": "The user types a new item name into a text field and adds it to the To do list.",
+          "usedBy": [
+            "Add an item text field (e79, e80)",
+            "Add button (e81)"
+          ]
+        },
+        {
+          "name": "Done item count",
+          "description": "Number of finished items, shown beside the Done heading (5).",
+          "usedBy": [
+            "Done heading count (e168, e169)"
+          ]
+        },
+        {
+          "name": "Done items",
+          "description": "The finished items. Each has a name and a tick box. Two are visible (Bread, Eggs) and three more are hidden behind 'Show 3 more'.",
+          "usedBy": [
+            "Done item list (e171) with Bread (e172) and Eggs (e183)"
+          ]
+        },
+        {
+          "name": "Show more done items",
+          "description": "A control that reveals the rest of the finished items. The count is 3 more.",
+          "usedBy": [
+            "Show 3 more link (e195)"
+          ]
+        },
+        {
+          "name": "Clear done items",
+          "description": "A control that removes all finished items from the list at once.",
+          "usedBy": [
+            "Clear done link (e170)"
+          ]
+        },
+        {
+          "name": "Progress totals",
+          "description": "Number of finished items out of the total (5 of 12), the number left (7), and a progress bar showing the share done.",
+          "usedBy": [
+            "Progress count '5 of 12 done' (e201, e202)",
+            "Progress bar labelled '5 of 12 done' (e203, e204, e205)",
+            "'7 left' count (e206)"
+          ]
+        },
+        {
+          "name": "Last change record",
+          "description": "The time and the person or agent behind the most recent change to the list. Shown as 'last change 18:36 by Family'.",
+          "usedBy": [
+            "Progress footer text (e206)"
+          ]
+        },
+        {
+          "name": "Show on Home setting",
+          "description": "An on or off switch that controls whether this list's progress appears in the Lists card on Home. Labelled 'Show on Home', with the description 'Progress in the Lists card on Home'.",
+          "usedBy": [
+            "Show on Home switch (e213, e214, e215, e216)"
+          ]
+        },
+        {
+          "name": "Due date",
+          "description": "The date and time the list is due, shown as 'Sat 5 Dec, 10:00'. Labelled 'On Reminders and the calendar'.",
+          "usedBy": [
+            "Due date row (e217 to e221)"
+          ]
+        },
+        {
+          "name": "Change due date action",
+          "description": "A control that lets the user change the due date.",
+          "usedBy": [
+            "Change the date link (e211)"
+          ]
+        },
+        {
+          "name": "Reminder time",
+          "description": "The time a reminder for this list fires, shown as 'Fri 4 Dec, 18:00'. Labelled 'In Hub and on iPhone'.",
+          "usedBy": [
+            "Reminder row (e222 to e226)"
+          ]
+        },
+        {
+          "name": "Agents with add permission",
+          "description": "The agents allowed to add items to this list. Shown: Family (initials FA) and Chores (initials CH).",
+          "usedBy": [
+            "Agents that can add list (e230, e231, e232, e234, e235)"
+          ]
+        },
+        {
+          "name": "Remove agent action",
+          "description": "A control on each agent that removes its permission to add items to the list.",
+          "usedBy": [
+            "Remove Family button (e233)",
+            "Remove Chores button (e236)"
+          ]
+        },
+        {
+          "name": "Add agent action",
+          "description": "A link that lets the user give another agent permission to add items to the list.",
+          "usedBy": [
+            "Add an agent link (e237)"
+          ]
+        },
+        {
+          "name": "Agent permission explanation",
+          "description": "Fixed text saying what agents can do: add items and tick the ones they finish. Only the owner can rename, reorder or delete.",
+          "usedBy": [
+            "Permissions note (e238)"
+          ]
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Page header",
+          "description": "Top bar of the main content area with the current list's title and the 'Lists /' location breadcrumb."
+        },
+        {
+          "name": "Attention alerts",
+          "description": "Strip of alert links shown in the header, currently 'Laptop overloaded' with '4 need you' and '3 reminders due'."
+        },
+        {
+          "name": "List summary and actions",
+          "description": "One-line summary of the list with its item count and number of items left, plus the Edit list and Delete list actions."
+        },
+        {
+          "name": "To do list",
+          "description": "Heading with the unfinished item count and the list of open items. Each row has a done checkbox, a drag handle for reordering, and an optional added-by note and 'New' tag."
+        },
+        {
+          "name": "Add item",
+          "description": "Text field for typing a new item name and an Add button that puts the item in the To do list."
+        },
+        {
+          "name": "Done list",
+          "description": "Heading with the finished item count, the finished items with tick boxes, a 'Show more' control for hidden finished items, and a 'Clear done' action."
+        },
+        {
+          "name": "Progress",
+          "description": "Progress card showing the number done out of the total, the number left, a progress bar, and a line about the last change and who made it."
+        },
+        {
+          "name": "Tracking",
+          "description": "Card with the 'Show on Home' switch, the list's due date and time, the reminder time, and a 'Change the date' action."
+        },
+        {
+          "name": "Agents that can add",
+          "description": "Card listing the agents allowed to add items to this list, each with a remove control, an 'Add an agent' link, and a note explaining what agents can and cannot do."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Page title with list breadcrumb",
+          "description": "Groceries heading with the Lists / breadcrumb label in the page header.",
+          "usedBy": [
+            "Page header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Alerts group",
+          "description": "Labelled group of attention links shown in the page header.",
+          "usedBy": [
+            "Attention alerts"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Alert link",
+          "description": "Link row with a small icon or dot and a count or message, such as Laptop overloaded, 4 need you and 3 reminders due.",
+          "usedBy": [
+            "Attention alerts"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "List summary line",
+          "description": "Text line stating the list type, item count and items left, for example Personal list, 12 items, 7 left.",
+          "usedBy": [
+            "List summary and actions"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "List action link",
+          "description": "Icon and text link for Edit list and Delete list, placed beside the list summary.",
+          "usedBy": [
+            "List summary and actions"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Progress meter",
+          "description": "Meter bar with the N of M done label, the done count in small text and the items-left footer line.",
+          "usedBy": [
+            "Progress"
+          ],
+          "decision": "adapt",
+          "library": "List card"
+        },
+        {
+          "name": "Section panel frame",
+          "description": "Bordered panel that holds a section heading and its content.",
+          "usedBy": [
+            "To do list",
+            "Done list",
+            "Progress",
+            "Tracking",
+            "Agents that can add"
+          ],
+          "decision": "adapt",
+          "library": "List items"
+        },
+        {
+          "name": "Panel heading",
+          "description": "Heading row with an h3 title, used for To do, Done, Progress, Tracking and Agents that can add.",
+          "usedBy": [
+            "To do list",
+            "Done list",
+            "Progress",
+            "Tracking",
+            "Agents that can add"
+          ],
+          "decision": "adapt",
+          "library": "List items"
+        },
+        {
+          "name": "Count chip",
+          "description": "Small numeric badge beside a section heading showing how many items are in To do or Done.",
+          "usedBy": [
+            "To do list",
+            "Done list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Add item field with Add button",
+          "description": "Single-line text field with the Add an item placeholder and an Add button at its end.",
+          "usedBy": [
+            "Add item"
+          ],
+          "decision": "reuse",
+          "library": "List items"
+        },
+        {
+          "name": "List item row",
+          "description": "Row with drag handle, tick checkbox, item text, optional attribution line and optional New badge.",
+          "usedBy": [
+            "To do list"
+          ],
+          "decision": "reuse",
+          "library": "List items"
+        },
+        {
+          "name": "Drag handle button",
+          "description": "Icon-only control labelled Drag to reorder at the start of an open item row.",
+          "usedBy": [
+            "To do list"
+          ],
+          "decision": "reuse",
+          "library": "List items"
+        },
+        {
+          "name": "Item tick checkbox",
+          "description": "Checkbox control at the start of an item row that ticks the item off.",
+          "usedBy": [
+            "To do list",
+            "Done list"
+          ],
+          "decision": "reuse",
+          "library": "List items"
+        },
+        {
+          "name": "New badge",
+          "description": "Small status badge reading New on items added since the list was last opened.",
+          "usedBy": [
+            "To do list"
+          ],
+          "decision": "reuse",
+          "library": "List items"
+        },
+        {
+          "name": "Delete item icon button",
+          "description": "Icon-only button labelled Delete with the item name, shown on the Olive oil row.",
+          "usedBy": [
+            "To do list"
+          ],
+          "decision": "reuse",
+          "library": "List items"
+        },
+        {
+          "name": "Done list row",
+          "description": "Ticked item row with a checked checkbox and struck-through text, without a drag handle or attribution line.",
+          "usedBy": [
+            "Done list"
+          ],
+          "decision": "adapt",
+          "library": "List items"
+        },
+        {
+          "name": "Clear done link",
+          "description": "Text action link that clears the ticked items from the Done list.",
+          "usedBy": [
+            "Done list"
+          ],
+          "decision": "reuse",
+          "library": "List items"
+        },
+        {
+          "name": "Inline text link",
+          "description": "Plain text link for Show 3 more, Change the date and Add an agent.",
+          "usedBy": [
+            "To do list",
+            "Tracking",
+            "Agents that can add"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Tracking setting row",
+          "description": "Row with a bold label, a small explanatory line and a right-aligned value such as a date or time.",
+          "usedBy": [
+            "Tracking"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Show on Home switch",
+          "description": "On or off switch for the Show on Home setting.",
+          "usedBy": [
+            "Tracking"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Agent chip",
+          "description": "Chip with an agent name and initials avatar, shown for each agent that can add items.",
+          "usedBy": [
+            "Agents that can add"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Remove agent button",
+          "description": "Icon-only x button that removes an agent, labelled Remove with the agent name.",
+          "usedBy": [
+            "Agents that can add"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubListDetailPage",
+      "file": "artboard-0.png",
+      "sha256": "394c72947754ca874bc05cdd9b75a6dec90699a7fa19615926f5134d8ebcf50d",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "main-0.png",
+      "sha256": "217a7e965c71b881992ce20876fb511a99bf49de1792f752229a778a67d4aa49",
+      "width": 1220,
+      "height": 64,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Attention alerts",
+      "file": "main-1.png",
+      "sha256": "62407cb00fd3470265f3e76d3d95a3fefb74657671177b6b8a34ad3909549a54",
+      "width": 433,
+      "height": 45,
+      "x": 975,
+      "y": 9
+    },
+    {
+      "name": "List summary and actions",
+      "file": "main-2.png",
+      "sha256": "fdee6a57232b81bd880e81337d00f7ade3ab4a07cc7eefbbd89ec60442443321",
+      "width": 1156,
+      "height": 44,
+      "x": 252,
+      "y": 88
+    },
+    {
+      "name": "To do list",
+      "file": "main-3.png",
+      "sha256": "6172193c4e386c938476640e8e72ca675f7b762064be2f1bdcf3fc6399901676",
+      "width": 738,
+      "height": 481,
+      "x": 253,
+      "y": 157
+    },
+    {
+      "name": "Add item",
+      "file": "main-4.png",
+      "sha256": "c31c473c1be413d942f1f7792c7128120d093f334883084d6ee52747d778a125",
+      "width": 710,
+      "height": 44,
+      "x": 269,
+      "y": 205
+    },
+    {
+      "name": "Done list",
+      "file": "main-5.png",
+      "sha256": "6ad7323ad05b20af1d622d675fb9dace1bf8fc03e38f60a4bf7d03efaf8f2a5f",
+      "width": 738,
+      "height": 196,
+      "x": 253,
+      "y": 638
+    },
+    {
+      "name": "Progress",
+      "file": "main-6.png",
+      "sha256": "b5d8df265d10239282fc7074b921a79db810ea5fa0ef530b631d86cce99a40eb",
+      "width": 400,
+      "height": 140,
+      "x": 1008,
+      "y": 156
+    },
+    {
+      "name": "Tracking",
+      "file": "main-7.png",
+      "sha256": "b98914ac104478fa4f2346454ee4ce589cf181a0f62eb799dd657c7f9d46f25b",
+      "width": 400,
+      "height": 215,
+      "x": 1008,
+      "y": 311
+    },
+    {
+      "name": "Agents that can add",
+      "file": "main-8.png",
+      "sha256": "9fe648545ff76c18aa20a5c36be5dc674ffb3ccad28b67afbf90415ce9e6def5",
+      "width": 400,
+      "height": 149,
+      "x": 1008,
+      "y": 541
+    },
+    {
+      "name": "Page title with list breadcrumb",
+      "file": "shared-0.png",
+      "sha256": "74ab3ba8e3f6dfa7fc5e4efd2a3c3beb5edff1d999ef4c0a07f22c5fab8bd909",
+      "width": 145,
+      "height": 27,
+      "x": 252,
+      "y": 18
+    },
+    {
+      "name": "Alerts group",
+      "file": "shared-1.png",
+      "sha256": "62407cb00fd3470265f3e76d3d95a3fefb74657671177b6b8a34ad3909549a54",
+      "width": 433,
+      "height": 45,
+      "x": 975,
+      "y": 9
+    },
+    {
+      "name": "Alert link",
+      "file": "shared-2.png",
+      "sha256": "51c9a6b63cd56c545251fc624584df694617209795c0310a96e3863349cf2fbf",
+      "width": 162,
+      "height": 45,
+      "x": 975,
+      "y": 9
+    },
+    {
+      "name": "List summary line",
+      "file": "shared-3.png",
+      "sha256": "d1a10e99a048253bb6815c3ad833eb80c540553babf0ebb335795967ccaf994a",
+      "width": 172,
+      "height": 20,
+      "x": 252,
+      "y": 100
+    },
+    {
+      "name": "List action link",
+      "file": "shared-4.png",
+      "sha256": "81c575dd467df6af2a7923e2c5c9e04ed9c3cde965ca3df9e6c02107834cad4d",
+      "width": 103,
+      "height": 44,
+      "x": 1175,
+      "y": 88
+    },
+    {
+      "name": "Progress meter",
+      "file": "shared-5.png",
+      "sha256": "7464b98df522baef6d605bb45186084a551cd3cdf0a17cbbd9a0f3e55d49b02d",
+      "width": 398,
+      "height": 94,
+      "x": 1009,
+      "y": 201
+    },
+    {
+      "name": "Section panel frame",
+      "file": "shared-6.png",
+      "sha256": "b98914ac104478fa4f2346454ee4ce589cf181a0f62eb799dd657c7f9d46f25b",
+      "width": 400,
+      "height": 215,
+      "x": 1008,
+      "y": 311
+    },
+    {
+      "name": "Panel heading",
+      "file": "shared-7.png",
+      "sha256": "47317c1dd12308a48bc19d464a1c7e5ed92828621633ecc0beb1e6a18fd988eb",
+      "width": 398,
+      "height": 44,
+      "x": 1009,
+      "y": 157
+    },
+    {
+      "name": "Count chip",
+      "file": "shared-8.png",
+      "sha256": "0c026b0fcec55921dbfbca40418c3d315421a7a9034e1fb36a3fd720dc9db32b",
+      "width": 52,
+      "height": 20,
+      "x": 269,
+      "y": 169
+    },
+    {
+      "name": "Add item field with Add button",
+      "file": "shared-9.png",
+      "sha256": "9267b289c9500db53125c62631c7e528b042e57a31c3228c89bf06539404bdcc",
+      "width": 738,
+      "height": 60,
+      "x": 253,
+      "y": 201
+    },
+    {
+      "name": "List item row",
+      "file": "shared-10.png",
+      "sha256": "023332441d40a305992006ca45096bff7cdd3bd3d8f2e3e11b9f36c666eafc51",
+      "width": 738,
+      "height": 55,
+      "x": 253,
+      "y": 261
+    },
+    {
+      "name": "Drag handle button",
+      "file": "shared-11.png",
+      "sha256": "1e0b319f87648ae8cc5eb570dd1607c35df79c3f53f39c9cccb27f8dcc744acd",
+      "width": 28,
+      "height": 44,
+      "x": 261,
+      "y": 267
+    },
+    {
+      "name": "Item tick checkbox",
+      "file": "shared-12.png",
+      "sha256": "c5f12909a8aa3a8867136916feb45c996586b5cc1ecdc23152cdbecf600fe3ef",
+      "width": 44,
+      "height": 44,
+      "x": 293,
+      "y": 267
+    },
+    {
+      "name": "New badge",
+      "file": "shared-13.png",
+      "sha256": "87f78d7fd8c9d02b3fc3d9ad2376f463eda88525d0b3e92b1daa75cdcd1f717f",
+      "width": 43,
+      "height": 20,
+      "x": 940,
+      "y": 279
+    },
+    {
+      "name": "Delete item icon button",
+      "file": "shared-14.png",
+      "sha256": "e6c199b6e7f5aaea72a2e412bd10268be9764742093d633b290ea3d2f57e6ed1",
+      "width": 36,
+      "height": 36,
+      "x": 943,
+      "y": 433
+    },
+    {
+      "name": "Done list row",
+      "file": "shared-15.png",
+      "sha256": "837d8924f8f17a8099dd811e2f1e01aaa5a8570b9c29414be6acbed14d9d7b05",
+      "width": 738,
+      "height": 53,
+      "x": 253,
+      "y": 683
+    },
+    {
+      "name": "Clear done link",
+      "file": "shared-16.png",
+      "sha256": "9593b8ba4dcc1de7087f39e7660c05f4aa9c0922cf435cf65abc92ff40283f69",
+      "width": 71,
+      "height": 44,
+      "x": 908,
+      "y": 639
+    },
+    {
+      "name": "Inline text link",
+      "file": "shared-17.png",
+      "sha256": "373dc557bf7bf8dd788f914568ec936f646ad67ef3aad4713e55f4c4d71b3791",
+      "width": 102,
+      "height": 45,
+      "x": 1293,
+      "y": 312
+    },
+    {
+      "name": "Tracking setting row",
+      "file": "shared-18.png",
+      "sha256": "6d7bc76876aec672dc3b1fbbf89b6f65997272366077d92e6f62751592049d98",
+      "width": 398,
+      "height": 57,
+      "x": 1009,
+      "y": 412
+    },
+    {
+      "name": "Show on Home switch",
+      "file": "shared-19.png",
+      "sha256": "194cb8c489ae6312f80786f52a7ea8fe0e44b8904fd3f15ea0fb6bbd1ccca846",
+      "width": 44,
+      "height": 27,
+      "x": 1347,
+      "y": 372
+    },
+    {
+      "name": "Agent chip",
+      "file": "shared-20.png",
+      "sha256": "d1ccce5f5b002258d3e1cc04b14034ff52733e477e5c11d9cded4d27392088b4",
+      "width": 116,
+      "height": 37,
+      "x": 1025,
+      "y": 586
+    },
+    {
+      "name": "Remove agent button",
+      "file": "shared-21.png",
+      "sha256": "033d37611d8f064f548497034a03a768cffe442c8fb0e5a96f0dd299d8eea664",
+      "width": 21,
+      "height": 21,
+      "x": 1113,
+      "y": 594
+    }
+  ]
+}
