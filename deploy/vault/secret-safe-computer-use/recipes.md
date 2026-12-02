@@ -37,11 +37,56 @@ receipt. [Google OAuth setup](https://developers.google.com/identity/oauth2/web/
 
 ## Cloudflare
 
-Use a project- and account-scoped token issuer and send the create-token response's
-`result.value` to the destination. Pin whether the token is user-owned or account-owned
-and validate its allowed resources, permissions and expiry. Use the script-only browser
-to bootstrap an approved token when no safe issuer exists. Return the token ID only.
-[Cloudflare token creation API](https://developers.cloudflare.com/fundamentals/api/how-to/create-via-api/)
+Use `cloudflare_runner.py` from the reviewed checkout. Its `r2` and `access` lanes
+take `preflight` or `issue` and the configured mode-0700 Vault destination directory.
+The stdin packet is `{"authorization":"…"}` from the respective scoped Cloudflare
+issuer. Use the first-party broker's personal dashboard login for authorized
+dashboard work. The runner consumes a separate API issuer grant.
+
+- `r2` issues an account-owned, 90-day Object Read & Write token for
+  `buildflexity-dev-assets` in the personal account. It derives and records the
+  S3 pair in `buildflexity-dev-r2.json`. The BuildFlexity owner installs the pair
+  in Pages Preview and the dedicated Google development secrets, then verifies
+  object access and denial outside the bucket.
+- `access` issues a 90-day Access service token and creates a self-hosted application
+  for `tracker-hub-mac.novaylo.com/sync/owner/outgoing-drafts` with that single
+  Service Auth rule. It reads the app and policy back before recording the pair
+  in `harness-outgoing-drafts-access.json`. The gateway owner retains the
+  exact-path origin guard and verifies unauthenticated and neighboring paths.
+
+Preflight checks the account resources and empty destination without creation.
+Each lane writes a mode-0600 record once. On a confirmed creation followed by
+failure before storage, the runner attempts to revoke its own credential and
+remove its own Access application. If a provider response or write is interrupted,
+check both provider and store state before another attempt.
+[R2 authentication](https://developers.cloudflare.com/r2/api/tokens/)
+· [Cloudflare Service Auth policy](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/common-policies/)
+
+## Nudge account inventory and destination bindings
+
+`nudge_ads_inventory.py google|meta [directory]` reads a scoped authorization packet
+by private stdin. Google requires `accessToken` and `developerToken` for customer
+`971-030-8456`. Meta requires `accessToken` with `ads_read` for CAD account
+`1188876470230217`. The only results are the pinned account identifiers and typed
+account metadata. Use the directory argument in broker actions to write the
+metadata receipt when child stdout is disabled.
+
+`nudge_destination_binding.py signing|slack <policy> <directory>` writes one mode-0600
+record in the approved store. The policy is a mode-0600 file carrying the approved
+environment and exact identity. Signing requires product `nudge`, the sender's key ID
+and a private `secret` packet for the sender's `MARKETRELAY_INGEST_SECRET` and
+MarketRelay's product/key-scoped `MARKETRELAY_INGEST_SECRETS_JSON`. Slack requires
+the exact workspace, bot and private channel IDs and a `botToken` packet. The runner
+checks identity and channel membership with `auth.test` and `conversations.info`.
+The receipt binds the value to `SLACK_BOT_TOKEN` and `SLACK_REPORT_CHANNEL_ID`.
+
+The fixed commands can read the packet from a reviewed CLI's private pipe or as the
+JSON password of a Vault entry in a scoped broker action. Confirm each exact entry
+and destination before staging that action. Test with network-free fixtures via
+`python3 -m unittest discover -s deploy/vault -p '*_test.py'`.
+[Google Ads API authorization](https://developers.google.com/google-ads/api/rest/auth)
+· [Meta Ad Account](https://developers.facebook.com/docs/graph-api/reference/ad-account/)
+· [Slack conversations.info](https://docs.slack.dev/reference/methods/conversations.info/)
 
 ## OpenAI
 
