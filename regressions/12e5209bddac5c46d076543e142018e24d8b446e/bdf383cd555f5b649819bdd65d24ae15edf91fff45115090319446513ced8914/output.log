@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/83b9f3a4ebe4f1151c3efda3b206513cd09c58903c02000f627d3857d8207abf/tmp/harness-snapshot-a7LiiC/source
+
+ ✓ test/commands/build-command/build-task-input.test.ts (3 tests) 13ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:01:12
+   Duration  6.77s (transform 213ms, setup 265ms, collect 66ms, tests 13ms, environment 0ms, prepare 58ms)
+
