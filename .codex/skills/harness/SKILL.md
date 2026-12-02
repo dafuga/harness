@@ -443,3 +443,7 @@ When changing a scaffold shape or name, update emitted source, generated tests a
 Pure helper SDK exports keep their callable names. When an existing SDK binding already uses that name, preserve it and qualify the helper export with a Helper suffix (then a numeric suffix if necessary); regenerating the helper must be idempotent. Keep the same-name util/helper CLI compilation scenario alongside export-to-emitted-file coherence coverage when changing helper scaffolds.
 
 When changing a shared Game renderer, include the root `test/game-runtime.test.ts` consumer guard in owning qualification, even when full CLI/native suites are deferred. Verify semantic object visibility and retained references; inactive scene containers must not change what a visibility assertion means.
+
+## Build requests
+
+Use `harness info build` for supported build modes. Run `harness build <kind> <name> --goal <text> --dry-run` in the project checkout to see which registered unit, component contracts and design canvases are available at the selected commit. Offline qualification uses `--mock`. A fixture review and fixture tester result provide evidence about command orchestration only.

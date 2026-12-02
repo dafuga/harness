@@ -32,7 +32,7 @@ export function buildRequest(
 	return {
 		kind,
 		name,
-		goal: goal ?? `Mock tracker request for ${item}`,
+		goal: goal ?? `Tracker request for ${item}`,
 		item,
 		budgetUsd,
 		designTier: options.designTier,

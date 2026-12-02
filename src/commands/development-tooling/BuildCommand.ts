@@ -1,7 +1,10 @@
 // @harness-uid u_kw7hf3onif
 import { Option, type Command } from 'commander';
+import { ExpectedCliError } from '../../core/errors';
+import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
+import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
-import type { BuildOptions } from './build-command/buildStages.types';
+import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
 
 export class BuildCommand {
 	register(program: Command) {
@@ -18,8 +21,8 @@ export class BuildCommand {
 				.option('--video', 'Include a walkthrough.')
 				.option('--dry-run', 'Show the stages and estimate.')
 				.option('--mock', 'Use the offline fixture adapters.')
-				.action((name: string, options: BuildOptions) =>
-					this.print(startBuild(kind, name, options))
+				.action(async (name: string, options: BuildOptions) =>
+					this.print(await this.start(kind, name, options))
 				);
 		}
 		for (const action of ['status', 'continue', 'cancel']) {
@@ -27,13 +30,26 @@ export class BuildCommand {
 			if (action === 'status') step.option('--json', 'Print the build receipt as JSON.');
 			if (action === 'continue')
 				step.option('--mock-review <item>', 'Simulate approval for this offline item.');
-			step.action((item: string, options: { mock?: boolean; mockReview?: string }) =>
-				this.print(manageBuild(action, item, options.mock, options.mockReview))
-			);
+			step.action(async (item: string, options: { mock?: boolean; mockReview?: string }) => {
+				if (this.offline(options))
+					return this.print(manageBuild(action, item, true, options.mockReview));
+				if (options.mockReview) throw new ExpectedCliError('--mock-review requires mock mode.');
+				return this.print(await manageLiveBuild(action, item));
+			});
 		}
 	}
 
-	private print(result: ReturnType<typeof startBuild>) {
+	private offline(options: BuildOptions) {
+		return options.mock === true || process.env.HARNESS_BUILD_MOCK === '1';
+	}
+
+	private async start(kind: BuildKind, name: string, options: BuildOptions) {
+		if (this.offline(options)) return startBuild(kind, name, options);
+		if (options.dryRun) return previewBuild(kind, name, options);
+		return startLiveBuild(kind, name, options);
+	}
+
+	private print(result: Awaited<ReturnType<BuildCommand['start']>>) {
 		console.log(JSON.stringify(result, null, 2));
 		if ('status' in result && result.status === 'blocked') process.exitCode = 1;
 	}

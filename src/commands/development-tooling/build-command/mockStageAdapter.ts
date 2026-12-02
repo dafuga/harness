@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { ExpectedCliError } from '../../../core/errors';
 import type { BuildStageAdapter, BuildStage, BuildRequest } from './buildStages.types';
 
 const fixtures = {
@@ -27,7 +28,7 @@ const failures: Record<string, [BuildStage, string]> = {
 export function mockStageAdapter(scenario: string): BuildStageAdapter {
 	const failure = Object.hasOwn(failures, scenario) ? failures[scenario] : undefined;
 	if (!failure && !['success', 'build-escalation'].includes(scenario))
-		throw new Error('Unknown mock scenario.');
+		throw new ExpectedCliError('Unknown mock scenario.');
 	return {
 		run(stage: BuildStage, request: BuildRequest) {
 			const start = performance.now();

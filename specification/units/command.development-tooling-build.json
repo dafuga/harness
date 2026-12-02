@@ -4,21 +4,28 @@
 	"uid": "u_kw7hf3onif",
 	"kind": "command",
 	"title": "BuildCommand",
-	"responsibility": "Register build workflows for components, pages and features, and persist offline review decisions and simulated stage results.",
+	"responsibility": "Resolve build requests at a Git revision, track their inventory and review progress, and run isolated workflow fixtures.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
 			"src/commands/development-tooling/BuildCommand.ts",
+			"src/commands/development-tooling/build-command/buildInventory.ts",
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
+			"src/commands/development-tooling/build-command/buildTracker.ts",
+			"src/commands/development-tooling/build-command/liveBuild.ts",
+			"src/commands/development-tooling/build-command/liveReceipt.ts",
+			"src/commands/development-tooling/build-command/liveReceipt.types.ts",
 			"src/commands/development-tooling/build-command/mockBuild.ts",
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
-			"src/commands/development-tooling/build-command/mockStageAdapter.ts"
+			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
+			"src/commands/development-tooling/build-command/previewBuild.ts"
 		],
 		"symbols": [
 			"BuildCommand",
 			"BuildCommand.register",
+			"buildInventory",
 			"stagePlan",
 			"buildRequest",
 			"assertOfflineEnvironment",
@@ -29,11 +36,21 @@
 			"BuildObservation",
 			"MockReceipt",
 			"BuildStageAdapter",
+			"trackerBuildCall",
+			"resolveBuildItem",
+			"startLiveBuild",
+			"manageLiveBuild",
+			"buildBranch",
+			"readLiveReceipt",
+			"writeLiveReceipt",
+			"BuildInventory",
+			"LiveReceipt",
 			"startBuild",
 			"manageBuild",
 			"saveReceipt",
 			"currentReceipt",
-			"mockStageAdapter"
+			"mockStageAdapter",
+			"previewBuild"
 		]
 	},
 	"contract": {
@@ -44,6 +61,32 @@
 				"type": "Command",
 				"required": true,
 				"description": "Commander root that receives the build subcommands."
+			},
+			{
+				"name": "buildInventory.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Whether the request concerns a page, component or feature."
+			},
+			{
+				"name": "buildInventory.name",
+				"type": "string",
+				"required": true,
+				"description": "Requested registered ID, component symbol, feature filename or display title."
+			},
+			{
+				"name": "buildInventory.root",
+				"type": "string",
+				"required": false,
+				"description": "Project directory from which Git resolves the revision. Defaults to the current directory.",
+				"default": "process.cwd()"
+			},
+			{
+				"name": "buildInventory.revision",
+				"type": "string",
+				"required": false,
+				"default": "HEAD",
+				"description": "Committed Git snapshot that supplies both registry entries and design files."
 			},
 			{
 				"name": "stagePlan.kind",
@@ -89,6 +132,86 @@
 				"description": "Process environment checked for production mode or live service destinations."
 			},
 			{
+				"name": "trackerBuildCall.args",
+				"type": "string[]",
+				"required": true,
+				"description": "An argument vector for an installed Tracker command."
+			},
+			{
+				"name": "resolveBuildItem.kind",
+				"type": "string",
+				"required": true,
+				"description": "Whether the request concerns a page, component or feature."
+			},
+			{
+				"name": "resolveBuildItem.name",
+				"type": "string",
+				"required": true,
+				"description": "Requested registered ID, component symbol, feature filename or display title."
+			},
+			{
+				"name": "resolveBuildItem.from",
+				"type": "string",
+				"required": false,
+				"description": "Existing tracker item ID. If omitted, match an open build request or create one.",
+				"default": null
+			},
+			{
+				"name": "startLiveBuild.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Whether the request concerns a page, component or feature."
+			},
+			{
+				"name": "startLiveBuild.name",
+				"type": "string",
+				"required": true,
+				"description": "Requested registered ID, component symbol, feature filename or display title."
+			},
+			{
+				"name": "startLiveBuild.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+			},
+			{
+				"name": "manageLiveBuild.action",
+				"type": "string",
+				"required": true,
+				"description": "Read status, resume an interrupted inventory or cancel the build."
+			},
+			{
+				"name": "manageLiveBuild.item",
+				"type": "string",
+				"required": true,
+				"description": "Full tracker item ID used to identify the portable build branch."
+			},
+			{
+				"name": "buildBranch.item",
+				"type": "string",
+				"required": true,
+				"description": "Full tracker item ID used to identify the portable build branch."
+			},
+			{
+				"name": "readLiveReceipt.item",
+				"type": "string",
+				"required": true,
+				"description": "Full tracker item ID used to identify the portable build branch."
+			},
+			{
+				"name": "writeLiveReceipt.receipt",
+				"type": "LiveReceipt",
+				"required": true,
+				"description": "Build request, inventory and stage state to commit as build.json."
+			},
+			{
+				"name": "writeLiveReceipt.previous",
+				"type": "string",
+				"required": false,
+				"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt.",
+				"default": null
+			},
+			{
 				"name": "startBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -122,15 +245,15 @@
 				"name": "manageBuild.mock",
 				"type": "boolean",
 				"required": false,
-				"description": "Select the offline fixture adapters for this invocation.",
-				"default": null
+				"default": null,
+				"description": "Select the offline fixture adapters for this invocation."
 			},
 			{
 				"name": "manageBuild.approval",
 				"type": "string",
 				"required": false,
-				"description": "Fixture item identifier whose pending mock review is being accepted.",
-				"default": null
+				"default": null,
+				"description": "Fixture item identifier whose pending mock review is being accepted."
 			},
 			{
 				"name": "saveReceipt.receipt",
@@ -155,6 +278,24 @@
 				"type": "string",
 				"required": true,
 				"description": "Named success, escalation or failure response sequence for the offline adapters."
+			},
+			{
+				"name": "previewBuild.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Whether the request concerns a page, component or feature."
+			},
+			{
+				"name": "previewBuild.name",
+				"type": "string",
+				"required": true,
+				"description": "Requested registered ID, component symbol, feature filename or display title."
+			},
+			{
+				"name": "previewBuild.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
 			}
 		],
 		"outputs": [
@@ -162,6 +303,11 @@
 				"name": "BuildCommand.register",
 				"type": "void",
 				"description": "Mounts build subcommands on the supplied program. Each action prints JSON and a blocked receipt sets a failing exit code."
+			},
+			{
+				"name": "buildInventory",
+				"type": "Promise<BuildInventory>",
+				"description": "Returns the pinned revision, target, component contract paths and committed design canvases."
 			},
 			{
 				"name": "stagePlan",
@@ -177,6 +323,41 @@
 				"name": "assertOfflineEnvironment",
 				"type": "void",
 				"description": "Returns after confirming the fixture environment is isolated."
+			},
+			{
+				"name": "trackerBuildCall",
+				"type": "Promise<string>",
+				"description": "Returns stdout from the bounded Tracker process."
+			},
+			{
+				"name": "resolveBuildItem",
+				"type": "Promise<Tracker item>",
+				"description": "Returns the matching item ID, title and notes after checking the selected project."
+			},
+			{
+				"name": "startLiveBuild",
+				"type": "Promise<LiveReceipt>",
+				"description": "Creates a Git receipt, claims the existing unit paths and records inventory on the item."
+			},
+			{
+				"name": "manageLiveBuild",
+				"type": "Promise<LiveReceipt>",
+				"description": "Reads, cancels or resumes the build from its item branch."
+			},
+			{
+				"name": "buildBranch",
+				"type": "string",
+				"description": "Returns build/<item>, the branch storing the request and stage history."
+			},
+			{
+				"name": "readLiveReceipt",
+				"type": "Promise<{commit: string, receipt: LiveReceipt} | undefined>",
+				"description": "Returns the receipt and its revision from the local or fetched item branch, or undefined for a new request."
+			},
+			{
+				"name": "writeLiveReceipt",
+				"type": "Promise<string>",
+				"description": "Commits build.json while retaining the parent source tree and atomically moving the item branch."
 			},
 			{
 				"name": "startBuild",
@@ -202,6 +383,11 @@
 				"name": "mockStageAdapter",
 				"type": "BuildStageAdapter",
 				"description": "Produces the deterministic stage runner for the selected fixture, reporting fixture actor, zero spend, duration and result."
+			},
+			{
+				"name": "previewBuild",
+				"type": "Promise<object>",
+				"description": "Returns the request, ordered stages, estimated spend and inventory without creating an item or receipt."
 			}
 		],
 		"errors": [
@@ -211,7 +397,7 @@
 				"description": "Invalid requests, live destinations in mock mode, unavailable adapters and conflicting receipt snapshots prevent the command from proceeding."
 			},
 			{
-				"name": "Error",
+				"name": "Storage or parse failure",
 				"type": "thrown",
 				"description": "An unknown fixture scenario, a file read or link failure, or an unreadable JSON snapshot interrupts execution."
 			}
@@ -236,6 +422,52 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildInventory",
+				"inputs": [
+					{
+						"name": "buildInventory.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Whether the request concerns a page, component or feature."
+					},
+					{
+						"name": "buildInventory.name",
+						"type": "string",
+						"required": true,
+						"description": "Requested registered ID, component symbol, feature filename or display title."
+					},
+					{
+						"name": "buildInventory.root",
+						"type": "string",
+						"required": false,
+						"description": "Project directory from which Git resolves the revision. Defaults to the current directory.",
+						"default": "process.cwd()"
+					},
+					{
+						"name": "buildInventory.revision",
+						"type": "string",
+						"required": false,
+						"default": "HEAD",
+						"description": "Committed Git snapshot that supplies both registry entries and design files."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildInventory",
+						"type": "Promise<BuildInventory>",
+						"description": "Returns the pinned revision, target, component contract paths and committed design canvases."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Unknown revisions, malformed registries and ambiguous names stop inventory."
+					}
+				],
 				"errorStatus": "declared"
 			},
 			{
@@ -336,6 +568,226 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "trackerBuildCall",
+				"inputs": [
+					{
+						"name": "trackerBuildCall.args",
+						"type": "string[]",
+						"required": true,
+						"description": "An argument vector for an installed Tracker command."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBuildCall",
+						"type": "Promise<string>",
+						"description": "Returns stdout from the bounded Tracker process."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Nonzero exit is reported with the subcommand and exit code."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "resolveBuildItem",
+				"inputs": [
+					{
+						"name": "resolveBuildItem.kind",
+						"type": "string",
+						"required": true,
+						"description": "Whether the request concerns a page, component or feature."
+					},
+					{
+						"name": "resolveBuildItem.name",
+						"type": "string",
+						"required": true,
+						"description": "Requested registered ID, component symbol, feature filename or display title."
+					},
+					{
+						"name": "resolveBuildItem.from",
+						"type": "string",
+						"required": false,
+						"description": "Existing tracker item ID. If omitted, match an open build request or create one.",
+						"default": null
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveBuildItem",
+						"type": "Promise<Tracker item>",
+						"description": "Returns the matching item ID, title and notes after checking the selected project."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "An invalid identifier, ambiguous match, ignored request, different project or unreadable tracker response stops resolution."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "startLiveBuild",
+				"inputs": [
+					{
+						"name": "startLiveBuild.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Whether the request concerns a page, component or feature."
+					},
+					{
+						"name": "startLiveBuild.name",
+						"type": "string",
+						"required": true,
+						"description": "Requested registered ID, component symbol, feature filename or display title."
+					},
+					{
+						"name": "startLiveBuild.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+					}
+				],
+				"outputs": [
+					{
+						"name": "startLiveBuild",
+						"type": "Promise<LiveReceipt>",
+						"description": "Creates a Git receipt, claims the existing unit paths and records inventory on the item."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A conflicting receipt, invalid request, registry or tracker failure prevents further work."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "manageLiveBuild",
+				"inputs": [
+					{
+						"name": "manageLiveBuild.action",
+						"type": "string",
+						"required": true,
+						"description": "Read status, resume an interrupted inventory or cancel the build."
+					},
+					{
+						"name": "manageLiveBuild.item",
+						"type": "string",
+						"required": true,
+						"description": "Full tracker item ID used to identify the portable build branch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "manageLiveBuild",
+						"type": "Promise<LiveReceipt>",
+						"description": "Reads, cancels or resumes the build from its item branch."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Missing receipts, concurrent changes or an unavailable design runner are reported."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildBranch",
+				"inputs": [
+					{
+						"name": "buildBranch.item",
+						"type": "string",
+						"required": true,
+						"description": "Full tracker item ID used to identify the portable build branch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildBranch",
+						"type": "string",
+						"description": "Returns build/<item>, the branch storing the request and stage history."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses identifiers containing path separators or unsupported characters."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readLiveReceipt",
+				"inputs": [
+					{
+						"name": "readLiveReceipt.item",
+						"type": "string",
+						"required": true,
+						"description": "Full tracker item ID used to identify the portable build branch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readLiveReceipt",
+						"type": "Promise<{commit: string, receipt: LiveReceipt} | undefined>",
+						"description": "Returns the receipt and its revision from the local or fetched item branch, or undefined for a new request."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A branch without a valid matching receipt cannot be resumed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "writeLiveReceipt",
+				"inputs": [
+					{
+						"name": "writeLiveReceipt.receipt",
+						"type": "LiveReceipt",
+						"required": true,
+						"description": "Build request, inventory and stage state to commit as build.json."
+					},
+					{
+						"name": "writeLiveReceipt.previous",
+						"type": "string",
+						"required": false,
+						"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt.",
+						"default": null
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeLiveReceipt",
+						"type": "Promise<string>",
+						"description": "Commits build.json while retaining the parent source tree and atomically moving the item branch."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses occupied build.json files, concurrent branch updates and checked-out receipt branches."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "startBuild",
 				"inputs": [
 					{
@@ -392,15 +844,15 @@
 						"name": "manageBuild.mock",
 						"type": "boolean",
 						"required": false,
-						"description": "Select the offline fixture adapters for this invocation.",
-						"default": null
+						"default": null,
+						"description": "Select the offline fixture adapters for this invocation."
 					},
 					{
 						"name": "manageBuild.approval",
 						"type": "string",
 						"required": false,
-						"description": "Fixture item identifier whose pending mock review is being accepted.",
-						"default": null
+						"default": null,
+						"description": "Fixture item identifier whose pending mock review is being accepted."
 					}
 				],
 				"outputs": [
@@ -496,9 +948,47 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "Rejects an unknown fixture scenario."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "previewBuild",
+				"inputs": [
+					{
+						"name": "previewBuild.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Whether the request concerns a page, component or feature."
+					},
+					{
+						"name": "previewBuild.name",
+						"type": "string",
+						"required": true,
+						"description": "Requested registered ID, component symbol, feature filename or display title."
+					},
+					{
+						"name": "previewBuild.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+					}
+				],
+				"outputs": [
+					{
+						"name": "previewBuild",
+						"type": "Promise<object>",
+						"description": "Returns the request, ordered stages, estimated spend and inventory without creating an item or receipt."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The inventory reports invalid revisions, malformed registries or ambiguous names."
 					}
 				],
 				"errorStatus": "declared"
@@ -508,7 +998,37 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.commit-tree",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-bounded-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.unit-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.units-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.unit-registry",
 			"via": "import",
 			"origin": "derived"
 		}
