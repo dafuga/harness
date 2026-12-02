@@ -13,7 +13,8 @@ import type { SharedCheck } from './sharedCheck.types';
 
 export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 	const { resources, env, signal } = snapshot;
-	const preferred = isRootUnitCheck(check) ? await preferredUnitWorkers(resources, env) : 1;
+	const usesWorkers = isRootUnitCheck(check) || check.id === 'test:e2e';
+	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env) : 1;
 	let started = false;
 	const reserve = (workers: number, waitTimeoutMs?: number) =>
 		resources.run(
@@ -59,7 +60,8 @@ export async function invokeCheck(
 		? ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config]
 		: unitWorkerArguments(check, workers);
 	const env = checkEnvironment(context.env);
-	if (isRootUnitCheck(check)) env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
+	if (isRootUnitCheck(check) || check.id === 'test:e2e')
+		env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
 	try {
 		return await runIsolated({
 			command: '/usr/bin/nice',
