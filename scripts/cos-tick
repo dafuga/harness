@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Compact Chief of Staff 30-min tick snapshot (<=120 lines, read-only)."""
+"""Compact Chief of Staff 30-min snapshot with a stale Vault phone poll alert."""
 
 from __future__ import annotations
 
+import fcntl
 import glob
 import json
 import os
@@ -18,6 +19,8 @@ MAX_LINES = 120
 BIN_DIR = Path.home() / "chief-of-staff" / "bin"
 CODEX_SESSIONS_DIR = Path.home() / ".codex" / "sessions"
 PHONE_POLLS_PATH = Path.home() / ".credential-broker" / "phone-polls.jsonl"
+VAULT_APPROVER = "daniel-iphone-mac"
+VAULT_DELIVERY_ITEM = "hpxbt15pgc"
 COS_WAIT_RE = re.compile(r"\bwaiting on (?:the )?chief of staff\b|\bwaiting on cos\b", re.I)
 MACHINE_ORDER = {"daniel-primary-mbp": 0, "harbor-mbp-2": 1, "dcnuc3": 2}
 
@@ -273,26 +276,78 @@ def codex_usage_line() -> str | None:
     return None
 
 
-def phone_poll_line() -> str:
-    if not PHONE_POLLS_PATH.is_file():
-        return "  - phone-poll: (no log)"
+def successful_phone_poll(line: str, now: datetime) -> tuple[datetime, int] | None:
     try:
-        with open(PHONE_POLLS_PATH, encoding="utf-8", errors="ignore") as fh:
-            lines = [ln.strip() for ln in fh if ln.strip()]
-    except OSError as exc:
-        return f"  - phone-poll: error ({exc})"
-    if not lines:
-        return "  - phone-poll: (empty)"
-    try:
-        last = json.loads(lines[-1])
+        entry = json.loads(line)
     except json.JSONDecodeError:
-        return "  - phone-poll: (unparseable)"
-    ts = parse_iso_utc(last.get("time"))
-    age_s = fmt_age((datetime.now(timezone.utc) - ts).total_seconds() / 60.0) if ts else "?"
-    dev = last.get("deviceId") or "?"
-    status = last.get("status", "?")
-    reqs = len(last.get("requestIds") or [])
-    return f"  - phone-poll: {age_s} ago ({dev}, status {status}, reqs={reqs})"
+        return None
+    if not isinstance(entry, dict) or entry.get("deviceId") != VAULT_APPROVER or entry.get("status") != 200:
+        return None
+    at = parse_iso_utc(entry.get("time"))
+    requests, adds = entry.get("requestIds"), entry.get("vaultAddIds")
+    if at is None or at.utcoffset() is None or at > now:
+        return None
+    if not isinstance(requests, list) or not isinstance(adds, list):
+        return None
+    if not all(isinstance(value, str) and value for value in requests + adds):
+        return None
+    return at, len(requests) + len(adds)
+
+
+def latest_phone_poll(now: datetime) -> tuple[tuple[datetime, int] | None, str]:
+    latest = None
+    found = False
+    for path in (PHONE_POLLS_PATH, PHONE_POLLS_PATH.with_suffix(".jsonl.previous")):
+        try:
+            with path.open(encoding="utf-8", errors="replace") as journal:
+                found = True
+                for line in journal:
+                    poll = successful_phone_poll(line, now)
+                    if poll and (latest is None or poll[0] > latest[0]):
+                        latest = poll
+        except FileNotFoundError:
+            continue
+        except OSError:
+            return None, "log unreadable"
+    return latest, "no successful approver queue poll" if found else "no log"
+
+
+def alert_stale_phone_poll(at: datetime, age: str, requests: int) -> bool:
+    # Serialise scheduled and manual ticks. Only acknowledge after Tracker accepts the alert.
+    path = PHONE_POLLS_PATH.with_name(".cos-phone-poll-alert")
+    try:
+        descriptor = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(descriptor, "r+", encoding="ascii") as state:
+            fcntl.flock(state, fcntl.LOCK_EX)
+            alerted = parse_iso_utc(state.read(64).strip())
+            if alerted is not None and alerted.utcoffset() is not None and alerted >= at:
+                return True
+            message = f"The Vault iPhone has not polled for over 1 hour ({age}; last queue count {requests})."
+            code, _ = run_cmd(["tracker", "alert", VAULT_DELIVERY_ITEM, message])
+            if code != 0:
+                return False
+            state.seek(0)
+            state.write(at.isoformat() + "\n")
+            state.truncate()
+            state.flush()
+            os.fsync(state.fileno())
+            return True
+    except (OSError, UnicodeError):
+        return False
+
+
+def phone_poll_line() -> str:
+    now = datetime.now(timezone.utc)
+    poll, missing = latest_phone_poll(now)
+    if poll is None:
+        return f"  - phone-poll: ({missing})"
+    at, requests = poll
+    seconds = (now - at).total_seconds()
+    age = fmt_age(seconds / 60.0)
+    line = f"  - phone-poll: {age} ago ({VAULT_APPROVER}, status 200, reqs={requests})"
+    if seconds > 3600 and not alert_stale_phone_poll(at, age, requests):
+        return line + " (CoS alert pending retry)"
+    return line
 
 
 def section_quota() -> list[str]:
