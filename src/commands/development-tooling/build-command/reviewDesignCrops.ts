@@ -2,33 +2,27 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import type { Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../core/errors';
-import { proposeDesignPlan, type stageSession } from './designPlanProposal';
-import { replaceCrop, modelPictures, type DesignPicture } from './designPlanPictures';
+import { proposeDesignPlan } from './designPlanProposal';
+import { replaceCrop, modelPictures } from './designPlanPictures';
 import { hasVisibleDetail } from './designCropSheet';
-import { elementText, elementUnion, type Elements } from './designCropCandidates';
+import { elementText, elementUnion } from './designCropCandidates';
+import {
+	cropContents,
+	cropInside,
+	cropProblem,
+	reviewPrompt,
+	selectionPrompt
+} from './designCropFacts';
+import type { Context, Label, Row } from './reviewDesignCrops.types';
 import { table } from './buildOutput';
-type Context = {
-	page: Page;
-	board: DesignPicture;
-	elements: Elements;
-	session: ReturnType<typeof stageSession>;
-};
-type Label = { name: string; description: string; file: string };
-type Row = Label & {
-	ids: string[];
-	picture: DesignPicture;
-	reason: string;
-	model: string;
-	ok: boolean;
-	priorFailures: string[];
-};
 const selection = z.strictObject({
 	items: z.array(z.strictObject({ name: z.string(), ids: z.array(z.string()).min(1) }))
 });
 const findings = z.strictObject({
-	items: z.array(z.strictObject({ name: z.string(), ok: z.boolean(), reason: z.string().min(4) }))
+	items: z.array(
+		z.strictObject({ name: z.string(), problem: cropProblem, reason: z.string().min(4) })
+	)
 });
 function allNames(items: { name: string }[], rows: Row[]) {
 	if (items.length !== rows.length || items.some((x, i) => x.name !== rows[i].name))
@@ -36,6 +30,7 @@ function allNames(items: { name: string }[], rows: Row[]) {
 }
 async function selectElements(c: Context, rows: Row[], round: number) {
 	if (!rows.length) return;
+	const stray = new Set<number>();
 	const parts = rows.map((r) => ({
 		name: r.name,
 		description: r.description,
@@ -49,18 +44,27 @@ async function selectElements(c: Context, rows: Row[], round: number) {
 			rung: round,
 			schema: selection,
 			images: [],
-			prompt: [
-				'Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the complete enclosing element for a single component. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. For a repeated part select one complete representative instance. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. The first column is the ID. Never give coordinates.',
-				'Parts: ' + JSON.stringify(parts),
-				elementText(c.elements)
-			].join('\n')
+			prompt: [selectionPrompt, 'Parts: ' + JSON.stringify(parts), elementText(c.elements)].join(
+				'\n'
+			)
 		},
-		(r) => {
+		(r, last) => {
 			allNames(r.items, rows);
-			for (const item of r.items) elementUnion(c.elements, item.ids);
+			stray.clear();
+			for (const [i, item] of r.items.entries()) {
+				const rect = elementUnion(c.elements, item.ids);
+				if (rows[i].crowded.some((wide) => !cropInside(rect, wide))) stray.add(i);
+			}
+			const names = [...stray].map((i) => rows[i].name).join(', ');
+			if (stray.size && !last)
+				throw new ExpectedCliError(
+					'Keep ' + names + ' inside the rejected crop: it showed extra content.'
+				);
 		}
 	);
 	for (const [i, item] of answer.items.entries()) {
+		// When every model reached outside a crop rejected for extra content, that prior crop is judged again.
+		if (stray.has(i)) continue;
 		const row = rows[i];
 		row.ids = item.ids;
 		row.picture = await replaceCrop(
@@ -79,7 +83,11 @@ async function verify(c: Context, rows: Row[], round: number, offset: number) {
 		c.session.run,
 		stage
 	);
-	const labels = rows.map((r) => ({ name: r.name, description: r.description }));
+	const labels = rows.map(({ name, description, picture: p }) => ({
+		name,
+		description,
+		contains: cropContents(c.elements, { x: p.x, y: p.y, width: p.width, height: p.height })
+	}));
 	const response = await proposeDesignPlan(
 		c.session,
 		{
@@ -87,20 +95,21 @@ async function verify(c: Context, rows: Row[], round: number, offset: number) {
 			rung: round,
 			schema: findings,
 			images: images.map((i) => i.bytes),
-			prompt: [
-				'Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.',
-				'Rows: ' + JSON.stringify(labels)
-			].join('\n')
+			prompt: [reviewPrompt, 'Rows: ' + JSON.stringify(labels)].join('\n')
 		},
 		(r) => allNames(r.items, rows)
 	);
 	for (const [i, item] of response.items.entries()) {
 		const row = rows[i],
 			detail = await hasVisibleDetail(c.page, row.picture);
-		row.ok = item.ok && detail;
+		const { picture: p } = row;
+		row.problem = detail ? item.problem : 'empty';
+		row.ok = row.problem === 'none';
 		row.reason = detail ? item.reason : 'Crop blank, near-uniform or too small to identify.';
 		row.model = c.session.attempts.at(-1)!.model;
-		if (!row.ok) row.priorFailures.push(row.reason);
+		if (!row.ok) row.priorFailures.push(row.problem + ': ' + row.reason);
+		if (row.problem === 'extra')
+			row.crowded.push({ x: p.x, y: p.y, width: p.width, height: p.height });
 	}
 }
 function receipt(r: Row) {
@@ -110,6 +119,7 @@ function receipt(r: Row) {
 		image: r.picture.file,
 		elementIds: r.ids,
 		verdict: r.ok ? verdict : 'rejected',
+		problem: r.problem,
 		reason: r.reason,
 		model: r.model,
 		sha256: r.picture.sha256,
@@ -124,7 +134,9 @@ export async function reviewDesignCrops(c: Context, labels: Label[]) {
 		reason: '',
 		model: '',
 		ok: false,
-		priorFailures: []
+		problem: 'empty',
+		priorFailures: [],
+		crowded: []
 	}));
 	for (let round = 0; round < 3; round++) {
 		const pending = rows.filter((r) => !r.ok);

@@ -47,9 +47,11 @@ async function capture(page: Page, design: Design, kind: 'artboards' | 'library'
 export async function generateDesignPlan(
 	name: string,
 	root: string,
-	budget: number,
-	kind: BuildKind = 'page',
-	verbose = false
+	{
+		budget,
+		kind = 'page',
+		verbose = false
+	}: { budget: number; kind?: BuildKind; verbose?: boolean }
 ) {
 	const design = await readPageDesign(root, name, kind);
 	const folder = join(root, 'output/build-plans', encodeURIComponent(name));

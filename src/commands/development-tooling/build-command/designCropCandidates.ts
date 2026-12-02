@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../core/errors';
-export type CropRect = { x: number; y: number; width: number; height: number };
+import type { CropRect, Elements } from './designCropCandidates.types';
 export async function renderedCropBoxes(page: Page) {
 	return page.evaluate(() => {
 		const elements = [];
@@ -50,7 +50,6 @@ export async function renderedCropBoxes(page: Page) {
 		return elements;
 	});
 }
-export type Elements = Awaited<ReturnType<typeof renderedCropBoxes>>;
 export function elementText(elements: Elements) {
 	return [
 		'id|parent|tag|role|accessible label|visible text|rough size',

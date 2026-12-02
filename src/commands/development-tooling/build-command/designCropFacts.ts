@@ -1,0 +1,28 @@
+// @harness-uid u_kw7hf3onif
+import { z } from 'zod';
+import type { CropRect, Elements } from './designCropCandidates.types';
+export const cropProblem = z.enum(['none', 'empty', 'clipped', 'unrelated', 'extra']);
+export const selectionPrompt =
+	'Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. For a repeated part select one complete representative instance. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. After an extra failure select fewer or smaller elements inside the prior selection. The first column is the ID. Never give coordinates.';
+export const reviewPrompt =
+	'Inspect each crop independently. One image per row, in order. Decide whether the image shows the entire named part and nothing beside it. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.';
+const drawn = new Set(['svg', 'img', 'input', 'select', 'textarea', 'canvas', 'video']);
+/** True when one rendered box lies wholly within another. */
+export function cropInside(inner: CropRect, outer: CropRect): boolean {
+	return (
+		inner.x >= outer.x &&
+		inner.y >= outer.y &&
+		inner.x + inner.width <= outer.x + outer.width &&
+		inner.y + inner.height <= outer.y + outer.height
+	);
+}
+/** Names what is visibly drawn inside a crop: each element's own text, or its tag when it is a drawing or field. */
+export function cropContents(elements: Elements, rect: CropRect, limit = 14): string[] {
+	const held = elements
+		.filter((e) => cropInside(e.rect, rect) && (e.text || drawn.has(e.tag)))
+		.map((e) => (e.text ? e.tag + ': ' + e.text.slice(0, 48) : e.tag));
+	const listed = [...new Set(held)];
+	return listed.length > limit
+		? [...listed.slice(0, limit), '(' + (listed.length - limit) + ' more not listed)']
+		: listed;
+}

@@ -108,7 +108,7 @@ async function measuredCall(
 export async function proposeDesignPlan<T extends z.ZodType>(
 	session: Session,
 	step: Step<T>,
-	score: (result: z.output<T>) => void
+	score: (result: z.output<T>, last: boolean) => void
 ) {
 	const rungs = (await planningRungs()).slice(step.rung ?? 0);
 	const { stage, schema } = step;
@@ -128,7 +128,7 @@ export async function proposeDesignPlan<T extends z.ZodType>(
 		let accepted;
 		try {
 			accepted = schema.parse(result.data);
-			score(accepted);
+			score(accepted, i === rungs.length - 1);
 		} catch (error) {
 			if (!(error instanceof z.ZodError || error instanceof ExpectedCliError)) throw error;
 			feedback = '\nCorrect the measured validation failure: ' + error.message;

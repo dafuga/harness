@@ -3,28 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
-import type { DesignPicture } from './designPlanPictures';
-type CheckInput = {
-	pictures: Omit<DesignPicture, 'bytes'>[];
-	main: { image: string }[];
-	shared: { image: string; decision: string; designMatch: string | null }[];
-	data: unknown[];
-	generation: { steps: { stage: string; costUsd: number }[]; costUsd: number };
-};
-type Visual = {
-	name: string;
-	image: string;
-	sha256: string;
-	verdict: string;
-	model: string;
-	reason: string;
-};
-export async function checkDesignPlan(
-	run: string,
-	plan: CheckInput,
-	tableText: string,
-	visual: Visual[]
-) {
+import type { CheckInput, Visual } from './checkDesignPlan.types';
+function stepOrder(plan: CheckInput) {
 	const order = [
 		...new Set(
 			plan.generation.steps
@@ -34,6 +14,23 @@ export async function checkDesignPlan(
 	];
 	if (order.join(',') !== 'data,main,shared')
 		throw new ExpectedCliError('Incomplete model-step receipts.');
+}
+async function readBack(run: string, tableText: string, rows: string[]) {
+	const saved = await readFile(join(run, 'plan.txt'), 'utf8');
+	if (
+		saved !== tableText + '\n' ||
+		!saved.includes('Non-visual modules') ||
+		rows.some((file) => !saved.includes('/' + file + ')'))
+	)
+		throw new ExpectedCliError('Final table failed readback.');
+}
+export async function checkDesignPlan(
+	run: string,
+	plan: CheckInput,
+	tableText: string,
+	visual: Visual[]
+) {
+	stepOrder(plan);
 	const primary = plan.pictures[0];
 	const rows = [...plan.main, ...plan.shared].map((p) => p.image);
 	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
@@ -43,13 +40,7 @@ export async function checkDesignPlan(
 		throw new ExpectedCliError('Missing or rejected crop content verdict.');
 	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
 		throw new ExpectedCliError('Invalid design library decision.');
-	const saved = await readFile(join(run, 'plan.txt'), 'utf8');
-	if (
-		saved !== tableText + '\n' ||
-		!saved.includes('Non-visual modules') ||
-		rows.some((file) => !saved.includes('/' + file + ')'))
-	)
-		throw new ExpectedCliError('Final table failed readback.');
+	await readBack(run, tableText, rows);
 	const total = plan.generation.steps.reduce((sum, s) => sum + s.costUsd, 0);
 	if (total !== plan.generation.costUsd)
 		throw new ExpectedCliError('Provider cost accounting mismatch.');

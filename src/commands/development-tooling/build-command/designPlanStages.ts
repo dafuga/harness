@@ -8,7 +8,8 @@ import {
 	sharedStage,
 	type ProposalInput
 } from './designPlanProposal';
-import { elementText, type Elements } from './designCropCandidates';
+import { elementText } from './designCropCandidates';
+import type { Elements } from './designCropCandidates.types';
 import type { DesignPicture } from './designPlanPictures';
 export type BoardDesign = { picture: DesignPicture; elements: Elements };
 const guidance =
@@ -85,7 +86,7 @@ function sharedComponents(
 			schema: sharedStage,
 			images: [],
 			prompt: [
-				'Step 3. Enumerate the shared components within these sections. Include visible shared frames, headings, tables, rows, chips, status badges, meters, controls and icon-only actions where present. Start by comparing the design library. Use reuse or adapt with the exact matching library name, otherwise new and an empty library. For usedBy use exact names of sections or component rows.',
+				'Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; a list and, separately, its repeated row; a label and value pair; chips, tags and status badges; a progress bar or meter; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.',
 				guidance,
 				inventory,
 				'Page sections ' + JSON.stringify(owners),

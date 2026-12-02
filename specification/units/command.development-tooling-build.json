@@ -21,7 +21,11 @@
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
+			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
+			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
+			"src/commands/development-tooling/build-command/designCropFacts.ts",
+			"src/commands/development-tooling/build-command/designCropFacts.types.ts",
 			"src/commands/development-tooling/build-command/designCropSheet.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
 			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
@@ -40,6 +44,7 @@
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
+			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -69,11 +74,19 @@
 			"trackerBuildCall",
 			"resolveBuildItem",
 			"checkDesignPlan",
-			"CropRect",
+			"CheckInput",
+			"Visual",
 			"renderedCropBoxes",
-			"Elements",
 			"elementText",
 			"elementUnion",
+			"CropRect",
+			"Elements",
+			"cropProblem",
+			"selectionPrompt",
+			"reviewPrompt",
+			"cropInside",
+			"cropContents",
+			"CropProblem",
 			"hasVisibleDetail",
 			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
@@ -111,6 +124,9 @@
 			"readPageDesign",
 			"previewBuild",
 			"reviewDesignCrops",
+			"Context",
+			"Label",
+			"Row",
 			"visibleBuildPictures"
 		]
 	},
@@ -406,6 +422,32 @@
 				"required": true
 			},
 			{
+				"name": "cropInside.inner",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "cropInside.outer",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "cropContents.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "cropContents.rect",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "cropContents.limit",
+				"type": "number",
+				"required": false,
+				"default": 14
+			},
+			{
 				"name": "hasVisibleDetail.page",
 				"type": "Page",
 				"required": true,
@@ -581,7 +623,7 @@
 			},
 			{
 				"name": "proposeDesignPlan.score",
-				"type": "(result: z.output<T>) => void",
+				"type": "(result: z.output<T>, last: boolean) => void",
 				"required": true,
 				"description": "Validate the parsed result before allowing the next step."
 			},
@@ -1667,6 +1709,58 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "cropInside",
+				"inputs": [
+					{
+						"name": "cropInside.inner",
+						"type": "CropRect",
+						"required": true
+					},
+					{
+						"name": "cropInside.outer",
+						"type": "CropRect",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropInside",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "cropContents",
+				"inputs": [
+					{
+						"name": "cropContents.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "cropContents.rect",
+						"type": "CropRect",
+						"required": true
+					},
+					{
+						"name": "cropContents.limit",
+						"type": "number",
+						"required": false,
+						"default": 14
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropContents",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "hasVisibleDetail",
 				"inputs": [
 					{
@@ -2018,7 +2112,7 @@
 					},
 					{
 						"name": "proposeDesignPlan.score",
-						"type": "(result: z.output<T>) => void",
+						"type": "(result: z.output<T>, last: boolean) => void",
 						"required": true,
 						"description": "Validate the parsed result before allowing the next step."
 					}
