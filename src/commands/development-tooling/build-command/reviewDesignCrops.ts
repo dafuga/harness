@@ -9,12 +9,15 @@ import { hasVisibleDetail } from './designCropSheet';
 import { elementText, elementUnion } from './designCropCandidates';
 import {
 	cropContents,
+	cropCuts,
 	cropInside,
 	cropProblem,
 	reviewPrompt,
 	selectionPrompt
 } from './designCropFacts';
 import type { Context, Label, Row } from './reviewDesignCrops.types';
+import type { CropRect } from './designCropCandidates.types';
+import type { CropProblem } from './designCropFacts.types';
 import { table } from './buildOutput';
 const selection = z.strictObject({
 	items: z.array(z.strictObject({ name: z.string(), ids: z.array(z.string()).min(1) }))
@@ -51,15 +54,17 @@ async function selectElements(c: Context, rows: Row[], round: number) {
 		(r, last) => {
 			allNames(r.items, rows);
 			stray.clear();
+			const faults: string[] = [];
 			for (const [i, item] of r.items.entries()) {
-				const rect = elementUnion(c.elements, item.ids);
-				if (rows[i].crowded.some((wide) => !cropInside(rect, wide))) stray.add(i);
+				const rect = elementUnion(c.elements, item.ids),
+					cuts = cropCuts(c.elements, rect);
+				if (cuts.length)
+					faults.push(item.name + ' slices through: ' + cuts.join('; ') + '. Hold each whole.');
+				if (!rows[i].crowded.some((wide) => !cropInside(rect, wide))) continue;
+				stray.add(i);
+				faults.push('Keep ' + item.name + ' inside the rejected crop: it showed extra content.');
 			}
-			const names = [...stray].map((i) => rows[i].name).join(', ');
-			if (stray.size && !last)
-				throw new ExpectedCliError(
-					'Keep ' + names + ' inside the rejected crop: it showed extra content.'
-				);
+			if (faults.length && !last) throw new ExpectedCliError(faults.join(' '));
 		}
 	);
 	for (const [i, item] of answer.items.entries()) {
@@ -75,6 +80,17 @@ async function selectElements(c: Context, rows: Row[], round: number) {
 		);
 	}
 }
+const box = ({ x, y, width, height }: CropRect) => ({ x, y, width, height });
+/** What code alone can tell is wrong with a crop, before any model opinion counts. */
+async function codeFinding(c: Context, row: Row) {
+	const cuts = cropCuts(c.elements, box(row.picture));
+	const blank = !(await hasVisibleDetail(c.page, row.picture));
+	const reason = blank
+		? 'Crop blank, near-uniform or too small to identify.'
+		: 'The crop edge slices through: ' + cuts.join('; ');
+	const problem: CropProblem = blank ? 'empty' : 'clipped';
+	return blank || cuts.length ? { problem, reason } : undefined;
+}
 async function verify(c: Context, rows: Row[], round: number, offset: number) {
 	const stage = 'vision-check-' + round + '-' + offset;
 	const images = await modelPictures(
@@ -86,7 +102,7 @@ async function verify(c: Context, rows: Row[], round: number, offset: number) {
 	const labels = rows.map(({ name, description, picture: p }) => ({
 		name,
 		description,
-		contains: cropContents(c.elements, { x: p.x, y: p.y, width: p.width, height: p.height })
+		contains: cropContents(c.elements, box(p))
 	}));
 	const response = await proposeDesignPlan(
 		c.session,
@@ -101,15 +117,13 @@ async function verify(c: Context, rows: Row[], round: number, offset: number) {
 	);
 	for (const [i, item] of response.items.entries()) {
 		const row = rows[i],
-			detail = await hasVisibleDetail(c.page, row.picture);
-		const { picture: p } = row;
-		row.problem = detail ? item.problem : 'empty';
+			finding = (await codeFinding(c, row)) ?? item;
+		row.problem = finding.problem;
 		row.ok = row.problem === 'none';
-		row.reason = detail ? item.reason : 'Crop blank, near-uniform or too small to identify.';
+		row.reason = finding.reason;
 		row.model = c.session.attempts.at(-1)!.model;
 		if (!row.ok) row.priorFailures.push(row.problem + ': ' + row.reason);
-		if (row.problem === 'extra')
-			row.crowded.push({ x: p.x, y: p.y, width: p.width, height: p.height });
+		if (row.problem === 'extra') row.crowded.push(box(row.picture));
 	}
 }
 function receipt(r: Row) {

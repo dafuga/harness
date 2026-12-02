@@ -170,6 +170,8 @@ async function checkCropBoundaries(file: (name: string) => string) {
 	const read = async (name: string) => JSON.parse(await readFile(file(name), 'utf8'));
 	const selection = await read('step-elements-0-1.json');
 	expect(selection.inputs.images).toEqual([]);
+	// A union that slices through neighbouring text is refused before any picture check.
+	expect.soft(selection.validation).toMatch(/Unread count slices through: .*Unread\./);
 	const ids = selection.output.items.flatMap((r: { ids: string[] }) => r.ids);
 	expect(ids.every((id: string) => /^e\d+$/.test(id))).toBe(true);
 	const inventory: string[] = selection.inputs.prompt.split('\n');

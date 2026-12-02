@@ -86,6 +86,7 @@
 			"reviewPrompt",
 			"cropInside",
 			"cropContents",
+			"cropCuts",
 			"CropProblem",
 			"hasVisibleDetail",
 			"formatDesignOnlyPlan",
@@ -446,6 +447,16 @@
 				"type": "number",
 				"required": false,
 				"default": 14
+			},
+			{
+				"name": "cropCuts.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "cropCuts.rect",
+				"type": "CropRect",
+				"required": true
 			},
 			{
 				"name": "hasVisibleDetail.page",
@@ -1754,6 +1765,29 @@
 				"outputs": [
 					{
 						"name": "cropContents",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cropCuts",
+				"inputs": [
+					{
+						"name": "cropCuts.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "cropCuts.rect",
+						"type": "CropRect",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropCuts",
 						"type": "string[]"
 					}
 				],

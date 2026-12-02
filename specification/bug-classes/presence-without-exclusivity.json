@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"revision": "906c02ce37c0b8cd627a18040a745c487aef1b44",
+	"bugClass": {
+		"id": "presence-without-exclusivity",
+		"title": "Acceptance checks verify presence but not exclusivity",
+		"cause": "An acceptance check approves a candidate when the requested element is present without checking that unrelated elements are absent. It also lacks code-supplied facts describing candidate contents, so it can reject valid renderings based on unstated expectations such as styling.",
+		"criteria": "Classify a site when an acceptance or model-judged check independently exhibits either failure: it checks for a requested element but does not reject extra elements, or it imposes presentation requirements unsupported by code-supplied facts about the candidate. Look for the check construction and its supplied inputs, not merely the rendering output.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "toContain(",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "includes",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "contains",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "some",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "JSON.stringify(",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "expect",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{@each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "afterUpdate",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"acceptance",
+			"candidate",
+			"expected",
+			"actual",
+			"render",
+			"include",
+			"exclude",
+			"style",
+			"criteria",
+			"prompt"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			}
+		]
+	}
+}

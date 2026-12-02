@@ -2,7 +2,7 @@
 	"name": "build-crop-boundaries",
 	"goal": "Reject design crops that show other parts, retry with a tighter selection, and accept counts the design draws as bare numbers.",
 	"createdAt": "2026-12-02T19:21:18.897Z",
-	"updatedAt": "2026-12-02T19:27:25.318Z",
+	"updatedAt": "2026-12-02T19:33:25.151Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-02T19:33:25.151Z",
+			"evidence": "siblings-220ddf0d-4e50-411d-a58b-bfb77fe8522d.json"
 		},
 		{
 			"id": "verify",

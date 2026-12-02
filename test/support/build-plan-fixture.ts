@@ -86,8 +86,8 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  const lines=prompt.split('\\n'),rows=JSON.parse(lines.find(s=>s.startsWith('Parts: ')).slice(7));
  const id=tag=>lines.find(s=>s.includes('|'+tag+'|')).split('|')[0],again=r=>r.failed.length>0;
  const grow=await Bun.file(import.meta.dir+'/grow-retry').exists();
- const pick={'Send button':r=>again(r)?'button':'Empty sample','Page title':r=>again(r)?(grow||model.includes('sonnet')?'main':'h1'):'header','Unread count':r=>again(r)?'p':'span'};
- output={items:rows.map(r=>({name:r.name,ids:[id(pick[r.name]?.(r)??'main')]}))};
+ const pick={'Send button':r=>again(r)?'button':'Empty sample','Page title':r=>again(r)?(grow||model.includes('sonnet')?'main':'h1'):'header','Unread count':r=>again(r)?'p':model.includes('haiku')?['h1','span']:'span'};
+ output={items:rows.map(r=>({name:r.name,ids:[pick[r.name]?.(r)??'main'].flat().map(id)}))};
 }else if(prompt.startsWith('Inspect each crop')&&images.length){
  const rows=JSON.parse(prompt.split('\\n').find(s=>s.startsWith('Rows: ')).slice(6));
  const flag=name=>Bun.file(import.meta.dir+'/'+name).exists(),wrong=await flag('reject-visual'),crowded=await flag('reject-extra');
