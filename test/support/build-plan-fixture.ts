@@ -35,7 +35,10 @@ export const noteScreens = [
 	'ExampleMacroNote.html'
 ];
 /** A second approved page of the same canvas and review, pinned to its web screen. */
-export async function seedNoteApproval(root: string, revision: string, blob: string) {
+export async function seedNoteApproval(root: string, git: (...args: string[]) => string) {
+	const [web, phone] = noteScreens.map((file) => 'designs/example/' + file);
+	const revision = git('rev-parse', 'HEAD'),
+		blob = git('rev-parse', 'HEAD:' + web);
 	await writeFile(
 		join(root, 'specification/features/planned/example-note.md'),
 		[
@@ -52,6 +55,9 @@ export async function seedNoteApproval(root: string, revision: string, blob: str
 			''
 		].join('\n')
 	);
+	git('add', 'specification');
+	git('commit', '-qm', 'approved design requests');
+	return [web, phone];
 }
 export async function seedApproval(root: string, revision: string, blob: string) {
 	const dir = join(root, 'specification/features/planned');

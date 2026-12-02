@@ -5,7 +5,6 @@ import { runHarness } from './support/cli';
 import { withTempRepo } from './support/temporary';
 import {
 	artboard,
-	noteScreens,
 	seedArtboard,
 	seedApproval,
 	seedNoteApproval
@@ -42,20 +41,15 @@ test(
 			await seedArtboard(root);
 			git('add', '.');
 			git('commit', '-qm', 'design canvas');
-			const revision = git('rev-parse', 'HEAD');
-			const env = await seedApproval(root, revision, git('rev-parse', 'HEAD:' + artboard));
-			const web = 'designs/example/' + noteScreens[0];
-			await seedNoteApproval(root, revision, git('rev-parse', 'HEAD:' + web));
-			git('add', 'specification');
-			git('commit', '-qm', 'approved design requests');
-			await runHarness(['design', 'page', 'ExampleNotePage'], root, true, env);
-			const saved = JSON.parse(
-				await readFile(join(root, 'designs/pages/ExampleNotePage.json'), 'utf8')
+			const env = await seedApproval(
+				root,
+				git('rev-parse', 'HEAD'),
+				git('rev-parse', 'HEAD:' + artboard)
 			);
-			expect(saved.artboards.map((a: { path: string }) => a.path)).toEqual([
-				web,
-				'designs/example/' + noteScreens[1]
-			]);
+			const screens = await seedNoteApproval(root, git);
+			await runHarness(['design', 'page', 'ExampleNotePage'], root, true, env);
+			const saved = await readFile(join(root, 'designs/pages/ExampleNotePage.json'), 'utf8');
+			expect(JSON.parse(saved).artboards.map((a: { path: string }) => a.path)).toEqual(screens);
 		}),
 	30000
 );
