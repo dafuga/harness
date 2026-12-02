@@ -1,0 +1,107 @@
+{
+	"artboard": "designs/lists/ListsDesktop.html",
+	"artboardBlob": "482b61724b6ce8077ab1cf4a032f0d1226d75b50",
+	"revision": "509ba4b81c548300bbe6e6f18ada0dc5884e3c2d",
+	"crops": {
+		"lists-index.png": {
+			"selector": "main.content",
+			"rect": {
+				"x": 220,
+				"y": 64,
+				"width": 1220,
+				"height": 836
+			},
+			"blob": "e61ea6045a715dfb4348d8f9df404278b42d30df"
+		},
+		"summary.png": {
+			"selector": ".actions",
+			"rect": {
+				"x": 252,
+				"y": 88,
+				"width": 1156,
+				"height": 44
+			},
+			"blob": "4693bfe6828df28e8925ce39b87f7d6ca19d93b9"
+		},
+		"grid.png": {
+			"selector": ".lgrid",
+			"rect": {
+				"x": 252,
+				"y": 156,
+				"width": 1156,
+				"height": 366
+			},
+			"blob": "88ae1643b77e029303901c4991bda58ea06a7969"
+		},
+		"list-card.png": {
+			"selector": ".lcard",
+			"rect": {
+				"x": 252,
+				"y": 156,
+				"width": 377.328125,
+				"height": 114
+			},
+			"blob": "6a64f9147334c33e7665b0d3a81427f2fc5b47e4"
+		},
+		"area-tag.png": {
+			"selector": ".lcard .sc",
+			"rect": {
+				"x": 269,
+				"y": 234,
+				"width": 74.46875,
+				"height": 18
+			},
+			"blob": "aa203482d723443536894b6fd3d1b574f02beeb8"
+		},
+		"card-frame.png": {
+			"selector": ".lcard:nth-child(2)",
+			"rect": {
+				"x": 641.328125,
+				"y": 156,
+				"width": 377.328125,
+				"height": 114
+			},
+			"blob": "6cb70c786c0fac88419149f79fbf168506ca239a"
+		},
+		"section-heading.png": {
+			"selector": ".lcard .lhead h3",
+			"rect": {
+				"x": 269,
+				"y": 174,
+				"width": 243.796875,
+				"height": 22
+			},
+			"blob": "8846e6ec415e1486d37d14fd386a10010d3e0f60"
+		},
+		"progress.png": {
+			"selector": ".lcard .prog",
+			"rect": {
+				"x": 269,
+				"y": 207,
+				"width": 343.328125,
+				"height": 16
+			},
+			"blob": "88b3991140a81fa69df7b827079873798f24011c"
+		},
+		"status-chip.png": {
+			"selector": ".lcard .lhead .chip",
+			"rect": {
+				"x": 520.796875,
+				"y": 175.296875,
+				"width": 65.53125,
+				"height": 19.390625
+			},
+			"blob": "5e1594add40b484287218c26d541d0771978bc4d"
+		},
+		"new-list.png": {
+			"selector": ".actions .btn",
+			"rect": {
+				"x": 1303.09375,
+				"y": 88,
+				"width": 104.90625,
+				"height": 44
+			},
+			"blob": "74122c385d0a8127c939279de66bd0ad3f1863b9"
+		}
+	}
+}

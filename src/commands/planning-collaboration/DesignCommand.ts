@@ -1,4 +1,5 @@
 // @harness-uid u_mivrfzcqpq
+import { BuildCommand } from '../development-tooling/BuildCommand';
 import type { Command } from 'commander';
 import { registerDesignEdits } from './design-command/registerDesignEdits';
 import { registerDesignOutput } from './design-command/registerDesignOutput';
@@ -10,6 +11,7 @@ export class DesignCommand {
 			.command('design')
 			.description('Author, list and render design canvases of HTML artboards in designs/.')
 			.option('--root <path>', 'Project root holding designs/.', process.cwd());
+		new BuildCommand().registerMode(design, 'design');
 		registerDesignEdits(design);
 		registerDesignOutput(design);
 	}

@@ -54,3 +54,7 @@ export function assertOfflineEnvironment(env: Record<string, string | undefined>
 		);
 	}
 }
+
+export function buildEstimate(kind: BuildKind) {
+	return { component: [2, 3], page: [5, 5], feature: [9, 13] }[kind];
+}

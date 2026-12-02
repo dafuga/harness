@@ -37,7 +37,16 @@ const receiptSchema = z.object({
 	budgetUsd: z.number().positive(),
 	costUsd: z.number().nonnegative(),
 	inventoryMinutes: z.number().nonnegative(),
-	status: z.enum(['recording-inventory', 'awaiting-design', 'cancelled']),
+	status: z.enum([
+		'recording-inventory',
+		'awaiting-design',
+		'routing-design',
+		'design-routed',
+		'cancelled'
+	]),
+	designRoute: z
+		.object({ item: z.string(), model: z.string(), cli: z.string(), effort: z.string() })
+		.optional(),
 	designTier: z.enum(['variant', 'page', 'core']).optional(),
 	stages: z.array(
 		z.enum([

@@ -8,8 +8,13 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/commands/planning-collaboration/DesignCommand.ts"],
-		"symbols": ["DesignCommand", "DesignCommand.register"]
+		"source": [
+			"src/commands/planning-collaboration/DesignCommand.ts"
+		],
+		"symbols": [
+			"DesignCommand",
+			"DesignCommand.register"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -55,6 +60,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "command.planning-collaboration-design-command-register-design-edits",
 			"via": "import",
