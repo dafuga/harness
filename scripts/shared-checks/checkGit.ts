@@ -20,8 +20,11 @@ export function checkGit(repo: string, args: string[], input?: string): string {
 		}
 	);
 	if (child.error) throw child.error;
-	if (child.status !== 0)
-		throw new ExpectedCliError(`git ${args[0]} exited ${child.status ?? child.signal}`);
+	if (child.status !== 0) {
+		const stderr = child.stderr?.trim();
+		const detail = stderr ? `: ${stderr}` : '';
+		throw new ExpectedCliError(`git ${args[0]} exited ${child.status ?? child.signal}${detail}`);
+	}
 	return child.stdout.trimEnd();
 }
 
