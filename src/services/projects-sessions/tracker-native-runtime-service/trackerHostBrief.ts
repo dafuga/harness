@@ -9,7 +9,9 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerHostTarget } from './trackerHostLaunch.types';
 import { floorReasons, projectOf } from '../../../utils/agents-providers/classifyTrackerTask';
+import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
 import { mockModePlanningRule } from '../../../utils/agents-providers/mockModePlanningRule';
+import { formatTrackerDesignBrief } from './trackerDesignBrief';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 import { trackerAskOptionsRule } from './trackerAskOptionsRule';
 import { trackerAutomationBrowserRule } from './trackerAutomationBrowserRule';
@@ -41,11 +43,22 @@ const launchRules = [
 export function formatTrackerHostBrief(
 	item: TrackerItem,
 	completion: string,
+	options: { recovery?: boolean; cpuBudget?: number; launch?: string } = {}
+): string {
+	if (trackerTaskType(item) === 'design') {
+		return formatTrackerDesignBrief(item, completion, options);
+	}
+	return formatStandardHostBrief(item, completion, options);
+}
+
+function formatStandardHostBrief(
+	item: TrackerItem,
+	completion: string,
 	{
 		recovery = false,
 		cpuBudget,
 		launch
-	}: { recovery?: boolean; cpuBudget?: number; launch?: string } = {}
+	}: { recovery?: boolean; cpuBudget?: number; launch?: string }
 ): string {
 	const id = item.id.slice(0, 6);
 	const risks = floorReasons(item);

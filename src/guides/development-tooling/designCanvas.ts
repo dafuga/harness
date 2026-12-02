@@ -6,12 +6,11 @@ export const designCanvasGuide: Guide = {
 	summary:
 		'Design canvases: folders of fixed-size HTML artboards under designs/, authored by any agent with harness design and reviewed in pull requests.',
 	steps: [
+		'Read designs/_kit/README.md and reuse designs/_kit/tokens.css and chrome.html instead of searching old attempts.',
 		'Run harness design list, then harness design new <canvas> --title "<title>" if the screens have no canvas yet.',
-		'Add each screen and state: harness design add <canvas> <Name> --size desktop|tablet|mobile|WIDTHxHEIGHT --title "<title>" [--from page.html, or - for standard input].',
-		'Change one with harness design update <canvas> <Name> [--from page.html] [--title ...] [--order n] [--at x,y|row]. Editing the files by hand is fine too; harness design list <canvas> reports any problem.',
-		'Run harness design render <canvas> and look at the PNGs in output/designs/<canvas>/ before calling a design done. Put them in the pull request description.',
-		'Commit designs/<canvas>/ and land it in a pull request. The Hub shows a branch’s version at /projects/<id>/designs/<canvas>?branch=<branch>.',
-		'To show a plan its screens, push, then run harness design attach <canvas> --item <tracker id> --stage detail|design [--viewer https://<hub>/projects/<id>].'
+		'Write each generator file once (fewer, fuller edits), then add screens with harness design add <canvas> <Name> --size desktop|tablet|mobile|WIDTHxHEIGHT --title "<title>" [--from page.html, or - for standard input].',
+		'Run harness design render <canvas>, group PNGs with bun designs/_kit/montage.ts <canvas>, inspect the montages, and apply one fix pass before calling a design done.',
+		'Deliver in one command: write flag question/options/summary JSON to a file and run harness design deliver <canvas> --item <tracker id> --flag-file <path> (renders, commits, pushes, opens PR, attaches canvas, lands, and flags).'
 	],
 	rules: [
 		'An artboard is one self-contained file with <meta name="artboard-size" content="WIDTHxHEIGHT">. Styles are inline; images and fonts are data: URLs.',
