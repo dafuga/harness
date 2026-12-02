@@ -113,6 +113,10 @@ export function chipNeighbours(page: Page): Promise<ChipNeighbours[]> {
 
 const closest = 2.5;
 
+/** A chip is small; a painted panel beside another panel is layout, not a chip. */
+const chipSized = (chip: ChipNeighbours) =>
+	chip.bottom - chip.top <= 48 && chip.right - chip.left <= 240;
+
 /** Plain text on the chip's own line: a neighbour that is itself a chip keeps its own padding. */
 const plainBeside = (chip: ChipNeighbours, label: ChipLabel | undefined): label is ChipLabel =>
 	Boolean(label?.text) && !label!.painted && label!.bottom > chip.top && label!.top < chip.bottom;
@@ -123,7 +127,7 @@ const plainBeside = (chip: ChipNeighbours, label: ChipLabel | undefined): label 
  * @pure
  */
 export function touchingPair(chips: ChipNeighbours[]): [string, string] | undefined {
-	for (const chip of chips) {
+	for (const chip of chips.filter(chipSized)) {
 		const { after, before } = chip;
 		if (plainBeside(chip, after) && after.left - chip.right < closest)
 			return [chip.text, after.text];
