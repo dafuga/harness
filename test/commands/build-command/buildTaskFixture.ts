@@ -66,6 +66,7 @@ export function fakePorts(
 			return { module: `hub.${title}`, commit: 'c0ffee' };
 		},
 		retry: async (task) => void calls.push(`retry ${task}`),
+		land: async (commit) => void calls.push(`land ${commit}`),
 		feature: async (input) => void calls.push(`feature ${input.id}`),
 		add: async (input) => {
 			calls.push(`add ${String(input.id)}`);

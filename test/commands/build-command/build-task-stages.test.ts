@@ -21,13 +21,17 @@ describe('bottom-up task build', () => {
 	test('every part gets its own contract, Haiku code turn and tester, leaves first', async () => {
 		const fake = fakePorts();
 		const { result, saved, stages } = await run(receiptFixture(), fake);
-		expect(fake.calls.slice(0, 5)).toEqual([
+		expect(fake.calls.slice(0, 6)).toEqual([
 			'feature build-zv81my49pj',
 			'register packages/hub/src/components/shared-primitives/Pill.svelte',
 			'add build-zv81my49pj-pill',
 			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts',
+			// The next part builds on this one, so its checkpoint lands on the build branch first.
+			'land beef',
 			'register packages/hub/src/components/shared-primitives/ListRow.svelte'
 		]);
+		expect(fake.calls.filter((call) => call === 'land beef')).toHaveLength(5);
+		expect(result.taskBuild!.parts.every((part) => part.landed)).toBe(true);
 		expect(works(fake.calls)).toEqual([
 			'hub.Pill',
 			'hub.ListRow',
@@ -129,5 +133,27 @@ describe('task build continue', () => {
 		]);
 		expect(works(again.calls)).toHaveLength(4);
 		expect(result.status).toBe('built');
+	});
+});
+
+describe('task build landing', () => {
+	test('continue lands a passed part whose checkpoint never reached the build branch', async () => {
+		const receipt = receiptFixture();
+		const pill = receipt.taskBuild!.parts[0];
+		pill.checkpoint = 'cafe';
+		pill.stages = [
+			{
+				stage: 'tester',
+				actor: 'harness task check',
+				result: 'pass',
+				detail: '',
+				minutes: 1,
+				costUsd: 0
+			}
+		];
+		const fake = fakePorts();
+		await run(receipt, fake);
+		expect(fake.calls[0]).toBe('land cafe');
+		expect(works(fake.calls)[0]).toBe('hub.ListRow');
 	});
 });

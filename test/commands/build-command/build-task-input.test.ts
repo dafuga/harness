@@ -77,6 +77,9 @@ describe('build part briefs', () => {
 		const pill = taskInputSchema.parse(buildTaskInput(plan, built, built.parts[0], 'hub.pill'));
 		expect(pill.instructions).toContain(`Design crop: ${plan.folder}/shared-1.png`);
 		expect(pill.instructions).toContain('Composes: none');
+		// A part takes what it shows as props, so the part that composes it can pass real data.
+		expect(pill.instructions).toContain('Take every value it shows as a typed prop');
+		expect(pill.instructions).toContain('packages/reports/src/lib/styles/app-tokens.css');
 	});
 
 	test('a workspace test runs through its own test entrypoint, a root test under Vitest', () => {
