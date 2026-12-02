@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import {
 	proposeDesignPlan,
@@ -11,9 +13,13 @@ import {
 import { elementText } from './designCropCandidates';
 import type { Elements } from './designCropCandidates.types';
 import type { DesignPicture } from './designPlanPictures';
+import { settleSharedParts } from './settleSharedParts';
+import type { SharedPart } from './settleSharedParts.types';
 export type BoardDesign = { picture: DesignPicture; elements: Elements };
 const guidance =
 	'Use plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.';
+const sharedPrompt =
+	'Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or meter; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.';
 function distinct(names: string[]) {
 	const seen = new Set<string>();
 	const twice = names.filter((n) => seen.size === seen.add(n.toLowerCase()).size);
@@ -74,31 +80,33 @@ export async function runDesignStages(
 	return { data, main, shared, steps: session.attempts, crops: [] as DesignPicture[] };
 }
 
-function sharedComponents(
+async function sharedComponents(
 	session: ReturnType<typeof stageSession>,
 	inventory: string,
 	owners: string[],
 	library: BoardDesign[]
 ) {
 	const lib = library.map((b) => ({ name: b.picture.name, inventory: elementText(b.elements) }));
-	const names = lib.map((l) => l.name);
+	const settle = (parts: SharedPart[]) =>
+		settleSharedParts(
+			parts,
+			owners,
+			lib.map((l) => l.name)
+		);
 	let required: string[] = [];
-	return proposeDesignPlan(
+	const proposed = await proposeDesignPlan(
 		session,
 		{
 			stage: 'shared',
 			schema: sharedStage,
 			images: [],
-			prompt: [
-				'Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or meter; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.',
-				guidance,
-				inventory,
-				'Page sections ' + JSON.stringify(owners),
-				'Design library ' + JSON.stringify(lib)
-			].join('\n')
+			prompt: [sharedPrompt, guidance, inventory, 'Page sections ' + JSON.stringify(owners)]
+				.concat('Design library ' + JSON.stringify(lib))
+				.join('\n')
 		},
 		(r) => {
-			const parts = r.components.map((x) => x.name);
+			// Names, owners and library fields are settled by code; only what code cannot decide goes back to a model.
+			const parts = settle(r.components).components.map((x) => x.name);
 			distinct([...owners, ...parts]);
 			if (required.some((n) => !parts.includes(n)))
 				throw new ExpectedCliError(
@@ -106,16 +114,12 @@ function sharedComponents(
 						required.join(', ')
 				);
 			required = parts;
-			for (const p of r.components) {
-				if (
-					(p.library && !names.includes(p.library)) ||
-					(p.decision === 'new') !== !p.library ||
-					p.usedBy.some((n) => n === p.name || ![...owners, ...parts].includes(n))
-				)
-					throw new ExpectedCliError(
-						'Repair owner and library fields for ' + p.name + '; preserve the inventory.'
-					);
-			}
 		}
 	);
+	const settled = settle(proposed.components);
+	await writeFile(
+		join(session.run, 'shared-settled.json'),
+		JSON.stringify(settled, null, 2) + '\n'
+	);
+	return { components: settled.components };
 }

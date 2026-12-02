@@ -54,7 +54,7 @@ test(
 			);
 			expect(result.generation.artboardBlob).toBe(blob);
 			expect(result.sourceRevision).toBeUndefined();
-			expect(result.shared[0]).toMatchObject({ name: 'Send button', designMatch: 'Action button' });
+			checkSharedBookkeeping(result.shared);
 			expect(result.data[0]).toMatchObject({
 				name: 'Message delivery',
 				status: 'Implied by design'
@@ -76,7 +76,7 @@ test(
 			await checkRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 5,
+				pictures: 6,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
@@ -102,6 +102,24 @@ test(
 		}),
 	90000
 );
+
+type SharedRow = { name: string; decision: string; designMatch: unknown; usedBy: string[] };
+// Names, users and library fields the first model got slightly wrong are settled by code.
+function checkSharedBookkeeping(shared: SharedRow[]) {
+	expect(shared.map((s) => [s.name, s.decision, s.designMatch])).toEqual([
+		['Send button', 'reuse', 'Action button'],
+		['Page title', 'new', null],
+		['Unread count', 'new', null],
+		['Message actions component', 'new', null]
+	]);
+	// A user that names no listed part falls back to the page itself.
+	expect(shared.map((s) => s.usedBy.join())).toEqual([
+		'Message actions',
+		'Message actions',
+		'ExamplePage',
+		'Message actions'
+	]);
+}
 
 async function checkModelReceipts(file: (name: string) => string) {
 	for (const stage of ['data', 'main', 'shared']) {
@@ -162,7 +180,8 @@ async function checkVisualReview(file: (name: string) => string) {
 		'Message actions',
 		'Send button',
 		'Page title',
-		'Unread count'
+		'Unread count',
+		'Message actions component'
 	]);
 	expect(check.visual[2]).toMatchObject({
 		verdict: 'fixed',

@@ -2,7 +2,7 @@
 	"name": "build-crop-loose-text",
 	"goal": "Cut a title alone when it shares its heading element with a breadcrumb, and keep the review table when the last model answers incompletely.",
 	"createdAt": "2026-12-02T20:09:57.367Z",
-	"updatedAt": "2026-12-02T20:21:47.622Z",
+	"updatedAt": "2026-12-02T20:24:20.674Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-02T20:24:20.674Z",
+			"evidence": "The same unchanged bun x vitest run test/build-command.test.ts passed 2/2 at 8269445c2, recorded with loop record --phase green. With only the loose-text half applied, the same test failed on the omit-selection case with 'Error: Return each exact part name once and in the supplied order.'"
 		},
 		{
 			"id": "siblings",

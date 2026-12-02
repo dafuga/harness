@@ -72,7 +72,8 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
 }else if(prompt.startsWith('Step 2.')&&prompt.includes('Message delivery')){
  output={sections:[{name:'Message actions',description:'Actions for this message.'}]};
 }else if(prompt.startsWith('Step 3.')&&prompt.includes('Message actions')&&prompt.includes('Action button')){
- output={components:[{name:'Send button',description:'Send the message.',usedBy:['Message actions'],decision:'reuse',library:'Action button'},{name:'Page title',description:'The page heading.',usedBy:['Message actions'],decision:'new',library:''},{name:'Unread count',description:'How many messages are unread.',usedBy:['Message actions'],decision:'new',library:''}]};
+  // Bookkeeping slips that code settles without another model: letter case, a self reference, a missing sheet, a section's name.
+ output={components:[{name:'Send button',description:'Send the message.',usedBy:['Message actions'],decision:'reuse',library:'action button'},{name:'Page title',description:'The page heading.',usedBy:['message actions','Page title'],decision:'new',library:''},{name:'Unread count',description:'How many messages are unread.',usedBy:['Missing part'],decision:'adapt',library:''},{name:'Message actions',description:'The strip of actions as a reusable part.',usedBy:['Message actions'],decision:'new',library:''}]};
 }else if(prompt.startsWith('Select rendered elements')){
  const lines=prompt.split('\\n'),rows=JSON.parse(lines.find(s=>s.startsWith('Parts: ')).slice(7));
  // Without a row for the title text alone, the pretend model can only pick the whole heading again.
@@ -99,7 +100,7 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  output={items:rows.map(r=>{const[problem,reason]=judge(r);return r.contains?{name:r.name,problem,reason}:{name:r.name,ok:problem==='none',reason};})};
  if(await flag('omit-verdict')&&model.includes('opus'))output={items:[]};
 }else process.exit(4);
-if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='new';
+if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='unsure';
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
 console.log(JSON.stringify({type:'result',structured_output:output,total_cost_usd:0,modelUsage:{[model]:{}}}));`;
 async function providerFixtures(root: string, tracker: unknown) {

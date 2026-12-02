@@ -144,9 +144,18 @@ async function verify(c: Context, rows: Row[], round: number, offset: number) {
 		row.problem = finding.problem;
 		row.ok = row.problem === 'none';
 		row.reason = finding.reason;
-		row.model = c.session.attempts.at(-1)!.model;
+		row.model = c.session.attempts.filter((a) => a.stage === stage).at(-1)!.model;
 		if (!row.ok) row.priorFailures.push(row.problem + ': ' + row.reason);
 		if (row.problem === 'extra') row.crowded.push(box(row.picture));
+	}
+}
+/** Checks crops five to a call, four calls at a time; every call ends before a failure is raised. */
+async function verifyAll(c: Context, pending: Row[], round: number) {
+	const starts = pending.map((_, i) => i).filter((i) => i % 5 === 0);
+	for (let n = 0; n < starts.length; n += 4) {
+		const calls = starts.slice(n, n + 4).map((i) => verify(c, pending.slice(i, i + 5), round, i));
+		const failed = (await Promise.allSettled(calls)).find((r) => r.status === 'rejected');
+		if (failed) throw failed.reason;
 	}
 }
 function receipt(r: Row) {
@@ -183,7 +192,7 @@ export async function reviewDesignCrops(c: Context, labels: Label[]) {
 			pending.filter((r) => r.file !== c.board.file),
 			round
 		);
-		for (let i = 0; i < pending.length; i += 5) await verify(c, pending.slice(i, i + 5), round, i);
+		await verifyAll(c, pending, round);
 		const failures = pending.filter((r) => !r.ok).map(receipt);
 		await writeFile(
 			join(c.session.run, 'content-check-' + round + '.json'),

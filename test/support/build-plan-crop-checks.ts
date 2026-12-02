@@ -37,6 +37,8 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	expect
 		.soft((await read('step-elements-1-1.json')).validation)
 		.toContain('inside the rejected crop');
+	// The sixth crop is checked by a second call running beside the first.
+	expect.soft((await read('step-vision-check-0-5-1.json')).validation).toBe('passed');
 	const review: string = (await read('step-vision-check-0-0-1.json')).inputs.prompt;
 	expect.soft(review).toContain('"contains":["h1: Inbox","a: Mail /","button: Send"]');
 	expect.soft(review).toContain('"contains":["span: 7"]');
