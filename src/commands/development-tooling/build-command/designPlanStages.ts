@@ -85,7 +85,7 @@ function sharedComponents(
 			schema: sharedStage,
 			images: [],
 			prompt: [
-				'Step 3. Enumerate the shared components within these sections. Include visible shared frames, headings, tables, rows, chips, status badges, meters, controls and icon-only actions where present. Start by comparing the design library. Use reuse or adapt with the exact matching library name, otherwise new and an empty library. For usedBy use exact names of sections or component rows.',
+				'Step 3. Enumerate the shared components within these sections. Walk each section from top to bottom and name every reusable kind of part once, however small: the card or panel frame that boxes content, separately from what it holds; each list, and separately its repeated row; label and value pairs; section headings; chips, tags and status badges; meters; text inputs; toggles; tables; and each distinct button, including add buttons and icon-only actions. List a part even when the library already draws it. Start by comparing the design library. Use reuse or adapt with the exact matching library name, otherwise new and an empty library. For usedBy use exact names of sections or component rows.',
 				guidance,
 				inventory,
 				'Page sections ' + JSON.stringify(owners),
