@@ -24,7 +24,7 @@ test(
 );
 
 test(
-	'design saves the approved pictures and page-name-only planning uses three isolated visual inputs',
+	'design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels',
 	() =>
 		withTempRepo(async ({ root, git }) => {
 			await seedArtboard(root);
@@ -59,9 +59,21 @@ test(
 			expect(
 				result.generation.steps
 					.map((s: { stage: string }) => s.stage)
-					.filter((s: string) => !s.startsWith('vision-'))
+					.filter((s: string) => ['data', 'main', 'shared'].includes(s))
 			).toEqual(['data', 'main', 'shared']);
 			const file = (name: string) => join(root, result.imageFolder, name);
+			const publication = JSON.parse(await readFile(file('publication.json'), 'utf8'));
+			expect(git('rev-parse', publication.ref)).toBe(publication.commit);
+			expect(git('show', publication.commit + ':' + result.imageFolder + '/plan.md')).toBe(
+				(await readFile(file('plan.md'), 'utf8')).trim()
+			);
+			const selection = JSON.parse(await readFile(file('step-elements-0-1.json'), 'utf8'));
+			expect(selection.inputs.images).toEqual([]);
+			expect(
+				selection.output.items.every((r: { ids: string[] }) =>
+					r.ids.every((id) => /^e\d+$/.test(id))
+				)
+			).toBe(true);
 			await checkVisualReview(file);
 			await checkModelReceipts(file);
 			await checkRetry(root, env);
@@ -74,14 +86,14 @@ test(
 			await checkRejectedCrop(root, env);
 			await checkStale(root, env);
 		}),
-	45000
+	90000
 );
 
 async function checkModelReceipts(file: (name: string) => string) {
 	for (const stage of ['data', 'main', 'shared']) {
 		const receipt = JSON.parse(await readFile(file('step-' + stage + '-1.json'), 'utf8'));
 		expect(receipt.validation).toBe('passed');
-		expect(receipt.inputs.images.length).toBe(stage === 'shared' ? 3 : 1);
+		expect(receipt.inputs.images.length).toBe(0);
 		expect(receipt.measurement).toMatchObject({
 			stage,
 			model: 'claude-haiku-5-5',
@@ -99,7 +111,7 @@ async function checkRetry(root: string, env: Record<string, string>) {
 	);
 	expect(
 		run.generation.steps
-			.filter((s: { stage: string }) => !s.stage.startsWith('vision-'))
+			.filter((s: { stage: string }) => ['data', 'main', 'shared'].includes(s.stage))
 			.map((s: { stage: string; model: string }) => [s.stage, s.model])
 	).toEqual([
 		['data', 'claude-haiku-5-5'],
@@ -138,7 +150,7 @@ async function checkVisualReview(file: (name: string) => string) {
 	]);
 	expect(check.visual[2]).toMatchObject({
 		verdict: 'fixed',
-		model: 'claude-haiku-5-5',
+		model: 'claude-sonnet-5-5',
 		image: 'shared-0.png'
 	});
 	expect(check.visual.every((r: { reason: string }) => r.reason.length > 0)).toBe(true);

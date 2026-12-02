@@ -14,7 +14,13 @@ export async function planTarget(kind: BuildKind, name: string, options: BuildOp
 	const budget = Number(options.budgetUsd ?? 5);
 	if (!Number.isFinite(budget) || budget <= 0)
 		throw new ExpectedCliError('Plan budget must be positive.');
-	const plan = await generateDesignPlan(name, process.cwd(), budget, kind);
+	const plan = await generateDesignPlan(
+		name,
+		process.cwd(),
+		budget,
+		kind,
+		Boolean(options.verbose || options.json)
+	);
 	return options.json || options.verbose ? plan : formatDesignOnlyPlan(plan);
 }
 async function reviewedDesign(kind: BuildKind, name: string) {

@@ -1,2 +1,0 @@
-Plan model: claude-sonnet-5-5 (medium); tier variant
-Plan model receipt: {"model":"claude-sonnet-5-5","effort":"medium","costUsd":0.049676,"minutes":0.23613552375,"usage":{"input_tokens":14133,"output_tokens":2141,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0}}}

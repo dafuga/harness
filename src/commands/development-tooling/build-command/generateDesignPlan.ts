@@ -1,6 +1,8 @@
 // @harness-uid u_kw7hf3onif
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
+import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/EvidenceTreeAdapter';
+import { ExpectedCliError } from '../../../core/errors';
 import { tmpdir } from 'node:os';
 import type { Page } from '@playwright/test';
 import { inspectPlanBoard } from './designPlanArtboard';
@@ -30,14 +32,15 @@ async function capture(page: Page, design: Design, kind: 'artboards' | 'library'
 				: { width: 1440, height: 900 }
 		);
 		const image = await page.screenshot({ animations: 'disabled' });
-		pictures.push(
-			await savePicture(
+		pictures.push({
+			elements: await renderedCropBoxes(page),
+			picture: await savePicture(
 				run,
 				(kind === 'artboards' ? 'artboard' : 'library') + '-' + i + '.png',
 				item.name,
 				image
 			)
-		);
+		});
 	}
 	return pictures;
 }
@@ -45,7 +48,8 @@ export async function generateDesignPlan(
 	name: string,
 	root: string,
 	budget: number,
-	kind: BuildKind = 'page'
+	kind: BuildKind = 'page',
+	verbose = false
 ) {
 	const design = await readPageDesign(root, name, kind);
 	const folder = join(root, 'output/build-plans', encodeURIComponent(name));
@@ -56,24 +60,21 @@ export async function generateDesignPlan(
 		return await inspectPlanBoard(root, '<html></html>', async (page) => {
 			const boards = await capture(page, design, 'artboards', run);
 			const library = await capture(page, design, 'library', run);
-			const input = { name, cwd, budget };
-			const stages = await runDesignStages(input, page, run, { boards, library });
-			await page.setViewportSize({ width: boards[0].width, height: boards[0].height });
-			await page.setContent(await design.tree.read(design.artboards[0].path), {
-				waitUntil: 'load'
-			});
+			const input = { name, cwd, budget, verbose };
+			const stages = await runDesignStages(input, run, boards, library);
+			const primary = boards[0];
+			await writeFile(join(run, 'elements.json'), JSON.stringify(primary.elements, null, 2) + '\n');
 			const review = await reviewDesignCrops(
 				{
 					page,
 					session: { input, run, attempts: stages.steps },
-					board: boards[0],
-					boxes: await renderedCropBoxes(page)
+					board: primary.picture,
+					elements: primary.elements
 				},
-				stages.crops,
 				[
-					{ name, description: 'The whole primary page' },
-					...stages.main.sections,
-					...stages.shared.components
+					{ name, description: 'The entire primary page', file: primary.picture.file },
+					...stages.main.sections.map((x, i) => ({ ...x, file: 'main-' + i + '.png' })),
+					...stages.shared.components.map((x, i) => ({ ...x, file: 'shared-' + i + '.png' }))
 				]
 			);
 			return savePlan({ name, root, run }, design, stages, review);
@@ -92,7 +93,8 @@ async function savePlan(
 	const result = designResult(name, design, stages, relative(root, run));
 	const tableText = formatDesignOnlyPlan(result);
 	await writeFile(join(run, 'plan.txt'), tableText + '\n');
-	const check = { ...(await checkDesignPlan(run, result, tableText)), visual: review.visual };
+	await writeFile(join(run, 'plan.md'), formatDesignOnlyPlan(result, true) + '\n');
+	const check = await checkDesignPlan(run, result, tableText, review.visual);
 	await writeFile(join(run, 'check.json'), JSON.stringify(check, null, 2) + '\n');
 	const inputs = {
 		manifest: design.manifest,
@@ -113,6 +115,7 @@ async function savePlan(
 			2
 		) + '\n'
 	);
+	await publishRun(root, run, result.imageFolder);
 	return result;
 }
 const workflow = [
@@ -120,7 +123,11 @@ const workflow = [
 	{ step: 1, operation: 'Infer non-visual needs', executor: 'model' },
 	{ step: 2, operation: 'Identify page sections', executor: 'model' },
 	{ step: 3, operation: 'Compare shared designs', executor: 'model' },
-	{ step: 4, operation: 'Capture pictured parts', executor: 'code' },
+	{
+		step: 4,
+		operation: 'Select design elements and crop their exact union',
+		executor: 'text model and code'
+	},
 	{ step: 5, operation: 'Render tables', executor: 'code' },
 	{
 		step: 6,
@@ -173,4 +180,26 @@ export function designResult(
 		})),
 		data: data.data.map((d) => ({ ...d, status: 'Implied by design' }))
 	};
+}
+
+async function publishRun(root: string, run: string, imageFolder: string) {
+	const store = new EvidenceTreeAdapter(root);
+	const source = await store.git.run(['rev-parse', 'HEAD']);
+	const names = await readdir(run);
+	const files = names.map((name) => ({
+		path: imageFolder + '/' + name,
+		content: { file: join(run, name) }
+	}));
+	const commit = await store.commit({
+		parents: [source],
+		files,
+		message: 'chore: publish command-generated design plan'
+	});
+	const ref = 'refs/harness/build-plans/' + commit;
+	if (!(await store.advance(ref, commit, undefined)))
+		throw new ExpectedCliError('Could not publish the generated plan evidence.');
+	await writeFile(
+		join(run, 'publication.json'),
+		JSON.stringify({ source, commit, ref, imageFolder }, null, 2) + '\n'
+	);
 }

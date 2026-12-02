@@ -7,7 +7,7 @@ export async function seedArtboard(root: string) {
 	await mkdir(dir, { recursive: true });
 	await writeFile(
 		join(root, artboard),
-		'<meta name="artboard-size" content="400x200"><main style="width:200px;height:100px;border:2px solid black"><button style="margin:8px" data-unit="SOURCE_CANARY">Send</button></main>'
+		'<meta name="artboard-size" content="400x200"><main style="width:200px;height:100px;border:2px solid black"><button style="margin:8px" data-unit="SOURCE_CANARY">Send</button><div aria-label="Empty sample" style="width:60px;height:20px"></div></main>'
 	);
 	await writeFile(
 		join(dir, 'ButtonStates.html'),
@@ -71,24 +71,25 @@ async function providerFixtures(root: string, tracker: unknown) {
 	await writeFile(
 		join(dir, 'claude'),
 		`#!/usr/bin/env bun
-const msg=JSON.parse(await Bun.stdin.text()).message.content;
+const raw=await Bun.stdin.text(),msg=raw.trimStart().startsWith('{')?JSON.parse(raw).message.content:[{text:raw}];
 const prompt=msg[0].text,images=msg.slice(1),model=process.argv[process.argv.indexOf('--model')+1];
-if(/SOURCE_CANARY|designs\\/|Example\\.html|specification\\/|\\.svelte|Component catalog|Data catalog|Design nodes/.test(prompt)||images.some(i=>i.type!=='image'||i.source.media_type!=='image/jpeg'))process.exit(3);
-const box={left:0,top:0,right:500,bottom:500};
+if(/SOURCE_CANARY|designs\\/|Example\\.html|specification\\/|\\.svelte/.test(prompt)||images.some(i=>i.type!=='image'||i.source.media_type!=='image/jpeg'))process.exit(3);
+if(images.length && !prompt.startsWith('Inspect each crop'))process.exit(4);
 let output;
-if(prompt.startsWith('Step 1.')&&images.length===1){
+if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  output={data:[{name:'Message delivery',description:'Send a message.',usedBy:['Message actions']}]};
-}else if(prompt.startsWith('Step 2.')&&prompt.includes('Message delivery')&&images.length===1){
- output={sections:[{name:'Message actions',description:'Actions for this message.',box}]};
-}else if(prompt.startsWith('Step 3.')&&prompt.includes('Message actions')&&prompt.includes('Action button')&&images.length===3){
- output={components:[{name:'Send button',description:'Send the message.',cropOf:'Message actions',usedBy:['Message actions'],decision:'reuse',library:'Action button',box:{left:700,top:700,right:900,bottom:900}}]};
-}else if(prompt.startsWith('Inspect each crop') || prompt.startsWith('Select the picture')){
+}else if(prompt.startsWith('Step 2.')&&prompt.includes('Message delivery')){
+ output={sections:[{name:'Message actions',description:'Actions for this message.'}]};
+}else if(prompt.startsWith('Step 3.')&&prompt.includes('Message actions')&&prompt.includes('Action button')){
+ output={components:[{name:'Send button',description:'Send the message.',usedBy:['Message actions'],decision:'reuse',library:'Action button'}]};
+}else if(prompt.startsWith('Select rendered elements')){
+ const lines=prompt.split('\\n'),rows=JSON.parse(lines.find(s=>s.startsWith('Parts: ')).slice(7));
+ const id=tag=>lines.find(s=>s.includes('|'+tag+'|')).split('|')[0];
+ output={items:rows.map(r=>({name:r.name,ids:[id(r.name==='Send button'?(r.failed.length?'button':'Empty sample'):'main')]}))};
+}else if(prompt.startsWith('Inspect each crop')&&images.length){
  const rows=JSON.parse(prompt.split('\\n').find(s=>s.startsWith('Rows: ')).slice(6));
- if(prompt.startsWith('Select'))output={items:rows.map(r=>({row:r.row,choice:1,reason:'Visible Send button'}))};
- else {
-  const reject=await Bun.file(import.meta.dir+'/reject-visual').exists();
-  output={items:rows.map(r=>({row:r.row,ok:!(reject && r.name==='Send button'),reason:reject?'Wrong pictured control':'Visible requested design content'}))};
- }
+ const reject=await Bun.file(import.meta.dir+'/reject-visual').exists();
+ output={items:rows.map(r=>({name:r.name,ok:!(reject && r.name==='Send button'),reason:reject?'Wrong pictured control':'Visible requested design content'}))};
 }else process.exit(4);
 if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='new';
 console.log(JSON.stringify({type:'system',subtype:'init',model}));

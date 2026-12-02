@@ -38,7 +38,6 @@
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
-			"src/commands/development-tooling/build-command/planBuild.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
@@ -53,7 +52,6 @@
 			"routeBuildDesign",
 			"buildInventory",
 			"table",
-			"formatBuildPlan",
 			"buildPlanDetails",
 			"validatePictures",
 			"buildPlanInput",
@@ -73,9 +71,9 @@
 			"checkDesignPlan",
 			"CropRect",
 			"renderedCropBoxes",
-			"cropAlternatives",
-			"cutsText",
-			"alternativeSheet",
+			"Elements",
+			"elementText",
+			"elementUnion",
 			"hasVisibleDetail",
 			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
@@ -83,10 +81,7 @@
 			"designTarget",
 			"Box",
 			"DesignPicture",
-			"fullBox",
-			"assertBox",
 			"savePicture",
-			"designCrop",
 			"replaceCrop",
 			"modelPictures",
 			"dataStage",
@@ -95,6 +90,7 @@
 			"ProposalInput",
 			"stageSession",
 			"proposeDesignPlan",
+			"BoardDesign",
 			"runDesignStages",
 			"generateDesignPlan",
 			"designResult",
@@ -113,9 +109,6 @@
 			"pageComposition",
 			"savePageDesign",
 			"readPageDesign",
-			"planBuild",
-			"renderPlan",
-			"activeEntries",
 			"previewBuild",
 			"reviewDesignCrops",
 			"visibleBuildPictures"
@@ -240,25 +233,6 @@
 				"type": "string[][]",
 				"required": true,
 				"description": "Ordered string cells for the table."
-			},
-			{
-				"name": "table.limits",
-				"type": "number[]",
-				"required": true,
-				"description": "Maximum widths in characters for each column."
-			},
-			{
-				"name": "formatBuildPlan.plan",
-				"type": "Plan",
-				"required": true,
-				"description": "Resolved module graph, source evidence, stage estimates and proposed build scope."
-			},
-			{
-				"name": "formatBuildPlan.design",
-				"type": "Approved",
-				"required": false,
-				"default": "undefined",
-				"description": "Verified committed artboards and the decision that approved their source."
 			},
 			{
 				"name": "buildPlanDetails.base",
@@ -406,64 +380,30 @@
 				"required": true
 			},
 			{
+				"name": "checkDesignPlan.visual",
+				"type": "Visual[]",
+				"required": true
+			},
+			{
 				"name": "renderedCropBoxes.page",
 				"type": "Page",
 				"required": true,
 				"description": "Isolated browser page rendering the approved design."
 			},
 			{
-				"name": "cropAlternatives.layout",
-				"type": "Awaited<ReturnType<typeof renderedCropBoxes>>",
-				"required": true,
-				"description": "Visible element and text rectangles measured on the primary artboard."
+				"name": "elementText.elements",
+				"type": "Elements",
+				"required": true
 			},
 			{
-				"name": "cropAlternatives.part",
-				"type": "{ name: string; description: string; picture: DesignPicture }",
-				"required": true,
-				"description": "Named design part and its proposed rectangle."
+				"name": "elementUnion.elements",
+				"type": "Elements",
+				"required": true
 			},
 			{
-				"name": "cropAlternatives.board",
-				"type": "DesignPicture",
-				"required": true,
-				"description": "Original primary artboard image and dimensions."
-			},
-			{
-				"name": "cutsText.crop",
-				"type": "CropRect",
-				"required": true,
-				"description": "Candidate rectangle in primary artboard coordinates."
-			},
-			{
-				"name": "cutsText.ink",
-				"type": "CropRect[]",
-				"required": true,
-				"description": "Rendered text rectangles on the approved artboard."
-			},
-			{
-				"name": "alternativeSheet.page",
-				"type": "Page",
-				"required": true,
-				"description": "Isolated browser page rendering the approved design."
-			},
-			{
-				"name": "alternativeSheet.board",
-				"type": "DesignPicture",
-				"required": true,
-				"description": "Original primary artboard image and dimensions."
-			},
-			{
-				"name": "alternativeSheet.rects",
-				"type": "CropRect[]",
-				"required": true,
-				"description": "Candidate rectangles in numbered display order."
-			},
-			{
-				"name": "alternativeSheet.dest",
-				"type": "{ run: string; file: string }",
-				"required": true,
-				"description": "Run directory and filename for the generated contact sheet."
+				"name": "elementUnion.ids",
+				"type": "string[]",
+				"required": true
 			},
 			{
 				"name": "hasVisibleDetail.page",
@@ -482,6 +422,12 @@
 				"type": "ReturnType<typeof designResult>",
 				"required": true,
 				"description": "Plan generated from approved visual artifacts."
+			},
+			{
+				"name": "formatDesignOnlyPlan.localLinks",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "inspectPlanBoard.root",
@@ -538,12 +484,6 @@
 				"description": "Requested command options and spending limit."
 			},
 			{
-				"name": "assertBox.box",
-				"type": "Box",
-				"required": true,
-				"description": "Normalized bounds within the supplied picture."
-			},
-			{
 				"name": "savePicture.dir",
 				"type": "string",
 				"required": true,
@@ -566,30 +506,6 @@
 				"type": "Buffer",
 				"required": true,
 				"description": "Original encoded PNG."
-			},
-			{
-				"name": "designCrop.page",
-				"type": "Page",
-				"required": true,
-				"description": "Isolated browser page for design rendering."
-			},
-			{
-				"name": "designCrop.parent",
-				"type": "DesignPicture",
-				"required": true,
-				"description": "Original design or section picture."
-			},
-			{
-				"name": "designCrop.request",
-				"type": "{ box: Box; name: string; file: string }",
-				"required": true,
-				"description": "Crop bounds, plain name and destination filename."
-			},
-			{
-				"name": "designCrop.run",
-				"type": "string",
-				"required": true,
-				"description": "Run directory for artifacts."
 			},
 			{
 				"name": "replaceCrop.page",
@@ -676,22 +592,20 @@
 				"description": "Target name, isolated model directory and spending limit."
 			},
 			{
-				"name": "runDesignStages.page",
-				"type": "Page",
-				"required": true,
-				"description": "Isolated browser page for design rendering."
-			},
-			{
 				"name": "runDesignStages.run",
 				"type": "string",
 				"required": true,
 				"description": "Run directory for artifacts."
 			},
 			{
-				"name": "runDesignStages.designs",
-				"type": "{ boards: DesignPicture[]; library: DesignPicture[] }",
-				"required": true,
-				"description": "Rendered page artboards and design-library pictures."
+				"name": "runDesignStages.boards",
+				"type": "BoardDesign[]",
+				"required": true
+			},
+			{
+				"name": "runDesignStages.library",
+				"type": "BoardDesign[]",
+				"required": true
 			},
 			{
 				"name": "generateDesignPlan.name",
@@ -717,6 +631,12 @@
 				"required": false,
 				"default": "page",
 				"description": "Named target type."
+			},
+			{
+				"name": "generateDesignPlan.verbose",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "designResult.name",
@@ -924,43 +844,6 @@
 				"description": "Named target type."
 			},
 			{
-				"name": "planBuild.kind",
-				"type": "BuildKind",
-				"required": true,
-				"description": "Requested target category, component, page or feature."
-			},
-			{
-				"name": "planBuild.name",
-				"type": "string",
-				"required": true,
-				"description": "Exact build target to resolve against the committed request or registry."
-			},
-			{
-				"name": "planBuild.root",
-				"type": "string",
-				"required": false,
-				"default": "process.cwd()",
-				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
-			},
-			{
-				"name": "renderPlan.plan",
-				"type": "PlanScope",
-				"required": true,
-				"description": "Resolved target, scope, source entries, visual bindings and data modules."
-			},
-			{
-				"name": "activeEntries.root",
-				"type": "string",
-				"required": true,
-				"description": "Checkout containing the registry."
-			},
-			{
-				"name": "activeEntries.source",
-				"type": "CommitTreeAdapter",
-				"required": true,
-				"description": "Git tree from which to read the registry."
-			},
-			{
 				"name": "previewBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -979,20 +862,13 @@
 				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
 			},
 			{
-				"name": "reviewDesignCrops.ctx",
+				"name": "reviewDesignCrops.c",
 				"type": "Context",
-				"required": true,
-				"description": "Approved artboard, page geometry, provider session and run directory."
-			},
-			{
-				"name": "reviewDesignCrops.pictures",
-				"type": "DesignPicture[]",
-				"required": true,
-				"description": "Proposed images in plan row order."
+				"required": true
 			},
 			{
 				"name": "reviewDesignCrops.labels",
-				"type": "{ name: string; description: string }[]",
+				"type": "Label[]",
 				"required": true,
 				"description": "Component names and visual descriptions in matching row order."
 			},
@@ -1368,12 +1244,6 @@
 						"type": "string[][]",
 						"required": true,
 						"description": "Ordered string cells for the table."
-					},
-					{
-						"name": "table.limits",
-						"type": "number[]",
-						"required": true,
-						"description": "Maximum widths in characters for each column."
 					}
 				],
 				"outputs": [
@@ -1381,33 +1251,6 @@
 						"name": "table",
 						"type": "unknown",
 						"description": "Render the supplied rows into a width-limited plain text table."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "formatBuildPlan",
-				"inputs": [
-					{
-						"name": "formatBuildPlan.plan",
-						"type": "Plan",
-						"required": true,
-						"description": "Resolved module graph, source evidence, stage estimates and proposed build scope."
-					},
-					{
-						"name": "formatBuildPlan.design",
-						"type": "Approved",
-						"required": false,
-						"default": "undefined",
-						"description": "Verified committed artboards and the decision that approved their source."
-					}
-				],
-				"outputs": [
-					{
-						"name": "formatBuildPlan",
-						"type": "unknown",
-						"description": "Readable build, unchanged reuse, shared component and cost tables with links to pictures."
 					}
 				],
 				"errors": [],
@@ -1728,6 +1571,11 @@
 						"name": "checkDesignPlan.tableText",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "checkDesignPlan.visual",
+						"type": "Visual[]",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -1773,106 +1621,50 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "cropAlternatives",
+				"name": "elementText",
 				"inputs": [
 					{
-						"name": "cropAlternatives.layout",
-						"type": "Awaited<ReturnType<typeof renderedCropBoxes>>",
-						"required": true,
-						"description": "Visible element and text rectangles measured on the primary artboard."
-					},
-					{
-						"name": "cropAlternatives.part",
-						"type": "{ name: string; description: string; picture: DesignPicture }",
-						"required": true,
-						"description": "Named design part and its proposed rectangle."
-					},
-					{
-						"name": "cropAlternatives.board",
-						"type": "DesignPicture",
-						"required": true,
-						"description": "Original primary artboard image and dimensions."
+						"name": "elementText.elements",
+						"type": "Elements",
+						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "cropAlternatives",
-						"type": "unknown",
-						"description": "Ranked candidate rectangles within the primary artboard that preserve visible text."
+						"name": "elementText",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
-				"errorStatus": "declared"
+				"errorStatus": "unknown"
 			},
 			{
-				"name": "cutsText",
+				"name": "elementUnion",
 				"inputs": [
 					{
-						"name": "cutsText.crop",
-						"type": "CropRect",
-						"required": true,
-						"description": "Candidate rectangle in primary artboard coordinates."
+						"name": "elementUnion.elements",
+						"type": "Elements",
+						"required": true
 					},
 					{
-						"name": "cutsText.ink",
-						"type": "CropRect[]",
-						"required": true,
-						"description": "Rendered text rectangles on the approved artboard."
+						"name": "elementUnion.ids",
+						"type": "string[]",
+						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "cutsText",
-						"type": "unknown",
-						"description": "Whether a crop edge intersects a rendered line of text."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "alternativeSheet",
-				"inputs": [
-					{
-						"name": "alternativeSheet.page",
-						"type": "Page",
-						"required": true,
-						"description": "Isolated browser page rendering the approved design."
-					},
-					{
-						"name": "alternativeSheet.board",
-						"type": "DesignPicture",
-						"required": true,
-						"description": "Original primary artboard image and dimensions."
-					},
-					{
-						"name": "alternativeSheet.rects",
-						"type": "CropRect[]",
-						"required": true,
-						"description": "Candidate rectangles in numbered display order."
-					},
-					{
-						"name": "alternativeSheet.dest",
-						"type": "{ run: string; file: string }",
-						"required": true,
-						"description": "Run directory and filename for the generated contact sheet."
-					}
-				],
-				"outputs": [
-					{
-						"name": "alternativeSheet",
-						"type": "unknown",
-						"description": "Numbered contact sheet for comparing candidate rectangles by their pixels."
+						"name": "elementUnion",
+						"type": "unknown"
 					}
 				],
 				"errors": [
 					{
-						"name": "Crop review failure",
-						"type": "thrown",
-						"description": "Could not render or save the candidate sheet."
+						"name": "ExpectedCliError",
+						"type": "thrown"
 					}
 				],
-				"errorStatus": "declared"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "hasVisibleDetail",
@@ -1914,6 +1706,12 @@
 						"type": "ReturnType<typeof designResult>",
 						"required": true,
 						"description": "Plan generated from approved visual artifacts."
+					},
+					{
+						"name": "formatDesignOnlyPlan.localLinks",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
@@ -2046,37 +1844,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "assertBox",
-				"inputs": [
-					{
-						"name": "assertBox.box",
-						"type": "Box",
-						"required": true,
-						"description": "Normalized bounds within the supplied picture."
-					}
-				],
-				"outputs": [
-					{
-						"name": "assertBox",
-						"type": "unknown",
-						"description": "Validate the order of the four picture coordinates."
-					}
-				],
-				"errors": [
-					{
-						"name": "Invalid picture bounds",
-						"type": "thrown",
-						"description": "Validate the order of the four picture coordinates."
-					},
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "Invalid design input or unavailable verified output."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
 				"name": "savePicture",
 				"inputs": [
 					{
@@ -2116,50 +1883,6 @@
 						"name": "Picture write failed",
 						"type": "thrown",
 						"description": "Store original PNG bytes with dimensions and SHA-256."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "designCrop",
-				"inputs": [
-					{
-						"name": "designCrop.page",
-						"type": "Page",
-						"required": true,
-						"description": "Isolated browser page for design rendering."
-					},
-					{
-						"name": "designCrop.parent",
-						"type": "DesignPicture",
-						"required": true,
-						"description": "Original design or section picture."
-					},
-					{
-						"name": "designCrop.request",
-						"type": "{ box: Box; name: string; file: string }",
-						"required": true,
-						"description": "Crop bounds, plain name and destination filename."
-					},
-					{
-						"name": "designCrop.run",
-						"type": "string",
-						"required": true,
-						"description": "Run directory for artifacts."
-					}
-				],
-				"outputs": [
-					{
-						"name": "designCrop",
-						"type": "unknown",
-						"description": "Crop the parent picture and record its position on the primary artboard."
-					}
-				],
-				"errors": [
-					{
-						"name": "Crop rendering failed",
-						"type": "thrown",
-						"description": "Crop the parent picture and record its position on the primary artboard."
 					}
 				],
 				"errorStatus": "declared"
@@ -2331,22 +2054,20 @@
 						"description": "Target name, isolated model directory and spending limit."
 					},
 					{
-						"name": "runDesignStages.page",
-						"type": "Page",
-						"required": true,
-						"description": "Isolated browser page for design rendering."
-					},
-					{
 						"name": "runDesignStages.run",
 						"type": "string",
 						"required": true,
 						"description": "Run directory for artifacts."
 					},
 					{
-						"name": "runDesignStages.designs",
-						"type": "{ boards: DesignPicture[]; library: DesignPicture[] }",
-						"required": true,
-						"description": "Rendered page artboards and design-library pictures."
+						"name": "runDesignStages.boards",
+						"type": "BoardDesign[]",
+						"required": true
+					},
+					{
+						"name": "runDesignStages.library",
+						"type": "BoardDesign[]",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -2392,6 +2113,12 @@
 						"required": false,
 						"default": "page",
 						"description": "Named target type."
+					},
+					{
+						"name": "generateDesignPlan.verbose",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
@@ -2900,96 +2627,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "planBuild",
-				"inputs": [
-					{
-						"name": "planBuild.kind",
-						"type": "BuildKind",
-						"required": true,
-						"description": "Requested target category, component, page or feature."
-					},
-					{
-						"name": "planBuild.name",
-						"type": "string",
-						"required": true,
-						"description": "Exact build target to resolve against the committed request or registry."
-					},
-					{
-						"name": "planBuild.root",
-						"type": "string",
-						"required": false,
-						"default": "process.cwd()",
-						"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
-					}
-				],
-				"outputs": [
-					{
-						"name": "planBuild",
-						"type": "unknown",
-						"description": "Text mapping requested units, direct dependencies, placement, caller edges, contracts, tester and implementation role."
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "Invalid registry, missing source revision or target, or an unresolved recorded dependency."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "renderPlan",
-				"inputs": [
-					{
-						"name": "renderPlan.plan",
-						"type": "PlanScope",
-						"required": true,
-						"description": "Resolved target, scope, source entries, visual bindings and data modules."
-					}
-				],
-				"outputs": [
-					{
-						"name": "renderPlan",
-						"type": "unknown",
-						"description": "Visual tables, non-visual modules, build estimates and source identities."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "activeEntries",
-				"inputs": [
-					{
-						"name": "activeEntries.root",
-						"type": "string",
-						"required": true,
-						"description": "Checkout containing the registry."
-					},
-					{
-						"name": "activeEntries.source",
-						"type": "CommitTreeAdapter",
-						"required": true,
-						"description": "Git tree from which to read the registry."
-					}
-				],
-				"outputs": [
-					{
-						"name": "activeEntries",
-						"type": "unknown",
-						"description": "Active unit contracts loaded from the selected tree."
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
 				"name": "previewBuild",
 				"inputs": [
 					{
@@ -3031,20 +2668,13 @@
 				"name": "reviewDesignCrops",
 				"inputs": [
 					{
-						"name": "reviewDesignCrops.ctx",
+						"name": "reviewDesignCrops.c",
 						"type": "Context",
-						"required": true,
-						"description": "Approved artboard, page geometry, provider session and run directory."
-					},
-					{
-						"name": "reviewDesignCrops.pictures",
-						"type": "DesignPicture[]",
-						"required": true,
-						"description": "Proposed images in plan row order."
+						"required": true
 					},
 					{
 						"name": "reviewDesignCrops.labels",
-						"type": "{ name: string; description: string }[]",
+						"type": "Label[]",
 						"required": true,
 						"description": "Component names and visual descriptions in matching row order."
 					}
@@ -3124,6 +2754,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.evidence-tree",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.execution-runtimes-bounded-command",
 			"via": "import",
 			"origin": "derived"
@@ -3145,11 +2780,6 @@
 		},
 		{
 			"unit": "command.development-tooling-contracts-command-contracts-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "command.development-tooling-contracts-command-map-contracts",
 			"via": "import",
 			"origin": "derived"
 		},

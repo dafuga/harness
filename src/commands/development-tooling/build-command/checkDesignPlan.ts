@@ -11,9 +11,26 @@ type CheckInput = {
 	data: unknown[];
 	generation: { steps: { stage: string; costUsd: number }[]; costUsd: number };
 };
-export async function checkDesignPlan(run: string, plan: CheckInput, tableText: string) {
+type Visual = {
+	name: string;
+	image: string;
+	sha256: string;
+	verdict: string;
+	model: string;
+	reason: string;
+};
+export async function checkDesignPlan(
+	run: string,
+	plan: CheckInput,
+	tableText: string,
+	visual: Visual[]
+) {
 	const order = [
-		...new Set(plan.generation.steps.map((s) => s.stage).filter((s) => !s.startsWith('vision-')))
+		...new Set(
+			plan.generation.steps
+				.map((s) => s.stage)
+				.filter((s) => ['data', 'main', 'shared'].includes(s))
+		)
 	];
 	if (order.join(',') !== 'data,main,shared')
 		throw new ExpectedCliError('Incomplete model-step receipts.');
@@ -22,6 +39,8 @@ export async function checkDesignPlan(run: string, plan: CheckInput, tableText: 
 	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
 		throw new ExpectedCliError('A visual row lacks a unique picture.');
 	await verifyPictures(run, plan.pictures, rows);
+	if (visual.length !== rows.length || plan.pictures.some((p, i) => !verifiedCrop(visual[i], p)))
+		throw new ExpectedCliError('Missing or rejected crop content verdict.');
 	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
 		throw new ExpectedCliError('Invalid design library decision.');
 	const saved = await readFile(join(run, 'plan.txt'), 'utf8');
@@ -36,6 +55,7 @@ export async function checkDesignPlan(run: string, plan: CheckInput, tableText: 
 		throw new ExpectedCliError('Provider cost accounting mismatch.');
 	return {
 		passed: true,
+		visual,
 		pictures: rows.length,
 		main: plan.main.length,
 		shared: plan.shared.length,
@@ -67,5 +87,15 @@ function validPicture(
 		bytes.readUInt32BE(16) !== p.width ||
 		bytes.readUInt32BE(20) !== p.height ||
 		createHash('sha256').update(bytes).digest('hex') !== p.sha256
+	);
+}
+
+function verifiedCrop(v: Visual, p: CheckInput['pictures'][number]) {
+	return (
+		v.image === p.file &&
+		v.name === p.name &&
+		v.sha256 === p.sha256 &&
+		['OK', 'fixed'].includes(v.verdict) &&
+		Boolean(v.model && v.reason)
 	);
 }
