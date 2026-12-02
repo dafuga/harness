@@ -77,7 +77,7 @@ export async function referencePrompt(
 	root: string,
 	target: string,
 	pictures: ReferencePicture[],
-	{ layout, size }: { layout: ReferenceLayout; size: ArtboardSize }
+	{ layout, size, fills }: { layout: ReferenceLayout; size: ArtboardSize; fills?: string[] }
 ) {
 	const tokens = await projectTokens(root);
 	const order = pictures.map((p, i) => i + 1 + '. ' + basename(p.path)).join('; ');
@@ -92,6 +92,11 @@ export async function referencePrompt(
 				layout +
 				' layout, so derive it from them with the same content, colours and type: one column, a bottom tab bar, touch targets of at least 44px.',
 		'Nothing may be wider than ' + size.width + 'px or need horizontal scrolling.',
+		fills?.length &&
+			'Measured on the picture of this layout, its largest flat colours by share of its area: ' +
+				fills.join('; ') +
+				'. Give each surface exactly the colour it has there; where a project token has another value, the picture wins.',
+		'Draw every icon as an inline SVG shape, never as an empty box. Leave at least 6px between a chip or badge and the text beside it.',
 		'The artboard is one complete HTML document with <meta name="artboard-size" content="' +
 			box +
 			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',

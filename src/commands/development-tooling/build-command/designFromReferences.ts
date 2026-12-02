@@ -7,6 +7,7 @@ import { DesignCanvasService } from '../../../services/planning-collaboration/de
 import { renderDesign } from '../../planning-collaboration/design-command/renderDesign';
 import type { Browser } from '@playwright/test';
 import { drawArtboard, rungsFrom } from './designReferenceDrawing';
+import { largestFills, pictureFills } from './designReferenceFills';
 import { renderedCheck } from './designReferenceRender';
 import { modelPictures } from './designPlanPictures';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
@@ -84,9 +85,12 @@ async function drawLayouts(
 	for (const layout of referenceLayouts) {
 		const size = layoutSize(pictures, layout);
 		const shown = layoutPictures(pictures, layout);
-		const prompt = await referencePrompt(root, target, shown, { layout, size });
+		const own = layoutReference(pictures, layout);
+		const fills = own && (await pictureFills(browser, own.bytes, size));
+		const reference = own && fills && { bytes: own.bytes, fills };
+		const asked = { layout, size, fills: fills && largestFills(fills) };
+		const prompt = await referencePrompt(root, target, shown, asked);
 		const images = await shrunkPictures(browser, shown, { run, prefix: 'reference-' + layout });
-		const reference = layoutReference(pictures, layout)?.bytes;
 		const artboard = await drawArtboard(session, { layout, prompt, images }, async (made, n) => {
 			checkArtboard(layout, size)(made);
 			const file = 'step-' + layout + '-' + n + '.png';

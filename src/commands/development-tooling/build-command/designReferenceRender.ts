@@ -1,10 +1,13 @@
 // @harness-uid u_kw7hf3onif
 import { join } from 'node:path';
-import type { Browser } from '@playwright/test';
+import type { Browser, Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../core/errors';
 import { artboardDocument } from '../../../../packages/reports/src/utils/planning-collaboration/artboardDocument';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
+import { defectFailure } from './designReferenceDefects';
 import type { DrawnArtboard } from './designReferenceDrawing.types';
+import { fillFailure, fillGaps, pictureFills } from './designReferenceFills';
+import type { ReferenceShot } from './designReferenceFills.types';
 
 const leastText = 40;
 const grid = 32;
@@ -12,14 +15,15 @@ const grid = 32;
 const leastLikeness = 0.85;
 
 /**
- * Render a drawn artboard at its size and measure it: the picture is kept beside the step, and an
- * artboard wider than its size, with almost nothing written on it, or not in the colours of the
- * layout's own reference picture fails.
+ * Render a drawn artboard at its size and measure it; the picture is kept beside the step. It
+ * fails when wider than its size or almost empty, when its colours or the fills of its regions
+ * differ from the layout's own reference picture, when boxes stand where icons belong, or when a
+ * chip touches the text beside it.
  */
 export async function renderedCheck(
 	browser: Browser,
 	drawn: DrawnArtboard,
-	shot: { size: ArtboardSize; run: string; file: string; reference?: Buffer }
+	shot: { size: ArtboardSize; run: string; file: string; reference?: ReferenceShot }
 ) {
 	const { width, height } = shot.size;
 	const context = await browser.newContext({
@@ -33,34 +37,50 @@ export async function renderedCheck(
 		const page = await context.newPage();
 		await page.setContent(artboardDocument(drawn.html, 'light'), { waitUntil: 'load' });
 		const picture = await page.screenshot({ path: join(shot.run, shot.file) });
-		// The shown document clips its body, so the body holds any overflow of the page itself.
-		const measured = await page.evaluate(() => {
-			const { documentElement: html, body } = globalThis.document;
-			return {
-				wide: Math.max(html.scrollWidth, body?.scrollWidth ?? 0),
-				text: (body?.innerText ?? '').trim().length
-			};
-		});
-		if (measured.wide > width)
-			throw new ExpectedCliError(
-				'the content is ' + (measured.wide - width) + 'px wider than the ' + width + 'px artboard.'
-			);
-		if (measured.text < leastText)
-			throw new ExpectedCliError(
-				'the artboard shows almost no text (' + measured.text + ' characters).'
-			);
-		const alike = shot.reference && (await colourLikeness(browser, picture, shot.reference));
-		if (alike !== undefined && alike < leastLikeness)
-			throw new ExpectedCliError(
-				'the light picture is not in the colours of the reference (likeness ' +
-					alike.toFixed(2) +
-					', at least ' +
-					leastLikeness +
-					'): put the light theme the reference shows on :root.'
-			);
+		const failure =
+			(await sizeFailure(page, width)) ??
+			(shot.reference && (await referenceFailure(browser, picture, shot.size, shot.reference))) ??
+			(await defectFailure(page));
+		if (failure) throw new ExpectedCliError(failure);
 	} finally {
 		await context.close();
 	}
+}
+
+async function sizeFailure(page: Page, width: number) {
+	// The shown document clips its body, so the body holds any overflow of the page itself.
+	const measured = await page.evaluate(() => {
+		const { documentElement: html, body } = globalThis.document;
+		return {
+			wide: Math.max(html.scrollWidth, body?.scrollWidth ?? 0),
+			text: (body?.innerText ?? '').trim().length
+		};
+	});
+	if (measured.wide > width)
+		return (
+			'the content is ' + (measured.wide - width) + 'px wider than the ' + width + 'px artboard.'
+		);
+	if (measured.text < leastText)
+		return 'the artboard shows almost no text (' + measured.text + ' characters).';
+	return undefined;
+}
+
+/** A wrong theme first, then the fills of each region against the reference's. */
+async function referenceFailure(
+	browser: Browser,
+	picture: Buffer,
+	size: ArtboardSize,
+	reference: ReferenceShot
+) {
+	const alike = await colourLikeness(browser, picture, reference.bytes);
+	if (alike < leastLikeness)
+		return (
+			'the light picture is not in the colours of the reference (likeness ' +
+			(alike.toFixed(2) + ', at least ' + leastLikeness) +
+			'): put the light theme the reference shows on :root.'
+		);
+	const gaps = fillGaps(await pictureFills(browser, picture, size), reference.fills);
+	return fillFailure(gaps, reference.fills.cols);
 }
 
 /**
