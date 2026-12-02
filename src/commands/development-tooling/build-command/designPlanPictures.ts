@@ -48,6 +48,23 @@ export async function designCrop(
 	const bytes = await imageTransform(page, parent.bytes, { x, y, width, height }, 0);
 	return { ...(await savePicture(run, file, name, bytes)), x: parent.x + x, y: parent.y + y };
 }
+export async function replaceCrop(
+	page: Page,
+	board: DesignPicture,
+	part: {
+		rect: { x: number; y: number; width: number; height: number };
+		name: string;
+		file: string;
+	},
+	run: string
+) {
+	const bytes = await imageTransform(page, board.bytes, part.rect, 0);
+	return {
+		...(await savePicture(run, part.file, part.name, bytes)),
+		x: part.rect.x,
+		y: part.rect.y
+	};
+}
 export async function modelPictures(
 	page: Page,
 	pictures: DesignPicture[],

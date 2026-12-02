@@ -82,6 +82,10 @@ if(prompt.startsWith('Step 1.')&&images.length===1){
  output={sections:[{name:'Message actions',description:'Actions for this message.',box}]};
 }else if(prompt.startsWith('Step 3.')&&prompt.includes('Message actions')&&prompt.includes('Action button')&&images.length===3){
  output={components:[{name:'Send button',description:'Send the message.',cropOf:'Message actions',usedBy:['Message actions'],decision:'reuse',library:'Action button',box:{left:700,top:700,right:900,bottom:900}}]};
+}else if(prompt.startsWith('Inspect each crop') || prompt.startsWith('Select the picture')){
+ const rows=JSON.parse(prompt.split('\\n').find(s=>s.startsWith('Rows: ')).slice(6));
+ if(prompt.startsWith('Select'))output={items:rows.map(r=>({row:r.row,choice:1,reason:'Visible Send button'}))};
+ else output={items:rows.map(r=>({row:r.row,ok:true,reason:'Visible requested design content'}))};
 }else process.exit(4);
 if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='new';
 console.log(JSON.stringify({type:'system',subtype:'init',model}));

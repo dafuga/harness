@@ -12,7 +12,9 @@ type CheckInput = {
 	generation: { steps: { stage: string; costUsd: number }[]; costUsd: number };
 };
 export async function checkDesignPlan(run: string, plan: CheckInput, tableText: string) {
-	const order = [...new Set(plan.generation.steps.map((s) => s.stage))];
+	const order = [
+		...new Set(plan.generation.steps.map((s) => s.stage).filter((s) => !s.startsWith('vision-')))
+	];
 	if (order.join(',') !== 'data,main,shared')
 		throw new ExpectedCliError('Incomplete model-step receipts.');
 	const primary = plan.pictures[0];

@@ -9,6 +9,8 @@ import { runDesignStages } from './designPlanStages';
 import type { BuildKind } from './buildStages.types';
 import { checkDesignPlan } from './checkDesignPlan';
 import { formatDesignOnlyPlan } from './designOnlyPlan';
+import { reviewDesignCrops } from './reviewDesignCrops';
+import { renderedCropBoxes } from './designCropCandidates';
 import { readPageDesign } from './pageDesignManifest';
 
 type Design = Awaited<ReturnType<typeof readPageDesign>>;
@@ -54,11 +56,31 @@ export async function generateDesignPlan(
 		return await inspectPlanBoard(root, '<html></html>', async (page) => {
 			const boards = await capture(page, design, 'artboards', run);
 			const library = await capture(page, design, 'library', run);
-			const stages = await runDesignStages({ name, cwd, budget }, page, run, { boards, library });
+			const input = { name, cwd, budget };
+			const stages = await runDesignStages(input, page, run, { boards, library });
+			await page.setViewportSize({ width: boards[0].width, height: boards[0].height });
+			await page.setContent(await design.tree.read(design.artboards[0].path), {
+				waitUntil: 'load'
+			});
+			const review = await reviewDesignCrops(
+				{
+					page,
+					session: { input, run, attempts: stages.steps },
+					board: boards[0],
+					boxes: await renderedCropBoxes(page)
+				},
+				stages.crops,
+				[
+					{ name, description: 'The whole primary page' },
+					...stages.main.sections,
+					...stages.shared.components
+				]
+			);
+			stages.crops = review.pictures;
 			const result = designResult(name, design, stages, relative(root, run));
 			const tableText = formatDesignOnlyPlan(result);
 			await writeFile(join(run, 'plan.txt'), tableText + '\n');
-			const check = await checkDesignPlan(run, result, tableText);
+			const check = { ...(await checkDesignPlan(run, result, tableText)), visual: review.visual };
 			await writeFile(join(run, 'check.json'), JSON.stringify(check, null, 2) + '\n');
 			const inputs = {
 				manifest: design.manifest,
@@ -110,7 +132,11 @@ export function designResult(
 			{ step: 3, operation: 'Compare shared designs', executor: 'model' },
 			{ step: 4, operation: 'Capture pictured parts', executor: 'code' },
 			{ step: 5, operation: 'Render tables', executor: 'code' },
-			{ step: 6, operation: 'Check final plan', executor: 'code' }
+			{
+				step: 6,
+				operation: 'Check picture content and final tables',
+				executor: 'code and vision model'
+			}
 		],
 		basis: 'approved design',
 		name,
