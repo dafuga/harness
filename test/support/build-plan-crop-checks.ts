@@ -3,6 +3,14 @@ import { join } from 'node:path';
 import { expect } from 'vitest';
 import { runHarness } from './cli';
 
+type Row = { name: string; image: string; verdict: string };
+/** The pixel size of the picture cut for one accepted part. */
+async function cropSize(file: (name: string) => string, visual: Row[], name: string) {
+	const row = visual.find((v) => v.name === name)!;
+	expect.soft(row.verdict).toBe('OK');
+	const png = await readFile(file(row.image));
+	return [png.readUInt32BE(16), png.readUInt32BE(20)];
+}
 export async function checkCropBoundaries(file: (name: string) => string) {
 	const read = async (name: string) => JSON.parse(await readFile(file(name), 'utf8'));
 	const selection = await read('step-elements-0-1.json');
@@ -10,7 +18,8 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	// A union that slices through neighbouring text is refused before any picture check.
 	expect.soft(selection.validation).toMatch(/Unread count slices through: .*Unread\./);
 	const ids = selection.output.items.flatMap((r: { ids: string[] }) => r.ids);
-	expect(ids.every((id: string) => /^e\d+$/.test(id))).toBe(true);
+	// Every pick is a listed row: an element, or a run of loose text.
+	expect(ids.every((id: string) => /^[et]\d+$/.test(id))).toBe(true);
 	const inventory: string[] = selection.inputs.prompt.split('\n');
 	const id = (tag: string) =>
 		inventory.find((line) => line.includes('|' + tag + '|'))!.split('|')[0];
@@ -45,12 +54,11 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	expect.soft(review).toContain('"i: m09"');
 	expect.soft(review).not.toMatch(/\d+ more/);
 	// A link filling a bordered card is cut with that border: the crop is the 62 by 12 card, not its 60 by 10 inside.
-	const card = (await read('check.json')).visual.find(
-		(v: { name: string }) => v.name === 'Draft card'
-	);
-	expect.soft(card).toMatchObject({ verdict: 'OK', elementIds: [id('Open draft card')] });
-	const png = await readFile(file(card.image));
-	expect.soft([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([62, 12]);
+	const { visual } = await read('check.json');
+	expect.soft(await cropSize(file, visual, 'Draft card')).toEqual([62, 12]);
+	// A label picked without its icon is cut as the whole pill it lies in, loose text and element alike.
+	expect.soft(await cropSize(file, visual, 'Draft tag')).toEqual([58, 14]);
+	expect.soft(await cropSize(file, visual, 'Draft chip')).toEqual([60, 16]);
 }
 
 export async function checkRejectedCrop(

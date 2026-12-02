@@ -108,7 +108,7 @@ test(
 			await checkAutomaticRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 9,
+				pictures: 11,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
@@ -135,22 +135,30 @@ test(
 	300000
 );
 
+// The shared parts of the example page, in the order the first model lists them.
+const sharedParts = [
+	'Send button',
+	'Page title',
+	'Unread count',
+	'Message actions component',
+	'Draft list',
+	'Send progress bar',
+	'Draft card',
+	'Draft tag',
+	'Draft chip'
+];
 // Names, users and library fields the first model got slightly wrong are settled by code.
 function checkSharedBookkeeping(
 	shared: { name: string; decision: string; designMatch: unknown; usedBy: string[] }[]
 ) {
 	expect(shared.map((s) => [s.name, s.decision, s.designMatch])).toEqual([
 		['Send button', 'reuse', 'Action button'],
-		['Page title', 'new', null],
-		['Unread count', 'new', null],
-		['Message actions component', 'new', null],
-		['Draft list', 'new', null],
-		['Send progress bar', 'new', null],
-		['Draft card', 'new', null]
+		...sharedParts.slice(1).map((name) => [name, 'new', null])
 	]);
 	// A user that names no listed part falls back to the page itself.
 	const page = 'ExamplePage';
-	const users = ['Message actions', 'Message actions', page, 'Message actions', page, page, page];
+	const users = ['Message actions', 'Message actions', page, 'Message actions'];
+	users.push(...Array<string>(5).fill(page));
 	expect(shared.map((s) => s.usedBy.join())).toEqual(users);
 }
 
@@ -211,13 +219,7 @@ async function checkVisualReview(file: (name: string) => string) {
 	expect(check.visual?.map((r: { name: string }) => r.name)).toEqual([
 		'ExamplePage',
 		'Message actions',
-		'Send button',
-		'Page title',
-		'Unread count',
-		'Message actions component',
-		'Draft list',
-		'Send progress bar',
-		'Draft card'
+		...sharedParts
 	]);
 	expect(check.visual[2]).toMatchObject({
 		// The first model fixes its own rejected pick on its second try, before a costlier model is asked.
