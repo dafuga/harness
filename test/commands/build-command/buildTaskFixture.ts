@@ -12,12 +12,17 @@ export function buildPlanFixture(): PublishedPlan {
 		folder: 'output/build-plans/HubListsPage/run-test',
 		designRevision: 'abc123',
 		approvalItem: 'bwstjgkvak',
-		artboards: ['designs/pages/HubListsPage/desktop.html'],
+		artboards: ['designs/pages/HubListsPage/desktop.html', 'designs/pages/HubListsPage/phone.html'],
 		main: [
-			{ name: 'Header', description: 'Title and New list button', usedBy: ['desktop'] },
-			{ name: 'Lists table', description: 'One row per list', usedBy: ['desktop'] }
+			{ name: 'HubListsPage', description: 'The Lists page', usedBy: [], image: 'artboard-0.png' },
+			{ name: 'Header', description: 'Title and New list button', usedBy: ['HubListsPage'] },
+			{ name: 'Lists table', description: 'One row per list', usedBy: ['HubListsPage'] }
 		],
-		shared: [{ name: 'Pill', description: 'Status chip', usedBy: ['Lists table'] }],
+		// Listed parent-first, as plans list them; the build still starts from the leaves.
+		shared: [
+			{ name: 'List row', description: 'One list', usedBy: ['Lists table'], decision: 'adapt' },
+			{ name: 'Pill', description: 'Status chip', usedBy: ['List row'], image: 'shared-1.png' }
+		],
 		data: [
 			{ name: 'Open lists', description: 'Lists the user can open', usedBy: ['Lists table'] },
 			{ name: 'Item count', description: 'Items in each list', usedBy: ['Lists table'] }
@@ -32,7 +37,7 @@ export function receiptFixture(): LiveReceipt {
 		name: plan.name,
 		goal: 'Build the Lists page',
 		item: 'zv81my49pj',
-		budgetUsd: 15,
+		budgetUsd: 5,
 		stages: ['inventory', 'design', 'review', 'contracts', 'check-data', 'code', 'tester'],
 		schemaVersion: 1,
 		mode: 'live',
@@ -40,22 +45,29 @@ export function receiptFixture(): LiveReceipt {
 		status: 'awaiting-design',
 		costUsd: 0,
 		inventoryMinutes: 0,
-		taskBuild: newTaskBuild('zv81my49pj', plan, 'packages/hub/src/routes/lists/+page.svelte', {
-			codeModel: 'claude-opus-5-5',
-			intelligence: 'high'
-		})
+		taskBuild: newTaskBuild(
+			'zv81my49pj',
+			plan,
+			'packages/hub/src/routes/lists/+page.svelte',
+			{ codeModel: 'claude-haiku-5-5', intelligence: 'medium' },
+			() => false
+		)
 	};
 }
 
 /** Fake task-queue effects that record every call; each clock read advances one minute. */
-export function fakePorts(outcome: Partial<WorkerOutcome> = {}, fail: { add?: string } = {}) {
+export function fakePorts(
+	outcome: Partial<WorkerOutcome> | ((module: string) => Partial<WorkerOutcome>) = {},
+	fail: { add?: string } = {}
+) {
 	const calls: string[] = [];
 	let clock = 0;
 	const ports: TaskBuildPorts = {
-		registerTarget: async (target) => {
+		registerTarget: async (target, title) => {
 			calls.push(`register ${target}`);
-			return { module: 'hub.page.lists', commit: 'c0ffee' };
+			return { module: `hub.${title}`, commit: 'c0ffee' };
 		},
+		retry: async (task) => void calls.push(`retry ${task}`),
 		feature: async (input) => void calls.push(`feature ${input.id}`),
 		add: async (input) => {
 			calls.push(`add ${String(input.id)}`);
@@ -66,10 +78,10 @@ export function fakePorts(outcome: Partial<WorkerOutcome> = {}, fail: { add?: st
 			return {
 				status: 'review',
 				checkpoint: 'beef',
-				model: 'claude-opus-5-5',
-				costUsd: 2.5,
+				model: 'claude-haiku-5-5',
+				costUsd: 0.5,
 				checkPassed: true,
-				...outcome
+				...(typeof outcome === 'function' ? outcome(module) : outcome)
 			};
 		},
 		now: () => (clock += 60_000)

@@ -11,23 +11,26 @@ import { buildPlanFixture } from './buildTaskFixture';
 describe('build task input', () => {
 	const target = 'packages/hub/src/routes/lists/+page.svelte';
 
+	const build = () =>
+		newTaskBuild(
+			'zv81my49pj',
+			buildPlanFixture(),
+			target,
+			{ codeModel: 'claude-haiku-5-5', intelligence: 'medium' },
+			() => false
+		);
+
 	test('a planned page becomes a task the queue accepts', () => {
 		const plan = buildPlanFixture();
-		const build = newTaskBuild('zv81my49pj', plan, target, {
-			codeModel: 'claude-opus-5-5',
-			intelligence: 'high'
-		});
-		expect(build).toMatchObject({
-			test: 'packages/hub/test/routes/hub-lists-page.test.ts',
-			feature: 'build-zv81my49pj',
-			task: 'build-zv81my49pj-hub-lists-page',
-			worker: 'build-zv81my49pj'
-		});
-		const input = taskInputSchema.parse(buildTaskInput(plan, build, 'hub.page.lists'));
+		const built = build();
+		const page = built.parts.at(-1)!;
+		expect(built).toMatchObject({ feature: 'build-zv81my49pj', worker: 'build-zv81my49pj' });
+		const input = taskInputSchema.parse(buildTaskInput(plan, built, page, 'hub.page.lists'));
 		expect(input).toMatchObject({
+			id: 'build-zv81my49pj-hub-lists-page',
 			module: 'hub.page.lists',
-			model: 'claude-opus-5-5',
-			intelligence: 'high',
+			model: 'claude-haiku-5-5',
+			intelligence: 'medium',
 			assignee: 'build-zv81my49pj',
 			verificationFiles: ['packages/hub/test/routes/hub-lists-page.test.ts'],
 			check: {
@@ -42,15 +45,38 @@ describe('build task input', () => {
 			}
 		});
 		expect(input.wantedContract?.inputs.map((row) => row.name)).toEqual(['openLists', 'itemCount']);
-		expect(input.wantedContract?.responsibility).toContain('Header, Lists table');
-		expect(input.instructions).toContain(`${plan.folder}/plan.md`);
+		expect(input.instructions).toContain(`${plan.folder}/artboard-0.png`);
 		expect(input.instructions).toContain('designs/pages/HubListsPage/desktop.html');
-		expect(input.instructions).toContain('- Pill: Status chip');
+		// The phone artboard is a layout of its own, not the desktop layout stacked.
+		expect(input.instructions).toContain(
+			'Phone target: designs/pages/HubListsPage/phone.html is its own layout'
+		);
+		// The page composes its built sections; it does not redraw them.
+		expect(input.instructions).toContain(
+			'- HubListsHeader: packages/hub/src/components/planning-collaboration/HubListsHeader.svelte'
+		);
 		// The worker refuses any write outside the module and its test, so the brief names exactly those.
 		expect(input.instructions).toContain(
-			`Write only ${target} and ${build.test}; the task refuses any other file.`
+			`Write only ${target} and ${page.test}; the task refuses any other file.`
 		);
-		expect(input.instructions).not.toMatch(/private components|beside it/);
+		expect(input.instructions).toContain('Build from this contract and the design crop only');
+	});
+
+	test('a shared component brief carries its crop, children and contract, not the page', () => {
+		const plan = buildPlanFixture();
+		const built = build();
+		const row = built.parts[1];
+		const input = taskInputSchema.parse(buildTaskInput(plan, built, row, 'hub.ListRow'));
+		expect(input.title).toBe('Build component ListRow');
+		expect(input.wantedContract?.responsibility).toBe('List row: One list');
+		expect(input.instructions).toContain(
+			'- Pill: packages/hub/src/components/shared-primitives/Pill.svelte'
+		);
+		expect(input.instructions).toContain('Plan decision: adapt');
+		expect(input.instructions).not.toContain('Phone target');
+		const pill = taskInputSchema.parse(buildTaskInput(plan, built, built.parts[0], 'hub.Pill'));
+		expect(pill.instructions).toContain(`Design crop: ${plan.folder}/shared-1.png`);
+		expect(pill.instructions).toContain('Composes: none');
 	});
 
 	test('a workspace test runs through its own test entrypoint, a root test under Vitest', () => {

@@ -8,78 +8,122 @@ async function run(receipt: LiveReceipt, fake: ReturnType<typeof fakePorts>) {
 	const result = await runTaskBuild(receipt, buildPlanFixture(), fake.ports, async (next) => {
 		saved.push(next.status);
 	});
-	const stages = result.taskBuild!.stages.map((row) => `${row.stage} ${row.result} ${row.actor}`);
+	const stages = result.taskBuild!.parts.flatMap((part) =>
+		part.stages.map((row) => `${part.component}: ${row.stage} ${row.result} ${row.actor}`)
+	);
 	return { result, saved, stages };
 }
 
-describe('task build stages', () => {
-	test('contracts, code and tester pass through the task queue', async () => {
+const works = (calls: string[]) =>
+	calls.filter((call) => call.startsWith('work')).map((call) => call.split(' ')[2]);
+
+describe('bottom-up task build', () => {
+	test('every part gets its own contract, Haiku code turn and tester, leaves first', async () => {
 		const fake = fakePorts();
 		const { result, saved, stages } = await run(receiptFixture(), fake);
-		expect(fake.calls).toEqual([
-			'register packages/hub/src/routes/lists/+page.svelte',
+		expect(fake.calls.slice(0, 5)).toEqual([
 			'feature build-zv81my49pj',
-			'add build-zv81my49pj-hub-lists-page',
-			'work build-zv81my49pj hub.page.lists packages/hub/test/routes/hub-lists-page.test.ts'
+			'register packages/hub/src/components/shared-primitives/Pill.svelte',
+			'add build-zv81my49pj-pill',
+			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts',
+			'register packages/hub/src/components/shared-primitives/ListRow.svelte'
 		]);
-		expect(stages).toEqual([
-			'contracts pass harness task add',
-			'code pass claude-opus-5-5',
-			'tester pass harness task check'
+		expect(works(fake.calls)).toEqual([
+			'hub.Pill',
+			'hub.ListRow',
+			'hub.HubListsHeader',
+			'hub.HubListsListsTable',
+			'hub.HubListsPage'
 		]);
+		expect(stages.slice(0, 3)).toEqual([
+			'Pill: contracts pass harness task add',
+			'Pill: code pass claude-haiku-5-5',
+			'Pill: tester pass harness task check'
+		]);
+		expect(stages).toHaveLength(15);
 		expect(result).toMatchObject({ status: 'built', costUsd: 2.5 });
-		expect(result.taskBuild).toMatchObject({
-			module: 'hub.page.lists',
-			registered: 'c0ffee',
+		expect(result.taskBuild!.parts.at(-1)).toMatchObject({
+			module: 'hub.HubListsPage',
 			checkpoint: 'beef'
 		});
-		expect(result.taskBuild!.stages.every((row) => row.minutes > 0)).toBe(true);
 		expect(saved.at(-1)).toBe('built');
 	});
 
-	test('a refused task stops before any model is called', async () => {
-		const fake = fakePorts({}, { add: 'Module hub.page.lists is not active at HEAD.' });
-		const { result, stages } = await run(receiptFixture(), fake);
-		expect(fake.calls.some((call) => call.startsWith('work'))).toBe(false);
-		expect(stages).toEqual(['contracts fail harness task add']);
-		expect(result.status).toBe('build-blocked');
-		expect(result.taskBuild!.stages[0].detail).toContain('not active at HEAD');
+	test('a reused component is skipped', async () => {
+		const receipt = receiptFixture();
+		receipt.taskBuild!.parts[0].reused = true;
+		const fake = fakePorts();
+		await run(receipt, fake);
+		expect(works(fake.calls)[0]).toBe('hub.ListRow');
 	});
 
-	test('a failed worker turn records its cost and skips the tester', async () => {
-		const fake = fakePorts({
-			status: 'failed',
-			error: 'model refused',
-			costUsd: 0.4,
-			checkPassed: false
+	test('a failed tester gets one automatic Haiku retry before the next part', async () => {
+		let pillTurns = 0;
+		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' || ++pillTurns > 1 }));
+		const { result, stages } = await run(receiptFixture(), fake);
+		expect(fake.calls.slice(3, 6)).toEqual([
+			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts',
+			'retry build-zv81my49pj-pill',
+			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts'
+		]);
+		expect(stages.slice(2, 5)).toEqual([
+			'Pill: tester fail harness task check',
+			'Pill: code pass claude-haiku-5-5',
+			'Pill: tester pass harness task check'
+		]);
+		expect(result.taskBuild!.parts[0].stages[2]).toMatchObject({ cause: 'code' });
+		expect(result.status).toBe('built');
+	});
+
+	test('a second tester failure stops the build and names the contract or test as the cause', async () => {
+		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' }));
+		const { result } = await run(receiptFixture(), fake);
+		expect(works(fake.calls)).toEqual(['hub.Pill', 'hub.Pill']);
+		expect(result.status).toBe('build-blocked');
+		expect(result.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
+			stage: 'tester',
+			result: 'fail',
+			cause: 'contract'
 		});
-		const { result, stages } = await run(receiptFixture(), fake);
-		expect(stages).toEqual(['contracts pass harness task add', 'code fail claude-opus-5-5']);
-		expect(result).toMatchObject({ status: 'build-blocked', costUsd: 0.4 });
-		expect(result.taskBuild!.stages[1].detail).toBe('worker failed: model refused');
 	});
 
-	test('a failing page test blocks the build after the code is written', async () => {
-		const fake = fakePorts({ checkPassed: false });
+	test('a refused task stops before any model is called', async () => {
+		const fake = fakePorts({}, { add: 'Module hub.Pill is not active at HEAD.' });
 		const { result, stages } = await run(receiptFixture(), fake);
-		expect(stages.at(-1)).toBe('tester fail harness task check');
+		expect(works(fake.calls)).toEqual([]);
+		expect(stages).toEqual(['Pill: contracts fail harness task add']);
 		expect(result.status).toBe('build-blocked');
+		expect(result.taskBuild!.parts[0].stages[0]).toMatchObject({ cause: 'contract' });
+	});
+
+	test('the budget stops the build before the next part starts', async () => {
+		const receipt = receiptFixture();
+		receipt.budgetUsd = 1;
+		const fake = fakePorts();
+		const { result } = await run(receipt, fake);
+		expect(works(fake.calls)).toEqual(['hub.Pill', 'hub.ListRow']);
+		expect(result).toMatchObject({ status: 'build-blocked', costUsd: 1 });
+		expect(result.taskBuild!.parts[2].stages[0]).toMatchObject({
+			actor: 'budget',
+			cause: 'budget'
+		});
 	});
 });
 
 describe('task build continue', () => {
-	test('continue resumes after the stages that already passed', async () => {
+	test('continue retries the blocked part and keeps the parts that passed', async () => {
 		const receipt = receiptFixture();
-		await run(receipt, fakePorts({ checkPassed: false }));
+		await run(
+			receipt,
+			fakePorts((module) => ({ checkPassed: module !== 'hub.ListRow' }))
+		);
 		const again = fakePorts();
-		const { result, stages } = await run(receipt, again);
-		expect(again.calls).toEqual([
-			'work build-zv81my49pj hub.page.lists packages/hub/test/routes/hub-lists-page.test.ts'
+		const { result } = await run(receipt, again);
+		expect(again.calls.slice(0, 2)).toEqual([
+			'retry build-zv81my49pj-list-row',
+			'work build-zv81my49pj hub.ListRow packages/hub/test/components/shared-primitives/list-row.test.ts'
 		]);
-		expect(stages.slice(3)).toEqual([
-			'code pass claude-opus-5-5',
-			'tester pass harness task check'
-		]);
-		expect(result).toMatchObject({ status: 'built', costUsd: 5 });
+		expect(works(again.calls)).toHaveLength(4);
+		expect(result.status).toBe('built');
 	});
 });
