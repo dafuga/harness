@@ -34,6 +34,8 @@ test(
 			);
 			expect(failed.validation).toContain('script');
 			expect(failed.inputs.images).toHaveLength(2);
+			const sent = await readFile(join(root, result.run, 'reference-1.jpg'));
+			expect([...sent.subarray(0, 2)]).toEqual([0xff, 0xd8]);
 		}),
 	60000
 );
@@ -58,7 +60,7 @@ test(
 				false,
 				env
 			);
-			expect(wrong.stderr).toContain('is not a PNG or JPEG');
+			expect(wrong.stderr).toContain('is not a PNG');
 			await expect(readFile(join(root, 'fixture-bin/calls.log'))).rejects.toThrow();
 		}),
 	30000
@@ -71,7 +73,7 @@ async function checkCalls(root: string) {
 		.map((line) => JSON.parse(line));
 	expect(calls).toHaveLength(2);
 	for (const call of calls)
-		expect(call).toMatchObject({ images: ['image/png', 'image/png'], page: true, tokens: true });
+		expect(call).toMatchObject({ images: ['image/jpeg', 'image/jpeg'], page: true, tokens: true });
 }
 
 async function checkCanvas(root: string, result: { pictures: string[]; artboards: unknown[] }) {

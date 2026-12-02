@@ -1,12 +1,14 @@
 // @harness-uid u_kw7hf3onif
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import type { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { renderDesign } from '../../planning-collaboration/design-command/renderDesign';
 import { proposeDesignPlan, stageSession } from './designPlanProposal';
+import { modelPictures } from './designPlanPictures';
+import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import {
 	checkArtboards,
 	readReferences,
@@ -16,6 +18,7 @@ import {
 } from './designReferenceArtboards';
 import type { BuildKind, BuildOptions } from './buildStages.types';
 import type { DrawnDesign } from './designFromReferences.types';
+import type { ReferencePicture } from './designReferenceArtboards.types';
 
 const canvasName = (name: string) =>
 	name
@@ -37,7 +40,7 @@ export async function designFromReferences(kind: BuildKind, name: string, option
 	try {
 		const session = stageSession({ name, cwd, budget }, run);
 		const prompt = await referencePrompt(root, 'the ' + kind + ' ' + name, pictures);
-		const images = pictures.map((p) => p.bytes);
+		const images = await shrunkPictures(root, pictures, run);
 		const drawn = await proposeDesignPlan(
 			session,
 			{ stage: 'artboards', schema: referenceArtboards, prompt, images },
@@ -73,6 +76,18 @@ function referenceBudget(options: BuildOptions) {
 	if (!Number.isFinite(budget) || budget <= 0)
 		throw new ExpectedCliError('Design budget must be positive.');
 	return budget;
+}
+
+/** The provider gate counts picture bytes as text, so send the plan's small JPEG copies. */
+async function shrunkPictures(root: string, pictures: ReferencePicture[], run: string) {
+	const browser = await (await loadChromium(root)).launch();
+	try {
+		const page = await browser.newPage();
+		const inputs = pictures.map((p) => ({ ...p, name: basename(p.path), file: '', x: 0, y: 0 }));
+		return (await modelPictures(page, inputs, run, 'reference')).map((p) => p.bytes);
+	} finally {
+		await browser.close();
+	}
 }
 
 async function saveArtboards(

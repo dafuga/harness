@@ -17,7 +17,7 @@ const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a
 const maxPictures = 8,
 	maxPictureBytes = 5 * 1024 * 1024;
 
-/** Read the approved pictures, refusing anything that is not a PNG or JPEG before a model call. */
+/** Read the approved pictures, refusing anything that is not a PNG before a model call. */
 export async function readReferences(root: string, paths: string[]): Promise<ReferencePicture[]> {
 	if (paths.length > maxPictures)
 		throw new ExpectedCliError('Give at most ' + maxPictures + ' reference pictures.');
@@ -26,12 +26,12 @@ export async function readReferences(root: string, paths: string[]): Promise<Ref
 			const bytes = await readFile(resolve(root, path)).catch(() => {
 				throw new ExpectedCliError('Reference picture ' + path + ' could not be read.');
 			});
-			const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
-			if (!jpeg && !bytes.subarray(0, 8).equals(pngSignature))
-				throw new ExpectedCliError('Reference picture ' + path + ' is not a PNG or JPEG.');
+			if (!bytes.subarray(0, 8).equals(pngSignature))
+				throw new ExpectedCliError('Reference picture ' + path + ' is not a PNG.');
 			if (bytes.length > maxPictureBytes)
 				throw new ExpectedCliError('Reference picture ' + path + ' is larger than 5 MB.');
-			return { path, bytes, sha256: createHash('sha256').update(bytes).digest('hex') };
+			const sha256 = createHash('sha256').update(bytes).digest('hex');
+			return { path, bytes, sha256, width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 		})
 	);
 }
