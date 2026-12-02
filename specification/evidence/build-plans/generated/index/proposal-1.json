@@ -1,0 +1,272 @@
+{
+  "proposal": {
+    "parts": [
+      {
+        "name": "Lists page",
+        "node": 0,
+        "existing": "50",
+        "role": "page",
+        "status": "adapt",
+        "change": "Lay out the scoped Lists index with its summary bar, new list action and grid of list cards.",
+        "uses": [
+          "Lists summary bar",
+          "New list button",
+          "List card grid"
+        ]
+      },
+      {
+        "name": "Lists summary bar",
+        "node": 1,
+        "existing": "",
+        "role": "section",
+        "status": "build",
+        "change": "Shows the count summary text (lists, on Home, items left) and holds the new list action on the right.",
+        "uses": [
+          "New list button"
+        ]
+      },
+      {
+        "name": "New list button",
+        "node": 3,
+        "existing": "",
+        "role": "shared",
+        "status": "build",
+        "change": "Link-style button that opens the new list dialog.",
+        "uses": []
+      },
+      {
+        "name": "List card grid",
+        "node": 4,
+        "existing": "",
+        "role": "section",
+        "status": "build",
+        "change": "Three-column grid of list cards, one per visible list in the selected scope.",
+        "uses": [
+          "List card"
+        ]
+      },
+      {
+        "name": "List card",
+        "node": 5,
+        "existing": "44",
+        "role": "shared",
+        "status": "reuse",
+        "change": "Single-control card that opens a list and shows title, due chip, progress and meta.",
+        "uses": [
+          "Due chip",
+          "Progress meter",
+          "Scope tag",
+          "Home tracking chip",
+          "New items dot"
+        ]
+      },
+      {
+        "name": "Due chip",
+        "node": 9,
+        "existing": "34",
+        "role": "shared",
+        "status": "reuse",
+        "change": "Short pill showing the due date or state, such as a date, today, due now or all done.",
+        "uses": []
+      },
+      {
+        "name": "Progress meter",
+        "node": 10,
+        "existing": "",
+        "role": "shared",
+        "status": "build",
+        "change": "Track with fill bar and a done-count label, which is full when all items are done.",
+        "uses": []
+      },
+      {
+        "name": "Scope tag",
+        "node": 15,
+        "existing": "40",
+        "role": "shared",
+        "status": "reuse",
+        "change": "Colored tag naming the area of the list, such as Personal or Work.",
+        "uses": []
+      },
+      {
+        "name": "Home tracking chip",
+        "node": 16,
+        "existing": "",
+        "role": "shared",
+        "status": "build",
+        "change": "Quiet chip marking that the list is tracked on Home.",
+        "uses": []
+      },
+      {
+        "name": "New items dot",
+        "node": 17,
+        "existing": "",
+        "role": "shared",
+        "status": "build",
+        "change": "Small dot that marks new items beside the recent-activity text.",
+        "uses": []
+      }
+    ],
+    "data": [
+      {
+        "unit": "0",
+        "name": "Lists HTTP route",
+        "description": "Live path: reads and mutates the signed-in owner's Lists snapshot that fills the index over HTTP.",
+        "usedBy": [
+          "hubListsClient.svelte.ts"
+        ]
+      },
+      {
+        "unit": "1",
+        "name": "Lists client types",
+        "description": "Type definitions for the client inputs, response state and updates behind the Lists index.",
+        "usedBy": [
+          "hubListsClient.svelte.ts"
+        ]
+      },
+      {
+        "unit": "2",
+        "name": "Lists client implementation",
+        "description": "Keeps the displayed lists in sync with the REST snapshot, with revision checks, offline cache and refresh events.",
+        "usedBy": [
+          "HubHome.svelte"
+        ]
+      },
+      {
+        "unit": "3",
+        "name": "Mock lists store",
+        "description": "Mock path: serves deterministic in-memory Lists snapshots and mutations for mock sessions.",
+        "usedBy": [
+          "listsApiHandlers.ts"
+        ]
+      },
+      {
+        "unit": "4",
+        "name": "Live lists store",
+        "description": "Live path: persists one private Lists snapshot per owner and checks revisions on mutation.",
+        "usedBy": [
+          "listsApiHandlers.ts"
+        ]
+      },
+      {
+        "unit": "5",
+        "name": "Lists store error translation",
+        "description": "Maps permission and lookup errors to the error kinds returned by the Lists HTTP route.",
+        "usedBy": [
+          "listsApiHandlers.ts",
+          "HubListsMockStore.ts",
+          "HubListsR2Store.ts",
+          "hubListsStore.types.ts"
+        ]
+      },
+      {
+        "unit": "6",
+        "name": "Lists store contract",
+        "description": "Type file defining the owner-scoped store interface, configuration and error kinds.",
+        "usedBy": [
+          "listsApiHandlers.ts",
+          "HubListsMockStore.ts",
+          "HubListsR2Store.ts",
+          "HubListsStoreError.ts",
+          "listsApiHandlers.types.ts"
+        ]
+      },
+      {
+        "unit": "7",
+        "name": "Mock lists fixtures",
+        "description": "Mock path: builds the fixed sample lists, with progress and dates, from the mock clock.",
+        "usedBy": [
+          "HubListsMockStore.ts"
+        ]
+      },
+      {
+        "unit": "8",
+        "name": "Calendar model types",
+        "description": "Type file for calendar models. It has no traced use on this screen.",
+        "usedBy": []
+      },
+      {
+        "unit": "9",
+        "name": "Calendar model implementation",
+        "description": "Calendar model code. It has no traced use on this screen.",
+        "usedBy": []
+      },
+      {
+        "unit": "10",
+        "name": "Lists permission error",
+        "description": "Carries permission, lookup or invalid-input codes with a readable message for failed list changes.",
+        "usedBy": [
+          "HubListsStoreError.ts",
+          "hubListsItemReducer.ts"
+        ]
+      },
+      {
+        "unit": "11",
+        "name": "Lists actions adapter",
+        "description": "Turns user-facing list actions into shared store mutation requests.",
+        "usedBy": [
+          "hubListsClient.svelte.ts"
+        ]
+      },
+      {
+        "unit": "12",
+        "name": "List item reducer",
+        "description": "Applies item edits, completion and ordering to a snapshot, which changes the progress counts shown.",
+        "usedBy": [
+          "hubListsReducer.ts"
+        ]
+      },
+      {
+        "unit": "13",
+        "name": "Lists reducer",
+        "description": "Applies owner or agent actions to an immutable snapshot under permission rules, in both mock and live stores.",
+        "usedBy": [
+          "HubListsMockStore.ts",
+          "HubListsR2Store.ts"
+        ]
+      },
+      {
+        "unit": "14",
+        "name": "Lists projection",
+        "description": "Projects list state into the scoped summaries, Home tracking, due chips and card text shown on the page.",
+        "usedBy": [
+          "HubListsPage.svelte",
+          "HubListCard.svelte",
+          "hubListsClient.svelte.ts",
+          "hubListsItemReducer.ts",
+          "HubListsSection.svelte",
+          "hubLists.ts",
+          "hubListsActions.ts",
+          "hubListsClient.types.ts",
+          "HubListsMockStore.ts",
+          "HubListsR2Store.ts",
+          "hubListsStore.types.ts",
+          "listsApiSchema.ts",
+          "hubListsReducer.ts",
+          "listsMockFixtures.ts"
+        ]
+      },
+      {
+        "unit": "15",
+        "name": "Scope types",
+        "description": "Type file for the selected Home or list scope. It has no traced caller on this screen.",
+        "usedBy": []
+      }
+    ]
+  },
+  "measurement": {
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "costUsd": 0.049676,
+    "minutes": 0.23613552375,
+    "usage": {
+      "input_tokens": 14133,
+      "output_tokens": 2141,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  }
+}
