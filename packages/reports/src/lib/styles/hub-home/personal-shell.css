@@ -57,7 +57,7 @@
 	color: var(--hx-color-surface);
 	font-size: var(--hx-type-size-2xs);
 	font-weight: var(--hx-style-weight-semibold);
-	line-height: 20px;
+	line-height: var(--hx-style-leading-tab);
 	text-align: center;
 }
 
@@ -95,7 +95,7 @@
 	color: var(--hx-color-warning);
 	font-size: var(--hx-type-size-2xs);
 	font-weight: var(--hx-style-weight-semibold);
-	letter-spacing: 0.04em;
+	letter-spacing: var(--hx-style-tracking-wide);
 }
 
 .hs-page-head {
@@ -109,7 +109,7 @@
 
 .hs-page-title {
 	margin: 0;
-	font-size: var(--hx-type-size-lg, 22px);
+	font-size: var(--hx-type-size-lg);
 	font-weight: var(--hx-style-weight-semibold);
 }
 

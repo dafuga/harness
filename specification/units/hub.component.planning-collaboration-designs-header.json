@@ -10,6 +10,7 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
+			"reports.component.select",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-h1",
@@ -17,7 +18,6 @@
 			"reports.component.shared-primitives-atoms-html-label",
 			"reports.component.shared-primitives-atoms-html-nav",
 			"reports.component.shared-primitives-atoms-html-option",
-			"reports.component.shared-primitives-atoms-html-select",
 			"reports.component.shared-primitives-atoms-html-small",
 			"reports.component.shared-primitives-atoms-html-span"
 		]
@@ -28,6 +28,7 @@
 	},
 	"contract": {
 		"origin": "declared",
+		"primitives": ["reports.component.select"],
 		"inputs": [
 			{
 				"name": "DesignsHeader.page",
@@ -110,6 +111,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "reports.component.select",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.shared-primitives-atoms-html-a",
 			"via": "import",
 			"origin": "derived"
@@ -141,11 +147,6 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-option",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-select",
 			"via": "import",
 			"origin": "derived"
 		},

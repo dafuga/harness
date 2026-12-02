@@ -51,11 +51,12 @@ async function designs(page: Page, boards = committed.boards) {
 	await hostedFixture(page);
 	const asked: string[] = [];
 	await page.route(`**/api/projects/${atlas}/designs**`, (route) => {
-		asked.push(new URL(route.request().url()).search);
+		const url = new URL(route.request().url());
+		asked.push(url.search);
 		return route.fulfill({
 			json: {
 				commit: tip,
-				branch: 'feat/cards',
+				branch: url.searchParams.get('branch') ?? 'feat/cards',
 				branches: ['main', 'feat/cards'],
 				canvases: [{ name: 'needs-you', title: committed.title, artboards: boards.length }],
 				canvas: { ...committed, boards }
@@ -76,6 +77,7 @@ const world = (page: Page) => page.locator('.design-world').getAttribute('style'
 async function shot(page: Page, info: TestInfo, name: string) {
 	const folder = process.env.DESIGN_PROOF_DIR ?? info.outputDir;
 	mkdirSync(folder, { recursive: true });
+	await page.evaluate(() => document.fonts.ready.then(() => undefined));
 	await page.screenshot({ path: join(folder, `${name}.png`) });
 }
 
@@ -86,6 +88,14 @@ test('artboards stand side by side; pan, zoom, select, open and theme work', asy
 	await chooseTheme(page, 'dark');
 	const asked = await designs(page);
 	expect(asked[0]).toContain('branch=feat%2Fcards');
+	const branch = page.getByRole('combobox', { name: 'Branch', exact: true });
+	await expect(
+		page.locator('[data-harness-component="select"]').filter({ has: branch })
+	).toBeVisible();
+	await expect(branch).toHaveValue('feat/cards');
+	await branch.selectOption('main');
+	await expect.poll(() => asked.at(-1)).toContain('branch=main');
+	await expect(branch).toHaveValue('main');
 	await expect(page.locator('.design-board')).toHaveCount(committed.boards.length);
 	const boxes = await page
 		.locator('.design-board')
