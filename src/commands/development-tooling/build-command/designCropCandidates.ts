@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../core/errors';
-import type { CropRect, Elements } from './designCropCandidates.types';
+import type { CropRect, Edges, Elements } from './designCropCandidates.types';
 /** Runs inside the page: raw boxes of every element and of each run of text lying directly inside it. */
 function measureRendered() {
 	const doc = globalThis.document,
@@ -33,7 +33,6 @@ function measureRendered() {
 	}));
 	return { width: globalThis.innerWidth, height: globalThis.innerHeight, items };
 }
-type Edges = { left: number; top: number; right: number; bottom: number };
 /** The whole-pixel part of a box lying inside the artboard, if any. */
 function clipped(b: Edges, width: number, height: number): CropRect | undefined {
 	const x = Math.max(0, Math.floor(b.left)),

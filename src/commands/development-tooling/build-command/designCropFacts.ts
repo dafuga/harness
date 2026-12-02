@@ -1,6 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
+import { ExpectedCliError } from '../../../core/errors';
+import { elementUnion } from './designCropCandidates';
 import type { CropRect, Elements } from './designCropCandidates.types';
+import type { Row } from './reviewDesignCrops.types';
 export const cropProblem = z.enum(['none', 'empty', 'clipped', 'unrelated', 'extra']);
 export const selectionPrompt =
 	'Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. For a repeated part select one complete representative instance. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection. The first column is the ID. Never give coordinates.';
@@ -39,4 +42,27 @@ export function cropCuts(elements: Elements, rect: CropRect): string[] {
 	return [
 		...new Set(cut.filter((e) => shared(e.rect) < 0.85).map((e) => e.text.slice(0, 48) || e.tag))
 	];
+}
+/** Why code refuses a selection before any picture is cut. A held row keeps its prior crop. */
+export function selectionFault(
+	elements: Elements,
+	row: Row,
+	ids: string[] | undefined,
+	last: boolean
+) {
+	if (!ids) return { hold: true, text: 'Select elements for ' + row.name + '.' };
+	let rect: CropRect;
+	try {
+		rect = elementUnion(elements, ids);
+	} catch (error) {
+		if (!last || !(error instanceof ExpectedCliError)) throw error;
+		return { hold: true, text: error.message };
+	}
+	const cuts = cropCuts(elements, rect),
+		text: string[] = [];
+	if (cuts.length)
+		text.push(row.name + ' slices through: ' + cuts.join('; ') + '. Hold each whole.');
+	const hold = row.crowded.some((wide) => !cropInside(rect, wide));
+	if (hold) text.push('Keep ' + row.name + ' inside the rejected crop: it showed extra content.');
+	return text.length ? { hold, text: text.join(' ') } : undefined;
 }

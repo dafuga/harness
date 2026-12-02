@@ -10,13 +10,13 @@ import { elementText, elementUnion } from './designCropCandidates';
 import {
 	cropContents,
 	cropCuts,
-	cropInside,
 	cropProblem,
 	reviewPrompt,
+	selectionFault,
 	selectionPrompt
 } from './designCropFacts';
 import type { Context, Label, Row } from './reviewDesignCrops.types';
-import type { CropRect, Elements } from './designCropCandidates.types';
+import type { CropRect } from './designCropCandidates.types';
 import type { CropProblem } from './designCropFacts.types';
 import { table } from './buildOutput';
 const selection = z.strictObject({
@@ -34,24 +34,6 @@ function allNames(items: { name: string }[], rows: Row[]) {
 /** Pairs each row with the answer given under its name, if any. */
 const named = <T extends { name: string }>(items: T[], rows: Row[]) =>
 	rows.map((row) => items.find((x) => x.name === row.name));
-/** Why code refuses a selection before any picture is cut. A held row keeps its prior crop. */
-function selectionFault(elements: Elements, row: Row, ids: string[] | undefined, last: boolean) {
-	if (!ids) return { hold: true, text: 'Select elements for ' + row.name + '.' };
-	let rect: CropRect;
-	try {
-		rect = elementUnion(elements, ids);
-	} catch (error) {
-		if (!last || !(error instanceof ExpectedCliError)) throw error;
-		return { hold: true, text: error.message };
-	}
-	const cuts = cropCuts(elements, rect),
-		text: string[] = [];
-	if (cuts.length)
-		text.push(row.name + ' slices through: ' + cuts.join('; ') + '. Hold each whole.');
-	const hold = row.crowded.some((wide) => !cropInside(rect, wide));
-	if (hold) text.push('Keep ' + row.name + ' inside the rejected crop: it showed extra content.');
-	return text.length ? { hold, text: text.join(' ') } : undefined;
-}
 async function selectElements(c: Context, rows: Row[], round: number) {
 	if (!rows.length) return;
 	const held = new Set<number>();

@@ -103,9 +103,10 @@ test(
 	90000
 );
 
-type SharedRow = { name: string; decision: string; designMatch: unknown; usedBy: string[] };
 // Names, users and library fields the first model got slightly wrong are settled by code.
-function checkSharedBookkeeping(shared: SharedRow[]) {
+function checkSharedBookkeeping(
+	shared: { name: string; decision: string; designMatch: unknown; usedBy: string[] }[]
+) {
 	expect(shared.map((s) => [s.name, s.decision, s.designMatch])).toEqual([
 		['Send button', 'reuse', 'Action button'],
 		['Page title', 'new', null],

@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 export type CropRect = { x: number; y: number; width: number; height: number };
+export type Edges = { left: number; top: number; right: number; bottom: number };
 /** One selectable row of the rendered design: a visible element, or with tag text a loose run of text inside its parent. */
 export type RenderedItem = {
 	id: string;
