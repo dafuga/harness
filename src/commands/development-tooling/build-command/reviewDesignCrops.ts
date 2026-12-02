@@ -59,7 +59,7 @@ async function verifyBatch(ctx: Context, rows: Row[], stage: string) {
 			schema: findings,
 			images,
 			prompt: [
-				'Inspect each crop independently. The first image is the approved primary page for orientation; the following images are the actual crops in numbered row order.',
+				'Inspect each crop independently. The first image is the approved primary page for orientation; the following images are the actual crops in numbered row order. A row explicitly named for the entire page must show the entire primary artboard. Compare that row with the first image and accept a complete visible match.',
 				'Judge the pixels in each crop. Accept only when the entire named component is identifiable, including its text, icon and edges. A singular card must show one complete card with title, content and boundaries. A recognizable fragment is a failure. Reject any truncated word or clipped defining icon. Reject a single-card crop that spans adjacent partial cards. For a meter look for the meter itself, for a chip its contents, for an action the visible control. Reject blank areas, unrelated text, chopped controls, unidentifiable fragments, or a broad section used to stand for a small part. Check the identity of the named component. An intact representative instance suffices. Rows or cards can vary in content. Use the description for context and judge only the visible instance. Do not require evidence of interaction or every variant. Give a specific visual observation, independent of the proposed description. Never use the overview to excuse a wrong crop.',
 				'Rows: ' + summary(rows)
 			].join('\n')
@@ -132,8 +132,9 @@ async function review(ctx: Context, rows: Row[]) {
 	for (let round = 1; round <= 2; round++) {
 		const failed = rows.filter((r) => !r.ok);
 		if (!failed.length) return;
-		for (let i = 0; i < failed.length; i += 2)
-			await chooseBatch(ctx, failed.slice(i, i + 2), 'vision-select-' + round + '-' + i, round);
+		const parts = failed.filter((r) => r.original.file !== ctx.board.file);
+		for (let i = 0; i < parts.length; i += 2)
+			await chooseBatch(ctx, parts.slice(i, i + 2), 'vision-select-' + round + '-' + i, round);
 		for (let i = 0; i < failed.length; i += 5)
 			await verifyBatch(ctx, failed.slice(i, i + 5), 'vision-check-' + round + '-' + i);
 	}

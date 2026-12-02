@@ -16,7 +16,7 @@ type Main = z.infer<typeof mainStage>;
 type Data = z.infer<typeof dataStage>;
 type Inputs = Awaited<ReturnType<typeof modelPictures>>;
 const guidance =
-	'Use plain names from the design. Describe only what the pictures support. Name contiguous visible components individually. Do not combine distant elements into one named component. Exclude global navigation, hidden dialogs and other screens. The implementation will be considered separately.';
+	'Use plain names from the design. Describe only what the pictures support. Exclude global navigation, hidden dialogs and other screens. The implementation will be considered separately.';
 const rectangle =
 	'Give a tight rectangle around the complete visible part, using left, top, right and bottom from 0 to 1000 within its indicated image.';
 function unique(names: string[]) {
@@ -50,7 +50,7 @@ function mainSections(session: Session, images: Inputs, data: Data) {
 				'Step 2. Identify the main page-specific sections of ' + session.input.name + '.',
 				guidance,
 				rectangle,
-				'The first picture is the primary artboard. Measure all boxes in it. List each main content group and each distinct sidebar section. Exclude the root page itself and shared controls. The script adds the whole page.',
+				'The first picture is the primary artboard. Measure all boxes in it. List each main content group and each distinct sidebar section. Group repeated instances into their containing section. Do not enumerate individual list entries or cards, copies of one control, or controls belonging inside another section. Each row is one contiguous page-specific section. The script adds the whole page.',
 				'Previously inferred data and behavior: ' + JSON.stringify(data.data)
 			].join('\n')
 		},
