@@ -122,11 +122,11 @@ function cropLeads(score: Score, generated: Page) {
 
 function modelCalls(score: Score, page: Page) {
 	if (!page.steps?.length) return [];
-	const { rows, differences } = callReport(score, page.steps);
+	const { headers, rows, differences } = callReport(score, page.steps);
 	return [
 		'## Model selections by call',
 		'',
-		table(['Step', 'Model', 'Minutes', 'USD', 'Found', 'Missed', 'Extra', 'Reuse agreement'], rows),
+		table(headers, rows),
 		'',
 		'Counts use the unit IDs and reuse decisions selected in each call before the renderer expands the plan.',
 		'',

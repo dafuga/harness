@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { modelStep, type ModelStep } from './callReport';
+import { modelStep, recordedSteps, type ModelStep } from './callReport';
 
 const text = z.string().min(1);
 const rect = z.object({
@@ -44,6 +44,7 @@ const referenceCrops = z.object({
 	crops: z.record(text, z.object({ rect }))
 });
 const receipt = z.object({
+	proposal: z.unknown().optional(),
 	result: plan.extend({
 		generation: z.object({
 			artboard: text,
@@ -144,5 +145,10 @@ export function readGenerated(output: unknown) {
 		const crop = crops.get(id);
 		return crop && crop.image === image ? crop.element : undefined;
 	});
-	return { ...page, steps: generation.steps };
+	return {
+		...page,
+		steps: generation.steps
+			? recordedSteps(generation.steps, run.proposal, page.parts, page.data)
+			: undefined
+	};
 }

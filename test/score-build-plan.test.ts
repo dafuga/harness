@@ -184,21 +184,31 @@ it('scores model selections before the renderer fills in dependencies', () => {
 	});
 });
 
-it('attributes only explicitly recorded selections to a model call', () => {
+it('attributes the accepted proposal by step and keeps every retry cost', () => {
 	const ref = readReference(page, manifests);
 	expect(report(ref, readGenerated(run))).not.toContain('Model selections by call');
+	const meter = { model: 'test-model', effort: 'low', minutes: 0.5, costUsd: 0.03 };
 	const steps = [
-		{
-			stage: 'data',
-			model: 'test-model',
-			effort: 'low',
-			minutes: 0.5,
-			costUsd: 0.03,
-			units: [{ id: 'wrong', status: 'reuse' }]
-		}
-	];
+		['data', 1],
+		['data', 2],
+		['main', 1],
+		['shared', 1]
+	].map(([stage, attempt]) => ({ ...meter, stage, attempt }));
 	const result = { ...run.result, generation: { ...board, steps } };
-	const text = report(ref, readGenerated({ ...run, result }));
-	expect(text).toContain('| data | test-model low | 0.500 | 0.030000 | 0 | 1 | 1 | — |');
-	expect(text).toContain('| data | missed | store |');
+	const proposal = {
+		data: [],
+		parts: [
+			{ name: 'Demo', status: 'adapt', role: 'page' },
+			{ name: 'Card frame', status: 'reuse', role: 'shared' }
+		]
+	};
+	const text = report(ref, readGenerated({ ...run, result, proposal }));
+	expect(text).toContain('| data | 1 | test-model low | 0.500 | 0.030000 | retried | — |');
+	expect(text).toContain(
+		'| data | 2 | test-model low | 0.500 | 0.030000 | accepted | 0 | 1 | 0 | — |'
+	);
+	expect(text).toContain(
+		'| shared | 1 | test-model low | 0.500 | 0.030000 | accepted | 1 | 0 | 0 | 0/1 |'
+	);
+	expect(text).toContain('| data #2 | missed | store |');
 });

@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { readGenerated, readReference } from './score-build-plan/inputs';
+import { withRetry } from './score-build-plan/retries';
 import { report } from './score-build-plan/report';
 
 const usage =
@@ -12,6 +14,23 @@ async function artifact(path: string) {
 		value: JSON.parse(bytes.toString('utf8')) as unknown,
 		hash: createHash('sha256').update(bytes).digest('hex')
 	};
+}
+
+async function retryInputs(path: string, value: unknown, page: ReturnType<typeof readGenerated>) {
+	const hashes: string[][] = [];
+	for (const [i, step] of (page.steps ?? []).entries()) {
+		if (step.units) continue;
+		const name = 'step-' + step.stage + '-' + step.attempt + '.json';
+		const file = await artifact(join(dirname(path), name)).catch((error: NodeJS.ErrnoException) => {
+			if (error.code === 'ENOENT') return undefined;
+			throw error;
+		});
+		if (file && page.steps) {
+			page.steps[i] = withRetry(step, file.value, value, page);
+			hashes.push([name, file.hash]);
+		}
+	}
+	return hashes;
 }
 
 async function main() {
@@ -33,14 +52,17 @@ async function main() {
 		artifact(values['reference-crops']),
 		artifact(values.generated)
 	]);
-	const output = report(readReference(ref.value, crops.value), readGenerated(gen.value));
+	const page = readGenerated(gen.value);
+	const retries = await retryInputs(values.generated, gen.value, page);
+	const output = report(readReference(ref.value, crops.value), page);
 	console.log(
 		output +
 			'\n| Input | SHA-256 |\n| --- | --- |\n' +
 			[
 				['Reference plan', ref.hash],
 				['Reference crop manifest', crops.hash],
-				['Generator run', gen.hash]
+				['Generator run', gen.hash],
+				...retries
 			]
 				.map(([label, hash]) => '| ' + label + ' | ' + hash + ' |')
 				.join('\n')
