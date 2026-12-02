@@ -11,8 +11,7 @@
 			"image": "area-tag.png"
 		},
 		"reports.component.projects-sessions-hub-home-hub-list-card": {
-			"image": "list-card.png",
-			"change": "Open the selected list by mouse or keyboard."
+			"image": "list-card.png"
 		},
 		"reports.component.projects-sessions-hub-home-hub-list-detail-sidebar": {
 			"image": "sidebar.png",
@@ -26,12 +25,10 @@
 			"change": "Edit, reorder and tick items with undo."
 		},
 		"reports.component.projects-sessions-hub-home-hub-lists-page": {
-			"image": "lists-page.png",
-			"change": "Open the chosen list and retain its context on return."
+			"image": "lists-page.png"
 		},
 		"reports.component.projects-sessions-hub-home-hub-lists-section": {
 			"image": "lists-section.png",
-			"change": "Keep the selected list when navigating from the workspace.",
 			"caller": {
 				"title": "Personal workspace",
 				"path": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte"
@@ -102,7 +99,7 @@
 		},
 		"reports.module.projects-sessions-hub-home-hub-lists": {
 			"image": "agent-row.png",
-			"change": "Store per-field overrides, differing values and held removals for agent edits.",
+			"change": "Keep the owner’s value, conflicting agent value and pending removal so detail rows can show “Differs” or await a decision.",
 			"name": "Lists data"
 		},
 		"reports.module.projects-sessions-hub-home-hub-scope-types": {

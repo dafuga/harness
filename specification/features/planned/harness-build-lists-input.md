@@ -12,16 +12,18 @@ buildKind: page
 sourceRevision: fdd1a10f7a9a24fbb43ba8b2e2e7aac09e134a03
 buildTargetUnit: reports.component.projects-sessions-hub-home-hub-list-detail-page
 buildUnits:
+  - reports.component.projects-sessions-hub-home-hub-list-detail-sidebar
+  - reports.component.projects-sessions-hub-home-hub-list-item-row
+  - reports.module.projects-sessions-hub-home-hub-lists
+reuseUnits:
   - reports.component.projects-sessions-hub-home-hub-lists-section
   - reports.component.projects-sessions-hub-home-hub-lists-page
   - reports.component.projects-sessions-hub-home-hub-list-card
-  - reports.component.projects-sessions-hub-home-hub-list-item-row
-  - reports.component.projects-sessions-hub-home-hub-list-detail-sidebar
 ---
 
 # Build request for the Hub single-list view
 
-Build the open list named **Groceries** through `harness build page HubListDetailPage`. Use the four approved artboards below as the design input. Start with contract mapping. Record the approval item and exact source revision in the build receipt, with design generation marked skipped. The approval covers these source bytes. The benchmark measures this run separately from a new page that needs a design.
+Build the open list named **Groceries** through `harness build page HubListDetailPage`. Scope is the open detail page. Reuse the existing navigation from the Lists section, overview and card. Use the approved artboards for the detail screen and its row states. Start with contract mapping. Record the approval item and exact source revision in the build receipt, with design generation marked skipped. The approval covers these source bytes. The benchmark measures this run separately from a new page that needs a design.
 
 ## Design and existing work
 
@@ -40,7 +42,7 @@ Daniel approved the designs on 1 December in Tracker item `rkvben` and assigned 
 
 | Owner in #703                       | Input and expected result                                                                                                                                                                                                                         |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HubListsSection` and `HubListCard` | Open one authorized list by ID from the card with pointer, Enter or Space. Returning restores the list context.                                                                                                                                   |
+| `HubListsSection` and `HubListCard` | Existing navigation opens one authorized list by ID and restores context on return. Reuse this behavior unchanged.                                                                                                                                   |
 | `HubListDetailPage`                 | Consume the selected list, item order, completion, tracking, access state and mutation callbacks. Render its heading, counts, To do and Done sections. Reflect successful changes after reopening.                                                |
 | `HubListItemRow`                    | Preserve item identity, authored text, attribution, order and timestamps. Enter saves, Escape cancels, Alt+Arrow reorders. Show the optimistic tick, its undo affordance and the subsequent move into Done.                                       |
 | `HubListDetailSidebar`              | Show progress, tracking, date/reminder and allowed agents on desktop. Make tracking reachable from the compact phone view.                                                                                                                        |
