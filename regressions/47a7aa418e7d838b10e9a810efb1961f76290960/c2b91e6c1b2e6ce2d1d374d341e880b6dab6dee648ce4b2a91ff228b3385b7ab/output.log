@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-R2MiqQ/source
+
+ ✓ test/build-command.test.ts (2 tests) 38362ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  5986ms
+   ✓ design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels  32374ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  19:25:21
+   Duration  44.53s (transform 198ms, setup 252ms, collect 43ms, tests 38.36s, environment 0ms, prepare 53ms)
+
