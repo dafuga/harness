@@ -10,6 +10,38 @@ reviewedAt: null
 
 Tracker `p8ad25hax8`. Compare the same three requests under the offline adapters and real model routing. Also measure the approved [Hub single-list build](harness-build-lists-input.md) as a fourth workload. The inputs below are fixed before the first measured invocation. [Command design and estimates](https://github.com/dafuga/harness/pull/775)
 
+## Design-only plan scores
+
+The planner received a page name, located the approved artboards and design-library sheets, and generated plain-language data needs, main sections and shared components. The evaluator used the handwritten reference and a separately frozen design rubric. The references were committed at `e8a27f515` before reviewing the generated descriptions. The two full reports retain every match, its reason, direct uses, component placement, library decision, crop overlap and model receipt.
+
+| Page | Visual concepts found / expected | Extra parts | Data needs found / expected | Main sections found / expected | Shared parts found / expected | Named library reuse found / expected | Mean matched crop IoU | Model spend |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [List detail](../../evidence/build-plans/scores/design-detail.md) | 13/16 | 23 | 7/7 | 3/4 | 9/11 | 0/1 | 0.497 | $0.159272 |
+| [Lists index](../../evidence/build-plans/scores/design-index.md) | 5/10 | 4 | 6/6 | 2/2 | 2/7 | 1/1 | 0.911 | $0.049878 |
+
+The detail plan located the item row and omitted its match to the **List items** library sheet. The index plan reused **List card** and described its internal progress, status and area without declaring them as separate parts. The desktop reference covers the main content. Each generation also saw Mac and phone artboards, so an extra denotes a difference from that reference. Mean crop IoU includes only matched parts.
+
+Run this offline in the scorer checkout. Set `page` to `detail` or `index`. The correspondence file records reviewed synonyms and data facets and pins both inputs by SHA-256. Exact design labels match automatically. Multiple fields can satisfy one data need and one field can serve multiple needs.
+
+```sh
+page=detail
+dir=test/fixtures/build-plan-scores
+bun scripts/score-design-plan.ts --reference "$dir/design-reference/$page.json" --generated "$dir/design-runs/$page.json" --review "$dir/design-review/$page.json"
+```
+
+### Independent canonical-command rerun
+
+Two independent `dcnuc3` checkouts at `a9bfca5956baba47f24862be6654f37684fab862` contained the saved page-design manifests, approved artboards and library. Neither contained a unit catalog, handwritten plan, reference fixture or previous generator output. Each command received only the page name. The evaluator used the same frozen design rubric after both commands exited.
+
+| Command | Visual parts found / missed / extra | Main and shared parts found | Data needs found | Named library reuse | Direct uses found | Mean matched crop IoU | Model spend |
+| --- | --- | --- | --- | --- | --- | ---: | ---: |
+| [`harness plan page HubListDetailPage`](../../evidence/build-plans/scores/canonical-detail.md) | 13 / 3 / 21 | 3/4 main, 9/11 shared | 7/7 | 1/1 | 6/21 | 0.540 | $0.168446 |
+| [`harness plan page HubListsPage`](../../evidence/build-plans/scores/canonical-index.md) | 6 / 4 / 9 | 2/2 main, 3/7 shared | 6/6 | 1/1 | 4/9 | 0.597 | $0.103802 |
+
+Both runs matched the named library sheet. The detail plan separated the item row variants and omitted the sidebar as a distinct parent. The index plan declared the progress bar and status badge. Its footer combined the area tag and activity text. For replay, use the command above with `canonical-runs` and `canonical-review` in place of `design-runs` and `design-review`.
+
+The older code-inventory experiments below use a different rubric and are retained as historical measurements.
+
 ## Fixed requests
 
 | Kind and name                   | Exact goal text                                                                                                                                              | Acceptance observable                                                                                                                                            | Real cap |
@@ -116,3 +148,49 @@ The component continuation stopped with “Inventory is complete. This revision 
 - 12:43:19 UTC · `bun ../cli/src/cli/index.ts build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — M1 real reading queue inventory and resumable receipt. Exit 0, 0.0635 min.
 - 12:43:23 UTC · `bun ../cli/src/cli/index.ts build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — M1 real saved reading inventory and resumable receipt. Exit 0, 0.0634 min.
 - 12:43:27 UTC · `bun ../cli/src/cli/index.ts build continue vzabsw75vs` — Resume saved EmptyState receipt through merged command. Exit 1, 0.0062 min.
+
+## Generated Lists plans, 2 December
+
+The two 14:29 UTC single-call runs used Claude Sonnet 5.5 at medium effort. The detail run cost $0.056970 and the index run cost $0.103396. The generator ran from the page name and matching design in a clean checkout at `ac6a666118b486f3afd1b7a450f1fcefe2316b1c`. Scoring used the final CLI output, including registry-derived data dependencies. The tables break down the earlier single call by scope. They provide a baseline for the three-step generator.
+
+| Page | Found / reference visual parts | Extra visual parts | Found / reference uses | Extra uses | Found / reference data modules | Extra data modules |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [List detail comparison](../../evidence/build-plans/scores/baseline/hub-list-detail-page.md) | 4 / 16 | 14 | 1 / 21 | 21 | 17 / 17 | 4 |
+| [Lists index comparison](../../evidence/build-plans/scores/baseline/hub-lists-page.md) | 3 / 10 | 7 | 1 / 9 | 8 | 15 / 15 | 6 |
+
+The detail plan found the progress bar's exact rectangle under the new identity “Progress meter”. The index plan located the existing area tag within 0.994 crop IoU, called it “Scope label” and proposed building it. Both spatial correspondences appear alongside the strict unit matches.
+
+### Single-call runs after the catalog change
+
+The rerun found one extra data module per page, the mock fixture source. Both pages still missed direct visual uses, including seven of nine on the index. A generated identity can differ even when a human recognizes the same design element. For example, the model proposed a new progress meter at the reference bar's exact coordinates. [Peer review and source receipts](https://github.com/dafuga/harness/tree/fddba9252db75e187235f2fc4166a09c6ee072e2/specification/evidence/build-plans/generated)
+
+| Page | Scope | Found | Missed | Extra | Reuse agreement |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [List detail](../../evidence/build-plans/scores/hub-list-detail-page.md) | Data | 17 | 0 | 1 | 17/17 |
+| List detail | Main | 2 | 3 | 7 | 2/2 |
+| List detail | Shared | 4 | 7 | 9 | 2/4 |
+| [Lists index](../../evidence/build-plans/scores/hub-lists-page.md) | Data | 15 | 0 | 1 | 15/15 |
+| Lists index | Main | 1 | 2 | 2 | 1/1 |
+| Lists index | Shared | 3 | 4 | 4 | 2/3 |
+
+The detail run cost $0.056350 and the index run cost $0.049676. Both used Claude Sonnet 5.5 at medium effort. Each had one model call.
+
+### Reproduce the comparisons
+
+Use a **separate evaluation checkout** at `0e876f9f5509ea84dda6e123c82c801bebf4474b` with dependencies available. Its historical Harness CLI renders the two handwritten plans without a model. Both plan JSON files and crop manifests at that revision match the frozen handwritten reference bytes. Run these two commands inside that checkout with its CLI on PATH.
+
+```sh
+harness build page HubListDetailPage --plan --json > /tmp/handwritten-list-detail.json
+harness build page HubListsPage --plan --json > /tmp/handwritten-lists-index.json
+```
+
+In the scorer checkout, set `REFERENCE_ROOT` to the absolute path of that historical checkout and run the following commands. The saved generator receipts carry their model, cost, revision and per-image geometry. Each report includes a SHA-256 digest of all three inputs.
+
+```sh
+scores=test/fixtures/build-plan-scores
+crops="$REFERENCE_ROOT/specification/evidence/build-plans"
+bun scripts/score-build-plan.ts --reference /tmp/handwritten-list-detail.json --reference-crops "$crops/list-detail/crops.json" --generated "$scores/baseline/hub-list-detail-page.run.json"
+bun scripts/score-build-plan.ts --reference /tmp/handwritten-lists-index.json --reference-crops "$crops/lists-index/crops.json" --generated "$scores/baseline/hub-lists-page.run.json"
+```
+
+To repeat the later pair, supply the corresponding frozen generator receipt as `--generated`. [Detail receipt](https://github.com/dafuga/harness/blob/fddba9252db75e187235f2fc4166a09c6ee072e2/specification/evidence/build-plans/generated/detail/run.json) · [Index receipt](https://github.com/dafuga/harness/blob/fddba9252db75e187235f2fc4166a09c6ee072e2/specification/evidence/build-plans/generated/index/run.json)
