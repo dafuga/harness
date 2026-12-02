@@ -5,7 +5,8 @@ import type {
 	TaskBuild,
 	TaskBuildPorts,
 	TaskBuildStage,
-	TaskBuildStageName
+	TaskBuildStageName,
+	WorkerOutcome
 } from './buildTask.types';
 import type { LiveReceipt } from './liveReceipt.types';
 
@@ -19,7 +20,8 @@ export async function runTaskBuild(
 	save: Save
 ) {
 	const build = receipt.taskBuild!;
-	const done = (stage: TaskBuildStageName) => build.stages.some((row) => row.stage === stage && row.result === 'pass');
+	const done = (stage: TaskBuildStageName) =>
+		build.stages.some((row) => row.stage === stage && row.result === 'pass');
 	const record = async (row: Omit<TaskBuildStage, 'minutes'>, started: number) => {
 		build.stages.push({ ...row, minutes: (ports.now() - started) / 60_000 });
 		receipt.costUsd += row.costUsd;
@@ -77,27 +79,33 @@ async function code(receipt: LiveReceipt, ports: TaskBuildPorts, record: RecordS
 		return record(failure('code', build.codeModel, error), started);
 	}
 	build.checkpoint = outcome.checkpoint;
-	const actor = outcome.model ?? build.codeModel;
-	const wrote = outcome.status === 'review' && !outcome.error;
-	const detail = wrote
-		? `worker ${build.worker} committed ${outcome.checkpoint ?? '(no checkpoint)'}`
-		: `worker ${outcome.status}: ${outcome.error ?? 'no result'}`;
-	const coded = await record(
-		{ stage: 'code', actor, result: wrote ? 'pass' : 'fail', detail, costUsd: outcome.costUsd },
-		started
-	);
-	if (!coded) return false;
-	const test = build.test;
+	if (!(await record(codeRow(build, outcome), started))) return false;
+	const passed = outcome.checkPassed;
 	return record(
 		{
 			stage: 'tester',
 			actor: 'harness task check',
-			result: outcome.checkPassed ? 'pass' : 'fail',
-			detail: outcome.checkPassed ? `${test} passed` : `${test} did not pass`,
+			result: passed ? 'pass' : 'fail',
+			detail: `${build.test} ${passed ? 'passed' : 'did not pass'}`,
 			costUsd: 0
 		},
 		ports.now()
 	);
+}
+
+function codeRow(build: TaskBuild, outcome: WorkerOutcome): Omit<TaskBuildStage, 'minutes'> {
+	const wrote = outcome.status === 'review' && !outcome.error;
+	const detail = wrote
+		? `worker ${build.worker} committed ${outcome.checkpoint ?? '(no checkpoint)'}`
+		: `worker ${outcome.status}: ${outcome.error ?? 'no result'}`;
+	const actor = outcome.model ?? build.codeModel;
+	return {
+		stage: 'code',
+		actor,
+		result: wrote ? 'pass' : 'fail',
+		detail,
+		costUsd: outcome.costUsd
+	};
 }
 
 function failure(stage: TaskBuildStageName, actor: string, error: unknown) {
@@ -110,8 +118,7 @@ export function newTaskBuild(
 	item: string,
 	plan: PublishedPlan,
 	target: string,
-	model: string,
-	intelligence: TaskBuild['intelligence']
+	coder: Pick<TaskBuild, 'codeModel' | 'intelligence'>
 ): TaskBuild {
 	const slug = plan.name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 	const pkg = /^(packages\/[^/]+)\//.exec(target)?.[1];
@@ -119,8 +126,7 @@ export function newTaskBuild(
 		plan: plan.folder,
 		target,
 		test: `${pkg ? pkg + '/' : ''}test/routes/${slug}.test.ts`,
-		codeModel: model,
-		intelligence,
+		...coder,
 		feature: `build-${item.toLowerCase()}`,
 		task: `build-${item.toLowerCase()}-${slug}`,
 		worker: `build-${item.toLowerCase()}`,

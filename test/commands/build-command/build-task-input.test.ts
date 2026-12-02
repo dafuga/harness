@@ -13,7 +13,10 @@ describe('build task input', () => {
 
 	test('a planned page becomes a task the queue accepts', () => {
 		const plan = buildPlanFixture();
-		const build = newTaskBuild('zv81my49pj', plan, target, 'claude-opus-5-5', 'high');
+		const build = newTaskBuild('zv81my49pj', plan, target, {
+			codeModel: 'claude-opus-5-5',
+			intelligence: 'high'
+		});
 		expect(build).toMatchObject({
 			test: 'packages/hub/test/routes/hub-lists-page.test.ts',
 			feature: 'build-zv81my49pj',

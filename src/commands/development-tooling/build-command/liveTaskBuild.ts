@@ -17,12 +17,14 @@ export async function startTaskBuild(receipt: LiveReceipt, commit: string, optio
 	if (!plan) return undefined;
 	const target = options.target ?? receipt.inventory.target?.source;
 	if (!target)
-		throw new ExpectedCliError('This page has no route yet. Name the file to create with --target.');
+		throw new ExpectedCliError(
+			'This page has no route yet. Name the file to create with --target.'
+		);
 	const intelligence = (options.intelligence ?? 'medium') as TaskBuild['intelligence'];
 	if (!intelligences.includes(intelligence))
 		throw new ExpectedCliError('--intelligence must be one of ' + intelligences.join(', ') + '.');
 	const model = options.model ?? 'claude-haiku-5-5';
-	receipt.taskBuild = newTaskBuild(receipt.item, plan, target, model, intelligence);
+	receipt.taskBuild = newTaskBuild(receipt.item, plan, target, { codeModel: model, intelligence });
 	return continueTaskBuild(receipt, commit);
 }
 

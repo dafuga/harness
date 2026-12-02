@@ -40,13 +40,10 @@ export function receiptFixture(): LiveReceipt {
 		status: 'awaiting-design',
 		costUsd: 0,
 		inventoryMinutes: 0,
-		taskBuild: newTaskBuild(
-			'zv81my49pj',
-			plan,
-			'packages/hub/src/routes/lists/+page.svelte',
-			'claude-opus-5-5',
-			'high'
-		)
+		taskBuild: newTaskBuild('zv81my49pj', plan, 'packages/hub/src/routes/lists/+page.svelte', {
+			codeModel: 'claude-opus-5-5',
+			intelligence: 'high'
+		})
 	};
 }
 

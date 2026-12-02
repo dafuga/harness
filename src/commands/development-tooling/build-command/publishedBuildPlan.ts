@@ -23,7 +23,10 @@ const run = z.object({
 		data: z.array(part)
 	})
 });
-const design = z.object({ decision: z.string(), artboards: z.array(z.object({ path: z.string() })) });
+const design = z.object({
+	decision: z.string(),
+	artboards: z.array(z.object({ path: z.string() }))
+});
 
 /** The newest committed plan run for an approved page design, or undefined when none exists. */
 export async function publishedBuildPlan(

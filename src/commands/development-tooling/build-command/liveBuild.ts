@@ -48,8 +48,9 @@ async function recordInventory(receipt: LiveReceipt, commit: string, options: Bu
 	}
 	receipt.status = 'awaiting-design';
 	const inventoryCommit = await writeLiveReceipt(receipt, commit);
-	const built = receipt.kind === 'page' && (await startTaskBuild(receipt, inventoryCommit, options));
-	return built || routeBuildDesign(receipt, inventoryCommit);
+	const built =
+		receipt.kind === 'page' ? await startTaskBuild(receipt, inventoryCommit, options) : undefined;
+	return built ?? routeBuildDesign(receipt, inventoryCommit);
 }
 
 export async function manageLiveBuild(action: string, item: string) {
@@ -65,11 +66,15 @@ export async function manageLiveBuild(action: string, item: string) {
 		await writeLiveReceipt(receipt, commit);
 		return receipt;
 	}
+	return resumeLiveBuild(receipt, commit);
+}
+
+function resumeLiveBuild(receipt: LiveReceipt, commit: string) {
 	if (receipt.status === 'recording-inventory') return recordInventory(receipt, commit);
+	if (receipt.taskBuild)
+		return receipt.status === 'built' ? receipt : continueTaskBuild(receipt, commit);
 	if (receipt.status === 'awaiting-design' || receipt.status === 'routing-design')
 		return routeBuildDesign(receipt, commit);
-	if (receipt.taskBuild && receipt.status !== 'built') return continueTaskBuild(receipt, commit);
-	if (receipt.status === 'built') return receipt;
 	throw new ExpectedCliError(
 		'The design route is recorded. The selected model requires the pipeline runner.'
 	);

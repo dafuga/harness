@@ -8,14 +8,29 @@ import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
 
+/** Code-stage options for a page with a published plan. */
+function codeOptions(command: Command) {
+	return command
+		.option('--model <id>', 'Model that writes the code (default claude-haiku-5-5).')
+		.addOption(
+			new Option('--intelligence <level>', 'Code model effort.').choices([
+				'low',
+				'medium',
+				'high',
+				'xhigh',
+				'max'
+			])
+		)
+		.option('--target <path>', 'Route file to create when the page has none yet.');
+}
+
 export class BuildCommand {
 	register(program: Command) {
 		const build = program
 			.command('build')
 			.description('Design, review and build a page, component or feature.');
 		for (const kind of ['component', 'page', 'feature'] as const) {
-			build
-				.command(kind + ' <name>')
+			codeOptions(build.command(kind + ' <name>'))
 				.option('--verbose', 'Include contract paths, module IDs and source revisions.')
 				.option('--json', 'Print the full machine-readable result.')
 				.option('--goal <text>', 'What to create or change.')
@@ -37,9 +52,6 @@ export class BuildCommand {
 				)
 				.option('--dry-run', 'Show the stages and estimate.')
 				.option('--mock', 'Use the offline fixture adapters.')
-				.option('--model <id>', 'Model that writes the code (default claude-haiku-5-5).')
-				.option('--intelligence <level>', 'Code model effort: low, medium, high, xhigh or max.')
-				.option('--target <path>', 'Route file to create when the page has none yet.')
 				.action(async (name: string, options: BuildOptions) =>
 					this.print(await this.start(kind, name, options))
 				);
