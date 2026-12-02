@@ -143,13 +143,16 @@ def issue_access(call, store):
 def issue_once(fd, record, lane, operation):
     marker = record + '.pending'
     write_record(fd, marker, {'account': ACCOUNT, 'lane': lane})
+    os.fsync(fd)
     try:
         operation()
     except RolledBack:
         require_new_record(fd, record)
         os.unlink(marker, dir_fd=fd)
+        os.fsync(fd)
         raise
     os.unlink(marker, dir_fd=fd)
+    os.fsync(fd)
 
 
 def reconcile(lane, listed):

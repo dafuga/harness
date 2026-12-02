@@ -37,11 +37,24 @@ receipt. [Google OAuth setup](https://developers.google.com/identity/oauth2/web/
 
 ## Cloudflare
 
-Use `cloudflare_runner.py` from the reviewed checkout. Its `r2` and `access` lanes
-take `preflight` or `issue` and the configured mode-0700 Vault destination directory.
-The stdin packet is `{"authorization":"…"}` from the respective scoped Cloudflare
-issuer. Use the first-party broker's personal dashboard login for authorized
-dashboard work. The runner consumes a separate API issuer grant.
+Bind `cloudflare_issuer.py` in the owner-only broker policy as one fixed command
+per lane. Use absolute paths to the reviewed Harness and credential-broker
+releases. The command arguments are `<r2|access> <private-directory>
+<bootstrap-token-id> <node-path> <broker-cloudflare-issuer-vault-write-path>
+<add|update>`. Obtain the exact bootstrap token ID and mode-0700 destination from
+the approved binding. The bootstrap credential enters only through the broker's
+phone-approved stdin as `{"authorization":"…"}`. It must be an account-owned
+credential for the pinned personal account with authority to mint and revoke
+the requested issuer. Verify that binding before enabling the action.
+
+The runner requests a 10-minute API issuer and verifies the returned account or
+bucket policies. It pipes the value to the pinned broker writer for
+`cloudflare-personal-r2-issuer` or `cloudflare-personal-access-issuer`, and waits
+for the paired iPhone's stored receipt before issuing. Configure `add` for a new
+entry or `update` only for a confirmed existing entry. The runner uses the issuer
+once and revokes it through the bootstrap credential, including when storage is
+denied or issuance fails. The next approved run can update the Vault entry that
+contains the revoked token. The API runner never opens the dashboard.
 
 - `r2` issues an account-owned, 90-day Object Read & Write token for
   `buildflexity-dev-assets` in the personal account. It derives and records the
@@ -54,19 +67,29 @@ dashboard work. The runner consumes a separate API issuer grant.
   in `harness-outgoing-drafts-access.json`. The gateway owner retains the
   exact-path origin guard and verifies unauthenticated and neighboring paths.
 
-Preflight checks the account resources and empty destination without creation.
-Each lane writes a mode-0600 record once. On a confirmed creation followed by
-failure before storage, the runner attempts to revoke its own credential and
-remove its own Access application. If a provider response or write is interrupted,
-reconcile both provider and store state before clearing the pending marker and retrying.
+Each lane checks account resources and the empty destination before target
+issuance and writes a mode-0600 record once. It clears the target pending marker
+after a successful store or confirmed provider rollback with no local record.
+If the provider result or rollback is uncertain, use the reviewed private
+`cloudflare_runner.py <r2|access> reconcile <private-directory>` command with a
+fresh scoped read grant. The command makes only GET requests and prints only
+validated IDs for the named resources. Check the private destination separately.
+For an issuer pending marker, inspect the exact issuer name and expiry in the
+personal account and confirm revocation or expiry before clearing the marker.
+Resolve both provider and store state before retrying an interrupted operation.
+[Create account API tokens](https://developers.cloudflare.com/fundamentals/api/how-to/create-via-api/)
 [R2 authentication](https://developers.cloudflare.com/r2/api/tokens/)
 · [Cloudflare Service Auth policy](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/common-policies/)
 
 ## Nudge account inventory and destination bindings
 
 `nudge_ads_inventory.py google|meta [directory]` reads a scoped authorization packet
-by private stdin. Google requires `accessToken` and `developerToken` for customer
-`971-030-8456`. Meta requires `accessToken` with `ads_read` for CAD account
+by private stdin. Create the Google Vault entry with an `accessToken` from a
+dedicated user who has effective **Read-only** access to customer `971-030-8456`
+and the approved `developerToken`. Check inherited manager access so the user
+has no conflicting write role. The Google Ads OAuth scope is shared by read
+and write operations, so the Google Ads user role supplies the read restriction.
+Meta requires `accessToken` with `ads_read` for CAD account
 `1188876470230217`. The only results are the pinned account identifiers and typed
 account metadata. Use the directory argument in broker actions to write the
 metadata receipt when child stdout is disabled.
@@ -84,7 +107,7 @@ The fixed commands can read the packet from a reviewed CLI's private pipe or as 
 JSON password of a Vault entry in a scoped broker action. Confirm each exact entry
 and destination before staging that action. Test with network-free fixtures via
 `python3 -m unittest discover -s deploy/vault -p '*_test.py'`.
-[Google Ads API authorization](https://developers.google.com/google-ads/api/rest/auth)
+[Google Ads API access model](https://developers.google.com/google-ads/api/docs/oauth/access-model)
 · [Meta Ad Account](https://developers.facebook.com/docs/graph-api/reference/ad-account/)
 · [Slack conversations.info](https://docs.slack.dev/reference/methods/conversations.info/)
 
