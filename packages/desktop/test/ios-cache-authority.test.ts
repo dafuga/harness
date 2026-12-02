@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const native = resolve(import.meta.dirname, '../ios/App/App/Remote');
+const account = resolve(import.meta.dirname, '../ios/App/App/Account');
 const checks = resolve(import.meta.dirname, '../ios/Checks/Native');
 const program = `import Foundation
 do {
@@ -47,6 +48,7 @@ test.runIf(process.platform === 'darwin')(
 			const sources = readdirSync(native)
 				.filter((name) => name.endsWith('.swift') && name !== 'HarnessRemotePlugin.swift')
 				.map((name) => join(native, name));
+			sources.push(join(account, 'HubAccountModels.swift'), join(account, 'HubAccountVault.swift'));
 			const compile = spawnSync(
 				'xcrun',
 				[
