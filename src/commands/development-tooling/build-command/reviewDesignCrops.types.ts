@@ -11,9 +11,13 @@ export type Context = {
 	elements: Elements;
 	session: ReturnType<typeof stageSession>;
 };
+/** One select-and-check round: its running number and the first model it may use. */
+export type Pass = { index: number; rung: number };
 export type Label = { name: string; description: string; file: string };
 export type Row = Label & {
 	ids: string[];
+	/** Each automatic retry: which one, and the rejection and model that ended the attempt before it. */
+	retries: { attempt: number; reason: string; model: string }[];
 	picture: DesignPicture;
 	reason: string;
 	model: string;

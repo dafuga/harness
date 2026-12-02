@@ -4,81 +4,23 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import { proposeDesignPlan } from './designPlanProposal';
-import { replaceCrop, modelPictures } from './designPlanPictures';
+import { modelPictures } from './designPlanPictures';
 import { hasVisibleDetail } from './designCropSheet';
-import { elementText, elementUnion } from './designCropCandidates';
-import {
-	cropContents,
-	cropCuts,
-	cropProblem,
-	reviewPrompt,
-	selectionFault,
-	selectionPrompt
-} from './designCropFacts';
-import type { Context, Label, Row } from './reviewDesignCrops.types';
+import { cropContents, cropCuts, cropProblem, reviewPrompt } from './designCropFacts';
+import { allNames, named, selectElements } from './selectDesignCrops';
+import type { Context, Label, Pass, Row } from './reviewDesignCrops.types';
 import type { CropRect } from './designCropCandidates.types';
 import type { CropProblem } from './designCropFacts.types';
 import { table } from './buildOutput';
-const selection = z.strictObject({
-	items: z.array(z.strictObject({ name: z.string(), ids: z.array(z.string()).min(1) }))
-});
+/** Each attempt tries the first model twice, then each costlier model once. */
+const ladder = [0, 0, 1, 2];
+/** How often a part still rejected after the ladder is started again from nothing. */
+const retries = 2;
 const findings = z.strictObject({
 	items: z.array(
 		z.strictObject({ name: z.string(), problem: cropProblem, reason: z.string().min(4) })
 	)
 });
-function allNames(items: { name: string }[], rows: Row[]) {
-	if (items.length !== rows.length || items.some((x, i) => x.name !== rows[i].name))
-		throw new ExpectedCliError('Return each exact part name once and in the supplied order.');
-}
-/** Pairs each row with the answer given under its name, if any. */
-const named = <T extends { name: string }>(items: T[], rows: Row[]) =>
-	rows.map((row) => items.find((x) => x.name === row.name));
-async function selectElements(c: Context, rows: Row[], round: number) {
-	if (!rows.length) return;
-	const held = new Set<number>();
-	const parts = rows.map((r) => ({
-		name: r.name,
-		description: r.description,
-		priorIds: r.ids,
-		failed: r.priorFailures
-	}));
-	const prompt = [selectionPrompt, 'Parts: ' + JSON.stringify(parts), elementText(c.elements)];
-	const answer = await proposeDesignPlan(
-		c.session,
-		{
-			stage: 'elements-' + round,
-			rung: round,
-			schema: selection,
-			images: [],
-			prompt: prompt.join('\n')
-		},
-		(r, last) => {
-			// The last model's answer is used row by row: an incomplete one must not discard the review.
-			if (!last) allNames(r.items, rows);
-			held.clear();
-			const faults = named(r.items, rows).map((item, i) => {
-				const fault = selectionFault(c.elements, rows[i], item?.ids, last);
-				if (fault?.hold) held.add(i);
-				return fault?.text;
-			});
-			if (faults.some(Boolean) && !last)
-				throw new ExpectedCliError(faults.filter(Boolean).join(' '));
-		}
-	);
-	for (const [i, item] of named(answer.items, rows).entries()) {
-		// A row no model selected acceptably keeps its prior crop, which is judged again.
-		if (held.has(i) || !item) continue;
-		const row = rows[i];
-		row.ids = item.ids;
-		row.picture = await replaceCrop(
-			c.page,
-			c.board,
-			{ name: row.name, file: row.file, rect: elementUnion(c.elements, item.ids) },
-			c.session.run
-		);
-	}
-}
 const box = ({ x, y, width, height }: CropRect) => ({ x, y, width, height });
 /** What code alone can tell is wrong with a crop, before any model opinion counts. */
 async function codeFinding(c: Context, row: Row) {
@@ -94,24 +36,20 @@ const unjudged = {
 	problem: 'unchecked' as const,
 	reason: 'The picture check returned no verdict for this crop.'
 };
-async function verify(c: Context, rows: Row[], round: number, offset: number) {
-	const stage = 'vision-check-' + round + '-' + offset;
-	const images = await modelPictures(
-		c.page,
-		rows.map((r) => r.picture),
-		c.session.run,
-		stage
-	);
-	const labels = rows.map(({ name, description, picture: p }) => ({
+async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
+	const stage = 'vision-check-' + pass.index + '-' + offset;
+	const pictures = rows.map((r) => r.picture);
+	const images = await modelPictures(c.page, pictures, c.session.run, stage);
+	const labels = rows.map(({ name, description, picture }) => ({
 		name,
 		description,
-		contains: cropContents(c.elements, box(p))
+		contains: cropContents(c.elements, box(picture))
 	}));
 	const response = await proposeDesignPlan(
 		c.session,
 		{
 			stage,
-			rung: round,
+			rung: pass.rung,
 			schema: findings,
 			images: images.map((i) => i.bytes),
 			prompt: [reviewPrompt, 'Rows: ' + JSON.stringify(labels)].join('\n')
@@ -132,10 +70,10 @@ async function verify(c: Context, rows: Row[], round: number, offset: number) {
 	}
 }
 /** Checks crops five to a call, four calls at a time; every call ends before a failure is raised. */
-async function verifyAll(c: Context, pending: Row[], round: number) {
+async function verifyAll(c: Context, pending: Row[], pass: Pass) {
 	const starts = pending.map((_, i) => i).filter((i) => i % 5 === 0);
 	for (let n = 0; n < starts.length; n += 4) {
-		const calls = starts.slice(n, n + 4).map((i) => verify(c, pending.slice(i, i + 5), round, i));
+		const calls = starts.slice(n, n + 4).map((i) => verify(c, pending.slice(i, i + 5), pass, i));
 		const failed = (await Promise.allSettled(calls)).find((r) => r.status === 'rejected');
 		if (failed) throw failed.reason;
 	}
@@ -151,9 +89,47 @@ function receipt(r: Row) {
 		reason: r.reason,
 		model: r.model,
 		sha256: r.picture.sha256,
-		priorFailures: r.priorFailures
+		priorFailures: r.priorFailures,
+		retries: r.retries
 	};
 }
+/** One row per attempt of every part that needed an automatic retry. */
+function retryTable(rows: Row[]) {
+	const tried = rows.filter((r) => r.retries.length);
+	if (!tried.length) return 'No part needed an automatic retry.';
+	const name = (n: number) => (n ? 'retry ' + n : 'first try');
+	const lines = tried.flatMap((r) => [
+		...r.retries.map((t) => [r.name, name(t.attempt - 1), 'rejected', t.reason, t.model]),
+		[r.name, name(r.retries.length), r.ok ? 'passed' : 'rejected', r.reason, r.model]
+	]);
+	return table(['Part', 'Attempt', 'Result', 'Reason', 'Model'], lines);
+}
+async function saveReview(run: string, rows: Row[]) {
+	const visual = rows.map(receipt);
+	await writeFile(join(run, 'visual-review.json'), JSON.stringify(visual, null, 2) + '\n');
+	const crops = table(
+		['Component', 'Verdict', 'Visual finding', 'Image'],
+		visual.map((v) => [v.name, v.verdict, v.reason, '[' + v.image + '](' + v.image + ')'])
+	);
+	await writeFile(join(run, 'crop-review.md'), crops + '\n\n' + retryTable(rows) + '\n');
+	return visual;
+}
+/** Selects and checks the rows still open, once, starting at one model of the ladder. */
+async function runPass(c: Context, pending: Row[], pass: Pass) {
+	const cut = pending.filter((r) => r.file !== c.board.file);
+	await selectElements(c, cut, pass);
+	await verifyAll(c, pending, pass);
+	const failures = pending.filter((r) => !r.ok).map(receipt);
+	await writeFile(
+		join(c.session.run, 'content-check-' + pass.index + '.json'),
+		JSON.stringify({ passed: !failures.length, failures }, null, 2) + '\n'
+	);
+}
+/**
+ * Cuts and checks a picture for every part. A part still rejected after the model ladder is
+ * started again from nothing with its rejection reasons, while passed parts are kept; after
+ * the last retry the review fails closed with its tables written.
+ */
 export async function reviewDesignCrops(c: Context, labels: Label[]) {
 	const rows: Row[] = labels.map((l) => ({
 		...l,
@@ -164,39 +140,29 @@ export async function reviewDesignCrops(c: Context, labels: Label[]) {
 		ok: false,
 		problem: 'empty',
 		priorFailures: [],
-		crowded: []
+		crowded: [],
+		retries: []
 	}));
-	for (let round = 0; round < 3; round++) {
-		const pending = rows.filter((r) => !r.ok);
-		if (!pending.length) break;
-		await selectElements(
-			c,
-			pending.filter((r) => r.file !== c.board.file),
-			round
-		);
-		await verifyAll(c, pending, round);
-		const failures = pending.filter((r) => !r.ok).map(receipt);
-		await writeFile(
-			join(c.session.run, 'content-check-' + round + '.json'),
-			JSON.stringify({ passed: !failures.length, failures }, null, 2) + '\n'
-		);
+	let index = 0;
+	for (let attempt = 0; attempt <= retries; attempt++) {
+		for (const row of rows.filter((r) => attempt && !r.ok)) {
+			row.retries.push({ attempt, reason: row.reason, model: row.model });
+			Object.assign(row, { ids: [], crowded: [] });
+		}
+		for (const rung of ladder) {
+			const pending = rows.filter((r) => !r.ok);
+			if (pending.length) await runPass(c, pending, { index: index++, rung });
+		}
 	}
-	const visual = rows.map(receipt);
-	await writeFile(
-		join(c.session.run, 'visual-review.json'),
-		JSON.stringify(visual, null, 2) + '\n'
-	);
-	await writeFile(
-		join(c.session.run, 'crop-review.md'),
-		table(
-			['Component', 'Verdict', 'Visual finding', 'Image'],
-			visual.map((v) => [v.name, v.verdict, v.reason, '[' + v.image + '](' + v.image + ')'])
-		) + '\n'
-	);
+	const visual = await saveReview(c.session.run, rows);
 	const failed = visual.filter((r) => r.verdict === 'rejected');
 	if (failed.length)
 		throw new ExpectedCliError(
-			'Visual verification failed: ' + failed.map((r) => r.name + ' — ' + r.reason).join('; ')
+			'Visual verification failed: ' +
+				failed.map((r) => r.name + ' — ' + r.reason).join('; ') +
+				' (after ' +
+				retries +
+				' automatic retries)'
 		);
 	return { pictures: rows.map((r) => r.picture), visual };
 }

@@ -86,11 +86,15 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
 }else if(prompt.startsWith('Inspect each crop')&&images.length){
  const rows=JSON.parse(prompt.split('\\n').find(s=>s.startsWith('Rows: ')).slice(6));
  const flag=name=>Bun.file(import.meta.dir+'/'+name).exists(),wrong=await flag('reject-visual'),crowded=await flag('reject-extra');
+ // reject-ladder: the Send button is rejected the first four times it is judged, which is one whole model ladder.
+ const tries=import.meta.dir+'/send-checks',ladder=await flag('reject-ladder')&&rows.some(r=>r.name==='Send button');
+ const seen=ladder?Number(await Bun.file(tries).text().catch(()=>0))+1:0,forced=ladder&&seen<=4;
+ if(ladder)await Bun.write(tries,String(seen));
  // The pretend reviewer sees neighbouring content only when the command lists what each crop holds.
  const judge=r=>{
   const inside=r.contains??[],beside=(...tags)=>inside.some(c=>tags.includes(c.split(':')[0]));
   if(inside.some(c=>/ more/.test(c)))return['clipped','Reads a note about more items as content past the crop edge'];
-  if(r.name==='Send button'&&wrong)return['unrelated','Wrong pictured control'];
+  if(r.name==='Send button'&&(wrong||forced))return['unrelated','Wrong pictured control'];
   if(r.name==='Page title'&&(crowded||beside('button')))return['extra','Also shows the Send button'];
   if(r.name==='Page title'&&beside('a'))return['extra','Also shows the Mail breadcrumb'];
   if(r.name==='Unread count'&&beside('p'))return['extra','Also shows the Unread label'];
@@ -98,7 +102,7 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
   return['none',wrong?'Wrong pictured control':'Visible requested design content'];
  };
  output={items:rows.map(r=>{const[problem,reason]=judge(r);return r.contains?{name:r.name,problem,reason}:{name:r.name,ok:problem==='none',reason};})};
- if(await flag('omit-verdict')&&model.includes('opus'))output={items:[]};
+ if(await flag('omit-verdict')&&rows.some(r=>r.name==='Page title'&&r.contains?.join()==='text: Inbox'))output={items:[]};
 }else process.exit(4);
 if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='unsure';
 console.log(JSON.stringify({type:'system',subtype:'init',model}));

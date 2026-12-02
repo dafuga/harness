@@ -4,7 +4,11 @@ import { expect, test } from 'vitest';
 import { runHarness } from './support/cli';
 import { withTempRepo } from './support/temporary';
 import { artboard, seedArtboard, seedApproval } from './support/build-plan-fixture';
-import { checkCropBoundaries, checkRejectedCrop } from './support/build-plan-crop-checks';
+import {
+	checkAutomaticRetry,
+	checkCropBoundaries,
+	checkRejectedCrop
+} from './support/build-plan-crop-checks';
 
 test(
 	'page planning requires its exact approved design even when a similarly named canvas exists',
@@ -74,6 +78,7 @@ test(
 			await checkCropBoundaries(file);
 			await checkModelReceipts(file);
 			await checkRetry(root, env);
+			await checkAutomaticRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
 				pictures: 6,
@@ -100,7 +105,7 @@ test(
 			await checkRejectedCrop(root, env, { ...unsolved, flag: 'omit-verdict', reason: silent });
 			await checkStale(root, env);
 		}),
-	90000
+	300000
 );
 
 // Names, users and library fields the first model got slightly wrong are settled by code.
@@ -185,9 +190,11 @@ async function checkVisualReview(file: (name: string) => string) {
 		'Message actions component'
 	]);
 	expect(check.visual[2]).toMatchObject({
+		// The first model fixes its own rejected pick on its second try, before a costlier model is asked.
 		verdict: 'fixed',
-		model: 'claude-sonnet-5-5',
-		image: 'shared-0.png'
+		model: 'claude-haiku-5-5',
+		image: 'shared-0.png',
+		retries: []
 	});
 	expect(check.visual.every((r: { reason: string }) => r.reason.length > 0)).toBe(true);
 }

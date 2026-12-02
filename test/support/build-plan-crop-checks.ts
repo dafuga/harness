@@ -35,7 +35,7 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	expect.soft(kinds).toEqual(['Send button: empty', 'Page title: extra']);
 	// A retry that grows beyond a crop rejected for extra content is refused before any picture check.
 	expect
-		.soft((await read('step-elements-1-1.json')).validation)
+		.soft((await read('step-elements-2-1.json')).validation)
 		.toContain('inside the rejected crop');
 	// The sixth crop is checked by a second call running beside the first.
 	expect.soft((await read('step-vision-check-0-5-1.json')).validation).toBe('passed');
@@ -57,10 +57,54 @@ export async function checkRejectedCrop(
 	const result = await runHarness(['plan', 'page', 'ExamplePage'], root, false, env);
 	await rm(join(root, 'fixture-bin', flag));
 	expect(result.stderr).toContain('Visual verification failed: ' + part);
+	expect(result.stderr).toContain('(after 2 automatic retries)');
 	const [failed] = (await readdir(dir)).filter((name) => !previous.includes(name));
 	const files = await readdir(join(dir, failed));
 	expect(files).not.toContain('run.json');
 	expect(files).not.toContain('plan.txt');
 	const table = await readFile(join(dir, failed, 'crop-review.md'), 'utf8');
 	expect(table).toContain('| ' + part + ' | rejected | ' + reason + ' |');
+	// Both automatic retries are listed before the review fails closed.
+	expect(table).toContain('| ' + part + ' | retry 1 | rejected |');
+	expect(table).toContain('| ' + part + ' | retry 2 | rejected | ' + reason + ' |');
+}
+
+/** A part rejected through one whole model ladder is started again alone and passes on its first retry. */
+export async function checkAutomaticRetry(root: string, env: Record<string, string>) {
+	const bin = join(root, 'fixture-bin');
+	await writeFile(join(bin, 'reject-ladder'), '1');
+	const args = ['plan', 'page', 'ExamplePage', '--json'];
+	const run = JSON.parse((await runHarness(args, root, true, env)).stdout);
+	await rm(join(bin, 'reject-ladder'));
+	await rm(join(bin, 'send-checks'));
+	const read = (name: string) => readFile(join(root, run.imageFolder, name), 'utf8');
+	const { visual } = JSON.parse(await read('check.json'));
+	expect(visual[2]).toMatchObject({
+		name: 'Send button',
+		verdict: 'fixed',
+		model: 'claude-haiku-5-5',
+		retries: [{ attempt: 1, reason: 'Wrong pictured control', model: 'claude-opus-5-5' }]
+	});
+	// Parts that passed are kept: no other part is retried.
+	expect(visual.filter((v: { retries: unknown[] }) => v.retries.length)).toHaveLength(1);
+	// Only the rejected part is picked again, from nothing, with every rejection reason passed in.
+	const prompt: string = JSON.parse(await read('step-elements-4-1.json')).inputs.prompt;
+	const parts = JSON.parse(
+		prompt
+			.split('\n')
+			.find((line) => line.startsWith('Parts: '))!
+			.slice(7)
+	);
+	expect(
+		parts.map((p: { name: string; priorIds: string[]; failed: string[] }) => [
+			p.name,
+			p.priorIds.length,
+			p.failed.length
+		])
+	).toEqual([['Send button', 0, 4]]);
+	const table = await read('crop-review.md');
+	expect(table).toContain(
+		'| Send button | first try | rejected | Wrong pictured control | claude-opus-5-5 |'
+	);
+	expect(table).toContain('| Send button | retry 1 | passed |');
 }
