@@ -7,7 +7,7 @@ export async function seedArtboard(root: string) {
 	await mkdir(dir, { recursive: true });
 	await writeFile(
 		join(root, artboard),
-		'<meta name="artboard-size" content="400x200"><main style="width:200px;height:100px;border:2px solid black"><button style="margin:8px" data-unit="SOURCE_CANARY">Send</button><div aria-label="Empty sample" style="width:60px;height:20px"></div></main>'
+		'<meta name="artboard-size" content="400x200"><main style="width:240px;height:120px;border:2px solid black"><header style="display:flex;gap:8px;margin:8px"><h1 style="margin:0;font-size:16px">Inbox</h1><button data-unit="SOURCE_CANARY">Send</button></header><p style="margin:4px 8px">Unread <span>7</span></p><div aria-label="Empty sample" style="width:60px;height:20px"></div></main>'
 	);
 	await writeFile(
 		join(dir, 'ButtonStates.html'),
@@ -81,15 +81,25 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
 }else if(prompt.startsWith('Step 2.')&&prompt.includes('Message delivery')){
  output={sections:[{name:'Message actions',description:'Actions for this message.'}]};
 }else if(prompt.startsWith('Step 3.')&&prompt.includes('Message actions')&&prompt.includes('Action button')){
- output={components:[{name:'Send button',description:'Send the message.',usedBy:['Message actions'],decision:'reuse',library:'Action button'}]};
+ output={components:[{name:'Send button',description:'Send the message.',usedBy:['Message actions'],decision:'reuse',library:'Action button'},{name:'Page title',description:'The page heading.',usedBy:['Message actions'],decision:'new',library:''},{name:'Unread count',description:'How many messages are unread.',usedBy:['Message actions'],decision:'new',library:''}]};
 }else if(prompt.startsWith('Select rendered elements')){
  const lines=prompt.split('\\n'),rows=JSON.parse(lines.find(s=>s.startsWith('Parts: ')).slice(7));
- const id=tag=>lines.find(s=>s.includes('|'+tag+'|')).split('|')[0];
- output={items:rows.map(r=>({name:r.name,ids:[id(r.name==='Send button'?(r.failed.length?'button':'Empty sample'):'main')]}))};
+ const id=tag=>lines.find(s=>s.includes('|'+tag+'|')).split('|')[0],again=r=>r.failed.length>0;
+ const pick={'Send button':r=>again(r)?'button':'Empty sample','Page title':r=>again(r)?(model.includes('sonnet')?'main':'h1'):'header','Unread count':r=>again(r)?'p':'span'};
+ output={items:rows.map(r=>({name:r.name,ids:[id(pick[r.name]?.(r)??'main')]}))};
 }else if(prompt.startsWith('Inspect each crop')&&images.length){
  const rows=JSON.parse(prompt.split('\\n').find(s=>s.startsWith('Rows: ')).slice(6));
- const reject=await Bun.file(import.meta.dir+'/reject-visual').exists();
- output={items:rows.map(r=>({name:r.name,ok:!(reject && r.name==='Send button'),reason:reject?'Wrong pictured control':'Visible requested design content'}))};
+ const flag=name=>Bun.file(import.meta.dir+'/'+name).exists(),wrong=await flag('reject-visual'),crowded=await flag('reject-extra');
+ // The pretend reviewer sees neighbouring content only when the command lists what each crop holds.
+ const judge=r=>{
+  const inside=r.contains??[],beside=(...tags)=>inside.some(c=>tags.includes(c.split(':')[0]));
+  if(r.name==='Send button'&&wrong)return['unrelated','Wrong pictured control'];
+  if(r.name==='Page title'&&(crowded||beside('button')))return['extra','Also shows the Send button'];
+  if(r.name==='Unread count'&&beside('p'))return['extra','Also shows the Unread label'];
+  if(r.name==='Unread count'&&!/bare number/.test(prompt)&&model.includes('haiku'))return['unrelated','No styled chip or heading'];
+  return['none',wrong?'Wrong pictured control':'Visible requested design content'];
+ };
+ output={items:rows.map(r=>{const[problem,reason]=judge(r);return r.contains?{name:r.name,problem,reason}:{name:r.name,ok:problem==='none',reason};})};
 }else process.exit(4);
 if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='new';
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
