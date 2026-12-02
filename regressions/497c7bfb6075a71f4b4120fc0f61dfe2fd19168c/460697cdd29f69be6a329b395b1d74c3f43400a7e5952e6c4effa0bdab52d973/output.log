@@ -1,0 +1,45 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-aZz83I/source
+
+ ❯ test/design-references.test.ts (4 tests | 1 failed) 73357ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first  45451ms
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  9574ms
+   × harness design page climbs when a region of the drawing differs from its reference 6492ms
+     → expected [ 'desktop haiku passed', …(1) ] to deeply equal [ 'desktop haiku check failed', …(4) ]
+   ✓ harness design page refuses a wrong reference or model before any model call  11838ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page climbs when a region of the drawing differs from its reference
+AssertionError: expected [ 'desktop haiku passed', …(1) ] to deeply equal [ 'desktop haiku check failed', …(4) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "desktop haiku check failed",[39m
+[32m-   "desktop sonnet check failed",[39m
+[32m-   "desktop opus passed",[39m
+[32m-   "phone haiku check failed",[39m
+[32m-   "phone sonnet passed",[39m
+[31m+   "desktop haiku passed",[39m
+[31m+   "phone haiku passed",[39m
+[2m  ][22m
+
+ ❯ test/design-references.test.ts:92:26
+     90|   withTempRepo(async ({ root }) => {
+     91|    const { result } = await draw(root, ['--model', 'haiku'], 'RegionsP…
+     92|    expect(tried(result)).toEqual([
+       |                          ^
+     93|     'desktop haiku check failed',
+     94|     'desktop sonnet check failed',
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  23:41:13
+   Duration  80.10s (transform 222ms, setup 299ms, collect 42ms, tests 73.36s, environment 0ms, prepare 52ms)
+
