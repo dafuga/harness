@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers';
 import { describe, expect, test } from 'vitest';
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import type { PublishedPlan } from '../../../src/commands/development-tooling/build-command/buildTask.types';
