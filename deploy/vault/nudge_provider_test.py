@@ -1,5 +1,11 @@
 import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -91,6 +97,29 @@ class NudgeProviderTest(unittest.TestCase):
             no_redirect = build.call_args.args[1]
             self.assertIsNone(no_redirect.redirect_request(None, None, 302, '', {}, 'https://other.invalid'))
             self.assertEqual(build.return_value.open.call_count, 1)
+
+    def test_scoped_broker_packet_goes_from_child_stdin_to_private_record(self):
+        helper = (
+            'import os, sys; from provider_runner_io import open_store, private_packet, write_record; '
+            'fd = open_store(sys.argv[1]); '
+            'write_record(fd, "fixture.json", private_packet()); os.close(fd)'
+        )
+        packet = {'accessToken': 'entirely-synthetic-credential'}
+        release = json.dumps({'password': json.dumps(packet), 'otp': None}).encode()
+        with tempfile.TemporaryDirectory() as work:
+            directory = os.path.realpath(work)
+            command = [sys.executable, '-B', '-c', helper, directory]
+            reader, writer = socket.socketpair()
+            with reader, writer:
+                writer.sendall(release)
+                writer.shutdown(socket.SHUT_WR)
+                run = subprocess.run(command, cwd=Path(__file__).parent, stdin=reader,
+                                     capture_output=True, timeout=5, check=False)
+            self.assertEqual(run.returncode, 0)
+            self.assertEqual(run.stdout + run.stderr, b'')
+            path = Path(directory) / 'fixture.json'
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(json.loads(path.read_text()), packet)
 
 
 if __name__ == '__main__':
