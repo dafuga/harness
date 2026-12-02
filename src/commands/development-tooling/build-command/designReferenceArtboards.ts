@@ -5,7 +5,11 @@ import { basename, join, resolve } from 'node:path';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import { artboardSource } from '../../../services/planning-collaboration/design-canvas-service/artboardSource';
-import { artboardPresets } from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
+import {
+	artboardPresets,
+	parseArtboardSize
+} from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
+import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { DesignCanvasError } from '../../../../packages/reports/src/models/planning-collaboration/DesignCanvasError';
 import { appStyleTokensConfig } from '../../../../packages/reports/src/configs/shared-primitives/appStyleTokensConfig';
 import type { ReferenceLayout, ReferencePicture } from './designReferenceArtboards.types';
@@ -14,7 +18,9 @@ export const referenceArtboard = z.object({
 	title: z.string().trim().min(1).max(120),
 	html: z.string().min(1)
 });
-export const referenceSizes = { desktop: artboardPresets.desktop, phone: artboardPresets.mobile };
+export const referenceLayouts: readonly ReferenceLayout[] = ['desktop', 'phone'];
+const presetSizes = { desktop: artboardPresets.desktop, phone: artboardPresets.mobile };
+const phoneWidth = 600;
 const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const maxPictures = 8,
 	maxPictureBytes = 5 * 1024 * 1024;
@@ -46,29 +52,45 @@ async function projectTokens(root: string) {
 	return texts.filter(Boolean).join('\n');
 }
 
+const shows = (picture: ReferencePicture, layout: ReferenceLayout) =>
+	picture.width <= phoneWidth === (layout === 'phone');
+
+/** The pictures of one layout, by width; every picture when none shows that layout. */
+export function layoutPictures(pictures: ReferencePicture[], layout: ReferenceLayout) {
+	const own = pictures.filter((picture) => shows(picture, layout));
+	return own.length ? own : pictures;
+}
+
+/** A layout is drawn at the size of its first picture, else at the preset size. */
+export function layoutSize(pictures: ReferencePicture[], layout: ReferenceLayout): ArtboardSize {
+	const own = pictures.find((picture) => shows(picture, layout));
+	const size = own && parseArtboardSize(own.width + 'x' + own.height);
+	return size ?? presetSizes[layout];
+}
+
 /** The drawing request: the pictures, the artboard rules and the project's design tokens. */
 export async function referencePrompt(
 	root: string,
 	target: string,
 	pictures: ReferencePicture[],
-	layout: ReferenceLayout
+	{ layout, size }: { layout: ReferenceLayout; size: ArtboardSize }
 ) {
 	const tokens = await projectTokens(root);
 	const order = pictures.map((p, i) => i + 1 + '. ' + basename(p.path)).join('; ');
-	const { width, height } = referenceSizes[layout];
+	const own = pictures.some((picture) => shows(picture, layout));
+	const box = size.width + 'x' + size.height;
 	return [
-		'Draw the ' +
-			layout +
-			' layout of ' +
-			target +
-			' as one design artboard of ' +
-			width +
-			'x' +
-			height +
-			'.',
+		'Draw the ' + layout + ' layout of ' + target + ' as one design artboard of ' + box + '.',
 		'The attached pictures are reference designs a person approved, in this order: ' + order + '.',
-		'Match them closely: layout, navigation, sections, text, density, colours and type. A picture named Phone shows the phone layout; otherwise derive it from the desktop: one column, a bottom tab bar, touch targets of at least 44px and no horizontal overflow.',
-		'The artboard is one complete HTML document with <meta name="artboard-size" content="WIDTHxHEIGHT"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',
+		own
+			? 'They show this layout. Match them closely: layout, navigation, sections, every text, density, colours and type.'
+			: 'None shows the ' +
+				layout +
+				' layout, so derive it from them with the same content, colours and type: one column, a bottom tab bar, touch targets of at least 44px.',
+		'Nothing may be wider than ' + size.width + 'px or need horizontal scrolling.',
+		'The artboard is one complete HTML document with <meta name="artboard-size" content="' +
+			box +
+			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',
 		'Forbidden: script, link, frame, iframe, object, embed, form, meta refresh, on* handler attributes and any external URL. Keep it under 200 KB.',
 		'Define colour tokens on :root, override them under :root[data-theme="dark"], and use var(--token) for every colour.',
 		tokens &&
@@ -80,10 +102,10 @@ export async function referencePrompt(
 }
 
 /** A measured failure: an artboard the canvas would refuse sends the model up one rung. */
-export function checkArtboard(layout: ReferenceLayout) {
+export function checkArtboard(layout: ReferenceLayout, size: ArtboardSize) {
 	return (drawn: z.output<typeof referenceArtboard>) => {
 		try {
-			artboardSource({ ...drawn, size: referenceSizes[layout] });
+			artboardSource({ ...drawn, size });
 		} catch (error) {
 			if (!(error instanceof DesignCanvasError)) throw error;
 			throw new ExpectedCliError(layout + ' artboard: ' + error.message);

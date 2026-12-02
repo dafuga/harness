@@ -24,6 +24,7 @@ export interface BuildOptions {
 	video?: boolean;
 	budgetUsd?: string;
 	reference?: string[];
+	model?: string;
 }
 
 export interface BuildRequest {

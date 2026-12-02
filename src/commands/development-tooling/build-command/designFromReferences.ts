@@ -5,19 +5,23 @@ import { basename, join, relative } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { renderDesign } from '../../planning-collaboration/design-command/renderDesign';
-import { proposeDesignPlan, stageSession } from './designPlanProposal';
+import type { Browser } from '@playwright/test';
+import { drawArtboard, rungsFrom } from './designReferenceDrawing';
+import { renderedCheck } from './designReferenceRender';
 import { modelPictures } from './designPlanPictures';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import {
 	checkArtboard,
+	layoutPictures,
+	layoutSize,
 	readReferences,
-	referenceArtboard,
-	referencePrompt,
-	referenceSizes
+	referenceLayouts,
+	referencePrompt
 } from './designReferenceArtboards';
 import type { BuildKind, BuildOptions } from './buildStages.types';
 import type { Drawn, DrawnDesign } from './designFromReferences.types';
 import type { ReferencePicture } from './designReferenceArtboards.types';
+import type { DrawSession } from './designReferenceDrawing.types';
 
 const canvasName = (name: string) =>
 	name
@@ -26,7 +30,7 @@ const canvasName = (name: string) =>
 		.replace(/^-|-$/g, '')
 		.toLowerCase();
 
-/** Draw desktop and phone artboards from approved pictures, cheapest model first, for review. */
+/** Draw desktop and phone artboards from approved pictures for review, climbing on a failure. */
 export async function designFromReferences(kind: BuildKind, name: string, options: BuildOptions) {
 	const budget = referenceBudget(options);
 	const root = process.cwd(),
@@ -36,15 +40,15 @@ export async function designFromReferences(kind: BuildKind, name: string, option
 	await mkdir(folder, { recursive: true });
 	const run = await mkdtemp(join(folder, 'run-'));
 	const cwd = await mkdtemp(join(tmpdir(), 'harness-design-model-'));
+	// One browser stays open until the last model call ends: a provider request made after a
+	// browser closed in this process never reaches the provider.
+	const browser = await (await loadChromium(root)).launch();
 	try {
-		const session = stageSession({ name, cwd, budget }, run);
-		const images = await shrunkPictures(root, pictures, run);
-		const drawn: Drawn = {};
-		for (const layout of ['desktop', 'phone'] as const) {
-			const prompt = await referencePrompt(root, 'the ' + kind + ' ' + name, pictures, layout);
-			const step = { stage: layout, schema: referenceArtboard, prompt, images };
-			drawn[layout] = await proposeDesignPlan(session, step, checkArtboard(layout));
-		}
+		const session: DrawSession = { cwd, run, budget, model: options.model, attempts: [] };
+		const drawn = await drawLayouts(root, 'the ' + kind + ' ' + name, pictures, {
+			session,
+			browser
+		});
 		const canvas = canvasName(name);
 		const saved = await saveArtboards(root, canvas, name, drawn);
 		const receipt: DrawnDesign = {
@@ -62,8 +66,32 @@ export async function designFromReferences(kind: BuildKind, name: string, option
 		await writeFile(join(run, 'run.json'), JSON.stringify(receipt, null, 2) + '\n');
 		return options.json || options.verbose ? receipt : formatDrawn(receipt);
 	} finally {
+		await browser.close();
 		await rm(cwd, { recursive: true, force: true });
 	}
+}
+
+/** Each layout is drawn from its own pictures, then checked as a canvas file and as a picture. */
+async function drawLayouts(
+	root: string,
+	target: string,
+	pictures: ReferencePicture[],
+	{ session, browser }: { session: DrawSession; browser: Browser }
+) {
+	const drawn: Drawn = {};
+	const { run } = session;
+	for (const layout of referenceLayouts) {
+		const size = layoutSize(pictures, layout);
+		const shown = layoutPictures(pictures, layout);
+		const prompt = await referencePrompt(root, target, shown, { layout, size });
+		const images = await shrunkPictures(browser, shown, { run, prefix: 'reference-' + layout });
+		const artboard = await drawArtboard(session, { layout, prompt, images }, async (made, n) => {
+			checkArtboard(layout, size)(made);
+			await renderedCheck(browser, made, { size, run, file: 'step-' + layout + '-' + n + '.png' });
+		});
+		drawn[layout] = { ...artboard, size };
+	}
+	return drawn;
 }
 
 function referenceBudget(options: BuildOptions) {
@@ -74,18 +102,22 @@ function referenceBudget(options: BuildOptions) {
 	const budget = Number(options.budgetUsd ?? 3);
 	if (!Number.isFinite(budget) || budget <= 0)
 		throw new ExpectedCliError('Design budget must be positive.');
+	rungsFrom(options.model, 'desktop');
 	return budget;
 }
 
-/** The provider gate counts picture bytes as text, so send the plan's small JPEG copies. */
-async function shrunkPictures(root: string, pictures: ReferencePicture[], run: string) {
-	const browser = await (await loadChromium(root)).launch();
+/** The provider gate counts picture bytes as text, so send small JPEG copies of the pictures. */
+async function shrunkPictures(
+	browser: Browser,
+	pictures: ReferencePicture[],
+	{ run, prefix }: { run: string; prefix: string }
+) {
+	const page = await browser.newPage();
 	try {
-		const page = await browser.newPage();
 		const inputs = pictures.map((p) => ({ ...p, name: basename(p.path), file: '', x: 0, y: 0 }));
-		return (await modelPictures(page, inputs, run, 'reference')).map((p) => p.bytes);
+		return (await modelPictures(page, inputs, run, prefix)).map((p) => p.bytes);
 	} finally {
-		await browser.close();
+		await page.close();
 	}
 }
 
@@ -93,10 +125,10 @@ async function saveArtboards(root: string, canvas: string, name: string, drawn: 
 	const service = new DesignCanvasService(root);
 	if (!service.names().includes(canvas)) service.create(canvas, name + ': drawn from references');
 	const existing = service.manifest(canvas).artboards.map((a) => a.file);
-	const artboards = (['desktop', 'phone'] as const).map((key) => {
+	const artboards = referenceLayouts.map((key) => {
 		const board = key === 'desktop' ? 'Desktop' : 'Phone';
 		const artboard = drawn[key]!;
-		const change = { ...artboard, size: referenceSizes[key] };
+		const change = { title: artboard.title, html: artboard.html, size: artboard.size };
 		const file = existing.includes(board + '.html')
 			? service.update(canvas, board, change)
 			: service.add(canvas, board, change);
@@ -112,11 +144,10 @@ async function saveArtboards(root: string, canvas: string, name: string, drawn: 
 function formatDrawn(receipt: DrawnDesign) {
 	return [
 		receipt.page + ' — drawn for review (USD ' + receipt.costUsd.toFixed(2) + ')',
-		'Model | Attempt | USD | Minutes',
-		'--- | --- | --- | ---',
-		...receipt.attempts.map(
-			(a) =>
-				a.model + ' | ' + a.attempt + ' | ' + a.costUsd.toFixed(3) + ' | ' + a.minutes.toFixed(1)
+		'Layout | Model | Result | USD | Minutes',
+		'--- | --- | --- | --- | ---',
+		...receipt.attempts.map((a) =>
+			[a.stage, a.model, a.outcome, a.costUsd.toFixed(3), a.minutes.toFixed(1)].join(' | ')
 		),
 		'',
 		'Artboard | Source | Picture',

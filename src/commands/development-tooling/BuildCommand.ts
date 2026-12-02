@@ -83,7 +83,8 @@ export class BuildCommand {
 				target
 					.option('--goal <text>', 'Design request.')
 					.option('--from <item>', 'Use an existing design request.')
-					.option('--reference <picture...>', 'Draw desktop and phone from approved pictures.');
+					.option('--reference <picture...>', 'Draw desktop and phone from approved pictures.')
+					.option('--model <rung>', 'First model for --reference: haiku, sonnet or opus.');
 			target.action(async (name: string, options: BuildOptions) =>
 				this.print(await this.start(kind, name, { ...options, [mode]: true }))
 			);
