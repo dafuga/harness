@@ -4,8 +4,12 @@ import { ExpectedCliError } from '../../../core/errors';
 import type { CropRect, Edges, Elements } from './designCropCandidates.types';
 /** Runs inside the page: raw boxes of every element and of each run of text lying directly inside it. */
 function measureRendered() {
-	const doc = globalThis.document,
-		all = Array.from(doc.body.querySelectorAll('*'));
+	const doc = globalThis.document;
+	// A dialog open over the page is the screen's subject: what it covers cannot be cut clean and is left out.
+	const dialogs = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"]';
+	const open = Array.from(doc.body.querySelectorAll(dialogs)).filter((el) => el.checkVisibility());
+	const root = open.at(-1) ?? doc.body;
+	const all = [...(root === doc.body ? [] : [root]), ...root.querySelectorAll('*')];
 	const index = new Map(all.map((el, i) => [el, i]));
 	const box = ({ left, top, right, bottom }: DOMRect) => ({ left, top, right, bottom });
 	const run = (node: ChildNode) => {
