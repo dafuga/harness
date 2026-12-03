@@ -1,14 +1,9 @@
 // @harness-uid u_g7kdpz7bel
 import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import type { BlockedWaiterRow } from './notifyBlockedWaitersOnDone.types';
 
 const shortIdLength = 6;
-
-type BlockedWaiterRow = {
-	id: string;
-	title: string | null;
-	blocked_reason: string;
-};
 
 /** Match a 6-char item ID prefix as a word boundary in free-text blocker reasons. */
 export function mentionsItemId(reason: string | null | undefined, itemId: string): boolean {

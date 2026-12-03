@@ -11,6 +11,8 @@
 		"source": [
 			"src/services/projects-sessions/TrackerLocalApiService.ts",
 			"src/services/projects-sessions/TrackerLocalApiService.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.ts",
+			"src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/planChiefReviewStep.ts",
 			"src/services/projects-sessions/tracker-local-api-service/planChiefReviewStep.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerChiefReviews.ts",
@@ -41,6 +43,9 @@
 			"TrackerLocalApiService.handle",
 			"TrackerLocalApiOptions",
 			"TrackerLocalApiDependencies",
+			"mentionsItemId",
+			"notifyBlockedWaitersOnDone",
+			"BlockedWaiterRow",
 			"planChiefReviewStep",
 			"ReviewStep",
 			"readChiefReviews",
@@ -105,6 +110,31 @@
 			{
 				"name": "TrackerLocalApiService.handle.request",
 				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "mentionsItemId.reason",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "mentionsItemId.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone.done",
+				"type": "{ itemId: string; action: string | undefined; title?: string | null }",
+				"required": true
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone.now",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -651,6 +681,57 @@
 					{
 						"name": "TrackerLocalApiService.handle",
 						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mentionsItemId",
+				"inputs": [
+					{
+						"name": "mentionsItemId.reason",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "mentionsItemId.itemId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mentionsItemId",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone",
+				"inputs": [
+					{
+						"name": "notifyBlockedWaitersOnDone.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "notifyBlockedWaitersOnDone.done",
+						"type": "{ itemId: string; action: string | undefined; title?: string | null }",
+						"required": true
+					},
+					{
+						"name": "notifyBlockedWaitersOnDone.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "notifyBlockedWaitersOnDone",
+						"type": "number"
 					}
 				],
 				"errors": [],

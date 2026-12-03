@@ -67,6 +67,7 @@
 			"invokeCheck",
 			"withSharedCheckLease",
 			"installCheckDependencies",
+			"installCheckChromium",
 			"checkPlan",
 			"runUnitAcrossHosts",
 			"runSplitUnitCheck",

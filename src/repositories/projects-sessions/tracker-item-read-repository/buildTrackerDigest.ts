@@ -4,8 +4,7 @@ import type {
 	TrackerDigest,
 	TrackerDigestGroups,
 	TrackerDigestItem,
-	TrackerItemRow,
-	TrackerRecurringProblem
+	TrackerItemRow
 } from '../TrackerItemReadRepository.types';
 import type { TrackerRunReadRepository } from '../TrackerRunReadRepository';
 import { openLaunchHold, trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
@@ -15,15 +14,17 @@ import { splitTrackerAsks, listTrackerUnblocks, isStaleDecision } from './splitT
 import { trackerReviewStatus } from './trackerAnswerFields';
 import { readChiefReview } from '../tracker-operation-repository/chiefReviewFields';
 import { launchRequestedAt, stampTrackerTime } from './stampTrackerTime';
-import type { StoredRecurringResult, TrackerDigestSources } from './buildTrackerDigest.types';
+import type { TrackerDigestSources } from './buildTrackerDigest.types';
+import { recurringDigestProblem } from './recurringDigestProblem';
 
 /** Group active items by the configured calendar day and current recurring outcome. */
 export function buildTrackerDigest(
 	rows: TrackerItemRow[],
 	nowMs: number,
 	timeZone: string,
-	{ runs, projects, doneIds = [] }: TrackerDigestSources
+	sources: TrackerDigestSources
 ): TrackerDigest {
+	const { runs, projects, doneIds } = sources;
 	const localTime = stampTrackerTime(nowMs, timeZone);
 	const [today] = localTime.split(' ');
 	const groups: TrackerDigestGroups = {
@@ -108,7 +109,7 @@ function groupActive(
 ) {
 	if (row.status === 'blocked') groups.blocked.push(item);
 	if (row.every) {
-		const problem = recurringProblem(row, row.every, item, timeZone);
+		const problem = recurringDigestProblem(row, row.every, item, timeZone);
 		if (problem) groups.recurring_missed.push(problem);
 	} else if (row.due) {
 		const day =
@@ -176,53 +177,4 @@ function queuedLaunch(
 		waiting_minutes: Math.max(0, Math.floor((now - at) / 60_000)),
 		computer: row.launch_target ?? row.computer
 	};
-}
-
-function recurringProblem(
-	row: TrackerItemRow,
-	every: string,
-	item: TrackerDigestItem,
-	timeZone: string
-): TrackerRecurringProblem | null {
-	const result = recurringResult(row.last_result);
-	const missed = unresolvedMiss(row.missed, result);
-	const failed = currentFailure(row.occurrence, result);
-	if (!missed && !failed) return null;
-	const occurrenceZone = row.every_tz === '' ? null : row.every_tz;
-	const displayZone = occurrenceZone ?? timeZone;
-	return {
-		...item,
-		every,
-		every_tz: occurrenceZone ?? 'Europe/Lisbon',
-		missed,
-		missed_local: missed ? stampTrackerTime(Date.parse(missed), displayZone) : null,
-		failed,
-		failed_local: failed ? stampTrackerTime(Date.parse(failed.occurrence), displayZone) : null
-	};
-}
-
-function unresolvedMiss(
-	missed: string | null,
-	result: StoredRecurringResult | null
-): string | null {
-	if (!missed) return null;
-	if (result?.status === 'done' && result.occurrence && result.occurrence > missed) return null;
-	return missed;
-}
-
-function currentFailure(
-	occurrence: string | null,
-	result: StoredRecurringResult | null
-): TrackerRecurringProblem['failed'] {
-	if (result?.status !== 'failed' || result.occurrence !== occurrence) return null;
-	const note = result.note === '' ? null : (result.note ?? null);
-	return { occurrence: result.occurrence, note };
-}
-
-function recurringResult(raw: string | null): StoredRecurringResult | null {
-	try {
-		return raw ? JSON.parse(raw) : null;
-	} catch {
-		return null;
-	}
 }

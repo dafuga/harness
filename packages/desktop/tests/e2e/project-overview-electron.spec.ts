@@ -125,7 +125,7 @@ test('the built app opens the owner overview through the signed-in Hub account',
 		for (const label of stateLabels) {
 			await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
 		}
-		const badge = page.locator('.po-state[data-state="needs-you"]');
+		const badge = page.locator('.po-card .po-state[data-state="needs-you"]');
 		// The parent flex row blockifies an inline-flex badge.
 		await expect(badge).toHaveCSS('display', /^(inline-)?flex$/);
 		await expect(badge.locator('.po-mark')).toHaveCSS('width', '8px');
