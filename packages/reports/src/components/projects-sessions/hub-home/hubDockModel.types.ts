@@ -23,6 +23,8 @@ export interface HubDockAsker extends HubDockRow {
 export interface HubDockModel {
 	/** Agents with an open question, the longest wait first. */
 	asking: HubDockAsker[];
+	/** Total pending questions, including additional questions from the same agent. */
+	questionCount: number;
 	working: HubDockRow[];
 	/** Everyone a message can reach, Chief of Staff first. */
 	reachable: HomeAgent[];

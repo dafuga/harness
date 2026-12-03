@@ -50,7 +50,7 @@ export function hubDockModel(source: HubDockSource, now: number): HubDockModel {
 		.map((agent) => ({ agent, line: dockActivity(agent) }));
 	const chief = everyone.find((agent) => agent.id === 'cos') ?? chiefPlaceholder(now);
 	const others = everyone.filter((agent) => agent.id !== 'cos' && agent.itemId);
-	return { asking, working, reachable: [chief, ...others] };
+	return { asking, questionCount: source.openAsks.length, working, reachable: [chief, ...others] };
 }
 
 /** @pure How long a question has waited: "12m", "2h 14m" or "3d 4h". */
@@ -63,15 +63,14 @@ export function dockWait(since: string, now: number): string {
 
 /** @pure The count shown on the closed dock, or nothing when no one is asking or working. */
 export function dockPillText(model: HubDockModel): string | null {
-	const { asking, working } = model;
-	if (asking.length === 1) return '1 has a question';
-	if (asking.length) return `${asking.length} have questions`;
+	const { questionCount, working } = model;
+	if (questionCount) return count(questionCount, 'question');
 	return working.length ? `${working.length} working` : null;
 }
 
 /** @pure The line under the open dock's title. */
 export function dockSummary(model: HubDockModel): string {
-	const { asking, working } = model;
-	const questions = asking.length === 1 ? '1 has a question' : `${asking.length} have questions`;
-	return `${asking.length ? questions : 'No questions'} · ${working.length} working`;
+	const { questionCount, working } = model;
+	const questions = questionCount ? count(questionCount, 'question') : 'No questions';
+	return `${questions} · ${working.length} working`;
 }
