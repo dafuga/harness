@@ -13,9 +13,9 @@ const area = (box: Size) => box.width * box.height;
  * pieces, or joined from under different parents. Undefined for one element, and for a joined run of
  * siblings, which is one group such as a list and holds whatever lies between its ends.
  */
-export function spreadFill(elements: Elements, { ids, separate }: PartPick): number | undefined {
-	const picked = elements.filter((e) => ids.includes(e.id));
-	const apart = Boolean(separate) || new Set(picked.map((e) => e.parent)).size > 1;
+function spreadFill(elements: Elements, pick: PartPick): number | undefined {
+	const picked = elements.filter((e) => pick.ids.includes(e.id));
+	const apart = Boolean(pick.separate) || new Set(picked.map((e) => e.parent)).size > 1;
 	if (picked.length < 2 || !apart) return undefined;
 	const rects = picked.map((e) => e.rect);
 	// An element lying inside another picked one covers nothing more; of two alike the first counts.
