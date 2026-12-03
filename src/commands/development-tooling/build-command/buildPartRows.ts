@@ -71,10 +71,20 @@ export function buildPartRows(input: PartRowsInput): BuildRows {
 	const parts: PartRows[] = plan.map((part) => ({
 		part: part.name,
 		box: union((roots.get(part.name) ?? []).flatMap((id) => tree.byId.get(id)?.rect ?? [])),
-		rows: rooted.get(part.name) ?? composed(plan, rooted, part.name)
+		rows: frame(roots, part) ? [] : (rooted.get(part.name) ?? composed(plan, rooted, part.name))
 	}));
 	const page = cited.filter(({ ids }) => ![...ids].some((id) => held.has(id)));
 	return { parts, page: page.map(({ row }) => row) };
+}
+
+/**
+ * A part several parts compose, cropped at the whole of one of them, is their frame: what that crop
+ * shows is the composing part's content, so the frame itself is asked for no row.
+ */
+function frame(roots: Map<string, string[]>, part: PartRowsInput['main'][number]) {
+	const at = (name: string) => [...(roots.get(name) ?? [])].sort().join(' ');
+	const users = part.usedBy.map(at);
+	return at(part.name) !== '' && users.includes(at(part.name)) && new Set(users).size > 1;
 }
 
 /** The design tree by id: everything under an element, and whether an element sits inside a set. */
