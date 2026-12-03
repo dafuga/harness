@@ -3076,7 +3076,8 @@
         ],
         "module": "hub.component.shared-primitives-reminder-row",
         "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869",
-        "checkpoint": "7b7d5fefd8b6eb7b9651f92062a8371518156ef2"
+        "checkpoint": "7b7d5fefd8b6eb7b9651f92062a8371518156ef2",
+        "landed": "c0d22c797acb86a80237279a64a144197651c531"
       },
       {
         "name": "Reminder list",
@@ -3137,7 +3138,8 @@
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-page-title",
         "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869",
-        "checkpoint": "ebba7a0e0ecde649fc7acd2b77ec9259438abd97"
+        "checkpoint": "ebba7a0e0ecde649fc7acd2b77ec9259438abd97",
+        "landed": "c0d22c797acb86a80237279a64a144197651c531"
       },
       {
         "name": "Attention chips",
@@ -3180,7 +3182,8 @@
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-attention-chips",
         "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869",
-        "checkpoint": "2aa2251f3ab8af0800f53f05d65820ee395270e6"
+        "checkpoint": "2aa2251f3ab8af0800f53f05d65820ee395270e6",
+        "landed": "c0d22c797acb86a80237279a64a144197651c531"
       },
       {
         "name": "Summary and new reminder action",
@@ -3223,7 +3226,8 @@
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-summary-and-new-reminder-action",
         "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869",
-        "checkpoint": "124b65ddb1b4142b953cbe789890fa0e610024af"
+        "checkpoint": "124b65ddb1b4142b953cbe789890fa0e610024af",
+        "landed": "c0d22c797acb86a80237279a64a144197651c531"
       },
       {
         "name": "Work reminders",
