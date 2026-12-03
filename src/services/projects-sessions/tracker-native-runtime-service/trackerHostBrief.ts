@@ -44,7 +44,7 @@ function trackerLaunchRules(soft: number, hard: number) {
 		'',
 		'## Keep context small',
 		`Target <=${soft.toLocaleString('en-US')} active context tokens (${hard.toLocaleString('en-US')} hard stop). Start from this brief; use \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
-		'Use grep/tail/head instead of cat; read files in small ranges; never paste full logs, diffs, or pane dumps (aim <8,000 chars per tool result).'
+		'Use grep/tail/head instead of cat; read files in small ranges; never paste full logs, diffs, or pane dumps (aim <8,000 chars per tool result). Read one Tracker notes page at a time.'
 	].join('\n');
 }
 
@@ -180,12 +180,12 @@ export function trackerLaunchContext(
 		lines.push(
 			'## Earlier attempts',
 			...earlier
-				.slice(-10)
+				.slice(-5)
 				.map(
 					(entry) =>
 						`- run ${entry.id} on ${entry.node} (${entry.rung}): ${entry.outcome ?? 'finished'}${entry.failure_reason ? ' (' + sanitizeTrackerText(entry.failure_reason).slice(0, 240) + ')' : ''}`
 				),
-			`Check earlier attempts for branches, uncommitted changes and open PRs. Continue sound work. List the full run history with \`tracker runs --item ${item.id}\`.`
+			`Check earlier attempts for branches, uncommitted changes and open PRs. Continue sound work. Read recent run details with \`tracker runs --item ${item.id} --limit 5\`.`
 		);
 	}
 	if (parent) lines.push(parent);
