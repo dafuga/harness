@@ -24,22 +24,25 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/TaskOutputOverflowError.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.types.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/geminiTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.types.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/pictureInputTokens.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerDestination.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerUsageStream.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerUsageStream.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/requestContext.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/requestContext.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/sessionPolicy.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskGeneration.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskProcess.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskProcess.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskProcessMonitor.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/trackerHandoff.ts",
-			"src/adapters/agents-providers/module-task-runner-adapter/trackerHandoff.types.ts",
-			"src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts"
+			"src/adapters/agents-providers/module-task-runner-adapter/trackerHandoff.types.ts"
 		],
 		"symbols": [
 			"ModuleTaskRunnerAdapter",
@@ -59,12 +62,17 @@
 			"codexTaskCommand",
 			"codexWritableRoots",
 			"CodexTaskSelection",
+			"CollectTaskOptions",
+			"collectTaskProcess",
+			"CollectTaskOptions",
+			"TaskSettlement",
 			"geminiTaskCommand",
 			"completeGeminiTask",
 			"managedTaskSessions",
 			"LaunchGeneration",
 			"CompleteGeneration",
 			"GenerationResult",
+			"inputTokens",
 			"providerDestination",
 			"guardedProviderCommand",
 			"relayHeaders",
@@ -83,6 +91,8 @@
 			"telemetryTimeoutMs",
 			"contextThreshold",
 			"contextStop",
+			"matchesModel",
+			"structuredDesignCall",
 			"runGeneration",
 			"taskProcess",
 			"dockerTaskImage",
@@ -91,13 +101,12 @@
 			"TaskChild",
 			"TaskOutputOverflowError",
 			"processMonitor",
+			"stopTaskTree",
 			"killGroup",
 			"trackerHandoff",
 			"recordTrackerNote",
 			"validateTrackerId",
-			"TrackerHandoff",
-			"matchesModel",
-			"structuredDesignCall"
+			"TrackerHandoff"
 		]
 	},
 	"contract": {
@@ -160,6 +169,31 @@
 				"required": false
 			},
 			{
+				"name": "collectTaskProcess.child",
+				"type": "TaskChild",
+				"required": true,
+				"description": "Spawned worker CLI process whose output is collected."
+			},
+			{
+				"name": "collectTaskProcess.input",
+				"type": "TaskRunInput",
+				"required": true,
+				"description": "The task run: prompt, selection, limits and abort signal."
+			},
+			{
+				"name": "collectTaskProcess.meter",
+				"type": "ProviderSessionAdapter",
+				"required": true,
+				"description": "Provider session adapter that reads usage from the CLI's events."
+			},
+			{
+				"name": "collectTaskProcess.options",
+				"type": "CollectTaskOptions",
+				"required": false,
+				"default": {},
+				"description": "Request gate and the grace periods after exit and after a Claude result event. Defaults to none, with a 5 second result grace."
+			},
+			{
 				"name": "geminiTaskCommand.selection",
 				"type": "CodexTaskSelection",
 				"required": true
@@ -193,6 +227,19 @@
 				"name": "managedTaskSessions.complete",
 				"type": "CompleteGeneration",
 				"required": true
+			},
+			{
+				"name": "inputTokens.value",
+				"type": "unknown",
+				"required": true,
+				"description": "Request body to estimate.",
+				"unknownReason": "Any JSON-serializable provider request; it is walked for inline pictures and otherwise counted as text."
+			},
+			{
+				"name": "inputTokens.count",
+				"type": "CountInputTokens",
+				"required": true,
+				"description": "Counts the tokens of a text."
 			},
 			{
 				"name": "providerDestination.request",
@@ -278,6 +325,30 @@
 				"name": "contextStop.threshold",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "matchesModel.reported",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Model identifier reported by the provider."
+			},
+			{
+				"name": "matchesModel.expected",
+				"type": "string",
+				"required": true,
+				"description": "Model identifier requested by the caller."
+			},
+			{
+				"name": "structuredDesignCall.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Working directory for the isolated provider process."
+			},
+			{
+				"name": "structuredDesignCall.request",
+				"type": "DesignCall",
+				"required": true,
+				"description": "Prompt, output schema, model, effort, budget and cancellation signal."
 			},
 			{
 				"name": "runGeneration.input",
@@ -381,6 +452,12 @@
 				"required": false
 			},
 			{
+				"name": "stopTaskTree.child",
+				"type": "TaskChild",
+				"required": true,
+				"description": "Worker process to stop."
+			},
+			{
 				"name": "killGroup.child",
 				"type": "TaskChild",
 				"required": true
@@ -419,30 +496,6 @@
 				"name": "validateTrackerId.id",
 				"type": "string",
 				"required": true
-			},
-			{
-				"name": "matchesModel.reported",
-				"type": "string | undefined",
-				"required": true,
-				"description": "Model identifier reported by the provider."
-			},
-			{
-				"name": "matchesModel.expected",
-				"type": "string",
-				"required": true,
-				"description": "Model identifier requested by the caller."
-			},
-			{
-				"name": "structuredDesignCall.cwd",
-				"type": "string",
-				"required": true,
-				"description": "Working directory for the isolated provider process."
-			},
-			{
-				"name": "structuredDesignCall.request",
-				"type": "DesignCall",
-				"required": true,
-				"description": "Prompt, output schema, model, effort, budget and cancellation signal."
 			}
 		],
 		"outputs": [
@@ -795,6 +848,56 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "collectTaskProcess",
+				"inputs": [
+					{
+						"name": "collectTaskProcess.child",
+						"type": "TaskChild",
+						"required": true,
+						"description": "Spawned worker CLI process whose output is collected."
+					},
+					{
+						"name": "collectTaskProcess.input",
+						"type": "TaskRunInput",
+						"required": true,
+						"description": "The task run: prompt, selection, limits and abort signal."
+					},
+					{
+						"name": "collectTaskProcess.meter",
+						"type": "ProviderSessionAdapter",
+						"required": true,
+						"description": "Provider session adapter that reads usage from the CLI's events."
+					},
+					{
+						"name": "collectTaskProcess.options",
+						"type": "CollectTaskOptions",
+						"required": false,
+						"default": {},
+						"description": "Request gate and the grace periods after exit and after a Claude result event. Defaults to none, with a 5 second result grace."
+					}
+				],
+				"outputs": [
+					{
+						"name": "collectTaskProcess",
+						"type": "Promise<TaskProcessResult>",
+						"description": "Resolves with the process's exit, output and stop reason; a Claude session still open past the grace after its result is ended with its background commands."
+					}
+				],
+				"errors": [
+					{
+						"name": "TaskOutputOverflowError",
+						"type": "thrown",
+						"description": "The CLI's stdout passed its bound; the process group is killed first."
+					},
+					{
+						"name": "Launch failure",
+						"type": "propagated",
+						"description": "The error event of a child that could not be started, such as a missing executable."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "geminiTaskCommand",
 				"inputs": [
 					{
@@ -867,6 +970,39 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "inputTokens",
+				"inputs": [
+					{
+						"name": "inputTokens.value",
+						"type": "unknown",
+						"required": true,
+						"description": "Request body to estimate.",
+						"unknownReason": "Any JSON-serializable provider request; it is walked for inline pictures and otherwise counted as text."
+					},
+					{
+						"name": "inputTokens.count",
+						"type": "CountInputTokens",
+						"required": true,
+						"description": "Counts the tokens of a text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "inputTokens",
+						"type": "number",
+						"description": "Estimated input tokens: the text's count plus one token per 28-pixel patch and a flat overhead for each readable inline picture."
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown",
+						"description": "The value cannot be serialized as JSON, for example a cycle or a BigInt."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "providerDestination",
@@ -1073,6 +1209,64 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "matchesModel",
+				"inputs": [
+					{
+						"name": "matchesModel.reported",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Model identifier reported by the provider."
+					},
+					{
+						"name": "matchesModel.expected",
+						"type": "string",
+						"required": true,
+						"description": "Model identifier requested by the caller."
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchesModel",
+						"type": "boolean",
+						"description": "Whether the reported model matches the requested model or its dated version."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "structuredDesignCall",
+				"inputs": [
+					{
+						"name": "structuredDesignCall.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Working directory for the isolated provider process."
+					},
+					{
+						"name": "structuredDesignCall.request",
+						"type": "DesignCall",
+						"required": true,
+						"description": "Prompt, output schema, model, effort, budget and cancellation signal."
+					}
+				],
+				"outputs": [
+					{
+						"name": "structuredDesignCall",
+						"type": "unknown",
+						"description": "Validated provider response, reported model, cost and usage."
+					}
+				],
+				"errors": [
+					{
+						"name": "Claude session failed validation",
+						"type": "thrown",
+						"description": "Provider session failure, missing cost or unconfirmed model."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "runGeneration",
@@ -1292,6 +1486,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "stopTaskTree",
+				"inputs": [
+					{
+						"name": "stopTaskTree.child",
+						"type": "TaskChild",
+						"required": true,
+						"description": "Worker process to stop."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stopTaskTree",
+						"type": "Promise<void>",
+						"description": "Resolves after the child's process group and the commands it started outside that group were killed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "killGroup",
 				"inputs": [
 					{
@@ -1387,64 +1601,6 @@
 					}
 				],
 				"errorStatus": "unknown"
-			},
-			{
-				"name": "matchesModel",
-				"inputs": [
-					{
-						"name": "matchesModel.reported",
-						"type": "string | undefined",
-						"required": true,
-						"description": "Model identifier reported by the provider."
-					},
-					{
-						"name": "matchesModel.expected",
-						"type": "string",
-						"required": true,
-						"description": "Model identifier requested by the caller."
-					}
-				],
-				"outputs": [
-					{
-						"name": "matchesModel",
-						"type": "boolean",
-						"description": "Whether the reported model matches the requested model or its dated version."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "structuredDesignCall",
-				"inputs": [
-					{
-						"name": "structuredDesignCall.cwd",
-						"type": "string",
-						"required": true,
-						"description": "Working directory for the isolated provider process."
-					},
-					{
-						"name": "structuredDesignCall.request",
-						"type": "DesignCall",
-						"required": true,
-						"description": "Prompt, output schema, model, effort, budget and cancellation signal."
-					}
-				],
-				"outputs": [
-					{
-						"name": "structuredDesignCall",
-						"type": "unknown",
-						"description": "Validated provider response, reported model, cost and usage."
-					}
-				],
-				"errors": [
-					{
-						"name": "Claude session failed validation",
-						"type": "thrown",
-						"description": "Provider session failure, missing cost or unconfirmed model."
-					}
-				],
-				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
@@ -1521,6 +1677,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.process-descendants",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.resource-config",
 			"via": "import",
 			"origin": "derived"
@@ -1566,9 +1727,7 @@
 			}
 		]
 	},
-	"scenarios": [
-		"module-tasks"
-	],
+	"scenarios": ["module-tasks"],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

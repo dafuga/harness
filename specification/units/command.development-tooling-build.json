@@ -4,7 +4,7 @@
 	"uid": "u_kw7hf3onif",
 	"kind": "command",
 	"title": "BuildCommand",
-	"responsibility": "Save approved designs by target name, generate measured plans from pictures, and dispatch tracked builds.",
+	"responsibility": "Save approved designs by target name, generate measured plans from pictures, dispatch tracked builds, and build a planned page bottom-up in parallel waves of part tasks that one shared tester judges.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -13,12 +13,37 @@
 			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.ts",
 			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
+			"src/commands/development-tooling/build-command/buildDesignTree.ts",
 			"src/commands/development-tooling/build-command/buildInventory.ts",
+			"src/commands/development-tooling/build-command/buildJudge.ts",
+			"src/commands/development-tooling/build-command/buildLaunchRetry.ts",
+			"src/commands/development-tooling/build-command/buildLookBrief.ts",
 			"src/commands/development-tooling/build-command/buildOutput.ts",
+			"src/commands/development-tooling/build-command/buildPartFacts.ts",
+			"src/commands/development-tooling/build-command/buildPartLooks.ts",
+			"src/commands/development-tooling/build-command/buildPartRows.ts",
+			"src/commands/development-tooling/build-command/buildPartRows.types.ts",
+			"src/commands/development-tooling/build-command/buildPartSlots.ts",
+			"src/commands/development-tooling/build-command/buildPartUses.ts",
+			"src/commands/development-tooling/build-command/buildPartUses.types.ts",
+			"src/commands/development-tooling/build-command/buildPhoneBrief.ts",
 			"src/commands/development-tooling/build-command/buildPlanDetails.ts",
 			"src/commands/development-tooling/build-command/buildPlanInput.ts",
+			"src/commands/development-tooling/build-command/buildShapeBrief.ts",
+			"src/commands/development-tooling/build-command/buildSlotBrief.ts",
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
+			"src/commands/development-tooling/build-command/buildTask.types.ts",
+			"src/commands/development-tooling/build-command/buildTaskBrief.ts",
+			"src/commands/development-tooling/build-command/buildTaskInput.ts",
+			"src/commands/development-tooling/build-command/buildTaskOrder.ts",
+			"src/commands/development-tooling/build-command/buildTaskPart.ts",
+			"src/commands/development-tooling/build-command/buildTaskPool.ts",
+			"src/commands/development-tooling/build-command/buildTaskPorts.ts",
+			"src/commands/development-tooling/build-command/buildTaskRun.types.ts",
+			"src/commands/development-tooling/build-command/buildTaskSchema.ts",
+			"src/commands/development-tooling/build-command/buildTaskStages.ts",
+			"src/commands/development-tooling/build-command/buildTaskWaves.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
@@ -27,24 +52,65 @@
 			"src/commands/development-tooling/build-command/designCropFacts.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.types.ts",
 			"src/commands/development-tooling/build-command/designCropSheet.ts",
+			"src/commands/development-tooling/build-command/designLook.ts",
+			"src/commands/development-tooling/build-command/designLook.types.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
+			"src/commands/development-tooling/build-command/designPhone.ts",
+			"src/commands/development-tooling/build-command/designPhone.types.ts",
+			"src/commands/development-tooling/build-command/designPhoneShares.ts",
 			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
 			"src/commands/development-tooling/build-command/designPlanModes.ts",
 			"src/commands/development-tooling/build-command/designPlanPictures.ts",
 			"src/commands/development-tooling/build-command/designPlanProposal.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
+			"src/commands/development-tooling/build-command/landBuiltParts.ts",
 			"src/commands/development-tooling/build-command/liveBuild.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.types.ts",
+			"src/commands/development-tooling/build-command/liveTaskBuild.ts",
 			"src/commands/development-tooling/build-command/mockBuild.ts",
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
+			"src/commands/development-tooling/build-command/mockTaskRunner.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
+			"src/commands/development-tooling/build-command/part-tester/designSight.types.ts",
+			"src/commands/development-tooling/build-command/part-tester/judgePart.ts",
+			"src/commands/development-tooling/build-command/part-tester/lookHue.ts",
+			"src/commands/development-tooling/build-command/part-tester/partBeside.ts",
+			"src/commands/development-tooling/build-command/part-tester/partControls.ts",
+			"src/commands/development-tooling/build-command/part-tester/partLook.ts",
+			"src/commands/development-tooling/build-command/part-tester/partLook.types.ts",
+			"src/commands/development-tooling/build-command/part-tester/partLookChecks.ts",
+			"src/commands/development-tooling/build-command/part-tester/partOrder.ts",
+			"src/commands/development-tooling/build-command/part-tester/partOwnText.ts",
+			"src/commands/development-tooling/build-command/part-tester/partPage.ts",
+			"src/commands/development-tooling/build-command/part-tester/partPhone.ts",
+			"src/commands/development-tooling/build-command/part-tester/partReport.ts",
+			"src/commands/development-tooling/build-command/part-tester/partShape.ts",
+			"src/commands/development-tooling/build-command/part-tester/partShapeChecks.ts",
+			"src/commands/development-tooling/build-command/part-tester/partSideways.ts",
+			"src/commands/development-tooling/build-command/part-tester/partSightScript.ts",
+			"src/commands/development-tooling/build-command/part-tester/partSlots.ts",
+			"src/commands/development-tooling/build-command/part-tester/partSurface.ts",
+			"src/commands/development-tooling/build-command/part-tester/partTester.types.ts",
+			"src/commands/development-tooling/build-command/part-tester/partTesterCheck.ts",
+			"src/commands/development-tooling/build-command/part-tester/partTesterHash.ts",
+			"src/commands/development-tooling/build-command/part-tester/partTesterProject.ts",
+			"src/commands/development-tooling/build-command/part-tester/partUses.ts",
+			"src/commands/development-tooling/build-command/part-tester/partVisibility.ts",
+			"src/commands/development-tooling/build-command/part-tester/partVisibility.types.ts",
+			"src/commands/development-tooling/build-command/part-tester/renderPart.ts",
+			"src/commands/development-tooling/build-command/part-tester/swapProps.ts",
+			"src/commands/development-tooling/build-command/part-tester/workerTestArgv.ts",
+			"src/commands/development-tooling/build-command/partProps.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
+			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
+			"src/commands/development-tooling/build-command/settleSharedParts.ts",
+			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -55,11 +121,61 @@
 			"approvedBuildDesign",
 			"buildDataModules",
 			"routeBuildDesign",
+			"elementRole",
+			"designTree",
 			"buildInventory",
+			"fixBuildJudge",
+			"judgeVerdict",
+			"lostChild",
+			"relaunched",
+			"lookBrief",
 			"table",
+			"briefFactsLimit",
+			"rowsList",
+			"partFacts",
+			"partFactsPath",
+			"partFactFiles",
+			"withLooks",
+			"buildPartRows",
+			"DesignBox",
+			"DesignElement",
+			"PartRoots",
+			"ContractRow",
+			"RowLook",
+			"StruckText",
+			"PartPaint",
+			"PartSurface",
+			"PartLookFacts",
+			"PartSlot",
+			"PartPass",
+			"PartFields",
+			"PhoneShare",
+			"PhoneFacts",
+			"PartRows",
+			"SlotPlace",
+			"BuildRows",
+			"PartRowsInput",
+			"slotProp",
+			"partSlots",
+			"partRegions",
+			"slotFields",
+			"partFrames",
+			"frameFields",
+			"unshownUses",
+			"withUnshownUses",
+			"requiredUses",
+			"unshownNote",
+			"PartUsesInput",
+			"UnshownUse",
+			"JudgedPartRows",
+			"JudgedBuildRows",
+			"phoneBrief",
 			"buildPlanDetails",
 			"validatePictures",
 			"buildPlanInput",
+			"shapeBrief",
+			"slotBrief",
+			"slotInput",
 			"stagePlan",
 			"buildRequest",
 			"assertOfflineEnvironment",
@@ -71,6 +187,46 @@
 			"BuildObservation",
 			"MockReceipt",
 			"BuildStageAdapter",
+			"PlanPart",
+			"PublishedPlan",
+			"TaskBuildStageName",
+			"BuildCause",
+			"TaskBuildStage",
+			"BuildPartKind",
+			"BuildPart",
+			"BuildJudge",
+			"TaskInputOptions",
+			"TaskBuild",
+			"BuildCoder",
+			"WorkerOutcome",
+			"BuildTargetInput",
+			"BuiltPartInput",
+			"TaskBuildPorts",
+			"buildTaskBrief",
+			"checkArgv",
+			"partStem",
+			"buildTaskInput",
+			"newTaskBuild",
+			"failure",
+			"contracts",
+			"codePart",
+			"refuse",
+			"pooled",
+			"buildBudget",
+			"taskBuildPorts",
+			"TaskBuildRow",
+			"BuildBudget",
+			"TaskRun",
+			"SaveReceipt",
+			"WaveNote",
+			"taskBuildSchema",
+			"newTaskBuild",
+			"runTaskBuild",
+			"taskWaves",
+			"passed",
+			"built",
+			"readyParts",
+			"waveNote",
 			"trackerBuildCall",
 			"resolveBuildItem",
 			"checkDesignPlan",
@@ -80,6 +236,8 @@
 			"elementText",
 			"elementUnion",
 			"CropRect",
+			"Edges",
+			"RenderedItem",
 			"Elements",
 			"cropProblem",
 			"selectionPrompt",
@@ -87,9 +245,24 @@
 			"cropInside",
 			"cropContents",
 			"cropCuts",
+			"selectionFault",
 			"CropProblem",
 			"hasVisibleDetail",
+			"artboardDrift",
+			"readDesignLooks",
+			"ElementLooks",
+			"DesignLooks",
 			"formatDesignOnlyPlan",
+			"phoneSize",
+			"readPhoneDesign",
+			"phoneRows",
+			"phoneFacts",
+			"withPhone",
+			"PhoneDesign",
+			"phoneClaim",
+			"phoneOwners",
+			"sectionShare",
+			"pageShares",
 			"inspectPlanBoard",
 			"planTarget",
 			"designTarget",
@@ -108,6 +281,8 @@
 			"runDesignStages",
 			"generateDesignPlan",
 			"designResult",
+			"landBuiltParts",
+			"commitPaths",
 			"startLiveBuild",
 			"manageLiveBuild",
 			"buildBranch",
@@ -115,19 +290,134 @@
 			"writeLiveReceipt",
 			"BuildInventory",
 			"LiveReceipt",
+			"startTaskBuild",
+			"continueTaskBuild",
 			"startBuild",
 			"manageBuild",
 			"saveReceipt",
 			"currentReceipt",
 			"mockStageAdapter",
+			"mockTaskRunner",
 			"pageComposition",
 			"savePageDesign",
 			"readPageDesign",
+			"DesignSeen",
+			"DesignSight",
+			"judgePart",
+			"hueFamily",
+			"hueGap",
+			"hueName",
+			"besideFailures",
+			"rightEndFailures",
+			"controlRole",
+			"controlName",
+			"seenControls",
+			"sightControl",
+			"sightPage",
+			"designSight",
+			"designLooks",
+			"seenTexts",
+			"sightText",
+			"textHidden",
+			"colourParts",
+			"fillOf",
+			"borderOf",
+			"struckThrough",
+			"elementLook",
+			"designLooks",
+			"textLook",
+			"controlLook",
+			"partLook",
+			"LookBorder",
+			"LookFill",
+			"LookShape",
+			"TextShape",
+			"ElementLook",
+			"SeenLook",
+			"PartLookSight",
+			"LookSaid",
+			"lookFailures",
+			"rowLabel",
+			"placedRows",
+			"orderFailures",
+			"ownTexts",
+			"ownTextSeen",
+			"showsNoText",
+			"noTextFailures",
+			"openPartPage",
+			"sidewaysFailures",
+			"phoneFailures",
+			"judgePhone",
+			"partReportLines",
+			"partReportSummary",
+			"textSize",
+			"ownText",
+			"textLines",
+			"textShape",
+			"drawnShape",
+			"smallBox",
+			"sizeSaid",
+			"linesSaid",
+			"shapeSaid",
+			"sideways",
+			"partSightGlobal",
+			"partSightScript",
+			"slotMarker",
+			"slotFailures",
+			"slotLook",
+			"surfaceFailures",
+			"TesterProject",
+			"Viewport",
+			"RowFailure",
+			"PlacedRow",
+			"PartReport",
+			"PartJudgeInput",
+			"PartProps",
+			"RenderedPart",
+			"PartRenderer",
+			"PartLook",
+			"PartPage",
+			"PartTools",
+			"LookAt",
+			"PropLeaf",
+			"CheckFlags",
+			"PropMarker",
+			"partTesterCheck",
+			"partTesterFolder",
+			"partTesterEntry",
+			"partTesterHash",
+			"partTesterProject",
+			"composeFailures",
+			"colourAlpha",
+			"paintHidden",
+			"shapeClip",
+			"overflowClip",
+			"clippedEdges",
+			"boxesHidden",
+			"textHidden",
+			"seenTexts",
+			"valuePattern",
+			"findText",
+			"sightText",
+			"Edges",
+			"SeenText",
+			"SeenControl",
+			"Sighting",
+			"WantedRow",
+			"PageSight",
+			"openPartRenderer",
+			"propLeaves",
+			"swapProps",
+			"workerTestArgv",
+			"declaredProps",
 			"previewBuild",
+			"publishedBuildPlan",
 			"reviewDesignCrops",
 			"Context",
 			"Label",
 			"Row",
+			"settleSharedParts",
+			"SharedPart",
 			"visibleBuildPictures"
 		]
 	},
@@ -214,6 +504,18 @@
 				"description": "Expected current receipt commit for the compare-and-swap transition."
 			},
 			{
+				"name": "elementRole.element",
+				"type": "DesignElement",
+				"required": true,
+				"description": "Design tree element whose control role is wanted."
+			},
+			{
+				"name": "designTree.elements",
+				"type": "DesignElement[]",
+				"required": true,
+				"description": "Every element of the plan's design tree, each naming its parent by id."
+			},
+			{
 				"name": "buildInventory.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -240,6 +542,70 @@
 				"description": "Committed Git snapshot that supplies both registry entries and design files."
 			},
 			{
+				"name": "fixBuildJudge.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout of the built project; it must hold the shared tester's folder for a judge to exist."
+			},
+			{
+				"name": "fixBuildJudge.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan whose check.json, elements.json and artboards give the rows."
+			},
+			{
+				"name": "fixBuildJudge.env",
+				"type": "NodeJS.ProcessEnv",
+				"required": false,
+				"default": "process.env",
+				"description": "Environment read for the Chromium library folder and passed to child commands. Defaults to process.env."
+			},
+			{
+				"name": "judgeVerdict.judge",
+				"type": "BuildJudge",
+				"required": true,
+				"description": "Build judge whose report folder is read."
+			},
+			{
+				"name": "judgeVerdict.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Planned part whose tester report is wanted."
+			},
+			{
+				"name": "lostChild.error",
+				"type": "unknown",
+				"required": true,
+				"description": "Failure thrown by a queue command.",
+				"unknownReason": "Any thrown value is accepted; only a BoundedCommandFailure with a lost-child errno code is recognised."
+			},
+			{
+				"name": "relaunched.act",
+				"type": "() => Promise<void>",
+				"required": true,
+				"description": "Queue command to start; it is started again only after a lost child."
+			},
+			{
+				"name": "relaunched.ran",
+				"type": "(error: unknown) => boolean",
+				"required": true,
+				"description": "Says whether a refusal after a retry shows the lost attempt did run, which ends the retries as success.",
+				"unknownReason": "It receives whatever the retried command threw."
+			},
+			{
+				"name": "relaunched.pauseMs",
+				"type": "number",
+				"required": false,
+				"default": 100,
+				"description": "Milliseconds to wait before each retry. Defaults to 100."
+			},
+			{
+				"name": "lookBrief.rows",
+				"type": "PartRows",
+				"required": true,
+				"description": "One part's fixed rows with the look facts read from the approved artboard."
+			},
+			{
 				"name": "table.headers",
 				"type": "string[]",
 				"required": true,
@@ -250,6 +616,188 @@
 				"type": "string[][]",
 				"required": true,
 				"description": "Ordered string cells for the table."
+			},
+			{
+				"name": "rowsList.rows",
+				"type": "PartRows",
+				"required": true,
+				"description": "One part's fixed contract rows."
+			},
+			{
+				"name": "partFacts.kind",
+				"type": "BuildPartKind",
+				"required": true,
+				"description": "Whether the part is a component, a section or the page; it decides the phone lines."
+			},
+			{
+				"name": "partFacts.rows",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's fixed rows with look and phone facts."
+			},
+			{
+				"name": "partFactsPath.folder",
+				"type": "string",
+				"required": true,
+				"description": "Plan folder that holds the committed rows."
+			},
+			{
+				"name": "partFactsPath.part",
+				"type": "string",
+				"required": true,
+				"description": "Plan name of the part; it is lower-cased and hyphenated for the file name."
+			},
+			{
+				"name": "partFactFiles.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan; its shared and section names decide each part's kind."
+			},
+			{
+				"name": "partFactFiles.fixed",
+				"type": "Pick<BuildRows, 'parts'>",
+				"required": true,
+				"description": "The fixed rows of every part."
+			},
+			{
+				"name": "withLooks.rows",
+				"type": "Rows",
+				"required": true,
+				"description": "Every part's fixed rows, before look facts."
+			},
+			{
+				"name": "withLooks.input",
+				"type": "PartUsesInput",
+				"required": true,
+				"description": "Plan parts, crop roots and design tree that place each part's region."
+			},
+			{
+				"name": "withLooks.looks",
+				"type": "Looks",
+				"required": true,
+				"description": "Look of each element as the approved artboard draws it, by element id."
+			},
+			{
+				"name": "buildPartRows.input",
+				"type": "PartRowsInput",
+				"required": true,
+				"description": "Plan parts, their crop root elements, the design tree and the plan's data rows."
+			},
+			{
+				"name": "slotProp.name",
+				"type": "string",
+				"required": true,
+				"description": "Plan name of the part that is passed in."
+			},
+			{
+				"name": "partSlots.input",
+				"type": "Pick<PartRowsInput, 'main' | 'shared' | 'visual' | 'elements'>",
+				"required": true,
+				"description": "Plan parts, crop roots and design tree."
+			},
+			{
+				"name": "partRegions.input",
+				"type": "Pick<PartRowsInput, 'main' | 'shared' | 'visual' | 'elements'>",
+				"required": true,
+				"description": "Plan parts, crop roots and design tree."
+			},
+			{
+				"name": "slotFields.places",
+				"type": "SlotPlace[]",
+				"required": true,
+				"description": "Slot places found in the plan."
+			},
+			{
+				"name": "slotFields.boxes",
+				"type": "Map<string, DesignBox | undefined>",
+				"required": true,
+				"description": "Design box of each part by name, where the artboard draws one."
+			},
+			{
+				"name": "slotFields.name",
+				"type": "string",
+				"required": true,
+				"description": "Part whose share of the slots is wanted."
+			},
+			{
+				"name": "partFrames.input",
+				"type": "Pick<PartRowsInput, 'main' | 'shared' | 'visual'>",
+				"required": true,
+				"description": "Plan parts and their crop roots."
+			},
+			{
+				"name": "frameFields.frames",
+				"type": "Map<string, string[]>",
+				"required": true,
+				"description": "Frames with the parts built on each."
+			},
+			{
+				"name": "frameFields.boxes",
+				"type": "Map<string, DesignBox | undefined>",
+				"required": true,
+				"description": "Design box of each part by name."
+			},
+			{
+				"name": "frameFields.name",
+				"type": "string",
+				"required": true,
+				"description": "Part whose fields are extended."
+			},
+			{
+				"name": "frameFields.fields",
+				"type": "PartFields",
+				"required": true,
+				"description": "The part's slot fields so far."
+			},
+			{
+				"name": "unshownUses.input",
+				"type": "PartUsesInput",
+				"required": true,
+				"description": "Plan parts, crop roots and design tree."
+			},
+			{
+				"name": "withUnshownUses.fixed",
+				"type": "BuildRows",
+				"required": true,
+				"description": "Every part's fixed rows."
+			},
+			{
+				"name": "withUnshownUses.input",
+				"type": "PartUsesInput",
+				"required": true,
+				"description": "Plan parts, crop roots and design tree."
+			},
+			{
+				"name": "requiredUses.uses",
+				"type": "string[]",
+				"required": true,
+				"description": "Children the plan names for the part."
+			},
+			{
+				"name": "requiredUses.unshown",
+				"type": "string[]",
+				"required": false,
+				"default": [],
+				"description": "Children the design does not draw in it. Defaults to none."
+			},
+			{
+				"name": "unshownNote.unshown",
+				"type": "string[]",
+				"required": false,
+				"default": [],
+				"description": "Planned children not asked of the part. Defaults to none."
+			},
+			{
+				"name": "phoneBrief.kind",
+				"type": "BuildPartKind",
+				"required": true,
+				"description": "Component, section or page; a component is told nothing of the phone."
+			},
+			{
+				"name": "phoneBrief.rows",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's fixed rows with its phone facts when the phone artboard was read."
 			},
 			{
 				"name": "buildPlanDetails.base",
@@ -308,6 +856,30 @@
 				"description": "Exact build target to resolve against the committed request or registry."
 			},
 			{
+				"name": "shapeBrief.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "A part's contract rows with the shapes read from the artboard."
+			},
+			{
+				"name": "slotBrief.build",
+				"type": "TaskBuild",
+				"required": true,
+				"description": "Build state that names where each part lands."
+			},
+			{
+				"name": "slotBrief.rows",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's rows with its slots and passes."
+			},
+			{
+				"name": "slotInput.slot",
+				"type": "PartSlot",
+				"required": true,
+				"description": "One slot or frame opening of the part."
+			},
+			{
 				"name": "stagePlan.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -357,6 +929,311 @@
 				"description": "Requested build category that selects the planning estimate."
 			},
 			{
+				"name": "buildTaskBrief.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan the part belongs to."
+			},
+			{
+				"name": "buildTaskBrief.build",
+				"type": "TaskBuild",
+				"required": true,
+				"description": "Build state with targets and the judge."
+			},
+			{
+				"name": "buildTaskBrief.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Planned part the worker builds."
+			},
+			{
+				"name": "buildTaskBrief.landed",
+				"type": "Record<string, string | undefined>",
+				"required": true,
+				"description": "Source of each composed part already on the build branch, by path."
+			},
+			{
+				"name": "buildTaskBrief.rows",
+				"type": "PartRows",
+				"required": false,
+				"default": null,
+				"description": "The part's fixed rows; without them the brief carries no judged facts."
+			},
+			{
+				"name": "partStem.part",
+				"type": "Pick<BuildPart, 'image' | 'component'>",
+				"required": true,
+				"description": "Part with its crop image name and component name."
+			},
+			{
+				"name": "buildTaskInput.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan the part belongs to."
+			},
+			{
+				"name": "buildTaskInput.build",
+				"type": "TaskBuild",
+				"required": true,
+				"description": "Build state with item, branch and targets."
+			},
+			{
+				"name": "buildTaskInput.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Planned part the task builds."
+			},
+			{
+				"name": "buildTaskInput.module",
+				"type": "string",
+				"required": true,
+				"description": "Registered module the task is filed under."
+			},
+			{
+				"name": "buildTaskInput.landed",
+				"type": "object",
+				"required": false,
+				"default": {},
+				"description": "Source of each composed part's file on the build branch, by path. Defaults to none."
+			},
+			{
+				"name": "buildTaskInput.rows",
+				"type": "JudgedPartRows | undefined",
+				"required": true,
+				"description": "The part's fixed rows, or undefined for a plan without a design tree; with the judge they add the shared tester to the task check."
+			},
+			{
+				"name": "buildTaskInput.judge",
+				"type": "BuildJudge | undefined",
+				"required": true,
+				"description": "The build's judge, or undefined when the project has none; without it only the part's own test is the check."
+			},
+			{
+				"name": "newTaskBuild.item",
+				"type": "string",
+				"required": true,
+				"description": "Tracker item the build belongs to."
+			},
+			{
+				"name": "newTaskBuild.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan whose shared parts, sections and page are built."
+			},
+			{
+				"name": "newTaskBuild.target",
+				"type": "string",
+				"required": true,
+				"description": "Name of the page being built."
+			},
+			{
+				"name": "newTaskBuild.coder",
+				"type": "BuildCoder",
+				"required": true,
+				"description": "Code worker's model and effort, with a check for files that already exist."
+			},
+			{
+				"name": "failure.stage",
+				"type": "TaskBuildStageName",
+				"required": true,
+				"description": "Stage of the part's task that failed."
+			},
+			{
+				"name": "failure.actor",
+				"type": "string",
+				"required": true,
+				"description": "Who ran the stage: a script name or the worker's model."
+			},
+			{
+				"name": "failure.error",
+				"type": "unknown",
+				"required": true,
+				"description": "What the stage threw.",
+				"unknownReason": "Any thrown value is turned into its message; a lost child command is told apart from a contract fault."
+			},
+			{
+				"name": "failure.tries",
+				"type": "number",
+				"required": false,
+				"default": 1,
+				"description": "Attempts made before giving up. Defaults to 1."
+			},
+			{
+				"name": "contracts.run",
+				"type": "TaskRun",
+				"required": true,
+				"description": "Running build: state, plan, ports, budget and receipt."
+			},
+			{
+				"name": "contracts.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Part whose module task is queued."
+			},
+			{
+				"name": "codePart.run",
+				"type": "TaskRun",
+				"required": true,
+				"description": "Running build with its budget and ports."
+			},
+			{
+				"name": "codePart.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Part to code and judge."
+			},
+			{
+				"name": "refuse.run",
+				"type": "TaskRun",
+				"required": true,
+				"description": "Running build; it is marked stopped."
+			},
+			{
+				"name": "refuse.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "First part the budget refuses; it holds the one budget row."
+			},
+			{
+				"name": "pooled.items",
+				"type": "T[]",
+				"required": true,
+				"description": "Items to run, started in this order."
+			},
+			{
+				"name": "pooled.limit",
+				"type": "number",
+				"required": true,
+				"description": "Most jobs running at once."
+			},
+			{
+				"name": "pooled.job",
+				"type": "(item: T) => Promise<unknown>",
+				"required": true,
+				"description": "Work for one item.",
+				"unknownReason": "The job's result is ignored; only a rejection is kept and rethrown after every item finished."
+			},
+			{
+				"name": "buildBudget.spent",
+				"type": "() => number",
+				"required": true,
+				"description": "Reads what finished attempts cost so far in USD."
+			},
+			{
+				"name": "buildBudget.budgetUsd",
+				"type": "number",
+				"required": true,
+				"description": "Spend limit of the build in USD."
+			},
+			{
+				"name": "buildBudget.reserveUsd",
+				"type": "number",
+				"required": true,
+				"description": "Amount held for each attempt before it is dispatched."
+			},
+			{
+				"name": "taskBuildPorts.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout the build runs in."
+			},
+			{
+				"name": "taskBuildPorts.tracker",
+				"type": "string",
+				"required": true,
+				"description": "Tracker executable used for notes and claims."
+			},
+			{
+				"name": "runTaskBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true,
+				"description": "Live build receipt that is updated and saved after each step."
+			},
+			{
+				"name": "runTaskBuild.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan to build."
+			},
+			{
+				"name": "runTaskBuild.ports",
+				"type": "TaskBuildPorts",
+				"required": true,
+				"description": "Effects the build uses: queue, worker, git, tracker and clock."
+			},
+			{
+				"name": "runTaskBuild.save",
+				"type": "SaveReceipt",
+				"required": true,
+				"description": "Persists the receipt."
+			},
+			{
+				"name": "taskWaves.parts",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Every planned part with the parts it composes."
+			},
+			{
+				"name": "passed.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Part whose stage rows are read."
+			},
+			{
+				"name": "passed.stage",
+				"type": "TaskBuildStage['stage']",
+				"required": true,
+				"description": "Stage name to look for."
+			},
+			{
+				"name": "built.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Part to check."
+			},
+			{
+				"name": "readyParts.wave",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Parts of the wave about to start."
+			},
+			{
+				"name": "readyParts.earlier",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Parts of all earlier waves."
+			},
+			{
+				"name": "waveNote.item",
+				"type": "string",
+				"required": true,
+				"description": "Tracker item named at the head of the note."
+			},
+			{
+				"name": "waveNote.label",
+				"type": "string",
+				"required": true,
+				"description": "Wave label, such as 'wave 2 of 6'."
+			},
+			{
+				"name": "waveNote.limit",
+				"type": "number",
+				"required": true,
+				"description": "Most parts built at once, shown in the summary line."
+			},
+			{
+				"name": "waveNote.minutes",
+				"type": "number",
+				"required": true,
+				"description": "Wall time of the wave in minutes."
+			},
+			{
+				"name": "waveNote.parts",
+				"type": "{ part: BuildPart; rows: TaskBuildStage[] }[]",
+				"required": true,
+				"description": "Each part of the wave with the stage rows this wave added, in receipt order."
+			},
+			{
 				"name": "trackerBuildCall.args",
 				"type": "string[]",
 				"required": true,
@@ -384,22 +1261,26 @@
 			{
 				"name": "checkDesignPlan.run",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Run folder holding the saved pictures."
 			},
 			{
 				"name": "checkDesignPlan.plan",
 				"type": "CheckInput",
-				"required": true
+				"required": true,
+				"description": "Generated plan rows, pictures and steps to validate."
 			},
 			{
 				"name": "checkDesignPlan.tableText",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Formatted plan tables whose rows are counted."
 			},
 			{
 				"name": "checkDesignPlan.visual",
 				"type": "Visual[]",
-				"required": true
+				"required": true,
+				"description": "Crop decisions per part with their element ids."
 			},
 			{
 				"name": "renderedCropBoxes.page",
@@ -410,53 +1291,87 @@
 			{
 				"name": "elementText.elements",
 				"type": "Elements",
-				"required": true
+				"required": true,
+				"description": "Rendered design elements of the primary artboard."
 			},
 			{
 				"name": "elementUnion.elements",
 				"type": "Elements",
-				"required": true
+				"required": true,
+				"description": "Rendered design elements with their rectangles."
 			},
 			{
 				"name": "elementUnion.ids",
 				"type": "string[]",
-				"required": true
+				"required": true,
+				"description": "Distinct element ids selected for one crop."
 			},
 			{
 				"name": "cropInside.inner",
 				"type": "CropRect",
-				"required": true
+				"required": true,
+				"description": "Rendered box to test."
 			},
 			{
 				"name": "cropInside.outer",
 				"type": "CropRect",
-				"required": true
+				"required": true,
+				"description": "Box that should contain it."
 			},
 			{
 				"name": "cropContents.elements",
 				"type": "Elements",
-				"required": true
+				"required": true,
+				"description": "Rendered design elements."
 			},
 			{
 				"name": "cropContents.rect",
 				"type": "CropRect",
-				"required": true
+				"required": true,
+				"description": "Crop rectangle."
 			},
 			{
 				"name": "cropContents.limit",
 				"type": "number",
 				"required": false,
-				"default": 14
+				"default": 14,
+				"description": "Most names returned. Defaults to 14."
 			},
 			{
 				"name": "cropCuts.elements",
 				"type": "Elements",
-				"required": true
+				"required": true,
+				"description": "Rendered design elements."
 			},
 			{
 				"name": "cropCuts.rect",
 				"type": "CropRect",
-				"required": true
+				"required": true,
+				"description": "Crop rectangle."
+			},
+			{
+				"name": "selectionFault.elements",
+				"type": "Elements",
+				"required": true,
+				"description": "Rendered design elements."
+			},
+			{
+				"name": "selectionFault.row",
+				"type": "Row",
+				"required": true,
+				"description": "Plan row the selection is for."
+			},
+			{
+				"name": "selectionFault.ids",
+				"type": "string[] | undefined",
+				"required": true,
+				"description": "Selected element ids, or undefined when none were returned."
+			},
+			{
+				"name": "selectionFault.last",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether this is the final repair round."
 			},
 			{
 				"name": "hasVisibleDetail.page",
@@ -471,6 +1386,36 @@
 				"description": "Encoded PNG with its original pixel dimensions."
 			},
 			{
+				"name": "artboardDrift.plan",
+				"type": "DesignElement[]",
+				"required": true,
+				"description": "Elements the plan was read from, with their rectangles."
+			},
+			{
+				"name": "artboardDrift.fresh",
+				"type": "{ id: string; rect: DesignBox }[]",
+				"required": true,
+				"description": "Ids and rectangles of a fresh render of the artboard."
+			},
+			{
+				"name": "readDesignLooks.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout that holds the approved design."
+			},
+			{
+				"name": "readDesignLooks.name",
+				"type": "string",
+				"required": true,
+				"description": "Page name of the approved design."
+			},
+			{
+				"name": "readDesignLooks.plan",
+				"type": "DesignElement[]",
+				"required": true,
+				"description": "The plan's design elements, used to prove the render is the same artboard."
+			},
+			{
 				"name": "formatDesignOnlyPlan.plan",
 				"type": "ReturnType<typeof designResult>",
 				"required": true,
@@ -480,7 +1425,135 @@
 				"name": "formatDesignOnlyPlan.localLinks",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Link pictures beside the file instead of through the image folder. Defaults to false."
+			},
+			{
+				"name": "phoneSize.html",
+				"type": "string",
+				"required": true,
+				"description": "Artboard HTML that declares its size."
+			},
+			{
+				"name": "readPhoneDesign.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout that holds the approved design."
+			},
+			{
+				"name": "readPhoneDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Page name of the approved design."
+			},
+			{
+				"name": "phoneRows.sight",
+				"type": "DesignSight",
+				"required": true,
+				"description": "Texts and controls seen on the rendered phone artboard."
+			},
+			{
+				"name": "phoneFacts.part",
+				"type": "PartRows",
+				"required": true,
+				"description": "A page's fixed desktop rows."
+			},
+			{
+				"name": "phoneFacts.phone",
+				"type": "Exclude<PhoneDesign, { reason: string }>",
+				"required": true,
+				"description": "The phone artboard as read, with size and sight."
+			},
+			{
+				"name": "withPhone.rows",
+				"type": "Rows",
+				"required": true,
+				"description": "Every part's fixed rows."
+			},
+			{
+				"name": "withPhone.pages",
+				"type": "string[]",
+				"required": true,
+				"description": "Names of the parts that are pages."
+			},
+			{
+				"name": "withPhone.phone",
+				"type": "PhoneDesign",
+				"required": true,
+				"description": "The phone artboard as read, or the reason it was not."
+			},
+			{
+				"name": "withPhone.sections",
+				"type": "PlanPart[]",
+				"required": false,
+				"default": [],
+				"description": "The plan's sections, which share the phone rows. Defaults to none."
+			},
+			{
+				"name": "phoneClaim.desk",
+				"type": "string[][]",
+				"required": true,
+				"description": "A section's desktop row values, each split into words."
+			},
+			{
+				"name": "phoneClaim.row",
+				"type": "string[]",
+				"required": true,
+				"description": "One phone row's words."
+			},
+			{
+				"name": "phoneOwners.parts",
+				"type": "PartRows[]",
+				"required": true,
+				"description": "Every part's fixed rows."
+			},
+			{
+				"name": "phoneOwners.sections",
+				"type": "PlanPart[]",
+				"required": true,
+				"description": "The plan's sections with the parts they compose."
+			},
+			{
+				"name": "phoneOwners.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "The phone artboard's rows."
+			},
+			{
+				"name": "sectionShare.part",
+				"type": "PartRows",
+				"required": true,
+				"description": "The section's fixed desktop rows."
+			},
+			{
+				"name": "sectionShare.drawn",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "The phone artboard's rows."
+			},
+			{
+				"name": "sectionShare.owners",
+				"type": "string[][]",
+				"required": true,
+				"description": "Owning sections of each phone row, in the same order."
+			},
+			{
+				"name": "pageShares.sections",
+				"type": "PlanPart[]",
+				"required": true,
+				"description": "The plan's sections."
+			},
+			{
+				"name": "pageShares.drawn",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "The phone artboard's rows."
+			},
+			{
+				"name": "pageShares.owners",
+				"type": "string[][]",
+				"required": true,
+				"description": "Owning sections of each phone row, in the same order."
 			},
 			{
 				"name": "inspectPlanBoard.root",
@@ -653,12 +1726,14 @@
 			{
 				"name": "runDesignStages.boards",
 				"type": "BoardDesign[]",
-				"required": true
+				"required": true,
+				"description": "Rendered approved artboards with their elements; the first is primary."
 			},
 			{
 				"name": "runDesignStages.library",
 				"type": "BoardDesign[]",
-				"required": true
+				"required": true,
+				"description": "Rendered library sheets offered as reusable components."
 			},
 			{
 				"name": "generateDesignPlan.name",
@@ -689,27 +1764,62 @@
 				"name": "generateDesignPlan.verbose",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Print each model step as it runs. Defaults to false."
 			},
 			{
 				"name": "designResult.name",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Target name of the plan."
 			},
 			{
 				"name": "designResult.design",
 				"type": "Design",
-				"required": true
+				"required": true,
+				"description": "Approved design with its artboards and library."
 			},
 			{
 				"name": "designResult.stages",
 				"type": "Awaited<ReturnType<typeof runDesignStages>>",
-				"required": true
+				"required": true,
+				"description": "Stage output: data, parts, crops and step receipts."
 			},
 			{
 				"name": "designResult.imageFolder",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Folder the plan's pictures are linked from."
+			},
+			{
+				"name": "landBuiltParts.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout whose build branch receives the files."
+			},
+			{
+				"name": "landBuiltParts.parts",
+				"type": "BuiltPartInput[]",
+				"required": true,
+				"description": "Passed parts with their checkpoint commit and own file paths."
+			},
+			{
+				"name": "commitPaths.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git adapter of the checkout."
+			},
+			{
+				"name": "commitPaths.subject",
+				"type": "string",
+				"required": true,
+				"description": "Commit subject."
+			},
+			{
+				"name": "commitPaths.paths",
+				"type": "string[]",
+				"required": true,
+				"description": "Paths to stage and commit; none means no commit."
 			},
 			{
 				"name": "startLiveBuild.kind",
@@ -765,6 +1875,36 @@
 				"required": false,
 				"default": null,
 				"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt."
+			},
+			{
+				"name": "startTaskBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true,
+				"description": "Live build receipt of the page; it gains the task build state."
+			},
+			{
+				"name": "startTaskBuild.commit",
+				"type": "string",
+				"required": true,
+				"description": "Commit the build starts from."
+			},
+			{
+				"name": "startTaskBuild.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Build options: budget, coder model and effort, and how many parts run at once."
+			},
+			{
+				"name": "continueTaskBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true,
+				"description": "Receipt of a build that stopped blocked; its judge and state are kept."
+			},
+			{
+				"name": "continueTaskBuild.commit",
+				"type": "string",
+				"required": true,
+				"description": "Commit the continued build runs from."
 			},
 			{
 				"name": "startBuild.kind",
@@ -835,6 +1975,19 @@
 				"description": "Named success, escalation or failure response sequence for the offline adapters."
 			},
 			{
+				"name": "mockTaskRunner.files",
+				"type": "string[]",
+				"required": true,
+				"description": "Verification files the offline worker writes for the task."
+			},
+			{
+				"name": "mockTaskRunner.env",
+				"type": "NodeJS.ProcessEnv",
+				"required": false,
+				"default": "process.env",
+				"description": "Environment holding the mock switch HARNESS_BUILD_MOCK_RUNNER and NODE_ENV. Defaults to process.env."
+			},
+			{
 				"name": "pageComposition.target",
 				"type": "string",
 				"required": true,
@@ -897,6 +2050,746 @@
 				"description": "Named target type."
 			},
 			{
+				"name": "judgePart.input",
+				"type": "PartJudgeInput",
+				"required": true,
+				"description": "The part's kind, target file, fixed rows, example props and composed parts."
+			},
+			{
+				"name": "judgePart.tools",
+				"type": "PartTools",
+				"required": true,
+				"description": "Renderer, browser page and report folder the judge works with."
+			},
+			{
+				"name": "hueGap.one",
+				"type": "number",
+				"required": true,
+				"description": "A hue in degrees."
+			},
+			{
+				"name": "hueGap.other",
+				"type": "number",
+				"required": true,
+				"description": "The hue it is compared with, in degrees."
+			},
+			{
+				"name": "hueName.hue",
+				"type": "number",
+				"required": true,
+				"description": "A hue in degrees."
+			},
+			{
+				"name": "besideFailures.wanted",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's fixed rows with their design boxes."
+			},
+			{
+				"name": "besideFailures.sight",
+				"type": "PageSight",
+				"required": true,
+				"description": "What the example render shows."
+			},
+			{
+				"name": "besideFailures.viewport",
+				"type": "string",
+				"required": true,
+				"description": "Viewport label used in the failure text."
+			},
+			{
+				"name": "rightEndFailures.wanted",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's fixed rows with their design boxes."
+			},
+			{
+				"name": "rightEndFailures.sight",
+				"type": "PageSight",
+				"required": true,
+				"description": "What the example render shows."
+			},
+			{
+				"name": "rightEndFailures.viewport",
+				"type": "string",
+				"required": true,
+				"description": "Viewport label used in the failure text."
+			},
+			{
+				"name": "rightEndFailures.fitted",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the part was rendered at the width of its design box."
+			},
+			{
+				"name": "controlRole.el",
+				"type": "Element",
+				"required": true,
+				"description": "Element in the rendered page."
+			},
+			{
+				"name": "controlName.el",
+				"type": "Element",
+				"required": true,
+				"description": "Control element."
+			},
+			{
+				"name": "seenControls.root",
+				"type": "Element",
+				"required": true,
+				"description": "Root element of the rendered part."
+			},
+			{
+				"name": "sightControl.controls",
+				"type": "SeenControl[]",
+				"required": true,
+				"description": "Controls seen in the render."
+			},
+			{
+				"name": "sightControl.row",
+				"type": "WantedRow",
+				"required": true,
+				"description": "Wanted control row with its role and name."
+			},
+			{
+				"name": "sightPage.rows",
+				"type": "WantedRow[]",
+				"required": true,
+				"description": "Wanted rows to look for."
+			},
+			{
+				"name": "sightPage.values",
+				"type": "string[]",
+				"required": true,
+				"description": "Example or marker values to look for by themselves."
+			},
+			{
+				"name": "sightPage.loose",
+				"type": "string[]",
+				"required": false,
+				"default": [],
+				"description": "Loose texts, such as struck texts that are no row. Defaults to none."
+			},
+			{
+				"name": "colourParts.colour",
+				"type": "string",
+				"required": true,
+				"description": "A computed CSS colour in any notation."
+			},
+			{
+				"name": "fillOf.[red, green, blue, alpha]",
+				"type": "number[]",
+				"required": true,
+				"description": "Colour parts as colourParts returns them."
+			},
+			{
+				"name": "borderOf.style",
+				"type": "CSSStyleDeclaration",
+				"required": true,
+				"description": "Computed style of an element."
+			},
+			{
+				"name": "struckThrough.start",
+				"type": "Element",
+				"required": true,
+				"description": "Element whose text is checked."
+			},
+			{
+				"name": "struckThrough.root",
+				"type": "Element",
+				"required": true,
+				"description": "Element at which the walk up the ancestors stops."
+			},
+			{
+				"name": "elementLook.el",
+				"type": "Element",
+				"required": true,
+				"description": "Element in the artboard or a built part."
+			},
+			{
+				"name": "elementLook.root",
+				"type": "Element",
+				"required": true,
+				"description": "Root the element belongs to."
+			},
+			{
+				"name": "textLook.root",
+				"type": "Element",
+				"required": true,
+				"description": "Root element of the rendered part."
+			},
+			{
+				"name": "textLook.value",
+				"type": "string",
+				"required": true,
+				"description": "Wanted text."
+			},
+			{
+				"name": "controlLook.control",
+				"type": "Element",
+				"required": true,
+				"description": "Control element in the rendered part."
+			},
+			{
+				"name": "controlLook.root",
+				"type": "Element",
+				"required": true,
+				"description": "Root element of the rendered part."
+			},
+			{
+				"name": "partLook.root",
+				"type": "Element",
+				"required": true,
+				"description": "Root element of the rendered part."
+			},
+			{
+				"name": "lookFailures.wanted",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's fixed rows with looks read from the approved artboard."
+			},
+			{
+				"name": "lookFailures.sight",
+				"type": "PageSight",
+				"required": true,
+				"description": "What the example render shows."
+			},
+			{
+				"name": "lookFailures.viewport",
+				"type": "string",
+				"required": true,
+				"description": "Viewport label used in the failure text."
+			},
+			{
+				"name": "rowLabel.row",
+				"type": "ContractRow",
+				"required": true,
+				"description": "Contract row."
+			},
+			{
+				"name": "placedRows.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "Contract rows."
+			},
+			{
+				"name": "placedRows.sights",
+				"type": "Sighting[]",
+				"required": true,
+				"description": "The sighting of each row, in the same order."
+			},
+			{
+				"name": "orderFailures.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "Contract rows with design boxes."
+			},
+			{
+				"name": "orderFailures.sights",
+				"type": "Sighting[]",
+				"required": true,
+				"description": "The sighting of each row, in the same order."
+			},
+			{
+				"name": "orderFailures.viewport",
+				"type": "string",
+				"required": true,
+				"description": "Viewport label used in the failure text."
+			},
+			{
+				"name": "ownTexts.sight",
+				"type": "PageSight",
+				"required": true,
+				"description": "What a render shows."
+			},
+			{
+				"name": "ownTexts.passed",
+				"type": "Set<string>",
+				"required": false,
+				"default": "new Set()",
+				"description": "Texts passed in as props, which are not the part's own. Defaults to none."
+			},
+			{
+				"name": "ownTextSeen.texts",
+				"type": "string[]",
+				"required": true,
+				"description": "Texts a part shows by itself."
+			},
+			{
+				"name": "showsNoText.wanted",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's fixed rows."
+			},
+			{
+				"name": "noTextFailures.wanted",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's fixed rows."
+			},
+			{
+				"name": "noTextFailures.sight",
+				"type": "PageSight",
+				"required": true,
+				"description": "What the example render shows."
+			},
+			{
+				"name": "noTextFailures.viewport",
+				"type": "string",
+				"required": true,
+				"description": "Viewport label used in the failure text."
+			},
+			{
+				"name": "openPartPage.script",
+				"type": "string",
+				"required": true,
+				"description": "In-page functions injected into every look."
+			},
+			{
+				"name": "openPartPage.libs",
+				"type": "string",
+				"required": false,
+				"default": null,
+				"description": "Library folder Chromium needs on a host without its system libraries."
+			},
+			{
+				"name": "sidewaysFailures.target",
+				"type": "string",
+				"required": true,
+				"description": "File of the part, named in the failure."
+			},
+			{
+				"name": "sidewaysFailures.sight",
+				"type": "PageSight",
+				"required": true,
+				"description": "What the phone-size render shows, with the document width."
+			},
+			{
+				"name": "sidewaysFailures.view",
+				"type": "Viewport",
+				"required": true,
+				"description": "Phone viewport."
+			},
+			{
+				"name": "phoneFailures.wanted",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's rows with its phone facts."
+			},
+			{
+				"name": "phoneFailures.stacked",
+				"type": "PageSight",
+				"required": true,
+				"description": "Sight of the desktop rows at the phone size."
+			},
+			{
+				"name": "phoneFailures.shown",
+				"type": "PageSight",
+				"required": true,
+				"description": "Sight of the phone artboard's rows at the phone size."
+			},
+			{
+				"name": "phoneFailures.view",
+				"type": "Viewport",
+				"required": true,
+				"description": "Phone viewport."
+			},
+			{
+				"name": "judgePhone.target",
+				"type": "string",
+				"required": true,
+				"description": "File of the part."
+			},
+			{
+				"name": "judgePhone.rows",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's fixed rows with phone facts when read."
+			},
+			{
+				"name": "judgePhone.report",
+				"type": "PartReport",
+				"required": true,
+				"description": "Report the phone failures and screenshots are added to."
+			},
+			{
+				"name": "judgePhone.example",
+				"type": "PartProps",
+				"required": true,
+				"description": "Example props of the part."
+			},
+			{
+				"name": "judgePhone.at",
+				"type": "(rows?: PartRows) => LookAt",
+				"required": true,
+				"description": "Opens a look at a viewport for the given rows."
+			},
+			{
+				"name": "judgePhone.desk",
+				"type": "PageSight",
+				"required": true,
+				"description": "Sight of the desktop render, for comparison."
+			},
+			{
+				"name": "partReportLines.report",
+				"type": "PartReport",
+				"required": true,
+				"description": "The tester's report on one part."
+			},
+			{
+				"name": "partReportLines.file",
+				"type": "string",
+				"required": false,
+				"default": null,
+				"description": "Report file path to name at the end."
+			},
+			{
+				"name": "partReportSummary.report",
+				"type": "PartReport",
+				"required": true,
+				"description": "The tester's report on one part."
+			},
+			{
+				"name": "textSize.el",
+				"type": "Element",
+				"required": true,
+				"description": "Element whose font size is read."
+			},
+			{
+				"name": "ownText.el",
+				"type": "Element",
+				"required": true,
+				"description": "Element to check."
+			},
+			{
+				"name": "textLines.el",
+				"type": "Element",
+				"required": true,
+				"description": "Element whose content is measured."
+			},
+			{
+				"name": "textShape.el",
+				"type": "Element",
+				"required": true,
+				"description": "Element that draws a text."
+			},
+			{
+				"name": "drawnShape.candidates",
+				"type": "Element[]",
+				"required": true,
+				"description": "The control, what is inside it and a box closely around it, in that order."
+			},
+			{
+				"name": "sizeSaid.row",
+				"type": "ContractRow",
+				"required": true,
+				"description": "Contract row with the text size the design draws."
+			},
+			{
+				"name": "sizeSaid.seen",
+				"type": "SeenLook",
+				"required": true,
+				"description": "The look seen in the built part."
+			},
+			{
+				"name": "linesSaid.row",
+				"type": "ContractRow",
+				"required": true,
+				"description": "Contract row with the design's line count."
+			},
+			{
+				"name": "linesSaid.seen",
+				"type": "SeenLook",
+				"required": true,
+				"description": "The look seen in the built part."
+			},
+			{
+				"name": "shapeSaid.row",
+				"type": "ContractRow",
+				"required": true,
+				"description": "Contract row with the small box the design draws for the control."
+			},
+			{
+				"name": "shapeSaid.seen",
+				"type": "SeenLook",
+				"required": true,
+				"description": "The look seen in the built part."
+			},
+			{
+				"name": "sideways.root",
+				"type": "Element",
+				"required": true,
+				"description": "Root element of the rendered part."
+			},
+			{
+				"name": "slotMarker.slot",
+				"type": "PartSlot",
+				"required": true,
+				"description": "Slot or frame opening of a part."
+			},
+			{
+				"name": "slotFailures.wanted",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's rows with its slots."
+			},
+			{
+				"name": "slotFailures.sight",
+				"type": "PageSight",
+				"required": true,
+				"description": "What the slot render shows."
+			},
+			{
+				"name": "slotFailures.viewport",
+				"type": "string",
+				"required": true,
+				"description": "Viewport label used in the failure text."
+			},
+			{
+				"name": "slotLook.wanted",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's rows with its slots."
+			},
+			{
+				"name": "slotLook.example",
+				"type": "PartProps",
+				"required": true,
+				"description": "Example props of the part."
+			},
+			{
+				"name": "slotLook.view",
+				"type": "Viewport",
+				"required": true,
+				"description": "Viewport of the render."
+			},
+			{
+				"name": "slotLook.tools",
+				"type": "{ look: (rows: PartRows) => LookAt; snippet: PartRenderer['snippet'] }",
+				"required": true,
+				"description": "A look opener and the renderer's snippet maker for passing markers."
+			},
+			{
+				"name": "surfaceFailures.wanted",
+				"type": "PartRows",
+				"required": true,
+				"description": "The part's rows with the boxes the design draws around them."
+			},
+			{
+				"name": "surfaceFailures.sight",
+				"type": "PageSight",
+				"required": true,
+				"description": "What the example render shows, with its built boxes."
+			},
+			{
+				"name": "surfaceFailures.viewport",
+				"type": "string",
+				"required": true,
+				"description": "Viewport label used in the failure text."
+			},
+			{
+				"name": "partTesterCheck.argv",
+				"type": "string[]",
+				"required": true,
+				"description": "Check arguments: --part, --target, --rows, --hash, --test, --uses, --selftest."
+			},
+			{
+				"name": "partTesterCheck.repo",
+				"type": "string",
+				"required": false,
+				"default": "process.cwd()",
+				"description": "Task working folder holding the worker's files. Defaults to process.cwd()."
+			},
+			{
+				"name": "partTesterHash.repo",
+				"type": "string",
+				"required": true,
+				"description": "Folder that holds the tester's files."
+			},
+			{
+				"name": "partTesterHash.rows",
+				"type": "string",
+				"required": true,
+				"description": "Text of the fixed rows file."
+			},
+			{
+				"name": "partTesterProject.target",
+				"type": "string",
+				"required": true,
+				"description": "Repository path of the part's file."
+			},
+			{
+				"name": "composeFailures.source",
+				"type": "string",
+				"required": true,
+				"description": "Source of the built part."
+			},
+			{
+				"name": "composeFailures.target",
+				"type": "string",
+				"required": true,
+				"description": "File of the part, named in the failure."
+			},
+			{
+				"name": "composeFailures.uses",
+				"type": "string[]",
+				"required": true,
+				"description": "Component names the plan composes the part from."
+			},
+			{
+				"name": "colourAlpha.colour",
+				"type": "string",
+				"required": true,
+				"description": "A computed CSS colour."
+			},
+			{
+				"name": "paintHidden.start",
+				"type": "Element",
+				"required": true,
+				"description": "Element to check with its ancestors."
+			},
+			{
+				"name": "shapeClip.el",
+				"type": "Element",
+				"required": true,
+				"description": "Element that may set a clip."
+			},
+			{
+				"name": "shapeClip.style",
+				"type": "CSSStyleDeclaration",
+				"required": true,
+				"description": "Its computed style."
+			},
+			{
+				"name": "overflowClip.el",
+				"type": "Element",
+				"required": true,
+				"description": "Element that may clip its content."
+			},
+			{
+				"name": "overflowClip.style",
+				"type": "CSSStyleDeclaration",
+				"required": true,
+				"description": "Its computed style."
+			},
+			{
+				"name": "clippedEdges.rects",
+				"type": "DOMRect[]",
+				"required": true,
+				"description": "Boxes of some content."
+			},
+			{
+				"name": "clippedEdges.start",
+				"type": "Element",
+				"required": true,
+				"description": "Element from which every ancestor's clip is applied."
+			},
+			{
+				"name": "boxesHidden.rects",
+				"type": "DOMRect[]",
+				"required": true,
+				"description": "Boxes of an element's content."
+			},
+			{
+				"name": "boxesHidden.parent",
+				"type": "Element",
+				"required": true,
+				"description": "Element that holds the content."
+			},
+			{
+				"name": "textHidden.node",
+				"type": "Text",
+				"required": true,
+				"description": "Text node to check."
+			},
+			{
+				"name": "seenTexts.root",
+				"type": "Element",
+				"required": true,
+				"description": "Root element of the rendered part."
+			},
+			{
+				"name": "valuePattern.value",
+				"type": "string",
+				"required": true,
+				"description": "Wanted value."
+			},
+			{
+				"name": "findText.texts",
+				"type": "SeenText[]",
+				"required": true,
+				"description": "A run of seen texts."
+			},
+			{
+				"name": "findText.value",
+				"type": "string",
+				"required": true,
+				"description": "Wanted value."
+			},
+			{
+				"name": "sightText.texts",
+				"type": "SeenText[]",
+				"required": true,
+				"description": "Every text of the page."
+			},
+			{
+				"name": "sightText.value",
+				"type": "string",
+				"required": true,
+				"description": "Wanted value."
+			},
+			{
+				"name": "openPartRenderer.repo",
+				"type": "string",
+				"required": true,
+				"description": "Folder that holds the worker's files."
+			},
+			{
+				"name": "openPartRenderer.project",
+				"type": "TesterProject",
+				"required": true,
+				"description": "Project root and global styles of the part."
+			},
+			{
+				"name": "propLeaves.value",
+				"type": "unknown",
+				"required": true,
+				"description": "Example props or a value inside them.",
+				"unknownReason": "Example props are free-form JSON; every nested text and number is walked."
+			},
+			{
+				"name": "propLeaves.path",
+				"type": "string",
+				"required": false,
+				"default": "example",
+				"description": "Path that reaches the value. Defaults to 'example'."
+			},
+			{
+				"name": "swapProps.example",
+				"type": "unknown",
+				"required": true,
+				"description": "Example props of the part.",
+				"unknownReason": "Example props are free-form JSON whose shape each part's contract fixes."
+			},
+			{
+				"name": "swapProps.shown",
+				"type": "Set<string>",
+				"required": true,
+				"description": "Example values the example render showed."
+			},
+			{
+				"name": "workerTestArgv.test",
+				"type": "string",
+				"required": true,
+				"description": "Path of the part's own test file."
+			},
+			{
+				"name": "declaredProps.source",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Source of a built Svelte part, or undefined when its file is not on the build branch."
+			},
+			{
 				"name": "previewBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -915,15 +2808,46 @@
 				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
 			},
 			{
+				"name": "publishedBuildPlan.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout that holds designs/pages and the plan refs."
+			},
+			{
+				"name": "publishedBuildPlan.name",
+				"type": "string",
+				"required": true,
+				"description": "Page name of the approved design."
+			},
+			{
 				"name": "reviewDesignCrops.c",
 				"type": "Context",
-				"required": true
+				"required": true,
+				"description": "Review context: pictures, elements, model session and repair limits."
 			},
 			{
 				"name": "reviewDesignCrops.labels",
 				"type": "Label[]",
 				"required": true,
 				"description": "Component names and visual descriptions in matching row order."
+			},
+			{
+				"name": "settleSharedParts.parts",
+				"type": "SharedPart[]",
+				"required": true,
+				"description": "Proposed shared parts."
+			},
+			{
+				"name": "settleSharedParts.owners",
+				"type": "string[]",
+				"required": true,
+				"description": "Names of the page sections."
+			},
+			{
+				"name": "settleSharedParts.library",
+				"type": "string[]",
+				"required": true,
+				"description": "Names of existing library components."
 			},
 			{
 				"name": "visibleBuildPictures.base",
@@ -1238,6 +3162,46 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "elementRole",
+				"inputs": [
+					{
+						"name": "elementRole.element",
+						"type": "DesignElement",
+						"required": true,
+						"description": "Design tree element whose control role is wanted."
+					}
+				],
+				"outputs": [
+					{
+						"name": "elementRole",
+						"type": "unknown",
+						"description": "The element's own role, else the role its tag implies, else an empty string."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "designTree",
+				"inputs": [
+					{
+						"name": "designTree.elements",
+						"type": "DesignElement[]",
+						"required": true,
+						"description": "Every element of the plan's design tree, each naming its parent by id."
+					}
+				],
+				"outputs": [
+					{
+						"name": "designTree",
+						"type": "unknown",
+						"description": "Lookups by element id: all elements under one, whether an element lies inside a set, and the siblings drawn between the first and last piece of a crop."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "buildInventory",
 				"inputs": [
 					{
@@ -1284,6 +3248,163 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "fixBuildJudge",
+				"inputs": [
+					{
+						"name": "fixBuildJudge.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout of the built project; it must hold the shared tester's folder for a judge to exist."
+					},
+					{
+						"name": "fixBuildJudge.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan whose check.json, elements.json and artboards give the rows."
+					},
+					{
+						"name": "fixBuildJudge.env",
+						"type": "NodeJS.ProcessEnv",
+						"required": false,
+						"default": "process.env",
+						"description": "Environment read for the Chromium library folder and passed to child commands. Defaults to process.env."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fixBuildJudge",
+						"type": "Promise<BuildJudge | undefined>",
+						"description": "The judge with its committed rows file, hash and report folder, or undefined when the project has no tester or the plan no design tree."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The shared part tester cannot start on this computer; the message ends with the self-test's output."
+					},
+					{
+						"name": "Plan file or commit failure",
+						"type": "propagated",
+						"description": "A plan file that is not JSON, a rows or fact file that cannot be written, or a failed Git commit of them."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "judgeVerdict",
+				"inputs": [
+					{
+						"name": "judgeVerdict.judge",
+						"type": "BuildJudge",
+						"required": true,
+						"description": "Build judge whose report folder is read."
+					},
+					{
+						"name": "judgeVerdict.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Planned part whose tester report is wanted."
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgeVerdict",
+						"type": "unknown",
+						"description": "One-line summary of the tester's report on the part, or undefined when no report file exists."
+					}
+				],
+				"errors": [
+					{
+						"name": "SyntaxError",
+						"type": "thrown",
+						"description": "The part's report file exists but is not JSON. A missing report is undefined, not an error."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "lostChild",
+				"inputs": [
+					{
+						"name": "lostChild.error",
+						"type": "unknown",
+						"required": true,
+						"description": "Failure thrown by a queue command.",
+						"unknownReason": "Any thrown value is accepted; only a BoundedCommandFailure with a lost-child errno code is recognised."
+					}
+				],
+				"outputs": [
+					{
+						"name": "lostChild",
+						"type": "string | undefined",
+						"description": "The errno code when the runtime lost the child command, else undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "relaunched",
+				"inputs": [
+					{
+						"name": "relaunched.act",
+						"type": "() => Promise<void>",
+						"required": true,
+						"description": "Queue command to start; it is started again only after a lost child."
+					},
+					{
+						"name": "relaunched.ran",
+						"type": "(error: unknown) => boolean",
+						"required": true,
+						"description": "Says whether a refusal after a retry shows the lost attempt did run, which ends the retries as success.",
+						"unknownReason": "It receives whatever the retried command threw."
+					},
+					{
+						"name": "relaunched.pauseMs",
+						"type": "number",
+						"required": false,
+						"default": 100,
+						"description": "Milliseconds to wait before each retry. Defaults to 100."
+					}
+				],
+				"outputs": [
+					{
+						"name": "relaunched",
+						"type": "Promise<void>",
+						"description": "Resolves once the command answered or is shown to have run; rethrows any other failure and the third lost child."
+					}
+				],
+				"errors": [
+					{
+						"name": "Queue command failure",
+						"type": "propagated",
+						"description": "Whatever the command threw when it was not a lost child, or the lost child of the third attempt, rethrown unchanged."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "lookBrief",
+				"inputs": [
+					{
+						"name": "lookBrief.rows",
+						"type": "PartRows",
+						"required": true,
+						"description": "One part's fixed rows with the look facts read from the approved artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "lookBrief",
+						"type": "string[]",
+						"description": "Plain-word brief lines on struck, dashed, painted and boxed rows; empty when the design gives none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "table",
 				"inputs": [
 					{
@@ -1304,6 +3425,426 @@
 						"name": "table",
 						"type": "unknown",
 						"description": "Render the supplied rows into a width-limited plain text table."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rowsList",
+				"inputs": [
+					{
+						"name": "rowsList.rows",
+						"type": "PartRows",
+						"required": true,
+						"description": "One part's fixed contract rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rowsList",
+						"type": "unknown",
+						"description": "The rows as the worker reads them: one line per design element with kind and example value, or '- none'."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partFacts",
+				"inputs": [
+					{
+						"name": "partFacts.kind",
+						"type": "BuildPartKind",
+						"required": true,
+						"description": "Whether the part is a component, a section or the page; it decides the phone lines."
+					},
+					{
+						"name": "partFacts.rows",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's fixed rows with look and phone facts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partFacts",
+						"type": "unknown",
+						"description": "The rows list followed by the look and phone brief lines."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partFactsPath",
+				"inputs": [
+					{
+						"name": "partFactsPath.folder",
+						"type": "string",
+						"required": true,
+						"description": "Plan folder that holds the committed rows."
+					},
+					{
+						"name": "partFactsPath.part",
+						"type": "string",
+						"required": true,
+						"description": "Plan name of the part; it is lower-cased and hyphenated for the file name."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partFactsPath",
+						"type": "unknown",
+						"description": "Repository path of the part's fact file under part-facts/ in the plan folder."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partFactFiles",
+				"inputs": [
+					{
+						"name": "partFactFiles.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan; its shared and section names decide each part's kind."
+					},
+					{
+						"name": "partFactFiles.fixed",
+						"type": "Pick<BuildRows, 'parts'>",
+						"required": true,
+						"description": "The fixed rows of every part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partFactFiles",
+						"type": "unknown",
+						"description": "One entry per part with the fact file's path and Markdown text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "withLooks",
+				"inputs": [
+					{
+						"name": "withLooks.rows",
+						"type": "Rows",
+						"required": true,
+						"description": "Every part's fixed rows, before look facts."
+					},
+					{
+						"name": "withLooks.input",
+						"type": "PartUsesInput",
+						"required": true,
+						"description": "Plan parts, crop roots and design tree that place each part's region."
+					},
+					{
+						"name": "withLooks.looks",
+						"type": "Looks",
+						"required": true,
+						"description": "Look of each element as the approved artboard draws it, by element id."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withLooks",
+						"type": "Rows",
+						"description": "The same rows with each row's look, the part's painted colours and boxes, and struck texts that are no row."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildPartRows",
+				"inputs": [
+					{
+						"name": "buildPartRows.input",
+						"type": "PartRowsInput",
+						"required": true,
+						"description": "Plan parts, their crop root elements, the design tree and the plan's data rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildPartRows",
+						"type": "BuildRows",
+						"description": "Contract rows for every part: visible texts and named controls under its crop roots, data rows attached by cited element id, slots and frames."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "slotProp",
+				"inputs": [
+					{
+						"name": "slotProp.name",
+						"type": "string",
+						"required": true,
+						"description": "Plan name of the part that is passed in."
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotProp",
+						"type": "unknown",
+						"description": "The prop name: the plan name in camel case."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partSlots",
+				"inputs": [
+					{
+						"name": "partSlots.input",
+						"type": "Pick<PartRowsInput, 'main' | 'shared' | 'visual' | 'elements'>",
+						"required": true,
+						"description": "Plan parts, crop roots and design tree."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partSlots",
+						"type": "SlotPlace[]",
+						"description": "Each place where the design draws one part between another part's crop pieces while a third part composes both."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partRegions",
+				"inputs": [
+					{
+						"name": "partRegions.input",
+						"type": "Pick<PartRowsInput, 'main' | 'shared' | 'visual' | 'elements'>",
+						"required": true,
+						"description": "Plan parts, crop roots and design tree."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partRegions",
+						"type": "unknown",
+						"description": "A lookup from part name to the element ids of its region: the tree under its crop pieces and between them, less its slots."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "slotFields",
+				"inputs": [
+					{
+						"name": "slotFields.places",
+						"type": "SlotPlace[]",
+						"required": true,
+						"description": "Slot places found in the plan."
+					},
+					{
+						"name": "slotFields.boxes",
+						"type": "Map<string, DesignBox | undefined>",
+						"required": true,
+						"description": "Design box of each part by name, where the artboard draws one."
+					},
+					{
+						"name": "slotFields.name",
+						"type": "string",
+						"required": true,
+						"description": "Part whose share of the slots is wanted."
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotFields",
+						"type": "PartFields",
+						"description": "The slots this part leaves open and the parts it passes into another part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partFrames",
+				"inputs": [
+					{
+						"name": "partFrames.input",
+						"type": "Pick<PartRowsInput, 'main' | 'shared' | 'visual'>",
+						"required": true,
+						"description": "Plan parts and their crop roots."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partFrames",
+						"type": "unknown",
+						"description": "Each frame's name with the parts built on it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "frameFields",
+				"inputs": [
+					{
+						"name": "frameFields.frames",
+						"type": "Map<string, string[]>",
+						"required": true,
+						"description": "Frames with the parts built on each."
+					},
+					{
+						"name": "frameFields.boxes",
+						"type": "Map<string, DesignBox | undefined>",
+						"required": true,
+						"description": "Design box of each part by name."
+					},
+					{
+						"name": "frameFields.name",
+						"type": "string",
+						"required": true,
+						"description": "Part whose fields are extended."
+					},
+					{
+						"name": "frameFields.fields",
+						"type": "PartFields",
+						"required": true,
+						"description": "The part's slot fields so far."
+					}
+				],
+				"outputs": [
+					{
+						"name": "frameFields",
+						"type": "PartFields",
+						"description": "The fields plus a children slot for a frame, and a pass into each frame the part is built on."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "unshownUses",
+				"inputs": [
+					{
+						"name": "unshownUses.input",
+						"type": "PartUsesInput",
+						"required": true,
+						"description": "Plan parts, crop roots and design tree."
+					}
+				],
+				"outputs": [
+					{
+						"name": "unshownUses",
+						"type": "UnshownUse[]",
+						"description": "Each planned 'used by' entry of a part cropped at a control that the design does not draw in that user."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "withUnshownUses",
+				"inputs": [
+					{
+						"name": "withUnshownUses.fixed",
+						"type": "BuildRows",
+						"required": true,
+						"description": "Every part's fixed rows."
+					},
+					{
+						"name": "withUnshownUses.input",
+						"type": "PartUsesInput",
+						"required": true,
+						"description": "Plan parts, crop roots and design tree."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withUnshownUses",
+						"type": "JudgedBuildRows",
+						"description": "The rows with, on each part, the names of planned children the design does not draw in it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "requiredUses",
+				"inputs": [
+					{
+						"name": "requiredUses.uses",
+						"type": "string[]",
+						"required": true,
+						"description": "Children the plan names for the part."
+					},
+					{
+						"name": "requiredUses.unshown",
+						"type": "string[]",
+						"required": false,
+						"default": [],
+						"description": "Children the design does not draw in it. Defaults to none."
+					}
+				],
+				"outputs": [
+					{
+						"name": "requiredUses",
+						"type": "unknown",
+						"description": "The children the part is asked to compose."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "unshownNote",
+				"inputs": [
+					{
+						"name": "unshownNote.unshown",
+						"type": "string[]",
+						"required": false,
+						"default": [],
+						"description": "Planned children not asked of the part. Defaults to none."
+					}
+				],
+				"outputs": [
+					{
+						"name": "unshownNote",
+						"type": "unknown",
+						"description": "One sentence for the task naming those children, or an empty string."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneBrief",
+				"inputs": [
+					{
+						"name": "phoneBrief.kind",
+						"type": "BuildPartKind",
+						"required": true,
+						"description": "Component, section or page; a component is told nothing of the phone."
+					},
+					{
+						"name": "phoneBrief.rows",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's fixed rows with its phone facts when the phone artboard was read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneBrief",
+						"type": "string[]",
+						"description": "Brief lines on fitting the phone width, the rows the phone shows and the desktop rows it leaves out."
 					}
 				],
 				"errors": [],
@@ -1426,6 +3967,72 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "shapeBrief",
+				"inputs": [
+					{
+						"name": "shapeBrief.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "A part's contract rows with the shapes read from the artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shapeBrief",
+						"type": "string[]",
+						"description": "Brief lines on text sizes, single-line texts and the small boxes drawn for controls."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "slotBrief",
+				"inputs": [
+					{
+						"name": "slotBrief.build",
+						"type": "TaskBuild",
+						"required": true,
+						"description": "Build state that names where each part lands."
+					},
+					{
+						"name": "slotBrief.rows",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's rows with its slots and passes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotBrief",
+						"type": "string[]",
+						"description": "Brief lines for each slot or frame the part leaves open and each part it passes on."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "slotInput",
+				"inputs": [
+					{
+						"name": "slotInput.slot",
+						"type": "PartSlot",
+						"required": true,
+						"description": "One slot or frame opening of the part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotInput",
+						"type": "unknown",
+						"description": "The slot as an optional Snippet contract input, so the task's contract hash covers it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "stagePlan",
 				"inputs": [
 					{
@@ -1543,6 +4150,579 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "buildTaskBrief",
+				"inputs": [
+					{
+						"name": "buildTaskBrief.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan the part belongs to."
+					},
+					{
+						"name": "buildTaskBrief.build",
+						"type": "TaskBuild",
+						"required": true,
+						"description": "Build state with targets and the judge."
+					},
+					{
+						"name": "buildTaskBrief.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Planned part the worker builds."
+					},
+					{
+						"name": "buildTaskBrief.landed",
+						"type": "Record<string, string | undefined>",
+						"required": true,
+						"description": "Source of each composed part already on the build branch, by path."
+					},
+					{
+						"name": "buildTaskBrief.rows",
+						"type": "PartRows",
+						"required": false,
+						"default": null,
+						"description": "The part's fixed rows; without them the brief carries no judged facts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildTaskBrief",
+						"type": "unknown",
+						"description": "The worker's brief; a brief past the task limit names the committed fact file instead of repeating the facts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partStem",
+				"inputs": [
+					{
+						"name": "partStem.part",
+						"type": "Pick<BuildPart, 'image' | 'component'>",
+						"required": true,
+						"description": "Part with its crop image name and component name."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partStem",
+						"type": "unknown",
+						"description": "File stem shared by the part's tester report and screenshots: the crop's name without extension, else the component name."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildTaskInput",
+				"inputs": [
+					{
+						"name": "buildTaskInput.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan the part belongs to."
+					},
+					{
+						"name": "buildTaskInput.build",
+						"type": "TaskBuild",
+						"required": true,
+						"description": "Build state with item, branch and targets."
+					},
+					{
+						"name": "buildTaskInput.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Planned part the task builds."
+					},
+					{
+						"name": "buildTaskInput.module",
+						"type": "string",
+						"required": true,
+						"description": "Registered module the task is filed under."
+					},
+					{
+						"name": "buildTaskInput.landed",
+						"type": "object",
+						"required": false,
+						"default": {},
+						"description": "Source of each composed part's file on the build branch, by path. Defaults to none."
+					},
+					{
+						"name": "buildTaskInput.rows",
+						"type": "JudgedPartRows | undefined",
+						"required": true,
+						"description": "The part's fixed rows, or undefined for a plan without a design tree; with the judge they add the shared tester to the task check."
+					},
+					{
+						"name": "buildTaskInput.judge",
+						"type": "BuildJudge | undefined",
+						"required": true,
+						"description": "The build's judge, or undefined when the project has none; without it only the part's own test is the check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildTaskInput",
+						"type": "unknown",
+						"description": "The module task: wanted contract, brief, write scope, verification files and the check command."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "newTaskBuild",
+				"inputs": [
+					{
+						"name": "newTaskBuild.item",
+						"type": "string",
+						"required": true,
+						"description": "Tracker item the build belongs to."
+					},
+					{
+						"name": "newTaskBuild.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan whose shared parts, sections and page are built."
+					},
+					{
+						"name": "newTaskBuild.target",
+						"type": "string",
+						"required": true,
+						"description": "Name of the page being built."
+					},
+					{
+						"name": "newTaskBuild.coder",
+						"type": "BuildCoder",
+						"required": true,
+						"description": "Code worker's model and effort, with a check for files that already exist."
+					}
+				],
+				"outputs": [
+					{
+						"name": "newTaskBuild",
+						"type": "TaskBuild",
+						"description": "Build state listing every planned part leaves first: shared components, then sections, then the page."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "failure",
+				"inputs": [
+					{
+						"name": "failure.stage",
+						"type": "TaskBuildStageName",
+						"required": true,
+						"description": "Stage of the part's task that failed."
+					},
+					{
+						"name": "failure.actor",
+						"type": "string",
+						"required": true,
+						"description": "Who ran the stage: a script name or the worker's model."
+					},
+					{
+						"name": "failure.error",
+						"type": "unknown",
+						"required": true,
+						"description": "What the stage threw.",
+						"unknownReason": "Any thrown value is turned into its message; a lost child command is told apart from a contract fault."
+					},
+					{
+						"name": "failure.tries",
+						"type": "number",
+						"required": false,
+						"default": 1,
+						"description": "Attempts made before giving up. Defaults to 1."
+					}
+				],
+				"outputs": [
+					{
+						"name": "failure",
+						"type": "TaskBuildRow",
+						"description": "A failed stage row at USD 0; a lost child is marked as the build's own trouble rather than the part's."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "contracts",
+				"inputs": [
+					{
+						"name": "contracts.run",
+						"type": "TaskRun",
+						"required": true,
+						"description": "Running build: state, plan, ports, budget and receipt."
+					},
+					{
+						"name": "contracts.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Part whose module task is queued."
+					}
+				],
+				"outputs": [
+					{
+						"name": "contracts",
+						"type": "unknown",
+						"description": "True when the task was queued and its contracts row passed; false after a recorded failure."
+					}
+				],
+				"errors": [
+					{
+						"name": "Receipt save failure",
+						"type": "propagated",
+						"description": "Saving the receipt after the row was recorded failed. Queue and source failures are recorded as a failed row instead."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "codePart",
+				"inputs": [
+					{
+						"name": "codePart.run",
+						"type": "TaskRun",
+						"required": true,
+						"description": "Running build with its budget and ports."
+					},
+					{
+						"name": "codePart.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Part to code and judge."
+					}
+				],
+				"outputs": [
+					{
+						"name": "codePart",
+						"type": "unknown",
+						"description": "True when the tester passed within two attempts; false when it failed or the budget refused."
+					}
+				],
+				"errors": [
+					{
+						"name": "Receipt save failure",
+						"type": "propagated",
+						"description": "Saving the receipt after a stage row failed. Worker and tester failures are recorded as failed rows instead."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "refuse",
+				"inputs": [
+					{
+						"name": "refuse.run",
+						"type": "TaskRun",
+						"required": true,
+						"description": "Running build; it is marked stopped."
+					},
+					{
+						"name": "refuse.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "First part the budget refuses; it holds the one budget row."
+					}
+				],
+				"outputs": [
+					{
+						"name": "refuse",
+						"type": "unknown",
+						"description": "False: at once when the build already stopped, else a promise of false once the budget row is recorded."
+					}
+				],
+				"errors": [
+					{
+						"name": "Receipt save failure",
+						"type": "propagated",
+						"description": "Saving the receipt after the budget row was recorded failed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pooled",
+				"inputs": [
+					{
+						"name": "pooled.items",
+						"type": "T[]",
+						"required": true,
+						"description": "Items to run, started in this order."
+					},
+					{
+						"name": "pooled.limit",
+						"type": "number",
+						"required": true,
+						"description": "Most jobs running at once."
+					},
+					{
+						"name": "pooled.job",
+						"type": "(item: T) => Promise<unknown>",
+						"required": true,
+						"description": "Work for one item.",
+						"unknownReason": "The job's result is ignored; only a rejection is kept and rethrown after every item finished."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pooled",
+						"type": "unknown",
+						"description": "Resolves when every job ended; rejects with the first failure after all lanes drained."
+					}
+				],
+				"errors": [
+					{
+						"name": "Job failure",
+						"type": "propagated",
+						"description": "The first rejection of any job, rethrown after every started job has ended."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildBudget",
+				"inputs": [
+					{
+						"name": "buildBudget.spent",
+						"type": "() => number",
+						"required": true,
+						"description": "Reads what finished attempts cost so far in USD."
+					},
+					{
+						"name": "buildBudget.budgetUsd",
+						"type": "number",
+						"required": true,
+						"description": "Spend limit of the build in USD."
+					},
+					{
+						"name": "buildBudget.reserveUsd",
+						"type": "number",
+						"required": true,
+						"description": "Amount held for each attempt before it is dispatched."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildBudget",
+						"type": "BuildBudget",
+						"description": "A budget whose reserve waits while held spend may come back and answers false once the limit cannot cover another attempt."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "taskBuildPorts",
+				"inputs": [
+					{
+						"name": "taskBuildPorts.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout the build runs in."
+					},
+					{
+						"name": "taskBuildPorts.tracker",
+						"type": "string",
+						"required": true,
+						"description": "Tracker executable used for notes and claims."
+					}
+				],
+				"outputs": [
+					{
+						"name": "taskBuildPorts",
+						"type": "TaskBuildPorts",
+						"description": "Live effects: registering target units, the task queue, one foreground worker turn per call, landing, notes and the clock."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "runTaskBuild",
+				"inputs": [
+					{
+						"name": "runTaskBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true,
+						"description": "Live build receipt that is updated and saved after each step."
+					},
+					{
+						"name": "runTaskBuild.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan to build."
+					},
+					{
+						"name": "runTaskBuild.ports",
+						"type": "TaskBuildPorts",
+						"required": true,
+						"description": "Effects the build uses: queue, worker, git, tracker and clock."
+					},
+					{
+						"name": "runTaskBuild.save",
+						"type": "SaveReceipt",
+						"required": true,
+						"description": "Persists the receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runTaskBuild",
+						"type": "unknown",
+						"description": "Resolves when every wave ran or the build stopped; the receipt holds each part's stage rows and the final status."
+					}
+				],
+				"errors": [
+					{
+						"name": "Build step failure",
+						"type": "propagated",
+						"description": "A failure outside a part's own stages: saving the receipt, landing a wave on the build branch, or fixing the judge."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "taskWaves",
+				"inputs": [
+					{
+						"name": "taskWaves.parts",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Every planned part with the parts it composes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "taskWaves",
+						"type": "BuildPart[][]",
+						"description": "Dependency waves, lowest first; reused parts are left out and a cycle is cut where it closes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "passed",
+				"inputs": [
+					{
+						"name": "passed.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Part whose stage rows are read."
+					},
+					{
+						"name": "passed.stage",
+						"type": "TaskBuildStage['stage']",
+						"required": true,
+						"description": "Stage name to look for."
+					}
+				],
+				"outputs": [
+					{
+						"name": "passed",
+						"type": "unknown",
+						"description": "True when the part has a passing row for that stage."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "built",
+				"inputs": [
+					{
+						"name": "built.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Part to check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "built",
+						"type": "unknown",
+						"description": "True when the part's file existed before the build or its tester passed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readyParts",
+				"inputs": [
+					{
+						"name": "readyParts.wave",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Parts of the wave about to start."
+					},
+					{
+						"name": "readyParts.earlier",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Parts of all earlier waves."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readyParts",
+						"type": "unknown",
+						"description": "The wave's parts that are not built yet and whose composed parts are all built."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "waveNote",
+				"inputs": [
+					{
+						"name": "waveNote.item",
+						"type": "string",
+						"required": true,
+						"description": "Tracker item named at the head of the note."
+					},
+					{
+						"name": "waveNote.label",
+						"type": "string",
+						"required": true,
+						"description": "Wave label, such as 'wave 2 of 6'."
+					},
+					{
+						"name": "waveNote.limit",
+						"type": "number",
+						"required": true,
+						"description": "Most parts built at once, shown in the summary line."
+					},
+					{
+						"name": "waveNote.minutes",
+						"type": "number",
+						"required": true,
+						"description": "Wall time of the wave in minutes."
+					},
+					{
+						"name": "waveNote.parts",
+						"type": "{ part: BuildPart; rows: TaskBuildStage[] }[]",
+						"required": true,
+						"description": "Each part of the wave with the stage rows this wave added, in receipt order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "waveNote",
+						"type": "unknown",
+						"description": "Tracker note text: one summary line with counts, minutes and cost, then one line per part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "trackerBuildCall",
 				"inputs": [
 					{
@@ -1613,22 +4793,26 @@
 					{
 						"name": "checkDesignPlan.run",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Run folder holding the saved pictures."
 					},
 					{
 						"name": "checkDesignPlan.plan",
 						"type": "CheckInput",
-						"required": true
+						"required": true,
+						"description": "Generated plan rows, pictures and steps to validate."
 					},
 					{
 						"name": "checkDesignPlan.tableText",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Formatted plan tables whose rows are counted."
 					},
 					{
 						"name": "checkDesignPlan.visual",
 						"type": "Visual[]",
-						"required": true
+						"required": true,
+						"description": "Crop decisions per part with their element ids."
 					}
 				],
 				"outputs": [
@@ -1679,17 +4863,19 @@
 					{
 						"name": "elementText.elements",
 						"type": "Elements",
-						"required": true
+						"required": true,
+						"description": "Rendered design elements of the primary artboard."
 					}
 				],
 				"outputs": [
 					{
 						"name": "elementText",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Pipe-separated inventory text: a header, then id, parent, tag, role, label, visible text and rough size per element."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "elementUnion",
@@ -1697,27 +4883,31 @@
 					{
 						"name": "elementUnion.elements",
 						"type": "Elements",
-						"required": true
+						"required": true,
+						"description": "Rendered design elements with their rectangles."
 					},
 					{
 						"name": "elementUnion.ids",
 						"type": "string[]",
-						"required": true
+						"required": true,
+						"description": "Distinct element ids selected for one crop."
 					}
 				],
 				"outputs": [
 					{
 						"name": "elementUnion",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "The rectangle that encloses all selected elements."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "No id, a repeated id, or an id that is not in the primary design element inventory."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "cropInside",
@@ -1725,18 +4915,21 @@
 					{
 						"name": "cropInside.inner",
 						"type": "CropRect",
-						"required": true
+						"required": true,
+						"description": "Rendered box to test."
 					},
 					{
 						"name": "cropInside.outer",
 						"type": "CropRect",
-						"required": true
+						"required": true,
+						"description": "Box that should contain it."
 					}
 				],
 				"outputs": [
 					{
 						"name": "cropInside",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True when the inner box lies wholly within the outer one."
 					}
 				],
 				"errors": [],
@@ -1748,28 +4941,32 @@
 					{
 						"name": "cropContents.elements",
 						"type": "Elements",
-						"required": true
+						"required": true,
+						"description": "Rendered design elements."
 					},
 					{
 						"name": "cropContents.rect",
 						"type": "CropRect",
-						"required": true
+						"required": true,
+						"description": "Crop rectangle."
 					},
 					{
 						"name": "cropContents.limit",
 						"type": "number",
 						"required": false,
-						"default": 14
+						"default": 14,
+						"description": "Most names returned. Defaults to 14."
 					}
 				],
 				"outputs": [
 					{
 						"name": "cropContents",
-						"type": "string[]"
+						"type": "string[]",
+						"description": "Names of what is visibly drawn inside the crop: each element's text, or its tag for a drawing or field."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "cropCuts",
@@ -1777,22 +4974,69 @@
 					{
 						"name": "cropCuts.elements",
 						"type": "Elements",
-						"required": true
+						"required": true,
+						"description": "Rendered design elements."
 					},
 					{
 						"name": "cropCuts.rect",
 						"type": "CropRect",
-						"required": true
+						"required": true,
+						"description": "Crop rectangle."
 					}
 				],
 				"outputs": [
 					{
 						"name": "cropCuts",
-						"type": "string[]"
+						"type": "string[]",
+						"description": "Names of visible content the crop's edge slices through."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
+			},
+			{
+				"name": "selectionFault",
+				"inputs": [
+					{
+						"name": "selectionFault.elements",
+						"type": "Elements",
+						"required": true,
+						"description": "Rendered design elements."
+					},
+					{
+						"name": "selectionFault.row",
+						"type": "Row",
+						"required": true,
+						"description": "Plan row the selection is for."
+					},
+					{
+						"name": "selectionFault.ids",
+						"type": "string[] | undefined",
+						"required": true,
+						"description": "Selected element ids, or undefined when none were returned."
+					},
+					{
+						"name": "selectionFault.last",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether this is the final repair round."
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectionFault",
+						"type": "unknown",
+						"description": "Why the selection is refused before a picture is cut, with whether the row holds its prior crop; undefined when it is acceptable."
+					}
+				],
+				"errors": [
+					{
+						"name": "Selection failure",
+						"type": "propagated",
+						"description": "Before the last round an invalid selection's ExpectedCliError is rethrown, as is any other failure in any round."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "hasVisibleDetail",
@@ -1827,6 +5071,64 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "artboardDrift",
+				"inputs": [
+					{
+						"name": "artboardDrift.plan",
+						"type": "DesignElement[]",
+						"required": true,
+						"description": "Elements the plan was read from, with their rectangles."
+					},
+					{
+						"name": "artboardDrift.fresh",
+						"type": "{ id: string; rect: DesignBox }[]",
+						"required": true,
+						"description": "Ids and rectangles of a fresh render of the artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "artboardDrift",
+						"type": "string",
+						"description": "Why the fresh render is not the plan's artboard, or an empty string when every element is at the same place."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readDesignLooks",
+				"inputs": [
+					{
+						"name": "readDesignLooks.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout that holds the approved design."
+					},
+					{
+						"name": "readDesignLooks.name",
+						"type": "string",
+						"required": true,
+						"description": "Page name of the approved design."
+					},
+					{
+						"name": "readDesignLooks.plan",
+						"type": "DesignElement[]",
+						"required": true,
+						"description": "The plan's design elements, used to prove the render is the same artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readDesignLooks",
+						"type": "Promise<DesignLooks>",
+						"description": "Looks of every element by id with the artboard size, or a reason why none were read; it never rejects."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "formatDesignOnlyPlan",
 				"inputs": [
 					{
@@ -1839,7 +5141,8 @@
 						"name": "formatDesignOnlyPlan.localLinks",
 						"type": "boolean",
 						"required": false,
-						"default": false
+						"default": false,
+						"description": "Link pictures beside the file instead of through the image folder. Defaults to false."
 					}
 				],
 				"outputs": [
@@ -1847,6 +5150,259 @@
 						"name": "formatDesignOnlyPlan",
 						"type": "unknown",
 						"description": "Render picture links, model charges, visual design reuse and inferred behavior."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneSize",
+				"inputs": [
+					{
+						"name": "phoneSize.html",
+						"type": "string",
+						"required": true,
+						"description": "Artboard HTML that declares its size."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneSize",
+						"type": "{ width: number; height: number } | undefined",
+						"description": "The declared width and height when at most 480 wide, else undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readPhoneDesign",
+				"inputs": [
+					{
+						"name": "readPhoneDesign.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout that holds the approved design."
+					},
+					{
+						"name": "readPhoneDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Page name of the approved design."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPhoneDesign",
+						"type": "Promise<PhoneDesign>",
+						"description": "The first phone-sized artboard after the desktop one with its size and what it shows, or a reason; it never rejects."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneRows",
+				"inputs": [
+					{
+						"name": "phoneRows.sight",
+						"type": "DesignSight",
+						"required": true,
+						"description": "Texts and controls seen on the rendered phone artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneRows",
+						"type": "ContractRow[]",
+						"description": "One row per text and per control at its first showing; a control takes the id of the text inside it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneFacts",
+				"inputs": [
+					{
+						"name": "phoneFacts.part",
+						"type": "PartRows",
+						"required": true,
+						"description": "A page's fixed desktop rows."
+					},
+					{
+						"name": "phoneFacts.phone",
+						"type": "Exclude<PhoneDesign, { reason: string }>",
+						"required": true,
+						"description": "The phone artboard as read, with size and sight."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneFacts",
+						"type": "unknown",
+						"description": "The page's phone facts: size, phone rows and the desktop rows no phone row holds."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "withPhone",
+				"inputs": [
+					{
+						"name": "withPhone.rows",
+						"type": "Rows",
+						"required": true,
+						"description": "Every part's fixed rows."
+					},
+					{
+						"name": "withPhone.pages",
+						"type": "string[]",
+						"required": true,
+						"description": "Names of the parts that are pages."
+					},
+					{
+						"name": "withPhone.phone",
+						"type": "PhoneDesign",
+						"required": true,
+						"description": "The phone artboard as read, or the reason it was not."
+					},
+					{
+						"name": "withPhone.sections",
+						"type": "PlanPart[]",
+						"required": false,
+						"default": [],
+						"description": "The plan's sections, which share the phone rows. Defaults to none."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withPhone",
+						"type": "Rows",
+						"description": "The rows with each page's phone facts and each section's share, or with the reason there are none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneClaim",
+				"inputs": [
+					{
+						"name": "phoneClaim.desk",
+						"type": "string[][]",
+						"required": true,
+						"description": "A section's desktop row values, each split into words."
+					},
+					{
+						"name": "phoneClaim.row",
+						"type": "string[]",
+						"required": true,
+						"description": "One phone row's words."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneClaim",
+						"type": "0 | 1 | 2",
+						"description": "2 when the row equals a desktop row, 1 when it is cut from one or made only of several, 0 when it is not the section's."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneOwners",
+				"inputs": [
+					{
+						"name": "phoneOwners.parts",
+						"type": "PartRows[]",
+						"required": true,
+						"description": "Every part's fixed rows."
+					},
+					{
+						"name": "phoneOwners.sections",
+						"type": "PlanPart[]",
+						"required": true,
+						"description": "The plan's sections with the parts they compose."
+					},
+					{
+						"name": "phoneOwners.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "The phone artboard's rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneOwners",
+						"type": "unknown",
+						"description": "For each phone row, the names of the sections that own it; empty when unrelated sections claim it alike."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sectionShare",
+				"inputs": [
+					{
+						"name": "sectionShare.part",
+						"type": "PartRows",
+						"required": true,
+						"description": "The section's fixed desktop rows."
+					},
+					{
+						"name": "sectionShare.drawn",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "The phone artboard's rows."
+					},
+					{
+						"name": "sectionShare.owners",
+						"type": "string[][]",
+						"required": true,
+						"description": "Owning sections of each phone row, in the same order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sectionShare",
+						"type": "unknown",
+						"description": "The phone rows the section owns and its desktop rows the phone leaves out."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pageShares",
+				"inputs": [
+					{
+						"name": "pageShares.sections",
+						"type": "PlanPart[]",
+						"required": true,
+						"description": "The plan's sections."
+					},
+					{
+						"name": "pageShares.drawn",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "The phone artboard's rows."
+					},
+					{
+						"name": "pageShares.owners",
+						"type": "string[][]",
+						"required": true,
+						"description": "Owning sections of each phone row, in the same order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageShares",
+						"type": "unknown",
+						"description": "Each section that draws phone rows, with the ids of the rows it owns."
 					}
 				],
 				"errors": [],
@@ -2190,12 +5746,14 @@
 					{
 						"name": "runDesignStages.boards",
 						"type": "BoardDesign[]",
-						"required": true
+						"required": true,
+						"description": "Rendered approved artboards with their elements; the first is primary."
 					},
 					{
 						"name": "runDesignStages.library",
 						"type": "BoardDesign[]",
-						"required": true
+						"required": true,
+						"description": "Rendered library sheets offered as reusable components."
 					}
 				],
 				"outputs": [
@@ -2246,7 +5804,8 @@
 						"name": "generateDesignPlan.verbose",
 						"type": "boolean",
 						"required": false,
-						"default": false
+						"default": false,
+						"description": "Print each model step as it runs. Defaults to false."
 					}
 				],
 				"outputs": [
@@ -2271,22 +5830,26 @@
 					{
 						"name": "designResult.name",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Target name of the plan."
 					},
 					{
 						"name": "designResult.design",
 						"type": "Design",
-						"required": true
+						"required": true,
+						"description": "Approved design with its artboards and library."
 					},
 					{
 						"name": "designResult.stages",
 						"type": "Awaited<ReturnType<typeof runDesignStages>>",
-						"required": true
+						"required": true,
+						"description": "Stage output: data, parts, crops and step receipts."
 					},
 					{
 						"name": "designResult.imageFolder",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Folder the plan's pictures are linked from."
 					}
 				],
 				"outputs": [
@@ -2297,6 +5860,76 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "landBuiltParts",
+				"inputs": [
+					{
+						"name": "landBuiltParts.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout whose build branch receives the files."
+					},
+					{
+						"name": "landBuiltParts.parts",
+						"type": "BuiltPartInput[]",
+						"required": true,
+						"description": "Passed parts with their checkpoint commit and own file paths."
+					}
+				],
+				"outputs": [
+					{
+						"name": "landBuiltParts",
+						"type": "unknown",
+						"description": "HEAD of the build branch after one commit with all landed files."
+					}
+				],
+				"errors": [
+					{
+						"name": "Git command failure",
+						"type": "propagated",
+						"description": "Restoring a checkpoint's file or committing the landed paths failed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "commitPaths",
+				"inputs": [
+					{
+						"name": "commitPaths.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git adapter of the checkout."
+					},
+					{
+						"name": "commitPaths.subject",
+						"type": "string",
+						"required": true,
+						"description": "Commit subject."
+					},
+					{
+						"name": "commitPaths.paths",
+						"type": "string[]",
+						"required": true,
+						"description": "Paths to stage and commit; none means no commit."
+					}
+				],
+				"outputs": [
+					{
+						"name": "commitPaths",
+						"type": "unknown",
+						"description": "HEAD after committing the paths when they differ from it, else the unchanged HEAD."
+					}
+				],
+				"errors": [
+					{
+						"name": "Git command failure",
+						"type": "propagated",
+						"description": "git add, commit or rev-parse exited with an error."
+					}
+				],
 				"errorStatus": "declared"
 			},
 			{
@@ -2450,6 +6083,86 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "Refuses occupied build.json files, concurrent branch updates and checked-out receipt branches."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "startTaskBuild",
+				"inputs": [
+					{
+						"name": "startTaskBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true,
+						"description": "Live build receipt of the page; it gains the task build state."
+					},
+					{
+						"name": "startTaskBuild.commit",
+						"type": "string",
+						"required": true,
+						"description": "Commit the build starts from."
+					},
+					{
+						"name": "startTaskBuild.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Build options: budget, coder model and effort, and how many parts run at once."
+					}
+				],
+				"outputs": [
+					{
+						"name": "startTaskBuild",
+						"type": "unknown",
+						"description": "Resolves when the task build ended; refused when no published plan exists for the page."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "No published plan exists for the page, or the intelligence option is not one of the allowed values."
+					},
+					{
+						"name": "Build step failure",
+						"type": "propagated",
+						"description": "Whatever the task build itself rejects with."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "continueTaskBuild",
+				"inputs": [
+					{
+						"name": "continueTaskBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true,
+						"description": "Receipt of a build that stopped blocked; its judge and state are kept."
+					},
+					{
+						"name": "continueTaskBuild.commit",
+						"type": "string",
+						"required": true,
+						"description": "Commit the continued build runs from."
+					}
+				],
+				"outputs": [
+					{
+						"name": "continueTaskBuild",
+						"type": "unknown",
+						"description": "Resolves when the remaining parts ran; refused when the published plan is not the one the build started with."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The published plan changed or is missing since the build started."
+					},
+					{
+						"name": "Build step failure",
+						"type": "propagated",
+						"description": "Whatever the continued task build rejects with, including a failed receipt write."
 					}
 				],
 				"errorStatus": "declared"
@@ -2623,6 +6336,39 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "mockTaskRunner",
+				"inputs": [
+					{
+						"name": "mockTaskRunner.files",
+						"type": "string[]",
+						"required": true,
+						"description": "Verification files the offline worker writes for the task."
+					},
+					{
+						"name": "mockTaskRunner.env",
+						"type": "NodeJS.ProcessEnv",
+						"required": false,
+						"default": "process.env",
+						"description": "Environment holding the mock switch HARNESS_BUILD_MOCK_RUNNER and NODE_ENV. Defaults to process.env."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockTaskRunner",
+						"type": "TaskRunner | undefined",
+						"description": "An offline worker that makes no model call when the switch is '1', else undefined; refused in production."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The mock switch is set while NODE_ENV is production."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "pageComposition",
 				"inputs": [
 					{
@@ -2755,6 +6501,1737 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "judgePart",
+				"inputs": [
+					{
+						"name": "judgePart.input",
+						"type": "PartJudgeInput",
+						"required": true,
+						"description": "The part's kind, target file, fixed rows, example props and composed parts."
+					},
+					{
+						"name": "judgePart.tools",
+						"type": "PartTools",
+						"required": true,
+						"description": "Renderer, browser page and report folder the judge works with."
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgePart",
+						"type": "Promise<PartReport>",
+						"description": "The report: rows seen and each failed row with what was expected and seen, over the example, swap, slot and phone renders."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "hueGap",
+				"inputs": [
+					{
+						"name": "hueGap.one",
+						"type": "number",
+						"required": true,
+						"description": "A hue in degrees."
+					},
+					{
+						"name": "hueGap.other",
+						"type": "number",
+						"required": true,
+						"description": "The hue it is compared with, in degrees."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hueGap",
+						"type": "unknown",
+						"description": "Degrees between the two, the short way round the colour wheel (0 to 180)."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "hueName",
+				"inputs": [
+					{
+						"name": "hueName.hue",
+						"type": "number",
+						"required": true,
+						"description": "A hue in degrees."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hueName",
+						"type": "unknown",
+						"description": "The hue as a colour word with its rounded degrees."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "besideFailures",
+				"inputs": [
+					{
+						"name": "besideFailures.wanted",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's fixed rows with their design boxes."
+					},
+					{
+						"name": "besideFailures.sight",
+						"type": "PageSight",
+						"required": true,
+						"description": "What the example render shows."
+					},
+					{
+						"name": "besideFailures.viewport",
+						"type": "string",
+						"required": true,
+						"description": "Viewport label used in the failure text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "besideFailures",
+						"type": "unknown",
+						"description": "A failure for each pair of rows the design draws side by side that the built part does not keep in that order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rightEndFailures",
+				"inputs": [
+					{
+						"name": "rightEndFailures.wanted",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's fixed rows with their design boxes."
+					},
+					{
+						"name": "rightEndFailures.sight",
+						"type": "PageSight",
+						"required": true,
+						"description": "What the example render shows."
+					},
+					{
+						"name": "rightEndFailures.viewport",
+						"type": "string",
+						"required": true,
+						"description": "Viewport label used in the failure text."
+					},
+					{
+						"name": "rightEndFailures.fitted",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether the part was rendered at the width of its design box."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rightEndFailures",
+						"type": "unknown",
+						"description": "A failure for each row the design ends at the part's right edge that the built part ends elsewhere."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "controlRole",
+				"inputs": [
+					{
+						"name": "controlRole.el",
+						"type": "Element",
+						"required": true,
+						"description": "Element in the rendered page."
+					}
+				],
+				"outputs": [
+					{
+						"name": "controlRole",
+						"type": "string",
+						"description": "The role an assistive tool reports; a link counts as a button, and '' when it is no control."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "controlName",
+				"inputs": [
+					{
+						"name": "controlName.el",
+						"type": "Element",
+						"required": true,
+						"description": "Control element."
+					}
+				],
+				"outputs": [
+					{
+						"name": "controlName",
+						"type": "string",
+						"description": "Accessible name: labelled-by, aria-label, a label element, then content, then placeholder or title."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "seenControls",
+				"inputs": [
+					{
+						"name": "seenControls.root",
+						"type": "Element",
+						"required": true,
+						"description": "Root element of the rendered part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "seenControls",
+						"type": "SeenControl[]",
+						"description": "Every control a person can reach, with role, name, edges and whether it or its label is visible."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sightControl",
+				"inputs": [
+					{
+						"name": "sightControl.controls",
+						"type": "SeenControl[]",
+						"required": true,
+						"description": "Controls seen in the render."
+					},
+					{
+						"name": "sightControl.row",
+						"type": "WantedRow",
+						"required": true,
+						"description": "Wanted control row with its role and name."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sightControl",
+						"type": "Sighting",
+						"description": "Whether such a control is shown, how many match, and the edges of the match."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sightPage",
+				"inputs": [
+					{
+						"name": "sightPage.rows",
+						"type": "WantedRow[]",
+						"required": true,
+						"description": "Wanted rows to look for."
+					},
+					{
+						"name": "sightPage.values",
+						"type": "string[]",
+						"required": true,
+						"description": "Example or marker values to look for by themselves."
+					},
+					{
+						"name": "sightPage.loose",
+						"type": "string[]",
+						"required": false,
+						"default": [],
+						"description": "Loose texts, such as struck texts that are no row. Defaults to none."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sightPage",
+						"type": "PageSight",
+						"description": "One look at the page: a sighting per row and value, every visible text, the looks, and the rendered box and width."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designSight",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "designSight",
+						"type": "DesignSight",
+						"description": "The approved artboard's visible texts and controls with edges, without those another layer covers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "colourParts",
+				"inputs": [
+					{
+						"name": "colourParts.colour",
+						"type": "string",
+						"required": true,
+						"description": "A computed CSS colour in any notation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "colourParts",
+						"type": "number[]",
+						"description": "Red, green and blue (0 to 255) and alpha (0 to 1)."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "fillOf",
+				"inputs": [
+					{
+						"name": "fillOf.[red, green, blue, alpha]",
+						"type": "number[]",
+						"required": true,
+						"description": "Colour parts as colourParts returns them."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fillOf",
+						"type": "LookFill | undefined",
+						"description": "The fill seen on white: a strong hue in degrees, 'none', or undefined when it is neither."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "borderOf",
+				"inputs": [
+					{
+						"name": "borderOf.style",
+						"type": "CSSStyleDeclaration",
+						"required": true,
+						"description": "Computed style of an element."
+					}
+				],
+				"outputs": [
+					{
+						"name": "borderOf",
+						"type": "LookBorder",
+						"description": "'dashed' or 'solid' when at least three sides are drawn, else 'none'."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "struckThrough",
+				"inputs": [
+					{
+						"name": "struckThrough.start",
+						"type": "Element",
+						"required": true,
+						"description": "Element whose text is checked."
+					},
+					{
+						"name": "struckThrough.root",
+						"type": "Element",
+						"required": true,
+						"description": "Element at which the walk up the ancestors stops."
+					}
+				],
+				"outputs": [
+					{
+						"name": "struckThrough",
+						"type": "boolean",
+						"description": "True when the element or an ancestor up to the root draws a line through the text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "elementLook",
+				"inputs": [
+					{
+						"name": "elementLook.el",
+						"type": "Element",
+						"required": true,
+						"description": "Element in the artboard or a built part."
+					},
+					{
+						"name": "elementLook.root",
+						"type": "Element",
+						"required": true,
+						"description": "Root the element belongs to."
+					}
+				],
+				"outputs": [
+					{
+						"name": "elementLook",
+						"type": "ElementLook",
+						"description": "The element's fill, border, strike, text shape, drawn box and edges."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designLooks",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "designLooks",
+						"type": "ElementLook[]",
+						"description": "The look of every element under the artboard's body, in document order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "textLook",
+				"inputs": [
+					{
+						"name": "textLook.root",
+						"type": "Element",
+						"required": true,
+						"description": "Root element of the rendered part."
+					},
+					{
+						"name": "textLook.value",
+						"type": "string",
+						"required": true,
+						"description": "Wanted text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "textLook",
+						"type": "{ look?: SeenLook }",
+						"description": "The look of the deepest visible element holding the whole text, or none when it is not found."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "controlLook",
+				"inputs": [
+					{
+						"name": "controlLook.control",
+						"type": "Element",
+						"required": true,
+						"description": "Control element in the rendered part."
+					},
+					{
+						"name": "controlLook.root",
+						"type": "Element",
+						"required": true,
+						"description": "Root element of the rendered part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "controlLook",
+						"type": "SeenLook",
+						"description": "The control's look, or that of a box drawn within 8px around or inside it, with every strong fill inside it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partLook",
+				"inputs": [
+					{
+						"name": "partLook.root",
+						"type": "Element",
+						"required": true,
+						"description": "Root element of the rendered part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partLook",
+						"type": "PartLookSight",
+						"description": "The boxes and strong fill hues of everything visible in the part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "lookFailures",
+				"inputs": [
+					{
+						"name": "lookFailures.wanted",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's fixed rows with looks read from the approved artboard."
+					},
+					{
+						"name": "lookFailures.sight",
+						"type": "PageSight",
+						"required": true,
+						"description": "What the example render shows."
+					},
+					{
+						"name": "lookFailures.viewport",
+						"type": "string",
+						"required": true,
+						"description": "Viewport label used in the failure text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "lookFailures",
+						"type": "RowFailure[]",
+						"description": "A failure for each strike, border, fill, size, line count or box that differs from the artboard, on rows shown exactly once."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rowLabel",
+				"inputs": [
+					{
+						"name": "rowLabel.row",
+						"type": "ContractRow",
+						"required": true,
+						"description": "Contract row."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rowLabel",
+						"type": "unknown",
+						"description": "The row as a failure names it: the quoted text, or the control's role and quoted name."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "placedRows",
+				"inputs": [
+					{
+						"name": "placedRows.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "Contract rows."
+					},
+					{
+						"name": "placedRows.sights",
+						"type": "Sighting[]",
+						"required": true,
+						"description": "The sighting of each row, in the same order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "placedRows",
+						"type": "PlacedRow[]",
+						"description": "The rows shown exactly once, each with its edges."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "orderFailures",
+				"inputs": [
+					{
+						"name": "orderFailures.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "Contract rows with design boxes."
+					},
+					{
+						"name": "orderFailures.sights",
+						"type": "Sighting[]",
+						"required": true,
+						"description": "The sighting of each row, in the same order."
+					},
+					{
+						"name": "orderFailures.viewport",
+						"type": "string",
+						"required": true,
+						"description": "Viewport label used in the failure text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "orderFailures",
+						"type": "unknown",
+						"description": "A failure for each pair of rows the design stacks in one column that the built part shows in the other order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "ownTexts",
+				"inputs": [
+					{
+						"name": "ownTexts.sight",
+						"type": "PageSight",
+						"required": true,
+						"description": "What a render shows."
+					},
+					{
+						"name": "ownTexts.passed",
+						"type": "Set<string>",
+						"required": false,
+						"default": "new Set()",
+						"description": "Texts passed in as props, which are not the part's own. Defaults to none."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownTexts",
+						"type": "unknown",
+						"description": "The texts with a letter or digit that the part shows by itself."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "ownTextSeen",
+				"inputs": [
+					{
+						"name": "ownTextSeen.texts",
+						"type": "string[]",
+						"required": true,
+						"description": "Texts a part shows by itself."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownTextSeen",
+						"type": "unknown",
+						"description": "The phrase a failure uses to name them."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "showsNoText",
+				"inputs": [
+					{
+						"name": "showsNoText.wanted",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's fixed rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "showsNoText",
+						"type": "unknown",
+						"description": "True for a part cropped at an element whose crop holds no text row and that is not a frame."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "noTextFailures",
+				"inputs": [
+					{
+						"name": "noTextFailures.wanted",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's fixed rows."
+					},
+					{
+						"name": "noTextFailures.sight",
+						"type": "PageSight",
+						"required": true,
+						"description": "What the example render shows."
+					},
+					{
+						"name": "noTextFailures.viewport",
+						"type": "string",
+						"required": true,
+						"description": "Viewport label used in the failure text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "noTextFailures",
+						"type": "RowFailure[]",
+						"description": "One failure naming the texts a no-text part draws by itself, else none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "openPartPage",
+				"inputs": [
+					{
+						"name": "openPartPage.script",
+						"type": "string",
+						"required": true,
+						"description": "In-page functions injected into every look."
+					},
+					{
+						"name": "openPartPage.libs",
+						"type": "string",
+						"required": false,
+						"default": null,
+						"description": "Library folder Chromium needs on a host without its system libraries."
+					}
+				],
+				"outputs": [
+					{
+						"name": "openPartPage",
+						"type": "Promise<PartPage>",
+						"description": "A Chromium page handle that renders static markup, takes looks and screenshots, and closes the browser."
+					}
+				],
+				"errors": [
+					{
+						"name": "Browser launch failure",
+						"type": "propagated",
+						"description": "Chromium cannot start, for example when its system libraries are missing."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sidewaysFailures",
+				"inputs": [
+					{
+						"name": "sidewaysFailures.target",
+						"type": "string",
+						"required": true,
+						"description": "File of the part, named in the failure."
+					},
+					{
+						"name": "sidewaysFailures.sight",
+						"type": "PageSight",
+						"required": true,
+						"description": "What the phone-size render shows, with the document width."
+					},
+					{
+						"name": "sidewaysFailures.view",
+						"type": "Viewport",
+						"required": true,
+						"description": "Phone viewport."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sidewaysFailures",
+						"type": "RowFailure[]",
+						"description": "One failure when the document is wider than the phone, naming what sticks out."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneFailures",
+				"inputs": [
+					{
+						"name": "phoneFailures.wanted",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's rows with its phone facts."
+					},
+					{
+						"name": "phoneFailures.stacked",
+						"type": "PageSight",
+						"required": true,
+						"description": "Sight of the desktop rows at the phone size."
+					},
+					{
+						"name": "phoneFailures.shown",
+						"type": "PageSight",
+						"required": true,
+						"description": "Sight of the phone artboard's rows at the phone size."
+					},
+					{
+						"name": "phoneFailures.view",
+						"type": "Viewport",
+						"required": true,
+						"description": "Phone viewport."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneFailures",
+						"type": "RowFailure[]",
+						"description": "Failures for phone rows not shown, left-out desktop rows still shown, and rows out of the phone artboard's order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "judgePhone",
+				"inputs": [
+					{
+						"name": "judgePhone.target",
+						"type": "string",
+						"required": true,
+						"description": "File of the part."
+					},
+					{
+						"name": "judgePhone.rows",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's fixed rows with phone facts when read."
+					},
+					{
+						"name": "judgePhone.report",
+						"type": "PartReport",
+						"required": true,
+						"description": "Report the phone failures and screenshots are added to."
+					},
+					{
+						"name": "judgePhone.example",
+						"type": "PartProps",
+						"required": true,
+						"description": "Example props of the part."
+					},
+					{
+						"name": "judgePhone.at",
+						"type": "(rows?: PartRows) => LookAt",
+						"required": true,
+						"description": "Opens a look at a viewport for the given rows."
+					},
+					{
+						"name": "judgePhone.desk",
+						"type": "PageSight",
+						"required": true,
+						"description": "Sight of the desktop render, for comparison."
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgePhone",
+						"type": "unknown",
+						"description": "Resolves once the phone render was judged and recorded in the report."
+					}
+				],
+				"errors": [
+					{
+						"name": "Render failure",
+						"type": "propagated",
+						"description": "A look at the phone size failed in the browser; judgePart records it as a render failure."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partReportLines",
+				"inputs": [
+					{
+						"name": "partReportLines.report",
+						"type": "PartReport",
+						"required": true,
+						"description": "The tester's report on one part."
+					},
+					{
+						"name": "partReportLines.file",
+						"type": "string",
+						"required": false,
+						"default": null,
+						"description": "Report file path to name at the end."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partReportLines",
+						"type": "string[]",
+						"description": "The verdict lines a worker reads: a head line, then a short list of failed rows as expected and seen."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partReportSummary",
+				"inputs": [
+					{
+						"name": "partReportSummary.report",
+						"type": "PartReport",
+						"required": true,
+						"description": "The tester's report on one part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partReportSummary",
+						"type": "string",
+						"description": "One receipt line: rows seen, or the first failure with the count of the rest."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "textSize",
+				"inputs": [
+					{
+						"name": "textSize.el",
+						"type": "Element",
+						"required": true,
+						"description": "Element whose font size is read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "textSize",
+						"type": "unknown",
+						"description": "Font size in pixels to one decimal."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "ownText",
+				"inputs": [
+					{
+						"name": "ownText.el",
+						"type": "Element",
+						"required": true,
+						"description": "Element to check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownText",
+						"type": "unknown",
+						"description": "True when the element holds text of its own outside its child elements."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "textLines",
+				"inputs": [
+					{
+						"name": "textLines.el",
+						"type": "Element",
+						"required": true,
+						"description": "Element whose content is measured."
+					}
+				],
+				"outputs": [
+					{
+						"name": "textLines",
+						"type": "number",
+						"description": "Number of lines the content takes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "textShape",
+				"inputs": [
+					{
+						"name": "textShape.el",
+						"type": "Element",
+						"required": true,
+						"description": "Element that draws a text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "textShape",
+						"type": "TextShape",
+						"description": "The text's size when the element has text of its own, and its lines when it holds no other element's text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "drawnShape",
+				"inputs": [
+					{
+						"name": "drawnShape.candidates",
+						"type": "Element[]",
+						"required": true,
+						"description": "The control, what is inside it and a box closely around it, in that order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawnShape",
+						"type": "LookShape | undefined",
+						"description": "Width and height of the first candidate with a border, shadow or solid background at least 8px each way, else undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sizeSaid",
+				"inputs": [
+					{
+						"name": "sizeSaid.row",
+						"type": "ContractRow",
+						"required": true,
+						"description": "Contract row with the text size the design draws."
+					},
+					{
+						"name": "sizeSaid.seen",
+						"type": "SeenLook",
+						"required": true,
+						"description": "The look seen in the built part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizeSaid",
+						"type": "LookSaid",
+						"description": "What was expected and seen when the text size differs by more than 2px and 15 percent, else undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "linesSaid",
+				"inputs": [
+					{
+						"name": "linesSaid.row",
+						"type": "ContractRow",
+						"required": true,
+						"description": "Contract row with the design's line count."
+					},
+					{
+						"name": "linesSaid.seen",
+						"type": "SeenLook",
+						"required": true,
+						"description": "The look seen in the built part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "linesSaid",
+						"type": "LookSaid",
+						"description": "What was expected and seen when a one-line text is wrapped, else undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shapeSaid",
+				"inputs": [
+					{
+						"name": "shapeSaid.row",
+						"type": "ContractRow",
+						"required": true,
+						"description": "Contract row with the small box the design draws for the control."
+					},
+					{
+						"name": "shapeSaid.seen",
+						"type": "SeenLook",
+						"required": true,
+						"description": "The look seen in the built part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shapeSaid",
+						"type": "LookSaid",
+						"description": "What was expected and seen when the control's small box has another width or height, else undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sideways",
+				"inputs": [
+					{
+						"name": "sideways.root",
+						"type": "Element",
+						"required": true,
+						"description": "Root element of the rendered part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sideways",
+						"type": "{ wide: number; over: string }",
+						"description": "The document's scroll width and a name for what reaches furthest right past the viewport."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partSightScript",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "partSightScript",
+						"type": "Promise<string>",
+						"description": "One plain IIFE script that defines the in-page tester functions as a global."
+					}
+				],
+				"errors": [
+					{
+						"name": "Tester script build failure",
+						"type": "thrown",
+						"description": "The bundler returned no output for the in-page tester functions ('The in-page tester script was not built.'), or its own build error propagates."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "slotMarker",
+				"inputs": [
+					{
+						"name": "slotMarker.slot",
+						"type": "PartSlot",
+						"required": true,
+						"description": "Slot or frame opening of a part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotMarker",
+						"type": "unknown",
+						"description": "The text the tester passes into the slot, which no design holds."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "slotFailures",
+				"inputs": [
+					{
+						"name": "slotFailures.wanted",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's rows with its slots."
+					},
+					{
+						"name": "slotFailures.sight",
+						"type": "PageSight",
+						"required": true,
+						"description": "What the slot render shows."
+					},
+					{
+						"name": "slotFailures.viewport",
+						"type": "string",
+						"required": true,
+						"description": "Viewport label used in the failure text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotFailures",
+						"type": "RowFailure[]",
+						"description": "Failures for a marker that is not visible, one that left its design place among the rows, and a frame with text of its own."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "slotLook",
+				"inputs": [
+					{
+						"name": "slotLook.wanted",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's rows with its slots."
+					},
+					{
+						"name": "slotLook.example",
+						"type": "PartProps",
+						"required": true,
+						"description": "Example props of the part."
+					},
+					{
+						"name": "slotLook.view",
+						"type": "Viewport",
+						"required": true,
+						"description": "Viewport of the render."
+					},
+					{
+						"name": "slotLook.tools",
+						"type": "{ look: (rows: PartRows) => LookAt; snippet: PartRenderer['snippet'] }",
+						"required": true,
+						"description": "A look opener and the renderer's snippet maker for passing markers."
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotLook",
+						"type": "Promise<RowFailure[]>",
+						"description": "The slot failures of one more render with a marker in each slot; none when the part has no slot."
+					}
+				],
+				"errors": [
+					{
+						"name": "Render failure",
+						"type": "propagated",
+						"description": "The slot render or its look failed; judgePart records it as a render failure."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "surfaceFailures",
+				"inputs": [
+					{
+						"name": "surfaceFailures.wanted",
+						"type": "PartRows",
+						"required": true,
+						"description": "The part's rows with the boxes the design draws around them."
+					},
+					{
+						"name": "surfaceFailures.sight",
+						"type": "PageSight",
+						"required": true,
+						"description": "What the example render shows, with its built boxes."
+					},
+					{
+						"name": "surfaceFailures.viewport",
+						"type": "string",
+						"required": true,
+						"description": "Viewport label used in the failure text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "surfaceFailures",
+						"type": "unknown",
+						"description": "A failure for each design box no built box reproduces: one holding its rows and none the design draws outside."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partTesterCheck",
+				"inputs": [
+					{
+						"name": "partTesterCheck.argv",
+						"type": "string[]",
+						"required": true,
+						"description": "Check arguments: --part, --target, --rows, --hash, --test, --uses, --selftest."
+					},
+					{
+						"name": "partTesterCheck.repo",
+						"type": "string",
+						"required": false,
+						"default": "process.cwd()",
+						"description": "Task working folder holding the worker's files. Defaults to process.cwd()."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partTesterCheck",
+						"type": "Promise<number>",
+						"description": "Exit code: 0 when the part's own test and the shared tester pass, 1 otherwise; the report is written outside the task folder."
+					}
+				],
+				"errors": [
+					{
+						"name": "Check input failure",
+						"type": "propagated",
+						"description": "An unknown flag, an unreadable or non-JSON rows or props file, or a tester folder that cannot be read. A refused or failed part is exit code 1, not an error."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partTesterHash",
+				"inputs": [
+					{
+						"name": "partTesterHash.repo",
+						"type": "string",
+						"required": true,
+						"description": "Folder that holds the tester's files."
+					},
+					{
+						"name": "partTesterHash.rows",
+						"type": "string",
+						"required": true,
+						"description": "Text of the fixed rows file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partTesterHash",
+						"type": "Promise<string>",
+						"description": "SHA-256 over the rows and every tester file in name order."
+					}
+				],
+				"errors": [
+					{
+						"name": "File read failure",
+						"type": "propagated",
+						"description": "The tester folder or one of its files cannot be read."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partTesterProject",
+				"inputs": [
+					{
+						"name": "partTesterProject.target",
+						"type": "string",
+						"required": true,
+						"description": "Repository path of the part's file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partTesterProject",
+						"type": "TesterProject",
+						"description": "The project root and global styles to load; an unknown package loads none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "composeFailures",
+				"inputs": [
+					{
+						"name": "composeFailures.source",
+						"type": "string",
+						"required": true,
+						"description": "Source of the built part."
+					},
+					{
+						"name": "composeFailures.target",
+						"type": "string",
+						"required": true,
+						"description": "File of the part, named in the failure."
+					},
+					{
+						"name": "composeFailures.uses",
+						"type": "string[]",
+						"required": true,
+						"description": "Component names the plan composes the part from."
+					}
+				],
+				"outputs": [
+					{
+						"name": "composeFailures",
+						"type": "RowFailure[]",
+						"description": "A failure for each planned part the source does not import and render as a tag."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "colourAlpha",
+				"inputs": [
+					{
+						"name": "colourAlpha.colour",
+						"type": "string",
+						"required": true,
+						"description": "A computed CSS colour."
+					}
+				],
+				"outputs": [
+					{
+						"name": "colourAlpha",
+						"type": "number",
+						"description": "Its alpha from 0 (transparent) to 1."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "paintHidden",
+				"inputs": [
+					{
+						"name": "paintHidden.start",
+						"type": "Element",
+						"required": true,
+						"description": "Element to check with its ancestors."
+					}
+				],
+				"outputs": [
+					{
+						"name": "paintHidden",
+						"type": "string",
+						"description": "Why nothing painted in the element can be seen, or '' when paint is not the obstacle."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shapeClip",
+				"inputs": [
+					{
+						"name": "shapeClip.el",
+						"type": "Element",
+						"required": true,
+						"description": "Element that may set a clip."
+					},
+					{
+						"name": "shapeClip.style",
+						"type": "CSSStyleDeclaration",
+						"required": true,
+						"description": "Its computed style."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shapeClip",
+						"type": "Edges | null",
+						"description": "The edges its own clip-path or clip leaves of it, or null when it sets none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "overflowClip",
+				"inputs": [
+					{
+						"name": "overflowClip.el",
+						"type": "Element",
+						"required": true,
+						"description": "Element that may clip its content."
+					},
+					{
+						"name": "overflowClip.style",
+						"type": "CSSStyleDeclaration",
+						"required": true,
+						"description": "Its computed style."
+					}
+				],
+				"outputs": [
+					{
+						"name": "overflowClip",
+						"type": "Edges | null",
+						"description": "The edges its hidden or clipped overflow lets content show in, or null; a scrolling area clips nothing."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "clippedEdges",
+				"inputs": [
+					{
+						"name": "clippedEdges.rects",
+						"type": "DOMRect[]",
+						"required": true,
+						"description": "Boxes of some content."
+					},
+					{
+						"name": "clippedEdges.start",
+						"type": "Element",
+						"required": true,
+						"description": "Element from which every ancestor's clip is applied."
+					}
+				],
+				"outputs": [
+					{
+						"name": "clippedEdges",
+						"type": "Edges | null",
+						"description": "What is left of the boxes after all clips, or null when no area remains."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "boxesHidden",
+				"inputs": [
+					{
+						"name": "boxesHidden.rects",
+						"type": "DOMRect[]",
+						"required": true,
+						"description": "Boxes of an element's content."
+					},
+					{
+						"name": "boxesHidden.parent",
+						"type": "Element",
+						"required": true,
+						"description": "Element that holds the content."
+					}
+				],
+				"outputs": [
+					{
+						"name": "boxesHidden",
+						"type": "string",
+						"description": "Why a person cannot see what the boxes hold, or '' when they can."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "textHidden",
+				"inputs": [
+					{
+						"name": "textHidden.node",
+						"type": "Text",
+						"required": true,
+						"description": "Text node to check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "textHidden",
+						"type": "string",
+						"description": "Why a person cannot see the text, or '' when they can."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "seenTexts",
+				"inputs": [
+					{
+						"name": "seenTexts.root",
+						"type": "Element",
+						"required": true,
+						"description": "Root element of the rendered part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "seenTexts",
+						"type": "SeenText[]",
+						"description": "Every text in reading order, with what a field shows, its edges and why it is hidden if it is."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "valuePattern",
+				"inputs": [
+					{
+						"name": "valuePattern.value",
+						"type": "string",
+						"required": true,
+						"description": "Wanted value."
+					}
+				],
+				"outputs": [
+					{
+						"name": "valuePattern",
+						"type": "RegExp",
+						"description": "A pattern that finds the value whatever its spacing, never inside a longer word or number."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findText",
+				"inputs": [
+					{
+						"name": "findText.texts",
+						"type": "SeenText[]",
+						"required": true,
+						"description": "A run of seen texts."
+					},
+					{
+						"name": "findText.value",
+						"type": "string",
+						"required": true,
+						"description": "Wanted value."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findText",
+						"type": "SeenText | null",
+						"description": "The match with the edges of the texts it spans, or null."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sightText",
+				"inputs": [
+					{
+						"name": "sightText.texts",
+						"type": "SeenText[]",
+						"required": true,
+						"description": "Every text of the page."
+					},
+					{
+						"name": "sightText.value",
+						"type": "string",
+						"required": true,
+						"description": "Wanted value."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sightText",
+						"type": "Sighting",
+						"description": "Seen with its edges when the visible texts hold it; else why the page's copy is hidden or that it is absent."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "openPartRenderer",
+				"inputs": [
+					{
+						"name": "openPartRenderer.repo",
+						"type": "string",
+						"required": true,
+						"description": "Folder that holds the worker's files."
+					},
+					{
+						"name": "openPartRenderer.project",
+						"type": "TesterProject",
+						"required": true,
+						"description": "Project root and global styles of the part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "openPartRenderer",
+						"type": "Promise<PartRenderer>",
+						"description": "A renderer over the tester's own Vite server: server-rendered markup with styles, snippets for slots, and close."
+					}
+				],
+				"errors": [
+					{
+						"name": "Renderer start failure",
+						"type": "propagated",
+						"description": "The tester's Vite server cannot start or cannot load Svelte's server renderer."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "propLeaves",
+				"inputs": [
+					{
+						"name": "propLeaves.value",
+						"type": "unknown",
+						"required": true,
+						"description": "Example props or a value inside them.",
+						"unknownReason": "Example props are free-form JSON; every nested text and number is walked."
+					},
+					{
+						"name": "propLeaves.path",
+						"type": "string",
+						"required": false,
+						"default": "example",
+						"description": "Path that reaches the value. Defaults to 'example'."
+					}
+				],
+				"outputs": [
+					{
+						"name": "propLeaves",
+						"type": "PropLeaf[]",
+						"description": "Every text and number inside the value with its path."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "swapProps",
+				"inputs": [
+					{
+						"name": "swapProps.example",
+						"type": "unknown",
+						"required": true,
+						"description": "Example props of the part.",
+						"unknownReason": "Example props are free-form JSON whose shape each part's contract fixes."
+					},
+					{
+						"name": "swapProps.shown",
+						"type": "Set<string>",
+						"required": true,
+						"description": "Example values the example render showed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "swapProps",
+						"type": "unknown",
+						"description": "The props with each shown text and number replaced by its own marker, and the list of markers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "workerTestArgv",
+				"inputs": [
+					{
+						"name": "workerTestArgv.test",
+						"type": "string",
+						"required": true,
+						"description": "Path of the part's own test file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "workerTestArgv",
+						"type": "unknown",
+						"description": "The command that runs it: the package's test entrypoint for a workspace test, else the root test runner."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "declaredProps",
+				"inputs": [
+					{
+						"name": "declaredProps.source",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Source of a built Svelte part, or undefined when its file is not on the build branch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "declaredProps",
+						"type": "string",
+						"description": "The part's props declaration quoted for a composer's brief, or a note that none was found."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "previewBuild",
 				"inputs": [
 					{
@@ -2793,12 +8270,45 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "publishedBuildPlan",
+				"inputs": [
+					{
+						"name": "publishedBuildPlan.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout that holds designs/pages and the plan refs."
+					},
+					{
+						"name": "publishedBuildPlan.name",
+						"type": "string",
+						"required": true,
+						"description": "Page name of the approved design."
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishedBuildPlan",
+						"type": "Promise<PublishedPlan | undefined>",
+						"description": "The newest committed plan run with its folder, parts and data, or undefined without an approved design or plan."
+					}
+				],
+				"errors": [
+					{
+						"name": "Plan file failure",
+						"type": "propagated",
+						"description": "A design or run file that exists but is not JSON. Missing files and folders give undefined."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "reviewDesignCrops",
 				"inputs": [
 					{
 						"name": "reviewDesignCrops.c",
 						"type": "Context",
-						"required": true
+						"required": true,
+						"description": "Review context: pictures, elements, model session and repair limits."
 					},
 					{
 						"name": "reviewDesignCrops.labels",
@@ -2821,6 +8331,38 @@
 						"description": "A crop failed visual verification or the review could not complete."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "settleSharedParts",
+				"inputs": [
+					{
+						"name": "settleSharedParts.parts",
+						"type": "SharedPart[]",
+						"required": true,
+						"description": "Proposed shared parts."
+					},
+					{
+						"name": "settleSharedParts.owners",
+						"type": "string[]",
+						"required": true,
+						"description": "Names of the page sections."
+					},
+					{
+						"name": "settleSharedParts.library",
+						"type": "string[]",
+						"required": true,
+						"description": "Names of existing library components."
+					}
+				],
+				"outputs": [
+					{
+						"name": "settleSharedParts",
+						"type": "unknown",
+						"description": "The kept parts after renames, merges and user clean-up, with a note for each change."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -2942,12 +8484,32 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.unit-registry",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
+			"unit": "service.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-module-task-worker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.planning-collaboration-design-canvas-service-load-chromium",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.load-units",
 			"via": "import",
 			"origin": "derived"
 		}
