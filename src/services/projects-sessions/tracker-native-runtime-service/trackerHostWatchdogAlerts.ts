@@ -10,8 +10,21 @@ import type { WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
 import { trackerContextLimit } from './trackerHandoffTarget';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
+import { trackerCallbackSkipKind } from './trackerCosInbox';
+import type { TrackerNotificationOptions } from '../TrackerNotificationService.types';
 
 export const urgentQueueAlertKind = 'urgent-launch-queue-stuck';
+
+export function reportTrackerCallbackSkip(
+	store: TrackerPersistenceService
+): NonNullable<TrackerNotificationOptions['onCallbackSkipped']> {
+	return ({ itemId, key, reason }, at) =>
+		recordWatchdogAlert(
+			store,
+			{ itemId, kind: trackerCallbackSkipKind, reason, identity: key },
+			at
+		);
+}
 
 export function recordStartupAlerts(
 	store: TrackerPersistenceService,

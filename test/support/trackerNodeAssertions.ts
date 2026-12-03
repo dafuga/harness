@@ -15,7 +15,12 @@ import {
 } from './trackerNodeProcess';
 import type { TrackerFixtureReceipts, TrackerNodeFixture } from './trackerNodeProcess.types';
 import { verifyCosDryRun } from './verifyCosDryRun';
-import { verifyIgnoreExpiry, verifyProjectFollowUp, verifyReminder } from './trackerNodeReminder';
+import {
+	verifyIgnoreExpiry,
+	verifyProjectFollowUp,
+	verifyReminder,
+	verifyUnlistedCallback
+} from './trackerNodeReminder';
 export async function proveForegroundSync(
 	hub: TrackerNodeFixture,
 	spoke: TrackerNodeFixture,
@@ -53,6 +58,7 @@ export async function proveForegroundSync(
 			await verifyDraftAndTrackerWire(hub, spoke, { id, syncPort });
 			const reverse = await fixtureTrackerJson(hub, ['add', 'Reverse fixture item']);
 			await verifyIgnoreExpiry(spoke, reverse.id);
+			await verifyUnlistedCallback(spoke, sink.base, sink.receipts);
 			await verifyTrackerNotificationFlow(hub, spoke, id, sink.receipts);
 			await verifyProjectFollowUp(hub, spoke);
 			expect(await fixtureTrackerJson(spoke, ['status'])).toMatchObject({
@@ -68,6 +74,7 @@ export async function proveForegroundSync(
 	}
 	expect((await trackerProcess(spoke, ['ensure']).exited).code).toBe(3);
 }
+
 async function verifySpokePublication(hub: TrackerNodeFixture) {
 	await expect
 		.poll(() => fixtureTrackerJson(hub, ['runs', '--item', 'spokerun22']), { timeout: 8_000 })
