@@ -10,6 +10,7 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-area-tag",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -53,6 +54,13 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Optional full-list position for a row in a windowed column."
+			},
+			{
+				"name": "HubHomeBoardCard.scope",
+				"type": "HubScope",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Active Work/Personal/Both scope; renders the Work or Personal tag on the card when set to both."
 			}
 		],
 		"outputs": [
@@ -68,6 +76,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-area-tag",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-a",
 			"via": "import",
@@ -125,6 +138,11 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-home-ask-options",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
 			"via": "import",
 			"origin": "derived"
 		}

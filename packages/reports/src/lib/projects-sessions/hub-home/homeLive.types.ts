@@ -9,6 +9,7 @@ import type {
 	TrackerRunRecord
 } from '../project-overview/projectOverviewTracker.types';
 import type { HomeBoard } from './homeBoard.types';
+import type { HubArea } from './hubScope.types';
 import type { HomeAgent, HomePastDue, OwnerHomeSnapshot } from './hubHome.types';
 import type { TrackerStage } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
 
@@ -47,6 +48,7 @@ export interface HomeWorkRow {
 
 export interface HomeWorkProject {
 	agent: string;
+	area?: HubArea;
 	/** Live runs on computers that are not offline. */
 	running: number;
 	/** Total run and task rows before the response size limit. Absent on older Macs. */

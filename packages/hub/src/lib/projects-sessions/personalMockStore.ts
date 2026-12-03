@@ -7,7 +7,6 @@ import {
 import {
 	PersonalMockStoreError,
 	type PersonalAgent,
-	type PersonalAgentScope,
 	type PersonalDelivery,
 	type PersonalDraft,
 	type PersonalMockSnapshot,
@@ -17,6 +16,7 @@ import {
 	type PersonalStoreState,
 	type PersonalToolReadPort
 } from './personalMockStore.types';
+import type { CreateLiveAgentInput } from './hubPersonalStore.types';
 
 /**
  * In-memory Work/Personal store for HARNESS_PERSONAL_MOCK=1. Reads and sends go through mock
@@ -66,8 +66,8 @@ export class PersonalMockStore {
 		return scope;
 	}
 
-	createAgent(input: { name: string; scope: PersonalAgentScope }): PersonalAgent {
-		const agent = newAgent(`agent-${this.nextSequence()}`, input.name, input.scope);
+	createAgent(input: CreateLiveAgentInput): PersonalAgent {
+		const agent = newAgent(`agent-${this.nextSequence()}`, input);
 		this.state.agents.push(agent);
 		return clone(agent);
 	}
@@ -138,8 +138,19 @@ export class PersonalMockStore {
 	}
 }
 
-function newAgent(id: string, name: string, scope: PersonalAgentScope): PersonalAgent {
-	return { id, name, kind: 'agent', scope, follows: [], tools: [], channels: [] };
+function newAgent(id: string, input: CreateLiveAgentInput): PersonalAgent {
+	const follows = input.follows?.filter(Boolean) ?? [];
+	const instructions = input.instructions?.trim();
+	return {
+		id,
+		name: input.name,
+		kind: follows.length === 1 ? 'person' : 'agent',
+		scope: input.scope,
+		...(instructions && { instructions }),
+		follows,
+		tools: input.tools?.filter(Boolean) ?? [],
+		channels: []
+	};
 }
 
 /** An unsent iMessage card addressed to the agent's contact. */
@@ -169,47 +180,33 @@ function recordDelivery(
 	state.deliveries.push({ ...message, at });
 	return { at };
 }
-
-function clone<T>(value: T): T {
-	return structuredClone(value);
-}
-
-function addUnique(list: string[], value: string): void {
+const clone = <T>(value: T): T => structuredClone(value);
+const addUnique = (list: string[], value: string) => {
 	if (!list.includes(value)) list.push(value);
-}
-
-function withAgent(
-	state: PersonalStoreState,
-	agentId: string,
-	change: (agent: PersonalAgent) => void
-): PersonalAgent {
+};
+function withAgent(state: PersonalStoreState, agentId: string, change: (a: PersonalAgent) => void) {
 	const agent = findAgent(state, agentId);
 	change(agent);
 	return clone(agent);
 }
 
 function findAgent(state: PersonalStoreState, agentId: string): PersonalAgent {
-	const agent = state.agents.find((candidate) => candidate.id === agentId);
+	const agent = state.agents.find((c) => c.id === agentId);
 	if (!agent) throw new PersonalMockStoreError('not-found', `agent ${agentId} not found`);
 	return agent;
 }
-
 function findDraft(state: PersonalStoreState, id: string): PersonalDraft {
-	const draft = state.drafts.find((candidate) => candidate.id === id);
+	const draft = state.drafts.find((c) => c.id === id);
 	if (!draft) throw new PersonalMockStoreError('not-found', `draft ${id} not found`);
 	return draft;
 }
-
-/** Only an unsent or failed card at the current revision can be edited, sent or discarded. */
 function openDraft(state: PersonalStoreState, id: string, revision: number): PersonalDraft {
 	const draft = findDraft(state, id);
-	const open = draft.status === 'draft' || draft.status === 'failed';
-	if (!open || draft.revision !== revision) {
+	if ((draft.status !== 'draft' && draft.status !== 'failed') || draft.revision !== revision)
 		throw new PersonalMockStoreError(
 			'revision-conflict',
 			'the Send card changed; reload and try again'
 		);
-	}
 	return draft;
 }
 

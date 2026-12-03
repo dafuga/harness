@@ -1,0 +1,114 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.function.projects-sessions-native-personal-client",
+	"uid": "u_xwts3rioql",
+	"kind": "function",
+	"title": "nativePersonalClient",
+	"responsibility": "Creates the reactive native Work/Personal client synced with /api/hub-personal on Mac and iPhone, caching the last scope locally and exposing live agent/tool/channel mutations plus outgoing-draft actions.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/src/utils/projects-sessions/nativePersonalClient.svelte.ts"],
+		"symbols": ["nativePersonalClient"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "nativePersonalClient.personalSource",
+				"type": "() => HomePersonalSource | undefined",
+				"required": true,
+				"description": "Lazy accessor for the native /api/hub-personal account bridge (Electron preload or iOS Capacitor account plugin)."
+			},
+			{
+				"name": "nativePersonalClient.outgoing",
+				"type": "() => HomeOutgoingSource | undefined",
+				"required": true,
+				"description": "Lazy accessor for the native /api/outgoing-drafts bridge used to edit, send, or discard live Send cards."
+			},
+			{
+				"name": "nativePersonalClient.sync",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback triggered after outgoing-draft mutations to refresh the native Home snapshot."
+			}
+		],
+		"outputs": [
+			{
+				"name": "nativePersonalClient",
+				"type": "unknown",
+				"description": "Reactive native personal client exposing snapshot, scope, load(), and PersonalWorkspaceActions."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "nativePersonalClient",
+				"inputs": [
+					{
+						"name": "nativePersonalClient.personalSource",
+						"type": "() => HomePersonalSource | undefined",
+						"required": true,
+						"description": "Lazy accessor for the native /api/hub-personal account bridge (Electron preload or iOS Capacitor account plugin)."
+					},
+					{
+						"name": "nativePersonalClient.outgoing",
+						"type": "() => HomeOutgoingSource | undefined",
+						"required": true,
+						"description": "Lazy accessor for the native /api/outgoing-drafts bridge used to edit, send, or discard live Send cards."
+					},
+					{
+						"name": "nativePersonalClient.sync",
+						"type": "() => void",
+						"required": true,
+						"description": "Callback triggered after outgoing-draft mutations to refresh the native Home snapshot."
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativePersonalClient",
+						"type": "unknown",
+						"description": "Reactive native personal client exposing snapshot, scope, load(), and PersonalWorkspaceActions."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/utils/projects-sessions/nativePersonalClient.svelte.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/utils/projects-sessions/nativePersonalClient.svelte.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

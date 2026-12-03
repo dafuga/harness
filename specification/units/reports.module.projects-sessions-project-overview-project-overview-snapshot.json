@@ -11,7 +11,7 @@
 		"source": [
 			"packages/reports/src/lib/projects-sessions/project-overview/projectOverviewSnapshot.ts"
 		],
-		"symbols": ["projectOverviewSnapshot"]
+		"symbols": ["projectOverviewSnapshot", "projectOverviewOf"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -27,6 +27,21 @@
 				"type": "number",
 				"required": true,
 				"description": "Epoch milliseconds used to compare tracker timestamps."
+			},
+			{
+				"name": "projectOverviewOf.sources",
+				"type": "TrackerSources",
+				"required": true
+			},
+			{
+				"name": "projectOverviewOf.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "projectOverviewOf.include",
+				"type": "(item: TrackerItemRecord) => item is IncludedTrackerItem",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -60,6 +75,34 @@
 						"name": "projectOverviewSnapshot",
 						"type": "OverviewSnapshot",
 						"description": "A display-ready snapshot with cards in status order, machines and a live session total."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "projectOverviewOf",
+				"inputs": [
+					{
+						"name": "projectOverviewOf.sources",
+						"type": "TrackerSources",
+						"required": true
+					},
+					{
+						"name": "projectOverviewOf.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "projectOverviewOf.include",
+						"type": "(item: TrackerItemRecord) => item is IncludedTrackerItem",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "projectOverviewOf",
+						"type": "OverviewSnapshot"
 					}
 				],
 				"errors": [],

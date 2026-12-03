@@ -22,6 +22,7 @@
 			"NativeAuthService.overview",
 			"NativeAuthService.homeAskDesign",
 			"NativeAuthService.outgoingDrafts",
+			"NativeAuthService.homePersonal",
 			"AuthOptions",
 			"Pending",
 			"NativeSignInError"
@@ -52,6 +53,12 @@
 				"type": "Record<string, unknown>",
 				"required": true,
 				"unknownReason": "The object comes from the local window protocol. The one fixed Hub endpoint validates the fields and exact revision before acting."
+			},
+			{
+				"name": "NativeAuthService.homePersonal.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The object comes from the local window protocol. The fixed /api/hub-personal Hub endpoint validates the action and fields before persisting."
 			}
 		],
 		"outputs": [
@@ -308,6 +315,25 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "NativeAuthService.homePersonal",
+				"inputs": [
+					{
+						"name": "NativeAuthService.homePersonal.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The object comes from the local window protocol. The fixed /api/hub-personal Hub endpoint validates the action and fields before persisting."
+					}
+				],
+				"outputs": [
+					{
+						"name": "NativeAuthService.homePersonal",
+						"type": "Promise<unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [

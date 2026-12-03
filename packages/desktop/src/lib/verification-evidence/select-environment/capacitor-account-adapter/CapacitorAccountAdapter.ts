@@ -31,9 +31,11 @@ import {
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
+import type { HomePersonalSource } from '../../../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 const changed = 'The account on this phone changed. Reload and try again.';
 const notMade = 'This request is not made from this phone.';
 const overviewPath = '/api/tracker-overview';
+const personalPath = '/api/hub-personal';
 const unavailableOverview: OverviewSnapshot = { status: 'unavailable' };
 /** The Hub's answers that deny this account the overview: not signed in, not the owner, or not found. */
 const denying = [401, 403, 404];
@@ -89,31 +91,29 @@ async function listAccountProjects(shared: DesktopBridge): Promise<DesktopProjec
 		throw cause;
 	}
 }
-/**
- * This phone's own Hub account as a product interface. Google sign-in, the session and every
- * credential stay in the native plugin; here each read is one call of the Hub's project API
- * through it. Shared reads, comments, evidence and agent polling are the hosted page's own
- * `browserBridge`. Nothing is kept for offline use: this lane needs a reachable Hub, and a change
- * without one is refused, never saved for later.
- */
+function jsonRoute<R, W>(send: (call: AccountNativeCall) => Promise<AccountNativeReply>, path: string) {
+	return {
+		read: async (): Promise<R> => json<R>(await send({ method: 'GET', path })),
+		write: async (body: unknown): Promise<W> => json<W>(await send({ method: 'POST', path, body }))
+	};
+}
+
+/** This phone's own Hub account as a product interface. Credentials stay in the native plugin. */
 export class CapacitorAccountAdapter {
-	/** Counts every change of account; an answer asked for before one is not used. */
 	private generation = 0;
 	private known: NativeHostedStatus | null = null;
 	private listeners = new Set<(event: CacheStatus) => void>();
-	/** The generation in which the Hub denied the overview; the offer stays withdrawn until the account changes. */
 	private refusedAt: number | null = null;
 	constructor(private readonly config: CapacitorAccountAdapterConfig) {}
-	/** Owner review uses the phone’s Hub account, independently of its paired computer. */
-	readonly outgoing: HomeOutgoingSource = {
-		read: async () => json(await this.send({ method: 'GET', path: homeOutgoingPath })),
-		write: async (body) => json(await this.send({ method: 'POST', path: homeOutgoingPath, body }))
-	};
+	readonly outgoing: HomeOutgoingSource = jsonRoute((call) => this.send(call), homeOutgoingPath);
+	readonly personal: HomePersonalSource = jsonRoute((call) => this.send(call), personalPath);
 
 	connect(): DesktopBridge {
 		const shared = accountBrowserBridge((call) => this.send(call));
 		const bridge: DesktopBridge = {
 			...shared,
+			homeOutgoing: this.outgoing,
+			homePersonal: this.personal,
 			onCacheStatus: (listener) => {
 				this.listeners.add(listener);
 				return () => this.listeners.delete(listener);

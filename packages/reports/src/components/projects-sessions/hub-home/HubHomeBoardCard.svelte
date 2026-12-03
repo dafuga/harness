@@ -3,7 +3,9 @@
 <!-- @harness-uid u_ycw5bcmp23 -->
 <script lang="ts">
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
+	import type { HubScope } from '../../../lib/projects-sessions/hub-home/hubScope.types';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
+	import HubAreaTag from './HubAreaTag.svelte';
 	import { boardCardTime, boardComputerName, boardModel, boardTitle } from './hubHomeBoardText';
 	import { waitingLine } from './hubHomeWaiting';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
@@ -12,12 +14,14 @@
 		card,
 		now,
 		show,
-		position
+		position,
+		scope
 	}: {
 		card: BoardViewCard;
 		now: number;
 		show: (key: string, trigger: HTMLElement) => void;
 		position?: { index: number; total: number };
+		scope?: HubScope;
 	} = $props();
 	const title = $derived(boardTitle(card.row.title));
 	const model = $derived(boardModel(card.row.model));
@@ -36,6 +40,7 @@
 >
 	<hx-div class="hb-card-top">
 		<hx-span class="hb-project">{card.project}</hx-span>
+		{#if scope}<HubAreaTag area={card.area ?? 'work'} {scope} />{/if}
 		{#if card.ask}<hx-span class="hb-age">· waiting {waitAge(card.ask.since, now)}</hx-span>{/if}
 		<hx-span class="hb-time">{boardCardTime(card, now)}</hx-span>
 		{#if card.ask && card.priority === 'urgent'}<hx-span class="hb-urgent">Urgent</hx-span>{/if}

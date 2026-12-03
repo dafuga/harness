@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import { HubPersonalStore } from '../../../lib/projects-sessions/hubPersonalStore';
 import { PersonalMockStore } from '../../../lib/projects-sessions/personalMockStore';
 import { PersonalMockStoreError } from '../../../lib/projects-sessions/PersonalMockStoreError';
 import {
@@ -8,60 +9,13 @@ import {
 import { hubHttpFailure } from '../[...path]/hub-api-controller/hubHttp';
 import { readOverviewText } from '../tracker-overview/trackerOverviewBody';
 import type { PersonalApiDeps } from './personalApiHandlers.types';
+import { outgoingAction, personalAction } from './personalApiSchemas';
 
 export type { PersonalApiDeps };
 
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 const error = (status: number, code: string) => Response.json({ error: code }, { status, headers });
 const MAX_BODY_BYTES = 96 * 1024;
-const id = z.string().min(1).max(80);
-const revision = z.int().positive();
-const uuid = z.uuid();
-const scope = z.enum(['work', 'personal', 'both']);
-const personalAction = z.discriminatedUnion('action', [
-	z.strictObject({ action: z.literal('set-scope'), scope }),
-	z.strictObject({
-		action: z.literal('create-agent'),
-		name: z.string().trim().min(1).max(80),
-		scope: z.enum(['work', 'personal'])
-	}),
-	z.strictObject({ action: z.literal('add-tool'), agentId: id, tool: z.string().min(1).max(80) }),
-	z.strictObject({
-		action: z.literal('add-channel'),
-		agentId: id,
-		channel: z.string().min(1).max(40)
-	}),
-	z.strictObject({
-		action: z.literal('remove-channel'),
-		agentId: id,
-		channel: z.string().min(1).max(40)
-	}),
-	z.strictObject({
-		action: z.literal('chat-message'),
-		agentId: id,
-		text: z.string().trim().min(1).max(2000)
-	}),
-	z.strictObject({
-		action: z.literal('draft-edit'),
-		id: uuid,
-		revision,
-		body: z.string().min(1).max(4000)
-	}),
-	z.strictObject({ action: z.literal('draft-send'), id: uuid, revision }),
-	z.strictObject({ action: z.literal('draft-discard'), id: uuid, revision })
-]);
-/** Same wire shape as the live owner drafts API, so the Hub client needs no mock branch. */
-const outgoingAction = z.discriminatedUnion('action', [
-	z.strictObject({
-		id: uuid,
-		revision,
-		action: z.literal('edit'),
-		message: z.strictObject({ body: z.string().min(1).max(4000) })
-	}),
-	z.strictObject({ id: uuid, revision, action: z.literal('discard') }),
-	z.strictObject({ id: uuid, revision, action: z.literal('send') })
-]);
-
 let shared: PersonalMockStore | undefined;
 
 /** One in-memory store per process, shared by the Hub personal API and the outgoing-drafts route. */
@@ -70,10 +24,7 @@ export function sharedPersonalMockStore(): PersonalMockStore {
 	return shared;
 }
 
-/**
- * The shared mock store when HARNESS_PERSONAL_MOCK=1 is allowed for this host, otherwise null.
- * A refused production request gets null, so the live path or a 503 handles it.
- */
+/** Shared mock store when HARNESS_PERSONAL_MOCK=1 is allowed for this host, otherwise null. */
 export function personalStoreFor(
 	privateEnv: Record<string, unknown>,
 	host: string
@@ -96,7 +47,17 @@ export async function servePersonal(request: Request, deps: PersonalApiDeps): Pr
 	const denied = await ownerGate(request, deps, 401);
 	if (denied) return denied;
 	const store = deps.store;
-	if (!store) {
+	if (!store) return serveLivePersonal(request, deps);
+	if (request.method === 'GET') return Response.json(store.snapshot(), { headers });
+	if (request.method !== 'POST') return error(405, 'method-not-allowed');
+	const parsed = await parseAction(request, personalAction);
+	if (parsed instanceof Response) return parsed;
+	return runStoreAction(() => applyMockAction(store, parsed));
+}
+
+async function serveLivePersonal(request: Request, deps: PersonalApiDeps): Promise<Response> {
+	const live = deps.bucket && deps.ownerId ? new HubPersonalStore(deps.bucket, deps.ownerId) : null;
+	if (!live) {
 		if (deps.allowLiveFallback && request.method === 'GET') {
 			return Response.json(
 				{
@@ -114,13 +75,11 @@ export async function servePersonal(request: Request, deps: PersonalApiDeps): Pr
 		}
 		return error(503, 'personal-unavailable');
 	}
-	if (request.method === 'GET') return Response.json(store.snapshot(), { headers });
+	if (request.method === 'GET') return Response.json(await live.snapshot(), { headers });
 	if (request.method !== 'POST') return error(405, 'method-not-allowed');
-	const body = await boundedJson(request);
-	if (body instanceof Response) return body;
-	const parsed = personalAction.safeParse(body);
-	if (!parsed.success) return error(400, 'invalid-request');
-	return runStoreAction(() => applyPersonalAction(store, parsed.data));
+	const parsed = await parseAction(request, personalAction);
+	if (parsed instanceof Response) return parsed;
+	return runAsyncStoreAction(() => applyLiveAction(live, parsed));
 }
 
 /** Outgoing drafts served from the mock store when mock mode is on. Mirrors the live owner route. */
@@ -134,14 +93,11 @@ export async function serveMockOutgoingDrafts(
 	if (!store) return error(503, 'drafts-unavailable');
 	if (request.method === 'GET') return Response.json(store.listDrafts(), { headers });
 	if (request.method !== 'POST') return error(405, 'method-not-allowed');
-	const body = await boundedJson(request);
-	if (body instanceof Response) return body;
-	const parsed = outgoingAction.safeParse(body);
-	if (!parsed.success) return error(400, 'invalid-request');
-	return runStoreAction(() => applyOutgoingAction(store, parsed.data));
+	const parsed = await parseAction(request, outgoingAction);
+	if (parsed instanceof Response) return parsed;
+	return runStoreAction(() => applyOutgoingAction(store, parsed));
 }
 
-/** Signed out gets `signedOut` (401 for the Personal API, 403 like the live drafts route). */
 async function ownerGate(
 	request: Request,
 	deps: PersonalApiDeps,
@@ -155,22 +111,26 @@ async function ownerGate(
 	return null;
 }
 
-async function boundedJson(request: Request): Promise<unknown> {
+async function parseAction<T extends z.ZodType>(
+	request: Request,
+	schema: T
+): Promise<z.infer<T> | Response> {
+	let body: unknown;
 	try {
-		const text = await readOverviewText(request, MAX_BODY_BYTES);
-		return JSON.parse(text) as unknown;
+		body = JSON.parse(await readOverviewText(request, MAX_BODY_BYTES)) as unknown;
 	} catch (cause) {
-		if (cause instanceof SyntaxError) return error(400, 'invalid-request');
-		return hubHttpFailure(cause);
+		return cause instanceof SyntaxError ? error(400, 'invalid-request') : hubHttpFailure(cause);
 	}
+	const parsed = schema.safeParse(body);
+	return parsed.success ? parsed.data : error(400, 'invalid-request');
 }
 
-function applyPersonalAction(store: PersonalMockStore, input: z.infer<typeof personalAction>) {
+function applyMockAction(store: PersonalMockStore, input: z.infer<typeof personalAction>) {
 	switch (input.action) {
 		case 'set-scope':
 			return { scope: store.setScope(input.scope) };
 		case 'create-agent':
-			store.createAgent({ name: input.name, scope: input.scope });
+			store.createAgent(input);
 			return store.snapshot();
 		case 'add-tool':
 			store.addTool(input.agentId, input.tool);
@@ -196,22 +156,50 @@ function applyPersonalAction(store: PersonalMockStore, input: z.infer<typeof per
 	}
 }
 
+async function applyLiveAction(store: HubPersonalStore, input: z.infer<typeof personalAction>) {
+	switch (input.action) {
+		case 'set-scope':
+			return store.setScope(input.scope);
+		case 'create-agent':
+			return store.createAgent(input);
+		case 'add-tool':
+			return store.addTool(input.agentId, input.tool);
+		case 'add-channel':
+			return store.addChannel(input.agentId, input.channel);
+		case 'remove-channel':
+			return store.removeChannel(input.agentId, input.channel);
+		default:
+			return error(503, 'personal-unavailable');
+	}
+}
+
 function applyOutgoingAction(store: PersonalMockStore, input: z.infer<typeof outgoingAction>) {
 	if (input.action === 'edit') return store.editDraft(input.id, input.revision, input.message.body);
 	if (input.action === 'discard') return store.discardDraft(input.id, input.revision);
 	return store.sendDraft(input.id, input.revision);
 }
 
+function mapStoreError(cause: unknown): Response {
+	if (cause instanceof PersonalMockStoreError && cause.kind === 'not-found')
+		return error(404, 'not-found');
+	if (cause instanceof PersonalMockStoreError && cause.kind === 'revision-conflict')
+		return error(409, 'revision-conflict');
+	throw cause;
+}
+
 function runStoreAction(run: () => unknown): Response {
 	try {
 		return Response.json(run(), { headers });
 	} catch (cause) {
-		if (cause instanceof PersonalMockStoreError && cause.kind === 'not-found') {
-			return error(404, 'not-found');
-		}
-		if (cause instanceof PersonalMockStoreError && cause.kind === 'revision-conflict') {
-			return error(409, 'revision-conflict');
-		}
-		throw cause;
+		return mapStoreError(cause);
+	}
+}
+
+async function runAsyncStoreAction(run: () => Promise<unknown>): Promise<Response> {
+	try {
+		const value = await run();
+		return value instanceof Response ? value : Response.json(value, { headers });
+	} catch (cause) {
+		return mapStoreError(cause);
 	}
 }

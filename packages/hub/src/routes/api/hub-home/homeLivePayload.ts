@@ -16,6 +16,7 @@ const text = (max: number) =>
 const short = text(200);
 const time = z.string().datetime();
 const count = z.number().int().min(0).max(1_000_000);
+const area = z.enum(['work', 'personal']).optional();
 
 const row = z.object({
 	key: text(300),
@@ -43,6 +44,7 @@ const row = z.object({
 
 const project = z.object({
 	agent: short,
+	area,
 	running: count,
 	totalRows: count.optional(),
 	blockedRows: count.optional(),
@@ -60,6 +62,7 @@ const board = z.object({
 			z.object({
 				column: boardColumn,
 				project: short,
+				area,
 				row,
 				priority: z.enum(['urgent', 'normal', 'low']).optional(),
 				due: time.nullish(),
@@ -81,7 +84,9 @@ const board = z.object({
 		)
 		.max(8000),
 	counts: z
-		.array(z.object({ project: short, todo: count, progress: count, blocked: count, done: count }))
+		.array(
+			z.object({ project: short, area, todo: count, progress: count, blocked: count, done: count })
+		)
 		.max(400)
 });
 

@@ -59,19 +59,22 @@
 			{
 				"name": "HubAgentDetailPage.onAddTool",
 				"type": "() => void",
-				"required": true,
+				"required": false,
+				"default": "undefined (omitted)",
 				"description": "Callback invoked when clicking Give a tool."
 			},
 			{
 				"name": "HubAgentDetailPage.onAddChannel",
 				"type": "() => void",
-				"required": true,
+				"required": false,
+				"default": "undefined (omitted)",
 				"description": "Callback invoked when clicking Add to channel."
 			},
 			{
 				"name": "HubAgentDetailPage.onRemoveChannel",
 				"type": "(channelId: string) => Promise<void>",
-				"required": true,
+				"required": false,
+				"default": "undefined (omitted)",
 				"description": "Async callback invoked with a channel ID when removing an agent from a channel."
 			},
 			{

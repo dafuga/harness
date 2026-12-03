@@ -1,0 +1,295 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.module.projects-sessions-hub-personal-store",
+	"uid": "u_btcrbmwhm5",
+	"kind": "module",
+	"title": "hubPersonalStore",
+	"responsibility": "Owns the hubPersonalStore library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/lib/projects-sessions/hubPersonalStore.ts",
+			"packages/hub/src/lib/projects-sessions/hubPersonalStore.types.ts"
+		],
+		"symbols": [
+			"HubPersonalStore",
+			"HubPersonalStore.constructor",
+			"HubPersonalStore.snapshot",
+			"HubPersonalStore.setScope",
+			"HubPersonalStore.createAgent",
+			"HubPersonalStore.addTool",
+			"HubPersonalStore.addChannel",
+			"HubPersonalStore.removeChannel",
+			"PersonalBucket",
+			"CreateLiveAgentInput",
+			"PersistedPersonalState",
+			"LivePersonalSnapshot"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubPersonalStore.constructor.bucket",
+				"type": "PersonalBucket",
+				"required": true
+			},
+			{
+				"name": "HubPersonalStore.constructor.ownerId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubPersonalStore.setScope.scope",
+				"type": "PersonalScope",
+				"required": true
+			},
+			{
+				"name": "HubPersonalStore.createAgent.input",
+				"type": "CreateLiveAgentInput",
+				"required": true
+			},
+			{
+				"name": "HubPersonalStore.addTool.agentId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubPersonalStore.addTool.tool",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubPersonalStore.addChannel.agentId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubPersonalStore.addChannel.channel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubPersonalStore.removeChannel.agentId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubPersonalStore.removeChannel.channel",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubPersonalStore.snapshot",
+				"type": "Promise<LivePersonalSnapshot>"
+			},
+			{
+				"name": "HubPersonalStore.setScope",
+				"type": "Promise<LivePersonalSnapshot>"
+			},
+			{
+				"name": "HubPersonalStore.createAgent",
+				"type": "Promise<LivePersonalSnapshot>"
+			},
+			{
+				"name": "HubPersonalStore.addTool",
+				"type": "Promise<LivePersonalSnapshot>"
+			},
+			{
+				"name": "HubPersonalStore.addChannel",
+				"type": "Promise<LivePersonalSnapshot>"
+			},
+			{
+				"name": "HubPersonalStore.removeChannel",
+				"type": "Promise<LivePersonalSnapshot>"
+			}
+		],
+		"errors": [
+			{
+				"name": "PersonalMockStoreError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "HubPersonalStore.snapshot",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubPersonalStore.snapshot",
+						"type": "Promise<LivePersonalSnapshot>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HubPersonalStore.setScope",
+				"inputs": [
+					{
+						"name": "HubPersonalStore.setScope.scope",
+						"type": "PersonalScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubPersonalStore.setScope",
+						"type": "Promise<LivePersonalSnapshot>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HubPersonalStore.createAgent",
+				"inputs": [
+					{
+						"name": "HubPersonalStore.createAgent.input",
+						"type": "CreateLiveAgentInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubPersonalStore.createAgent",
+						"type": "Promise<LivePersonalSnapshot>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HubPersonalStore.addTool",
+				"inputs": [
+					{
+						"name": "HubPersonalStore.addTool.agentId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HubPersonalStore.addTool.tool",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubPersonalStore.addTool",
+						"type": "Promise<LivePersonalSnapshot>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HubPersonalStore.addChannel",
+				"inputs": [
+					{
+						"name": "HubPersonalStore.addChannel.agentId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HubPersonalStore.addChannel.channel",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubPersonalStore.addChannel",
+						"type": "Promise<LivePersonalSnapshot>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HubPersonalStore.removeChannel",
+				"inputs": [
+					{
+						"name": "HubPersonalStore.removeChannel.agentId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HubPersonalStore.removeChannel.channel",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubPersonalStore.removeChannel",
+						"type": "Promise<LivePersonalSnapshot>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "HubPersonalStore.constructor",
+				"inputs": [
+					{
+						"name": "HubPersonalStore.constructor.bucket",
+						"type": "PersonalBucket",
+						"required": true
+					},
+					{
+						"name": "HubPersonalStore.constructor.ownerId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubPersonalStore.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.module.projects-sessions-personal-mock-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.projects-sessions-personal-mock-store-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/lib/projects-sessions/hubPersonalStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/lib/projects-sessions/hubPersonalStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

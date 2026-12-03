@@ -104,7 +104,7 @@ export function mergedAgentSummaries(
 		byId.set(agent.id, {
 			id: agent.id,
 			name: agent.name,
-			area: 'work',
+			area: agent.area ?? 'work',
 			status: workAgentStatus(agent.state),
 			activity: agent.question ? `Asked: ${agent.question}` : agent.task || 'Idle',
 			followsLabel: ''

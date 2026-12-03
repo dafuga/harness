@@ -36,11 +36,6 @@ export function nativePersonalActions(
 		async setScope(scope) {
 			writeStoredScope(storage, 'owner', scope);
 		},
-		async createAgent() {},
-		async addTool() {},
-		async addChannel() {},
-		async removeChannel() {},
-		async sendChat() {},
 		async editDraft(id, revision, body) {
 			const bridge = outgoing();
 			if (!bridge) return;

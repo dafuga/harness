@@ -62,7 +62,8 @@
 			{
 				"name": "HubPersonalChatOverlay.onSendMessage",
 				"type": "(agentId: string, text: string) => Promise<void>",
-				"required": true,
+				"required": false,
+				"default": "undefined (omitted)",
 				"description": "Async callback invoked with the agent id and trimmed message text when submitting the composer."
 			},
 			{

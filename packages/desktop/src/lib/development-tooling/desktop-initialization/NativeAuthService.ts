@@ -11,6 +11,7 @@ import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-ov
 
 /** The owner-only Hub overview; only the verified native account of this device may read it. */
 const overviewPath = '/api/tracker-overview';
+const personalPath = '/api/hub-personal';
 const unavailableOverview: OverviewSnapshot = { status: 'unavailable' };
 
 /** Only a complete overview is shown; any other answer reads as unavailable, with no rows. */
@@ -36,9 +37,10 @@ async function readOverview(options: AuthOptions): Promise<OverviewSnapshot> {
 	}
 }
 
-/** A fixed route, using only the current native account in the main process. */
-async function outgoingDrafts(
+/** A fixed Hub route, using only the current native account in the main process. */
+async function accountJsonRoute(
 	{ http, store }: AuthOptions,
+	path: string,
 	input: Record<string, unknown>,
 	isCurrent: () => boolean
 ): Promise<unknown> {
@@ -49,10 +51,21 @@ async function outgoingDrafts(
 	const request = Object.keys(input).length
 		? { method: 'POST', body: JSON.stringify(input) }
 		: undefined;
-	const response = await http.request(homeOutgoingPath, credential, request);
+	const response = await http.request(path, credential, request);
 	const result: unknown = await response.json();
 	if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
 	return result;
+}
+
+async function readAskDesign(
+	{ http, store }: AuthOptions,
+	id: string,
+	isCurrent: () => boolean
+): Promise<DesignCanvasData | null> {
+	if (!/^[a-f0-9]{64}$/.test(id)) return null;
+	const session = store.generation;
+	const value = await http.json(`/api/hub-home/design?id=${id}`);
+	return isCurrent() && store.generation === session ? (value as DesignCanvasData) : null;
 }
 
 export class NativeAuthService {
@@ -98,20 +111,17 @@ export class NativeAuthService {
 		return readOverview(this.options);
 	}
 
-	async homeAskDesign(id: string): Promise<DesignCanvasData | null> {
-		if (!/^[a-f0-9]{64}$/.test(id)) return null;
+	homeAskDesign(id: string): Promise<DesignCanvasData | null> {
 		const generation = this.generation;
-		const { http, store } = this.options;
-		const session = store.generation;
-		const value = await http.json(`/api/hub-home/design?id=${id}`);
-		return this.generation === generation && store.generation === session
-			? (value as DesignCanvasData)
-			: null;
+		return readAskDesign(this.options, id, () => this.generation === generation);
 	}
-
 	outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
 		const generation = this.generation;
-		return outgoingDrafts(this.options, input, () => this.generation === generation);
+		return accountJsonRoute(this.options, homeOutgoingPath, input, () => this.generation === generation);
+	}
+	homePersonal(input: Record<string, unknown>): Promise<unknown> {
+		const generation = this.generation;
+		return accountJsonRoute(this.options, personalPath, input, () => this.generation === generation);
 	}
 
 	private serial(action: () => Promise<NativeHostedStatus>): Promise<NativeHostedStatus> {

@@ -12,11 +12,13 @@ import type {
 	PersonalWorkspaceSnapshot
 } from './hubPersonalWorkspace.types';
 
-export {
+import {
 	buildAgentDetail,
 	defaultChannelOptions,
 	mergedAgentSummaries
 } from './hubPersonalAgentsProjection';
+
+export { buildAgentDetail, defaultChannelOptions, mergedAgentSummaries };
 
 const CHANNELS = new Set([
 	'gmail',
@@ -28,18 +30,15 @@ const CHANNELS = new Set([
 	'post'
 ]);
 
-/** Converts a store draft into the shared HomeOutgoingDraft shape used by HubSendCard. */
 export function toOutgoingDraft(draft: PersonalWorkspaceDraft): HomeOutgoingDraft {
 	const channel = (
 		CHANNELS.has(draft.channel) ? draft.channel : 'imessage'
 	) as HomeOutgoingDraft['message']['channel'];
-	const status = draft.status === 'failed' ? 'draft' : draft.status;
-	const delivery = draft.status === 'failed' ? 'failed' : 'idle';
 	return {
 		id: draft.id,
 		revision: draft.revision,
-		status,
-		delivery,
+		status: draft.status === 'failed' ? 'draft' : draft.status,
+		delivery: draft.status === 'failed' ? 'failed' : 'idle',
 		reason: draft.failureReason ?? undefined,
 		receipt: draft.receipt ? { url: draft.receipt.url } : null,
 		message: {
@@ -53,58 +52,52 @@ export function toOutgoingDraft(draft: PersonalWorkspaceDraft): HomeOutgoingDraf
 	};
 }
 
-/** Global alerts always count both Work and Personal so nothing is hidden by the switch. */
 export function buildGlobalAlerts(
 	view: HomeView,
 	personal: PersonalWorkspaceSnapshot | null
 ): HubGlobalAlerts {
 	const machines = view.computers?.snapshot?.liveOverview?.machines ?? [];
-	const overloaded = machines.filter((machine) => machine.status === 'overloaded').length;
-	const openReplies = (personal?.replyTasks ?? []).filter((task) => task.column !== 'done').length;
+	const openReplies = (personal?.replyTasks ?? []).filter((t) => t.column !== 'done').length;
 	const dueLive = (view.reminders ?? []).filter((r) => Date.parse(r.at) <= view.now).length;
 	const duePersonal = (personal?.reminders ?? []).filter(
 		(r) => Date.parse(r.dueAt) <= view.now
 	).length;
 	return {
-		overloaded,
+		overloaded: machines.filter((m) => m.status === 'overloaded').length,
 		needsYou: view.openAsks.length + openReplies,
 		remindersDue: dueLive + duePersonal
 	};
 }
 
-function countByScope(agents: readonly PersonalWorkspaceAgent[], scope: HubArea): number {
-	return agents.filter((agent) => agent.scope === scope).length;
-}
-
-function liveWorkTotals(view: HomeView) {
-	const live = view.computers?.snapshot?.liveOverview;
-	const projects = live ? live.projects : [];
+function liveAreaTotals(view: HomeView) {
+	const projects = view.computers?.snapshot?.liveOverview?.projects ?? [];
+	const sum = (area: HubArea, field: 'blocked' | 'in_progress') =>
+		projects
+			.filter((p) => (p.area ?? 'work') === area)
+			.reduce((total, p) => total + p.counts[field], 0);
 	return {
-		blocked: projects.reduce((sum, entry) => sum + entry.counts.blocked, 0),
-		progress: projects.reduce((sum, entry) => sum + entry.counts.in_progress, 0)
+		workBlocked: sum('work', 'blocked'),
+		personalBlocked: sum('personal', 'blocked'),
+		workProgress: sum('work', 'in_progress'),
+		personalProgress: sum('personal', 'in_progress')
 	};
 }
 
-/** Builds the four scoped Home dashboard tiles (Needs you, Blocked, In progress, Agents). */
 export function buildDashboardTiles(
 	view: HomeView,
 	personal: PersonalWorkspaceSnapshot | null
 ): HubDashboardTile[] {
-	const totals = liveWorkTotals(view);
-	const replyTasks = personal ? personal.replyTasks : [];
-	const personalList = personal ? personal.agents : [];
-	const openReplies = replyTasks.filter((task) => task.column !== 'done').length;
-	const workAgents = view.agents?.length || countByScope(personalList, 'work');
+	const t = liveAreaTotals(view);
+	const openReplies = (personal?.replyTasks ?? []).filter((x) => x.column !== 'done').length;
+	const workAsks = view.openAsks.filter((a) => a.area !== 'personal').length;
+	const personalAsks = view.openAsks.length - workAsks;
+	const agents = mergedAgentSummaries(view, personal);
+	const workAgents = agents.filter((a) => a.area === 'work').length;
 	return [
-		{ id: 'needs-you', label: 'Needs you', work: view.openAsks.length, personal: openReplies },
-		{ id: 'blocked', label: 'Blocked', work: totals.blocked, personal: 0 },
-		{ id: 'in-progress', label: 'In progress', work: totals.progress, personal: 0 },
-		{
-			id: 'agents',
-			label: 'Agents',
-			work: workAgents,
-			personal: countByScope(personalList, 'personal')
-		}
+		{ id: 'needs-you', label: 'Needs you', work: workAsks, personal: personalAsks + openReplies },
+		{ id: 'blocked', label: 'Blocked', work: t.workBlocked, personal: t.personalBlocked },
+		{ id: 'in-progress', label: 'In progress', work: t.workProgress, personal: t.personalProgress },
+		{ id: 'agents', label: 'Agents', work: workAgents, personal: agents.length - workAgents }
 	];
 }
 
@@ -122,40 +115,65 @@ function liveReminderEntries(view: HomeView): HubCalendarEntry[] {
 
 function personalCalendarEntries(personal: PersonalWorkspaceSnapshot | null): HubCalendarEntry[] {
 	if (!personal) return [];
-	const reminders: HubCalendarEntry[] = personal.reminders.map((item) => ({
-		id: item.id,
-		title: item.title,
-		at: item.dueAt,
-		area: item.scope,
-		kind: 'reminder',
-		context: item.context ?? (item.scope === 'personal' ? 'Chores' : 'Work')
-	}));
-	const events: HubCalendarEntry[] = personal.calendarItems.map((item) => ({
-		id: item.id,
-		title: item.title,
-		at: item.startsAt,
-		area: item.scope,
-		kind: 'task',
-		context: item.context ?? (item.scope === 'personal' ? 'Personal' : 'Work')
-	}));
-	return [...reminders, ...events];
+	return [
+		...personal.reminders.map((i) => ({
+			id: i.id,
+			title: i.title,
+			at: i.dueAt,
+			area: i.scope,
+			kind: 'reminder' as const,
+			context: i.context ?? (i.scope === 'personal' ? 'Chores' : 'Work')
+		})),
+		...personal.calendarItems.map((i) => ({
+			id: i.id,
+			title: i.title,
+			at: i.startsAt,
+			area: i.scope,
+			kind: 'task' as const,
+			context: i.context ?? (i.scope === 'personal' ? 'Personal' : 'Work')
+		}))
+	];
 }
 
-/** Combines live Hub reminders and personal reminders/calendar items into calendar entries. */
+function liveTaskDueEntries(view: HomeView): HubCalendarEntry[] {
+	const cards = view.computers?.snapshot?.liveOverview?.board?.cards ?? [];
+	const reminded = new Set((view.reminders ?? []).map((r) => r.itemId));
+	return cards
+		.filter((c) => c.column !== 'done' && Boolean(c.due) && !reminded.has(c.row.itemId))
+		.map((c) => ({
+			id: `due-${c.row.itemId}`,
+			title: c.row.title,
+			at: c.due!,
+			area: c.area ?? 'work',
+			kind: 'task' as const,
+			context: c.project
+		}));
+}
+
 export function mergedCalendarEntries(
 	view: HomeView,
 	personal: PersonalWorkspaceSnapshot | null
 ): HubCalendarEntry[] {
-	return [...liveReminderEntries(view), ...personalCalendarEntries(personal)];
+	return [
+		...liveReminderEntries(view),
+		...liveTaskDueEntries(view),
+		...personalCalendarEntries(personal)
+	];
 }
 
+const HISTORY_LABELS: Record<string, string> = {
+	edited: 'You edited the text',
+	sent: 'You sent the reply',
+	discarded: 'You discarded the reply'
+};
+
 function historyText(kind: string, agentName: string, override?: string): string {
-	if (override) return override;
-	if (kind === 'created') return `${agentName} drafted the reply`;
-	if (kind === 'edited') return 'You edited the text';
-	if (kind === 'sent') return 'You sent the reply';
-	if (kind === 'discarded') return 'You discarded the reply';
-	return 'Delivery failed';
+	return (
+		override ??
+		(kind === 'created'
+			? `${agentName} drafted the reply`
+			: (HISTORY_LABELS[kind] ?? 'Delivery failed'))
+	);
 }
 
 function toReplyPair(
@@ -177,25 +195,22 @@ function toReplyPair(
 			at: item.receivedAt ?? rawDraft.history[0]?.at ?? 'Today',
 			text: item.receivedBody ?? `Waiting on your reply to ${rawDraft.to}.`
 		},
-		history: rawDraft.history.map((entry) => ({
-			at: entry.at.slice(11, 16) || entry.at,
-			text: historyText(entry.kind, agentName, entry.text)
+		history: rawDraft.history.map((e) => ({
+			at: e.at.slice(11, 16) || e.at,
+			text: historyText(e.kind, agentName, e.text)
 		}))
 	};
 	return { task, draft: toOutgoingDraft(rawDraft), area };
 }
 
-/** Builds HubReplyTask view records paired with HomeOutgoingDraft for list cards and detail. */
 export function buildReplyPairs(
 	personal: PersonalWorkspaceSnapshot | null
 ): Array<{ task: HubReplyTask; draft: HomeOutgoingDraft; area: HubArea }> {
 	if (!personal) return [];
-	const agents = new Map(personal.agents.map((agent) => [agent.id, agent]));
-	const drafts = new Map(personal.drafts.map((draft) => [draft.id, draft]));
-	const pairs: Array<{ task: HubReplyTask; draft: HomeOutgoingDraft; area: HubArea }> = [];
-	for (const item of personal.replyTasks) {
+	const agents = new Map(personal.agents.map((a) => [a.id, a]));
+	const drafts = new Map(personal.drafts.map((d) => [d.id, d]));
+	return personal.replyTasks.flatMap((item) => {
 		const rawDraft = drafts.get(item.draftId);
-		if (rawDraft) pairs.push(toReplyPair(item, rawDraft, agents.get(item.agentId)));
-	}
-	return pairs;
+		return rawDraft ? [toReplyPair(item, rawDraft, agents.get(item.agentId))] : [];
+	});
 }

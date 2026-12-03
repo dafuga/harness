@@ -4,6 +4,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import type { HubScope } from '../../../lib/projects-sessions/hub-home/hubScope.types';
 	import { startColumn } from './hubColumnStart';
 	import type { BoardColumnId } from './hubHomeBoardView.types';
 	import { boardView } from './hubHomeBoardView';
@@ -20,11 +21,13 @@
 
 	let {
 		view,
+		scope,
 		open,
 		send,
 		receipt
 	}: {
 		view: HomeView;
+		scope?: HubScope;
 		open: OpenHomeSection;
 		send: SendHomeChat;
 		receipt: (id: string) => Promise<HomeChatReceipt>;
@@ -40,7 +43,7 @@
 	const swipe = boardColumnSwipe(() => column, choose);
 	/** A confirmed answer leaves the board at once, before the next reading drops its question. */
 	const asks = $derived(view.openAsks.filter((ask) => !chat?.answers.get(askKey(ask))?.dismissed));
-	const board = $derived(boardView(live, asks, { project, search }));
+	const board = $derived(boardView(live, asks, { project, search, scope }));
 	/** A phone shows one column: the one picked, else Needs you while a question is open. */
 	const column = $derived.by(() => {
 		if (chosen) return chosen;
@@ -177,6 +180,7 @@
 						label={`${entry.label} tasks`}
 						now={view.now}
 						{show}
+						{scope}
 					/>
 				{:else}<hx-p class="hb-empty">{emptyColumn(entry.id, search)}</hx-p>{/if}
 				{#if entry.total > entry.cards.length}<hx-p class="hb-empty"

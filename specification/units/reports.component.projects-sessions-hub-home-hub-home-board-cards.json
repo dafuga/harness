@@ -47,6 +47,13 @@
 				"type": "(key: string, trigger: HTMLElement) => void",
 				"required": true,
 				"description": "Opens a task by row key and retains its triggering element."
+			},
+			{
+				"name": "HubHomeBoardCards.scope",
+				"type": "HubScope",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Active Work/Personal/Both scope forwarded to each card to show area tags in Both view."
 			}
 		],
 		"outputs": [
@@ -84,6 +91,11 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
 			"via": "import",
 			"origin": "derived"
 		}

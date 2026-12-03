@@ -32,6 +32,7 @@ import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-ov
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
+	HomePersonalSource,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
@@ -166,6 +167,7 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	/** The signed-in account's preview of a design attached to an open Tracker ask. */
 	homeAskDesign?(input: { id: string }): Promise<DesignCanvasData | null>;
 	homeOutgoing?: HomeOutgoingSource;
+	homePersonal?: HomePersonalSource;
 	homeChat?(input: HomeChatInput): Promise<HomeChatReceipt>;
 	/** Direct inbox access on this Mac through the trusted local transport. */
 	trackerInbox?: TrackerInboxSource;

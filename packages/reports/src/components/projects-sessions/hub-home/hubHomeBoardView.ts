@@ -1,5 +1,8 @@
 // @harness-uid u_ycw5bvew23
 import { homeBoardColumn } from '$reports/lib/projects-sessions/hub-home/homeBoardCards';
+import type { HubArea, HubScope } from '../../../lib/projects-sessions/hub-home/hubScope.types';
+
+const matchesScope = (area: HubArea, scope: HubScope) => scope === 'both' || area === scope;
 import type {
 	HomeBoard,
 	HomeBoardCard
@@ -25,75 +28,104 @@ export const boardColumns: { id: View.BoardColumnId; label: string }[] = [
 	{ id: 'done', label: 'Done' }
 ];
 
-/** An older Mac sends only rows in motion: one card per item, from its most pressing row. */
 function cardsFromRows(live: HomeLiveOverview): HomeBoardCard[] {
 	const seen = new Set<string>();
-	return live.projects.flatMap((project) =>
-		project.rows.flatMap((row) => {
-			// A finished run of unfinished work says nothing about where the item is now.
+	return live.projects.flatMap((p) =>
+		p.rows.flatMap((row) => {
 			if (seen.has(row.itemId) || (row.state === 'finished' && row.status !== 'done')) return [];
 			seen.add(row.itemId);
-			return [{ column: homeBoardColumn(row), project: project.agent, row }];
+			return [
+				{ column: homeBoardColumn(row), project: p.agent, ...(p.area && { area: p.area }), row }
+			];
 		})
 	);
 }
 
-/** Items the Mac counted but did not send, per drawn column. Every open question is listed. */
 function unsentTotal(
 	board: HomeBoard,
 	asks: HomeOpenAsk[],
-	project: string,
+	filter: { project: string; scope: HubScope },
 	column: View.BoardColumnId
 ): number {
 	if (column === 'needs') return 0;
+	const { project, scope } = filter;
 	const sentAs = column === 'waiting' ? 'blocked' : column;
 	const unsent = board.counts
-		.filter((count) => !project || count.project === project)
-		.reduce((sum, count) => {
-			const sent = board.cards.filter((c) => c.project === count.project && c.column === sentAs);
-			return sum + Math.max(0, count[sentAs] - sent.length);
+		.filter((e) => matchesScope(e.area ?? 'work', scope) && (!project || e.project === project))
+		.reduce((sum, e) => {
+			const sent = board.cards.filter(
+				(c) =>
+					c.project === e.project &&
+					(c.area ?? 'work') === (e.area ?? 'work') &&
+					c.column === sentAs
+			);
+			return sum + Math.max(0, e[sentAs] - sent.length);
 		}, 0);
 	if (column !== 'waiting') return unsent;
-	/** A question past the card limit was counted as blocked, and is listed under Needs you. */
-	const listed = new Set(board.cards.map((card) => card.row.itemId));
+	const listed = new Set(board.cards.map((c) => c.row.itemId));
 	const moved = asks.filter(
-		(ask) => !listed.has(ask.itemId) && (!project || ask.agentName === project)
+		(a) =>
+			!listed.has(a.itemId) &&
+			matchesScope(a.area ?? 'work', scope) &&
+			(!project || a.agentName === project)
 	);
 	return Math.max(0, unsent - moved.length);
 }
-
-/** Open tasks an older Mac counted but sent no row for. */
-function unlisted(older: HomeLiveOverview | undefined, project: string, listed: number) {
+function unlisted(
+	older: HomeLiveOverview | undefined,
+	filter: { project: string; scope: HubScope },
+	listed: number
+) {
 	const open = (older?.projects ?? [])
-		.filter((entry) => !project || entry.agent === project)
-		.reduce((sum, entry) => sum + entry.counts.open, 0);
+		.filter(
+			(e) =>
+				matchesScope(e.area ?? 'work', filter.scope) &&
+				(!filter.project || e.agent === filter.project)
+		)
+		.reduce((sum, e) => sum + e.counts.open, 0);
 	return Math.max(0, open - listed);
 }
 
-/** @pure The columns for one project filter and search, with honest counts. */
+function matchesCard(card: View.BoardViewCard, project: string, query: string): boolean {
+	if (project && card.project !== project) return false;
+	if (!query) return true;
+	return `${card.row.title} ${card.project} ${card.row.itemId}`.toLowerCase().includes(query);
+}
+
+function scopedBoardCards(
+	live: HomeLiveOverview | undefined,
+	asks: HomeOpenAsk[],
+	scope: HubScope
+) {
+	const scopedAsks = asks.filter((a) => matchesScope(a.area ?? 'work', scope));
+	const raw = live?.board?.cards ?? (live ? cardsFromRows(live) : []);
+	return {
+		scopedAsks,
+		cards: askedCards(raw, scopedAsks).filter((c) => matchesScope(c.area ?? 'work', scope))
+	};
+}
+
+/** @pure The columns for one scope, project filter and search, with honest counts. */
 export function boardView(
 	live: HomeLiveOverview | undefined,
 	asks: HomeOpenAsk[],
 	filter: View.BoardFilter
 ): View.BoardView {
-	const { project, search } = filter;
+	const { project, search, scope = 'both' } = filter;
 	const full = live?.board;
-	const cards = askedCards(full?.cards ?? (live ? cardsFromRows(live) : []), asks);
+	const { scopedAsks, cards } = scopedBoardCards(live, asks, scope);
 	const query = search.trim().toLowerCase();
-	const matches = (card: View.BoardViewCard) =>
-		(!project || card.project === project) &&
-		(!query ||
-			`${card.row.title} ${card.project} ${card.row.itemId}`.toLowerCase().includes(query));
 	const columns = boardColumns.map(({ id, label }) => {
-		const shown = cards.filter((card) => card.column === id && matches(card));
-		const unsent = query || !full ? 0 : unsentTotal(full, asks, project, id);
+		const shown = cards.filter((card) => card.column === id && matchesCard(card, project, query));
+		const unsent = query || !full ? 0 : unsentTotal(full, scopedAsks, { project, scope }, id);
 		return { id, label, cards: shown, total: shown.length + unsent };
 	});
 	const totals = new Map<string, number>();
 	for (const card of cards)
 		if (card.column !== 'done') totals.set(card.project, (totals.get(card.project) ?? 0) + 1);
-	const todo = cards.filter((card) => card.column === 'todo' && matches(card)).length;
-	/** A live overview without a board comes from an older Mac. */
+	const todo = cards.filter(
+		(card) => card.column === 'todo' && matchesCard(card, project, query)
+	).length;
 	const older = live && !full ? live : undefined;
 	return {
 		columns,
@@ -102,7 +134,7 @@ export function boardView(
 			.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)),
 		open: [...totals.values()].reduce((sum, total) => sum + total, 0),
 		partial: Boolean(older),
-		unlistedOpen: unlisted(older, project, todo)
+		unlistedOpen: unlisted(older, { project, scope }, todo)
 	};
 }
 
@@ -130,7 +162,6 @@ const computerStates = {
 	overloaded: 'Overloaded',
 	offline: 'Offline'
 } as const;
-
 const resourceNumber = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
 const pressureLabel = {
 	normal: 'Normal pressure',

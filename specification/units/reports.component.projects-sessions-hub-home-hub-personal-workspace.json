@@ -179,6 +179,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.projects-sessions-hub-home-chat-context",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-calendar-page",
 			"via": "import",
 			"origin": "derived"
@@ -250,6 +255,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-dock-request",
 			"via": "import",
 			"origin": "derived"
 		},

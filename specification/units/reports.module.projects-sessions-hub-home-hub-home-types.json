@@ -30,6 +30,7 @@
 			"HomeTrackerProject",
 			"HomeProviderPreference",
 			"OwnerHomeSnapshot",
+			"HomePersonalSource",
 			"TrackerHomeSource",
 			"OpenHomeSection",
 			"SendHomeChat",
@@ -73,6 +74,11 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
 			"via": "import",
 			"origin": "derived"
 		},

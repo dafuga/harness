@@ -1,6 +1,7 @@
 // @harness-uid u_ycw5bvew23
 import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { HubScope } from '../../../lib/projects-sessions/hub-home/hubScope.types';
 
 /**
  * The columns Home draws. The Mac still sends one 'blocked' column; here it is split into the
@@ -18,6 +19,8 @@ export interface BoardFilter {
 	/** Empty for every project. */
 	project: string;
 	search: string;
+	/** Work, Personal, or Both. Defaults to Both when omitted. */
+	scope?: HubScope;
 }
 
 export interface BoardViewColumn {
