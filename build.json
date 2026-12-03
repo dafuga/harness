@@ -2920,7 +2920,16 @@
         "task": "build-3ftqh5bz1w-icon-action",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-3ftqh5bz1w-icon-action for hub.component.shared-primitives-icon-action at 88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.01280355833333336
+          }
+        ],
         "module": "hub.component.shared-primitives-icon-action",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb"
       },
