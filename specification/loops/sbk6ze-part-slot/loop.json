@@ -1,0 +1,67 @@
+{
+	"name": "sbk6ze-part-slot",
+	"goal": "A part whose crop pieces surround another part takes that part as a slot, so the page can place it inside as the design does",
+	"createdAt": "2026-12-03T03:21:02.519Z",
+	"updatedAt": "2026-12-03T03:33:48.038Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T03:21:43.853Z",
+			"evidence": "Rebuild of run 108: HubListDetailPage refused on one order row. The design draws Add item entry (e79) between To do list's heading (e76) and list (e82), but the plan makes them two finished parts, so the page can only place the field above or below the whole To do list. Expected: the To do list leaves that place open and the page fills it."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T03:22:24.412Z",
+			"evidence": "The real-plan fixture (part-tester-fixtures) already holds To do list cropped at e76+e82 around Add item entry e79, but no standard test asserts on a crop whose pieces surround another part: build-part-rows.test.ts checks rows only, build-task-judge.test.ts briefs single-root parts, and part-tester-check.e2e.test.ts judges one Item row. Reusable change: assert slots and passes on the real plan rows, the two briefs and the contract input, and judge a fixture To do list that keeps, misplaces or drops the part it is passed."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T03:25:44.046Z",
+			"evidence": "1102aa739: 7 of 21 fail by assertion on the committed tests. Rows: expected undefined to deeply equal [ { part: 'Add item entry', …(2) } ]. Briefs: no 'Slot:' or 'Slots:' paragraph. Tester: the fixture To do list that drops or misplaces what it is passed exits 0 (expected +0 to be 1), and no slot picture is taken."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T03:33:08.588Z",
+			"evidence": "6f9433ec4: buildPartSlots finds a part cropped at several pieces of one parent around another part's whole crop that it does not compose and that shares a composer; rows carry slots and passes; buildSlotBrief words both briefs and the contract input; the tester's partSlots passes a marker snippet and judges it visible and in design order. Red was re-recorded at d4e331adc: 1102aa739 was amended before the fix because the misplaced case named a button shown seven times."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T03:33:48.038Z",
+			"evidence": "6f9433ec4: the same unchanged three test files pass 23 of 23 (bun x vitest run build-part-rows, build-task-judge, part-tester-check.e2e); all of test/commands/build-command passes 86 of 86."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
