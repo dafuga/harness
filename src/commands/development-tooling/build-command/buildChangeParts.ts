@@ -12,9 +12,12 @@ const unique = (files: string[]) => [...new Set(files)];
 /** New assertions go beside an existing test, never into it. */
 const changeTest = (test: string) => test.replace(/\.test\.ts$/, '.change.test.ts');
 
-/** Pure: a plan is a change plan when a row names the existing source it keeps or adapts. */
+/**
+ * Pure: a plan is a change plan when a row names the existing source it keeps or adapts. A
+ * shared layout part that names where it is makes no change plan: it is used as it is.
+ */
 export const changePlan = (plan: PublishedPlan) =>
-	[...plan.main, ...plan.shared].some((part) => part.source);
+	[...plan.main, ...plan.shared].some((part) => part.source && part.kind !== 'layout');
 
 /**
  * Pure: the parts of a change plan. A kept unit gets no task, an adapted one is edited where
@@ -24,7 +27,9 @@ export const changePlan = (plan: PublishedPlan) =>
 export function changedParts(plan: PublishedPlan, parts: BuildPart[], lookup: ChangeLookup) {
 	if (!changePlan(plan)) return parts;
 	const rows = new Map([...plan.main, ...plan.shared].map((row) => [row.name, row]));
-	const changed = parts.map((part) => changedPart(part, rows.get(part.name), lookup));
+	const changed = parts.map((part) =>
+		part.kind === 'layout' ? part : changedPart(part, rows.get(part.name), lookup)
+	);
 	const kept = changed.filter((part) => part.action === 'keep');
 	const testsOf = (rows: BuildPart[]) => rows.flatMap((part) => part.tests?.existing ?? []);
 	return changed.map((part) => {

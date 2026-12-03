@@ -6,10 +6,23 @@ import { unreadSeen } from './part-tester/partUnread';
 /** What a tester row says, to its end, of a look that was not read. */
 const unreadTail = new RegExp(`${unreadSeen}.*$`);
 
+/** Every part the named parts compose, directly or through the parts between them. */
+function below(roots: BuildPart[], named: Map<string, BuildPart>) {
+	const seen = new Set<BuildPart>(roots);
+	const visit = (part: BuildPart) => {
+		for (const child of part.uses.map((name) => named.get(name)))
+			if (child && !seen.has(child)) visit((seen.add(child), child));
+	};
+	roots.forEach(visit);
+	return seen;
+}
+
 /**
  * Pure: group the parts into dependency waves. A part sits one wave after the deepest part it
  * composes, so everything in a wave can be built at the same time. Reused parts need no wave,
- * and a dependency cycle is cut where it closes.
+ * and a dependency cycle is cut where it closes. Shared layout parts come first: they and what
+ * they compose fill the first waves, and every other part waits for the last of them, so the
+ * one sidebar or top bar is there before any component, section or page that uses it starts.
  */
 export function taskWaves(parts: BuildPart[]): BuildPart[][] {
 	const named = new Map(parts.map((part) => [part.name, part]));
@@ -19,18 +32,26 @@ export function taskWaves(parts: BuildPart[]): BuildPart[][] {
 		const known = depth.get(part);
 		if (known !== undefined) return known;
 		open.add(part);
-		const below = part.uses
+		const under = part.uses
 			.map((name) => named.get(name))
 			.filter((child) => child !== undefined && !open.has(child))
 			.map((child) => measure(child!));
 		open.delete(part);
-		const level = part.reused ? 0 : Math.max(0, ...below) + 1;
+		const level = part.reused ? 0 : Math.max(0, ...under) + 1;
 		depth.set(part, level);
 		return level;
 	};
+	const first = below(
+		parts.filter((part) => part.kind === 'layout'),
+		named
+	);
+	const shell = Math.max(0, ...[...first].map(measure));
 	const waves: BuildPart[][] = [];
-	for (const part of parts) if (measure(part) > 0) (waves[measure(part) - 1] ??= []).push(part);
-	return waves;
+	for (const part of parts) {
+		const level = measure(part) && measure(part) + (first.has(part) ? 0 : shell);
+		if (level > 0) (waves[level - 1] ??= []).push(part);
+	}
+	return waves.filter(Boolean);
 }
 
 export const passed = (part: BuildPart, stage: TaskBuildStage['stage']) =>

@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox } from '../buildPartRows.types';
+import type { LayoutCopy } from './partLayout.types';
 import type { PartLookSight, SeenLook } from './partLook.types';
 import type { StyleFacts } from './partStyle.types';
 
@@ -67,4 +68,6 @@ export interface PageSight extends Partial<PartLookSight> {
 	over?: string;
 	/** The part's box in the proof picture the tester took of it; never part of the page's answer. */
 	pictured?: DesignBox;
+	/** Rows of shared layout parts drawn outside the shared component; set by the tester's page. */
+	copies?: LayoutCopy[];
 }

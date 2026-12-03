@@ -1,7 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
-import type { BoardShot, PictureMeasure, ProofShot } from './partPicture.types';
+import type { LayoutMark } from './partLayout.types';
+import type { BoardShot, DesignProof, PictureMeasure, ProofShot } from './partPicture.types';
 import type { Edges, PageSight, WantedRow } from './partVisibility.types';
 
 /** What the tester must know about the project a part is built in. */
@@ -78,6 +79,10 @@ export interface PartJudgeInput {
 	stem: string;
 	/** Library folder Chromium needs on hosts that lack its system libraries. */
 	libs?: string;
+	/** The shared layout parts this part must use, and may draw no copy of. */
+	layouts?: LayoutMark[];
+	/** A shared layout part: judged as a component, with the shell's extent where its crop spans it. */
+	layout?: boolean;
 	/** Why the build wrote no look facts beside the rows; every part then fails on its look. */
 	look?: string;
 	/** The size the plan measured the design at: the part is rendered in a page of that size. */
@@ -94,6 +99,14 @@ export type PartProps = Record<string, unknown>;
 export interface RenderedPart {
 	head: string;
 	body: string;
+}
+
+/** What one part's renders are drawn from: its markup, the proof to picture, the layouts to find. */
+export interface PartDraw {
+	html: PartHtml;
+	proof?: DesignProof;
+	desktop: Viewport;
+	layouts?: LayoutMark[];
 }
 
 /** A loaded part as the server renders it with some props. */
@@ -125,6 +138,8 @@ export interface PartLook {
 	whole: boolean;
 	/** Texts that are no row whose look is asked: the ones the design strikes through. */
 	loose?: string[];
+	/** Also look for rows of these shared layout parts drawn outside the shared component. */
+	layouts?: LayoutMark[];
 	/** Also picture the built part alone, with the room its design crop shows around it. */
 	proof?: ProofShot;
 }
@@ -176,7 +191,8 @@ export type CheckFlags = Partial<
 		| 'out'
 		| 'stem'
 		| 'libs'
-		| 'scaffold',
+		| 'scaffold'
+		| 'layouts',
 		string
 	>
 > & { selftest?: boolean; uses?: string[] };

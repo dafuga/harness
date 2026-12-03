@@ -58,6 +58,7 @@ export async function planSheetParts(
 				return { name, kind: kind(used), image, stem };
 			});
 	const planned = [
+		...rows(run?.result?.layout, () => 'layout'),
 		...rows(run?.result?.shared, () => 'component'),
 		...rows(run?.result?.main, (used) => (used ? 'section' : 'page'))
 	];

@@ -172,3 +172,4 @@ export function designSight(): DesignSight {
 }
 
 export { designLooks, designStyles, seenTexts, sightText, textHidden, themeTokens };
+export { layoutCopies } from './partLayoutCopy';

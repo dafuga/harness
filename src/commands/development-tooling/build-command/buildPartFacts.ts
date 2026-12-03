@@ -3,6 +3,7 @@ import { lookBrief } from './buildLookBrief';
 import { phoneBrief } from './buildPhoneBrief';
 import type { BuildRows, ContractRow, PartRows } from './buildPartRows.types';
 import { styleBrief } from './buildStyleBrief';
+import { isLayoutPart } from './buildLayoutPlan';
 import type { BuildPartKind, PublishedPlan } from './buildTask.types';
 
 /**
@@ -40,7 +41,9 @@ export const partFactsPath = (folder: string, part: string) =>
 export function partFactFiles(plan: PublishedPlan, fixed: Pick<BuildRows, 'parts'>) {
 	// A component is told nothing of the phone, a section its share, the page the whole artboard.
 	const shared = new Set(plan.shared.map((part) => part.name));
+	const layouts = new Set([...plan.main, ...plan.shared].filter(isLayoutPart).map((p) => p.name));
 	const kind = ({ part }: PartRows): BuildPartKind => {
+		if (layouts.has(part)) return 'layout';
 		if (shared.has(part)) return 'component';
 		return part === plan.name ? 'page' : 'section';
 	};

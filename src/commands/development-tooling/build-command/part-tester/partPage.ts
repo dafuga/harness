@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { chromium, type Page } from '@playwright/test';
 import type { DesignBox } from '../buildPartRows.types';
+import type { LayoutCopy, LayoutMark } from './partLayout.types';
 import type { BoardShot, ProofShot } from './partPicture.types';
 import { partSightGlobal } from './partSightScript';
 import type { PartLook, PartPage } from './partTester.types';
@@ -42,6 +43,19 @@ async function proofPicture(
 	return { x: room[0], y: room[1], width, height };
 }
 
+/** The rows of shared layout parts the page draws outside the shared component's own elements. */
+const copies = (page: Page, layouts: LayoutMark[]) =>
+	page.evaluate(
+		([name, asked]) =>
+			(
+				globalThis as unknown as Record<
+					string,
+					{ layoutCopies(layouts: LayoutMark[]): LayoutCopy[] }
+				>
+			)[name].layoutCopies(asked),
+		[partSightGlobal, layouts] as const
+	);
+
 /** Real Chromium with the in-page functions: each look is a fresh page of static markup. */
 export async function openPartPage(script: string, libs?: string): Promise<PartPage> {
 	const env = { ...process.env, ...(libs ? { LD_LIBRARY_PATH: libs } : {}) } as Record<
@@ -50,7 +64,7 @@ export async function openPartPage(script: string, libs?: string): Promise<PartP
 	>;
 	const browser = await chromium.launch({ env });
 	return {
-		async look({ html, viewport, rows, values, shot, whole, loose, proof }: PartLook) {
+		async look({ html, viewport, rows, values, shot, whole, loose, proof, layouts }: PartLook) {
 			const context = await browser.newContext({ viewport });
 			try {
 				const page = await context.newPage();
@@ -73,6 +87,7 @@ export async function openPartPage(script: string, libs?: string): Promise<PartP
 					: page.locator('#part').screenshot({ path: shot, timeout: 5000 });
 				// A part that draws nothing has no picture; its rows already say so.
 				await picture.catch(() => undefined);
+				if (layouts?.length) sight.copies = await copies(page, layouts);
 				if (!proof) return sight;
 				const built = async () => (await see([], [], [])).built;
 				const box = await proofPicture(page, proof, built).catch(() => undefined);

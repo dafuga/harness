@@ -1,0 +1,65 @@
+{
+	"name": "sbk6ze-layout-reuse-check",
+	"goal": "The shared tester fails a page or section that redraws a shared layout part instead of using the one shared component: by its source, and by rows of that part rendered outside the component's own elements.",
+	"createdAt": "2026-12-03T23:09:45.422Z",
+	"updatedAt": "2026-12-03T23:16:47.820Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T23:10:14.580Z",
+			"evidence": "Daniel, 3 Dec: the same component must be used on every page. A part's check names its children in --uses and composeFailures proves each is imported and rendered, but nothing says a child is the shared layout part, and a page that imports the sidebar and also paints its own copy passes: the rows are on the page either way. Expected: the check names layout parts, a missing import is told as the shared component, and rows of the part drawn outside the component's own elements fail."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T23:10:44.104Z",
+			"evidence": "part-tester-check.e2e.test.ts covers --uses with ordinary children only, and no fixture page composes a shared part and draws it again. Reusable change: ProofShell and ProofShellRedrawn fixture pages on the shell artboard of partLayoutFixture.ts, judged through partTesterCheck in part-tester-layout-use.e2e.test.ts; build-layout-use.test.ts reads the check argv of every task runTaskBuild queues."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T23:13:39.227Z",
+			"evidence": "Red commit 99722d561: build-layout-use.test.ts fails on a88aa451c by assertion (recorded: to be: no check names --layouts, and a missing layout import is told as an ordinary child); part-tester-layout-use.e2e.test.ts cannot pass its --layouts argument to that tester."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T23:16:17.060Z",
+			"evidence": "Fix commit 3a86d0710: partJudgeArgv names a part's layout children in --layouts; composeFailures words a missing layout import as the shared component; layoutMarks reads the scoped style classes of the shared component rendered alone, the in-page layoutCopies finds rows of the part outside elements with those classes, and copyFailures fails half or more of its rows. Red tests unchanged."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T23:16:47.820Z",
+			"evidence": "loop record --phase green passed at 3a86d0710 with the unchanged red command."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

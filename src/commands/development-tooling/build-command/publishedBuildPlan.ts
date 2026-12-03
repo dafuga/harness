@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { rowsOnParts } from './buildChangeRows';
+import { layoutPlanPart, withLayoutParts } from './buildLayoutPlan';
 import type { PublishedPlan } from './buildTask.types';
 
 const users = z.array(
@@ -48,6 +49,8 @@ const run = z.object({
 		main: z.array(part).min(1),
 		shared: z.array(part),
 		data: z.array(part),
+		// The shared layout parts of the page; a plan from before them has none.
+		layout: z.array(layoutPlanPart).optional(),
 		change: z.object({ rows: z.array(changeRow) }).optional()
 	})
 });
@@ -80,7 +83,7 @@ export async function publishedBuildPlan(
 		if (parsed?.result.name !== name) continue;
 		const artboards = approved.artboards.map((board) => board.path);
 		// A change plan's decisions go onto its parts here, so every reader of the plan sees them.
-		return rowsOnParts({ ...parsed.result, folder, artboards });
+		return rowsOnParts(withLayoutParts({ ...parsed.result, folder, artboards }));
 	}
 	return undefined;
 }
