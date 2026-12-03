@@ -20,6 +20,7 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/listBlockedOnCos.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.types.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/recurringDigestProblem.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerAnswerFields.ts",
@@ -41,12 +42,12 @@
 			"TrackerDigest",
 			"TrackerItem",
 			"TrackerItemListFilters",
+			"TrackerRecurringProblem",
 			"TrackerItemRow",
 			"TrackerItemListFilters",
 			"TrackerItemNote",
 			"TrackerItem",
 			"TrackerDigestItem",
-			"TrackerRecurringProblem",
 			"TrackerDigestGroups",
 			"TrackerProjectStatus",
 			"TrackerDigest",
@@ -55,6 +56,7 @@
 			"buildTrackerDigest",
 			"StoredRecurringResult",
 			"TrackerDigestSources",
+			"TrackerRecurringProblem",
 			"TrackerBriefDigest",
 			"TrackerBriefInProgressItem",
 			"buildTrackerBriefDigest",
@@ -68,6 +70,7 @@
 			"WorkstreamJournalRow",
 			"WorkstreamStepState",
 			"WorkstreamHistory",
+			"recurringDigestProblem",
 			"serializeTrackerItem",
 			"trackerChaseFields",
 			"trackerAskAge",
@@ -242,6 +245,26 @@
 			{
 				"name": "readUrgentTrackerWorkstreams.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.row",
+				"type": "TrackerItemRow",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.every",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.item",
+				"type": "TrackerDigestItem",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.timeZone",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -789,6 +812,39 @@
 					{
 						"name": "readUrgentTrackerWorkstreams",
 						"type": "TrackerUrgentWorkstream[] | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recurringDigestProblem",
+				"inputs": [
+					{
+						"name": "recurringDigestProblem.row",
+						"type": "TrackerItemRow",
+						"required": true
+					},
+					{
+						"name": "recurringDigestProblem.every",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "recurringDigestProblem.item",
+						"type": "TrackerDigestItem",
+						"required": true
+					},
+					{
+						"name": "recurringDigestProblem.timeZone",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recurringDigestProblem",
+						"type": "TrackerRecurringProblem | null"
 					}
 				],
 				"errors": [],

@@ -14,6 +14,9 @@ import type {
 	TrackerStage
 } from '../../utils/projects-sessions/trackerPlanning.types';
 
+import type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
+export type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
+
 type OptionalSchedule = 'schedule_hold_reason' | 'schedule_never';
 
 type ItemFlags = 'needs_daniel' | 'resolved' | 'deleted';
@@ -159,15 +162,6 @@ export type TrackerDigestItem = Pick<
 		asked_at?: string;
 		waiting_minutes?: number;
 	};
-
-export type TrackerRecurringProblem = TrackerDigestItem & {
-	every: string;
-	every_tz: string;
-	missed: string | null;
-	missed_local: string | null;
-	failed: { occurrence: string; note: string | null } | null;
-	failed_local: string | null;
-};
 
 export type TrackerDigestGroups = {
 	blocked: TrackerDigestItem[];
