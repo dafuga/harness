@@ -8,36 +8,42 @@ import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.type
 import { itemMutationContext } from './trackerLocalItemMutation';
 import { trackerResponse } from './trackerLocalResponse';
 import { planChiefReviewStep } from './planChiefReviewStep';
+import { keepAnsweredBlockReason } from './keepAnsweredBlockReason';
+import { acceptHeldBlock } from './acceptHeldBlock';
 import type { ChiefReviewRequest } from './trackerChiefReview.types';
 
-const reviewVerbs = new Set(['release', 'answer', 'resolve']);
+const answerVerbs = new Set(['answer', 'resolve']);
+const reviewOnlyVerbs = new Set(['release', 'accept']);
 
-/** Release or answer a held ask while the item and its journal are locked. */
+/** Release, accept or answer a held ask while the item and its journal are locked. */
 export function writeChiefReview(
 	ports: TrackerLocalApiDependencies,
 	id: string,
 	request: ChiefReviewRequest
 ): Response | undefined {
 	const { store, items } = ports;
-	if (!store.chiefReview || !reviewVerbs.has(request.verb ?? '')) return undefined;
+	const verb = request.verb ?? '';
+	if (!store.chiefReview || !(answerVerbs.has(verb) || reviewOnlyVerbs.has(verb))) return undefined;
 	const item = items.resolve(id);
 	const review = readChiefReview(item.chief_review);
 	if (!review) {
-		if (request.verb === 'release')
+		if (reviewOnlyVerbs.has(verb))
 			throw trackerItemError('no ask awaiting Chief of Staff review', 409);
 		return undefined;
 	}
 	const reviewer = allowedReviewer(request);
 	// Daniel answers the flag he can see. A draft held beside it is not what he was asked.
 	if (reviewer === 'daniel' && hasPublishedAsk(item)) return undefined;
-	commitReviewStep(ports, item, { ...request, review, reviewer });
+	const step = acceptHeldBlock(request, item.status, review);
+	commitReviewStep(ports, item, { ...step, review, reviewer });
 	const stored = items.getStored(item.id);
 	return trackerResponse(200, reviewReply(ports, item.id, stored));
 }
 
 function allowedReviewer({ verb, actor }: ChiefReviewRequest) {
 	const reviewer = trackerReviewer(actor);
-	if (reviewer === 'chief' || (reviewer === 'daniel' && verb !== 'release')) return reviewer;
+	if (reviewer === 'chief' || (reviewer === 'daniel' && answerVerbs.has(verb ?? '')))
+		return reviewer;
 	throw trackerItemError('this ask is awaiting Chief of Staff review', 403);
 }
 
@@ -52,7 +58,12 @@ function commitReviewStep(
 		if (current.chief_review !== item.chief_review)
 			throw trackerItemError('the ask changed during review', 409);
 		const plan = planChiefReviewStep(current, step, context);
-		return { result: undefined, operation: { ...plan, actor: step.actor } };
+		const planned = plan.fields ?? {};
+		const fields =
+			step.reviewer === 'chief' && step.verb !== 'release'
+				? keepAnsweredBlockReason(planned, current.status, step.review)
+				: planned;
+		return { result: undefined, operation: { ...plan, fields, actor: step.actor } };
 	});
 }
 

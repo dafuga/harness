@@ -142,6 +142,7 @@ function summarize(row: TrackerItemRow, now: number): TrackerDigestItem {
 		blocked_reason: row.status === 'blocked' ? row.blocked_reason : null,
 		needs_daniel: needsDaniel,
 		...(review && { review_status: trackerReviewStatus(review.mode) }),
+		...(row.chief_answer && { chief_answered: true }),
 		...(row.next_step && {
 			next_step: row.next_step,
 			...(row.project && { project: row.project })
