@@ -61,7 +61,8 @@ function autolaunchStatus(
 		names: trackerNodeNames(store.node, role === 'hub'),
 		quota_holds: {
 			codex: trackerQuotaHold(store, 'codex'),
-			claude: trackerQuotaHold(store, 'claude')
+			claude: trackerQuotaHold(store, 'claude'),
+			gemini: trackerQuotaHold(store, 'gemini')
 		},
 		...trackerCodexPause(store, runtime.now()),
 		provider_preference: activeTrackerProviderPreference(store, runtime.now()),
