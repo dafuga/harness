@@ -88,7 +88,10 @@ const oldLook = [
  * Asked to list what a screen holds, it returns a four-item inventory. Asked for an artboard of a
  * width alone (the look comes from style pictures), it draws the inventory on a card placed
  * elsewhere than the style picture's, at a height of its own: Sonnet draws the desktop in the old
- * screen's navy and orange, and Haiku leaves one inventory item off the phone.
+ * screen's navy and orange, and Haiku leaves one inventory item off the phone. It writes its
+ * colours as tokens on :root, except when told that the tool writes the tokens: then it defines
+ * none. For TokensPage Sonnet slips instead: on the desktop it gives the primary token another
+ * value, and on the phone it writes the button's colours out, as the pilot's Projects page did.
  */
 export async function referenceProviders(root: string) {
 	const dir = join(root, 'fixture-bin');
@@ -106,15 +109,18 @@ const browser=/chrom|headless/i.test(spawnSync('pgrep',['-lP',String(process.ppi
 const items=['Quota for this week','412 of 500 runs used','Resets on Monday','Raise limit'],listing=prompt.startsWith('List what');
 const cost=model.includes('haiku')?0.01:model.includes('sonnet')?0.05:0.2;
 const answer=(structured_output)=>console.log(JSON.stringify({type:'result',structured_output,total_cost_usd:cost,modelUsage:{[model]:{}}}));
-const styled=wide?{width:wide,look:prompt.includes('look only'),closely:prompt.includes('Match them closely'),inventory:items.every(t=>prompt.includes(t))}:{};
+const owned=prompt.includes('The tool writes these design tokens');
+const styled=wide?{width:wide,owned,look:prompt.includes('look only'),closely:prompt.includes('Match them closely'),inventory:items.every(t=>prompt.includes(t))}:{};
 appendFileSync(import.meta.dir+'/calls.log',JSON.stringify({model,layout:listing?'content':layout,size,partial,browser,images:images.map(i=>i.source.media_type),page:prompt.includes('ExamplePage'),tokens:prompt.includes('--fixture-token'),feedback:prompt.includes('Correct the measured validation failure'),source:prompt.includes('quota-source-marker'),...styled})+'\\n');
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
 if(partial)console.log(JSON.stringify({type:'stream_event',event:{type:'message_start',message:{id:'m1',usage:{input_tokens:9000,output_tokens:1}}}}));
 const on=(l,m)=>layout===l&&model.includes(m);
 if(listing){answer({purpose:'Shows how much of the weekly quota is used.',items:items.map((text,i)=>({kind:i===3?'action':i?'text':'heading',text}))});process.exit(0)}
 if(wide){
-const old=on('desktop','sonnet'),shown=on('phone','haiku')?items.filter(t=>!t.startsWith('Resets')):items;
-const html='<!doctype html><html><head><meta name="artboard-size" content="'+wide+'x'+(layout==='desktop'?1100:900)+'"><style>:root{--ink:#111;--paper:'+(old?'rgb(11,18,32)':'#eeeeee')+'}:root[data-theme="dark"]{--ink:#eee}body{background:var(--paper);color:var(--ink)}</style></head><body><div style="position:absolute;box-sizing:border-box;left:45%;top:60%;width:50%;padding:24px;background:'+(old?'rgb(250,140,20)':'rgb(200,220,250)')+'">'+shown.map(t=>'<p>'+t+'</p>').join('')+'</div></body></html>';
+const slips=prompt.includes('TokensPage'),old=!slips&&on('desktop','sonnet'),shown=!slips&&on('phone','haiku')?items.filter(t=>!t.startsWith('Resets')):items;
+const own=':root{--ink:#111;--paper:'+(old?'rgb(11,18,32)':'#eeeeee')+';--card:'+(old?'rgb(250,140,20)':'rgb(200,220,250)')+';--primary:#f3c33b}:root[data-theme="dark"]{--ink:#eee}';
+const tokens=!owned?own:slips&&on('desktop','sonnet')?':root{--primary:#755200}':'',button=slips&&on('phone','sonnet')?'#755200;color:white':'var(--primary)';
+const html='<!doctype html><html><head><meta name="artboard-size" content="'+wide+'x'+(layout==='desktop'?1100:900)+'"><style>'+tokens+'body{background:var(--paper);color:var(--ink)}.card{position:absolute;box-sizing:border-box;left:45%;top:60%;width:50%;padding:24px;background:var(--card)}button{border:0;background:'+button+'}</style></head><body><div class="card">'+shown.map((t,i)=>i===3?'<button>'+t+'</button>':'<p>'+t+'</p>').join('')+'</div></body></html>';
 answer({title:'Quota: '+layout,html});process.exit(0)}
 const spill=prompt.includes('SpillPage'),regions=prompt.includes('RegionsPage')||spill;
 if(!regions&&on('phone','sonnet'))process.exit(1);

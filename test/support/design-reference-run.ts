@@ -21,6 +21,36 @@ export const sentImages = async (root: string, result: { run: string }, step: st
 export const stepIsPng = async (root: string, result: { run: string }, file: string) =>
 	(await readFile(join(root, result.run, file))).subarray(1, 4).toString() === 'PNG';
 
+/** The paths of the files a receipt lists. */
+export const paths = (files: { path: string }[]) => files.map((file) => file.path);
+
+/**
+ * A drawing model gets the style picture of its layout and the inventory as text, never the old
+ * screen, and is told the picture sets the look only.
+ */
+export async function checkStyledCalls(
+	root: string,
+	result: { run: string },
+	calls: Record<string, unknown>[]
+) {
+	const old = await sentImages(root, result, 'step-content-1.json');
+	for (const [i, step] of ['step-desktop-1.json', 'step-phone-1.json'].entries()) {
+		expect(calls[1 + i * 2]).toMatchObject({ look: true, closely: false, inventory: true });
+		expect(calls[1 + i * 2]).toMatchObject({ images: ['image/jpeg'], source: false });
+		expect(await sentImages(root, result, step)).toHaveLength(1);
+		expect(await sentImages(root, result, step)).not.toEqual(old);
+	}
+}
+
+/** The token block the tool wrote into the desktop and the phone artboard of a canvas. */
+export const tokenStyles = (root: string, canvas: string) =>
+	Promise.all(
+		['Desktop', 'Phone'].map(async (board) => {
+			const html = await readFile(join(root, 'designs', canvas, board + '.html'), 'utf8');
+			return /<style data-design-tokens>[\s\S]*?<\/style>/.exec(html)?.[0] ?? '';
+		})
+	);
+
 /** Run `harness design page` against the fake provider; the result and each provider call. */
 export async function designPage(root: string, name: string, args: string[]) {
 	const env = await referenceProviders(root);
@@ -62,8 +92,9 @@ export async function seedOldScreen(root: string) {
 }
 
 /**
- * Commit a canvas with a desktop and a phone artboard in the approved look, and save it as the
- * approved design of HubTasksPage the way `harness design page` does after a review.
+ * Commit a canvas with a desktop and a phone artboard in the approved look, its colours held as
+ * tokens on :root, and save it as the approved design of HubTasksPage the way `harness design
+ * page` does after a review.
  */
 export async function seedSavedDesign({ root, git }: TemporaryRepo) {
 	const boards = ['TasksDesktop.html', 'TasksPhone.html'];
@@ -73,7 +104,7 @@ export async function seedSavedDesign({ root, git }: TemporaryRepo) {
 	for (const file of boards)
 		await writeFile(
 			join(root, 'designs/hub', file),
-			`<!doctype html><html><head><meta name="artboard-size" content="${size(file)}"><style>:root{--paper:#eeeeee}body{margin:0;background:var(--paper)}</style></head><body><div style="margin:10%;height:300px;background:rgb(200,220,250)">Tasks</div></body></html>\n`
+			`<!doctype html><html><head><meta name="artboard-size" content="${size(file)}"><style>:root{--ink:#111;--paper:#eeeeee;--card:rgb(200,220,250);--primary:#f3c33b}:root[data-theme="dark"]{--ink:#eee}body{margin:0;background:var(--paper)}</style></head><body><div style="margin:10%;height:300px;background:var(--card)">Tasks</div></body></html>\n`
 		);
 	const artboards = boards.map((file) => ({ file, title: file.replace('.html', '') }));
 	await writeFile(
