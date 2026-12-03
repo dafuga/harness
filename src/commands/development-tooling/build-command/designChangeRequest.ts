@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import type { BuildOptions } from './buildStages.types';
-import type { ApprovedBoard, ChangedDesign } from './designChange.types';
+import type { ApprovedBoard, ChangedDesign, ChangeEdits } from './designChange.types';
 import { rungsFrom } from './designReferenceDrawing';
 
 /**
@@ -14,7 +14,7 @@ export const changeEdits = z.object({
 });
 
 /** The approved HTML with each edit applied; a piece that is not there exactly once is refused. @pure */
-export function editedHtml(html: string, { edits }: z.output<typeof changeEdits>): string {
+export function editedHtml(html: string, { edits }: ChangeEdits): string {
 	let changed = html;
 	for (const [i, { find, replace }] of edits.entries()) {
 		const times = html.split(find).length - 1;
@@ -32,7 +32,7 @@ export function editedHtml(html: string, { edits }: z.output<typeof changeEdits>
 }
 
 /** The change in words and the spend allowed; other drawing inputs are refused. */
-export function changeAsked(options: BuildOptions) {
+export function changeAsked(options: BuildOptions): { change: string; budget: number } {
 	const others = [options.reference, options.style, options.content, options.goal, options.from];
 	if (others.some((given) => (Array.isArray(given) ? given.length : given)))
 		throw new ExpectedCliError(
@@ -51,7 +51,7 @@ export function changeAsked(options: BuildOptions) {
 export function changePrompt(
 	target: string,
 	board: ApprovedBoard,
-	asked: { change: string; sheets: unknown[] }
+	asked: { change: string; sheets: Buffer[] }
 ): string {
 	const box = board.size.width + 'x' + board.size.height;
 	return [

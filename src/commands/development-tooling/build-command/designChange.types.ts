@@ -105,3 +105,8 @@ export interface ChangeRun {
 	recording?: Recording;
 	mock: boolean;
 }
+
+/** A model's answer to a change request: pieces of the approved HTML and what replaces each. */
+export interface ChangeEdits {
+	edits: { find: string; replace: string }[];
+}

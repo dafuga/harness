@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
 import { missingTexts, plainText } from './designContentInventory';
-import type { ArtboardPart, Box, ChangedRegion } from './designChange.types';
+import type { ArtboardPart, Box, ChangedRegion, ChangeMeasure } from './designChange.types';
 
 /** Boxes nearer than this on both axes are one changed region. */
 const near = 24;
@@ -47,7 +47,10 @@ export async function artboardParts(page: Page): Promise<{ parts: ArtboardPart[]
  * part that only moved or changed its style is on both sides and so in neither list.
  * @pure
  */
-export function changedParts(old: ArtboardPart[], drawn: ArtboardPart[]) {
+export function changedParts(
+	old: ArtboardPart[],
+	drawn: ArtboardPart[]
+): { removed: ArtboardPart[]; added: ArtboardPart[] } {
 	const cols = drawn.length + 1;
 	const run = new Uint32Array((old.length + 1) * cols);
 	for (let i = old.length - 1; i >= 0; i--)
@@ -104,7 +107,11 @@ export function mergedRegions(boxes: Box[], kind: ChangedRegion['kind']): Change
  * names it, or a part of it, in quotes: "Remove the 'Archive' button" lets Archive go.
  * @pure
  */
-export function keptTexts(old: ArtboardPart[], shown: string, change: string) {
+export function keptTexts(
+	old: ArtboardPart[],
+	shown: string,
+	change: string
+): { lacking: string[]; texts: ChangeMeasure['texts'] } {
 	const texts = [
 		...new Map(old.flatMap((p) => (p.text ? [[plainText(p.text), p.text]] : []))).values()
 	];

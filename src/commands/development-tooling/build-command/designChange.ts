@@ -163,7 +163,11 @@ async function changedDesign(browser: Browser, run: ChangeRun, session: DrawSess
  * are rewritten in place for review, each with an old | new picture. In mock mode the answers of
  * an earlier run are replayed and no model is called.
  */
-export async function designChange(kind: BuildKind, name: string, options: BuildOptions) {
+export async function designChange(
+	kind: BuildKind,
+	name: string,
+	options: BuildOptions
+): Promise<ChangedDesign | string> {
 	const { change, budget } = changeAsked(options);
 	const root = process.cwd();
 	const started = performance.now();

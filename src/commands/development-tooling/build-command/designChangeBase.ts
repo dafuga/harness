@@ -51,7 +51,7 @@ export async function approvedBase(
 }
 
 /** Refuse a page with no saved approval before anything is rendered or asked. */
-export async function requireApproved(root: string, name: string, kind: BuildKind) {
+export async function requireApproved(root: string, name: string, kind: BuildKind): Promise<void> {
 	const folder = kind === 'page' ? 'pages' : kind + '-designs';
 	const saved = join(root, 'designs', folder, encodeURIComponent(name) + '.json');
 	const found = await access(saved).then(

@@ -108,7 +108,7 @@ async function pendingAt(tree: CommitTreeAdapter, canvas: string) {
 }
 
 /** The switch build and plan share: no model is called and nothing is spent. */
-export const mockDesign = (options: { mock?: boolean }) =>
+export const mockDesign = (options: { mock?: boolean }): boolean =>
 	options.mock === true || process.env.HARNESS_BUILD_MOCK === '1';
 
 /** The recorded answers a mock run replays; they must be of this page and this change. */
@@ -153,7 +153,7 @@ export async function recordedAnswers(run: string, stage: string): Promise<unkno
 }
 
 /** Keep a run's answers as a recording a later mock run can replay. */
-export const writeRecording = (run: string, record: Omit<Recording, 'version'>) =>
+export const writeRecording = (run: string, record: Omit<Recording, 'version'>): Promise<void> =>
 	writeFile(
 		join(run, 'recording.json'),
 		JSON.stringify({ version: 1, ...record }, null, '\t') + '\n'
