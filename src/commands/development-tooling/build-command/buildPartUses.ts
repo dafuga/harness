@@ -1,38 +1,8 @@
 // @harness-uid u_kw7hf3onif
+import { designTree, elementRole } from './buildDesignTree';
 import type { BuildRows, DesignElement } from './buildPartRows.types';
 import { partSlots } from './buildPartSlots';
 import type { JudgedBuildRows, PartUsesInput, UnshownUse } from './buildPartUses.types';
-
-const tagRoles: Record<string, string> = {
-	a: 'link',
-	button: 'button',
-	input: 'textbox',
-	select: 'combobox',
-	textarea: 'textbox'
-};
-/** The control an element is to a person: its role, or the one its tag gives it; '' for none. */
-const control = (element: DesignElement) => element.role || tagRoles[element.tag] || '';
-
-/** The design tree by parent: everything under an element, and the siblings between crop pieces. */
-function designTree(elements: DesignElement[]) {
-	const byId = new Map(elements.map((element) => [element.id, element]));
-	const children = new Map<string, DesignElement[]>();
-	for (const element of elements)
-		children.set(element.parent, [...(children.get(element.parent) ?? []), element]);
-	const under = (id: string): DesignElement[] => {
-		const root = byId.get(id);
-		return root ? [root, ...(children.get(id) ?? []).flatMap((child) => under(child.id))] : [];
-	};
-	const between = (pieces: string[]) => {
-		const parents = new Set(pieces.map((id) => byId.get(id)?.parent));
-		const [parent] = parents;
-		if (pieces.length < 2 || parents.size !== 1 || parent === undefined) return [];
-		const siblings = children.get(parent) ?? [];
-		const at = pieces.map((id) => siblings.findIndex((element) => element.id === id));
-		return siblings.slice(Math.min(...at) + 1, Math.max(...at)).map((element) => element.id);
-	};
-	return { byId, under, between };
-}
 
 /** Every part that composes the named one, directly or through the parts between them. */
 function composers(usedBy: Map<string, string[]>, name: string, seen = new Set<string>()) {
@@ -65,8 +35,9 @@ export function unshownUses(input: PartUsesInput): UnshownUse[] {
 	};
 	return plan.flatMap((part) => {
 		const own = (roots.get(part.name) ?? []).flatMap((id) => tree.byId.get(id) ?? []);
-		const like = new Set(own.map(control).filter(Boolean));
-		const shown = (element: DesignElement) => own.includes(element) || like.has(control(element));
+		const like = new Set(own.map(elementRole).filter(Boolean));
+		const shown = (element: DesignElement) =>
+			own.includes(element) || like.has(elementRole(element));
 		return part.usedBy
 			.filter((user) => like.size && roots.get(user)?.length)
 			.filter((user) => ![user, ...composers(usedBy, user)].flatMap(region).some(shown))

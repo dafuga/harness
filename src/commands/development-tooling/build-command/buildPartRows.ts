@@ -7,15 +7,9 @@ import type {
 	PartRows,
 	PartRowsInput
 } from './buildPartRows.types';
+import { designTree, elementRole } from './buildDesignTree';
 import { frameFields, partFrames, partSlots, slotFields } from './buildPartSlots';
 
-const tagRoles: Record<string, string> = {
-	a: 'link',
-	button: 'button',
-	input: 'textbox',
-	select: 'combobox',
-	textarea: 'textbox'
-};
 const controls = new Set([
 	...['button', 'checkbox', 'combobox', 'link', 'menuitem', 'radio', 'searchbox'],
 	...['slider', 'spinbutton', 'switch', 'tab', 'textbox']
@@ -27,7 +21,7 @@ function elementRows(element: DesignElement): ContractRow[] {
 	// A `text` pseudo-element repeats its parent's own text; a glyph alone ("×") is an icon.
 	const own = element.tag === 'text' ? '' : tidy(element.text);
 	const text = /[\p{L}\p{N}]/u.test(own) ? own : '';
-	const role = element.role || tagRoles[element.tag] || '';
+	const role = elementRole(element);
 	const name = tidy(element.label) || own;
 	const row = { id: element.id, box: element.rect };
 	return [
@@ -84,21 +78,6 @@ export function buildPartRows(input: PartRowsInput): BuildRows {
 	}));
 	const page = cited.filter(({ ids }) => ![...ids].some((id) => held.has(id)));
 	return { parts, page: page.map(({ row }) => row) };
-}
-
-/** The design tree by id: everything under an element, and whether an element sits inside a set. */
-function designTree(elements: DesignElement[]) {
-	const byId = new Map(elements.map((element) => [element.id, element]));
-	const children = new Map<string, DesignElement[]>();
-	for (const element of elements)
-		children.set(element.parent, [...(children.get(element.parent) ?? []), element]);
-	const under = (id: string): DesignElement[] => {
-		const root = byId.get(id);
-		return root ? [root, ...(children.get(id) ?? []).flatMap((child) => under(child.id))] : [];
-	};
-	const inside = (ids: Set<string>, id: string): boolean =>
-		ids.has(id) || (byId.has(id) && inside(ids, byId.get(id)!.parent));
-	return { byId, under, inside };
 }
 
 /** The box around a part's root element(s) on the desktop artboard. */

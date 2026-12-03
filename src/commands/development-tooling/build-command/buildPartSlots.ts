@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { designTree } from './buildDesignTree';
 import type { DesignBox, PartFields, PartRowsInput, SlotPlace } from './buildPartRows.types';
 
 const children = { prop: 'children', frame: true as const };
@@ -8,18 +9,6 @@ export const slotProp = (name: string) =>
 	name
 		.toLowerCase()
 		.replace(/[^a-z0-9]+(.)?/g, (_, next: string | undefined) => (next ?? '').toUpperCase());
-
-/** The sibling elements the design draws between the first and last piece of a crop. */
-function between(input: Pick<PartRowsInput, 'elements'>, pieces: string[]) {
-	const parents = new Set(
-		pieces.map((id) => input.elements.find((element) => element.id === id)?.parent)
-	);
-	const [parent] = parents;
-	if (pieces.length < 2 || parents.size !== 1 || parent === undefined) return [];
-	const siblings = input.elements.filter((element) => element.parent === parent);
-	const at = pieces.map((id) => siblings.findIndex((element) => element.id === id));
-	return siblings.slice(Math.min(...at) + 1, Math.max(...at)).map((element) => element.id);
-}
 
 /**
  * Pure: where the design draws one part inside another that does not compose it. A part cropped
@@ -32,8 +21,9 @@ export function partSlots(
 ): SlotPlace[] {
 	const plan = [...input.main, ...input.shared];
 	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
+	const tree = designTree(input.elements);
 	return plan.flatMap((host) => {
-		const open = new Set(between(input, roots.get(host.name) ?? []));
+		const open = new Set(tree.between(roots.get(host.name) ?? []));
 		if (!open.size) return [];
 		return plan.flatMap((part) => {
 			const pieces = roots.get(part.name) ?? [];
