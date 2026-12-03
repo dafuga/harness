@@ -1,0 +1,116 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e50 text "Reminders"
+- e56 text "Laptop overloaded"
+- e60 text "3 need you"
+- e65 text "2 reminders due"
+- e69 text "1 login needed"
+- e71 text "11 in the next 14 days · 2 due now"
+- e72 text "New reminder"
+- e76 text "Work"
+- e77 text "7 · 2 due now"
+- e80 text "Run the weekly approvals"
+- e82 text "Due now"
+- e83 text "Atlas · Weekly"
+- e94 text "Check the Birch payment balance"
+- e96 text "Due now"
+- e97 text "Birch · Daily"
+- e108 text "Renew the Cedar test build"
+- e110 text "Today 18:00"
+- e111 text "Cedar"
+- e122 text "Review the Delta store listing"
+- e124 text "Tomorrow 09:00"
+- e125 text "Delta"
+- e136 text "Send the Atlas invoice"
+- e138 text "Wed 2 Dec"
+- e139 text "Atlas · Monthly"
+- e150 text "Rotate the Birch signing key"
+- e152 text "Fri 4 Dec"
+- e153 text "Birch · Due Mon 7 Dec"
+- e164 text "Plan the Cedar January release"
+- e166 text "Mon 7 Dec"
+- e167 text "Cedar"
+- e178 text "Personal"
+- e179 text "4"
+- e182 text "Call the garage about the service"
+- e184 text "Today 17:30"
+- e185 text "Car"
+- e196 text "Pay the home insurance"
+- e198 text "Tomorrow"
+- e199 text "Due Thu 3 Dec"
+- e210 text "Book the dentist"
+- e212 text "Wed 2 Dec"
+- e213 text "Health"
+- e224 text "Order a birthday present"
+- e226 text "Mon 7 Dec"
+- e227 text "Family"
+- e236 text "Due first, then by time. A title opens the detail dialog (full text, Done, Snooze until). New reminder opens the Chief of Staff chat with "R"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Today 18:00" (e110): background var(--hx-color-info-soft)
+- text "Tomorrow 09:00" (e124): background var(--hx-color-info-soft)
+- text "Today 17:30" (e184): background var(--hx-color-info-soft)
+- text "Tomorrow" (e198): background var(--hx-color-info-soft)
+- one box (e74) around the 23 rows from text "Work" (e76) to text "Cedar" (e167)
+- one box (e176) around the 14 rows from text "Personal" (e178) to text "Family" (e227)
+- icon beside "Run the weekly approvals Due now Atlas · Weekly" (e86) and 10 more like it: <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+- icon beside "Run the weekly approvals Due now Atlas · Weekly" (e89) and 10 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.2V8l2 1.4"/></svg>
+- 13px text: "Run the weekly approvals", "Check the Birch payment balance", "Renew the Cedar test build", "Review the Delta store listing", "Send the Atlas invoice", "Rotate the Birch signing key" and 5 more
+- 12px text: "Due first, then by time. A ti..."
+- 11px text: "Today 18:00", "Tomorrow 09:00", "Fri 4 Dec", "Today 17:30", "Car", "Tomorrow"
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the --hx-* token of its role (green: --hx-color-success, red: --hx-color-error, yellow: --hx-color-primary or --hx-color-warning, blue: --hx-color-info). Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Reminders" (p1) at 16,16, 95x22px
+- text "1" (p2) at 237,11, 6x12px
+- text "3" (p3) at 281,11, 6x12px
+- text "2" (p4) at 325,11, 6x12px
+- text "11 in the next 14 days · 2 due now" (p6) at 16,85, 202x16px
+- text "New reminder" (p7) at 266,86, 92x16px
+- text "Work" (p8) at 33,144, 37x18px
+- text "7 · 2 due now" (p9) at 76,145, 81x16px
+- text "Run the weekly approvals" (p10) at 33,183, 164x17px
+- text "Due now" (p11) at 41,208, 51x15px
+- text "Atlas · Weekly" (p12) at 108,208, 85x16px
+- text "Check the Birch payment balance" (p13) at 33,244, 217x17px
+- text "Birch · Daily" (p15) at 108,269, 72x16px
+- text "Renew the Cedar test build" (p16) at 33,305, 174x17px
+- text "Today 18:00" (p17) at 41,330, 73x15px
+- text "Cedar" (p18) at 130,330, 36x16px
+- text "Review the Delta store listing" (p19) at 33,366, 187x17px
+- text "Tomorrow 09:00" (p20) at 41,391, 98x15px
+- text "Delta" (p21) at 155,391, 32x16px
+- text "Personal" (p22) at 33,446, 62x18px
+- text "4" (p23) at 101,447, 9x16px
+- text "Call the garage about the service" (p24) at 33,485, 214x17px
+- text "Today 17:30" (p25) at 41,510, 71x15px
+- text "Car" (p26) at 128,510, 21x16px
+- text "Pay the home insurance" (p27) at 33,546, 154x17px
+- text "Tomorrow" (p28) at 41,571, 59x15px
+- text "Due Thu 3 Dec" (p29) at 116,571, 90x16px
+- text "Home" (p30) at 28,799, 32x13px
+- text "Tasks" (p32) at 105,799, 32x13px
+- text "Agents" (p35) at 255,799, 38x13px
+- text "More" (p36) at 331,799, 28x13px
+- button "New reminder" (p7) at 251,72, 122x44px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Laptop overloaded" (e56)
+- text "3 need you" (e60)
+- text "2 reminders due" (e65)
+- text "1 login needed" (e69)
+- text "Send the Atlas invoice" (e136)
+- text "Wed 2 Dec" (e138)
+- text "Atlas · Monthly" (e139)
+- text "Rotate the Birch signing key" (e150)
+- text "Fri 4 Dec" (e152)
+- text "Birch · Due Mon 7 Dec" (e153)
+- text "Plan the Cedar January release" (e164)
+- text "Mon 7 Dec" (e166)
+- text "Book the dentist" (e210)
+- text "Wed 2 Dec" (e212)
+- text "Health" (e213)
+- text "Order a birthday present" (e224)
+- text "Mon 7 Dec" (e226)
+- text "Family" (e227)
+- text "Due first, then by time. A title opens the de..." (e236)
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
