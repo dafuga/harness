@@ -16,6 +16,7 @@ import {
 	checkRejectedCrop,
 	checkSeparatePieces
 } from './support/build-plan-crop-checks';
+import { checkClippedCrops } from './support/build-plan-clipped-checks';
 import { checkModelReceipts, checkSharedBookkeeping } from './support/build-plan-receipt-checks';
 import {
 	checkNoSynchronousCommands,
@@ -117,13 +118,13 @@ test(
 			);
 			await checkVisualReview(file);
 			await checkCropBoundaries(file);
-			await checkSeparatePieces(file);
+			await checkClippedCrops(file).then(() => checkSeparatePieces(file));
 			await checkModelReceipts(file);
 			await checkRetry(root, env);
 			await checkAutomaticRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 22,
+				pictures: 27,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');

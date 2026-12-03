@@ -73,11 +73,11 @@ async function checkSectionWrappers(file: (name: string) => string) {
 	const selection = await read('step-elements-0-1.json');
 	const inventory: string[] = selection.inputs.prompt.split('\n');
 	const { visual } = await read('check.json');
-	// A frame picked as the bare wrapper around two page sections is refused: the frame is one panel.
+	// A frame picked as the bare wrapper around two page sections is refused: the frame is one panel, 60 by 12 with the 4 free pixels under it.
 	expect
 		.soft(selection.validation)
 		.toContain('Panel frame holds whole sections: First panel, Second panel');
-	expect.soft(await cropSize(file, visual, 'Panel frame')).toEqual([60, 12]);
+	expect.soft(await cropSize(file, visual, 'Panel frame')).toEqual([60, 16]);
 	// A bare block holding only pieces that lie inside one larger section is no wrapper: it is cut as picked.
 	expect.soft(selection.validation).not.toContain('Drafts block holds');
 	// Letters that a tight line height lets hang outside a heading's 6 px box are cut with it.
@@ -193,10 +193,10 @@ export async function checkSeparatePieces(file: (name: string) => string) {
 	const fill = inventory.find((line) => line.split('|')[1] === id('|Send progress|'))!;
 	const meter = { verdict: 'OK', elementIds: [fill.split('|')[0]], priorFailures: [] };
 	expect.soft(row('Send progress bar')).toMatchObject(meter);
-	// Picked by its fill, a shape inside a control drawn of plain shapes, it is cut as the whole 60 by 8 track.
-	expect.soft(await cropSize(file, visual, 'Send progress bar')).toEqual([60, 8]);
+	// Picked by its fill, a shape inside a control drawn of plain shapes, it is cut as the whole 60 by 8 track, with 4 free pixels left and right.
+	expect.soft(await cropSize(file, visual, 'Send progress bar')).toEqual([68, 8]);
 	// So small a crop reaches the reviewer enlarged by a stated whole number; the saved crop above stays exact.
-	const shown = { size: [480, 64], enlarged: 8, told: true };
+	const shown = { size: [544, 64], enlarged: 8, told: true };
 	expect.soft(await reviewPicture(file, 'Send progress bar')).toEqual(shown);
 	// A crop of fine detail reaches the reviewer at its design size, not shrunk to an even share of the call's bytes.
 	const detailed = await cropSize(file, visual, 'Detailed card');

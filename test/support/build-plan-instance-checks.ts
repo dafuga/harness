@@ -5,10 +5,10 @@ import { checkDesignPlan } from '../../src/commands/development-tooling/build-co
 import type { Receipt, Saved } from './build-plan-instance-checks.types';
 import { createTempDirectory } from './temporary';
 
-/** The shared parts the example board draws in several places: how often, and the size of the first one. */
+/** The shared parts the example board draws in several places: how often, and the size of the first one. The heading keeps 4 free pixels on its right. */
 const repeated = [
 	{ name: 'Status badge', drawn: 4, size: [30, 12] },
-	{ name: 'Section heading', drawn: 3, size: [40, 12] }
+	{ name: 'Section heading', drawn: 3, size: [44, 12] }
 ];
 /**
  * A shared part drawn in several places is pictured by one of them, whatever the picker listed: four like
@@ -44,7 +44,7 @@ function spread({ plan, table, visual }: Saved, part: string, ids: string[]) {
 	);
 	return [plan, table, listed] as const;
 }
-/** The scripted plan check refuses a shared part cut from the pieces of several instances; a page section may hold them all. */
+/** The scripted plan check refuses a shared part cut from the pieces of several instances. A page section is not judged so: it is refused only for showing other content than its own. */
 async function checkSpreadRefused(run: string, saved: Saved, ids: (label: string) => string[]) {
 	const { plan, table, visual } = saved;
 	await expect.soft(checkDesignPlan(run, plan, table, visual)).resolves.toBeDefined();
@@ -54,7 +54,7 @@ async function checkSpreadRefused(run: string, saved: Saved, ids: (label: string
 		await expect.soft(check).rejects.toThrow(refusal);
 	}
 	const section = checkDesignPlan(run, ...spread(saved, 'Note list', ids('Status badge')));
-	await expect.soft(section).resolves.toMatchObject({ passed: true });
+	await expect.soft(section).rejects.toThrow(/Note list shows other content/);
 }
 /** The scripted plan check refuses a shared part whose picture is most of the artboard; the page's own row is all of it. */
 async function checkOversizedRefused(run: string, { plan, table, visual }: Saved) {
