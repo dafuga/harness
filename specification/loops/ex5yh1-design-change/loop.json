@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-change",
 	"goal": "harness design page <Name> --change \"<text>\" redraws the approved artboards with only the asked change, checks them, writes old|new pictures and keeps the approval lineage",
 	"createdAt": "2026-12-03T12:04:58.489Z",
-	"updatedAt": "2026-12-03T12:04:58.489Z",
+	"updatedAt": "2026-12-03T12:52:46.556Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -12,17 +12,23 @@
 		{
 			"id": "spec",
 			"title": "Confirm scope, success criteria, constraints, and proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:51:39.812Z",
+			"evidence": "Approved spec a7956544c (specification/features/planned/harness-change-mode.md, section 1): design page <Name> --change redraws each approved artboard with only the asked change, four script checks, old|new picture, manifest lineage, mock replay."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:52:12.475Z",
+			"evidence": "c8c43fccc adds designChange modules, the --change option, the mock call seam and manifest lineage; a691b646c links committed old|new pictures on design attach."
 		},
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:52:46.556Z",
+			"evidence": "6f53cf99f adds four change cases to test/design-references.test.ts (red: unknown option --change); green recorded at a691b646c with the same leased command; whole file 11 of 11."
 		},
 		{
 			"id": "verify",
