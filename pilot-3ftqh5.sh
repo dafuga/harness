@@ -47,5 +47,6 @@ set -e
 END=$(date +%s)
 git push -q -f origin "HEAD:refs/heads/pilot/3ftqh5-built-$NAME" || true
 git push -q -f origin "build/3ftqh5bz1w:refs/heads/pilot/3ftqh5-receipt-$NAME" || true
-echo "PILOT RESULT computer=$NAME parts=$PARTS threads=$THREADS load_before=\"$LOAD\" seconds=$((END - START)) exit=$CODE fingerprint=$FINGERPRINT"
+STATUS=$(grep -o '"status": *"[^"]*"' "$OUT/build.log" | tail -1 | tr -d ' "' || true)
+echo "PILOT RESULT computer=$NAME $STATUS parts=$PARTS threads=$THREADS load_before=\"$LOAD\" seconds=$((END - START)) exit=$CODE fingerprint=$FINGERPRINT"
 tail -5 "$OUT/build.log"
