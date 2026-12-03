@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-dialog-backdrop",
 	"goal": "harness design page draws a dialog over its page (the saved design laid under a scrim, else the page drawn from the old screen), never over an empty backdrop",
 	"createdAt": "2026-12-03T11:53:18.955Z",
-	"updatedAt": "2026-12-03T11:54:36.641Z",
+	"updatedAt": "2026-12-03T12:27:54.431Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:16:24.204Z",
+			"evidence": "1a21f3b30 (tests only): harness resources run --priority agent-test --cpus 2 --memory-mib 4096 -- bun x vitest run test/design-references.test.ts fails the 2 new cases of 9: a dialog drawn over its dimmed page is refused with 'only 7% of the drawing is in the colours of the style pictures' and no model passes, so only an empty backdrop can pass (loop record red)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:26:48.946Z",
+			"evidence": "dbbb25494: the old screen's reader reports the page behind a dialog (inventory 'over', offered the saved page names); a saved design (--over, or the one the reader named) is laid behind the desktop dialog under a scrim by the command with its styles held to that layer; else the model draws the page marked data-behind. The check fails a covered, unmarked or empty page and a dimmed phone sheet, and measures the look without the scrim. Tests unchanged."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:27:54.431Z",
+			"evidence": "dbbb25494: the same unchanged command passes 9/9 (loop record green)."
 		},
 		{
 			"id": "siblings",
