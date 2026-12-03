@@ -181,7 +181,12 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  };
  output={items:rows.map(r=>{const[problem,reason]=judge(r);return r.contains?{name:r.name,problem,reason}:{name:r.name,ok:problem==='none',reason};})};
  if(await flag('omit-verdict')&&rows.some(r=>r.name==='Page title'&&r.contains?.join()==='text: Inbox'))output={items:[]};
-}else process.exit(4);
+}else{
+ // Steps a longer plan adds are answered by a module the fixture writes beside this script.
+ const more=import.meta.dir+'/more-steps.js';
+ if(!(await Bun.file(more).exists()))process.exit(4);
+ output=await(await import(more)).default(prompt,model);
+}
 if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='unsure';
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
 console.log(JSON.stringify({type:'result',structured_output:output,total_cost_usd:0,modelUsage:{[model]:{}}}));`;
