@@ -1,11 +1,7 @@
 // @harness-uid u_kw7hf3onif
-import type {
-	DesignBox,
-	PartPass,
-	PartRowsInput,
-	PartSlot,
-	SlotPlace
-} from './buildPartRows.types';
+import type { DesignBox, PartFields, PartRowsInput, SlotPlace } from './buildPartRows.types';
+
+const children = { prop: 'children', frame: true as const };
 
 /** The prop a part is passed through: its plan name in camel case ("Add item entry": addItemEntry). */
 export const slotProp = (name: string) =>
@@ -56,7 +52,7 @@ export function slotFields(
 	places: SlotPlace[],
 	boxes: Map<string, DesignBox | undefined>,
 	name: string
-): { slots?: PartSlot[]; passes?: PartPass[] } {
+): PartFields {
 	const slots = places.flatMap(({ host, part }) => {
 		const box = boxes.get(part);
 		return host === name && box ? [{ part, prop: slotProp(part), box }] : [];
@@ -64,5 +60,39 @@ export function slotFields(
 	const passes = places
 		.filter((place) => place.composers.includes(name) && boxes.get(place.part))
 		.map(({ host, part }) => ({ into: host, part, prop: slotProp(part) }));
+	return { ...(slots.length ? { slots } : {}), ...(passes.length ? { passes } : {}) };
+}
+
+/**
+ * Pure: the plan's frames, each with the parts built on it. A part several parts compose, cropped
+ * at the whole of one of them, is their frame: what that crop shows is the composing part's content.
+ */
+export function partFrames(input: Pick<PartRowsInput, 'main' | 'shared' | 'visual'>) {
+	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
+	const at = (name: string) => [...(roots.get(name) ?? [])].sort().join(' ');
+	const frames = [...input.main, ...input.shared].filter((part) => {
+		const users = part.usedBy.map(at);
+		return at(part.name) !== '' && users.includes(at(part.name)) && new Set(users).size > 1;
+	});
+	return new Map(frames.map((part) => [part.name, part.usedBy]));
+}
+
+/**
+ * Pure: a part's fields with its share of the frames added. A frame leaves its whole box open as
+ * `children`; each part built on it passes everything it shows into it.
+ */
+export function frameFields(
+	frames: Map<string, string[]>,
+	boxes: Map<string, DesignBox | undefined>,
+	name: string,
+	fields: PartFields
+): PartFields {
+	const box = boxes.get(name);
+	const users = frames.get(name);
+	const open = users && box ? [{ part: users.join(', '), ...children, box }] : [];
+	const built = [...frames].filter(([, on]) => on.includes(name));
+	const into = built.map(([frame]) => ({ into: frame, part: name, ...children }));
+	const slots = [...(fields.slots ?? []), ...open];
+	const passes = [...(fields.passes ?? []), ...into];
 	return { ...(slots.length ? { slots } : {}), ...(passes.length ? { passes } : {}) };
 }

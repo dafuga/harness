@@ -13,7 +13,23 @@ export const slotMarker = (slot: PartSlot) => `${slot.prop} slot marker`;
 const slotRows = (slots: PartSlot[]): ContractRow[] =>
 	slots.map((slot) => ({ id: rowId(slot), kind: 'text', value: slotMarker(slot), box: slot.box }));
 
-/** Pure: a marker no person can see, or one that left its design place among the part's rows. */
+/** Pure: a frame shows only what it is passed: any other visible text is its own. */
+function frameFailures(slots: PartSlot[], sight: PageSight, viewport: string): RowFailure[] {
+	const markers = new Set(slots.map(slotMarker));
+	const own = sight.texts.filter((text) => /[\p{L}\p{N}]/u.test(text) && !markers.has(text));
+	return slots
+		.filter((slot) => slot.frame && own.length)
+		.map((slot) => ({
+			...{ row: rowId(slot), check: 'slot' as const, viewport },
+			expected: 'a frame shows only what it is passed',
+			seen: `its own text ${own.map((text) => `"${text}"`).join(', ')}`
+		}));
+}
+
+/**
+ * Pure: a marker no person can see, one that left its design place among the part's rows, or a
+ * frame with text of its own.
+ */
 export function slotFailures(wanted: PartRows, sight: PageSight, viewport: string): RowFailure[] {
 	const slots = wanted.slots ?? [];
 	const unseen = slots.flatMap((slot, index) => {
@@ -26,13 +42,14 @@ export function slotFailures(wanted: PartRows, sight: PageSight, viewport: strin
 	const moved = orderFailures([...wanted.rows, ...slotRows(slots)], sight.rows, viewport)
 		.filter((failure) => failure.row.includes('slot:'))
 		.map((failure) => ({ ...failure, check: 'slot' as const }));
-	return [...unseen, ...moved];
+	return [...unseen, ...moved, ...frameFailures(slots, sight, viewport)];
 }
 
 /**
  * A part that leaves a place open for another part is rendered once more with a marker passed
  * into each slot and looked at for its rows and the markers: each marker must be visible, and
- * sit among the part's rows where the design draws the part that goes there.
+ * sit among the part's rows where the design draws the part that goes there. A frame is passed
+ * its marker as `children` and may show nothing else.
  */
 export async function slotLook(
 	wanted: PartRows,

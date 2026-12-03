@@ -102,7 +102,8 @@ export function sightPage(rows: WantedRow[], values: string[]): PageSight {
 			if (findText(shown, value)) return 'text';
 			return reachable.some((control) => valuePattern(value).test(control.name)) ? 'name' : '';
 		}),
-		built: clippedEdges(boxes, document.documentElement)
+		built: clippedEdges(boxes, document.documentElement),
+		texts: shown.map((entry) => entry.text)
 	};
 }
 

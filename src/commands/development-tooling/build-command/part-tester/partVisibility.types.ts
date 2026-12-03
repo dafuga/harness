@@ -39,4 +39,6 @@ export interface PageSight {
 	values: string[];
 	/** The box around everything the part rendered. */
 	built: Edges | null;
+	/** Every text of the part a person can see, in page order. */
+	texts: string[];
 }

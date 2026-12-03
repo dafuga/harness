@@ -48,6 +48,11 @@ export interface PartSlot {
 	prop: string;
 	/** Where the design draws it on the desktop artboard. */
 	box: DesignBox;
+	/**
+	 * The part is a frame: the place is its whole box, `part` names every part built on it, and
+	 * it shows nothing but what it is passed.
+	 */
+	frame?: true;
 }
 
 /** What a part that composes both is told: put one part into the other's slot, not beside it. */
@@ -55,17 +60,23 @@ export interface PartPass {
 	into: string;
 	part: string;
 	prop: string;
+	/** `into` is this part's own frame: everything this part shows goes between its tags. */
+	frame?: true;
 }
 
-export interface PartRows {
+/** One part's share of the slots: the places it leaves open and the parts it passes on. */
+export interface PartFields {
+	/** Parts the design draws between this part's crop pieces, or the content of a frame. */
+	slots?: PartSlot[];
+	/** Parts this one composes that go inside another part it composes; itself into its frame. */
+	passes?: PartPass[];
+}
+
+export interface PartRows extends PartFields {
 	part: string;
 	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
 	box?: DesignBox;
 	rows: ContractRow[];
-	/** Parts the design draws between this part's crop pieces, which it does not compose. */
-	slots?: PartSlot[];
-	/** Parts this one composes that go inside another part it composes. */
-	passes?: PartPass[];
 }
 
 /** A part whose crop pieces surround another part, and the parts that compose both. */

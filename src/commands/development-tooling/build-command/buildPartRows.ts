@@ -7,7 +7,7 @@ import type {
 	PartRows,
 	PartRowsInput
 } from './buildPartRows.types';
-import { partSlots, slotFields } from './buildPartSlots';
+import { frameFields, partFrames, partSlots, slotFields } from './buildPartSlots';
 
 const tagRoles: Record<string, string> = {
 	a: 'link',
@@ -52,7 +52,8 @@ function citedIds(usedBy: string[]) {
  * and named controls of the design tree under its crop's root element(s). A part without a root
  * (the page) holds the rows of the parts that name it in "used by". A data row is attached to the
  * rows it cites by element id; one that cites no part's element stays a page row. A part the
- * design draws between another part's crop pieces becomes that part's slot.
+ * design draws between another part's crop pieces becomes that part's slot. A frame is asked for
+ * no row: its crop shows the content of a part built on it, which it takes as `children`.
  */
 export function buildPartRows(input: PartRowsInput): BuildRows {
 	const tree = designTree(input.elements);
@@ -74,24 +75,15 @@ export function buildPartRows(input: PartRowsInput): BuildRows {
 		union((roots.get(name) ?? []).flatMap((id) => tree.byId.get(id)?.rect ?? []));
 	const boxes = new Map(plan.map((part) => [part.name, box(part.name)]));
 	const places = partSlots(input);
+	const frames = partFrames(input);
 	const parts: PartRows[] = plan.map((part) => ({
 		part: part.name,
 		box: boxes.get(part.name),
-		rows: frame(roots, part) ? [] : (rooted.get(part.name) ?? composed(plan, rooted, part.name)),
-		...slotFields(places, boxes, part.name)
+		rows: frames.has(part.name) ? [] : (rooted.get(part.name) ?? composed(plan, rooted, part.name)),
+		...frameFields(frames, boxes, part.name, slotFields(places, boxes, part.name))
 	}));
 	const page = cited.filter(({ ids }) => ![...ids].some((id) => held.has(id)));
 	return { parts, page: page.map(({ row }) => row) };
-}
-
-/**
- * A part several parts compose, cropped at the whole of one of them, is their frame: what that crop
- * shows is the composing part's content, so the frame itself is asked for no row.
- */
-function frame(roots: Map<string, string[]>, part: PartRowsInput['main'][number]) {
-	const at = (name: string) => [...(roots.get(name) ?? [])].sort().join(' ');
-	const users = part.usedBy.map(at);
-	return at(part.name) !== '' && users.includes(at(part.name)) && new Set(users).size > 1;
 }
 
 /** The design tree by id: everything under an element, and whether an element sits inside a set. */
