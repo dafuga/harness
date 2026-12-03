@@ -90,7 +90,7 @@ switch (args[2]) {
 			const input = count === 1 ? 'MOCK Hub check' : 'Auto mode: edits & safe commands auto-approved (shift+tab to cycle)';
 			process.stdout.write('MOCK Antigravity CLI\\n──────────────\\n> ' + input + '\\n──────────────\\n? for shortcuts    auto · Gemini 4 Neon · medium\\n');
 		}
-		else if (count === 1) process.stdout.write("fixture\\n\\n› Don't send; run this\\n\\n100% context left\\n");
+		else if (count === 1) process.stdout.write("• Working (0s · esc to interrupt)\\n\\n› Don't send; run this\\n\\n100% context left\\n");
 		else if (count === 2) process.stdout.write('fixture\\n\\n• Working (0s · esc to interrupt)\\n');
 		else process.stdout.write('fixture\\n\\n› \\n\\n100% context left\\n');
 		break;
