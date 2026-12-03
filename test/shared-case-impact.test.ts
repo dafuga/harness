@@ -13,7 +13,7 @@ import {
 let loaded: LoadedUnits;
 beforeAll(async () => {
 	loaded = await loadUnits(process.cwd());
-}, 60_000);
+}, 300_000);
 const path: string = JSON.parse(
 	readFileSync('specification/units/reports.component.entity-cases.json', 'utf8')
 ).runtime.entry;

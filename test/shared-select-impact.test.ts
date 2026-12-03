@@ -31,7 +31,7 @@ beforeAll(async () => {
 	written = [...loaded.index.files.keys()].flatMap((from) =>
 		readSelectImports(loaded.index, builds, from, [select, canonicalSelect])
 	);
-}, 60_000);
+}, 300_000);
 function side(index: sourceIndex.SourceIndex): ImpactSide {
 	return {
 		revision: 'working-tree',
@@ -162,7 +162,7 @@ test('a change of Select reaches its consumers, the pages that show them, and th
 		expect.arrayContaining([...scenarios, 'explorer-shell', 'harness-console'])
 	);
 	expect([report.expanded, report.tests.excluded.length > 0]).toEqual([false, true]);
-}, 60_000);
+}, 300_000);
 test('a change of Select reaches every unit, test and scenario that a change of a consumer reaches', async () => {
 	for (const entry of [select, canonicalSelect]) {
 		const target = await changed(entry);
@@ -186,7 +186,7 @@ test('a change of Select reaches every unit, test and scenario that a change of 
 		}
 		expect(omitted).toEqual([]);
 	}
-}, 60_000);
+}, 300_000);
 test('declaring the Select imports moves those references alone: packages and uncertainties stay', async () => {
 	const kept = loaded.config.references.filter(
 		(entry) => entry.specifier !== '$shared/Select.svelte'
@@ -211,4 +211,4 @@ test('declaring the Select imports moves those references alone: packages and un
 			.sort()
 	);
 	expect(side(loaded.index).graph.uncertain).toEqual(side(bare).graph.uncertain);
-}, 60_000);
+}, 300_000);

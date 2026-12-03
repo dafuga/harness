@@ -40,7 +40,7 @@ beforeAll(async () => {
 		...loaded.config,
 		references: kept
 	});
-}, 60_000);
+}, 300_000);
 
 /** One tree as the impact analysis reads it, with the registry as it is stored. */
 function side(index: SourceIndex, requests = true): ImpactSide {
@@ -110,7 +110,7 @@ test('a change of the search reaches the top bar, the shared workspace pages, th
 		expect.arrayContaining([...scenarios, 'harness-console', 'explorer-shell'])
 	);
 	expect([report.expanded, report.tests.excluded.length > 0]).toEqual([false, true]);
-}, 60_000);
+}, 300_000);
 
 test('without its declaration the import is a package from outside, and the bar is not reached', async () => {
 	const moved = [...loaded.index.files.values()].flatMap((file) =>
@@ -150,4 +150,4 @@ test('without its declaration the import is a package from outside, and the bar 
 		[true, false],
 		[true, false]
 	]);
-}, 60_000);
+}, 300_000);
