@@ -1,0 +1,13 @@
+// @harness-uid u_kw7hf3onif
+
+/** Infrastructure failures that retry at the same step without spending a part try. */
+const infraPattern =
+	/timed out|timeout|stopped at the \d+ min part limit|etimedout|aborterror|rate limit|\b429\b|\b529\b|quota|overloaded|capacity|sqlite_busy|database is locked|database table is locked|econnreset|econnrefused|enotfound|epipe|socket hang up|network error|connection reset|fetch failed|lost connection/i;
+
+/** Maximum free infrastructure retries at one step before falling through or blocking. */
+export const maxInfraRetries = 2;
+
+/** Pure: true when the error is transient host, SQLite, quota or network infrastructure trouble. */
+export function isInfraFailure(error: string | undefined): boolean {
+	return Boolean(error && infraPattern.test(error));
+}

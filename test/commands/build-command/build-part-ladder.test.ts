@@ -38,7 +38,14 @@ function setup(overrides: Partial<LadderPorts> = {}) {
 		auditWireOnly: ({ source }) => (audited.push(source), []),
 		runStep: async (call) => {
 			calls.push(call);
-			return { status: 'review', checkpoint: 'chk', costUsd: call.way === 'script-wire' ? 0 : 0.02, checkPassed: true, source: '<Pill label={label} />', queuedMinutes: 0.25 };
+			return {
+				status: 'review',
+				checkpoint: 'chk',
+				costUsd: call.way === 'script-wire' ? 0 : 0.02,
+				checkPassed: true,
+				source: '<Pill label={label} />',
+				queuedMinutes: 0.25
+			};
 		},
 		runTester: async (step) => (tested.push(step), { passed: true, detail: '1 rows seen' }),
 		reserve: async () => true,
@@ -89,7 +96,9 @@ describe('Phase 3 wire-first ladder order and wire-only audit', () => {
 		expect(calls[2].refusal).toContain('native <div> found');
 		expect(part).toMatchObject({ way: 'wire', step: 'haiku-wire-2', computer: 'dcnuc3' });
 	});
+});
 
+describe('Phase 3 full escalation sequence', () => {
 	test('full fallback sequence runs script -> 2x haiku wire -> 2x haiku write -> 1x sonnet write -> contract block', async () => {
 		const { part, calls, audited, ports } = setup({
 			runTester: async () => ({ passed: false, detail: 'row e9 missing' })
@@ -128,8 +137,15 @@ describe('Phase 1 infra retries and inline wire brief', () => {
 			runStep: async (call) => {
 				calls.push(call);
 				tries++;
-				if (tries === 1) return { status: 'failed', error: 'SQLITE_BUSY: database is locked', costUsd: 0, checkPassed: false };
-				if (tries === 2) return { status: 'failed', error: 'read ECONNRESET', costUsd: 0, checkPassed: false };
+				if (tries === 1)
+					return {
+						status: 'failed',
+						error: 'SQLITE_BUSY: database is locked',
+						costUsd: 0,
+						checkPassed: false
+					};
+				if (tries === 2)
+					return { status: 'failed', error: 'read ECONNRESET', costUsd: 0, checkPassed: false };
 				return { status: 'review', checkpoint: 'chk', costUsd: 0.02, checkPassed: true };
 			}
 		});

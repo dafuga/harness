@@ -1,0 +1,47 @@
+{
+	"name": "sbk6ze-phase3-ladder",
+	"goal": "Implement Phase 1 infrastructure retry (timeout, quota, SQLite lock, lost connection) and separate queuedMinutes recording, plus the Phase 3 wire-first escalation ladder (script wire -> 2x Haiku wire -> 2x Haiku write -> 1x Sonnet write -> contract block) with wire-only audit before tester admission and way/step/computer provenance in build.json.",
+	"createdAt": "2026-12-03T19:30:02.000Z",
+	"updatedAt": "2026-12-03T19:33:15.000Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:30:35.000Z",
+			"evidence": "Phase 1 handoff (eqq0m0738b 18:35Z) and Phase 3 request (2qw7q8 18:36Z & 18:53Z): record queuedMinutes separately, retry timeout/quota/SQLite-lock/lost-connection failures at the same step without spending a try, implement script-wire -> Haiku wire (x2, retry sees refusal) -> Haiku write (x2) -> Sonnet write (x1) -> contract block, run wire-only audit before tester admission on wiring steps only, pass crop/contract rows/typed shortlist inputs inline to wire attempts, and record way, step and computer on each part and stage in build.json."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:33:15.000Z",
+			"evidence": "Added buildInfraRetry.ts, buildWireBrief.ts, buildPartLadder.types.ts (matching 2qw7q8 a095b7891a ReadyModule/auditWireOnly interface), buildPartLadder.ts, and extended buildTask.types.ts and buildTaskSchema.ts with queuedMinutes, way, step, computer, and infra cause."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:33:08.000Z",
+			"evidence": "Red commit 37b922f4d; green tests in test/commands/build-command/build-part-ladder.test.ts (5 cases covering script-wire USD 0 + queuedMinutes/way/step/computer/schema validation, wire-only audit refusal blocking tester admission and forwarding refusal to haiku-wire-2, full 6-step escalation sequence ending in contract block with audit only on wiring steps, free infra retries on SQLITE_BUSY/ECONNRESET/429/timeout without spending tries, and inline wireBrief)."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:33:08.000Z",
+			"evidence": "build-part-ladder.test.ts + build-task-parts.test.ts + build-task-diagnostics.test.ts: 17/17 pass; eslint 0 errors; tsc --noEmit 0 errors; prettier clean."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

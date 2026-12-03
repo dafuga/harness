@@ -7,6 +7,7 @@ import type {
 	PlanChangeRow
 } from './buildChange.types';
 import type { PartScaffoldShape } from './buildPartScaffold.types';
+import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
 import type { JudgedPartRows } from './buildPartUses.types';
 import type { BuildReuse, ReuseCandidate } from './buildReuse.types';
 export interface PlanPart extends PlanChange {
@@ -34,7 +35,7 @@ export interface PublishedPlan {
 
 export type TaskBuildStageName = 'contracts' | 'code' | 'tester';
 
-export type BuildCause = 'code' | 'contract' | 'budget' | 'spawn' | 'compat' | 'auth';
+export type BuildCause = 'code' | 'contract' | 'budget' | 'spawn' | 'compat' | 'auth' | 'infra';
 
 export interface TaskBuildStage {
 	stage: TaskBuildStageName;
@@ -42,9 +43,14 @@ export interface TaskBuildStage {
 	result: 'pass' | 'fail';
 	detail: string;
 	minutes: number;
+	/** Time spent waiting for CPU/memory admission before work started, recorded separately. */
+	queuedMinutes?: number;
 	costUsd: number;
-	/** Why a failed row failed: Haiku's code (retry it), the contract or test, the budget, or a broken user of a shared unit. */
+	/** Why a failed row failed: Haiku's code (retry it), the contract or test, the budget, auth, infra, or a broken user of a shared unit. */
 	cause?: BuildCause;
+	way?: BuildWay;
+	step?: BuildLadderStep;
+	computer?: string;
 }
 
 export type BuildPartKind = 'component' | 'section' | 'page';
@@ -79,6 +85,10 @@ export interface BuildPart extends PartChange {
 	checkpoint?: string;
 	/** The build-branch commit that carries this part's passed code, so its parents compose it. */
 	landed?: string;
+	/** Phase 3 ladder provenance recorded on the part in build.json. */
+	way?: BuildWay;
+	step?: BuildLadderStep;
+	computer?: string;
 	stages: TaskBuildStage[];
 }
 

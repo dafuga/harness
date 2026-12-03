@@ -1,14 +1,28 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
 
+const way = z.enum(['script-wire', 'wire', 'write']);
+const ladderStep = z.enum([
+	'script-wire',
+	'haiku-wire-1',
+	'haiku-wire-2',
+	'haiku-write-1',
+	'haiku-write-2',
+	'sonnet-write-1'
+]);
+
 const stage = z.object({
 	stage: z.enum(['contracts', 'code', 'tester']),
 	actor: z.string(),
 	result: z.enum(['pass', 'fail']),
 	detail: z.string(),
 	minutes: z.number().nonnegative(),
+	queuedMinutes: z.number().nonnegative().optional(),
 	costUsd: z.number().nonnegative(),
-	cause: z.enum(['code', 'contract', 'budget', 'spawn', 'compat', 'auth']).optional()
+	cause: z.enum(['code', 'contract', 'budget', 'spawn', 'compat', 'auth', 'infra']).optional(),
+	way: way.optional(),
+	step: ladderStep.optional(),
+	computer: z.string().optional()
 });
 
 const ran = z.object({
@@ -33,6 +47,9 @@ const part = z.object({
 	scaffold: z.enum(['atomic', 'plain']).optional(),
 	checkpoint: z.string().optional(),
 	landed: z.string().optional(),
+	way: way.optional(),
+	step: ladderStep.optional(),
+	computer: z.string().optional(),
 	action: z.enum(['keep', 'edit', 'new', 'replace']).optional(),
 	base: z.string().optional(),
 	unit: z.string().optional(),
