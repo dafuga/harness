@@ -14,13 +14,30 @@ export async function checkRetry(root: string, env: Record<string, string>) {
 	expect(
 		run.generation.steps
 			.filter((s: { stage: string }) => ['data', 'main', 'shared'].includes(s.stage))
-			.map((s: { stage: string; model: string }) => [s.stage, s.model])
+			.map((s: { stage: string; model: string; try?: number }) => [s.stage, s.model, s.try])
 	).toEqual([
-		['data', 'claude-haiku-5-5'],
-		['main', 'claude-haiku-5-5'],
-		['shared', 'claude-haiku-5-5'],
-		['shared', 'claude-sonnet-5-5']
+		['data', 'claude-haiku-5-5', 1],
+		['main', 'claude-haiku-5-5', 1],
+		['shared', 'claude-haiku-5-5', 1],
+		['shared', 'claude-haiku-5-5', 2],
+		['shared', 'claude-sonnet-5-5', 1]
 	]);
+	// When Haiku fixes a measured validation failure on its second try, planning stays on Haiku without escalating.
+	const secondPick = JSON.parse(
+		await readFile(join(root, run.imageFolder, 'step-elements-0-2.json'), 'utf8')
+	);
+	expect(secondPick.validation).toBe('passed');
+	expect(secondPick.measurement).toMatchObject({
+		stage: 'elements-0',
+		model: 'claude-haiku-5-5',
+		attempt: 2,
+		try: 2
+	});
+	// The vision reviewer is told a visible label reading the part's own name belongs to it and is never extra.
+	const review = JSON.parse(
+		await readFile(join(root, run.imageFolder, 'step-vision-check-0-0-1.json'), 'utf8')
+	);
+	expect(review.inputs.prompt).toContain("reading the part's own name belongs to the part");
 	const failed = JSON.parse(
 		await readFile(join(root, run.imageFolder, 'step-shared-1.json'), 'utf8')
 	);
