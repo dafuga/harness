@@ -1,0 +1,49 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-cynu7p/source
+
+ ❯ test/services/projects-sessions/tracker-fleet-telemetry.test.ts (10 tests | 1 failed) 317ms
+   ✓ both computers see each other in machines, place and status 56ms
+   ✓ raises one Chief of Staff alert for a sustained overload and closes it when calm 71ms
+   ✓ a peer that stops reporting loses its due-start grant and alerts Chief of Staff once 38ms
+   ✓ --computer auto picks the computer whose launcher maps the project 22ms
+   ✓ the hub assigns unnamed work by workload and slots (Update a README, 1 vs 19) 17ms
+   ✓ the hub assigns unnamed work by workload and slots (Update a README, 10 vs 1) 15ms
+   ✓ the hub assigns unnamed work by workload and slots (Run the full build, 1 vs 19) 15ms
+   ✓ the hub assigns unnamed work by workload and slots (Run the full build, 0 vs 19) 15ms
+   ✓ the hub assigns unnamed work by workload and slots (Open Chrome to inspect a page, 0 vs 19) 14ms
+   × places approved build jobs by project, compute and freshness without choosing a session 15ms
+     → expected undefined to match object { node: 'harbor-mbp-2', …(1) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-fleet-telemetry.test.ts > places approved build jobs by project, compute and freshness without choosing a session
+AssertionError: expected undefined to match object { node: 'harbor-mbp-2', …(1) }
+
+- Expected: 
+{
+  "demand": {
+    "cores": 5,
+    "ramGB": 4,
+  },
+  "node": "harbor-mbp-2",
+}
+
++ Received: 
+undefined
+
+ ❯ test/services/projects-sessions/tracker-fleet-telemetry.test.ts:240:19
+    238|     { job: 'build' }
+    239|    );
+    240|   expect(place()).toMatchObject({ node: peerNode, demand: { cores: 5, …
+       |                   ^
+    241|   expect(place(new Map([[peerNode, { cores: 0, ramGB: 100, sessions: 0…
+    242|   expect(place(new Map([[peerNode, { cores: 100, ramGB: 0, sessions: 0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  17:09:32
+   Duration  5.65s (transform 1.17s, setup 136ms, collect 1.61s, tests 317ms, environment 0ms, prepare 31ms)
+
