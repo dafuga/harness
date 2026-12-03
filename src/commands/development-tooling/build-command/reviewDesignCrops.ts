@@ -6,7 +6,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import { proposeDesignPlan } from './designPlanProposal';
 import { modelPictures } from './designPlanPictures';
 import { hasVisibleDetail } from './designCropSheet';
-import { cropContents, cropCuts, cropProblem, reviewPrompt } from './designCropFacts';
+import { cropCuts, cropFacts, cropProblem, reviewPrompt } from './designCropFacts';
 import { allNames, named, selectElements } from './selectDesignCrops';
 import type { Context, Label, Pass, Row } from './reviewDesignCrops.types';
 import type { CropRect } from './designCropCandidates.types';
@@ -40,10 +40,10 @@ async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 	const stage = 'vision-check-' + pass.index + '-' + offset;
 	const pictures = rows.map((r) => r.picture);
 	const images = await modelPictures(c.page, pictures, c.session.run, stage);
-	const labels = rows.map(({ name, description, boxes }) => ({
+	const labels = rows.map(({ name, description, boxes, ids }) => ({
 		name,
 		description,
-		contains: cropContents(c.elements, boxes)
+		...cropFacts(c.elements, boxes, ids)
 	}));
 	const response = await proposeDesignPlan(
 		c.session,
