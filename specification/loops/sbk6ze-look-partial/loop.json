@@ -2,7 +2,7 @@
 	"name": "sbk6ze-look-partial",
 	"goal": "A plan element the approved artboard draws elsewhere costs only its own look facts; every other part is judged on its look, and each part says what was left unjudged.",
 	"createdAt": "2026-12-03T14:26:36.515Z",
-	"updatedAt": "2026-12-03T14:32:52.188Z",
+	"updatedAt": "2026-12-03T14:49:53.793Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T14:35:20.189Z",
+			"evidence": "Recorded at d1d2a2eb4 (test only): 7 of 30 tests fail in 5 files against the unchanged source, among them build-judge-look.e2e 'expected e2 is at 14,29 400x21 in the plan and... to be undefined' (one moved element still stops the whole reading), build-part-looks 'expected e50 is at 253,20 107x21 in the plan a... to deeply equal [ { id: e50, ...' on the real Reminders header, and the tester note, receipt line and wave note cases."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T14:49:13.285Z",
+			"evidence": "Fix a7c6603d2: artboardDrift lists each moved element with both boxes instead of stopping at the first; withLooks drops only their looks, keeps no crop fact for a part whose root moved, and writes each part's unread ids and reason; the tester notes it, the receipt summary and the wave note line repeat it. Tests unchanged since d1d2a2eb4."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T14:49:53.793Z",
+			"evidence": "Recorded at a7c6603d2 with the red command unchanged: 30 of 30 pass in 5 files. Folder test/commands/build-command plus bounded-command: 198 of 206, the 8 failures being the 7 red cases of loop sbk6ze-section-phone-rows (their fix is on feat/sbk6ze-look-gaps-r132) and build-runtime.e2e once under load (second child 'no exit reported'; 3 of 3 pass alone). Real Reminders plan WL11T6 read again at USD 0: parts with look facts 0 of 16 before, 14 of 16 after; 5 of 181 elements unread (e50, e56, e60, e65, e69)."
 		},
 		{
 			"id": "siblings",
