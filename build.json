@@ -2802,7 +2802,16 @@
         "task": "build-3ftqh5bz1w-attention-chip",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-3ftqh5bz1w-attention-chip for hub.component.shared-primitives-attention-chip at 88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.012603081950000039
+          }
+        ],
         "module": "hub.component.shared-primitives-attention-chip",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb"
       },
