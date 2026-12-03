@@ -231,3 +231,23 @@ describe('what the judge tells the worker and the receipt', () => {
 		expect(fake.calls.filter((call) => call.startsWith('work')).join()).not.toContain('hub.Pill');
 	});
 });
+
+describe('provider auth failures fail fast', () => {
+	test('a zero-cost login error records cause auth and stops starting more parts in the wave', async () => {
+		const { fake, run } = judged(everyPart, {
+			status: 'failed',
+			error: 'Invalid API key · Please run /login',
+			costUsd: 0,
+			checkPassed: false
+		});
+		const receipt = await run(receiptFixture(buildPlanFixture(), { concurrency: 1 }));
+		expect(receipt.status).toBe('build-blocked');
+		expect(fake.calls.filter((call) => call.startsWith('work'))).toHaveLength(1);
+		expect(receipt.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
+			stage: 'code',
+			result: 'fail',
+			cause: 'auth',
+			costUsd: 0
+		});
+	});
+});
