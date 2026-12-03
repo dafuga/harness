@@ -101,6 +101,9 @@ export function partSourceFixture(path: string) {
 	].join('\n');
 }
 
+/** These plans hold no design tree: the build fixes no rows and a part's own test is its check. */
+const noJudge = { judge: async () => undefined, verdict: async () => undefined };
+
 const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 /**
@@ -157,6 +160,7 @@ export function fakePorts(
 			for (const file of parts.flatMap((row) => row.files)) landed.add(file);
 			return 'f00d';
 		},
+		...noJudge,
 		note: async (text: string) => void notes.push(text),
 		now: () => (clock += 60_000)
 	};

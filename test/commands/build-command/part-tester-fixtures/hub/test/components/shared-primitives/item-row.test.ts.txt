@@ -1,0 +1,46 @@
+import { render } from 'svelte/server';
+import { expect, test } from 'vitest';
+import ItemRow from '../../../src/components/shared-primitives/ItemRow.svelte';
+
+type ItemRowProps = {
+	name: string;
+	note: string;
+	newLabel: string;
+	checked: boolean;
+	completed: boolean;
+	isNew: boolean;
+};
+
+const visibleText = (props: ItemRowProps) =>
+	render(ItemRow, { props })
+		.body.replace(/<!--.*?-->/g, '')
+		.replace(/<span class="sr-only[^"]*">[^<]*<\/span>/g, '')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+
+test('a to-do row shows its name, note line and New badge', () => {
+	expect(
+		visibleText({
+			name: 'Oat milk',
+			note: 'Family added · 18:36',
+			newLabel: 'New',
+			checked: false,
+			completed: false,
+			isNew: true
+		})
+	).toBe('Oat milk Family added · 18:36 New');
+});
+
+test('a completed row shows only its name', () => {
+	expect(
+		visibleText({
+			name: 'Bread',
+			note: 'Ignored note',
+			newLabel: 'New',
+			checked: true,
+			completed: true,
+			isNew: false
+		})
+	).toBe('Bread');
+});
