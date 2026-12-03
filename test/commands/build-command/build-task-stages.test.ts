@@ -1,5 +1,7 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
+import { taskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import { ModuleTaskWorkerService } from '../../../src/services/agents-providers/ModuleTaskWorkerService';
 import type { LiveReceipt } from '../../../src/commands/development-tooling/build-command/liveReceipt.types';
 import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
 
@@ -128,6 +130,43 @@ describe('bottom-up task build stops', () => {
 			actor: 'budget',
 			cause: 'budget'
 		});
+	});
+});
+
+describe('bottom-up task build part limit', () => {
+	test('a worker turn past the part limit is stopped and its code row names the limit', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		const turns: { signal: AbortSignal; end: () => void }[] = [];
+		// The worker service as an aborted turn leaves it: the spend so far and the CLI's error.
+		const stopped = { error: 'Task CLI interrupted.', executions: [{ apiCost: { usd: 0.25 } }] };
+		const once = vi.spyOn(ModuleTaskWorkerService.prototype, 'once').mockImplementation(
+			(_worker, _modules, signal) =>
+				new Promise((resolve) => {
+					const end = () => resolve({ status: 'failed', task: 'stub', result: stopped } as never);
+					signal!.addEventListener('abort', end);
+					turns.push({ signal: signal!, end });
+				})
+		);
+		const fake = fakePorts();
+		fake.ports.work = taskBuildPorts('.', 'zv81my49pj').work;
+		const building = run(receiptFixture(), fake);
+		try {
+			await vi.waitFor(() => expect(turns).toHaveLength(2));
+			await vi.advanceTimersByTimeAsync(17 * 60_000);
+			expect(turns.map((turn) => turn.signal.aborted)).toEqual([true, true]);
+			const { result } = await building;
+			expect(result.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
+				stage: 'code',
+				result: 'fail',
+				costUsd: 0.25,
+				detail: 'worker failed: stopped at the 17 min part limit'
+			});
+		} finally {
+			for (const turn of turns) turn.end();
+			await building;
+			once.mockRestore();
+			vi.useRealTimers();
+		}
 	});
 });
 
