@@ -9,13 +9,15 @@ export class QaLedgerRepository {
 		if (!isAbsolute(path)) throw new TypeError('The QA ledger requires an absolute path.');
 	}
 
+	/** Check for a previously reserved event or an existing issue thread before expensive work. */
+	async hasThreadOrReservation(eventId: string, issue: number): Promise<boolean> {
+		const lines = await this.read();
+		return lines.some((l) => l.eventId === eventId || (l.kind === 'posted' && l.issue === issue));
+	}
+
 	/** 'new' only the first time an event id or an already-threaded issue is seen. */
 	async reserve(eventId: string, issue: number): Promise<'new' | 'duplicate'> {
-		const lines = await this.read();
-		const seen = lines.some(
-			(l) => l.eventId === eventId || (l.kind === 'posted' && l.issue === issue)
-		);
-		if (seen) return 'duplicate';
+		if (await this.hasThreadOrReservation(eventId, issue)) return 'duplicate';
 		await this.append({ kind: 'reserved', eventId, issue, at: new Date().toISOString() });
 		return 'new';
 	}
