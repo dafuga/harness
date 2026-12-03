@@ -63,7 +63,7 @@ export async function pictureFills(browser: Browser, picture: Buffer, size: Artb
 
 const channels = (colour: number) => [colour >> 16, (colour >> 8) & 255, colour & 255];
 /** Whether two colours count as the same fill. @pure */
-export const alikeFill = (one: number, other: number) =>
+export const alikeFill = (one: number, other: number): boolean =>
 	channels(one).every((value, i) => Math.abs(value - channels(other)[i]) <= near);
 const covered = (fills: Fill[][], colour: number) =>
 	fills.flat().reduce((sum, [fill, pixels]) => sum + (alikeFill(fill, colour) ? pixels : 0), 0);

@@ -18,10 +18,11 @@ const maxContentFiles = 8,
 const given = (list?: string[]) => (list?.length ?? 0) > 0;
 
 /** Whether the look and the content of a drawing are given apart. */
-export const isStyled = (options: BuildOptions) => given(options.style) || given(options.content);
+export const isStyled = (options: BuildOptions): boolean =>
+	given(options.style) || given(options.content);
 
 /** Refuse inputs that mix redrawing a picture with styling after one. */
-export function checkSources(options: BuildOptions) {
+export function checkSources(options: BuildOptions): void {
 	const styled = isStyled(options);
 	if (options.from || (options.goal && !styled))
 		throw new ExpectedCliError('--reference takes only the target name and its pictures.');
@@ -103,7 +104,10 @@ async function savedArtboards(root: string, name: string): Promise<StyleArtboard
 }
 
 /** Each style source as a picture: a given PNG as it is, a saved artboard rendered light. */
-export function stylePictures(browser: Browser, style: StyleSources['style']) {
+export function stylePictures(
+	browser: Browser,
+	style: StyleSources['style']
+): Promise<ReferencePicture[]> {
 	return Promise.all(
 		style.map(async (source): Promise<ReferencePicture> => {
 			if ('bytes' in source) return source;

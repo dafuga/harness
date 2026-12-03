@@ -25,7 +25,7 @@ export const styledHeights = { least: 600, most: 2400 };
 const paragraphs = (lines: (string | false | undefined)[]) => lines.filter(Boolean).join('\n\n');
 
 /** The inventory request: the old screen is read for what it holds, never for how it looks. */
-export function inventoryPrompt(target: string, content: ContentFile[], goal?: string) {
+export function inventoryPrompt(target: string, content: ContentFile[], goal?: string): string {
 	const pictures = content.flatMap((file) => (file.picture ? [file.picture] : []));
 	const sources = content.filter((file) => file.text !== undefined);
 	return paragraphs([
@@ -55,7 +55,7 @@ export async function stylePrompt(
 	target: string,
 	pictures: ReferencePicture[],
 	asked: { layout: ReferenceLayout; width: number; inventory: ContentInventory; fills: string[] }
-) {
+): Promise<string> {
 	const { layout, width, inventory, fills } = asked;
 	const item = ({ kind, text, group, note }: ContentItem, i: number) =>
 		[i + 1 + '. [' + kind + '] ' + text, note && '— ' + note, group && '(in: ' + group + ')']
@@ -85,7 +85,7 @@ export async function stylePrompt(
 }
 
 /** Text as it is compared: case, spacing and typographic quotes or dots do not count. @pure */
-export function plainText(text: string) {
+export function plainText(text: string): string {
 	return text
 		.normalize('NFKC')
 		.replace(/[‘’]/g, "'")
@@ -97,7 +97,7 @@ export function plainText(text: string) {
 }
 
 /** The distinct texts of an inventory, in their first order: what a drawing must show. @pure */
-export function itemTexts(items: ContentItem[]) {
+export function itemTexts(items: ContentItem[]): string[] {
 	const seen = new Set<string>();
 	return items
 		.map((item) => item.text)
@@ -105,7 +105,7 @@ export function itemTexts(items: ContentItem[]) {
 }
 
 /** The texts a drawing does not show anywhere in its text or its labels. @pure */
-export function missingTexts(shown: string, texts: string[]) {
+export function missingTexts(shown: string, texts: string[]): string[] {
 	const have = plainText(shown);
 	return texts.filter((text) => !have.includes(plainText(text)));
 }

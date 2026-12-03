@@ -53,7 +53,7 @@ export async function climb<T>(
 	session: DrawSession,
 	step: DrawStep<T>,
 	check: (made: T, attempt: number) => void | Promise<void>
-) {
+): Promise<T> {
 	const failures: string[] = [];
 	let feedback = '';
 	for (const [i, rung] of rungsFrom(session.model, step.stage).entries()) {

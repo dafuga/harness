@@ -18,3 +18,9 @@ export interface StyleMeasure {
 	texts: string[];
 	record: (scores: StyleScores) => void;
 }
+
+/** How far a drawing's colours are the style pictures', and its largest colour none of them has. */
+export interface StyleMatch {
+	score: number;
+	odd?: { fill: number; share: number };
+}

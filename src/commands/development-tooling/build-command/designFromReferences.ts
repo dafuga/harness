@@ -33,7 +33,7 @@ const canvasName = (name: string) =>
 		.toLowerCase();
 
 /** Whether a design is drawn from pictures: redrawn from its own, or styled after others. */
-export const drawsDesign = (options: BuildOptions) =>
+export const drawsDesign = (options: BuildOptions): boolean =>
 	Boolean(options.reference?.length) || isStyled(options);
 
 /** A folder that keeps the run's evidence, and an empty one the model calls work in. */

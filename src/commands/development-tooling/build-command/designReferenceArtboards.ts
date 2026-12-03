@@ -66,7 +66,7 @@ export function layoutPictures(pictures: ReferencePicture[], layout: ReferenceLa
 }
 
 /** The pictures as a numbered list of file names, in the order they are attached. */
-export const pictureOrder = (pictures: ReferencePicture[]) =>
+export const pictureOrder = (pictures: ReferencePicture[]): string =>
 	pictures.map((p, i) => i + 1 + '. ' + basename(p.path)).join('; ');
 
 /** The first picture that shows a layout, if any does. */
@@ -110,7 +110,11 @@ export async function referencePrompt(
 }
 
 /** What every drawn artboard must be, whatever it is drawn from, with the project's tokens. */
-export async function artboardRules(root: string, layout: ReferenceLayout, box: string) {
+export async function artboardRules(
+	root: string,
+	layout: ReferenceLayout,
+	box: string
+): Promise<string[]> {
 	const tokens = await projectTokens(root);
 	return [
 		'Draw every icon as an inline SVG shape, never as an empty box. Leave at least 6px between a chip or badge and the text beside it. Lay rows out in normal flow or flex, never at fixed top offsets or heights, so no text is drawn over another or cut off.',
@@ -119,8 +123,12 @@ export async function artboardRules(root: string, layout: ReferenceLayout, box: 
 			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',
 		'Forbidden: script, link, frame, iframe, object, embed, form, meta refresh, on* handler attributes and any external URL. Keep it under 200 KB.',
 		'Define colour tokens on :root, override them under :root[data-theme="dark"], and use var(--token) for every colour.',
-		tokens &&
-			'Project design tokens; reuse these names and values (dark is the default theme):\n' + tokens,
+		...(tokens
+			? [
+					'Project design tokens; reuse these names and values (dark is the default theme):\n' +
+						tokens
+				]
+			: []),
 		'Return {"title","html"} with a short title such as "Tasks: ' + layout + '".'
 	];
 }

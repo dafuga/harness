@@ -4,7 +4,7 @@ import { missingTexts } from './designContentInventory';
 import type { PictureCheck } from './designReferenceDrawing.types';
 import { alikeFill, pictureFills, rgb } from './designReferenceFills';
 import type { Fill, PictureFills } from './designReferenceFills.types';
-import type { StyleMeasure } from './designStyleScore.types';
+import type { StyleMatch, StyleMeasure } from './designStyleScore.types';
 
 /** A drawing in the style pictures' surfaces scores near 1; another theme or palette far below. */
 const leastStyle = 0.7;
@@ -17,7 +17,7 @@ const percent = (share: number) => Math.round(share * 100) + '%';
  * largest fill that none uses. Where things sit is not compared: a new screen has its own layout.
  * @pure
  */
-export function styleScore(drawn: PictureFills, style: PictureFills[]) {
+export function styleScore(drawn: PictureFills, style: PictureFills[]): StyleMatch {
 	const known = style.flatMap((picture) => picture.whole.map(([fill]) => fill));
 	let area = 0,
 		matched = 0,

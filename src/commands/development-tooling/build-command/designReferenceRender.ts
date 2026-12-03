@@ -21,7 +21,7 @@ export async function withArtboardPage<T>(
 	browser: Browser,
 	{ html, size }: { html: string; size: ArtboardSize },
 	use: (page: Page) => Promise<T>
-) {
+): Promise<T> {
 	const context = await browser.newContext({
 		viewport: size,
 		deviceScaleFactor: 1,
@@ -83,7 +83,7 @@ export async function referenceFailure(
 	picture: Buffer,
 	size: ArtboardSize,
 	reference: ReferenceShot
-) {
+): Promise<string | undefined> {
 	const alike = await colourLikeness(browser, picture, reference.bytes);
 	if (alike < leastLikeness)
 		return (
@@ -131,7 +131,7 @@ export async function shrunkPictures(
 	browser: Browser,
 	pictures: ReferencePicture[],
 	{ run, prefix }: { run: string; prefix: string }
-) {
+): Promise<Buffer[]> {
 	const page = await browser.newPage();
 	try {
 		const inputs = pictures.map((p) => ({ ...p, name: basename(p.path), file: '', x: 0, y: 0 }));
