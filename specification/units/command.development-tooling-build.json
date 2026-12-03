@@ -3435,7 +3435,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "No budget is left ('Design budget exhausted before the <layout> artboard.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), or every rung failed ('<layout> artboard: no model passed.' followed by each model's reason). Other errors of the check pass through."
+						"description": "No budget is left ('Design budget exhausted before the <layout> artboard.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), every rung failed ('<layout> artboard: no model passed.' followed by each model's reason), or a call never started ('<layout> artboard: the model call never started.' with the reason). Other errors of the check pass through."
 					}
 				],
 				"errorStatus": "declared"
@@ -3466,14 +3466,14 @@
 					{
 						"name": "climb",
 						"type": "Promise<T>",
-						"description": "The first answer that parses and passes the check. Each attempt climbs one model rung from the stage's first (haiku for content and phone, sonnet for desktop, or --model), logs its receipt and writes step-<stage>-<n>.json."
+						"description": "The first answer that parses and passes the check. Each attempt climbs one model rung from the stage's first (haiku for content and phone, sonnet for desktop, or --model), logs its receipt and writes step-<stage>-<n>.json. A call may run eight minutes (HARNESS_DESIGN_CALL_MS milliseconds), counted from when the model starts: its wait for a resource reservation is recorded as queuedMinutes and not counted."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "No budget is left ('Design budget exhausted before the <stage name>.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), or every rung failed ('<stage name>: no model passed.' with each model's reason). The stage name is 'content inventory' or '<layout> artboard'. Other errors of the check pass through."
+						"description": "No budget is left ('Design budget exhausted before the <stage name>.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), every rung failed ('<stage name>: no model passed.' with each model's reason), or a call never started, which ends the run without another rung ('<stage name>: the model call never started.' with the reason, outcome 'not started'). The stage name is 'content inventory' or '<layout> artboard'. Other errors of the check pass through."
 					}
 				],
 				"errorStatus": "declared"

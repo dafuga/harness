@@ -39,38 +39,49 @@ export function matchesModel(reported: string | undefined, expected: string): bo
 	);
 }
 
+/**
+ * One structured answer from Claude. The call first waits for a resource reservation; its limit
+ * starts when the model does, so a busy host delays a call without ending it.
+ */
 export async function structuredDesignCall(cwd: string, request: DesignCall) {
 	const model = request.model;
-	const intelligence = request.effort;
-	const response = await taskProcess(designCommand(request), {
-		provider: 'claude',
+	const asked = performance.now();
+	let limit: AbortSignal | undefined;
+	const input = {
+		provider: 'claude' as const,
 		model,
-		intelligence,
+		intelligence: request.effort,
 		cwd,
-		prompt: request.images?.length
-			? JSON.stringify({
-					type: 'user',
-					message: {
-						role: 'user',
-						content: [
-							{ type: 'text', text: request.prompt },
-							...request.images.map((bytes) => ({
-								type: 'image',
-								source: {
-									type: 'base64',
-									media_type: bytes[0] === 0xff ? 'image/jpeg' : 'image/png',
-									data: bytes.toString('base64')
-								}
-							}))
-						]
-					}
-				}) + '\n'
-			: request.prompt,
-		signal: request.signal
+		prompt: designPrompt(request),
+		signal: request.signal ?? new AbortController().signal
+	};
+	const response = await taskProcess(designCommand(request), input, (queued) => {
+		request.onAdmitted?.(performance.now() - asked);
+		if (request.limitMs === undefined) return queued;
+		limit = AbortSignal.timeout(request.limitMs);
+		return { ...queued, signal: AbortSignal.any([queued.signal, limit]) };
 	});
+	if (response.stop === 'interrupted' && limit?.aborted)
+		throw new Error(
+			'Claude ran past the call limit (' + Math.round((request.limitMs ?? 0) / 1000) + ' s).'
+		);
 	if (response.stop) throw new Error('Claude session stopped (' + response.stop + ').');
 	const result = readClaudeResult(response.stdout, model, response.code);
 	return result;
+}
+
+function designPrompt(request: DesignCall) {
+	if (!request.images?.length) return request.prompt;
+	const pictures = request.images.map((bytes) => ({
+		type: 'image',
+		source: {
+			type: 'base64',
+			media_type: bytes[0] === 0xff ? 'image/jpeg' : 'image/png',
+			data: bytes.toString('base64')
+		}
+	}));
+	const content = [{ type: 'text', text: request.prompt }, ...pictures];
+	return JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n';
 }
 
 function readClaudeResult(stdout: string, model: string, code: number) {
