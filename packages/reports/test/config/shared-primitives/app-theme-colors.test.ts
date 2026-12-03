@@ -19,6 +19,13 @@ const themes = {
 	dark: colors(config.tokenFile),
 	light: new Map([...colors(config.tokenFile), ...colors(config.themeFile)])
 };
+/** The color a name paints: a token that forwards to another one follows it in that theme. */
+function painted(theme: Map<string, string>, name: string): string {
+	const value = theme.get(name);
+	expect(value, `--hx-color-${name} is in the catalog`).toBeDefined();
+	const forwarded = /^var\(--hx-color-([\w-]+)\)$/.exec(value!);
+	return forwarded ? painted(theme, forwarded[1]) : value!;
+}
 
 function luminance(hex: string): number {
 	expect(hex, 'a base color is a six digit hex').toMatch(/^#[\da-f]{6}$/);
@@ -57,10 +64,60 @@ test.each(Object.entries(themes))(
 		/* The dark error red measures 4.49 on raised layers, as it did before there were themes. */
 		const least = name === 'dark' ? 4.48 : 4.5;
 		const weak = [...text, 'info'].flatMap((ink) =>
-			['background', 'surface', 'surface-raised']
-				.map((paper) => ({ ink, paper, ratio: contrast(theme.get(ink)!, theme.get(paper)!) }))
+			['background', 'surface', 'surface-raised', 'surface-card']
+				.map((paper) => ({ ink, paper, ratio: contrast(theme.get(ink)!, painted(theme, paper)) }))
 				.filter(({ ratio }) => ratio < least)
 		);
+		expect(weak).toEqual([]);
+	}
+);
+
+/* What the approved page designs draw in light. A built part is matched to its design by exact
+   value, so each of these is one named choice of the shared theme. */
+const design = {
+	background: '#f2efe3',
+	surface: '#f2f5fa',
+	'surface-card': '#fafcfe',
+	'surface-card-line': '#cfd6e0',
+	selected: '#e0e6ef',
+	'primary-soft': '#f6e7b4',
+	'primary-line': '#e2c262',
+	'primary-ink': '#6b4a00',
+	'chip-grey': '#e3e6eb',
+	'chip-grey-text': '#33414f'
+};
+test('the light theme paints the values of the approved designs', () => {
+	const light = Object.keys(design).map((name) => [name, painted(themes.light, name)]);
+	expect(Object.fromEntries(light)).toEqual(design);
+});
+
+/* The dark theme was not redrawn: each new name forwards to the dark choice it sits beside. */
+test('names the designs added keep the dark palette', () => {
+	const dark = (name: string) => painted(themes.dark, name);
+	expect(dark('primary-ink')).toBe(dark('primary'));
+	expect(dark('surface-card')).toBe(dark('surface-raised'));
+	expect(dark('surface-card-line')).toBe(dark('border-strong'));
+	expect(dark('chip-grey')).toBe(dark('border'));
+	expect(dark('chip-grey-text')).toBe(dark('text-supporting'));
+});
+
+test.each(Object.entries(themes))(
+	'%s theme chips and soft buttons carry their text',
+	(_, theme) => {
+		const pairs = [
+			['chip-grey-text', 'chip-grey'],
+			['text', 'surface-card'],
+			['text-muted', 'surface-card']
+		];
+		/* The dark soft fill is a translucent mix of primary, read on whatever lies under it. */
+		if (theme === themes.light) pairs.push(['primary-ink', 'primary-soft'], ['text', 'selected']);
+		const weak = pairs
+			.map(([ink, fill]) => ({
+				ink,
+				fill,
+				ratio: contrast(painted(theme, ink), painted(theme, fill))
+			}))
+			.filter(({ ratio }) => ratio < 4.5);
 		expect(weak).toEqual([]);
 	}
 );

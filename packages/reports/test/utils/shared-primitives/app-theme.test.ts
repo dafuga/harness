@@ -35,7 +35,7 @@ test('the choice is saved under the key the boot scripts read', () => {
 });
 
 test.each([
-	['light', '#f2f1eb'],
+	['light', '#f2efe3'],
 	['dark', '#0d1a26']
 ] as const)('applying %s marks the root and tells the shell its page colour', (theme, color) => {
 	const meta = { content: '' };

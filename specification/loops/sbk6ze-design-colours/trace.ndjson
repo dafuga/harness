@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T21:37:57.742Z","name":"sbk6ze-design-colours","goal":"The shared light theme carries the approved designs' colour values and named tokens, so built parts can match their design by exact value","template":"visual-change","templateLineage":["feature","visual-change"]}

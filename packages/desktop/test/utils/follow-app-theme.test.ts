@@ -14,10 +14,10 @@ test('the Mac window is dark until the page asks for light, and follows it back'
 		native
 	);
 	expect(native.themeSource).toBe('dark');
-	changed({}, '#F2F1EB');
+	changed({}, '#F2EFE3');
 	expect(native.themeSource).toBe('light');
 	changed({}, null);
 	changed({}, '#0d1a26');
 	expect(native.themeSource).toBe('dark');
-	expect(painted).toEqual(['#F2F1EB', '#0d1a26']);
+	expect(painted).toEqual(['#F2EFE3', '#0d1a26']);
 });
