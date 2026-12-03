@@ -13,11 +13,13 @@ import type { Drawn, DrawTools, StyledDrawing } from './designFromReferences.typ
 import {
 	checkArtboard,
 	layoutPictures,
+	layoutReference,
 	layoutSize,
 	referenceLayouts
 } from './designReferenceArtboards';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
 import { checkExamples, checkNoPlaceholders } from './designExampleValues';
+import { drawingReviewer } from './designDrawingReview';
 import { climb, drawArtboard } from './designReferenceDrawing';
 import { tokenBlock } from './designArtboardTokens';
 import type { TokenBlock } from './designArtboardTokens.types';
@@ -65,6 +67,11 @@ export async function drawStyled(
 	const palette = await Promise.all(style.map((p) => pictureFills(browser, p.bytes, p)));
 	const drawn: Drawn = {};
 	const scores: StyledDrawing['scores'] = {};
+	const beside = {
+		style: layoutReference(style, 'desktop')?.bytes,
+		dialog: Boolean(behind.receipt)
+	};
+	const review = drawingReviewer(tools, { target, ...beside });
 	const saved = savedTokens(sources);
 	let tokens = saved;
 	for (const layout of referenceLayouts) {
@@ -88,8 +95,14 @@ export async function drawStyled(
 				scores[layout] = measured;
 			};
 			const compare = behind.check(layout, styleCheck(browser, { size, palette, texts, record }));
-			await renderedCheck(browser, made, { size, run, file: `step-${layout}-${n}.png`, compare });
-			drawn[layout] = { ...made, size };
+			const file = `step-${layout}-${n}.png`;
+			const halt = await review(
+				layout,
+				n,
+				await renderedCheck(browser, made, { size, run, file, compare })
+			);
+			if (!halt) drawn[layout] = { ...made, size };
+			return halt;
 		});
 		drawn[layout] = { ...artboard, ...drawn[layout]! };
 		// With no saved design to take tokens from, the first layout's own are given to the next.
