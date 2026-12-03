@@ -623,7 +623,9 @@
 				"name": "trackerBuildCall.answers",
 				"type": "number[]",
 				"required": false,
-				"default": [0],
+				"default": [
+					0
+				],
 				"description": "Exit codes accepted as an answer instead of a failure. Defaults to 0 only; a `tracker check` caller adds 5, which lists similar items."
 			},
 			{
@@ -3030,7 +3032,9 @@
 						"name": "trackerBuildCall.answers",
 						"type": "number[]",
 						"required": false,
-						"default": [0],
+						"default": [
+							0
+						],
 						"description": "Exit codes accepted as an answer instead of a failure. Defaults to 0 only; a `tracker check` caller adds 5, which lists similar items."
 					}
 				],
@@ -4335,7 +4339,7 @@
 					{
 						"name": "fixtureContent",
 						"type": "string[]",
-						"description": "Distinct obvious fixture hits found in text: fixture-prefixed names (synthetic-/fixture-/mock-/sample-/dummy-/example-/test-), placeholder person/entity names (Ada Example, Test User), filler commit hashes (aaaaaa, 000000, deadbeef, abcdef), and identical timestamps repeated 3 or more times (formatted as \"<ts> (xN)\")."
+						"description": "Distinct obvious fixture hits found in text: fixture-prefixed names (synthetic-/fixture-/mock-/sample-/dummy-/example-/test-), placeholder person or generic Alpha/Beta names (Ada Example, Test User, Alpha, paired Beta, Project Beta; excluding lowercase release words like \"Birch beta\" and bracketed \"[Beta]\"), filler commit hashes (aaaaaa, 000000, deadbeef, abcdef), and identical timestamps repeated 3 or more times (formatted as \"<ts> (xN)\")."
 					}
 				],
 				"errors": [],
