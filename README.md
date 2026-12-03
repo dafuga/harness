@@ -188,16 +188,18 @@ design or design review (UI polish is build work). `tracker show` marks an
 inferred type, `tracker list --kind <type>` filters by it, Hub Home shows it,
 and each run records it next to the chosen rung (`tracker runs --json`).
 
-| Type            | Route                                                                |
-| --------------- | -------------------------------------------------------------------- |
-| coordinator     | Opus 5.5 high                                                        |
-| design          | Fable 5.2 high                                                       |
-| deploy          | BuildFlexity: Opus 5.5 high. Others: Sonnet 5.5 high, then Opus high |
-| everything else | the cheapest rung, one rung up per failed attempt                    |
+| Type            | Route                                                                 |
+| --------------- | --------------------------------------------------------------------- |
+| coordinator     | retired (not launchable; module pipeline owner is the single command) |
+| design          | Fable 5.2 high                                                        |
+| deploy          | BuildFlexity: Opus 5.5 high. Others: Sonnet 5.5 high, then Opus high  |
+| everything else | the cheapest rung, one rung up per failed attempt                     |
 
-The hub reads the coordinator, design and deploy rows of the "Task-type rules"
+The hub reads the design and deploy rows of the "Task-type rules"
 table in `~/coding/model-status.md` and syncs them to the other computers, so
-those rows replace the models above. `routing.modelStatusFile` in the hub's node
+those rows replace the models above. Coordinator sessions are retired and never
+launch (`no coordinator sessions, Daniel 1 Dec; module pipeline owner is the
+single command`). `routing.modelStatusFile` in the hub's node
 config names another file. A missing or unreadable table keeps the last one read,
 and `autolaunch status` shows it as `task_table`. The cheaper rungs are built in.
 

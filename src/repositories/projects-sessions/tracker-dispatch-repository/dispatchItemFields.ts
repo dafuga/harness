@@ -132,6 +132,8 @@ export function trackerStoredSchedulingHold(item: TrackerItem, now: number) {
 		{
 			title: item.title ?? '',
 			kind: item.kind ?? 'task',
+			notes: item.notes,
+			task_type: item.task_type,
 			status: item.status as TrackerDispatchItem['status'],
 			agent: item.agent,
 			owner: item.owner,

@@ -9,6 +9,10 @@ import type {
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
 import {
+	coordinatorRetiredReason,
+	isCoordinatorTask
+} from '../../../utils/agents-providers/trackerTaskType';
+import {
 	attemptKey,
 	automaticRequestHold,
 	continuesStartedRun,
@@ -165,6 +169,7 @@ function claimItemHold(
 	now: number
 ) {
 	if (policy.enabled === false) return 'launcher disabled';
+	if (isCoordinatorTask(item)) return coordinatorRetiredReason;
 	const { source } = item.launch!;
 	if (source !== 'manual' || retry) {
 		const hold = automaticRequestHold(item, policy, now, continuesStartedRun(source, runs, policy));

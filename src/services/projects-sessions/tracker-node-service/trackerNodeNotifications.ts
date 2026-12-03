@@ -77,12 +77,7 @@ function commandBindings({
 }
 
 function digestWebhook(
-	{
-		webhook,
-		routes,
-		unrouted,
-		suggestions
-	}: NonNullable<TrackerNodeConfig['notifications']>,
+	{ webhook, routes, unrouted, suggestions }: NonNullable<TrackerNodeConfig['notifications']>,
 	destination: (id: string) => TrackerDestination
 ) {
 	if (!webhook) return undefined;

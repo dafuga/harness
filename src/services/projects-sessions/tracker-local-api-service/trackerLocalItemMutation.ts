@@ -15,6 +15,7 @@ import type {
 } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
 import type { TrackerLocalApiOptions } from '../TrackerLocalApiService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { isCoordinatorTask } from '../../../utils/agents-providers/trackerTaskType';
 import { trackerItemTransitions } from '../../../utils/projects-sessions/trackerItemTransitions';
 
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
@@ -59,8 +60,14 @@ function actorName(actor: string | null) {
 }
 
 function launchableCreation(body: TrackerItemInput) {
+	const text = (value: unknown) => (typeof value === 'string' ? value : null);
 	return (
 		(body.kind ?? 'task') === 'task' &&
+		!isCoordinatorTask({
+			title: text(body.title),
+			notes: text(body.notes),
+			task_type: text(body.task_type ?? (body.kind === 'coordinator' ? 'coordinator' : null))
+		}) &&
 		!body.every &&
 		![body.flag, body.question, body.needs_daniel, body.next_step].some(Boolean) &&
 		(!body.status || body.status === 'open' || body.status === 'in_progress')

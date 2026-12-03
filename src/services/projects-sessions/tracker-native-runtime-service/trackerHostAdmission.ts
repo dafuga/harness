@@ -2,6 +2,10 @@
 import { statfsSync } from 'node:fs';
 import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trackerHostResourceHold';
 import type { HostConcurrencyService } from '../../execution-runtimes/HostConcurrencyService';
+import {
+	coordinatorRetiredReason,
+	isCoordinatorTask
+} from '../../../utils/agents-providers/trackerTaskType';
 import { geminiTaskHold } from '../../../utils/agents-providers/trackerModelRoute';
 import type {
 	TrackerDispatchItem,
@@ -53,6 +57,7 @@ export function trackerHostAdmission(
 		occupied: () => occupiedHostRuns(store)
 	});
 	return (item, intent, rung, reserve) => {
+		if (isCoordinatorTask(item)) return coordinatorRetiredReason;
 		const route = routeFor(item);
 		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';

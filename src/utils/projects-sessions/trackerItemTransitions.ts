@@ -62,11 +62,14 @@ export const trackerItemTransitions: Record<
 	ignore: ignoreItem,
 	unignore: unignoreItem
 };
+const waitingOnCoordinator = /\bwaiting on (?:the )?coordinator(?:\s+([0-9a-z]{6,10}))?\b/i;
+
 /** A block records a dependency. Only `flag` asks Daniel, so blocking never does. */
 function blockItem(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
 	if (body.machine_wait !== undefined) return blockOnMachine(item, body);
-	const reason = String(trackerItemValueOr(body.reason, '')).trim();
-	if (!reason) throw trackerItemError('block reason required');
+	const raw = String(trackerItemValueOr(body.reason, '')).trim();
+	if (!raw) throw trackerItemError('block reason required');
+	const reason = repointCoordinatorBlock(item, raw);
 	return {
 		fields: { status: 'blocked', blocked_reason: reason },
 		appendNote: `blocked: ${reason}`
@@ -99,6 +102,21 @@ function taskAllowsMachineWait(item: TrackerItemSnapshot) {
 		!item.next_step &&
 		!isTrackerAwaitingAnswer({ ...item, review_status: item.chief_review })
 	);
+}
+
+function repointCoordinatorBlock(item: TrackerItemSnapshot, reason: string): string {
+	const match = waitingOnCoordinator.exec(reason);
+	if (!match) return reason;
+	const owner = coordinatorBlockOwner(item, match[1]);
+	const target = owner ? `waiting on owner ${owner}` : 'waiting on owner item';
+	return reason.replace(waitingOnCoordinator, target);
+}
+
+function coordinatorBlockOwner(item: TrackerItemSnapshot, named?: string): string | null {
+	const owner = item.owner?.replace(/\s+coordinator\b/gi, '').trim();
+	if (owner && !/^(?:unassigned|chief of staff|cos)$/i.test(owner)) return owner;
+	if (item.parent?.trim()) return item.parent.trim().slice(0, 6);
+	return named ?? null;
 }
 
 function unblockItem(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {

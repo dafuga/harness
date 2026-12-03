@@ -1,4 +1,8 @@
 // @harness-uid u_g7kdpz7bel
+import {
+	coordinatorRetiredReason,
+	isCoordinatorTask
+} from '../../../utils/agents-providers/trackerTaskType';
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { trackerReminderTitle } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerItemSnapshot } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
@@ -108,6 +112,7 @@ function planTrackerExplicitLaunch(
 function guardManualLaunch(item: TrackerItemSnapshot) {
 	if (item.kind === 'reminder' || trackerReminderTitle(item.title ?? ''))
 		throw trackerItemError('reminders cannot launch', 409);
+	if (isCoordinatorTask(item)) throw trackerItemError(coordinatorRetiredReason, 409);
 	if (item.status === 'ignored') throw trackerItemError('item is ignored', 409);
 	if (
 		item.status === 'blocked' &&

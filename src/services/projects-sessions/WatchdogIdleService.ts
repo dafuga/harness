@@ -9,7 +9,6 @@ import type {
 } from './WatchdogPaneService.types';
 
 const minute = 60_000;
-const orchestrator = /\borchestrat(?:e|or|ion)\b/i;
 
 function inScope(item: WatchdogItem, itemId?: string): boolean {
 	return !itemId || item.id === itemId;
@@ -109,7 +108,7 @@ export class WatchdogIdleService {
 			return null;
 		return {
 			action: idleDecision(input, context, cli),
-			priority: orchestrator.test(row.title) ? 2 : Number(manual)
+			priority: Number(manual)
 		};
 	}
 }

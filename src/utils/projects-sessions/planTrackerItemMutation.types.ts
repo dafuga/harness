@@ -10,6 +10,9 @@ import type {
 /** The resolved, undeleted Store row and its original field values. */
 export interface TrackerItemSnapshot extends TrackerMatchRow {
 	readonly kind?: string | null;
+	readonly notes?: string | null;
+	readonly parent?: string | null;
+	readonly task_type?: string | null;
 	readonly every?: string | null;
 	readonly every_tz?: string | null;
 	readonly remind_at?: string | null;
