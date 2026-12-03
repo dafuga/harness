@@ -1,0 +1,77 @@
+// @harness-uid u_kw7hf3onif
+import type { ContractRow, PartRows } from './buildPartRows.types';
+import { declaredProps } from './partProps';
+import type { BuildPart, PlanPart, PublishedPlan, TaskBuild } from './buildTask.types';
+
+const list = (parts: PlanPart[]) =>
+	parts.map((part) => `- ${part.name}: ${part.description}`).join('\n') || '- none';
+
+const propsRule =
+	'Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.';
+
+const cropRule =
+	"This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).";
+
+const rowLine = (row: ContractRow) =>
+	`- ${row.id} ${row.kind === 'text' ? 'text' : row.role} "${row.value}"`;
+
+/** The rows a part is judged on, and how the build's shared tester judges them. */
+function rowsBrief(part: BuildPart, rows: PartRows) {
+	const example =
+		part.kind === 'page'
+			? 'If the page takes props, export example props the same way a part does (<script module> export const example); a page without props needs none.'
+			: `Example props: export the props that reproduce the design crop from ${part.target} itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.`;
+	return [
+		`Contract rows, fixed by the build before you started (design element, kind, example value):\n${rows.rows.map(rowLine).join('\n') || '- none'}`,
+		"After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.",
+		example
+	];
+}
+
+/** Pure: the worker's brief for one planned part. */
+export function buildTaskBrief(
+	plan: PublishedPlan,
+	build: TaskBuild,
+	part: BuildPart,
+	{ landed, rows }: { landed: Record<string, string | undefined>; rows?: PartRows }
+) {
+	const page = part.kind === 'page';
+	return [
+		`Build the ${part.kind} ${part.component} ("${part.name}") in ${part.target} for the approved ${plan.name} design.`,
+		`What it shows: ${part.description}`,
+		...(part.decision ? [`Plan decision: ${part.decision}`] : []),
+		...(part.image ? [`Design crop: ${plan.folder}/${part.image}\n${cropRule}`] : []),
+		...layoutTargets(plan, part),
+		`Composes: ${composes(build, part, landed)}`,
+		page ? `Data it shows:\n${list(plan.data)}` : propsRule,
+		'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.',
+		...(rows ? rowsBrief(part, rows) : []),
+		page
+			? `Write ${part.test}: render it with svelte/server and assert its visible text.`
+			: `Write ${part.test}: render it with svelte/server with two different sets of props and assert the visible text of each.`,
+		'Use the shared --hx-* tokens; no literal colours.',
+		`Write only ${part.target} and ${part.test}; the task refuses any other file.`
+	].join('\n\n');
+}
+
+function composes(build: TaskBuild, part: BuildPart, landed: Record<string, string | undefined>) {
+	const used = build.parts.filter((child) => part.uses.includes(child.name));
+	const line = (child: BuildPart) =>
+		`- ${child.component}: ${child.target}\n  Props: ${declaredProps(landed[child.target])}`;
+	return used.length ? '\n' + used.map(line).join('\n') : 'none';
+}
+
+/** Sections and the page match the desktop artboard and, separately, the phone one. */
+function layoutTargets(plan: PublishedPlan, part: BuildPart) {
+	if (part.kind === 'component') return [];
+	const [desktop, ...rest] = plan.artboards;
+	const phone = rest.at(-1);
+	return [
+		`Desktop target: ${desktop} (${plan.folder}/artboard-0.png).`,
+		...(phone
+			? [
+					`Phone target: ${phone} is its own layout (${plan.folder}/artboard-${plan.artboards.length - 1}.png); at widths up to 600px follow it instead of stacking the desktop layout.`
+				]
+			: [])
+	];
+}

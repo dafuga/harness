@@ -7,6 +7,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import { ModuleTaskService } from '../../../services/agents-providers/ModuleTaskService';
 import { ModuleTaskWorkerService } from '../../../services/agents-providers/ModuleTaskWorkerService';
 import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
+import { fixBuildJudge, judgeVerdict } from './buildJudge';
 import { commitPaths, landBuiltParts } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
 import { trackerBuildCall } from './buildTracker';
@@ -18,6 +19,9 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 	return {
 		registerTargets: (targets) => registerTargets(root, targets),
 		land: (parts) => landBuiltParts(root, parts),
+		// The MOCK worker writes no part, so a rehearsal keeps each part's own test as its check.
+		judge: async (plan) => (mockTaskRunner([]) ? undefined : fixBuildJudge(root, plan)),
+		verdict: judgeVerdict,
 		source: async (path) =>
 			existsSync(join(root, path)) ? readFile(join(root, path), 'utf8') : undefined,
 		note: async (text) => void (await trackerBuildCall(['note', tracker, text])),

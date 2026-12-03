@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { BuildRows } from './buildPartRows.types';
 import { buildTaskInput } from './buildTaskInput';
 import type { BuildCause, BuildPart, TaskBuildStageName, WorkerOutcome } from './buildTask.types';
 import type { TaskBuildRow, TaskRun } from './buildTaskRun.types';
@@ -17,13 +18,24 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 		const used = build.parts.filter((child) => part.uses.includes(child.name));
 		const sources = await Promise.all(used.map((child) => ports.source(child.target)));
 		const landed = Object.fromEntries(used.map((child, index) => [child.target, sources[index]]));
-		await ports.add(buildTaskInput(plan, build, part, { module: part.module!, landed }));
+		const rows = build.judge && (await fixedRows(run, build.judge.rows, part));
+		const judged = { rows, judge: build.judge };
+		await ports.add(buildTaskInput(plan, build, part, { module: part.module!, landed, ...judged }));
 	} catch (error) {
 		return run.record(part, failure('contracts', 'harness task add', error), started);
 	}
 	const detail = `task ${part.task} for ${part.module} at ${part.registered}`;
 	const row = { stage: 'contracts' as const, actor: 'harness task add', detail, costUsd: 0 };
 	return run.record(part, { ...row, result: 'pass' }, started);
+}
+
+/** The part's rows as the build fixed them; a judged build never queues a part without them. */
+async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
+	const text = await run.ports.source(file);
+	const fixed = text === undefined ? undefined : (JSON.parse(text) as BuildRows);
+	const rows = fixed?.parts.find((row) => row.part === part.name);
+	if (!rows) throw new Error(`The fixed rows in ${file} name no part "${part.name}".`);
+	return rows;
 }
 
 /** Code and tester for one part. Each attempt reserves its spend before the worker is called. */
@@ -70,11 +82,22 @@ async function code(run: TaskRun, part: BuildPart, cause: BuildCause) {
 	part.checkpoint = outcome.checkpoint;
 	if (!(await run.record(part, codeRow(build.codeModel, outcome), started))) return false;
 	const ok = outcome.checkPassed;
-	const detail = `${part.test} ${ok ? 'passed' : 'did not pass'}`;
-	const row = { stage: 'tester' as const, actor: 'harness task check', detail, costUsd: 0 };
+	const row = { stage: 'tester' as const, ...(await testerWords(run, part, ok)), costUsd: 0 };
 	if (ok) return run.record(part, { ...row, result: 'pass' }, ports.now());
 	await run.record(part, { ...row, result: 'fail', cause }, ports.now());
 	return cause === 'code' ? ('retry' as const) : false;
+}
+
+/** Who judged the part and what they said: the shared tester when the build fixed rows. */
+async function testerWords({ build, ports }: TaskRun, part: BuildPart, ok: boolean) {
+	const own = `${part.test} ${ok ? 'passed' : 'did not pass'}`;
+	if (!build.judge) return { actor: 'harness task check', detail: own };
+	const said = await ports.verdict(build.judge, part).catch(() => undefined);
+	const none = ok ? own : `no verdict: ${part.test} did not pass or the tester did not run`;
+	return {
+		actor: 'harness part tester',
+		detail: `judge ${build.judge.hash}: ${said ?? none}`
+	};
 }
 
 function codeRow(model: string, outcome: WorkerOutcome): TaskBuildRow {

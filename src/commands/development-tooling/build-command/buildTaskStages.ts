@@ -74,6 +74,8 @@ async function prepare(run: TaskRun) {
 			build.featureAdded = true;
 		}
 		if (pending.length) await register(run, pending, started);
+		// Rows and tester are fixed here, before any worker starts; a resumed build keeps them.
+		build.judge ??= await ports.judge(plan);
 		await land(run, build.parts.filter(built));
 	} catch (error) {
 		const first = pending[0] ?? build.parts.find((part) => !built(part)) ?? build.parts[0];

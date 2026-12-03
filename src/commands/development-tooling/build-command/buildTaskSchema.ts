@@ -41,5 +41,13 @@ export const taskBuildSchema = z.object({
 	featureAdded: z.boolean().optional(),
 	concurrency: z.number().int().positive().optional(),
 	reserveUsd: z.number().positive().optional(),
+	judge: z
+		.object({
+			rows: z.string(),
+			hash: z.string(),
+			out: z.string(),
+			libs: z.string().optional()
+		})
+		.optional(),
 	parts: z.array(part)
 });

@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { PartRows } from './buildPartRows.types';
 export interface PlanPart {
 	name: string;
 	description: string;
@@ -60,6 +61,28 @@ export interface BuildPart {
 	stages: TaskBuildStage[];
 }
 
+/** The build-owned judge of every part, fixed before any worker starts. */
+export interface BuildJudge {
+	/** The committed file of every part's contract rows, read from the plan's design tree. */
+	rows: string;
+	/** SHA-256 over the rows file and the shared tester's files. */
+	hash: string;
+	/** Folder outside every task folder where the tester keeps its reports and screenshots. */
+	out: string;
+	/** Library folder Chromium needs on a host without its system libraries. */
+	libs?: string;
+}
+
+/** What a part's task is built from besides the plan and the part. */
+export interface TaskInputOptions {
+	module: string;
+	/** The source of each composed part's file on the build branch, by path. */
+	landed?: Record<string, string | undefined>;
+	/** The part's fixed rows and the judge that holds them, when the plan has a design tree. */
+	rows?: PartRows;
+	judge?: BuildJudge;
+}
+
 /** Progress of one page built bottom-up through the Harness task queue, kept in the live receipt. */
 export interface TaskBuild {
 	plan: string;
@@ -73,6 +96,8 @@ export interface TaskBuild {
 	concurrency?: number;
 	/** Spend set aside for each code attempt before it is dispatched; USD 0.25 unless set. */
 	reserveUsd?: number;
+	/** Absent when the plan has no design tree: then a part's own test is its only check. */
+	judge?: BuildJudge;
 	parts: BuildPart[];
 }
 
@@ -115,6 +140,10 @@ export interface TaskBuildPorts {
 	source(path: string): Promise<string | undefined>;
 	work(worker: string, module: string, files: string[]): Promise<WorkerOutcome>;
 	retry(task: string): Promise<void>;
+	/** Fix and commit every part's rows; undefined when the plan holds no design tree. */
+	judge(plan: PublishedPlan): Promise<BuildJudge | undefined>;
+	/** The shared tester's latest verdict on a part, in one line; undefined when it left none. */
+	verdict(judge: BuildJudge, part: BuildPart): Promise<string | undefined>;
 	/** Commit the passed parts' files on the build branch; returns that commit. */
 	land(parts: BuiltPartInput[]): Promise<string>;
 	note(text: string): Promise<void>;
