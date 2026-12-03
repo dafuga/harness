@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-undefined-vars",
 	"goal": "harness design page fails a drawn artboard that uses var() of a custom property it never defines, fallback or not, and names the properties",
 	"createdAt": "2026-12-03T11:47:18.182Z",
-	"updatedAt": "2026-12-03T12:04:26.224Z",
+	"updatedAt": "2026-12-03T12:18:59.056Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:18:04.191Z",
+			"evidence": "b6a2f05ac: checkArtboard (designReferenceArtboards.ts) now refuses a drawn artboard whose HTML reads a custom property with var() that it defines nowhere (undefinedProperties in designArtboardTokens.ts); the failure names up to 12 properties and is fed to the next model. On the pilot's HubSignInPage Phone.html it names 18 properties; the pilot's other nine artboards and the ten saved Hub designs name none."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:18:59.056Z",
+			"evidence": "At b6a2f05ac the same command (bun x vitest run test/design-references.test.ts -t \"never defines\") passes 1 of 1: desktop haiku check failed, desktop sonnet passed, phone haiku check failed, phone sonnet check failed, phone opus passed; test and fixture unchanged since 61d492744."
 		},
 		{
 			"id": "siblings",
