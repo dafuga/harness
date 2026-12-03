@@ -3,9 +3,7 @@
 	"id": "examples-service.projects-sessions-tracker-host-supervisor-service-tracker-health-times",
 	"title": "service.projects-sessions-tracker-host-supervisor-service-tracker-health-times examples",
 	"kind": "headless",
-	"units": [
-		"service.projects-sessions-tracker-host-supervisor-service-tracker-health-times"
-	],
+	"units": ["service.projects-sessions-tracker-host-supervisor-service-tracker-health-times"],
 	"builds": [],
 	"states": [
 		{
@@ -29,27 +27,21 @@
 		{
 			"id": "examples-output",
 			"kind": "output",
-			"states": [
-				"lists-six-four-hourly-times"
-			],
+			"states": ["lists-six-four-hourly-times"],
 			"viewports": [],
 			"required": true
 		},
 		{
 			"id": "examples-assertions",
 			"kind": "assertions",
-			"states": [
-				"lists-six-four-hourly-times"
-			],
+			"states": ["lists-six-four-hourly-times"],
 			"viewports": [],
 			"required": true
 		},
 		{
 			"id": "examples-cases",
 			"kind": "trace",
-			"states": [
-				"lists-six-four-hourly-times"
-			],
+			"states": ["lists-six-four-hourly-times"],
 			"viewports": [],
 			"required": true
 		}
