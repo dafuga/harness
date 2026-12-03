@@ -9,3 +9,8 @@ export interface TrackerDependencyBlock {
 	launch_target: string | null;
 	computer: string | null;
 }
+
+export interface TrackerDependencyMatch {
+	id: string;
+	status: string;
+}

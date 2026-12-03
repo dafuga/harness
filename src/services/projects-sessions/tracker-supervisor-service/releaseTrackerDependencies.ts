@@ -2,7 +2,10 @@
 import { randomUUID } from 'node:crypto';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import type { TrackerDependencyBlock } from './releaseTrackerDependencies.types';
+import type {
+	TrackerDependencyBlock,
+	TrackerDependencyMatch
+} from './releaseTrackerDependencies.types';
 
 const blocked = `SELECT id, blocked_reason, kind, every, schedule_never, auto, launch_target, computer
 	FROM items WHERE deleted = 0 AND title IS NOT NULL AND status = 'blocked'
@@ -43,7 +46,7 @@ function completedDependency(store: TrackerPersistenceService, item: TrackerDepe
 			`SELECT id, status FROM items WHERE deleted = 0 AND title IS NOT NULL
 			AND id LIKE ? || '%' ORDER BY (id = ?) DESC LIMIT 2`
 		)
-		.all(ref, ref);
+		.all(ref, ref) as TrackerDependencyMatch[];
 	return match?.status === 'done' && (match.id === ref || !other) ? String(match.id) : undefined;
 }
 
