@@ -1,0 +1,59 @@
+{
+	"name": "build-plan-artboard-render-sync",
+	"goal": "Plan element boxes use document.body element indices matching the part tester's designLooks() on dialogs and pages alike, wait for fonts after viewport sizing, and save artboard-0.html plus artboard-render.json with every plan so the tester reads the exact rendered artboard with 0 moved elements.",
+	"createdAt": "2026-12-03T20:43:08.224Z",
+	"updatedAt": "2026-12-03T20:44:24.630Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T20:43:45.988Z",
+			"evidence": "Build #1 HubScheduledDialog (plan run-Gg8bGp) got 'look not judged' on every part because designCropCandidates.ts rooted measureRendered() at the open [role=dialog] element and numbered it starting at e1 (Close button = e8 at 1382,22 34x34), whereas the part tester's designLooks() (partLook.ts:84) and body-order artboardDrift walk document.body.querySelectorAll('*') starting at e1 (e8 = sidebar nav at 12,62 195x325; dialog = e190; Close button = e197 at 1382,22 34x34). In addition, harness plan page did not save the rendered artboard HTML and viewport metadata (artboard-0.html / artboard-render.json) alongside elements.json."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T20:44:24.630Z",
+			"evidence": "Existing tests in test/build-command.test.ts never checked that element IDs emitted by renderedCropBoxes on an open-dialog artboard match document.body.querySelectorAll('*') 1-based indices (0 moved elements against the part tester's designLooks() numbering), nor that harness plan page writes artboard-0.html and artboard-render.json (with exact viewport and blob) into the published plan folder. Reusable change: add test/plan-artboard-render-sync.test.ts (reproducing the exact run-Gg8bGp dialog-over-sidebar mismatch) and assert saved artboard-0.html + artboard-render.json in test/support/build-plan-run-checks.ts."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
