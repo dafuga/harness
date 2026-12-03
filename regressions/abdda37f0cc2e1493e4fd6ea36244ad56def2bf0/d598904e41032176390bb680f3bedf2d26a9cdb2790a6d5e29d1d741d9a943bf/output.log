@@ -1,0 +1,174 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source
+
+ ❯ test/commands/build-command/build-runtime.e2e.test.ts (2 tests | 1 failed) 5185ms
+   ✓ the build under the Bun runtime its CLI runs in > a child command started after a design was read in this process is still watched  2331ms
+   × the build under the Bun runtime its CLI runs in > the sheet a build ends with is drawn in this process, and the next child is still watched 2852ms
+     → Command failed: bun run /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source/test/commands/build-command/bunSheetAfterBuild.ts /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/build-sheet-runtime-XNABha
+41 | 	const tests = await testedParts(tested);
+42 | 	const rows = (list: unknown, kind: (used: boolean) => BuildPartKind) =>
+43 | 		(Array.isArray(list) ? (list as Record<string, unknown>[]) : [])
+44 | 			.filter((row) => typeof row?.name === 'string')
+45 | 			.map((row) => {
+46 | 				const name = row.name as string;
+                          ^
+TypeError: Unknown option '--only-tested'
+ code: "ERR_PARSE_ARGS_UNKNOWN_OPTION"
+
+      at buildSheetCheck (/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source/src/commands/development-tooling/build-command/buildSheetCheck.ts:46:22)
+      at buildSheetCheck (/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source/src/commands/development-tooling/build-command/buildSheetCheck.ts:45:39)
+      at /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source/test/commands/build-command/bunSheetAfterBuild.ts:38:20
+
+Bun v1.2.18 (Linux x64)
+
+ ❯ test/commands/build-command/build-sheet-folders.test.ts (1 test | 1 failed) 26ms
+   × a finished build's folders as the sheet reads them > each part gets its crop, its verdict and the built part alone when the tester pictured it 24ms
+     → expected [ 'Pill', 'List row', …(2) ] to deeply equal [ 'Pill', 'List row' ]
+ ❯ test/commands/build-command/build-sheet.test.ts (7 tests | 2 failed) 39ms
+   × a tester verdict as the sheet reads it > picture and look failures come first, then an unjudged look; what it does not know is ignored 10ms
+     → expected { verdict: 'fail', …(4) } to deeply equal { verdict: 'fail', …(5) }
+   ✓ a tester verdict as the sheet reads it > a file with nothing the sheet knows gives no verdict and no line 1ms
+   ✓ the design | built sheet of a build > reads bottom-up: components by crop area, then sections, then the page 0ms
+   ✓ the design | built sheet of a build > a crop is never enlarged, and both sides shrink alike to fit the column 1ms
+   × the design | built sheet of a build > the verdict is coloured, three failures are shown whole and absence is muted 10ms
+     → expected '<!doctype html><html lang="en"><head>…' to contain '3 parts · 1 pass · 1 fail · 1 not tes…'
+   ✓ a task build ends with its sheet > a passed build and a blocked build both record the sheet in the stored receipt 10ms
+   ✓ a task build ends with its sheet > a sheet that cannot be drawn records why and never changes the verdict 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-runtime.e2e.test.ts > the build under the Bun runtime its CLI runs in > the sheet a build ends with is drawn in this process, and the next child is still watched
+Error: Command failed: bun run /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source/test/commands/build-command/bunSheetAfterBuild.ts /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/build-sheet-runtime-XNABha
+41 | 	const tests = await testedParts(tested);
+42 | 	const rows = (list: unknown, kind: (used: boolean) => BuildPartKind) =>
+43 | 		(Array.isArray(list) ? (list as Record<string, unknown>[]) : [])
+44 | 			.filter((row) => typeof row?.name === 'string')
+45 | 			.map((row) => {
+46 | 				const name = row.name as string;
+                          ^
+TypeError: Unknown option '--only-tested'
+ code: "ERR_PARSE_ARGS_UNKNOWN_OPTION"
+
+      at buildSheetCheck (/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source/src/commands/development-tooling/build-command/buildSheetCheck.ts:46:22)
+      at buildSheetCheck (/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source/src/commands/development-tooling/build-command/buildSheetCheck.ts:45:39)
+      at /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-TMLDla/source/test/commands/build-command/bunSheetAfterBuild.ts:38:20
+
+Bun v1.2.18 (Linux x64)
+
+ ❯ buildSheetCheck src/commands/development-tooling/build-command/buildSheetCheck.ts:46:22
+     44|    .filter((row) => typeof row?.name === 'string')
+     45|    .map((row) => {
+     46|     const name = row.name as string;
+       |                      ^
+     47|     const image = typeof row.image === 'string' ? row.image : null;
+     48|     const used = Array.isArray(row.usedBy) && row.usedBy.length > 0;
+ ❯ buildSheetCheck src/commands/development-tooling/build-command/buildSheetCheck.ts:45:39
+ ❯ test/commands/build-command/bunSheetAfterBuild.ts:38:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/commands/build-command/build-sheet-folders.test.ts > a finished build's folders as the sheet reads them > each part gets its crop, its verdict and the built part alone when the tester pictured it
+AssertionError: expected [ 'Pill', 'List row', …(2) ] to deeply equal [ 'Pill', 'List row' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "Pill",[22m
+[2m    "List row",[22m
+[31m+   "HubListsPage",[39m
+[31m+   "Header",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-sheet-folders.test.ts:69:43
+     67|   ]);
+     68|   const tested = await planSheetParts(source.plan, source.tested, true…
+     69|   expect(tested.map((part) => part.name)).toEqual(['Pill', 'List row']…
+       |                                           ^
+     70|   const broken = { name: 'Broken', kind: 'component' as const, stem: '…
+     71|   const bands = await readSheetBands({ ...source, parts: [...parts, br…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/commands/build-command/build-sheet.test.ts > a tester verdict as the sheet reads it > picture and look failures come first, then an unjudged look; what it does not know is ignored
+AssertionError: expected { verdict: 'fail', …(4) } to deeply equal { verdict: 'fail', …(5) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,14 +1,13 @@[39m
+[2m  {[22m
+[32m-   "built": "/gone/main-1.built-519x64.png",[39m
+[2m    "kind": "section",[22m
+[2m    "lines": [[22m
+[32m-     "[main-1.png picture 1440x960] expected background rgb(246,231,180) (light yellow); seen rgb(117,82,0) (dark brown)",[39m
+[32m-     "[look] background #755200, design #f6e7b4",[39m
+[32m-     "look not judged on 1 of this part's design elements (e7): e7 moved",[39m
+[2m      "[p43 phone 390x800] expected button \"All 6\" shown; seen no control with that name",[22m
+[31m+     "[look] background #755200, design #f6e7b4",[39m
+[2m      "picture: 31% of the pixels differ",[22m
+[31m+     "[main-1.png picture 1440x960] expected background rgb(246,231,180) (light yellow); seen rgb(117,82,0) (dark brown)",[39m
+[31m+     "look not judged on 1 of this part's design elements (e7): e7 moved",[39m
+[2m    ],[22m
+[2m    "screenshots": [[22m
+[2m      "/gone/main-1.example-519x76.png",[22m
+[2m    ],[22m
+[2m    "unjudged": true,[22m
+
+ ❯ test/commands/build-command/build-sheet.test.ts:44:32
+     42|    picture: { built: '/gone/main-1.built-519x64.png', difference: 0.5 }
+     43|   };
+     44|   expect(sheetVerdict(report)).toEqual({
+       |                                ^
+     45|    verdict: 'fail',
+     46|    kind: 'section',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/commands/build-command/build-sheet.test.ts > the design | built sheet of a build > the verdict is coloured, three failures are shown whole and absence is muted
+AssertionError: expected '<!doctype html><html lang="en"><head>…' to contain '3 parts · 1 pass · 1 fail · 1 not tes…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3 parts · 1 pass · 1 fail · 1 not tested · 1 passed with look not judged[39m
+[31m+ <!doctype html><html lang="en"><head><meta charset="utf-8"><title>HubScheduledDialog</title><style>*{box-sizing:border-box}html,body{margin:0}[39m
+[31m+ body{width:1920px;background:#ffffff;color:#16202b;font:16px/1.4 system-ui,-apple-system,'Segoe UI','DejaVu Sans',sans-serif}[39m
+[31m+ .top{padding:20px 24px 14px;border-bottom:2px solid #c9d0d9}[39m
+[31m+ h1{margin:0;font-size:26px}[39m
+[31m+ .sum{margin:4px 0 0;color:#5a6674}[39m
+[31m+ .band{padding:16px 24px 22px;border-bottom:2px solid #e3e6ea}[39m
+[31m+ header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}[39m
+[31m+ h2{margin:0;font-size:22px;overflow-wrap:anywhere}[39m
+[31m+ .kind,.sizes,figcaption,.none{color:#5a6674;font-size:15px}[39m
+[31m+ .chip{padding:2px 10px;border:1px solid #c9d0d9;border-radius:999px;font-size:14px;font-weight:700;letter-spacing:.04em}[39m
+[31m+ .pass{color:#0c6645;background:#e2f4ea;border-color:#9fd3b8}[39m
+[31m+ .fail{color:#a1181f;background:#fbe4e5;border-color:#e8a0a3}[39m
+[31m+ .lines{margin:8px 0 0;padding-left:22px;color:#a1181f;font-size:15px;overflow-wrap:anywhere}[39m
+[31m+ .pair{display:grid;grid-template-columns:924px 924px;gap:24px;margin-top:12px;align-items:start}[39m
+[31m+ figure{margin:0;min-width:0}[39m
+[31m+ figcaption{margin-bottom:6px}[39m
+[31m+ img{display:block;outline:1px solid #c9d0d9}[39m
+[31m+ p.none{margin:0}</style></head><body><div class="top"><h1>HubScheduledDialog: design | built</h1><p class="sum">3 parts · 1 pass · 1 fail · 1 not tested · look not judged on 2</p></div>[39m
+[31m+ <section class="band"><header><h2>Task &lt;list&gt;</h2><span class="kind">component</span><span class="chip none">NOT TESTED</span><span class="sizes">design 479×68 · built none</span></header><div class="pair"><figure><figcaption>design</figcaption><img src="data:image/png;base64,AA" width="479" height="68" alt=""></figure><figure><figcaption>built</figcaption><p class="none">no built picture</p></figure></div></section>[39m
+[31m+ <section class="band"><header><h2>Schedule button</h2><span class="kind">component</span><span class="chip pass">PASS</span><span class="chip fail">LOOK NOT JUDGED</span><span class="sizes">design none · built none</span></header><ul class="lines"><li>look not judged on 1 of this part's design elements (e7): e7 moved</li></ul><div class="pair"><figure><figcaption>design</figcaption><p class="none">no design crop</p></figure><figure><figcaption>built</figcaption><p class="none">no built picture</p></figure></div></section>[39m
+[31m+ <section class="band"><header><h2>Filter tabs</h2><span class="kind">section</span><span class="chip fail">FAIL</span><span class="chip fail">LOOK NOT JUDGED</span><span class="sizes">design none · built none</span></header><ul class="lines"><li>[e7 look] expected a; seen b</li><li>[shared-2.png picture 1440x960] expected rgb(246,231,180) rgb(246,231,180) rgb(246,231,180) rgb(246,231,180) rgb(246,231,180) rgb(246,231,180) rgb(246,231,180) rgb(246,231,180) rgb(246,231,180) rgb(246,231,180) rgb(246,231,180) rgb(246,231,180) rgb(246,231,...</li><li>and 3 more</li></ul><div class="pair"><figure><figcaption>design</figcaption><p class="none">no design crop</p></figure><figure><figcaption>built</figcaption><p class="none">no built picture</p></figure></div></section></body></html>[39m
+
+ ❯ test/commands/build-command/build-sheet.test.ts:109:16
+    107|   expect(html).toContain('<h1>HubScheduledDialog: design | built</h1>'…
+    108|   // A failed verdict counts an unjudged look itself; only an older on…
+    109|   expect(html).toContain(
+       |                ^
+    110|    '3 parts · 1 pass · 1 fail · 1 not tested · 1 passed with look not …
+    111|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  4 failed | 6 passed (10)
+   Start at  21:54:42
+   Duration  16.33s (transform 577ms, setup 563ms, collect 1.63s, tests 5.25s, environment 1ms, prepare 191ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
