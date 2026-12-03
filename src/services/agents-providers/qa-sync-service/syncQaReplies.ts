@@ -1,7 +1,7 @@
 // @harness-uid u_mq2gkapunk
 import type { QaSlackMessage, QaThreadState } from '../../../core/agents-providers/qaSync.types';
 import { addQaLabel } from './addQaLabel';
-import { detectRetest } from './detectRetest';
+import { detectFailedRetest, detectRetest } from './detectRetest';
 import { qaCommentNote } from './qaCommentNote';
 import { routeQaItem } from './routeQaItem';
 import type { QaRun } from './qaRun.types';
@@ -43,7 +43,7 @@ async function noteComments(
 	const { issue, channel, parentTs } = thread;
 	const route = routeQaItem(await run.items(), issue, run.config.tracker.inboxItem);
 	const { config, workspaceUrl } = run;
-	const failedRetest = comments.some(isFailedRetest);
+	const failedRetest = comments.some(({ text }) => detectFailedRetest(text));
 	const note = qaCommentNote({
 		...{ config, workspaceUrl, channel, parentTs, issue, comments },
 		routing: route.routing
@@ -58,11 +58,4 @@ async function noteComments(
 
 function isHumanComment(reply: QaSlackMessage): boolean {
 	return !!reply.user && !reply.botId && (!reply.subtype || humanSubtypes.has(reply.subtype));
-}
-
-function isFailedRetest({ text }: QaSlackMessage): boolean {
-	const unquoted = text.replace(/```[\s\S]*?```|`[^`\n]*`|^\s*(?:>|&gt;).*$/gm, ' ');
-	return /\b(?:re-?test|qa|verification)\s*(?::|-)?\s*(?:has\s+)?failed\b|\b(?:still (?:broken|fails?|failing)|does not (?:open|load|display|work|save)|steps to reproduce)\b/i.test(
-		unquoted
-	);
 }

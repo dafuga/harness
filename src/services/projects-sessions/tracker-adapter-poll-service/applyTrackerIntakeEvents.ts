@@ -92,22 +92,28 @@ function notifyUnattendedComment(
 	const active = runs
 		.list({ itemId: link.item_id })
 		.some((run) => run.state === 'running' && run.ended_at === null && run.node && run.tmux);
-	if (active && item.status !== 'blocked' && item.status !== 'done') return;
-	const state =
-		item.status === 'blocked' || item.status === 'done' ? item.status : 'without a live run';
+	const closedOrBlocked = item.status === 'blocked' || item.status === 'done';
+	if (active && !closedOrBlocked && !event.failedRetest) return;
+	const state = closedOrBlocked ? item.status : ownerRunState(active);
 	const stale = item.status === 'blocked' && blockPredatesComment(store, item.id, event.time);
+	const action = event.failedRetest ? 'Failed retest' : 'New human reply';
+	const comment = event.note.split('\n', 1)[0];
 	recordWatchdogAlert(
 		store,
 		{
 			itemId: link.item_id,
 			kind: 'alert',
 			key: `${link.item_id}:github-comment`,
-			reason: `New human reply on an item ${state}.${stale ? ' Stale block reason.' : ''} ${event.note}`,
+			reason: `${action} on an item ${state}.${stale ? ' Stale block reason.' : ''} ${comment}`,
 			identity: `${link.source_id}:${event.id}`,
 			localOnly: true
 		},
 		store.now()
 	);
+}
+
+function ownerRunState(active: boolean): string {
+	return active ? 'with a live run' : 'without a live run';
 }
 
 function blockPredatesComment(store: TrackerPersistenceService, id: string, time: number): boolean {
