@@ -82,7 +82,8 @@ export function prefixedClasses(html: string): string {
 
 /**
  * Lay an approved design behind a drawn dialog: its body in a layer that fills the artboard, a
- * scrim over it, and its styles held to that layer. The dialog's own document is kept as drawn.
+ * scrim over it, and its styles held to that layer. The dialog's own document is kept as drawn,
+ * the shared token block included.
  * @pure
  */
 export function composeBehind(html: string, behind: string, page: string): string {
@@ -100,8 +101,12 @@ export function composeBehind(html: string, behind: string, page: string): strin
 		'<div data-behind aria-hidden="true">' +
 		prefixedClasses(body.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')) +
 		'</div><div data-scrim></div>';
-	const styled = /<\/style>/i.test(html)
-		? html.replace(/<\/style>/i, () => css + '</style>')
+	// The token block the tool wrote is shared by every layout: the page's styles go in the
+	// dialog's own style element, or in one of their own.
+	const own = /<style(?![^>]*\bdata-design-tokens\b)[^>]*>[\s\S]*?(?=<\/style>)/i.exec(html);
+	const end = own ? own.index + own[0].length : -1;
+	const styled = own
+		? html.slice(0, end) + css + html.slice(end)
 		: html.replace(/<body[^>]*>/i, (open) => '<style>' + css + '</style>' + open);
 	return styled.replace(/<body[^>]*>/i, (open) => open + layers);
 }
