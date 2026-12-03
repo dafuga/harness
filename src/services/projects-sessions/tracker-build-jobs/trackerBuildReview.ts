@@ -113,11 +113,17 @@ export function buildJobDelivery(
 		decision.kind === 'plan' ? 'design' : decision.kind === 'design-change' ? 'detail' : 'build';
 	const raw = encodeTrackerArtifact(output);
 	const review = readyTrackerReview(item, stage, raw);
-	if (stage !== 'build' && !review.question) return;
+	if (stage !== 'build' && !('question' in review)) return;
 	if (stage === 'detail' && !canvasSource(output)) return;
 	if (stage === 'design' && canvasSource(output)) return;
 	return {
 		...review,
+		...(stage === 'build' && {
+			question: null,
+			options: null,
+			attachments: null,
+			attachment_docs: null
+		}),
 		...(stage === 'design' && {
 			planning_artifact_detail: encodeTrackerArtifact(decision.designArtifact)
 		}),
