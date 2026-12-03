@@ -202,3 +202,50 @@ describe('a part whose crop shows no text', () => {
 		expect(await progressBar('bar-plain')).toMatchObject({ exit: 0, failures: [] });
 	}, 120_000);
 });
+
+describe('rows the design draws side by side, or at the right end of the part', () => {
+	const folder = 'shared-primitives';
+	const due = { label: 'Due', detail: 'On Reminders and the calendar', value: 'Sat 5 Dec, 10:00' };
+	const rows = [
+		{ label: 'Show on Home', detail: 'Progress in the Lists card on Home', checked: true },
+		{ label: 'Reminder', detail: 'In Hub and on iPhone', value: 'Fri 4 Dec, 18:00' }
+	];
+	/** The fixture Settings list, on the real part: a row with a switch and a row with a value. */
+	const settingsList = (stem: string, wrong: Record<string, boolean> = {}) =>
+		judged(['Settings list', `${folder}/SettingsList.svelte`, 'component'], stem, {
+			rows,
+			...wrong
+		});
+	/** The fixture Label and value pair, on the real part cropped at the Due row. */
+	const pair = (stem: string, wrong: Record<string, boolean> = {}) =>
+		judged(['Label and value pair', `${folder}/LabelAndValuePair.svelte`, 'component'], stem, {
+			...due,
+			...wrong
+		});
+	const beside = { check: 'beside', viewport: '1440x900' };
+	const oneLine = 'left of switch "Show on Home", on one line as the design has them';
+
+	test('a switch drawn under its label cannot pass: the design has them on one line', async () => {
+		// Run 113: Settings list drew the switch under "Show on Home"; every row was seen, so it passed.
+		const below = await settingsList('switch-below', { switchBelow: true });
+		expect(below.exit).toBe(1);
+		expect(below.failures).toMatchObject([
+			{ ...beside, row: 'e214|e216', expected: `"Show on Home" ${oneLine}` },
+			{ ...beside, row: 'e215|e216', expected: `"Progress in the Lists card on Home" ${oneLine}` }
+		]);
+		expect(await settingsList('switch-beside')).toMatchObject({ exit: 0, failures: [] });
+	}, 180_000);
+
+	test('a value that follows its label, short of the right end, cannot pass', async () => {
+		const near = await pair('value-near', { valueNear: true });
+		expect(near.exit).toBe(1);
+		expect(near.failures).toMatchObject([
+			{
+				...beside,
+				row: 'e221',
+				expected: '"Sat 5 Dec, 10:00" at the right end, as the design has it'
+			}
+		]);
+		expect(await pair('value-end')).toMatchObject({ exit: 0, failures: [] });
+	}, 180_000);
+});
