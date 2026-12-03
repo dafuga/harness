@@ -2,7 +2,7 @@
 	"name": "sbk6ze-gate-image-tokens",
 	"goal": "The module worker request gate admits a request that carries design pictures: a readable inline image counts by its pixels, not as base64 text",
 	"createdAt": "2026-12-03T00:05:22.505Z",
-	"updatedAt": "2026-12-03T00:07:22.538Z",
+	"updatedAt": "2026-12-03T00:15:18.223Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T00:13:02.107Z",
+			"evidence": "5ad94d389: provider-session.test.ts failed with pictures 400 (expected 200), forwarded 1 (expected 2) and vastPicture 200 (expected 400) for both providers."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T00:14:47.062Z",
+			"evidence": "739d3fa94: requestContext counts through pictureInputTokens, which reads PNG, JPEG, GIF and WebP sizes and leaves unreadable data counted as text."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T00:15:18.223Z",
+			"evidence": "739d3fa94: the same provider-session.test.ts passes 5 of 5 unchanged; both artboard pictures admitted and forwarded for Codex and Claude shapes."
 		},
 		{
 			"id": "siblings",
