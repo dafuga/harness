@@ -86,10 +86,10 @@ brief are drawn for A on Hub web, Mac and iPhone, light and dark; none are missi
 
 ## Decisions and open questions
 
-Direction is decided (A). One question remains, with a recommendation:
+Direction is decided (A). The build is deferred (Daniel, 1 Dec: "we'll build the cards later").
 
 1. **Decided (Daniel, 1 Dec):** only risky options ask for confirmation, as drawn, not the whole question. Today "Keep on staging" in a deploy question also stops at a confirm step, which is friction for a safe choice. Cost: confirm becomes per option.
-2. **Open:** should multi-select be part of the first build? It needs new ask data. Recommendation: no. Ship single-choice and "Other" first; the multi-select sheet is drawn and can follow once asks can carry several picks.
+2. **Unanswered, held until the build is scheduled:** should multi-select be part of the first build? It needs new ask data. Recommendation: no. Ship single-choice and "Other" first; the multi-select sheet is drawn and can follow once asks can carry several picks.
 
 ## Checks on the mockups
 
