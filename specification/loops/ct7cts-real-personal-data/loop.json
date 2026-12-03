@@ -1,0 +1,65 @@
+{
+	"name": "ct7cts-real-personal-data",
+	"goal": "Wire remaining approved Work/Personal/Both design parts to real data across Hub web, Mac, and iPhone",
+	"createdAt": "2026-12-03T23:36:25.607Z",
+	"updatedAt": "2026-12-03T23:38:35.458Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T23:36:26.978Z",
+			"evidence": "Live /api/hub-personal dropped writes and returned empty lists; live Mac-to-Hub projection dropped personal tasks/asks/agents and hardcoded personal tile counts to 0; live agent cards opened a disconnected overlay instead of real Chief of Staff / dock chat."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T23:36:27.831Z",
+			"evidence": "Extended packages/hub/test/routes/hub-personal.test.ts and packages/reports/test/components/hub-personal-workspace.test.ts with live (mock off) persistence, area counts, board scoping, and calendar due-date assertions."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T23:36:53.097Z",
+			"evidence": "Recorded failing live /api/hub-personal and HubPersonalWorkspace tests at commit a8ea71ea36."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T23:37:08.686Z",
+			"evidence": "Implemented HubPersonalStore (R2), live Work/Personal Mac-to-Hub area projection, cross-device /api/hub-personal sync (Web, Mac Electron, iPhone Capacitor/Swift), real scoped board/tiles/calendar, and real Chief of Staff / dock agent chat routing."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T23:38:35.458Z",
+			"evidence": "Reran unchanged hub-personal.test.ts and hub-personal-workspace.test.ts via loop record --phase green at commit 5554ce26d9; both passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
