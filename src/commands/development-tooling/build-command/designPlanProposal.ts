@@ -15,7 +15,15 @@ import { structuredDesignCall } from '../../../adapters/agents-providers/module-
 const word = z.string().trim().min(1);
 const section = z.strictObject({ name: word, description: word });
 export const dataStage = z.object({
-	data: z.array(z.object({ name: word, description: word, usedBy: z.array(word).min(1) }))
+	data: z.array(
+		z.object({
+			name: word,
+			description: word,
+			usedBy: z.array(word).min(1),
+			repoPath: z.string().optional(),
+			status: z.enum(['exists', 'new', 'changes']).optional()
+		})
+	)
 });
 export const mainStage = z.object({ sections: z.array(section) });
 export const sharedStage = z.object({

@@ -7,6 +7,7 @@ import { sharedCropFault } from './sharedPartCrop';
 import { partPictureFault } from './partPictureFault';
 import { duplicatePictureFault } from './duplicatePartPicture';
 import { layoutPlanFault } from './layoutPlanFault';
+import { modulePlanFault } from './modulePlanFault';
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 function stepOrder(plan: CheckInput) {
@@ -38,6 +39,12 @@ function plannedRowFiles(plan: CheckInput) {
 		...plan.shared.map((p) => p.image)
 	];
 }
+function checkPlanPolicies(plan: CheckInput, visual: Visual[]) {
+	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
+		throw new ExpectedCliError('Invalid design library decision.');
+	const planFault = layoutPlanFault(plan, visual) ?? modulePlanFault(plan);
+	if (planFault) throw new ExpectedCliError(planFault);
+}
 export async function checkDesignPlan(
 	run: string,
 	plan: CheckInput,
@@ -53,10 +60,7 @@ export async function checkDesignPlan(
 	if (visual.length !== rows.length || plan.pictures.some((p, i) => !verifiedCrop(visual[i], p)))
 		throw new ExpectedCliError('Missing or rejected crop content verdict.');
 	await checkPartCrops(run, plan, visual);
-	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
-		throw new ExpectedCliError('Invalid design library decision.');
-	const layoutFault = layoutPlanFault(plan, visual);
-	if (layoutFault) throw new ExpectedCliError(layoutFault);
+	checkPlanPolicies(plan, visual);
 	await readBack(run, tableText, rows);
 	const total = plan.generation.steps.reduce((sum, s) => sum + s.costUsd, 0);
 	if (total !== plan.generation.costUsd)

@@ -64,12 +64,34 @@ function layoutTable(
 		''
 	];
 }
+function modulesTable(
+	data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string }[]
+) {
+	const hasPath = data.some((d) => Boolean(d.repoPath));
+	if (!hasPath) {
+		return table(
+			['Module', 'What it does', 'Used by', 'Status'],
+			data.map((d) => [d.name, d.description, d.usedBy.join(', '), d.status])
+		);
+	}
+	return table(
+		['Module', 'What it does', 'Used by', 'Repo path', 'Status'],
+		data.map((d) => [d.name, d.description, d.usedBy.join(', '), d.repoPath ?? 'NEW', d.status])
+	);
+}
 export function formatDesignOnlyPlan(
 	plan: ReturnType<typeof designResult> & {
 		layout?: Pick<
 			PlannedLayout,
 			'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image'
 		>[];
+		data: {
+			name: string;
+			description: string;
+			usedBy: string[];
+			repoPath?: string;
+			status: string;
+		}[];
 		change?: ChangePlan;
 	},
 	localLinks = false
@@ -103,10 +125,7 @@ export function formatDesignOnlyPlan(
 		),
 		'',
 		'Non-visual modules',
-		table(
-			['Module', 'What it does', 'Used by', 'Status'],
-			plan.data.map((d) => [d.name, d.description, d.usedBy.join(', '), d.status])
-		),
+		modulesTable(plan.data),
 		...(plan.change ? changeTables(plan.change) : [])
 	].join('\n');
 }

@@ -17,6 +17,7 @@ export type CheckInput = {
 	pictures: Omit<DesignPicture, 'bytes'>[];
 	layout?: LayoutCheckRow[];
 	existingLayouts?: ExistingLayout[];
+	hasRepoModules?: boolean;
 	main: { name?: string; image: string }[];
 	shared: {
 		name?: string;
