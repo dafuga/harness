@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-02T15:45:45.748Z","name":"design-plan-crop-selection","goal":"Resolve misaligned model crop estimates to the visible design component and verify the retained pixels","template":"bug-fix","templateLineage":["bug-fix"]}

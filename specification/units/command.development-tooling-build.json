@@ -16,14 +16,24 @@
 			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
 			"src/commands/development-tooling/build-command/buildInventory.ts",
 			"src/commands/development-tooling/build-command/buildOutput.ts",
-			"src/commands/development-tooling/build-command/buildOutput.types.ts",
 			"src/commands/development-tooling/build-command/buildPlanDetails.ts",
 			"src/commands/development-tooling/build-command/buildPlanInput.ts",
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
+			"src/commands/development-tooling/build-command/buildTask.types.ts",
+			"src/commands/development-tooling/build-command/buildTaskInput.ts",
+			"src/commands/development-tooling/build-command/buildTaskOrder.ts",
+			"src/commands/development-tooling/build-command/buildTaskPorts.ts",
+			"src/commands/development-tooling/build-command/buildTaskSchema.ts",
+			"src/commands/development-tooling/build-command/buildTaskStages.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/designCropCandidates.ts",
+			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
+			"src/commands/development-tooling/build-command/designCropFacts.ts",
+			"src/commands/development-tooling/build-command/designCropFacts.types.ts",
+			"src/commands/development-tooling/build-command/designCropSheet.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
 			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
 			"src/commands/development-tooling/build-command/designPlanModes.ts",
@@ -38,16 +48,21 @@
 			"src/commands/development-tooling/build-command/liveBuild.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.types.ts",
+			"src/commands/development-tooling/build-command/liveTaskBuild.ts",
 			"src/commands/development-tooling/build-command/mockBuild.ts",
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
+			"src/commands/development-tooling/build-command/mockTaskRunner.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageComposition.types.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.types.ts",
-			"src/commands/development-tooling/build-command/planBuild.ts",
-			"src/commands/development-tooling/build-command/planBuild.types.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
+			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
+			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
+			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
+			"src/commands/development-tooling/build-command/settleSharedParts.ts",
+			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -61,10 +76,6 @@
 			"routeBuildDesign",
 			"buildInventory",
 			"table",
-			"formatBuildPlan",
-			"Plan",
-			"Part",
-			"Approved",
 			"buildPlanDetails",
 			"validatePictures",
 			"buildPlanInput",
@@ -79,18 +90,51 @@
 			"BuildObservation",
 			"MockReceipt",
 			"BuildStageAdapter",
+			"PlanPart",
+			"PublishedPlan",
+			"TaskBuildStageName",
+			"BuildCause",
+			"TaskBuildStage",
+			"BuildPartKind",
+			"BuildPart",
+			"TaskBuild",
+			"BuildCoder",
+			"WorkerOutcome",
+			"TaskBuildPorts",
+			"checkArgv",
+			"buildTaskInput",
+			"newTaskBuild",
+			"taskBuildPorts",
+			"taskBuildSchema",
+			"newTaskBuild",
+			"runTaskBuild",
 			"trackerBuildCall",
 			"resolveBuildItem",
 			"checkDesignPlan",
 			"CheckInput",
+			"Visual",
+			"renderedCropBoxes",
+			"elementText",
+			"elementUnion",
+			"CropRect",
+			"Edges",
+			"RenderedItem",
+			"Elements",
+			"cropProblem",
+			"selectionPrompt",
+			"reviewPrompt",
+			"cropInside",
+			"cropContents",
+			"cropCuts",
+			"selectionFault",
+			"CropProblem",
+			"hasVisibleDetail",
 			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
 			"planTarget",
 			"designTarget",
-			"fullBox",
-			"assertBox",
 			"savePicture",
-			"designCrop",
+			"replaceCrop",
 			"modelPictures",
 			"Box",
 			"DesignPicture",
@@ -107,10 +151,9 @@
 			"Session",
 			"Step",
 			"runDesignStages",
+			"BoardDesign",
 			"Session",
-			"Main",
-			"Data",
-			"Inputs",
+			"BoardDesign",
 			"generateDesignPlan",
 			"designResult",
 			"Design",
@@ -121,21 +164,27 @@
 			"writeLiveReceipt",
 			"BuildInventory",
 			"LiveReceipt",
+			"startTaskBuild",
+			"continueTaskBuild",
 			"startBuild",
 			"manageBuild",
 			"saveReceipt",
 			"currentReceipt",
 			"mockStageAdapter",
+			"mockTaskRunner",
 			"pageComposition",
 			"Bindings",
 			"savePageDesign",
 			"readPageDesign",
 			"Approved",
-			"planBuild",
-			"renderPlan",
-			"activeEntries",
-			"PlanScope",
 			"previewBuild",
+			"publishedBuildPlan",
+			"reviewDesignCrops",
+			"Context",
+			"Label",
+			"Row",
+			"settleSharedParts",
+			"SharedPart",
 			"visibleBuildPictures"
 		]
 	},
@@ -260,25 +309,6 @@
 				"description": "Ordered string cells for the table."
 			},
 			{
-				"name": "table.limits",
-				"type": "number[]",
-				"required": true,
-				"description": "Maximum widths in characters for each column."
-			},
-			{
-				"name": "formatBuildPlan.plan",
-				"type": "Plan",
-				"required": true,
-				"description": "Resolved module graph, source evidence, stage estimates and proposed build scope."
-			},
-			{
-				"name": "formatBuildPlan.design",
-				"type": "Approved",
-				"required": false,
-				"default": "undefined",
-				"description": "Verified committed artboards and the decision that approved their source."
-			},
-			{
 				"name": "buildPlanDetails.base",
 				"type": "CommitTreeAdapter",
 				"required": true,
@@ -384,6 +414,81 @@
 				"description": "Requested build category that selects the planning estimate."
 			},
 			{
+				"name": "checkArgv.test",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildTaskInput.plan",
+				"type": "PublishedPlan",
+				"required": true
+			},
+			{
+				"name": "buildTaskInput.build",
+				"type": "TaskBuild",
+				"required": true
+			},
+			{
+				"name": "buildTaskInput.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "buildTaskInput.module",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "newTaskBuild.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "newTaskBuild.plan",
+				"type": "PublishedPlan",
+				"required": true
+			},
+			{
+				"name": "newTaskBuild.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "newTaskBuild.coder",
+				"type": "BuildCoder",
+				"required": true
+			},
+			{
+				"name": "taskBuildPorts.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "taskBuildPorts.tracker",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runTaskBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true
+			},
+			{
+				"name": "runTaskBuild.plan",
+				"type": "PublishedPlan",
+				"required": true
+			},
+			{
+				"name": "runTaskBuild.ports",
+				"type": "TaskBuildPorts",
+				"required": true
+			},
+			{
+				"name": "runTaskBuild.save",
+				"type": "Save",
+				"required": true
+			},
+			{
 				"name": "trackerBuildCall.args",
 				"type": "string[]",
 				"required": true,
@@ -424,10 +529,110 @@
 				"required": true
 			},
 			{
+				"name": "checkDesignPlan.visual",
+				"type": "Visual[]",
+				"required": true
+			},
+			{
+				"name": "renderedCropBoxes.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page rendering the approved design."
+			},
+			{
+				"name": "elementText.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "elementUnion.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "elementUnion.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "cropInside.inner",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "cropInside.outer",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "cropContents.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "cropContents.rect",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "cropContents.limit",
+				"type": "number",
+				"required": false,
+				"default": 14
+			},
+			{
+				"name": "cropCuts.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "cropCuts.rect",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "selectionFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "selectionFault.row",
+				"type": "Row",
+				"required": true
+			},
+			{
+				"name": "selectionFault.ids",
+				"type": "string[] | undefined",
+				"required": true
+			},
+			{
+				"name": "selectionFault.last",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "hasVisibleDetail.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page rendering the approved design."
+			},
+			{
+				"name": "hasVisibleDetail.picture",
+				"type": "DesignPicture",
+				"required": true,
+				"description": "Encoded PNG with its original pixel dimensions."
+			},
+			{
 				"name": "formatDesignOnlyPlan.plan",
 				"type": "ReturnType<typeof designResult>",
 				"required": true,
 				"description": "Plan generated from approved visual artifacts."
+			},
+			{
+				"name": "formatDesignOnlyPlan.localLinks",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "inspectPlanBoard.root",
@@ -484,12 +689,6 @@
 				"description": "Requested command options and spending limit."
 			},
 			{
-				"name": "assertBox.box",
-				"type": "Box",
-				"required": true,
-				"description": "Normalized bounds within the supplied picture."
-			},
-			{
 				"name": "savePicture.dir",
 				"type": "string",
 				"required": true,
@@ -514,28 +713,28 @@
 				"description": "Original encoded PNG."
 			},
 			{
-				"name": "designCrop.page",
+				"name": "replaceCrop.page",
 				"type": "Page",
 				"required": true,
-				"description": "Isolated browser page for design rendering."
+				"description": "Isolated browser page rendering the approved design."
 			},
 			{
-				"name": "designCrop.parent",
+				"name": "replaceCrop.board",
 				"type": "DesignPicture",
 				"required": true,
-				"description": "Original design or section picture."
+				"description": "Original primary artboard image and dimensions."
 			},
 			{
-				"name": "designCrop.request",
-				"type": "{ box: Box; name: string; file: string }",
+				"name": "replaceCrop.part",
+				"type": "{ rect: { x: number; y: number; width: number; height: number }; name: string; file: string; }",
 				"required": true,
-				"description": "Crop bounds, plain name and destination filename."
+				"description": "Named design part and its proposed rectangle."
 			},
 			{
-				"name": "designCrop.run",
+				"name": "replaceCrop.run",
 				"type": "string",
 				"required": true,
-				"description": "Run directory for artifacts."
+				"description": "Directory for this planning run."
 			},
 			{
 				"name": "modelPictures.page",
@@ -587,7 +786,7 @@
 			},
 			{
 				"name": "proposeDesignPlan.score",
-				"type": "(result: z.output<T>) => void",
+				"type": "(result: z.output<T>, last: boolean) => void",
 				"required": true,
 				"description": "Validate the parsed result before allowing the next step."
 			},
@@ -598,22 +797,20 @@
 				"description": "Target name, isolated model directory and spending limit."
 			},
 			{
-				"name": "runDesignStages.page",
-				"type": "Page",
-				"required": true,
-				"description": "Isolated browser page for design rendering."
-			},
-			{
 				"name": "runDesignStages.run",
 				"type": "string",
 				"required": true,
 				"description": "Run directory for artifacts."
 			},
 			{
-				"name": "runDesignStages.designs",
-				"type": "{ boards: DesignPicture[]; library: DesignPicture[] }",
-				"required": true,
-				"description": "Rendered page artboards and design-library pictures."
+				"name": "runDesignStages.boards",
+				"type": "BoardDesign[]",
+				"required": true
+			},
+			{
+				"name": "runDesignStages.library",
+				"type": "BoardDesign[]",
+				"required": true
 			},
 			{
 				"name": "generateDesignPlan.name",
@@ -639,6 +836,12 @@
 				"required": false,
 				"default": "page",
 				"description": "Named target type."
+			},
+			{
+				"name": "generateDesignPlan.verbose",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "designResult.name",
@@ -716,6 +919,31 @@
 				"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt."
 			},
 			{
+				"name": "startTaskBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true
+			},
+			{
+				"name": "startTaskBuild.commit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "startTaskBuild.options",
+				"type": "BuildOptions",
+				"required": true
+			},
+			{
+				"name": "continueTaskBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true
+			},
+			{
+				"name": "continueTaskBuild.commit",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "startBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -784,6 +1012,16 @@
 				"description": "Named success, escalation or failure response sequence for the offline adapters."
 			},
 			{
+				"name": "mockTaskRunner.files",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "mockTaskRunner.env",
+				"type": "NodeJS.ProcessEnv",
+				"required": false
+			},
+			{
 				"name": "pageComposition.target",
 				"type": "string",
 				"required": true,
@@ -846,43 +1084,6 @@
 				"description": "Named target type."
 			},
 			{
-				"name": "planBuild.kind",
-				"type": "BuildKind",
-				"required": true,
-				"description": "Requested target category, component, page or feature."
-			},
-			{
-				"name": "planBuild.name",
-				"type": "string",
-				"required": true,
-				"description": "Exact build target to resolve against the committed request or registry."
-			},
-			{
-				"name": "planBuild.root",
-				"type": "string",
-				"required": false,
-				"default": "process.cwd()",
-				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
-			},
-			{
-				"name": "renderPlan.plan",
-				"type": "PlanScope",
-				"required": true,
-				"description": "Resolved target, scope, source entries, visual bindings and data modules."
-			},
-			{
-				"name": "activeEntries.root",
-				"type": "string",
-				"required": true,
-				"description": "Checkout containing the registry."
-			},
-			{
-				"name": "activeEntries.source",
-				"type": "CommitTreeAdapter",
-				"required": true,
-				"description": "Git tree from which to read the registry."
-			},
-			{
 				"name": "previewBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -899,6 +1100,42 @@
 				"type": "BuildOptions",
 				"required": true,
 				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+			},
+			{
+				"name": "publishedBuildPlan.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishedBuildPlan.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reviewDesignCrops.c",
+				"type": "Context",
+				"required": true
+			},
+			{
+				"name": "reviewDesignCrops.labels",
+				"type": "Label[]",
+				"required": true,
+				"description": "Component names and visual descriptions in matching row order."
+			},
+			{
+				"name": "settleSharedParts.parts",
+				"type": "SharedPart[]",
+				"required": true
+			},
+			{
+				"name": "settleSharedParts.owners",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "settleSharedParts.library",
+				"type": "string[]",
+				"required": true
 			},
 			{
 				"name": "visibleBuildPictures.base",
@@ -1272,12 +1509,6 @@
 						"type": "string[][]",
 						"required": true,
 						"description": "Ordered string cells for the table."
-					},
-					{
-						"name": "table.limits",
-						"type": "number[]",
-						"required": true,
-						"description": "Maximum widths in characters for each column."
 					}
 				],
 				"outputs": [
@@ -1285,33 +1516,6 @@
 						"name": "table",
 						"type": "unknown",
 						"description": "Render the supplied rows into a width-limited plain text table."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "formatBuildPlan",
-				"inputs": [
-					{
-						"name": "formatBuildPlan.plan",
-						"type": "Plan",
-						"required": true,
-						"description": "Resolved module graph, source evidence, stage estimates and proposed build scope."
-					},
-					{
-						"name": "formatBuildPlan.design",
-						"type": "Approved",
-						"required": false,
-						"default": "undefined",
-						"description": "Verified committed artboards and the decision that approved their source."
-					}
-				],
-				"outputs": [
-					{
-						"name": "formatBuildPlan",
-						"type": "unknown",
-						"description": "Readable build, unchanged reuse, shared component and cost tables with links to pictures."
 					}
 				],
 				"errors": [],
@@ -1551,6 +1755,146 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "checkArgv",
+				"inputs": [
+					{
+						"name": "checkArgv.test",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkArgv",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildTaskInput",
+				"inputs": [
+					{
+						"name": "buildTaskInput.plan",
+						"type": "PublishedPlan",
+						"required": true
+					},
+					{
+						"name": "buildTaskInput.build",
+						"type": "TaskBuild",
+						"required": true
+					},
+					{
+						"name": "buildTaskInput.part",
+						"type": "BuildPart",
+						"required": true
+					},
+					{
+						"name": "buildTaskInput.module",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildTaskInput",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "newTaskBuild",
+				"inputs": [
+					{
+						"name": "newTaskBuild.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "newTaskBuild.plan",
+						"type": "PublishedPlan",
+						"required": true
+					},
+					{
+						"name": "newTaskBuild.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "newTaskBuild.coder",
+						"type": "BuildCoder",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "newTaskBuild",
+						"type": "TaskBuild"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "taskBuildPorts",
+				"inputs": [
+					{
+						"name": "taskBuildPorts.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "taskBuildPorts.tracker",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "taskBuildPorts",
+						"type": "TaskBuildPorts"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "runTaskBuild",
+				"inputs": [
+					{
+						"name": "runTaskBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true
+					},
+					{
+						"name": "runTaskBuild.plan",
+						"type": "PublishedPlan",
+						"required": true
+					},
+					{
+						"name": "runTaskBuild.ports",
+						"type": "TaskBuildPorts",
+						"required": true
+					},
+					{
+						"name": "runTaskBuild.save",
+						"type": "Save",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runTaskBuild",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerBuildCall",
 				"inputs": [
 					{
@@ -1632,6 +1976,11 @@
 						"name": "checkDesignPlan.tableText",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "checkDesignPlan.visual",
+						"type": "Visual[]",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -1651,6 +2000,218 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "renderedCropBoxes",
+				"inputs": [
+					{
+						"name": "renderedCropBoxes.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page rendering the approved design."
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderedCropBoxes",
+						"type": "unknown",
+						"description": "Rendered visible design element bounds, names and text geometry."
+					}
+				],
+				"errors": [
+					{
+						"name": "Crop review failure",
+						"type": "thrown",
+						"description": "Design page geometry could not be read."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "elementText",
+				"inputs": [
+					{
+						"name": "elementText.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "elementText",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "elementUnion",
+				"inputs": [
+					{
+						"name": "elementUnion.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "elementUnion.ids",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "elementUnion",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cropInside",
+				"inputs": [
+					{
+						"name": "cropInside.inner",
+						"type": "CropRect",
+						"required": true
+					},
+					{
+						"name": "cropInside.outer",
+						"type": "CropRect",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropInside",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "cropContents",
+				"inputs": [
+					{
+						"name": "cropContents.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "cropContents.rect",
+						"type": "CropRect",
+						"required": true
+					},
+					{
+						"name": "cropContents.limit",
+						"type": "number",
+						"required": false,
+						"default": 14
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropContents",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cropCuts",
+				"inputs": [
+					{
+						"name": "cropCuts.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "cropCuts.rect",
+						"type": "CropRect",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropCuts",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "selectionFault",
+				"inputs": [
+					{
+						"name": "selectionFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "selectionFault.row",
+						"type": "Row",
+						"required": true
+					},
+					{
+						"name": "selectionFault.ids",
+						"type": "string[] | undefined",
+						"required": true
+					},
+					{
+						"name": "selectionFault.last",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectionFault",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasVisibleDetail",
+				"inputs": [
+					{
+						"name": "hasVisibleDetail.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page rendering the approved design."
+					},
+					{
+						"name": "hasVisibleDetail.picture",
+						"type": "DesignPicture",
+						"required": true,
+						"description": "Encoded PNG with its original pixel dimensions."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasVisibleDetail",
+						"type": "unknown",
+						"description": "Whether the picture has enough size and foreground detail to inspect."
+					}
+				],
+				"errors": [
+					{
+						"name": "Crop review failure",
+						"type": "thrown",
+						"description": "The picture could not be decoded in the isolated browser."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "formatDesignOnlyPlan",
 				"inputs": [
 					{
@@ -1658,6 +2219,12 @@
 						"type": "ReturnType<typeof designResult>",
 						"required": true,
 						"description": "Plan generated from approved visual artifacts."
+					},
+					{
+						"name": "formatDesignOnlyPlan.localLinks",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
@@ -1790,37 +2357,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "assertBox",
-				"inputs": [
-					{
-						"name": "assertBox.box",
-						"type": "Box",
-						"required": true,
-						"description": "Normalized bounds within the supplied picture."
-					}
-				],
-				"outputs": [
-					{
-						"name": "assertBox",
-						"type": "unknown",
-						"description": "Validate the order of the four picture coordinates."
-					}
-				],
-				"errors": [
-					{
-						"name": "Invalid picture bounds",
-						"type": "thrown",
-						"description": "Validate the order of the four picture coordinates."
-					},
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "Invalid design input or unavailable verified output."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
 				"name": "savePicture",
 				"inputs": [
 					{
@@ -1865,45 +2401,45 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "designCrop",
+				"name": "replaceCrop",
 				"inputs": [
 					{
-						"name": "designCrop.page",
+						"name": "replaceCrop.page",
 						"type": "Page",
 						"required": true,
-						"description": "Isolated browser page for design rendering."
+						"description": "Isolated browser page rendering the approved design."
 					},
 					{
-						"name": "designCrop.parent",
+						"name": "replaceCrop.board",
 						"type": "DesignPicture",
 						"required": true,
-						"description": "Original design or section picture."
+						"description": "Original primary artboard image and dimensions."
 					},
 					{
-						"name": "designCrop.request",
-						"type": "{ box: Box; name: string; file: string }",
+						"name": "replaceCrop.part",
+						"type": "{ rect: { x: number; y: number; width: number; height: number }; name: string; file: string; }",
 						"required": true,
-						"description": "Crop bounds, plain name and destination filename."
+						"description": "Named design part and its proposed rectangle."
 					},
 					{
-						"name": "designCrop.run",
+						"name": "replaceCrop.run",
 						"type": "string",
 						"required": true,
-						"description": "Run directory for artifacts."
+						"description": "Directory for this planning run."
 					}
 				],
 				"outputs": [
 					{
-						"name": "designCrop",
+						"name": "replaceCrop",
 						"type": "unknown",
-						"description": "Crop the parent picture and record its position on the primary artboard."
+						"description": "Final PNG cut from the primary artboard with bounds and checksum."
 					}
 				],
 				"errors": [
 					{
-						"name": "Crop rendering failed",
+						"name": "Crop review failure",
 						"type": "thrown",
-						"description": "Crop the parent picture and record its position on the primary artboard."
+						"description": "Crop rendering or persistence failed."
 					}
 				],
 				"errorStatus": "declared"
@@ -1995,7 +2531,7 @@
 					},
 					{
 						"name": "proposeDesignPlan.score",
-						"type": "(result: z.output<T>) => void",
+						"type": "(result: z.output<T>, last: boolean) => void",
 						"required": true,
 						"description": "Validate the parsed result before allowing the next step."
 					}
@@ -2031,22 +2567,20 @@
 						"description": "Target name, isolated model directory and spending limit."
 					},
 					{
-						"name": "runDesignStages.page",
-						"type": "Page",
-						"required": true,
-						"description": "Isolated browser page for design rendering."
-					},
-					{
 						"name": "runDesignStages.run",
 						"type": "string",
 						"required": true,
 						"description": "Run directory for artifacts."
 					},
 					{
-						"name": "runDesignStages.designs",
-						"type": "{ boards: DesignPicture[]; library: DesignPicture[] }",
-						"required": true,
-						"description": "Rendered page artboards and design-library pictures."
+						"name": "runDesignStages.boards",
+						"type": "BoardDesign[]",
+						"required": true
+					},
+					{
+						"name": "runDesignStages.library",
+						"type": "BoardDesign[]",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -2092,6 +2626,12 @@
 						"required": false,
 						"default": "page",
 						"description": "Named target type."
+					},
+					{
+						"name": "generateDesignPlan.verbose",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
@@ -2300,6 +2840,67 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "startTaskBuild",
+				"inputs": [
+					{
+						"name": "startTaskBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true
+					},
+					{
+						"name": "startTaskBuild.commit",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "startTaskBuild.options",
+						"type": "BuildOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "startTaskBuild",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "continueTaskBuild",
+				"inputs": [
+					{
+						"name": "continueTaskBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true
+					},
+					{
+						"name": "continueTaskBuild.commit",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "continueTaskBuild",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "startBuild",
 				"inputs": [
 					{
@@ -2468,6 +3069,34 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "mockTaskRunner",
+				"inputs": [
+					{
+						"name": "mockTaskRunner.files",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "mockTaskRunner.env",
+						"type": "NodeJS.ProcessEnv",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockTaskRunner",
+						"type": "TaskRunner | undefined"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "pageComposition",
 				"inputs": [
 					{
@@ -2600,96 +3229,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "planBuild",
-				"inputs": [
-					{
-						"name": "planBuild.kind",
-						"type": "BuildKind",
-						"required": true,
-						"description": "Requested target category, component, page or feature."
-					},
-					{
-						"name": "planBuild.name",
-						"type": "string",
-						"required": true,
-						"description": "Exact build target to resolve against the committed request or registry."
-					},
-					{
-						"name": "planBuild.root",
-						"type": "string",
-						"required": false,
-						"default": "process.cwd()",
-						"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
-					}
-				],
-				"outputs": [
-					{
-						"name": "planBuild",
-						"type": "unknown",
-						"description": "Text mapping requested units, direct dependencies, placement, caller edges, contracts, tester and implementation role."
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "Invalid registry, missing source revision or target, or an unresolved recorded dependency."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "renderPlan",
-				"inputs": [
-					{
-						"name": "renderPlan.plan",
-						"type": "PlanScope",
-						"required": true,
-						"description": "Resolved target, scope, source entries, visual bindings and data modules."
-					}
-				],
-				"outputs": [
-					{
-						"name": "renderPlan",
-						"type": "unknown",
-						"description": "Visual tables, non-visual modules, build estimates and source identities."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "activeEntries",
-				"inputs": [
-					{
-						"name": "activeEntries.root",
-						"type": "string",
-						"required": true,
-						"description": "Checkout containing the registry."
-					},
-					{
-						"name": "activeEntries.source",
-						"type": "CommitTreeAdapter",
-						"required": true,
-						"description": "Git tree from which to read the registry."
-					}
-				],
-				"outputs": [
-					{
-						"name": "activeEntries",
-						"type": "unknown",
-						"description": "Active unit contracts loaded from the selected tree."
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
 				"name": "previewBuild",
 				"inputs": [
 					{
@@ -2726,6 +3265,88 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "publishedBuildPlan",
+				"inputs": [
+					{
+						"name": "publishedBuildPlan.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishedBuildPlan.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishedBuildPlan",
+						"type": "Promise<PublishedPlan | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reviewDesignCrops",
+				"inputs": [
+					{
+						"name": "reviewDesignCrops.c",
+						"type": "Context",
+						"required": true
+					},
+					{
+						"name": "reviewDesignCrops.labels",
+						"type": "Label[]",
+						"required": true,
+						"description": "Component names and visual descriptions in matching row order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewDesignCrops",
+						"type": "unknown",
+						"description": "Accepted pictures and per-crop visual decisions after bounded repairs."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A crop failed visual verification or the review could not complete."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "settleSharedParts",
+				"inputs": [
+					{
+						"name": "settleSharedParts.parts",
+						"type": "SharedPart[]",
+						"required": true
+					},
+					{
+						"name": "settleSharedParts.owners",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "settleSharedParts.library",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "settleSharedParts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "visibleBuildPictures",
@@ -2786,6 +3407,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.evidence-tree",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.execution-runtimes-bounded-command",
 			"via": "import",
 			"origin": "derived"
@@ -2807,11 +3433,6 @@
 		},
 		{
 			"unit": "command.development-tooling-contracts-command-contracts-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "command.development-tooling-contracts-command-map-contracts",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -2846,12 +3467,32 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.unit-registry",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
+			"unit": "service.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-module-task-worker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.planning-collaboration-design-canvas-service-load-chromium",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.load-units",
 			"via": "import",
 			"origin": "derived"
 		}

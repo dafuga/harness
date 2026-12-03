@@ -6,6 +6,7 @@ export interface ProposalInput {
 	name: string;
 	cwd: string;
 	budget: number;
+	verbose?: boolean;
 }
 
 export type Receipt = {
@@ -26,4 +27,5 @@ export type Step<T extends z.ZodType> = {
 	schema: T;
 	prompt: string;
 	images: Buffer[];
+	rung?: number;
 };
