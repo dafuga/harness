@@ -1,9 +1,9 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { deliverDesign } from '../../../src/services/planning-collaboration/design-canvas-service/deliverDesign';
 import type { DeliverCommandRunner } from '../../../src/services/planning-collaboration/design-canvas-service/deliverDesign.types';
+import { createTempDirectorySync } from '../../support/temporary';
 
 const tempDirs: string[] = [];
 
@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 test('deliverDesign runs render, git commit/push, PR, attach, land, and flag in one pipeline', async () => {
-	const dir = mkdtempSync(join(tmpdir(), 'deliver-design-'));
+	const dir = createTempDirectorySync('deliver-design-');
 	tempDirs.push(dir);
 	writeFileSync(
 		join(dir, 'flag.json'),

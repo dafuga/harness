@@ -3,13 +3,13 @@ import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { ExpectedCliError } from '../../src/core/development-tooling/errors';
 import { VaultPeerAdapter } from '../../src/adapters/accounts-access/VaultPeerAdapter';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
+import { createTempDirectorySync } from '../support/temporary';
 
 function withPeerBinding(source: string, run: (path: string) => void) {
-	const dir = mkdtempSync(join(tmpdir(), 'vault-peer-example-'));
+	const dir = createTempDirectorySync('vault-peer-example-');
 	try {
 		const path = join(dir, 'peer.cjs');
 		writeFileSync(path, source);

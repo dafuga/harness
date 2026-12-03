@@ -1,8 +1,7 @@
 import { test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import {
 	requireHostCommand,
@@ -10,6 +9,7 @@ import {
 } from '../../src/services/projects-sessions/tracker-host-service-install/hostFileWrites';
 import { TrackerHostCommandError } from '../../src/services/projects-sessions/tracker-host-service-install/TrackerHostCommandError';
 import type { TrackerHostInstallPorts } from '../../src/services/projects-sessions/TrackerHostInstallService.types';
+import { createTempDirectorySync } from '../support/temporary';
 
 const unitId = 'service.projects-sessions-tracker-host-service-install-host-file-writes';
 
@@ -27,7 +27,7 @@ function describeFailure(failure: unknown): unknown {
 }
 
 test('Writes each file with its parent folders and owner-only mode', () => {
-	const dir = mkdtempSync(join(tmpdir(), 'host-file-writes-'));
+	const dir = createTempDirectorySync('host-file-writes-');
 	const path = join(dir, 'a', 'b', 'unit.plist');
 	let result: unknown;
 	let content = '';

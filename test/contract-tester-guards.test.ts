@@ -1,6 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
@@ -8,6 +7,7 @@ import { createBrowserRowHost } from '../scripts/contract-tester/browserRowHost'
 import { verifyLockedEvidence } from '../scripts/contract-tester/lockedEvidence';
 import { checkPlainNodeRenderRow, type SsrHost } from '../scripts/contract-tester/nodeRenderCheck';
 import { proveTypeOnlyRow } from '../scripts/contract-tester/typeCompileProof';
+import { createTempDirectorySync } from './support/temporary';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -35,7 +35,7 @@ test('locked evidence requires exact list equality and exact error class + messa
 });
 
 test('type lane refuses wrong module exporting another matching type or vacuous type', async () => {
-	const dir = mkdtempSync(join(tmpdir(), 'efbk7s-type-guard-'));
+	const dir = createTempDirectorySync('efbk7s-type-guard-');
 	try {
 		mkdirSync(join(dir, 'specification/units'), { recursive: true });
 		const wrongNameFile = join(dir, 'Wrong.types.ts');
@@ -75,7 +75,7 @@ test('type lane refuses wrong module exporting another matching type or vacuous 
 });
 
 test('node worker timeout produces timeout status rather than invalid', () => {
-	const slowDir = mkdtempSync(join(tmpdir(), 'efbk7s-timeout-'));
+	const slowDir = createTempDirectorySync('efbk7s-timeout-');
 	try {
 		const slowMod = join(slowDir, 'slow.ts');
 		writeFileSync(slowMod, 'export async function hang() { await new Promise(() => {}); }\n');

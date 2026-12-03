@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'vitest';
 import { ExpectedCliError } from '../../src/core/development-tooling/errors';
@@ -9,6 +8,7 @@ import { verifyArtifact } from '../../src/core/execution-runtimes/scripted-deplo
 import { DeployRunRepository } from '../../src/repositories/execution-runtimes/DeployRunRepository';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
+import { createTempDirectorySync } from '../support/temporary';
 
 const unitId = 'function.execution-runtimes-scripted-deploy-release-files';
 
@@ -37,7 +37,7 @@ function storedArtifact(directory: string, bytes: string) {
 }
 
 test('Returns the artifact path when the stored release matches', async () => {
-	const directory = mkdtempSync(join(tmpdir(), 'release-files-'));
+	const directory = createTempDirectorySync('release-files-');
 	try {
 		const { store, value, file } = storedArtifact(directory, 'release-bytes');
 		const output = await verifyArtifact(store, value);
@@ -58,7 +58,7 @@ test('Returns the artifact path when the stored release matches', async () => {
 });
 
 test('Refuses a release whose id or bytes changed', async () => {
-	const directory = mkdtempSync(join(tmpdir(), 'release-files-'));
+	const directory = createTempDirectorySync('release-files-');
 	try {
 		const { store, value, file } = storedArtifact(directory, 'release-bytes');
 		const alteredId = { ...value, id: 'f'.repeat(64) };
@@ -108,7 +108,7 @@ test('Refuses a release whose id or bytes changed', async () => {
 });
 
 test('Refuses an empty artifact file', async () => {
-	const directory = mkdtempSync(join(tmpdir(), 'release-files-'));
+	const directory = createTempDirectorySync('release-files-');
 	try {
 		const { store, value, file } = storedArtifact(directory, 'release-bytes');
 		writeFileSync(file, '');

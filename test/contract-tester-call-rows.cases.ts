@@ -1,8 +1,8 @@
-import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { LockedEvidence, LockedRow } from '../scripts/contract-tester/shadowTypes';
 import type { FakeData } from './contract-tester-call-rows.types';
+import { createTempDirectorySync } from './support/temporary';
 
 export const UNIT = 'fixture.calls';
 export const FILE = 'src/calls.ts';
@@ -64,7 +64,7 @@ const files: Record<string, string> = {
 
 /** A throwaway repository: one unit that owns a few source files, and one unit it depends on. */
 export function makeCallFixture(): string {
-	const root = realpathSync(mkdtempSync(join(tmpdir(), 'efbk7s-calls-')));
+	const root = realpathSync(createTempDirectorySync('efbk7s-calls-'));
 	for (const [path, text] of Object.entries(files)) {
 		mkdirSync(dirname(join(root, path)), { recursive: true });
 		writeFileSync(join(root, path), text);

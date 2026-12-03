@@ -1,7 +1,6 @@
 import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
@@ -11,6 +10,7 @@ import {
 	supervisorLog
 } from '../../src/services/projects-sessions/tracker-host-supervisor-service/appendingTrackerChild';
 import type { FakeChild } from './service.projects-sessions-tracker-host-supervisor-service-appending-tracker-child.test.types';
+import { createTempDirectorySync } from '../support/temporary';
 
 vi.mock('node:child_process', () => ({ spawn: vi.fn() }));
 
@@ -24,7 +24,7 @@ function fakeChild(): FakeChild {
 
 function startChild(child: FakeChild) {
 	spawnMock.mockReturnValue(child as never);
-	const log = join(mkdtempSync(join(tmpdir(), 'tracker-child-')), 'supervise.log');
+	const log = join(createTempDirectorySync('tracker-child-'), 'supervise.log');
 	const controller = new AbortController();
 	const promise = appendingTrackerChild(['/fake/bin', 'a', 'b'], log, controller.signal);
 	return { log, controller, promise };
@@ -119,7 +119,7 @@ test('already-aborted', async () => {
 	vi.useFakeTimers();
 	const child = fakeChild();
 	spawnMock.mockReturnValue(child as never);
-	const log = join(mkdtempSync(join(tmpdir(), 'tracker-child-')), 'supervise.log');
+	const log = join(createTempDirectorySync('tracker-child-'), 'supervise.log');
 	const promise = appendingTrackerChild(['/fake/bin'], log, AbortSignal.abort());
 	expect(child.kill).toHaveBeenCalledWith('SIGTERM');
 	child.emit('exit', null, 'SIGTERM');
@@ -144,7 +144,7 @@ test('listener-removed', async () => {
 test('supervisor-log-line', () => {
 	vi.useFakeTimers();
 	vi.setSystemTime(new Date('2026-01-02T03:04:05.000Z'));
-	const log = join(mkdtempSync(join(tmpdir(), 'tracker-child-')), 'supervise.log');
+	const log = join(createTempDirectorySync('tracker-child-'), 'supervise.log');
 	supervisorLog(log, 'one');
 	supervisorLog(log, 'two');
 	expect(readFileSync(log, 'utf8')).toBe(

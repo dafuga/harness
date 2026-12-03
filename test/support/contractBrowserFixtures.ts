@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -6,6 +6,7 @@ import {
 	type BrowserRowHostOptions
 } from '../../scripts/contract-tester/browserRowHost';
 import type { FixtureSet } from './contractBrowserFixtures.types';
+import { createTempDirectorySync } from './temporary';
 
 export type { FixtureSet } from './contractBrowserFixtures.types';
 
@@ -18,7 +19,7 @@ export const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 export function writeFixtures(files: Record<string, string>): FixtureSet {
 	const base = join(repoRoot, 'packages/reports/node_modules/.cache');
 	mkdirSync(base, { recursive: true });
-	const dir = mkdtempSync(join(base, 'contract-browser-fixtures-'));
+	const dir = createTempDirectorySync('contract-browser-fixtures-', base);
 	for (const [name, source] of Object.entries(files)) writeFileSync(join(dir, name), source);
 	return {
 		file: (name) => relative(repoRoot, join(dir, name)),

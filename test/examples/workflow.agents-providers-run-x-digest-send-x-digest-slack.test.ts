@@ -1,11 +1,11 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { senderConfig } from '../support/xDigestConfig';
 import { xDigestSlack } from '../../src/workflows/agents-providers/run-x-digest-send/xDigestSlack';
+import { createTempDirectory } from '../support/temporary';
 
 const UNIT = 'workflow.agents-providers-run-x-digest-send-x-digest-slack';
 const SYMBOL = 'xDigestSlack';
@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 async function auditPath(): Promise<string> {
-	const dir = await mkdtemp(join(tmpdir(), 'xdigest-slack-'));
+	const dir = await createTempDirectory('xdigest-slack-');
 	dirs.push(dir);
 	return join(dir, 'audit.ndjson');
 }

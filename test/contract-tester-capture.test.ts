@@ -1,17 +1,17 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { runCaptureStatesCli } from '../scripts/contract-capture-states';
 import { captureContractStates } from '../scripts/contract-tester/captureStates';
 import { extractStatesFromSpec } from '../scripts/contract-tester/captureStateSpecs';
+import { createTempDirectorySync } from './support/temporary';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
 test('plain-code state capture mounts every contract-listed state in light and dark themes', async () => {
-	const workDir = mkdtempSync(join(tmpdir(), 'efbk7s-capture-'));
+	const workDir = createTempDirectorySync('efbk7s-capture-');
 	const outDir = join(workDir, 'shots');
 	const contractFile = join(workDir, 'select-contract.json');
 	try {
@@ -69,7 +69,7 @@ test('plain-code state capture mounts every contract-listed state in light and d
 }, 30_000);
 
 test('state capture reports unknown state names and unresolvable modules as skipped, never captured', async () => {
-	const workDir = mkdtempSync(join(tmpdir(), 'efbk7s-capture-skip-'));
+	const workDir = createTempDirectorySync('efbk7s-capture-skip-');
 	const outDir = join(workDir, 'shots');
 	try {
 		writeFileSync(
@@ -124,7 +124,7 @@ test('state names match contract props exactly: no substrings, no invented state
 });
 
 test('capture command exits non-zero on skipped states unless --allow-skipped is passed', async () => {
-	const workDir = mkdtempSync(join(tmpdir(), 'efbk7s-capture-exit-'));
+	const workDir = createTempDirectorySync('efbk7s-capture-exit-');
 	const contractFile = join(workDir, 'select.json');
 	try {
 		writeFileSync(

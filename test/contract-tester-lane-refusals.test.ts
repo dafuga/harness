@@ -1,12 +1,12 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, expect, test } from 'vitest';
 import type { LockedRow } from '../scripts/contract-tester/shadowTypes';
 import { proveTypeOnlyRow } from '../scripts/contract-tester/typeCompileProof';
+import { createTempDirectorySync } from './support/temporary';
 
 // Type lane refusals: each fixture module is wrong in exactly one way and must not be proven.
-const repo = mkdtempSync(join(tmpdir(), 'lane-refusals-type-'));
+const repo = createTempDirectorySync('lane-refusals-type-');
 mkdirSync(join(repo, 'specification/units'), { recursive: true });
 afterAll(() => rmSync(repo, { recursive: true, force: true }));
 

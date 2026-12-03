@@ -1,6 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { resourceConfigSchema, mib } from '../src/core/execution-runtimes/resourceTypes';
@@ -16,6 +15,7 @@ import {
 	unitWorkerBudget
 } from '../scripts/shared-checks/checkUnitWorkers';
 import { snapshot } from './support/resourceFixture';
+import { createTempDirectorySync } from './support/temporary';
 
 const check = { id: 'test:unit', command: unitTestCommand };
 
@@ -97,7 +97,7 @@ describe('primary unit check results', () => {
 
 describe('shared check toolchain environment', () => {
 	test('appends existing cargo and bun toolchain bin directories when missing from worker PATH', () => {
-		const root = mkdtempSync(join(tmpdir(), 'harness-check-env-'));
+		const root = createTempDirectorySync('harness-check-env-');
 		try {
 			const cargoBin = join(root, '.cargo', 'bin');
 			const customCargoHome = join(root, 'custom-cargo');

@@ -1,6 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rmSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CosExitReceiptService } from '../../../src/services/projects-sessions/CosExitReceiptService';
 import type {
@@ -10,11 +8,12 @@ import type {
 } from '../../../src/services/projects-sessions/CosExitReceiptService.types';
 import { formatCosExitReceiptSummary } from '../../../src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptFormat';
 import { sanitizeCosReceiptText } from '../../../src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptSanitize';
+import { createTempDirectorySync } from '../../support/temporary';
 
 const dirs: string[] = [];
 
 function tempDir(): string {
-	const dir = mkdtempSync(join(tmpdir(), 'cos-exit-unit-'));
+	const dir = createTempDirectorySync('cos-exit-unit-');
 	dirs.push(dir);
 	return dir;
 }

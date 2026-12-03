@@ -1,5 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { setImmediate as nextTurn } from 'node:timers/promises';
 import { join } from 'node:path';
 import { afterEach, test, vi } from 'vitest';
@@ -9,6 +8,7 @@ import { TrackerHostSupervisorService } from '../../src/services/projects-sessio
 import { tryAcquireTrackerSqliteLease } from '../../src/adapters/projects-sessions/TrackerAdapterLeaseAdapter';
 import { keepTrackerServing } from '../../src/services/projects-sessions/tracker-host-supervisor-service/keepTrackerServing';
 import { maintainTrackerHost } from '../../src/services/projects-sessions/tracker-host-supervisor-service/maintainTrackerHost';
+import { createTempDirectorySync } from '../support/temporary';
 
 vi.mock('../../src/adapters/projects-sessions/TrackerAdapterLeaseAdapter', () => ({
 	tryAcquireTrackerSqliteLease: vi.fn()
@@ -31,7 +31,7 @@ const maintain = vi.mocked(maintainTrackerHost);
 const dirs: string[] = [];
 
 function setup() {
-	const dir = mkdtempSync(join(tmpdir(), 'tracker-supervisor-'));
+	const dir = createTempDirectorySync('tracker-supervisor-');
 	dirs.push(dir);
 	return {
 		serve: ['fake-serve'],

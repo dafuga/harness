@@ -1,10 +1,10 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { collectTrackerAttachments } from '../../src/services/projects-sessions/tracker-ask-attachments/collectTrackerAttachments';
+import { createTempDirectorySync } from '../support/temporary';
 
 const unitId = 'service.projects-sessions-tracker-ask-attachments-collect-tracker-attachments';
 const record = (state: string, input: unknown, output: unknown) =>
@@ -135,7 +135,7 @@ test('A reader failure becomes a TypeError naming the word and the first error l
 });
 
 test('A --doc path to a .md or .txt file is read from disk', async () => {
-	const dir = mkdtempSync(join(tmpdir(), 'attach-'));
+	const dir = createTempDirectorySync('attach-');
 	try {
 		writeFileSync(join(dir, 'notes.md'), 'hello');
 		writeFileSync(join(dir, 'todo.TXT'), 'x');
