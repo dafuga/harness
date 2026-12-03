@@ -24,6 +24,8 @@
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/designFromReferences.ts",
+			"src/commands/development-tooling/build-command/designFromReferences.types.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
 			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
 			"src/commands/development-tooling/build-command/designPlanModes.ts",
@@ -33,6 +35,16 @@
 			"src/commands/development-tooling/build-command/designPlanProposal.types.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.types.ts",
+			"src/commands/development-tooling/build-command/designReferenceArtboards.ts",
+			"src/commands/development-tooling/build-command/designReferenceArtboards.types.ts",
+			"src/commands/development-tooling/build-command/designReferenceDefects.ts",
+			"src/commands/development-tooling/build-command/designReferenceDefects.types.ts",
+			"src/commands/development-tooling/build-command/designReferenceDrawing.ts",
+			"src/commands/development-tooling/build-command/designReferenceDrawing.types.ts",
+			"src/commands/development-tooling/build-command/designReferenceFills.ts",
+			"src/commands/development-tooling/build-command/designReferenceFills.types.ts",
+			"src/commands/development-tooling/build-command/designReferenceOverlaps.ts",
+			"src/commands/development-tooling/build-command/designReferenceRender.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/liveBuild.ts",
@@ -83,6 +95,9 @@
 			"resolveBuildItem",
 			"checkDesignPlan",
 			"CheckInput",
+			"designFromReferences",
+			"Drawn",
+			"DrawnDesign",
 			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
 			"planTarget",
@@ -111,6 +126,46 @@
 			"Main",
 			"Data",
 			"Inputs",
+			"referenceArtboard",
+			"referenceLayouts",
+			"readReferences",
+			"layoutPictures",
+			"layoutReference",
+			"layoutSize",
+			"referencePrompt",
+			"checkArtboard",
+			"ReferencePicture",
+			"ReferenceLayout",
+			"emptyIconBoxes",
+			"chipNeighbours",
+			"touchingPair",
+			"defectFailure",
+			"TextBox",
+			"ChipLabel",
+			"ChipNeighbours",
+			"referenceRungs",
+			"referenceStartRung",
+			"rungsFrom",
+			"drawArtboard",
+			"ReferenceRung",
+			"DrawnArtboard",
+			"DrawCheck",
+			"DrawAttempt",
+			"DrawSession",
+			"DrawStep",
+			"pictureFills",
+			"rgb",
+			"fillGaps",
+			"fillFailure",
+			"largestFills",
+			"Fill",
+			"PictureFills",
+			"FillGaps",
+			"ReferenceShot",
+			"coveredTexts",
+			"spilledTexts",
+			"renderedCheck",
+			"colourLikeness",
 			"generateDesignPlan",
 			"designResult",
 			"Design",
@@ -390,6 +445,13 @@
 				"description": "An argument vector for an installed Tracker command."
 			},
 			{
+				"name": "trackerBuildCall.answers",
+				"type": "number[]",
+				"required": false,
+				"default": [0],
+				"description": "Exit codes accepted as an answer instead of a failure. Defaults to 0 only; a `tracker check` caller adds 5, which lists similar items."
+			},
+			{
 				"name": "resolveBuildItem.kind",
 				"type": "string",
 				"required": true,
@@ -422,6 +484,24 @@
 				"name": "checkDesignPlan.tableText",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "designFromReferences.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Kind of target. It only names the target in the drawing request, as 'the <kind> <name>'."
+			},
+			{
+				"name": "designFromReferences.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name. It titles the receipt and the output folder, and its kebab-case form names the design canvas."
+			},
+			{
+				"name": "designFromReferences.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Command options: reference picture paths, optional first model, budget in US dollars (3 when omitted) and JSON or verbose output. Mock mode, a goal and a tracker item are refused."
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
@@ -614,6 +694,266 @@
 				"type": "{ boards: DesignPicture[]; library: DesignPicture[] }",
 				"required": true,
 				"description": "Rendered page artboards and design-library pictures."
+			},
+			{
+				"name": "readReferences.root",
+				"type": "string",
+				"required": true,
+				"description": "Project directory the picture paths are resolved against."
+			},
+			{
+				"name": "readReferences.paths",
+				"type": "string[]",
+				"required": true,
+				"description": "Paths of the approved reference pictures: at most 8, each a PNG of at most 5 MB."
+			},
+			{
+				"name": "layoutPictures.pictures",
+				"type": "ReferencePicture[]",
+				"required": true,
+				"description": "All reference pictures of the target, in the order given."
+			},
+			{
+				"name": "layoutPictures.layout",
+				"type": "ReferenceLayout",
+				"required": true,
+				"description": "Layout to select for. A picture up to 600px wide shows the phone layout, a wider one the desktop layout."
+			},
+			{
+				"name": "layoutReference.pictures",
+				"type": "ReferencePicture[]",
+				"required": true,
+				"description": "All reference pictures of the target, in the order given."
+			},
+			{
+				"name": "layoutReference.layout",
+				"type": "ReferenceLayout",
+				"required": true,
+				"description": "Layout to select for. A picture up to 600px wide shows the phone layout, a wider one the desktop layout."
+			},
+			{
+				"name": "layoutSize.pictures",
+				"type": "ReferencePicture[]",
+				"required": true,
+				"description": "All reference pictures of the target, in the order given."
+			},
+			{
+				"name": "layoutSize.layout",
+				"type": "ReferenceLayout",
+				"required": true,
+				"description": "Layout whose size is wanted. It selects the picture by width and the preset used when no picture fits."
+			},
+			{
+				"name": "referencePrompt.root",
+				"type": "string",
+				"required": true,
+				"description": "Project directory whose design token and theme files are added to the request. A file that cannot be read is left out."
+			},
+			{
+				"name": "referencePrompt.target",
+				"type": "string",
+				"required": true,
+				"description": "Plain name of what is drawn, such as 'the page Tasks'."
+			},
+			{
+				"name": "referencePrompt.pictures",
+				"type": "ReferencePicture[]",
+				"required": true,
+				"description": "Pictures attached to the model call. The request lists them by number and file name in this order."
+			},
+			{
+				"name": "referencePrompt.layout",
+				"type": "ReferenceLayout",
+				"required": true,
+				"description": "Layout to draw. The request says to match the pictures when one shows this layout, and to derive it from them when none does."
+			},
+			{
+				"name": "referencePrompt.size",
+				"type": "ArtboardSize",
+				"required": true,
+				"description": "Artboard width and height in pixels: the size to draw at and the widest anything may be."
+			},
+			{
+				"name": "referencePrompt.fills",
+				"type": "string[]",
+				"required": false,
+				"default": "undefined",
+				"description": "Largest flat colours of the layout's own picture with their share, each as 'rgb(r,g,b) n%'. When given and not empty, the request tells the model to use exactly these colours. Omitted, no colours are named."
+			},
+			{
+				"name": "checkArtboard.layout",
+				"type": "ReferenceLayout",
+				"required": true,
+				"description": "Layout name that starts the failure message."
+			},
+			{
+				"name": "checkArtboard.size",
+				"type": "ArtboardSize",
+				"required": true,
+				"description": "Size the artboard must have. Markup that declares another size is refused."
+			},
+			{
+				"name": "emptyIconBoxes.page",
+				"type": "Page",
+				"required": true,
+				"description": "Browser page showing the drawn artboard."
+			},
+			{
+				"name": "chipNeighbours.page",
+				"type": "Page",
+				"required": true,
+				"description": "Browser page showing the drawn artboard."
+			},
+			{
+				"name": "touchingPair.chips",
+				"type": "ChipNeighbours[]",
+				"required": true,
+				"description": "Chips with what stands before and after each, as chipNeighbours returns them."
+			},
+			{
+				"name": "defectFailure.page",
+				"type": "Page",
+				"required": true,
+				"description": "Browser page showing the drawn artboard."
+			},
+			{
+				"name": "rungsFrom.model",
+				"type": "string | undefined",
+				"required": true,
+				"description": "First model asked with --model: haiku, sonnet or opus. Undefined takes the layout's default."
+			},
+			{
+				"name": "rungsFrom.layout",
+				"type": "ReferenceLayout",
+				"required": true,
+				"description": "Layout whose default first model applies: sonnet for desktop, haiku for phone."
+			},
+			{
+				"name": "drawArtboard.session",
+				"type": "DrawSession",
+				"required": true,
+				"description": "The run: model working directory, run folder for step files, budget in US dollars, optional first model and the receipts so far. Each attempt's receipt is appended to it."
+			},
+			{
+				"name": "drawArtboard.step",
+				"type": "DrawStep",
+				"required": true,
+				"description": "Layout to draw, its request text and the pictures sent with it."
+			},
+			{
+				"name": "drawArtboard.check",
+				"type": "DrawCheck",
+				"required": true,
+				"description": "Measured check called with each parsed artboard and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next model as the correction."
+			},
+			{
+				"name": "pictureFills.browser",
+				"type": "Browser",
+				"required": true,
+				"description": "Open browser. A page is opened for the count and closed afterwards."
+			},
+			{
+				"name": "pictureFills.picture",
+				"type": "Buffer",
+				"required": true,
+				"description": "PNG bytes of the picture to count."
+			},
+			{
+				"name": "pictureFills.size",
+				"type": "ArtboardSize",
+				"required": true,
+				"description": "Width and height the picture is scaled to before counting. It also sets the grid: about one region per 180px each way."
+			},
+			{
+				"name": "rgb.colour",
+				"type": "number",
+				"required": true,
+				"description": "Colour as a 0xRRGGBB number."
+			},
+			{
+				"name": "fillGaps.drawn",
+				"type": "PictureFills",
+				"required": true,
+				"description": "Fills counted on the picture of the drawn artboard."
+			},
+			{
+				"name": "fillGaps.wanted",
+				"type": "PictureFills",
+				"required": true,
+				"description": "Fills counted on the reference picture. Its grid is used for both."
+			},
+			{
+				"name": "fillFailure.gaps",
+				"type": "FillGaps",
+				"required": true,
+				"description": "Differences between a drawing and its reference, as fillGaps returns them."
+			},
+			{
+				"name": "fillFailure.cols",
+				"type": "number",
+				"required": true,
+				"description": "Columns of the reference grid, used to count the distinct regions with a missing fill."
+			},
+			{
+				"name": "largestFills.wanted",
+				"type": "PictureFills",
+				"required": true,
+				"description": "Fills counted on the reference picture."
+			},
+			{
+				"name": "largestFills.least",
+				"type": "number",
+				"required": false,
+				"default": 0.03,
+				"description": "Smallest share of the picture a fill needs to be listed. Defaults to 0.03."
+			},
+			{
+				"name": "coveredTexts.page",
+				"type": "Page",
+				"required": true,
+				"description": "Browser page showing the drawn artboard."
+			},
+			{
+				"name": "spilledTexts.page",
+				"type": "Page",
+				"required": true,
+				"description": "Browser page showing the drawn artboard."
+			},
+			{
+				"name": "renderedCheck.browser",
+				"type": "Browser",
+				"required": true,
+				"description": "Open browser. A context without scripts or network is opened at the artboard size and closed afterwards."
+			},
+			{
+				"name": "renderedCheck.drawn",
+				"type": "DrawnArtboard",
+				"required": true,
+				"description": "Title and HTML of the artboard, rendered in the light theme."
+			},
+			{
+				"name": "renderedCheck.shot",
+				"type": "{ size: ArtboardSize; run: string; file: string; reference?: ReferenceShot }",
+				"required": true,
+				"description": "Artboard size, run folder and file name of the saved screenshot, and optionally the layout's own reference picture with its counted fills."
+			},
+			{
+				"name": "colourLikeness.browser",
+				"type": "Browser",
+				"required": true,
+				"description": "Open browser. A page is opened for the comparison and closed afterwards."
+			},
+			{
+				"name": "colourLikeness.one",
+				"type": "Buffer",
+				"required": true,
+				"description": "PNG bytes of the first picture."
+			},
+			{
+				"name": "colourLikeness.other",
+				"type": "Buffer",
+				"required": true,
+				"description": "PNG bytes of the picture it is compared with."
 			},
 			{
 				"name": "generateDesignPlan.name",
@@ -1558,6 +1898,13 @@
 						"type": "string[]",
 						"required": true,
 						"description": "An argument vector for an installed Tracker command."
+					},
+					{
+						"name": "trackerBuildCall.answers",
+						"type": "number[]",
+						"required": false,
+						"default": [0],
+						"description": "Exit codes accepted as an answer instead of a failure. Defaults to 0 only; a `tracker check` caller adds 5, which lists similar items."
 					}
 				],
 				"outputs": [
@@ -1571,7 +1918,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "Nonzero exit is reported with the subcommand and exit code."
+						"description": "An exit code outside the accepted answers (0 by default) is reported with the subcommand and exit code."
 					}
 				],
 				"errorStatus": "declared"
@@ -1646,6 +1993,44 @@
 						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "A final picture, table, decision or cost failed readback."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designFromReferences",
+				"inputs": [
+					{
+						"name": "designFromReferences.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Kind of target. It only names the target in the drawing request, as 'the <kind> <name>'."
+					},
+					{
+						"name": "designFromReferences.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name. It titles the receipt and the output folder, and its kebab-case form names the design canvas."
+					},
+					{
+						"name": "designFromReferences.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Command options: reference picture paths, optional first model, budget in US dollars (3 when omitted) and JSON or verbose output. Mock mode, a goal and a tracker item are refused."
+					}
+				],
+				"outputs": [
+					{
+						"name": "designFromReferences",
+						"type": "Promise<DrawnDesign | string>",
+						"description": "Draws each layout, saves the Desktop and Phone artboards to the canvas, renders them in the light theme and writes run.json. Returns the review receipt with JSON or verbose output, otherwise the same as text tables."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Mock mode ('Drawing from references needs a live model. Mock mode made none.'), a goal or --from ('--reference takes only the target name and its pictures.') or a budget that is not a positive number ('Design budget must be positive.'). Failures of reading the pictures, choosing the model and drawing a layout pass through."
 					}
 				],
 				"errorStatus": "declared"
@@ -2063,6 +2448,590 @@
 						"description": "Infer behavior, page sections and shared components sequentially from design pictures."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readReferences",
+				"inputs": [
+					{
+						"name": "readReferences.root",
+						"type": "string",
+						"required": true,
+						"description": "Project directory the picture paths are resolved against."
+					},
+					{
+						"name": "readReferences.paths",
+						"type": "string[]",
+						"required": true,
+						"description": "Paths of the approved reference pictures: at most 8, each a PNG of at most 5 MB."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readReferences",
+						"type": "Promise<ReferencePicture[]>",
+						"description": "Each picture in the given order with its path, bytes, SHA-256 and the pixel width and height read from its PNG header."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "More than 8 paths ('Give at most 8 reference pictures.'), or 'Reference picture <path>' followed by 'could not be read.', 'is not a PNG.' or 'is larger than 5 MB.'"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "layoutPictures",
+				"inputs": [
+					{
+						"name": "layoutPictures.pictures",
+						"type": "ReferencePicture[]",
+						"required": true,
+						"description": "All reference pictures of the target, in the order given."
+					},
+					{
+						"name": "layoutPictures.layout",
+						"type": "ReferenceLayout",
+						"required": true,
+						"description": "Layout to select for. A picture up to 600px wide shows the phone layout, a wider one the desktop layout."
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutPictures",
+						"type": "ReferencePicture[]",
+						"description": "The pictures that show the layout, in their given order; every picture when none shows it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "layoutReference",
+				"inputs": [
+					{
+						"name": "layoutReference.pictures",
+						"type": "ReferencePicture[]",
+						"required": true,
+						"description": "All reference pictures of the target, in the order given."
+					},
+					{
+						"name": "layoutReference.layout",
+						"type": "ReferenceLayout",
+						"required": true,
+						"description": "Layout to select for. A picture up to 600px wide shows the phone layout, a wider one the desktop layout."
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutReference",
+						"type": "ReferencePicture | undefined",
+						"description": "The first picture that shows the layout, or undefined when none does."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "layoutSize",
+				"inputs": [
+					{
+						"name": "layoutSize.pictures",
+						"type": "ReferencePicture[]",
+						"required": true,
+						"description": "All reference pictures of the target, in the order given."
+					},
+					{
+						"name": "layoutSize.layout",
+						"type": "ReferenceLayout",
+						"required": true,
+						"description": "Layout whose size is wanted. It selects the picture by width and the preset used when no picture fits."
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutSize",
+						"type": "ArtboardSize",
+						"description": "Size of the first picture that shows the layout, when it is 100 to 4096px wide and 100 to 8192px high. Otherwise the preset: 1440x900 for desktop, 390x844 for phone."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "referencePrompt",
+				"inputs": [
+					{
+						"name": "referencePrompt.root",
+						"type": "string",
+						"required": true,
+						"description": "Project directory whose design token and theme files are added to the request. A file that cannot be read is left out."
+					},
+					{
+						"name": "referencePrompt.target",
+						"type": "string",
+						"required": true,
+						"description": "Plain name of what is drawn, such as 'the page Tasks'."
+					},
+					{
+						"name": "referencePrompt.pictures",
+						"type": "ReferencePicture[]",
+						"required": true,
+						"description": "Pictures attached to the model call. The request lists them by number and file name in this order."
+					},
+					{
+						"name": "referencePrompt.layout",
+						"type": "ReferenceLayout",
+						"required": true,
+						"description": "Layout to draw. The request says to match the pictures when one shows this layout, and to derive it from them when none does."
+					},
+					{
+						"name": "referencePrompt.size",
+						"type": "ArtboardSize",
+						"required": true,
+						"description": "Artboard width and height in pixels: the size to draw at and the widest anything may be."
+					},
+					{
+						"name": "referencePrompt.fills",
+						"type": "string[]",
+						"required": false,
+						"default": "undefined",
+						"description": "Largest flat colours of the layout's own picture with their share, each as 'rgb(r,g,b) n%'. When given and not empty, the request tells the model to use exactly these colours. Omitted, no colours are named."
+					}
+				],
+				"outputs": [
+					{
+						"name": "referencePrompt",
+						"type": "Promise<string>",
+						"description": "The drawing request as text: what to draw, the picture order, the measured colours, the artboard and markup rules, and the project's design tokens."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkArtboard",
+				"inputs": [
+					{
+						"name": "checkArtboard.layout",
+						"type": "ReferenceLayout",
+						"required": true,
+						"description": "Layout name that starts the failure message."
+					},
+					{
+						"name": "checkArtboard.size",
+						"type": "ArtboardSize",
+						"required": true,
+						"description": "Size the artboard must have. Markup that declares another size is refused."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkArtboard",
+						"type": "(drawn: z.output<typeof referenceArtboard>) => void",
+						"description": "A check for one drawn artboard. It passes when the design canvas would accept the markup at this size."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown by the returned check, not by this call: the canvas refuses the artboard, reported as '<layout> artboard: <canvas reason>'. Any other error passes through."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "emptyIconBoxes",
+				"inputs": [
+					{
+						"name": "emptyIconBoxes.page",
+						"type": "Page",
+						"required": true,
+						"description": "Browser page showing the drawn artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "emptyIconBoxes",
+						"type": "Promise<number>",
+						"description": "Count of boxes 10 to 32px, roughly square and not round, that have a fill or border and nothing in them, as elements or as empty ::before/::after. Hidden elements and anything inside an SVG are skipped."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "chipNeighbours",
+				"inputs": [
+					{
+						"name": "chipNeighbours.page",
+						"type": "Page",
+						"required": true,
+						"description": "Browser page showing the drawn artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "chipNeighbours",
+						"type": "Promise<ChipNeighbours[]>",
+						"description": "Every element outside an SVG that has a fill or border and text, with its box and first 40 characters, and the text, letter box and painted flag of the sibling before and after it. Blank text between them is skipped."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "touchingPair",
+				"inputs": [
+					{
+						"name": "touchingPair.chips",
+						"type": "ChipNeighbours[]",
+						"required": true,
+						"description": "Chips with what stands before and after each, as chipNeighbours returns them."
+					}
+				],
+				"outputs": [
+					{
+						"name": "touchingPair",
+						"type": "[string, string] | undefined",
+						"description": "The [earlier text, later text] of the first chip, at most 240px wide and 48px high, whose unpainted neighbouring text on its line starts within 2.5px of it or under it. Undefined when none does."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "defectFailure",
+				"inputs": [
+					{
+						"name": "defectFailure.page",
+						"type": "Page",
+						"required": true,
+						"description": "Browser page showing the drawn artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "defectFailure",
+						"type": "Promise<string | undefined>",
+						"description": "The first defect found, worded as the correction to ask for: 3 or more empty icon boxes, a chip touching its text, a text lying under another, or a text spilling out of its box. Undefined when there is none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rungsFrom",
+				"inputs": [
+					{
+						"name": "rungsFrom.model",
+						"type": "string | undefined",
+						"required": true,
+						"description": "First model asked with --model: haiku, sonnet or opus. Undefined takes the layout's default."
+					},
+					{
+						"name": "rungsFrom.layout",
+						"type": "ReferenceLayout",
+						"required": true,
+						"description": "Layout whose default first model applies: sonnet for desktop, haiku for phone."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rungsFrom",
+						"type": "ReferenceRung[]",
+						"description": "The models to try in order, from the first one up to opus."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The model is none of the three rungs: '--model takes haiku, sonnet or opus.'"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "drawArtboard",
+				"inputs": [
+					{
+						"name": "drawArtboard.session",
+						"type": "DrawSession",
+						"required": true,
+						"description": "The run: model working directory, run folder for step files, budget in US dollars, optional first model and the receipts so far. Each attempt's receipt is appended to it."
+					},
+					{
+						"name": "drawArtboard.step",
+						"type": "DrawStep",
+						"required": true,
+						"description": "Layout to draw, its request text and the pictures sent with it."
+					},
+					{
+						"name": "drawArtboard.check",
+						"type": "DrawCheck",
+						"required": true,
+						"description": "Measured check called with each parsed artboard and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next model as the correction."
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawArtboard",
+						"type": "Promise<DrawnArtboard>",
+						"description": "Title and HTML of the first artboard that parses and passes the check. Each attempt climbs one model rung, logs its receipt and writes step-<layout>-<n>.json with its inputs, measurement and output."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "No budget is left ('Design budget exhausted before the <layout> artboard.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), or every rung failed ('<layout> artboard: no model passed.' followed by each model's reason). Other errors of the check pass through."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pictureFills",
+				"inputs": [
+					{
+						"name": "pictureFills.browser",
+						"type": "Browser",
+						"required": true,
+						"description": "Open browser. A page is opened for the count and closed afterwards."
+					},
+					{
+						"name": "pictureFills.picture",
+						"type": "Buffer",
+						"required": true,
+						"description": "PNG bytes of the picture to count."
+					},
+					{
+						"name": "pictureFills.size",
+						"type": "ArtboardSize",
+						"required": true,
+						"description": "Width and height the picture is scaled to before counting. It also sets the grid: about one region per 180px each way."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pictureFills",
+						"type": "Promise<PictureFills>",
+						"description": "Exact colours with their pixel counts, per grid region and over the whole picture, with the grid's columns, rows and total pixels. A colour is kept from 0.3% of its area."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rgb",
+				"inputs": [
+					{
+						"name": "rgb.colour",
+						"type": "number",
+						"required": true,
+						"description": "Colour as a 0xRRGGBB number."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rgb",
+						"type": "string",
+						"description": "The colour as CSS text, 'rgb(r,g,b)'."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "fillGaps",
+				"inputs": [
+					{
+						"name": "fillGaps.drawn",
+						"type": "PictureFills",
+						"required": true,
+						"description": "Fills counted on the picture of the drawn artboard."
+					},
+					{
+						"name": "fillGaps.wanted",
+						"type": "PictureFills",
+						"required": true,
+						"description": "Fills counted on the reference picture. Its grid is used for both."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fillGaps",
+						"type": "FillGaps",
+						"description": "The region count, the reference fills (5% of a region or more) of which the drawing has under 35% in that region and those around it, and the drawing's fills (10% of it or more) of which the reference has under 35% as much. Colours within 12 per channel count as one."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "fillFailure",
+				"inputs": [
+					{
+						"name": "fillFailure.gaps",
+						"type": "FillGaps",
+						"required": true,
+						"description": "Differences between a drawing and its reference, as fillGaps returns them."
+					},
+					{
+						"name": "fillFailure.cols",
+						"type": "number",
+						"required": true,
+						"description": "Columns of the reference grid, used to count the distinct regions with a missing fill."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fillFailure",
+						"type": "string | undefined",
+						"description": "The correction to ask for: the most often missing reference fill when more than 10% of the regions lack one, otherwise the largest added fill. Undefined when neither applies."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "largestFills",
+				"inputs": [
+					{
+						"name": "largestFills.wanted",
+						"type": "PictureFills",
+						"required": true,
+						"description": "Fills counted on the reference picture."
+					},
+					{
+						"name": "largestFills.least",
+						"type": "number",
+						"required": false,
+						"default": 0.03,
+						"description": "Smallest share of the picture a fill needs to be listed. Defaults to 0.03."
+					}
+				],
+				"outputs": [
+					{
+						"name": "largestFills",
+						"type": "string[]",
+						"description": "The fills at or above that share of the picture, largest first, each as 'rgb(r,g,b) n%'."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "coveredTexts",
+				"inputs": [
+					{
+						"name": "coveredTexts.page",
+						"type": "Page",
+						"required": true,
+						"description": "Browser page showing the drawn artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "coveredTexts",
+						"type": "Promise<[string, string][]>",
+						"description": "[text underneath, text of what covers it] for each line of text whose centre lies under another element: letters crossing it by more than 2px, or a filled box that is not fixed, sticky or 15% of the viewport. Texts are cut to 40 characters; SVG text is skipped."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "spilledTexts",
+				"inputs": [
+					{
+						"name": "spilledTexts.page",
+						"type": "Page",
+						"required": true,
+						"description": "Browser page showing the drawn artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "spilledTexts",
+						"type": "Promise<[string, number][]>",
+						"description": "[text, pixels] for each text outside an SVG whose lines run more than 0.5px past the top or bottom of the nearest ancestor with a fill or border. Text held only by the page body is not counted."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "renderedCheck",
+				"inputs": [
+					{
+						"name": "renderedCheck.browser",
+						"type": "Browser",
+						"required": true,
+						"description": "Open browser. A context without scripts or network is opened at the artboard size and closed afterwards."
+					},
+					{
+						"name": "renderedCheck.drawn",
+						"type": "DrawnArtboard",
+						"required": true,
+						"description": "Title and HTML of the artboard, rendered in the light theme."
+					},
+					{
+						"name": "renderedCheck.shot",
+						"type": "{ size: ArtboardSize; run: string; file: string; reference?: ReferenceShot }",
+						"required": true,
+						"description": "Artboard size, run folder and file name of the saved screenshot, and optionally the layout's own reference picture with its counted fills."
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderedCheck",
+						"type": "Promise<void>",
+						"description": "Resolves when the saved screenshot passes: not wider than the artboard, at least 40 characters of text, colours and region fills like the reference when one is given, and no markup defect."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The first measured failure, worded as the correction: content 'wider than the <width>px artboard', 'almost no text', colour likeness under 0.85, a reference fill missing or a fill added, or a defect from defectFailure."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "colourLikeness",
+				"inputs": [
+					{
+						"name": "colourLikeness.browser",
+						"type": "Browser",
+						"required": true,
+						"description": "Open browser. A page is opened for the comparison and closed afterwards."
+					},
+					{
+						"name": "colourLikeness.one",
+						"type": "Buffer",
+						"required": true,
+						"description": "PNG bytes of the first picture."
+					},
+					{
+						"name": "colourLikeness.other",
+						"type": "Buffer",
+						"required": true,
+						"description": "PNG bytes of the picture it is compared with."
+					}
+				],
+				"outputs": [
+					{
+						"name": "colourLikeness",
+						"type": "Promise<number>",
+						"description": "Likeness from 0 to 1: one minus the mean colour difference of the two pictures, each shrunk to a 32x32 grid."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -2816,6 +3785,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.planning-collaboration-design-command-render-design",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",
 			"origin": "derived"
@@ -2841,12 +3815,37 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.config.shared-primitives-app-style-tokens",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-artboard-document",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-artboard-size",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.function.planning-collaboration-canvas-manifest",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "repository.unit-registry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-design-canvas-service-artboard-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-design-canvas-service-design-canvas",
 			"via": "import",
 			"origin": "derived"
 		},
