@@ -2754,7 +2754,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.33406033,
+  "costUsd": 0.4230513,
   "inventoryMinutes": 0.03735193471666667,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-WL11T6",
@@ -3160,10 +3160,19 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.018926043066665687
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 2aa2251f3ab8af0800f53f05d65820ee395270e6",
+            "result": "pass",
+            "costUsd": 0.08899097000000003,
+            "minutes": 6.110042979866668
           }
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-attention-chips",
-        "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869"
+        "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869",
+        "checkpoint": "2aa2251f3ab8af0800f53f05d65820ee395270e6"
       },
       {
         "name": "Summary and new reminder action",
