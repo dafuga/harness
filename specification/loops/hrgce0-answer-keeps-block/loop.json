@@ -1,0 +1,65 @@
+{
+	"name": "hrgce0-answer-keeps-block",
+	"goal": "An answer releases a blocked Tracker item only when it answers an open question; otherwise the item stays blocked and nothing relaunches",
+	"createdAt": "2026-11-28T19:18:48.055Z",
+	"updatedAt": "2026-11-28T20:03:36.463Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-28T19:19:26.785Z",
+			"evidence": "q0t807: run 1332 blocked a track-only idea with no question ever asked; Chief of Staff answered 'keep it blocked' at 19:11:35Z. The answer clock was newer than the status clock, so reopenAnswered set in_progress and watchdog recovery queued run 1338 about 12s later. Expected: an answer releases a block only when it answers an open question."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-28T19:19:27.523Z",
+			"evidence": "test/services/projects-sessions/tracker-finished-sessions.test.ts 'a blocked run closes and stays down until its answer allows a relaunch' flagged the item before every answer, so it never answered a block with no open question. Strengthened it with an unasked answer before the flag and after keep_blocked, and added transition coverage in plan-tracker-item-mutation.test.ts."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-28T20:03:32.145Z",
+			"evidence": "loop record red: failed at 9d4b841dcc (test commit before the fix), assertion to be 'blocked'"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-28T20:03:33.463Z",
+			"evidence": "296dec5419: trackerResolveItem releases a blocked item only for an answer to an open question"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-28T20:03:36.463Z",
+			"evidence": "loop record green: same unchanged tests passed at 296dec5419"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

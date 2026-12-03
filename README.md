@@ -141,7 +141,11 @@ someone is attached, or while its item is open and the provider reports a live
 background shell or monitor. A session that waits 15 minutes at its prompt
 with a question, a `stopped:` note or a reply to the idle check-in has its run
 finished. Blocked items and final reports are not relaunched until their item
-changes. To answer a blocked item and keep it waiting, use
+changes. An answer releases a blocked item only when it answers an open
+question. An answer with no open question, including a second one after the
+question was answered, is recorded and the item stays blocked; use
+`harness tracker unblock ITEM` to release it. To answer an open question and
+keep the item waiting, use
 `harness tracker answer ITEM "Wait for the review" --keep-blocked`.
 
 With no native configuration, Harness forwards the original options, output and

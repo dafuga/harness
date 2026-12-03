@@ -5,7 +5,7 @@ import { trackerItemError } from './trackerItemError';
 import { deliveryReviewKind } from './trackerDeliveryReview';
 import { trackerReviewScreenshot } from './trackerReviewScreenshot';
 import { storedTrackerAttachments } from './storedTrackerAttachments';
-import { trackerResolveItem } from './trackerItemInput';
+import { trackerResolveItem } from './trackerResolveItem';
 import type {
 	TrackerItemChange,
 	TrackerItemMutationContext,
