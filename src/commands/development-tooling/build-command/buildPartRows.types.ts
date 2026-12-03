@@ -1,0 +1,62 @@
+// @harness-uid u_kw7hf3onif
+import type { PlanPart } from './buildTask.types';
+
+export interface DesignBox {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+/** One element of the plan's design tree (`elements.json`), read from the desktop artboard. */
+export interface DesignElement {
+	id: string;
+	parent: string;
+	tag: string;
+	role: string;
+	label: string;
+	text: string;
+	rect: DesignBox;
+}
+
+/** The design element(s) at the root of one part's crop, as `check.json` names them. */
+export interface PartRoots {
+	name: string;
+	image?: string | null;
+	elementIds: string[];
+}
+
+/** One thing a person must find in the built part: a visible text, or a control by role and name. */
+export interface ContractRow {
+	/** The design element this row was read from. */
+	id: string;
+	kind: 'text' | 'control';
+	role?: string;
+	/** The example value the design shows: the text, or the control's accessible name. */
+	value: string;
+	/** Where the design draws it on the desktop artboard. */
+	box: DesignBox;
+	/** Names of the plan's data rows that cite this element. */
+	data?: string[];
+}
+
+export interface PartRows {
+	part: string;
+	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
+	box?: DesignBox;
+	rows: ContractRow[];
+}
+
+/** Every part's rows, fixed before any worker starts, and the data rows no part holds. */
+export interface BuildRows {
+	parts: PartRows[];
+	page: PlanPart[];
+}
+
+export interface PartRowsInput {
+	main: PlanPart[];
+	shared: PlanPart[];
+	data: PlanPart[];
+	visual: PartRoots[];
+	elements: DesignElement[];
+}
