@@ -164,7 +164,7 @@ describe('bottom-up build order of a saved change plan', () => {
 
 describe('a saved change plan read from its committed run', () => {
 	test('the plan reader keeps the rows of the newest committed run', async () => {
-		const root = savedChangePlanRepo();
+		const root = await savedChangePlanRepo();
 		const plan = (await publishedBuildPlan(root, 'HubListsPage'))!;
 		rmSync(root, { recursive: true, force: true });
 		// Every reader of the plan sees the decisions on its parts: the lookup of base blobs too.

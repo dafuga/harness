@@ -13,7 +13,7 @@ import {
 	realPlanFolder
 } from './partTesterFixture';
 
-let workspace: ReturnType<typeof partTesterWorkspace>;
+let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 const rows = `${realPlanFolder}/part-rows.json`;
 const env = () => ({ PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR });
 const libs = process.env.LD_LIBRARY_PATH;
@@ -22,7 +22,7 @@ describe('fixing the judge of a build', () => {
 	afterEach(() => workspace?.remove());
 
 	test('rows are written by script, committed, hashed with the tester, and Chromium is started once', async () => {
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		const { root } = workspace;
 		const judge = await fixBuildJudge(root, itemRowPlan(), { ...env(), LD_LIBRARY_PATH: libs });
 		expect(judge).toEqual({
@@ -42,7 +42,7 @@ describe('fixing the judge of a build', () => {
 	}, 120_000);
 
 	test('a "used by" the design does not bear out is fixed with the rows as not required', async () => {
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		const { run } = realPlanFiles();
 		const main = run.main.map((part) => ({ ...part, image: null }));
 		const plan = { ...itemRowPlan(), main, shared: run.shared };
@@ -56,19 +56,19 @@ describe('fixing the judge of a build', () => {
 	}, 120_000);
 
 	test('a plan without a design tree, or a project without the tester, gets no judge', async () => {
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		const { root } = workspace;
 		unlinkSync(join(root, realPlanFolder, 'elements.json'));
 		expect(await fixBuildJudge(root, itemRowPlan(), env())).toBeUndefined();
 		workspace.remove();
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		rmSync(join(workspace.root, 'src'));
 		expect(await fixBuildJudge(workspace.root, itemRowPlan(), env())).toBeUndefined();
 		expect(existsSync(join(workspace.root, rows))).toBe(false);
 	});
 
 	test('a computer that cannot start Chromium stops the build before any paid turn', async () => {
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		const broken = { ...env(), HOME: join(workspace.root, 'no-browsers-here') };
 		await expect(fixBuildJudge(workspace.root, itemRowPlan(), broken)).rejects.toThrow(
 			'The shared part tester cannot run on this computer.'
@@ -89,7 +89,7 @@ describe('the look facts of a build, read again from the approved artboard', () 
 	afterEach(() => workspace?.remove());
 
 	test('each row, the colours a crop paints, its boxes and its struck texts are written', async () => {
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		const plan = await planLookArtboard(workspace.root);
 		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
 		const fixed = fixedRows();
@@ -130,7 +130,7 @@ describe('the phone facts of a build, read from the approved phone artboard', ()
 
 	test('the page gets the rows of the approved phone artboard, and what it leaves out', async () => {
 		// Run 114: the page at 390 wide was the desktop layout stacked; no row came from the phone.
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		const plan = await planLookArtboard(workspace.root);
 		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
 		const fixed = fixedRows();
@@ -161,7 +161,7 @@ describe('the phone facts of a build, read from the approved phone artboard', ()
 	}, 120_000);
 
 	test('a design without a phone artboard fixes no phone rows and says why', async () => {
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		const plan = await planLookArtboard(workspace.root, { phone: false });
 		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
 		const fixed = fixedRows();
@@ -176,7 +176,7 @@ describe('the fact files of a build', () => {
 
 	test('the facts of each part are committed with the rows as a file a long brief names', async () => {
 		// Run 122: the page's brief passed the task limit, so its facts must also stand in a file.
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		const plan = await planLookArtboard(workspace.root);
 		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
 		const facts = (name: string) => `${realPlanFolder}/part-facts/${name}.md`;

@@ -15,7 +15,7 @@ import {
 
 const rows = `${realPlanFolder}/part-rows.json`;
 const target = 'packages/hub/src/components/shared-primitives/ShownItemRow.svelte';
-let workspace: ReturnType<typeof partTesterWorkspace>;
+let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 let out: string;
 
 const check = (...more: string[]) =>
@@ -44,8 +44,8 @@ const toDoList = (stem: string, wrong: Record<string, boolean> = {}) =>
 const cardFrame = (stem: string, wrong: Record<string, boolean> = {}) =>
 	judged(['Card frame', 'shared-primitives/CardFrame.svelte', 'component'], stem, wrong);
 
-beforeAll(() => {
-	workspace = partTesterWorkspace();
+beforeAll(async () => {
+	workspace = await partTesterWorkspace();
 	out = join(workspace.root, '.cache/out');
 	fixRealRows(workspace.root);
 });

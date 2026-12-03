@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, renameSync } from 'node:fs';
 import { rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { createTempDirectory } from '../../support/temporary';
 import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
 import type { PublishedPlan } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 
@@ -59,9 +59,9 @@ function unpack(folder: string) {
  * parts and their own tests, beside the real shared styles, the real `src` and the installed
  * packages. The plan folder holds the real crop roots and design tree.
  */
-export function partTesterWorkspace() {
+export async function partTesterWorkspace() {
 	const repo = process.cwd();
-	const root = mkdtempSync(join(tmpdir(), 'part-tester-'));
+	const root = await createTempDirectory('part-tester-');
 	const hub = join(root, 'packages/hub');
 	cpSync(join(fixtures, 'hub'), hub, { recursive: true });
 	unpack(hub);

@@ -13,7 +13,7 @@ import {
 
 const rows = `${realPlanFolder}/part-rows.json`;
 const folder = 'shared-primitives';
-let workspace: ReturnType<typeof partTesterWorkspace>;
+let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 let out: string;
 
 /** The fixture parts, each on the real part whose rows and look facts the build fixed. */
@@ -66,8 +66,8 @@ const passed = { exit: 0, failures: [] };
 const look = { check: 'look', viewport: '1440x900' };
 const asDesigned = 'as the design has it';
 
-beforeAll(() => {
-	workspace = partTesterWorkspace();
+beforeAll(async () => {
+	workspace = await partTesterWorkspace();
 	out = join(workspace.root, '.cache/out');
 	writeFileSync(join(workspace.root, rows), JSON.stringify(realLookRows()));
 });
