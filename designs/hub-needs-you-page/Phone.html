@@ -1,147 +1,45 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html><head>
 <style data-design-tokens>
 :root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
 :root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
-</style>
-<meta charset="utf-8">
-<meta name="artboard-size" content="390x1360">
-<title>Needs you: phone</title>
-<style>
+</style><meta charset="utf-8"><meta name="artboard-size" content="390x1280"><title>Needs you</title><style>
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;width:390px;height:1360px;overflow:hidden;background:var(--hx-color-background)}
-body{font-family:var(--hx-font-family-body);color:var(--hx-color-text);-webkit-font-smoothing:antialiased}
-.screen{width:390px;height:1360px;display:flex;flex-direction:column;padding:0 16px 24px;background:var(--hx-color-background);overflow:hidden}
-.head{display:flex;flex-direction:column;gap:6px;padding:20px 0 16px}
-.title-row{display:flex;align-items:center;gap:8px}
-.title{margin:0;font-size:24px;line-height:1.2;font-weight:700;color:var(--hx-color-text)}
-.count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 8px;border-radius:12px;background:var(--hx-color-error);color:var(--hx-color-on-error);font-size:13px;font-weight:700;line-height:1;flex-shrink:0}
-.lede{margin:0;font-size:14px;line-height:1.4;color:var(--hx-color-text-muted)}
-.list{display:flex;flex-direction:column;gap:12px}
-.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;padding:16px}
-.meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-size:13px;line-height:1.3}
-.proj{font-weight:600;color:var(--hx-color-text-supporting);min-width:0}
-.age{color:var(--hx-color-text-muted);white-space:nowrap;flex-shrink:0}
-.q{margin:10px 0 4px;font-size:17px;line-height:1.3;font-weight:700;color:var(--hx-color-text)}
-.opts{display:flex;flex-direction:column}
-.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:8px;padding:10px 14px;border:1px solid var(--hx-color-border-strong);border-radius:12px;background:var(--hx-color-surface);color:var(--hx-color-text);font-family:var(--hx-font-family-body);text-align:left;cursor:pointer}
-.opt-rec{border-color:var(--hx-color-primary-line);box-shadow:inset 0 0 0 1px var(--hx-color-primary-line)}
-.opt-other{border-style:dashed}
-.radio{flex-shrink:0;width:20px;height:20px;color:var(--hx-color-border-strong)}
-.opt-rec .radio{color:var(--hx-color-primary-ink)}
-.opt-text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.opt-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.opt-label{font-size:15px;font-weight:600;line-height:1.3;color:var(--hx-color-text)}
-.rec{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink);font-size:12px;font-weight:700;line-height:1;white-space:nowrap}
-.opt-desc{font-size:13px;line-height:1.35;color:var(--hx-color-text-muted)}
-.note{margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--hx-color-text-supporting)}
-</style>
-</head>
-<body>
-<main class="screen">
-  <header class="head">
-    <div class="title-row">
-      <h1 class="title">Needs you</h1>
-      <span class="count" role="status" aria-label="3 open questions">3</span>
-    </div>
-    <p class="lede">Only open questions with choices. Blocked work is listed under Blockers.</p>
-  </header>
-
-  <div class="list">
-    <section class="card" aria-labelledby="q1">
-      <p class="meta"><span class="proj">Atlas · release</span><span class="age">12 min ago</span></p>
-      <h2 class="q" id="q1">Deploy the Atlas release candidate to production now?</h2>
-      <div class="opts">
-        <button type="button" class="opt opt-rec">
-          <svg class="radio" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="opt-text">
-            <span class="opt-head"><span class="opt-label">Deploy now</span><span class="rec">Recommended</span></span>
-            <span class="opt-desc">Ships the tested revision; rollback is ready</span>
-          </span>
-        </button>
-        <button type="button" class="opt">
-          <svg class="radio" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="opt-text">
-            <span class="opt-label">Wait until morning</span>
-            <span class="opt-desc">Nothing changes tonight</span>
-          </span>
-        </button>
-        <button type="button" class="opt opt-other">
-          <svg class="radio" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="opt-text">
-            <span class="opt-label">Other…</span>
-            <span class="opt-desc">Write your own answer</span>
-          </span>
-        </button>
-      </div>
-      <p class="note">A deploy decision: a tap asks you to confirm.</p>
-    </section>
-
-    <section class="card" aria-labelledby="q2">
-      <p class="meta"><span class="proj">Borealis · tasks page</span><span class="age">1 h ago</span></p>
-      <h2 class="q" id="q2">Which layout should the Tasks page use on desktop?</h2>
-      <div class="opts">
-        <button type="button" class="opt opt-rec">
-          <svg class="radio" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="opt-text">
-            <span class="opt-head"><span class="opt-label">Three columns</span><span class="rec">Recommended</span></span>
-            <span class="opt-desc">Scheduled, in progress and blocked side by side</span>
-          </span>
-        </button>
-        <button type="button" class="opt">
-          <svg class="radio" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="opt-text">
-            <span class="opt-label">One list</span>
-            <span class="opt-desc">Grouped sections in a single column</span>
-          </span>
-        </button>
-        <button type="button" class="opt">
-          <svg class="radio" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="opt-text">
-            <span class="opt-label">Table</span>
-            <span class="opt-desc">One row per task with filters</span>
-          </span>
-        </button>
-        <button type="button" class="opt opt-other">
-          <svg class="radio" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="opt-text">
-            <span class="opt-label">Other…</span>
-            <span class="opt-desc">Write your own answer</span>
-          </span>
-        </button>
-      </div>
-    </section>
-
-    <section class="card" aria-labelledby="q3">
-      <p class="meta"><span class="proj">Cinder · sign-up test</span><span class="age">3 h ago</span></p>
-      <h2 class="q" id="q3">Spend up to $5 on load tests before launch?</h2>
-      <div class="opts">
-        <button type="button" class="opt opt-rec">
-          <svg class="radio" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="opt-text">
-            <span class="opt-head"><span class="opt-label">Run the tests</span><span class="rec">Recommended</span></span>
-            <span class="opt-desc">Two runs, recorded as proof</span>
-          </span>
-        </button>
-        <button type="button" class="opt">
-          <svg class="radio" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="opt-text">
-            <span class="opt-label">Skip them</span>
-            <span class="opt-desc">Launch with automated tests only</span>
-          </span>
-        </button>
-        <button type="button" class="opt opt-other">
-          <svg class="radio" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span class="opt-text">
-            <span class="opt-label">Other…</span>
-            <span class="opt-desc">Write your own answer</span>
-          </span>
-        </button>
-      </div>
-      <p class="note">A money decision: a tap asks you to confirm.</p>
-    </section>
-  </div>
-</main>
-</body>
-</html>
+body{margin:0;width:390px;height:1280px;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;padding:0 16px;min-height:56px;border-bottom:1px solid var(--hx-color-border)}
+.top b{font-size:18px}
+.top svg{flex:none}
+main{padding:16px;display:flex;flex-direction:column;gap:14px}
+.h{display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:24px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-size:12px;font-weight:700}
+.badge.e{background:var(--hx-color-error);color:var(--hx-color-on-error)}
+.badge.w{background:var(--hx-color-warning);color:var(--hx-color-primary-contrast)}
+p.sub{margin:0;color:var(--hx-color-text-supporting);font-size:14px;line-height:1.4}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--hx-color-text-muted)}
+.meta span:first-child{color:var(--hx-color-text-supporting);font-weight:600}
+h2{margin:0;font-size:16px;line-height:1.35}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--hx-color-border-strong);border-radius:10px;background:var(--hx-color-background);font-size:15px}
+.opt.r{border-color:var(--hx-color-primary-line);background:var(--hx-color-primary-soft)}
+.rec{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);white-space:nowrap}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:4px}
+nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);color:var(--hx-color-text);text-decoration:none;font-weight:600;font-size:14px}
+nav a.cur{background:var(--hx-color-selected);border-color:var(--hx-color-border-strong)}
+</style></head><body>
+<div class="top"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--hx-color-text)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 8v8M16 8v8M8 12h8"/></svg><b>Harness Hub</b></div>
+<main>
+<div class="h"><h1>Needs you</h1><span class="badge">3</span></div>
+<p class="sub">Only open questions with choices. Blocked work is listed under Blockers.</p>
+<section class="card"><div class="meta"><span>Atlas · release</span><span>12 min ago</span></div><h2>Deploy the Atlas release candidate to production now?</h2>
+<div class="opt r"><span>Deploy now</span><span class="rec">Recommended</span></div><div class="opt">Wait until morning</div></section>
+<section class="card"><div class="meta"><span>Borealis · tasks page</span><span>1 h ago</span></div><h2>Which layout should the Tasks page use on desktop?</h2>
+<div class="opt r"><span>Three columns</span><span class="rec">Recommended</span></div><div class="opt">One list</div><div class="opt">Table</div></section>
+<section class="card"><div class="meta"><span>Cinder · sign-up test</span><span>3 h ago</span></div><h2>Spend up to $5 on load tests before launch?</h2>
+<div class="opt r"><span>Run the tests</span><span class="rec">Recommended</span></div><div class="opt">Skip them</div></section>
+<nav aria-label="Main">
+<a class="cur" href="#">Home</a><a href="#">Tasks <span class="badge e">3</span></a>
+<a href="#">Reminders <span class="badge w">2</span></a><a href="#">Agents</a>
+<a href="#">Projects</a><a href="#">Scheduled</a>
+<a href="#">Plans</a><a href="#">Settings</a>
+</nav>
+</main></body></html>

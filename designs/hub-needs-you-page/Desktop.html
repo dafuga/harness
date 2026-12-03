@@ -7,156 +7,151 @@
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1440">
-<meta name="artboard-size" content="1440x680">
+<meta name="artboard-size" content="1440x640">
 <title>Needs you: desktop</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;width:1440px}
-body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text)}
-.artboard{width:1440px;height:680px;padding:32px 40px;background:var(--hx-color-background)}
-.head{display:flex;flex-direction:column;gap:6px}
-.titlerow{display:flex;align-items:center;gap:10px}
-h1{margin:0;font-size:24px;line-height:1.2;font-weight:700;color:var(--hx-color-text)}
-.count{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 8px;border-radius:999px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-size:13px;font-weight:700}
-.lede{margin:0;font-size:14px;line-height:1.4;color:var(--hx-color-text-muted)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px;align-items:stretch}
-.card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:18px;border-radius:14px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface)}
-.meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--hx-color-selected);color:var(--hx-color-text-supporting);font-size:12px;font-weight:600}
-.ago{font-size:12px;color:var(--hx-color-text-muted)}
-h2{margin:0;font-size:17px;line-height:1.3;font-weight:700;color:var(--hx-color-text)}
-.opts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.opt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--hx-color-border);background:var(--hx-color-background);color:var(--hx-color-text-muted)}
-.opt svg{flex:none;margin-top:2px;color:var(--hx-color-text-muted)}
-.ob{display:flex;flex-direction:column;gap:3px;min-width:0}
-.ol{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.ot{font-size:14px;font-weight:600;color:var(--hx-color-text)}
-.os{font-size:12px;line-height:1.4;color:var(--hx-color-text-muted)}
-.rec{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line)}
-.rec svg{color:var(--hx-color-primary-ink)}
-.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-size:11px;font-weight:700}
-.other{background:transparent;border-style:dashed;border-color:var(--hx-color-border-strong)}
-.note{display:flex;align-items:center;gap:8px;margin:0;padding:8px 10px;border-radius:8px;background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink);font-size:12px;font-weight:600}
-.note svg{flex:none}
+html,body{margin:0;height:100%}
+body{width:1440px;height:100%;overflow:hidden;font-family:var(--hx-font-family-body);font-size:14px;line-height:1.4;color:var(--hx-color-text);background:var(--hx-color-background)}
+.app{display:flex;width:1440px;height:100%}
+
+.sidebar{flex:0 0 220px;width:220px;display:flex;flex-direction:column;padding:18px 12px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-size:15px;font-weight:700;white-space:nowrap}
+.brand-mark{display:block;width:12px;height:12px;flex:none}
+.brand-mark rect{fill:var(--hx-color-primary)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:var(--hx-color-text-supporting);white-space:nowrap}
+.nav-item svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.current{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.nav-label{flex:1 1 auto;min-width:0}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;font-size:11px;font-weight:700;line-height:1}
+.count-error{background:var(--hx-color-error);color:var(--hx-color-on-error)}
+.count-primary{background:var(--hx-color-primary);color:var(--hx-color-primary-contrast)}
+.sidebar-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--hx-color-border)}
+
+.main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.page-head{padding:28px 32px 0}
+.title-row{display:flex;align-items:center;gap:10px}
+.page-title{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.01em;line-height:1.2}
+.count-soft{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 8px;border-radius:11px;background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink);font-size:12px;font-weight:700;line-height:1}
+.page-sub{margin:6px 0 0;font-size:13px;color:var(--hx-color-text-muted)}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:22px 32px 0}
+.qcard{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-surface)}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.project{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:12px;background:var(--hx-color-info-soft);color:var(--hx-color-info-ink);font-size:12px;font-weight:600;white-space:nowrap}
+.time{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--hx-color-text-muted);white-space:nowrap}
+.time svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.qtitle{margin:0;font-size:16px;font-weight:600;line-height:1.35;color:var(--hx-color-text)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:36px;padding:6px 12px;border:1px solid var(--hx-color-border);border-radius:8px;background:none;color:var(--hx-color-text);font-family:inherit;font-size:13px;font-weight:500;text-align:left;cursor:pointer}
+.opt.rec{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line)}
+.opt-label{white-space:nowrap}
+.badge-rec{display:inline-flex;align-items:center;flex:none;height:20px;padding:0 8px;border-radius:10px;background:var(--hx-color-success-soft);color:var(--hx-color-success-ink);font-size:11px;font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
-<div class="artboard">
-  <header class="head">
-    <div class="titlerow">
-      <h1>Needs you</h1>
-      <span class="count" role="status">3</span>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect width="12" height="12" rx="3"/></svg>
+      <span>Harness Hub</span>
     </div>
-    <p class="lede">Only open questions with choices. Blocked work is listed under Blockers.</p>
-  </header>
-
-  <main class="grid">
-    <section class="card" aria-labelledby="q1">
-      <div class="meta">
-        <span class="chip">Atlas · release</span>
-        <span class="ago">12 min ago</span>
+    <nav class="nav" aria-label="Main">
+      <div class="nav-item current" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+        <span class="nav-label">Home</span>
       </div>
-      <h2 id="q1">Deploy the Atlas release candidate to production now?</h2>
-      <ul class="opts">
-        <li class="opt rec">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>
-          <div class="ob">
-            <div class="ol"><span class="ot">Deploy now</span><span class="badge">Recommended</span></div>
-            <div class="os">Ships the tested revision; rollback is ready</div>
-          </div>
-        </li>
-        <li class="opt">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <div class="ob">
-            <div class="ol"><span class="ot">Wait until morning</span></div>
-            <div class="os">Nothing changes tonight</div>
-          </div>
-        </li>
-        <li class="opt other">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/></svg>
-          <div class="ob">
-            <div class="ol"><span class="ot">Other…</span></div>
-            <div class="os">Write your own answer</div>
-          </div>
-        </li>
-      </ul>
-      <p class="note">
-        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4M8 11v.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
-        <span>A deploy decision: a tap asks you to confirm.</span>
-      </p>
-    </section>
-
-    <section class="card" aria-labelledby="q2">
-      <div class="meta">
-        <span class="chip">Borealis · tasks page</span>
-        <span class="ago">1 h ago</span>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/></svg>
+        <span class="nav-label">Tasks</span>
+        <span class="count count-error">3</span>
       </div>
-      <h2 id="q2">Which layout should the Tasks page use on desktop?</h2>
-      <ul class="opts">
-        <li class="opt rec">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>
-          <div class="ob">
-            <div class="ol"><span class="ot">Three columns</span><span class="badge">Recommended</span></div>
-            <div class="os">Scheduled, in progress and blocked side by side</div>
-          </div>
-        </li>
-        <li class="opt">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <div class="ob">
-            <div class="ol"><span class="ot">One list</span></div>
-            <div class="os">Grouped sections in a single column</div>
-          </div>
-        </li>
-        <li class="opt">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <div class="ob">
-            <div class="ol"><span class="ot">Table</span></div>
-            <div class="os">One row per task with filters</div>
-          </div>
-        </li>
-        <li class="opt other">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/></svg>
-          <div class="ob">
-            <div class="ol"><span class="ot">Other…</span></div>
-            <div class="os">Write your own answer</div>
-          </div>
-        </li>
-      </ul>
-    </section>
-
-    <section class="card" aria-labelledby="q3">
-      <div class="meta">
-        <span class="chip">Cinder · sign-up test</span>
-        <span class="ago">3 h ago</span>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>
+        <span class="nav-label">Reminders</span>
+        <span class="count count-primary">2</span>
       </div>
-      <h2 id="q3">Spend up to $5 on load tests before launch?</h2>
-      <ul class="opts">
-        <li class="opt rec">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>
-          <div class="ob">
-            <div class="ol"><span class="ot">Run the tests</span><span class="badge">Recommended</span></div>
-            <div class="os">Two runs, recorded as proof</div>
-          </div>
-        </li>
-        <li class="opt">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <div class="ob">
-            <div class="ol"><span class="ot">Skip them</span></div>
-            <div class="os">Launch with automated tests only</div>
-          </div>
-        </li>
-        <li class="opt other">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/></svg>
-          <div class="ob">
-            <div class="ol"><span class="ot">Other…</span></div>
-            <div class="os">Write your own answer</div>
-          </div>
-        </li>
-      </ul>
-      <p class="note">
-        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4M8 11v.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
-        <span>A money decision: a tap asks you to confirm.</span>
-      </p>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>
+        <span class="nav-label">Agents</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="nav-label">Projects</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+        <span class="nav-label">Scheduled</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
+        <span class="nav-label">Plans</span>
+      </div>
+    </nav>
+    <div class="sidebar-foot nav">
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+        <span class="nav-label">Settings</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="page-head">
+      <div class="title-row">
+        <h1 class="page-title">Needs you</h1>
+        <span class="count-soft">3</span>
+      </div>
+      <p class="page-sub">Only open questions with choices. Blocked work is listed under Blockers.</p>
+    </header>
+
+    <section class="cards" aria-label="Open questions">
+      <article class="qcard">
+        <div class="qtop">
+          <span class="project">Atlas · release</span>
+          <span class="time">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            12 min ago
+          </span>
+        </div>
+        <h2 class="qtitle">Deploy the Atlas release candidate to production now?</h2>
+        <div class="opts">
+          <button class="opt rec" type="button"><span class="opt-label">Deploy now</span><span class="badge-rec">Recommended</span></button>
+          <button class="opt" type="button"><span class="opt-label">Wait until morning</span></button>
+        </div>
+      </article>
+
+      <article class="qcard">
+        <div class="qtop">
+          <span class="project">Borealis · tasks page</span>
+          <span class="time">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            1 h ago
+          </span>
+        </div>
+        <h2 class="qtitle">Which layout should the Tasks page use on desktop?</h2>
+        <div class="opts">
+          <button class="opt rec" type="button"><span class="opt-label">Three columns</span><span class="badge-rec">Recommended</span></button>
+          <button class="opt" type="button"><span class="opt-label">One list</span></button>
+          <button class="opt" type="button"><span class="opt-label">Table</span></button>
+        </div>
+      </article>
+
+      <article class="qcard">
+        <div class="qtop">
+          <span class="project">Cinder · sign-up test</span>
+          <span class="time">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            3 h ago
+          </span>
+        </div>
+        <h2 class="qtitle">Spend up to $5 on load tests before launch?</h2>
+        <div class="opts">
+          <button class="opt rec" type="button"><span class="opt-label">Run the tests</span><span class="badge-rec">Recommended</span></button>
+          <button class="opt" type="button"><span class="opt-label">Skip them</span></button>
+        </div>
+      </article>
     </section>
   </main>
 </div>
