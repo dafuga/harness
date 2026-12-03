@@ -1,0 +1,273 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/44385bd3764b6c9415f5eeb0bc69357ec4f517fd52d8853cc19ff7ba494b57be/tmp-m3/harness-snapshot-oPurXu/source
+
+ ❯ test/commands/build-command/build-task-order.test.ts (8 tests | 3 failed) 58ms
+   ✓ bottom-up build order > shared components come first, leaves before their users, then sections, then the page 5ms
+   ✓ bottom-up build order > each part has its own file, test and task beside the page package 1ms
+   ✓ bottom-up build order > a component file that already exists is reused and gets no task 0ms
+   ✓ bottom-up build order > a plan without its own page entry still ends with the page 0ms
+   ✓ bottom-up build order of a change plan > a change plan edits existing units where they are, keeps the rest and overwrites no test 1ms
+   × bottom-up build order of a saved change plan > the rows a saved change plan keeps in one block give the same tasks as rows on its parts 14ms
+     → expected [ { name: 'Pill', …(12) }, …(5) ] to deeply equal [ { name: 'Pill', …(20) }, …(5) ]
+   × bottom-up build order of a saved change plan > a variant row is built new under its variant name, beside the unit it leaves alone 2ms
+     → expected { name: 'Pill', …(11) } to match object { action: 'new', …(5) }
+(8 matching properties omitted from actual)
+   × bottom-up build order of a saved change plan > the plan reader keeps the rows of the newest committed run 31ms
+     → expected [ 'Pill undefined', …(5) ] to include 'Pill edit'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-task-order.test.ts > bottom-up build order of a saved change plan > the rows a saved change plan keeps in one block give the same tasks as rows on its parts
+AssertionError: expected [ { name: 'Pill', …(12) }, …(5) ] to deeply equal [ { name: 'Pill', …(20) }, …(5) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,177 +1,101 @@[39m
+[2m  [[22m
+[2m    {[22m
+[32m-     "action": "edit",[39m
+[32m-     "base": "blob:Pill.svelte",[39m
+[32m-     "compatible": "A new optional count prop; without it the chip renders as today.",[39m
+[2m      "component": "Pill",[22m
+[32m-     "decision": "adapt",[39m
+[31m+     "decision": "reuse",[39m
+[2m      "description": "Status chip",[22m
+[2m      "image": "shared-1.png",[22m
+[2m      "kind": "component",[22m
+[32m-     "module": "hub.component.pill",[39m
+[2m      "name": "Pill",[22m
+[2m      "previousImage": undefined,[22m
+[32m-     "reason": "The chip shows a count.",[39m
+[32m-     "refusal": undefined,[39m
+[32m-     "reused": false,[39m
+[31m+     "reused": true,[39m
+[2m      "stages": [],[22m
+[2m      "target": "packages/hub/src/components/shared-primitives/Pill.svelte",[22m
+[2m      "task": "build-zv81my49pj-pill",[22m
+[32m-     "test": "packages/hub/test/components/shared-primitives/pill.change.test.ts",[39m
+[32m-     "tests": {[39m
+[32m-       "added": [[39m
+[32m-         "packages/hub/test/components/shared-primitives/pill.change.test.ts",[39m
+[32m-       ],[39m
+[32m-       "existing": [[39m
+[32m-         "packages/hub/test/components/shared-primitives/pill.test.ts",[39m
+[32m-       ],[39m
+[32m-       "users": [[39m
+[32m-         "packages/hub/test/components/shared-primitives/list-row.test.ts",[39m
+[32m-         "packages/hub/test/components/shared-primitives/agents-card.test.ts",[39m
+[32m-       ],[39m
+[32m-     },[39m
+[32m-     "unit": "hub.component.pill",[39m
+[31m+     "test": "packages/hub/test/components/shared-primitives/pill.test.ts",[39m
+[2m      "uses": [],[22m
+[2m    },[22m
+[2m    {[22m
+[32m-     "action": "keep",[39m
+[32m-     "base": "blob:ListRow.svelte",[39m
+[2m      "component": "ListRow",[22m
+[32m-     "decision": "keep",[39m
+[31m+     "decision": "reuse",[39m
+[2m      "description": "One list",[22m
+[2m      "image": undefined,[22m
+[2m      "kind": "component",[22m
+[2m      "name": "List row",[22m
+[2m      "previousImage": undefined,[22m
+[2m      "reused": true,[22m
+[2m      "stages": [],[22m
+[2m      "target": "packages/hub/src/components/shared-primitives/ListRow.svelte",[22m
+[2m      "task": "build-zv81my49pj-list-row",[22m
+[2m      "test": "packages/hub/test/components/shared-primitives/list-row.test.ts",[22m
+[32m-     "tests": {[39m
+[32m-       "added": [],[39m
+[32m-       "existing": [[39m
+[32m-         "packages/hub/test/components/shared-primitives/list-row.test.ts",[39m
+[32m-       ],[39m
+[32m-       "users": [],[39m
+[32m-     },[39m
+[32m-     "unit": "hub.component.list-row",[39m
+[2m      "uses": [[22m
+[2m        "Pill",[22m
+[2m      ],[22m
+[2m    },[22m
+[2m    {[22m
+[32m-     "action": "new",[39m
+[2m      "component": "DueChip",[22m
+[32m-     "decision": "new",[39m
+[31m+     "decision": "reuse",[39m
+[2m      "description": "The Due this week filter chip",[22m
+[2m      "image": undefined,[22m
+[2m      "kind": "component",[22m
+[2m      "name": "Due chip",[22m
+[2m      "previousImage": undefined,[22m
+[32m-     "reason": undefined,[39m
+[32m-     "refusal": undefined,[39m
+[2m      "reused": false,[22m
+[2m      "stages": [],[22m
+[2m      "target": "packages/hub/src/components/shared-primitives/DueChip.svelte",[22m
+[2m      "task": "build-zv81my49pj-due-chip",[22m
+[2m      "test": "packages/hub/test/components/shared-primitives/due-chip.test.ts",[22m
+[2m      "uses": [],[22m
+[2m    },[22m
+[2m    {[22m
+[32m-     "action": "edit",[39m
+[32m-     "base": "blob:HubListsHeader.svelte",[39m
+[32m-     "compatible": undefined,[39m
+[2m      "component": "HubListsHeader",[22m
+[32m-     "decision": "adapt",[39m
+[31m+     "decision": undefined,[39m
+[2m      "description": "Title and New list button",[22m
+[2m      "image": undefined,[22m
+[2m      "kind": "section",[22m
+[32m-     "module": "hub.component.hub-lists-header",[39m
+[2m      "name": "Header",[22m
+[2m      "previousImage": undefined,[22m
+[32m-     "reason": "The toolbar gains the chip.",[39m
+[32m-     "refusal": undefined,[39m
+[2m      "reused": false,[22m
+[2m      "stages": [],[22m
+[2m      "target": "packages/hub/src/components/planning-collaboration/HubListsHeader.svelte",[22m
+[2m      "task": "build-zv81my49pj-hub-lists-header",[22m
+[32m-     "test": "packages/hub/test/components/planning-collaboration/hub-lists-header.change.test.ts",[39m
+[32m-     "tests": {[39m
+[32m-       "added": [[39m
+[32m-         "packages/hub/test/components/planning-collaboration/hub-lists-header.change.test.ts",[39m
+[32m-       ],[39m
+[32m-       "existing": [[39m
+[32m-         "packages/hub/test/components/planning-collaboration/hub-lists-header.test.ts",[39m
+[32m-       ],[39m
+[32m-       "users": [],[39m
+[32m-     },[39m
+[32m-     "unit": "hub.component.hub-lists-header",[39m
+[31m+     "test": "packages/hub/test/components/planning-collaboration/hub-lists-header.test.ts",[39m
+[2m      "uses": [[22m
+[2m        "Pill",[22m
+[2m        "Due chip",[22m
+[2m      ],[22m
+[2m    },[22m
+[2m    {[22m
+[32m-     "action": "keep",[39m
+[32m-     "base": "blob:HubListsListsTable.svelte",[39m
+[2m      "component": "HubListsListsTable",[22m
+[32m-     "decision": "keep",[39m
+[31m+     "decision": undefined,[39m
+[2m      "description": "One row per list",[22m
+[2m      "image": undefined,[22m
+[2m      "kind": "section",[22m
+[2m      "name": "Lists table",[22m
+[2m      "previousImage": undefined,[22m
+[32m-     "reused": true,[39m
+[31m+     "reused": false,[39m
+[2m      "stages": [],[22m
+[2m      "target": "packages/hub/src/components/planning-collaboration/HubListsListsTable.svelte",[22m
+[2m      "task": "build-zv81my49pj-hub-lists-lists-table",[22m
+[2m      "test": "packages/hub/test/components/planning-collaboration/hub-lists-lists-table.test.ts",[22m
+[32m-     "tests": {[39m
+[32m-       "added": [],[39m
+[32m-       "existing": [[39m
+[32m-         "packages/hub/test/components/planning-collaboration/hub-lists-lists-table.test.ts",[39m
+[32m-       ],[39m
+[32m-       "users": [],[39m
+[32m-     },[39m
+[32m-     "unit": "hub.component.hub-lists-lists-table",[39m
+[2m      "uses": [[22m
+[2m        "List row",[22m
+[2m      ],[22m
+[2m    },[22m
+[2m    {[22m
+[32m-     "action": "edit",[39m
+[32m-     "base": "blob:+page.svelte",[39m
+[32m-     "compatible": undefined,[39m
+[2m      "component": "HubListsPage",[22m
+[32m-     "decision": "adapt",[39m
+[31m+     "decision": undefined,[39m
+[2m      "description": "The Lists page",[22m
+[2m      "image": "artboard-0.png",[22m
+[2m      "kind": "page",[22m
+[32m-     "module": "hub.page.lists",[39m
+[2m      "name": "HubListsPage",[22m
+[2m      "previousImage": undefined,[22m
+[32m-     "reason": "The chip row is new.",[39m
+[32m-     "refusal": undefined,[39m
+[2m      "reused": false,[22m
+[2m      "stages": [],[22m
+[2m      "target": "packages/hub/src/routes/lists/+page.svelte",[22m
+[2m      "task": "build-zv81my49pj-hub-lists-page",[22m
+[32m-     "test": "packages/hub/test/routes/hub-lists-page.change.test.ts",[39m
+[32m-     "tests": {[39m
+[32m-       "added": [[39m
+[32m-         "packages/hub/test/routes/hub-lists-page.change.test.ts",[39m
+[32m-       ],[39m
+[32m-       "existing": [[39m
+[32m-         "packages/hub/test/routes/hub-lists-page.test.ts",[39m
+[32m-         "packages/hub/test/components/shared-primitives/list-row.test.ts",[39m
+[32m-         "packages/hub/test/components/planning-collaboration/hub-lists-lists-table.test.ts",[39m
+[32m-       ],[39m
+[32m-       "users": [],[39m
+[32m-     },[39m
+[32m-     "unit": "hub.page.lists",[39m
+[31m+     "test": "packages/hub/test/routes/hub-lists-page.test.ts",[39m
+[2m      "uses": [[22m
+[2m        "Header",[22m
+[2m        "Lists table",[22m
+[2m      ],[22m
+[2m    },[22m
+
+ ❯ test/commands/build-command/build-task-order.test.ts:128:49
+    126|   const tasks = (plan = changePlanFixture()) =>
+    127|    changeBuild(plan).parts.map((part) => ({ ...part, previousImage: un…
+    128|   expect(tasks(savedChangePlanFixture([gone]))).toEqual(tasks());
+       |                                                 ^
+    129|  });
+    130| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/commands/build-command/build-task-order.test.ts > bottom-up build order of a saved change plan > a variant row is built new under its variant name, beside the unit it leaves alone
+AssertionError: expected { name: 'Pill', …(11) } to match object { action: 'new', …(5) }
+(8 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "action": "new",[39m
+[32m-   "component": "CountPill",[39m
+[32m-   "reused": false,[39m
+[32m-   "target": "packages/hub/src/components/shared-primitives/CountPill.svelte",[39m
+[32m-   "test": "packages/hub/test/components/shared-primitives/count-pill.test.ts",[39m
+[32m-   "variantOf": "hub.component.pill",[39m
+[31m+   "component": "Pill",[39m
+[31m+   "reused": true,[39m
+[31m+   "target": "packages/hub/src/components/shared-primitives/Pill.svelte",[39m
+[31m+   "test": "packages/hub/test/components/shared-primitives/pill.test.ts",[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-task-order.test.ts:149:16
+    147|   });
+    148|   const pill = build.parts.find((part) => part.name === 'Pill')!;
+    149|   expect(pill).toMatchObject({
+       |                ^
+    150|    action: 'new',
+    151|    component: 'CountPill',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/commands/build-command/build-task-order.test.ts > bottom-up build order of a saved change plan > the plan reader keeps the rows of the newest committed run
+AssertionError: expected [ 'Pill undefined', …(5) ] to include 'Pill edit'
+ ❯ test/commands/build-command/build-task-order.test.ts:166:67
+    164|   rmSync(root, { recursive: true, force: true });
+    165|   const parts = changeBuild(plan).parts;
+    166|   expect(parts.map((part) => `${part.component} ${part.action}`)).toCo…
+       |                                                                   ^
+    167|   expect(parts.filter((part) => part.reused).map((part) => part.compon…
+    168|    'ListRow',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+   Start at  13:43:57
+   Duration  7.09s (transform 341ms, setup 290ms, collect 229ms, tests 58ms, environment 0ms, prepare 58ms)
+
