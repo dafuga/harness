@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, unlinkSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
 import type { BuildRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
+import { planLookArtboard } from './partLookFixture';
 import {
 	itemRowPlan,
 	partTesterWorkspace,
@@ -32,6 +33,9 @@ describe('fixing the judge of a build', () => {
 		});
 		const fixed = JSON.parse(readFileSync(join(root, rows), 'utf8')) as BuildRows;
 		expect(fixed.parts.find((part) => part.part === 'Item row')?.rows).toHaveLength(5);
+		// This workspace records no approved design: the rows are fixed, the look is not judged.
+		expect(fixedRows().look).toContain('No approved design is available for HubListDetailPage');
+		expect(JSON.stringify(fixed.parts)).not.toMatch(/"(look|paints|surfaces|struck)"/);
 		const log = execFileSync('git', ['log', '-1', '--format=%s', '--', rows], { cwd: root });
 		expect(String(log).trim()).toBe('chore: fix the part rows of HubListDetailPage');
 		expect(existsSync(judge!.out)).toBe(true);
@@ -69,5 +73,72 @@ describe('fixing the judge of a build', () => {
 		await expect(fixBuildJudge(workspace.root, itemRowPlan(), broken)).rejects.toThrow(
 			'The shared part tester cannot run on this computer.'
 		);
+	}, 120_000);
+});
+
+const fixedRows = () =>
+	JSON.parse(readFileSync(join(workspace.root, rows), 'utf8')) as {
+		look?: string;
+		parts: Record<string, unknown>[];
+	};
+const named = (fixed: ReturnType<typeof fixedRows>, name: string) =>
+	fixed.parts.find((part) => part.part === name)!;
+
+describe('the look facts of a build, read again from the approved artboard', () => {
+	afterEach(() => workspace?.remove());
+
+	test('each row, the colours a crop paints, its boxes and its struck texts are written', async () => {
+		workspace = partTesterWorkspace();
+		const plan = await planLookArtboard(workspace.root);
+		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
+		const fixed = fixedRows();
+		expect(fixed.look).toBeUndefined();
+		const card = named(fixed, 'Done card');
+		const looks = (card.rows as { id: string; kind: string; look: object }[]).map(
+			({ id, kind, look }) => [id, kind, look]
+		);
+		expect(looks).toEqual([
+			['e2', 'text', { struck: false }],
+			['e5', 'text', { struck: true }],
+			['e6', 'text', { struck: false }],
+			['e6', 'control', { border: 'dashed', fill: 'none' }],
+			['e7', 'control', { border: 'none', fill: { hue: 158 } }],
+			['e9', 'text', { struck: false }],
+			['e9', 'control', { border: 'none', fill: 'none' }]
+		]);
+		expect(card.paints).toMatchObject([{ id: 'e7', hue: 158 }]);
+		expect(card.surfaces).toMatchObject([{ id: 'e1', rows: ['e2', 'e5', 'e6', 'e7', 'e9'] }]);
+		expect(card.struck).toBeUndefined();
+		// Cropped at its two ends: the struck item and the switch lie between them, under neither.
+		expect(named(fixed, 'Done ends')).toMatchObject({
+			struck: [{ id: 'e5', value: 'Bread' }],
+			paints: [{ id: 'e7', hue: 158 }]
+		});
+		expect(named(fixed, 'Done ends').surfaces).toBeUndefined();
+		// The page has no crop: its boxes come from the whole artboard, and it paints nothing.
+		expect(named(fixed, 'HubListDetailPage').surfaces).toMatchObject([{ id: 'e1' }]);
+		expect(named(fixed, 'HubListDetailPage').paints).toBeUndefined();
+	}, 120_000);
+});
+
+describe('the guard of the look facts', () => {
+	afterEach(() => workspace?.remove());
+
+	test('a plan element the artboard no longer draws at the same place stops the reading', async () => {
+		workspace = partTesterWorkspace();
+		const plan = await planLookArtboard(workspace.root);
+		const tree = join(workspace.root, realPlanFolder, 'elements.json');
+		const elements = JSON.parse(readFileSync(tree, 'utf8')) as { rect: { x: number } }[];
+		elements[1].rect.x += 1;
+		writeFileSync(tree, JSON.stringify(elements));
+		const judge = await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
+		// Absence is not failure: the judge is fixed all the same, and says why it reads no look.
+		expect(judge?.rows).toBe(rows);
+		const fixed = fixedRows();
+		expect(fixed.look).toMatch(
+			/^e2 is at \d+,\d+ \d+x\d+ in the plan and at \d+,\d+ \d+x\d+ in the approved artboard as it renders now$/
+		);
+		expect(named(fixed, 'Done card').rows).toHaveLength(7);
+		expect(JSON.stringify(fixed.parts)).not.toMatch(/"(look|paints|surfaces|struck)"/);
 	}, 120_000);
 });

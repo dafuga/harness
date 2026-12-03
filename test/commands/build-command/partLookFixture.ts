@@ -1,0 +1,67 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import type { PublishedPlan } from '../../../src/commands/development-tooling/build-command/buildTask.types';
+import { renderedCropBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
+import { inspectPlanBoard } from '../../../src/commands/development-tooling/build-command/designPlanArtboard';
+import { realPlanFolder } from './partTesterFixture';
+
+const page = 'HubListDetailPage';
+const artboard = 'designs/lists/ListDesktop.html';
+
+/**
+ * A small approved artboard with one of each look the contract stage reads: a card around its
+ * rows (e1), a heading (e2), a struck item (e5) in a list (e3), a dashed unfilled link (e6), a
+ * green switch (e7) and a link in a footer (e9, in e8).
+ */
+export const lookArtboard = `<!doctype html><html><head><meta name="artboard-size" content="800x600" />
+<style>
+body { margin: 0; font: 14px/20px sans-serif; }
+.card { width: 400px; padding: 12px; border: 1px solid #b2b8bf; }
+.struck { text-decoration: line-through; }
+.add { display: inline-block; padding: 4px 8px; border: 1px dashed #b2b8bf; }
+.switch { display: inline-block; width: 44px; height: 24px; border-radius: 12px; background: #34d399; }
+</style></head><body><section class="card"><h3>Done</h3><ul><li><b class="struck">Bread</b></li></ul>
+<a class="add" href="#add">Add an agent</a><i class="switch" role="switch" aria-label="Show on Home"></i>
+<div><a href="#more">Show 3 more</a></div></section></body></html>`;
+
+const part = (name: string, usedBy: string[]) => ({ name, description: name, usedBy, image: null });
+
+/** The crop roots of that artboard's plan: a card, and a part cropped at its two ends. */
+const visual = [
+	{ name: page, elementIds: [] },
+	{ name: 'Done card', elementIds: ['e1'] },
+	{ name: 'Done ends', elementIds: ['e2', 'e8'] }
+];
+
+/**
+ * Approve the small artboard in a fixture workspace and plan it there: the design is committed
+ * and recorded in designs/pages, and the plan's element tree is read from it by the plan's own
+ * script on this computer, so the same file renders to the same rectangles whatever its fonts.
+ */
+export async function planLookArtboard(root: string): Promise<PublishedPlan> {
+	const git = (...args: string[]) => String(execFileSync('git', args, { cwd: root })).trim();
+	mkdirSync(join(root, dirname(artboard)), { recursive: true });
+	writeFileSync(join(root, artboard), lookArtboard);
+	git('add', artboard);
+	git('commit', '-q', '-m', 'feat: the approved list design');
+	const board = { name: 'A list', path: artboard, blob: git('rev-parse', `HEAD:${artboard}`) };
+	const approved = {
+		...{ version: 1, page, decision: 'approved', approvalItem: 'sbk6zejn71' },
+		...{ revision: git('rev-parse', 'HEAD'), artboards: [board], library: [] }
+	};
+	mkdirSync(join(root, 'designs/pages'), { recursive: true });
+	writeFileSync(join(root, `designs/pages/${page}.json`), JSON.stringify(approved));
+	const elements = await inspectPlanBoard(root, lookArtboard, async (board) => {
+		await board.setViewportSize({ width: 800, height: 600 });
+		return renderedCropBoxes(board);
+	});
+	writeFileSync(join(root, realPlanFolder, 'elements.json'), JSON.stringify(elements));
+	writeFileSync(join(root, realPlanFolder, 'check.json'), JSON.stringify({ visual }));
+	return {
+		...{ name: page, folder: realPlanFolder, designRevision: approved.revision },
+		...{ approvalItem: approved.approvalItem, artboards: [artboard], data: [] },
+		main: [part(page, []), part('Done card', [page])],
+		shared: [part('Done ends', ['Done card'])]
+	};
+}

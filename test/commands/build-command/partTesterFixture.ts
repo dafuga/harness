@@ -131,3 +131,9 @@ export const fixtureParts = {
 		props: { label: 'Due', detail: 'On Reminders and the calendar', value: 'Sat 5 Dec, 10:00' }
 	}
 };
+
+/**
+ * The rows of five parts as the contract stage fixed them for this plan with the look facts it
+ * read from the approved artboard (designs/lists/ListDesktop.html at b4656187).
+ */
+export const realLookRows = () => read('look-rows.json') as { parts: object[]; page: object[] };

@@ -2,12 +2,15 @@
 	let {
 		done,
 		total,
-		labelled = false
+		labelled = false,
+		brown = false
 	}: {
 		done: number;
 		total: number;
 		/** The wrong build the tester must refuse: a caption the crop of the bar does not show. */
 		labelled?: boolean;
+		/** Another the tester must refuse: the primary colour where the design paints green. */
+		brown?: boolean;
 	} = $props();
 
 	const name = $derived(`${done} of ${total} done`);
@@ -23,7 +26,11 @@
 		aria-valuemax={total}
 		aria-valuenow={done}
 	>
-		<span class="progress-bar-fill" style:width="{(done / total) * 100}%"></span>
+		<span
+			class="progress-bar-fill"
+			class:progress-bar-brown={brown}
+			style:width="{(done / total) * 100}%"
+		></span>
 	</div>
 </div>
 
@@ -38,6 +45,10 @@
 		display: block;
 		height: 100%;
 		border-radius: inherit;
-		background: var(--hx-color-text);
+		background: var(--hx-color-success);
+	}
+
+	.progress-bar-brown {
+		background: var(--hx-color-primary);
 	}
 </style>

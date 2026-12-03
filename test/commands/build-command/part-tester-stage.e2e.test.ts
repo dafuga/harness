@@ -105,6 +105,13 @@ describe('the tester stage of a part, on the real Item row of build 9b01f29ba', 
 		expect(tester('Shown item row')).toEqual(['pass']);
 	});
 
+	test('a build whose approved design cannot be read again says its look was not judged', () => {
+		// The contract stage ran inside the build: this workspace records no approved design.
+		expect(output.get('hub.ShownItemRow')).toContain(
+			'note: look not judged: No approved design is available for HubListDetailPage'
+		);
+	});
+
 	test('the receipt names the fixed rows and the hash of rows and tester', () => {
 		expect(built.taskBuild).toMatchObject({
 			judge: {
