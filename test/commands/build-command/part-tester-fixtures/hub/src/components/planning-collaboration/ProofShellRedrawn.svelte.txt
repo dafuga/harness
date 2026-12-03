@@ -1,0 +1,66 @@
+<script lang="ts">
+	/* The wrong build the tester must refuse: the page draws the sidebar itself, the shared one unused. */
+	let {
+		links,
+		title,
+		note
+	}: {
+		links: { label: string; href: string }[];
+		title: string;
+		note: string;
+	} = $props();
+</script>
+
+<div class="proof-shell">
+	<nav class="own-side">
+		{#each links as link (link.href)}
+			<a class="own-link" href={link.href}>{link.label}</a>
+		{/each}
+	</nav>
+	<main class="proof-main">
+		<h1 class="proof-title">{title}</h1>
+		<p class="proof-note">{note}</p>
+	</main>
+</div>
+
+<style>
+	.proof-shell {
+		display: flex;
+		min-height: 600px;
+		background: #f2f5fa;
+	}
+
+	.proof-main {
+		flex: 1;
+		min-width: 0;
+		padding: 24px;
+	}
+
+	.proof-title {
+		margin: 0 0 8px;
+		font: 600 20px/28px sans-serif;
+		color: #1a2330;
+	}
+
+	.proof-note {
+		margin: 0;
+		font: 400 14px/20px sans-serif;
+		color: #6f7683;
+	}
+
+	.own-side {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		width: 200px;
+		padding: 16px;
+		background: #fafcfe;
+	}
+
+	.own-link {
+		font: 600 14px/20px sans-serif;
+		color: #1a2330;
+		text-decoration: none;
+	}
+</style>
