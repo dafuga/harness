@@ -1,0 +1,46 @@
+// @harness-uid u_kw7hf3onif
+import { join } from 'node:path';
+import type { ChangeVerdict } from './buildChange.types';
+import type { BuildPart, PublishedPlan, TaskBuild } from './buildTask.types';
+import type { TaskRun } from './buildTaskRun.types';
+
+/** The file an edit task's check runs, in the task's working folder at the worker's files. */
+export const changeCheckEntry =
+	'src/commands/development-tooling/build-command/change-check/changeCheckEntry.ts';
+
+const fallbackOut = '.cache/harness/build-change';
+const list = (flag: string, files: string[]) => (files.length ? [flag, files.join(',')] : []);
+
+/** Where the change check leaves its report on a part, outside every task folder. */
+export const changeReportFile = (build: Pick<TaskBuild, 'changeOut'>, component: string) =>
+	join(build.changeOut ?? fallbackOut, `${component}.change.json`);
+
+/**
+ * Pure: the check of an edit task. It proves the existing tests are byte-unchanged, runs them,
+ * the new test and every user's tests, and then the shared tester (`then`) when rows are fixed.
+ * Lists travel as one argument each: the task queue takes at most 32.
+ */
+export function changeCheckArgv(build: TaskBuild, part: BuildPart, then?: string[]) {
+	const tests = part.tests ?? { existing: [], users: [], added: [] };
+	return [
+		...['bun', 'run', changeCheckEntry, '--base', build.base ?? 'HEAD'],
+		...['--target', part.target, '--added', part.test],
+		...list('--existing', tests.existing),
+		...list('--users', tests.users),
+		...['--report', changeReportFile(build, part.component)],
+		...(part.kind === 'component' ? ['--shared'] : []),
+		...(then ? ['--then', JSON.stringify(then)] : [])
+	];
+}
+
+/** After a worker's turn: what the change check found, kept on the part for the receipt. */
+export async function changeReport(run: TaskRun, part: BuildPart) {
+	if (part.action !== 'edit' || !part.tests || !run.ports.change) return undefined;
+	const verdict = await run.ports.change(run.build, part).catch(() => undefined);
+	if (verdict) part.tests.results = verdict.ran;
+	return verdict;
+}
+
+/** A shared edit that breaks a user is not retried and no user is edited: the plan must change. */
+export const compatDetail = (plan: PublishedPlan, part: BuildPart, verdict: ChangeVerdict) =>
+	`compat: ${verdict.detail}. The shared ${part.component} cannot change this way while its users stay as they are: plan a new variant (harness plan page ${plan.name}).`;

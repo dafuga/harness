@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
+import { changeLookup } from './buildChangeLookup';
 import { publishedBuildPlan } from './publishedBuildPlan';
 import { taskBuildPorts } from './buildTaskPorts';
 import { newTaskBuild, runTaskBuild } from './buildTaskStages';
@@ -28,13 +28,15 @@ export async function startTaskBuild(receipt: LiveReceipt, commit: string, optio
 	const model = options.model ?? 'claude-haiku-5-5';
 	const concurrency = positive(options.concurrency, '--concurrency', true);
 	const reserveUsd = positive(options.reserveUsd, '--reserve-usd', false);
-	const exists = (path: string) => existsSync(join(root, path));
+	const base = receipt.inventory.baseCommit;
 	receipt.taskBuild = newTaskBuild(receipt.item, plan, target, {
 		codeModel: model,
 		intelligence,
 		...(concurrency ? { concurrency } : {}),
 		...(reserveUsd ? { reserveUsd } : {}),
-		exists
+		base,
+		changeOut: join(root, '.cache/harness/build-change', receipt.item),
+		...(await changeLookup(root, plan, target, base))
 	});
 	return continueTaskBuild(receipt, commit);
 }

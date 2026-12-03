@@ -11,7 +11,20 @@ const part = z.object({
 	usedBy: z.array(z.string()),
 	image: z.string().nullable().optional(),
 	decision: z.string().optional(),
-	status: z.string().optional()
+	status: z.string().optional(),
+	// A change plan's rows name the existing unit they keep, adapt or replace.
+	unit: z.string().optional(),
+	source: z.string().optional(),
+	contract: z.string().optional(),
+	reason: z.string().optional(),
+	tests: z.array(z.string()).optional(),
+	previousImage: z.string().nullable().optional(),
+	users: z
+		.array(
+			z.object({ unit: z.string(), source: z.string().optional(), tests: z.array(z.string()) })
+		)
+		.optional(),
+	compatible: z.string().optional()
 });
 const run = z.object({
 	result: z.object({

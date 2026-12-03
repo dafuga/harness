@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import type { ChangeLookup, ChangeVerdict, PartChange, PlanChange } from './buildChange.types';
 import type { JudgedPartRows } from './buildPartUses.types';
-export interface PlanPart {
+export interface PlanPart extends PlanChange {
 	name: string;
 	description: string;
 	usedBy: string[];
@@ -23,7 +24,7 @@ export interface PublishedPlan {
 
 export type TaskBuildStageName = 'contracts' | 'code' | 'tester';
 
-export type BuildCause = 'code' | 'contract' | 'budget' | 'spawn';
+export type BuildCause = 'code' | 'contract' | 'budget' | 'spawn' | 'compat';
 
 export interface TaskBuildStage {
 	stage: TaskBuildStageName;
@@ -32,14 +33,22 @@ export interface TaskBuildStage {
 	detail: string;
 	minutes: number;
 	costUsd: number;
-	/** Why a failed row failed: Haiku's code (retry it), the contract or test, or the budget. */
+	/** Why a failed row failed: Haiku's code (retry it), the contract or test, the budget, or a broken user of a shared unit. */
 	cause?: BuildCause;
 }
 
 export type BuildPartKind = 'component' | 'section' | 'page';
 
+/** Where the parts of one build go: beside the page target, in the tree the build started on. */
+export interface BuildPlace {
+	item: string;
+	plan: PublishedPlan;
+	target: string;
+	exists: (path: string) => boolean;
+}
+
 /** One planned part, built as its own module task from its own contract. */
-export interface BuildPart {
+export interface BuildPart extends PartChange {
 	name: string;
 	kind: BuildPartKind;
 	component: string;
@@ -92,6 +101,10 @@ export interface TaskBuild {
 	feature: string;
 	worker: string;
 	featureAdded?: boolean;
+	/** The commit the build started on: a change check compares existing tests and props with it. */
+	base?: string;
+	/** Folder outside every task folder where the change check leaves its reports. */
+	changeOut?: string;
 	/** Part tasks that may run at once inside one wave; 12 unless set. */
 	concurrency?: number;
 	/** Spend set aside for each code attempt before it is dispatched; USD 0.25 unless set. */
@@ -104,10 +117,9 @@ export interface TaskBuild {
 /** The code model and limits for every part, and whether a component file already exists. */
 export type BuildCoder = Pick<
 	TaskBuild,
-	'codeModel' | 'intelligence' | 'concurrency' | 'reserveUsd'
-> & {
-	exists: (path: string) => boolean;
-};
+	'codeModel' | 'intelligence' | 'concurrency' | 'reserveUsd' | 'base' | 'changeOut'
+> &
+	ChangeLookup;
 
 export interface WorkerOutcome {
 	status: string;
@@ -144,6 +156,8 @@ export interface TaskBuildPorts {
 	judge(plan: PublishedPlan): Promise<BuildJudge | undefined>;
 	/** The shared tester's latest verdict on a part, in one line; undefined when it left none. */
 	verdict(judge: BuildJudge, part: BuildPart): Promise<string | undefined>;
+	/** The change check's latest report on an edited part; undefined when it left none. */
+	change?(build: TaskBuild, part: BuildPart): Promise<ChangeVerdict | undefined>;
 	/** Commit the passed parts' files on the build branch; returns that commit. */
 	land(parts: BuiltPartInput[]): Promise<string>;
 	note(text: string): Promise<void>;

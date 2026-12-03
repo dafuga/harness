@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { changeReport, compatDetail } from './buildChangeCheck';
 import { lostChild, relaunched } from './buildLaunchRetry';
 import { unshownNote } from './buildPartUses';
 import type { JudgedBuildRows } from './buildPartUses.types';
@@ -32,6 +33,7 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 	let unshown = '';
 	let tries = 0;
 	try {
+		if (part.refusal) throw new Error(part.refusal);
 		const used = build.parts.filter((child) => part.uses.includes(child.name));
 		const sources = await Promise.all(used.map((child) => ports.source(child.target)));
 		const landed = Object.fromEntries(used.map((child, index) => [child.target, sources[index]]));
@@ -43,7 +45,7 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 	} catch (error) {
 		return run.record(part, failure('contracts', 'harness task add', error, tries), started);
 	}
-	const task = `task ${part.task} for ${part.module} at ${part.registered}`;
+	const task = `task ${part.task} for ${part.module} at ${part.registered ?? 'its registered unit'}`;
 	const detail = unshown ? `${task}; ${unshown}` : task;
 	const row = { stage: 'contracts' as const, actor: 'harness task add', detail, costUsd: 0 };
 	return run.record(part, { ...row, result: 'pass' }, started);
@@ -102,8 +104,16 @@ async function code(run: TaskRun, part: BuildPart, cause: BuildCause) {
 	part.checkpoint = outcome.checkpoint;
 	if (!(await run.record(part, codeRow(build.codeModel, outcome), started))) return false;
 	const ok = outcome.checkPassed;
+	const change = await changeReport(run, part);
 	const row = { stage: 'tester' as const, ...(await testerWords(run, part, ok)), costUsd: 0 };
 	if (ok) return run.record(part, { ...row, result: 'pass' }, ports.now());
+	if (change?.cause === 'compat') {
+		// No retry and no edit of a user: the build stops after this wave and the plan must change.
+		run.stopped = true;
+		const detail = compatDetail(run.plan, part, change);
+		return run.record(part, { ...row, detail, result: 'fail', cause: 'compat' }, ports.now());
+	}
+	if (change) row.detail += `; change check: ${change.detail}`;
 	await run.record(part, { ...row, result: 'fail', cause }, ports.now());
 	return cause === 'code' ? ('retry' as const) : false;
 }

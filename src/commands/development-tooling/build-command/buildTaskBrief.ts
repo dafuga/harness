@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { editIntro, editRules } from './buildChangeBrief';
 import { lookBrief } from './buildLookBrief';
 import { phoneBrief } from './buildPhoneBrief';
 import type { ContractRow, PartRows } from './buildPartRows.types';
@@ -19,6 +20,8 @@ const cropRule =
 const noTextRule =
 	'The crop shows no text: draw none. A label, count or caption near it belongs to the part that composes this one; an accessible name (aria-label) is not visible text. The shared tester fails this part if it shows any text of its own.';
 
+const fromScratchRule =
+	'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.';
 const rowLine = (row: ContractRow) =>
 	`- ${row.id} ${row.kind === 'text' ? 'text' : row.role} "${row.value}"`;
 
@@ -44,8 +47,11 @@ export function buildTaskBrief(
 	{ landed, rows }: { landed: Record<string, string | undefined>; rows?: PartRows }
 ) {
 	const page = part.kind === 'page';
+	const edit = part.action === 'edit';
 	return [
-		`Build the ${part.kind} ${part.component} ("${part.name}") in ${part.target} for the approved ${plan.name} design.`,
+		edit
+			? editIntro(plan, part)
+			: `Build the ${part.kind} ${part.component} ("${part.name}") in ${part.target} for the approved ${plan.name} design.`,
 		`What it shows: ${part.description}`,
 		...(part.decision ? [`Plan decision: ${part.decision}`] : []),
 		...(part.image ? [`Design crop: ${plan.folder}/${part.image}\n${cropRule}`] : []),
@@ -53,7 +59,7 @@ export function buildTaskBrief(
 		`Composes: ${composes(build, part, landed)}`,
 		...(rows ? slotBrief(build, rows) : []),
 		page ? `Data it shows:\n${list(plan.data)}` : propsRule,
-		'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.',
+		...(edit ? editRules(plan, part) : [fromScratchRule]),
 		...(rows ? [...rowsBrief(part, rows), ...lookBrief(rows), ...phoneBrief(part.kind, rows)] : []),
 		page
 			? `Write ${part.test}: render it with svelte/server and assert its visible text.`
