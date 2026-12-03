@@ -32,7 +32,7 @@ export const appStyleTokensConfig = {
 	groupPrefixes,
 	groupDescriptions: {
 		Colors:
-			'One base variable per purpose, then treatments mixed from it: -soft fills behind its text, -line borders that fill, -wash glows, -tint fills checked controls, and direct, indirect, added and removed paint change-map nodes.',
+			'One base variable per purpose, then treatments mixed from it: -soft fills behind its text, -line borders that fill, -ink is the text on it, -wash glows, -tint fills checked controls, and direct, indirect, added and removed paint change-map nodes.',
 		Typography: 'The typefaces and sizes to read for body text, headings, code and captions.',
 		'Spacing and corners': 'The gaps and corners to read for page sections, controls and panels.',
 		Shadows: 'Elevation of popovers to sheets, and the outline, halo and selection rings.',
@@ -52,15 +52,16 @@ export const appStyleTokensConfig = {
 		Colors: [
 			{
 				name: 'Primary',
-				use: 'the main action of a view, the current selection and checked controls.',
+				use: 'the main action of a view, the current selection and checked controls. A quieter action is a -soft fill with a -line border and -ink text.',
 				where:
 					'Primary actions, the current navigation item and tab, checked switches, focused fields, the brand mark, selected map nodes and Desktop focus rings.',
 				base: '--hx-color-primary',
 				tokens: [
 					'--hx-color-primary-soft',
+					'--hx-color-primary-line',
+					'--hx-color-primary-ink',
 					'--hx-color-primary-tint',
 					'--hx-color-primary-wash',
-					'--hx-color-primary-line',
 					'--hx-color-primary-light',
 					'--hx-color-primary-contrast',
 					'--hx-color-direct'
@@ -116,10 +117,23 @@ export const appStyleTokensConfig = {
 			},
 			{
 				name: 'Surface',
-				use: 'panels, cards and bars on the background; raised layers and row states sit on it.',
+				use: 'panels, dialogs and bars on the background; raised layers and row states sit on it. A card or control inside a panel is the brighter -card fill with a -card-line edge.',
 				where: 'The Reports navigation bar, cards, notices and search field, and Hub cards.',
 				base: '--hx-color-surface',
-				tokens: ['--hx-color-surface-raised', '--hx-color-hover', '--hx-color-selected']
+				tokens: [
+					'--hx-color-surface-raised',
+					'--hx-color-surface-card',
+					'--hx-color-surface-card-line',
+					'--hx-color-hover',
+					'--hx-color-selected'
+				]
+			},
+			{
+				name: 'Neutral chip',
+				use: 'counts and quiet chips that carry no status; its -text is the label on it.',
+				where: 'Count badges and paused chips of the approved Hub designs.',
+				base: '--hx-color-chip-grey',
+				tokens: ['--hx-color-chip-grey-text']
 			},
 			{
 				name: 'Text',

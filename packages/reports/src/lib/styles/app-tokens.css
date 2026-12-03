@@ -21,6 +21,7 @@
 	--hx-color-direct: color-mix(in srgb, var(--hx-color-primary) 35%, var(--hx-color-background));
 	--hx-color-primary-light: color-mix(in srgb, var(--hx-color-primary) 75%, var(--hx-color-text));
 	--hx-color-primary-contrast: var(--hx-color-background);
+	--hx-color-primary-ink: var(--hx-color-primary);
 	--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
 	--hx-color-success-line: color-mix(in srgb, var(--hx-color-success) 40%, transparent);
 	--hx-color-added: color-mix(in srgb, var(--hx-color-success) 35%, var(--hx-color-background));
@@ -36,11 +37,15 @@
 	--hx-color-scrim-strong: color-mix(in srgb, var(--hx-color-background) 92%, transparent);
 	--hx-color-shadow: color-mix(in srgb, var(--hx-color-background) 90%, transparent);
 	--hx-color-surface-raised: #14273a;
+	--hx-color-surface-card: var(--hx-color-surface-raised);
+	--hx-color-surface-card-line: var(--hx-color-border-strong);
 	--hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
 	--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
 	--hx-color-text-supporting: #cbd5e1;
 	--hx-color-text-muted: #8fa1b8;
 	--hx-color-border-strong: #2c4259;
+	--hx-color-chip-grey: var(--hx-color-border);
+	--hx-color-chip-grey-text: var(--hx-color-text-supporting);
 	--hx-color-personal-accent-text: #14120e;
 	--hx-color-personal-primary-text: #fff;
 	--hx-color-personal-sheet-scrim: rgba(0, 0, 0, 0.35);
