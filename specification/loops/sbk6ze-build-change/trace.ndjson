@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T12:00:15.667Z","name":"sbk6ze-build-change","goal":"harness build page edits an existing page through edit tasks: existing and user tests read-only and run, compat cause, landing and receipt","template":"feature","templateLineage":["feature"]}

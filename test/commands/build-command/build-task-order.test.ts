@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { newTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import { changeBuild, changeTarget, pageTest, pillTest, pillUserTests } from './buildChangeFixture';
 import { buildPlanFixture } from './buildTaskFixture';
 
 const target = 'packages/hub/src/routes/lists/+page.svelte';
@@ -61,5 +62,42 @@ describe('bottom-up build order', () => {
 		plan.main = plan.main.slice(1);
 		const build = newTaskBuild('zv81my49pj', plan, target, { ...coder, exists: () => false });
 		expect(build.parts.at(-1)).toMatchObject({ kind: 'page', uses: ['Header', 'Lists table'] });
+	});
+});
+
+describe('bottom-up build order of a change plan', () => {
+	test('a change plan edits existing units where they are, keeps the rest and overwrites no test', () => {
+		const shared = 'packages/hub/src/components/shared-primitives/';
+		const parts = changeBuild().parts;
+		expect(
+			parts.map((part) => `${part.component} ${part.action}${part.reused ? ' no task' : ''}`)
+		).toEqual([
+			'Pill edit',
+			'ListRow keep no task',
+			'DueChip new',
+			'HubListsHeader edit',
+			'HubListsListsTable keep no task',
+			'HubListsPage edit'
+		]);
+		// An adapted unit is found by its registry unit and source, and its new assertions get a new file.
+		expect(parts[0]).toMatchObject({
+			target: `${shared}Pill.svelte`,
+			module: 'hub.component.pill',
+			base: 'blob:Pill.svelte',
+			test: 'packages/hub/test/components/shared-primitives/pill.change.test.ts',
+			tests: { existing: [pillTest], users: pillUserTests }
+		});
+		expect(parts[2]).toMatchObject({ target: `${shared}DueChip.svelte`, reused: false });
+		// The page's check also runs the tests of every part the plan keeps.
+		const page = parts.at(-1)!;
+		expect(page).toMatchObject({
+			target: changeTarget,
+			test: 'packages/hub/test/routes/hub-lists-page.change.test.ts'
+		});
+		expect(page.tests!.existing).toEqual([
+			pageTest,
+			pillUserTests[0],
+			'packages/hub/test/components/planning-collaboration/hub-lists-lists-table.test.ts'
+		]);
 	});
 });
