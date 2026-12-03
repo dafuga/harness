@@ -1,0 +1,413 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/44385bd3764b6c9415f5eeb0bc69357ec4f517fd52d8853cc19ff7ba494b57be/tmp-icons/harness-snapshot-j4KjUn/source
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER FAIL: Completed items (2 failed checks on 6 rows)
+- e181 [look 1440x900] expected: "Bread" struck through, as the design has it; seen: no line through it
+- e192 [look 1440x900] expected: "Eggs" struck through, as the design has it; seen: no line through it
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER PASS: Completed items (6 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER FAIL: Agents card (2 failed checks on 10 rows)
+- e237 [look 1440x900] expected: link "Add an agent" with a dashed border, as the design has it; seen: no border
+- e237 [look 1440x900] expected: link "Add an agent" not filled with a colour, as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER FAIL: Progress bar (1 failed check on 0 rows)
+- e205 [look 1440x900] expected: something painted green (hue 163), as the design paints this element; seen: painted here: yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER FAIL: Toggle switch (1 failed check on 1 rows)
+- e216 [look 1440x900] expected: switch "Show on Home" filled green (hue 163), as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Progress bar (0 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Toggle switch (1 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER FAIL: Progress card (3 failed checks on 4 rows)
+- e197:e201 [surface 1440x900] expected: "5 of 12" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+- e197:e202 [surface 1440x900] expected: "done" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+- e197:e206 [surface 1440x900] expected: "7 left · last change 18:36 by Family" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER PASS: Progress card (4 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > a section at the phone size > a section wider than the phone cannot pass: a person would scroll sideways
+PART TESTER FAIL: Completed items (1 failed check on 6 rows)
+- packages/hub/src/components/shared-primitives/DoneItems.svelte [phone 390x844] expected: no sideways scroll at 390px wide; seen: the page is 420px wide: "Eggs" ends at x 420
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > a part with the rows of the approved phone artboard > what the phone artboard shows must be shown at 390 wide, and what it leaves out must not
+PART TESTER FAIL: Completed items (2 failed checks on 6 rows)
+- p3 [phone 390x844] expected: "5 of 12 done" shown at the phone size, as the phone design has it; seen: not in the page
+- e195 [phone 390x844] expected: "Show 3 more" not shown at the phone size: the phone design leaves it out; seen: shown, as on the desktop
+note: At 390x844 the 3 rows of the approved phone artboard were judged; 1 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER PASS: Toggle switch (1 rows)
+note: look not judged: e83 is at 253,261 738x55 in the plan and at 253,262 738x55 in the artboard
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER FAIL: Toggle switch (1 failed check on 1 rows)
+- e216 [look 1440x900] expected: switch "Show on Home" filled green (hue 163), as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts (7 tests | 1 failed) 11785ms
+   ✓ the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck  2519ms
+   ✓ the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass  1549ms
+   ✓ the look of a part against the approved artboard > green the design paints cannot be built in the primary colour  2610ms
+   ✓ the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it  1391ms
+   ✓ a section at the phone size > a section wider than the phone cannot pass: a person would scroll sideways  775ms
+   ✓ a part with the rows of the approved phone artboard > what the phone artboard shows must be shown at 390 wide, and what it leaves out must not  875ms
+   × rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report 2021ms
+     → expected [] to deeply equal [ Array(1) ]
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts (1 test | 1 failed) 3023ms
+   × the guard of the look facts > a plan element the artboard draws elsewhere costs its own look, not the whole reading 3018ms
+     → expected 'e2 is at 14,29 400x21 in the plan and…' to be undefined
+ ❯ test/commands/build-command/build-task-waves.test.ts (7 tests | 1 failed) 53ms
+   ✓ parallel build waves > each wave runs together and lands before the parts that compose it start 16ms
+   ✓ parallel build waves > a wide wave runs up to the concurrency limit, 12 unless set 15ms
+   ✓ parallel build budget > each attempt reserves its spend before dispatch, so a wave cannot overrun the cap 2ms
+   ✓ parallel build budget > a part waits for reserved spend to come back before it is refused 1ms
+   ✓ parallel build record > the receipt and wave notes do not depend on which part finishes first 7ms
+   ✓ parallel build record > a part that fails twice blocks only the parts that compose it 1ms
+   × parallel build record > what the tester did not judge is said beside the part in its wave note 8ms
+     → expected 'USD 0.500' to be 'look not judged on 1 of this part\'s …' // Object.is equality
+ ❯ test/commands/build-command/build-part-looks.test.ts (4 tests | 3 failed) 38ms
+   × the plan elements an approved artboard no longer draws where the plan read them > each is named with both of its places, and one the artboard no longer shows has none 17ms
+     → expected 'e50 is at 253,20 107x21 in the plan a…' to deeply equal [ { id: 'e50', …(2) }, …(4) ]
+   ✓ the look facts of the parts when some plan elements moved > with every element in place each part has its looks and says nothing is unread 6ms
+   × the look facts of the parts when some plan elements moved > a moved element loses its own look; its part keeps the rest and names what is unread 7ms
+     → expected [ …(4) ] to deeply equal [ [ 'e56', undefined ], …(3) ]
+   × the look facts of the parts when some plan elements moved > a part whose own crop moved keeps no fact of its crop, and the page counts them all 5ms
+     → expected { part: 'Page title', …(2) } to match object { unread: { ids: [ 'e50' ], …(2) } }
+(7 matching properties omitted from actual)
+ ❯ test/commands/build-command/part-tester-pure.test.ts (11 tests | 1 failed) 22ms
+   ✓ swapping example props for markers > every text and number is a leaf with the path that reaches it 5ms
+   ✓ swapping example props for markers > only values the example render showed are replaced, each by its own marker 2ms
+   ✓ swapping example props for markers > a number marker never repeats a value the example already holds 0ms
+   ✓ top-to-bottom order against the design > rows in one design column must keep their order 1ms
+   ✓ top-to-bottom order against the design > a row shown twice, or not shown, takes no part: it could stand in for another 0ms
+   ✓ the verdict as a retry reads it > each failed row is what was expected and what was seen, and the list stays short 1ms
+   × the verdict as a retry reads it > the receipt gets the first failed row and how many more there are 7ms
+     → expected '40 rows seen' to be '40 rows seen; look not judged on 2 of…' // Object.is equality
+   ✓ a part is built from the parts the plan gives it > every planned part imported and rendered as a tag passes 1ms
+   ✓ a part is built from the parts the plan gives it > a planned part drawn again inline fails, named by its file 0ms
+   ✓ a part is built from the parts the plan gives it > an import alone is not use: the tag must be in the markup, outside comments 0ms
+   ✓ a part is built from the parts the plan gives it > a file of the same name in another folder is a different part 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-look.e2e.test.ts > the guard of the look facts > a plan element the artboard draws elsewhere costs its own look, not the whole reading
+AssertionError: expected 'e2 is at 14,29 400x21 in the plan and…' to be undefined
+
+[32m- Expected:[39m 
+undefined
+
+[31m+ Received:[39m 
+"e2 is at 14,29 400x21 in the plan and at 13,29 400x21 in the approved artboard as it renders now"
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts:37:22
+     35|   const why =
+     36|    /^e2 is at \d+,\d+ \d+x\d+ in the plan and at \d+,\d+ \d+x\d+ in th…
+     37|   expect(fixed.look).toBeUndefined();
+       |                      ^
+     38|   expect(fixed).toMatchObject({ moved: [{ id: 'e2', plan: elements[1].…
+     39|   // The card is cropped at e1: only its heading row loses its look, a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/commands/build-command/build-part-looks.test.ts > the plan elements an approved artboard no longer draws where the plan read them > each is named with both of its places, and one the artboard no longer shows has none
+AssertionError: expected 'e50 is at 253,20 107x21 in the plan a…' to deeply equal [ { id: 'e50', …(2) }, …(4) ]
+
+[32m- Expected:[39m 
+[
+  {
+    "id": "e50",
+    "now": {
+      "height": 18,
+      "width": 107,
+      "x": 253,
+      "y": 22,
+    },
+    "plan": {
+      "height": 21,
+      "width": 107,
+      "x": 253,
+      "y": 20,
+    },
+  },
+  {
+    "id": "e56",
+    "now": {
+      "height": 18,
+      "width": 114,
+      "x": 867,
+      "y": 22,
+    },
+    "plan": {
+      "height": 32,
+      "width": 161,
+      "x": 833,
+      "y": 15,
+    },
+  },
+  {
+    "id": "e60",
+    "now": {
+      "height": 18,
+      "width": 68,
+      "x": 1029,
+      "y": 22,
+    },
+    "plan": {
+      "height": 32,
+      "width": 109,
+      "x": 1001,
+      "y": 15,
+    },
+  },
+  {
+    "id": "e65",
+    "now": {
+      "height": 18,
+      "width": 100,
+      "x": 1151,
+      "y": 22,
+    },
+    "plan": {
+      "height": 32,
+      "width": 147,
+      "x": 1117,
+      "y": 15,
+    },
+  },
+  {
+    "id": "e69",
+    "now": {
+      "height": 18,
+      "width": 90,
+      "x": 1305,
+      "y": 22,
+    },
+    "plan": {
+      "height": 32,
+      "width": 137,
+      "x": 1271,
+      "y": 15,
+    },
+  },
+]
+
+[31m+ Received:[39m 
+"e50 is at 253,20 107x21 in the plan and at 253,22 107x18 in the approved artboard as it renders now"
+
+ ❯ test/commands/build-command/build-part-looks.test.ts:45:52
+     43| 
+     44|  test('each is named with both of its places, and one the artboard no …
+     45|   expect(artboardDrift(real.elements, real.fresh)).toEqual([
+       |                                                    ^
+     46|    { id: 'e50', plan: box(253, 20, 107, 21), now: box(253, 22, 107, 18…
+     47|    { id: 'e56', plan: box(833, 15, 161, 32), now: box(867, 22, 114, 18…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/commands/build-command/build-part-looks.test.ts > the look facts of the parts when some plan elements moved > a moved element loses its own look; its part keeps the rest and names what is unread
+AssertionError: expected [ …(4) ] to deeply equal [ [ 'e56', undefined ], …(3) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    [[22m
+[2m      "e56",[22m
+[32m-     undefined,[39m
+[31m+     {[39m
+[31m+       "lines": 1,[39m
+[31m+       "paint": [[39m
+[31m+         "--hx-color-primary-tint",[39m
+[31m+       ],[39m
+[31m+       "size": 12,[39m
+[31m+       "struck": false,[39m
+[31m+     },[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e60",[22m
+[32m-     undefined,[39m
+[31m+     {[39m
+[31m+       "lines": 1,[39m
+[31m+       "paint": [[39m
+[31m+         "--hx-color-error-soft",[39m
+[31m+       ],[39m
+[31m+       "size": 12,[39m
+[31m+       "struck": false,[39m
+[31m+     },[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e65",[22m
+[32m-     undefined,[39m
+[31m+     {[39m
+[31m+       "lines": 1,[39m
+[31m+       "paint": [[39m
+[31m+         "--hx-color-primary-tint",[39m
+[31m+       ],[39m
+[31m+       "size": 12,[39m
+[31m+       "struck": false,[39m
+[31m+     },[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e69",[22m
+[32m-     undefined,[39m
+[31m+     {[39m
+[31m+       "lines": 1,[39m
+[31m+       "paint": [[39m
+[31m+         "--hx-color-info-soft",[39m
+[31m+       ],[39m
+[31m+       "size": 12,[39m
+[31m+       "struck": false,[39m
+[31m+     },[39m
+[2m    ],[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-part-looks.test.ts:83:55
+     81|   const chips = named(fixed, 'Attention chips');
+     82|   // The four labels moved: their rows carry no look, the four icons b…
+     83|   expect(chips.rows.map((row) => [row.id, row.look])).toEqual(
+       |                                                       ^
+     84|    ['e56', 'e60', 'e65', 'e69'].map((id) => [id, undefined])
+     85|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/commands/build-command/build-part-looks.test.ts > the look facts of the parts when some plan elements moved > a part whose own crop moved keeps no fact of its crop, and the page counts them all
+AssertionError: expected { part: 'Page title', …(2) } to match object { unread: { ids: [ 'e50' ], …(2) } }
+(7 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "unread": {[39m
+[32m-     "crop": true,[39m
+[32m-     "ids": [[39m
+[32m-       "e50",[39m
+[32m-     ],[39m
+[32m-     "why": "e50 is at 253,20 107x21 in the plan and at 253,22 107x18 in the approved artboard as it renders now",[39m
+[31m+   "box": {[39m
+[31m+     "height": 21,[39m
+[31m+     "width": 107,[39m
+[31m+     "x": 253,[39m
+[31m+     "y": 20,[39m
+[31m+   },[39m
+[31m+   "part": "Page title",[39m
+[31m+   "rows": [[39m
+[31m+     {[39m
+[31m+       "box": {[39m
+[31m+         "height": 21,[39m
+[31m+         "width": 107,[39m
+[31m+         "x": 253,[39m
+[31m+         "y": 20,[39m
+[31m+       },[39m
+[31m+       "id": "e50",[39m
+[31m+       "kind": "text",[39m
+[31m+       "look": {[39m
+[31m+         "lines": 1,[39m
+[31m+         "size": 18,[39m
+[31m+         "struck": false,[39m
+[31m+       },[39m
+[31m+       "value": "Reminders",[39m
+[2m      },[22m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-part-looks.test.ts:103:19
+    101|   const fixed = withLooks({ ...base, moved }, input, looks);
+    102|   const heading = named(fixed, 'Page title');
+    103|   expect(heading).toMatchObject({ unread: { ids: ['e50'], crop: true, …
+       |                   ^
+    104|   expect(Object.keys(heading).filter((key) => crop.test(key))).toEqual…
+    105|   expect(heading.rows.map((row) => row.look)).toEqual([undefined]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/commands/build-command/build-task-waves.test.ts > parallel build record > what the tester did not judge is said beside the part in its wave note
+AssertionError: expected 'USD 0.500' to be 'look not judged on 1 of this part\'s …' // Object.is equality
+
+Expected: [32m"look not judged on 1 of this part's design elements (e56)"[39m
+Received: [31m"USD 0.500"[39m
+
+ ❯ test/commands/build-command/build-task-waves.test.ts:166:36
+    164|   const wave = { item: 'sbk6zejn71', label: 'wave 1 of 1', limit: 12, …
+    165|   const said = waveNote({ ...wave, parts: [{ part, rows }] }).split('\…
+    166|   expect(said.split(' | ').at(-1)).toBe(unread);
+       |                                    ^
+    167|   const plain = waveNote({ ...wave, parts: [{ part, rows: part.stages …
+    168|   expect(plain).toMatch(/^Pill \| .* \| tester pass \| [\d.]+ min \| U…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "look not judged on 1 of this part's design elements (e83): e83 is at 253,261 738x55 in the plan and at 253,262 738x55 in the artboard; its own crop is one of them, so the icons, colours, boxes and struck texts of the crop were not read",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts:207:22
+    205|   const kept = await judged('toggle', 'partly-brown', { brown: true });
+    206|   expect(kept.exit).toBe(1);
+    207|   expect(kept.notes).toEqual([
+       |                      ^
+    208|    `look not judged on 1 of this part's design elements (e83): ${reaso…
+    209|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-pure.test.ts > the verdict as a retry reads it > the receipt gets the first failed row and how many more there are
+AssertionError: expected '40 rows seen' to be '40 rows seen; look not judged on 2 of…' // Object.is equality
+
+Expected: [32m"40 rows seen[7m; look not judged on 2 of this part's design elements (e56, e60)[27m"[39m
+Received: [31m"40 rows seen"[39m
+
+ ❯ test/commands/build-command/part-tester-pure.test.ts:116:37
+    114|   const moved = `${unread}: e56 is at 833,15 161x32 in the plan and at…
+    115|   const partly = { ...report, verdict: 'pass' as const, failures: [], …
+    116|   expect(partReportSummary(partly)).toBe(`40 rows seen; ${unread}`);
+       |                                     ^
+    117|   expect(partReportSummary({ ...report, notes: [moved] })).toBe(
+    118|    `e0 expected text "Row 0" visible to a person; seen not in the page…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  7 failed | 23 passed (30)
+   Start at  14:33:59
+   Duration  25.25s (transform 595ms, setup 880ms, collect 1.42s, tests 14.92s, environment 1ms, prepare 329ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
