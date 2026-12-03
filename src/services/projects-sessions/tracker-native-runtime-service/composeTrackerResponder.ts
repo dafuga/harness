@@ -35,6 +35,7 @@ export function composeTrackerResponder(
 		landing: role === 'hub' ? trackerLandingAuthority(store, now) : undefined,
 		claimAreas: role === 'hub' ? trackerAreaAuthority(store) : undefined,
 		outgoingDrafts: runtime.outgoingDrafts.service,
+		agentChannelManagement: runtime.outgoingDrafts.management,
 		machines:
 			syncResponder.machines &&
 			trackerHubMachines(syncResponder.machines, runs, options, { machines, scheduler }),
