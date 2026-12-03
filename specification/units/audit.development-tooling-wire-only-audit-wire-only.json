@@ -48,7 +48,7 @@
 			},
 			{
 				"name": "dependencyLoads.node",
-				"type": "unknown",
+				"type": "AST.Fragment | AST.Script['content'] | undefined",
 				"required": true,
 				"description": "A parsed Svelte or JavaScript syntax subtree. Non-object values have no loads. The scan skips source locations and parent metadata."
 			},
@@ -135,7 +135,7 @@
 				"inputs": [
 					{
 						"name": "dependencyLoads.node",
-						"type": "unknown",
+						"type": "AST.Fragment | AST.Script['content'] | undefined",
 						"required": true,
 						"description": "A parsed Svelte or JavaScript syntax subtree. Non-object values have no loads. The scan skips source locations and parent metadata."
 					}
