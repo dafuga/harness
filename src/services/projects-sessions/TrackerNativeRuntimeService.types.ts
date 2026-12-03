@@ -20,6 +20,7 @@ import type { TrackerSpokeLoopOptions } from './TrackerSpokeLoopService.types';
 import type { localTrackerQuotaUsage } from './tracker-native-runtime-service/localTrackerQuotaUsage';
 import type { TrackerHostEffects } from './tracker-native-runtime-service/nativeTrackerHostEffects.types';
 import type { previewDueLaunch } from '../agents-providers/tracker-dispatcher-service/launchIntent';
+import type { TrackerBuildJobRunner } from './tracker-build-jobs/trackerBuildJobs.types';
 
 export interface TrackerDuePreviewPolicy {
 	timeZone: string;
@@ -58,6 +59,7 @@ export interface TrackerNativeRuntimeOptions extends Omit<
 	hostEffects?: TrackerHostEffects;
 	hostEffectsHeld?: boolean;
 	recurring?: { jobs?: TrackerBoxJobRunner };
+	buildJobRunner?: TrackerBuildJobRunner;
 	automaticEnabled?(): boolean;
 	/** Reads this computer's resources. Without it the node reports none. */
 	machineSampler?: TrackerMachineSampler;

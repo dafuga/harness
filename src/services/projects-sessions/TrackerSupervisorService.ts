@@ -76,6 +76,7 @@ export class TrackerSupervisorService {
 			this.runtime;
 		const chiefMessages = chiefMessageWorker(this.runtime);
 		const ticks = {
+			...(this.runtime.buildJobs && { 'build-jobs': this.runtime.buildJobs.tick }),
 			...ignoreExpiryWorker(this.runtime),
 			...chiefReviewWorker(this.runtime),
 			...(telemetry && { telemetry }),

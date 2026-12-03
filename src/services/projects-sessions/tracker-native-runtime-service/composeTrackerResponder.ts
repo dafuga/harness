@@ -9,6 +9,7 @@ import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService
 import { trackerHubMachines } from './nativeTrackerLinks';
 import { trackerHubDuePolicy } from './trackerAutolaunchAdmin';
 import type { composeTrackerDispatch } from './nativeTrackerDispatch';
+import type { TrackerBuildJobService } from '../TrackerBuildJobService';
 
 export function composeTrackerResponder(
 	runtime: Pick<TrackerNativeRuntimeService, 'store' | 'machines' | 'outgoingDrafts'>,
@@ -17,7 +18,8 @@ export function composeTrackerResponder(
 	composed: Pick<
 		ReturnType<typeof composeTrackerDispatch>,
 		'permitAutomatic' | 'permitDue' | 'scheduler'
-	>
+	>,
+	buildJobs?: TrackerBuildJobService
 ) {
 	const { store, machines } = runtime;
 	const { syncResponder, role, now = Date.now } = options;
@@ -31,6 +33,7 @@ export function composeTrackerResponder(
 		duePolicy,
 		...permits,
 		...syncResponder,
+		buildJobs,
 		reviewIncomingAdds: role === 'hub' ? (ids) => reviewIncomingAdds(store, ids, now) : undefined,
 		landing: role === 'hub' ? trackerLandingAuthority(store, now) : undefined,
 		claimAreas: role === 'hub' ? trackerAreaAuthority(store) : undefined,

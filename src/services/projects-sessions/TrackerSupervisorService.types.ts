@@ -2,6 +2,7 @@
 export type TrackerSupervisorWorker =
 	| 'adapter'
 	| 'backup'
+	| 'build-jobs'
 	| 'chief-review'
 	| 'dispatch'
 	| 'ignore-expiry'

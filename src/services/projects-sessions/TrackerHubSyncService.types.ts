@@ -4,6 +4,7 @@ import type { AreaDecision } from './tracker-hub-sync/trackerAreaClaim.types';
 import type { TrackerSyncAuthService } from '../networking-security/TrackerSyncAuthService';
 
 import type { TrackerOutgoingDraftService } from './TrackerOutgoingDraftService';
+import type { TrackerBuildJobService } from './TrackerBuildJobService';
 import type { z } from 'zod';
 
 export type TrackerWireValue = z.infer<ReturnType<typeof z.json>>;
@@ -70,6 +71,7 @@ export interface TrackerHubRunStore {
 }
 
 export interface TrackerHubOptions {
+	buildJobs?: TrackerBuildJobService;
 	reviewIncomingAdds?: (ids: string[]) => void;
 	landing?: (input: unknown, node: string) => LandingDecision;
 	claimAreas?: (input: unknown, node: string) => AreaDecision;
