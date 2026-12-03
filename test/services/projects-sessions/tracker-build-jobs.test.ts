@@ -1,4 +1,5 @@
 import { expect, onTestFinished, test, vi } from 'vitest';
+import { TrackerDispatchRepository } from '../../../src/repositories/projects-sessions/TrackerDispatchRepository';
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
 import type { TrackerBuildJobRunner } from '../../../src/services/projects-sessions/tracker-build-jobs/trackerBuildJobs.types';
 import { fixtureSecret } from '../../support/trackerDispatchQueueFixture';
@@ -69,7 +70,7 @@ async function buildFixture() {
 	const vote = (question: string, answer: object) =>
 		api('/answer', { by: 'Daniel via Hub', review_question: question, ...answer });
 	const claim = (node = peerNode) => requestJob(nodes, node, { action: 'claim' });
-	const tick = (node = nodes.peer) => node.buildJobs?.tick(new AbortController().signal);
+	const tick = async (node = nodes.peer) => node.buildJobs!.tick(new AbortController().signal);
 	return { ...nodes, api, first, vote, claim, tick, prepare, signedIn, available, run, publish };
 }
 
@@ -99,6 +100,8 @@ test('MOCK approval runs plan then build, publishes both and creates no session'
 	expect(await f.claim()).toEqual({ job: null });
 	expect(f.run).not.toHaveBeenCalled();
 	expect((await f.vote(f.first.question, { option: 1 })).status).toBe(200);
+	const sessions = new TrackerDispatchRepository(f.hub.store);
+	expect(sessions.candidates().map(({ id }) => id)).not.toContain(item);
 	await f.tick();
 	const plan = (await f.api()).data;
 	expect(plan.question).toMatch(/^Review the plan/);
@@ -106,6 +109,7 @@ test('MOCK approval runs plan then build, publishes both and creates no session'
 	expect(f.run.mock.calls[0][0]).toEqual(['plan', 'page', page, '--json']);
 	expect(await f.claim()).toEqual({ job: null });
 	expect((await f.vote(plan.question, { option: 1 })).status).toBe(200);
+	expect(sessions.candidates().map(({ id }) => id)).not.toContain(item);
 	await f.tick();
 	expect(f.run.mock.calls[1][0]).toEqual(['build', 'page', page, '--from', item, '--json']);
 	expect(f.publish).toHaveBeenCalledTimes(2);
