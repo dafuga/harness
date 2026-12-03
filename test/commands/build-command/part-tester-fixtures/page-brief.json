@@ -1,0 +1,2128 @@
+{
+	"rows": {
+		"part": "HubListDetailPage",
+		"rows": [
+			{
+				"id": "e49",
+				"box": {
+					"x": 252,
+					"y": 18,
+					"width": 145,
+					"height": 27
+				},
+				"kind": "text",
+				"value": "Groceries",
+				"data": [
+					"List name"
+				],
+				"look": {
+					"struck": false,
+					"size": 18
+				}
+			},
+			{
+				"id": "e50",
+				"box": {
+					"x": 252,
+					"y": 18,
+					"width": 53,
+					"height": 27
+				},
+				"kind": "text",
+				"value": "Lists /",
+				"data": [
+					"List name",
+					"Parent section label"
+				],
+				"look": {
+					"struck": false,
+					"size": 18,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e55",
+				"box": {
+					"x": 1014,
+					"y": 23,
+					"width": 108,
+					"height": 17
+				},
+				"kind": "text",
+				"value": "Laptop overloaded",
+				"data": [
+					"Attention alerts",
+					"Alert navigation"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e59",
+				"box": {
+					"x": 1175,
+					"y": 23,
+					"width": 64,
+					"height": 17
+				},
+				"kind": "text",
+				"value": "4 need you",
+				"data": [
+					"Attention alerts",
+					"Alert navigation"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e63",
+				"box": {
+					"x": 1300,
+					"y": 23,
+					"width": 93,
+					"height": 17
+				},
+				"kind": "text",
+				"value": "3 reminders due",
+				"data": [
+					"Attention alerts",
+					"Alert navigation"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e67",
+				"box": {
+					"x": 252,
+					"y": 100,
+					"width": 172,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Personal list · 12 items · 7 left",
+				"data": [
+					"List summary"
+				],
+				"look": {
+					"struck": false,
+					"size": 13,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e68",
+				"box": {
+					"x": 1175,
+					"y": 88,
+					"width": 103,
+					"height": 44
+				},
+				"kind": "text",
+				"value": "Edit list",
+				"data": [
+					"Edit list action"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e68",
+				"box": {
+					"x": 1175,
+					"y": 88,
+					"width": 103,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "link",
+				"value": "Edit list",
+				"data": [
+					"Edit list action"
+				],
+				"look": {
+					"border": "solid",
+					"fill": "none",
+					"shape": {
+						"width": 103,
+						"height": 44
+					}
+				}
+			},
+			{
+				"id": "e71",
+				"box": {
+					"x": 1289,
+					"y": 88,
+					"width": 119,
+					"height": 44
+				},
+				"kind": "text",
+				"value": "Delete list",
+				"data": [
+					"Delete list action"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e71",
+				"box": {
+					"x": 1289,
+					"y": 88,
+					"width": 119,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "link",
+				"value": "Delete list",
+				"data": [
+					"Delete list action"
+				],
+				"look": {
+					"border": "solid",
+					"fill": "none",
+					"shape": {
+						"width": 118,
+						"height": 44
+					}
+				}
+			},
+			{
+				"id": "e77",
+				"box": {
+					"x": 269,
+					"y": 169,
+					"width": 38,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "To do",
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e78",
+				"box": {
+					"x": 314,
+					"y": 170,
+					"width": 7,
+					"height": 18
+				},
+				"kind": "text",
+				"value": "7",
+				"data": [
+					"Open item count"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e84",
+				"box": {
+					"x": 261,
+					"y": 267,
+					"width": 28,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "button",
+				"value": "Drag to reorder",
+				"data": [
+					"Open item names",
+					"Item reorder"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e87",
+				"box": {
+					"x": 293,
+					"y": 267,
+					"width": 44,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "checkbox",
+				"value": "Oat milk",
+				"data": [
+					"Open item names",
+					"Item completion toggle"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none",
+					"shape": {
+						"width": 22,
+						"height": 22
+					}
+				}
+			},
+			{
+				"id": "e92",
+				"box": {
+					"x": 341,
+					"y": 270,
+					"width": 596,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Oat milk",
+				"data": [
+					"Open item names"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e93",
+				"box": {
+					"x": 341,
+					"y": 292,
+					"width": 596,
+					"height": 16
+				},
+				"kind": "text",
+				"value": "Family added · 18:36",
+				"data": [
+					"Open item names",
+					"Item source and time"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e95",
+				"box": {
+					"x": 940,
+					"y": 279,
+					"width": 39,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "New",
+				"data": [
+					"Open item names",
+					"Recently added marker"
+				],
+				"look": {
+					"struck": false,
+					"size": 11,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e97",
+				"box": {
+					"x": 261,
+					"y": 322,
+					"width": 28,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "button",
+				"value": "Drag to reorder",
+				"data": [
+					"Open item names",
+					"Item reorder"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e100",
+				"box": {
+					"x": 293,
+					"y": 322,
+					"width": 44,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "checkbox",
+				"value": "Candles for Saturday",
+				"data": [
+					"Open item names",
+					"Item completion toggle"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none",
+					"shape": {
+						"width": 22,
+						"height": 22
+					}
+				}
+			},
+			{
+				"id": "e105",
+				"box": {
+					"x": 341,
+					"y": 325,
+					"width": 596,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Candles for Saturday",
+				"data": [
+					"Open item names"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e106",
+				"box": {
+					"x": 341,
+					"y": 347,
+					"width": 596,
+					"height": 16
+				},
+				"kind": "text",
+				"value": "Family added · 18:36",
+				"data": [
+					"Open item names",
+					"Item source and time"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e108",
+				"box": {
+					"x": 940,
+					"y": 334,
+					"width": 39,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "New",
+				"data": [
+					"Open item names",
+					"Recently added marker"
+				],
+				"look": {
+					"struck": false,
+					"size": 11,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e110",
+				"box": {
+					"x": 261,
+					"y": 376,
+					"width": 28,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "button",
+				"value": "Drag to reorder",
+				"data": [
+					"Open item names",
+					"Item reorder"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e113",
+				"box": {
+					"x": 293,
+					"y": 376,
+					"width": 44,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "checkbox",
+				"value": "Lemons",
+				"data": [
+					"Open item names",
+					"Item completion toggle"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none",
+					"shape": {
+						"width": 22,
+						"height": 22
+					}
+				}
+			},
+			{
+				"id": "e118",
+				"box": {
+					"x": 341,
+					"y": 388,
+					"width": 634,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Lemons",
+				"data": [
+					"Open item names"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e121",
+				"box": {
+					"x": 261,
+					"y": 429,
+					"width": 28,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "button",
+				"value": "Drag to reorder",
+				"data": [
+					"Open item names",
+					"Item reorder"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e124",
+				"box": {
+					"x": 293,
+					"y": 429,
+					"width": 44,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "checkbox",
+				"value": "Olive oil",
+				"data": [
+					"Open item names",
+					"Item completion toggle"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none",
+					"shape": {
+						"width": 22,
+						"height": 22
+					}
+				}
+			},
+			{
+				"id": "e129",
+				"box": {
+					"x": 341,
+					"y": 441,
+					"width": 598,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Olive oil",
+				"data": [
+					"Open item names"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e131",
+				"box": {
+					"x": 943,
+					"y": 433,
+					"width": 36,
+					"height": 36
+				},
+				"kind": "control",
+				"role": "button",
+				"value": "Delete Olive oil",
+				"data": [
+					"Open item names",
+					"Item delete"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e135",
+				"box": {
+					"x": 261,
+					"y": 482,
+					"width": 28,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "button",
+				"value": "Drag to reorder",
+				"data": [
+					"Open item names",
+					"Item reorder"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e138",
+				"box": {
+					"x": 293,
+					"y": 482,
+					"width": 44,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "checkbox",
+				"value": "Coffee beans",
+				"data": [
+					"Open item names",
+					"Item completion toggle"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none",
+					"shape": {
+						"width": 22,
+						"height": 22
+					}
+				}
+			},
+			{
+				"id": "e143",
+				"box": {
+					"x": 341,
+					"y": 494,
+					"width": 634,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Coffee beans",
+				"data": [
+					"Open item names"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e146",
+				"box": {
+					"x": 261,
+					"y": 536,
+					"width": 28,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "button",
+				"value": "Drag to reorder",
+				"data": [
+					"Open item names",
+					"Item reorder"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e149",
+				"box": {
+					"x": 293,
+					"y": 536,
+					"width": 44,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "checkbox",
+				"value": "Dishwasher tablets",
+				"data": [
+					"Open item names",
+					"Item completion toggle"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none",
+					"shape": {
+						"width": 22,
+						"height": 22
+					}
+				}
+			},
+			{
+				"id": "e154",
+				"box": {
+					"x": 341,
+					"y": 539,
+					"width": 634,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Dishwasher tablets",
+				"data": [
+					"Open item names"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e155",
+				"box": {
+					"x": 341,
+					"y": 561,
+					"width": 634,
+					"height": 16
+				},
+				"kind": "text",
+				"value": "Chores added · Mon 30 Nov",
+				"data": [
+					"Open item names",
+					"Item source and time"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e158",
+				"box": {
+					"x": 261,
+					"y": 590,
+					"width": 28,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "button",
+				"value": "Drag to reorder",
+				"data": [
+					"Open item names",
+					"Item reorder"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e161",
+				"box": {
+					"x": 293,
+					"y": 590,
+					"width": 44,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "checkbox",
+				"value": "Birthday card for Dad",
+				"data": [
+					"Open item names",
+					"Item completion toggle"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none",
+					"shape": {
+						"width": 22,
+						"height": 22
+					}
+				}
+			},
+			{
+				"id": "e166",
+				"box": {
+					"x": 341,
+					"y": 602,
+					"width": 634,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Birthday card for Dad",
+				"data": [
+					"Open item names"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e80",
+				"box": {
+					"x": 269,
+					"y": 205,
+					"width": 645,
+					"height": 44
+				},
+				"kind": "text",
+				"value": "Add an item",
+				"data": [
+					"Add item entry"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e80",
+				"box": {
+					"x": 269,
+					"y": 205,
+					"width": 645,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "textbox",
+				"value": "Add an item",
+				"data": [
+					"Add item entry"
+				],
+				"look": {
+					"border": "solid",
+					"fill": "none",
+					"shape": {
+						"width": 645,
+						"height": 44
+					}
+				}
+			},
+			{
+				"id": "e81",
+				"box": {
+					"x": 921,
+					"y": 205,
+					"width": 58,
+					"height": 44
+				},
+				"kind": "text",
+				"value": "Add",
+				"data": [
+					"Add item entry"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e81",
+				"box": {
+					"x": 921,
+					"y": 205,
+					"width": 58,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "link",
+				"value": "Add",
+				"data": [
+					"Add item entry"
+				],
+				"look": {
+					"border": "solid",
+					"fill": {
+						"hue": 44
+					},
+					"shape": {
+						"width": 57,
+						"height": 44
+					}
+				}
+			},
+			{
+				"id": "e168",
+				"box": {
+					"x": 253,
+					"y": 638,
+					"width": 738,
+					"height": 45
+				},
+				"kind": "text",
+				"value": "Done",
+				"data": [
+					"Done count"
+				],
+				"look": {
+					"struck": false,
+					"size": 13
+				}
+			},
+			{
+				"id": "e169",
+				"box": {
+					"x": 309,
+					"y": 652,
+					"width": 8,
+					"height": 18
+				},
+				"kind": "text",
+				"value": "5",
+				"data": [
+					"Done count"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e170",
+				"box": {
+					"x": 908,
+					"y": 639,
+					"width": 71,
+					"height": 44
+				},
+				"kind": "text",
+				"value": "Clear done",
+				"data": [
+					"Done count",
+					"Clear completed items"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e170",
+				"box": {
+					"x": 908,
+					"y": 639,
+					"width": 71,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "link",
+				"value": "Clear done",
+				"data": [
+					"Done count",
+					"Clear completed items"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e195",
+				"box": {
+					"x": 269,
+					"y": 790,
+					"width": 83,
+					"height": 44
+				},
+				"kind": "text",
+				"value": "Show 3 more",
+				"data": [
+					"Show more completed items"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e195",
+				"box": {
+					"x": 269,
+					"y": 790,
+					"width": 83,
+					"height": 44
+				},
+				"kind": "control",
+				"role": "link",
+				"value": "Show 3 more",
+				"data": [
+					"Show more completed items"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e199",
+				"box": {
+					"x": 1025,
+					"y": 169,
+					"width": 61,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Progress",
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e201",
+				"box": {
+					"x": 1025,
+					"y": 201,
+					"width": 366,
+					"height": 33
+				},
+				"kind": "text",
+				"value": "5 of 12",
+				"data": [
+					"Progress figures"
+				],
+				"look": {
+					"struck": false,
+					"size": 24
+				}
+			},
+			{
+				"id": "e202",
+				"box": {
+					"x": 1107,
+					"y": 211,
+					"width": 35,
+					"height": 16
+				},
+				"kind": "text",
+				"value": "done",
+				"data": [
+					"Progress figures"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e206",
+				"box": {
+					"x": 1025,
+					"y": 262,
+					"width": 366,
+					"height": 17
+				},
+				"kind": "text",
+				"value": "7 left · last change 18:36 by Family",
+				"data": [
+					"Progress figures"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e209",
+				"box": {
+					"x": 1025,
+					"y": 325,
+					"width": 58,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Tracking",
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e211",
+				"box": {
+					"x": 1293,
+					"y": 312,
+					"width": 102,
+					"height": 45
+				},
+				"kind": "text",
+				"value": "Change the date",
+				"data": [
+					"Change date action"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e211",
+				"box": {
+					"x": 1293,
+					"y": 312,
+					"width": 102,
+					"height": 45
+				},
+				"kind": "control",
+				"role": "link",
+				"value": "Change the date",
+				"data": [
+					"Change date action"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e214",
+				"box": {
+					"x": 1025,
+					"y": 366,
+					"width": 310,
+					"height": 21
+				},
+				"kind": "text",
+				"value": "Show on Home",
+				"data": [
+					"Show on Home setting"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e215",
+				"box": {
+					"x": 1025,
+					"y": 388,
+					"width": 310,
+					"height": 17
+				},
+				"kind": "text",
+				"value": "Progress in the Lists card on Home",
+				"data": [
+					"Show on Home setting"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e216",
+				"box": {
+					"x": 1347,
+					"y": 372,
+					"width": 44,
+					"height": 27
+				},
+				"kind": "control",
+				"role": "switch",
+				"value": "Show on Home",
+				"data": [
+					"Show on Home setting"
+				],
+				"look": {
+					"border": "none",
+					"fill": {
+						"hue": 163
+					},
+					"shape": {
+						"width": 44,
+						"height": 26
+					}
+				}
+			},
+			{
+				"id": "e219",
+				"box": {
+					"x": 1025,
+					"y": 422,
+					"width": 255,
+					"height": 21
+				},
+				"kind": "text",
+				"value": "Due",
+				"data": [
+					"Due date and time"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e220",
+				"box": {
+					"x": 1025,
+					"y": 444,
+					"width": 255,
+					"height": 17
+				},
+				"kind": "text",
+				"value": "On Reminders and the calendar",
+				"data": [
+					"Due date and time"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e221",
+				"box": {
+					"x": 1291,
+					"y": 432,
+					"width": 100,
+					"height": 19
+				},
+				"kind": "text",
+				"value": "Sat 5 Dec, 10:00",
+				"data": [
+					"Due date and time"
+				],
+				"look": {
+					"struck": false,
+					"size": 13,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e224",
+				"box": {
+					"x": 1025,
+					"y": 478,
+					"width": 259,
+					"height": 21
+				},
+				"kind": "text",
+				"value": "Reminder",
+				"data": [
+					"Reminder date and time"
+				],
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e225",
+				"box": {
+					"x": 1025,
+					"y": 500,
+					"width": 259,
+					"height": 17
+				},
+				"kind": "text",
+				"value": "In Hub and on iPhone",
+				"data": [
+					"Reminder date and time"
+				],
+				"look": {
+					"struck": false,
+					"size": 12,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e226",
+				"box": {
+					"x": 1295,
+					"y": 488,
+					"width": 96,
+					"height": 19
+				},
+				"kind": "text",
+				"value": "Fri 4 Dec, 18:00",
+				"data": [
+					"Reminder date and time"
+				],
+				"look": {
+					"struck": false,
+					"size": 13,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e229",
+				"box": {
+					"x": 1025,
+					"y": 555,
+					"width": 134,
+					"height": 20
+				},
+				"kind": "text",
+				"value": "Agents that can add",
+				"look": {
+					"struck": false,
+					"size": 14,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e231",
+				"box": {
+					"x": 1025,
+					"y": 586,
+					"width": 116,
+					"height": 37
+				},
+				"kind": "text",
+				"value": "Family",
+				"data": [
+					"Agents that can add"
+				],
+				"look": {
+					"struck": false,
+					"size": 13
+				}
+			},
+			{
+				"id": "e232",
+				"box": {
+					"x": 1032,
+					"y": 592,
+					"width": 24,
+					"height": 25
+				},
+				"kind": "text",
+				"value": "FA",
+				"data": [
+					"Agents that can add"
+				],
+				"look": {
+					"struck": false,
+					"size": 10,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e233",
+				"box": {
+					"x": 1113,
+					"y": 594,
+					"width": 21,
+					"height": 21
+				},
+				"kind": "control",
+				"role": "button",
+				"value": "Remove Family",
+				"data": [
+					"Agents that can add",
+					"Remove agent"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e234",
+				"box": {
+					"x": 1148,
+					"y": 586,
+					"width": 119,
+					"height": 37
+				},
+				"kind": "text",
+				"value": "Chores",
+				"data": [
+					"Agents that can add"
+				],
+				"look": {
+					"struck": false,
+					"size": 13
+				}
+			},
+			{
+				"id": "e235",
+				"box": {
+					"x": 1155,
+					"y": 592,
+					"width": 25,
+					"height": 25
+				},
+				"kind": "text",
+				"value": "CH",
+				"data": [
+					"Agents that can add"
+				],
+				"look": {
+					"struck": false,
+					"size": 10,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e236",
+				"box": {
+					"x": 1239,
+					"y": 594,
+					"width": 21,
+					"height": 21
+				},
+				"kind": "control",
+				"role": "button",
+				"value": "Remove Chores",
+				"data": [
+					"Agents that can add",
+					"Remove agent"
+				],
+				"look": {
+					"border": "none",
+					"fill": "none"
+				}
+			},
+			{
+				"id": "e237",
+				"box": {
+					"x": 1274,
+					"y": 586,
+					"width": 114,
+					"height": 37
+				},
+				"kind": "text",
+				"value": "Add an agent",
+				"data": [
+					"Add agent action"
+				],
+				"look": {
+					"struck": false,
+					"size": 13,
+					"lines": 1
+				}
+			},
+			{
+				"id": "e237",
+				"box": {
+					"x": 1274,
+					"y": 586,
+					"width": 114,
+					"height": 37
+				},
+				"kind": "control",
+				"role": "link",
+				"value": "Add an agent",
+				"data": [
+					"Add agent action"
+				],
+				"look": {
+					"border": "dashed",
+					"fill": "none",
+					"shape": {
+						"width": 112,
+						"height": 36
+					}
+				}
+			},
+			{
+				"id": "e238",
+				"box": {
+					"x": 1025,
+					"y": 638,
+					"width": 366,
+					"height": 35
+				},
+				"kind": "text",
+				"value": "They add items and tick the ones they finish. Only you rename, reorder or delete.",
+				"data": [
+					"Agent permission rule"
+				],
+				"look": {
+					"struck": false,
+					"size": 12
+				}
+			}
+		],
+		"passes": [
+			{
+				"into": "To do list",
+				"part": "Add item entry",
+				"prop": "addItemEntry"
+			}
+		],
+		"struck": [
+			{
+				"id": "e181",
+				"value": "Bread"
+			},
+			{
+				"id": "e192",
+				"value": "Eggs"
+			}
+		],
+		"surfaces": [
+			{
+				"id": "e75",
+				"box": {
+					"x": 252,
+					"y": 156,
+					"width": 740,
+					"height": 679
+				},
+				"rows": [
+					"e77",
+					"e78",
+					"e84",
+					"e87",
+					"e92",
+					"e93",
+					"e95",
+					"e97",
+					"e100",
+					"e105",
+					"e106",
+					"e108",
+					"e110",
+					"e113",
+					"e118",
+					"e121",
+					"e124",
+					"e129",
+					"e131",
+					"e135",
+					"e138",
+					"e143",
+					"e146",
+					"e149",
+					"e154",
+					"e155",
+					"e158",
+					"e161",
+					"e166",
+					"e80",
+					"e81",
+					"e168",
+					"e169",
+					"e170",
+					"e195"
+				]
+			},
+			{
+				"id": "e197",
+				"box": {
+					"x": 1008,
+					"y": 156,
+					"width": 400,
+					"height": 140
+				},
+				"rows": [
+					"e199",
+					"e201",
+					"e202",
+					"e206"
+				]
+			},
+			{
+				"id": "e207",
+				"box": {
+					"x": 1008,
+					"y": 311,
+					"width": 400,
+					"height": 215
+				},
+				"rows": [
+					"e209",
+					"e211",
+					"e214",
+					"e215",
+					"e216",
+					"e219",
+					"e220",
+					"e221",
+					"e224",
+					"e225",
+					"e226"
+				]
+			},
+			{
+				"id": "e227",
+				"box": {
+					"x": 1008,
+					"y": 541,
+					"width": 400,
+					"height": 149
+				},
+				"rows": [
+					"e229",
+					"e231",
+					"e232",
+					"e233",
+					"e234",
+					"e235",
+					"e236",
+					"e237",
+					"e238"
+				]
+			},
+			{
+				"id": "e231",
+				"box": {
+					"x": 1025,
+					"y": 586,
+					"width": 116,
+					"height": 37
+				},
+				"rows": [
+					"e231",
+					"e232",
+					"e233"
+				]
+			},
+			{
+				"id": "e234",
+				"box": {
+					"x": 1148,
+					"y": 586,
+					"width": 119,
+					"height": 37
+				},
+				"rows": [
+					"e234",
+					"e235",
+					"e236"
+				]
+			}
+		],
+		"phone": {
+			"width": 390,
+			"height": 844,
+			"rows": [
+				{
+					"id": "p1",
+					"kind": "text",
+					"value": "Groceries",
+					"box": {
+						"x": 56,
+						"y": 21,
+						"width": 75,
+						"height": 17
+					}
+				},
+				{
+					"id": "p2",
+					"kind": "text",
+					"value": "5 of 12 done",
+					"box": {
+						"x": 304,
+						"y": 74,
+						"width": 70,
+						"height": 14
+					}
+				},
+				{
+					"id": "p3",
+					"kind": "text",
+					"value": "Sat 5 Dec, 10:00",
+					"box": {
+						"x": 24,
+						"y": 114,
+						"width": 84,
+						"height": 12
+					}
+				},
+				{
+					"id": "p4",
+					"kind": "text",
+					"value": "On Home",
+					"box": {
+						"x": 150,
+						"y": 114,
+						"width": 49,
+						"height": 12
+					}
+				},
+				{
+					"id": "p5",
+					"kind": "text",
+					"value": "Tracking",
+					"box": {
+						"x": 321,
+						"y": 114,
+						"width": 49,
+						"height": 14
+					}
+				},
+				{
+					"id": "p6",
+					"kind": "text",
+					"value": "Oat milk",
+					"box": {
+						"x": 56,
+						"y": 170,
+						"width": 51,
+						"height": 16
+					}
+				},
+				{
+					"id": "p7",
+					"kind": "text",
+					"value": "Family added · 18:36",
+					"box": {
+						"x": 56,
+						"y": 191,
+						"width": 113,
+						"height": 14
+					}
+				},
+				{
+					"id": "p8",
+					"kind": "text",
+					"value": "New",
+					"box": {
+						"x": 307,
+						"y": 180,
+						"width": 23,
+						"height": 12
+					}
+				},
+				{
+					"id": "p9",
+					"kind": "text",
+					"value": "Candles for Saturday",
+					"box": {
+						"x": 56,
+						"y": 232,
+						"width": 132,
+						"height": 16
+					}
+				},
+				{
+					"id": "p12",
+					"kind": "text",
+					"value": "Lemons",
+					"box": {
+						"x": 56,
+						"y": 302,
+						"width": 50,
+						"height": 16
+					}
+				},
+				{
+					"id": "p13",
+					"kind": "text",
+					"value": "Olive oil",
+					"box": {
+						"x": 56,
+						"y": 362,
+						"width": 50,
+						"height": 16
+					}
+				},
+				{
+					"id": "p14",
+					"kind": "text",
+					"value": "Coffee beans",
+					"box": {
+						"x": 56,
+						"y": 422,
+						"width": 83,
+						"height": 16
+					}
+				},
+				{
+					"id": "p15",
+					"kind": "text",
+					"value": "Dishwasher tablets",
+					"box": {
+						"x": 56,
+						"y": 474,
+						"width": 118,
+						"height": 16
+					}
+				},
+				{
+					"id": "p16",
+					"kind": "text",
+					"value": "Chores added · Mon 30 Nov",
+					"box": {
+						"x": 56,
+						"y": 495,
+						"width": 151,
+						"height": 14
+					}
+				},
+				{
+					"id": "p17",
+					"kind": "text",
+					"value": "Birthday card for Dad",
+					"box": {
+						"x": 56,
+						"y": 544,
+						"width": 132,
+						"height": 16
+					}
+				},
+				{
+					"id": "p18",
+					"kind": "text",
+					"value": "Done",
+					"box": {
+						"x": 16,
+						"y": 599,
+						"width": 33,
+						"height": 15
+					}
+				},
+				{
+					"id": "p19",
+					"kind": "text",
+					"value": "5",
+					"box": {
+						"x": 57,
+						"y": 600,
+						"width": 6,
+						"height": 14
+					}
+				},
+				{
+					"id": "p20",
+					"kind": "text",
+					"value": "Clear done",
+					"box": {
+						"x": 312,
+						"y": 600,
+						"width": 62,
+						"height": 14
+					}
+				},
+				{
+					"id": "p21",
+					"kind": "text",
+					"value": "Bread",
+					"box": {
+						"x": 56,
+						"y": 656,
+						"width": 37,
+						"height": 16
+					}
+				},
+				{
+					"id": "p22",
+					"kind": "text",
+					"value": "Eggs",
+					"box": {
+						"x": 56,
+						"y": 716,
+						"width": 32,
+						"height": 16
+					}
+				},
+				{
+					"id": "p23",
+					"kind": "text",
+					"value": "Add an item",
+					"box": {
+						"x": 29,
+						"y": 780,
+						"width": 75,
+						"height": 16
+					}
+				},
+				{
+					"id": "p24",
+					"kind": "text",
+					"value": "Add",
+					"box": {
+						"x": 332,
+						"y": 779,
+						"width": 27,
+						"height": 16
+					}
+				},
+				{
+					"id": "p25",
+					"kind": "control",
+					"role": "button",
+					"value": "Back to Lists",
+					"box": {
+						"x": 4,
+						"y": 8,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p26",
+					"kind": "control",
+					"role": "button",
+					"value": "List options",
+					"box": {
+						"x": 330,
+						"y": 8,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p5",
+					"kind": "control",
+					"role": "button",
+					"value": "Tracking",
+					"box": {
+						"x": 317,
+						"y": 99,
+						"width": 57,
+						"height": 44
+					}
+				},
+				{
+					"id": "p28",
+					"kind": "control",
+					"role": "checkbox",
+					"value": "Oat milk",
+					"box": {
+						"x": 8,
+						"y": 165,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p29",
+					"kind": "control",
+					"role": "button",
+					"value": "Drag to reorder",
+					"box": {
+						"x": 342,
+						"y": 165,
+						"width": 40,
+						"height": 44
+					}
+				},
+				{
+					"id": "p30",
+					"kind": "control",
+					"role": "checkbox",
+					"value": "Candles for Saturday",
+					"box": {
+						"x": 8,
+						"y": 227,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p32",
+					"kind": "control",
+					"role": "checkbox",
+					"value": "Lemons",
+					"box": {
+						"x": 8,
+						"y": 288,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p34",
+					"kind": "control",
+					"role": "checkbox",
+					"value": "Olive oil",
+					"box": {
+						"x": 8,
+						"y": 348,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p36",
+					"kind": "control",
+					"role": "checkbox",
+					"value": "Coffee beans",
+					"box": {
+						"x": 8,
+						"y": 408,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p38",
+					"kind": "control",
+					"role": "checkbox",
+					"value": "Dishwasher tablets",
+					"box": {
+						"x": 8,
+						"y": 469,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p40",
+					"kind": "control",
+					"role": "checkbox",
+					"value": "Birthday card for Dad",
+					"box": {
+						"x": 8,
+						"y": 530,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p20",
+					"kind": "control",
+					"role": "button",
+					"value": "Clear done",
+					"box": {
+						"x": 308,
+						"y": 586,
+						"width": 70,
+						"height": 44
+					}
+				},
+				{
+					"id": "p43",
+					"kind": "control",
+					"role": "checkbox",
+					"value": "Bread",
+					"box": {
+						"x": 8,
+						"y": 642,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p44",
+					"kind": "control",
+					"role": "checkbox",
+					"value": "Eggs",
+					"box": {
+						"x": 8,
+						"y": 702,
+						"width": 44,
+						"height": 44
+					}
+				},
+				{
+					"id": "p23",
+					"kind": "control",
+					"role": "textbox",
+					"value": "Add an item",
+					"box": {
+						"x": 16,
+						"y": 766,
+						"width": 293,
+						"height": 44
+					}
+				},
+				{
+					"id": "p24",
+					"kind": "control",
+					"role": "button",
+					"value": "Add",
+					"box": {
+						"x": 317,
+						"y": 766,
+						"width": 57,
+						"height": 44
+					}
+				}
+			],
+			"absent": [
+				"e50",
+				"e55",
+				"e59",
+				"e63",
+				"e67",
+				"e68",
+				"e71",
+				"e77",
+				"e78",
+				"e131",
+				"e195",
+				"e199",
+				"e206",
+				"e211",
+				"e214",
+				"e215",
+				"e216",
+				"e219",
+				"e220",
+				"e224",
+				"e225",
+				"e226",
+				"e229",
+				"e233",
+				"e236",
+				"e237",
+				"e238"
+			]
+		}
+	},
+	"landed": {
+		"packages/hub/src/components/planning-collaboration/HubListDetailPageHeader.svelte": "<script lang=\"ts\">\n\timport PageTitle from '../shared-primitives/PageTitle.svelte';\n\n\tlet {\n\t\tlistName,\n\t\tparentLabel\n\t}: {\n\t\tlistName: string;\n\t\tparentLabel: string;\n\t} = $props();\n</script>",
+		"packages/hub/src/components/planning-collaboration/HubListDetailAttentionAlerts.svelte": "<script lang=\"ts\">\n\timport AlertChip from '../shared-primitives/AlertChip.svelte';\n\n\tinterface AlertItem {\n\t\thref: string;\n\t\tlabel: string;\n\t\turgent: boolean;\n\t}\n\n\tinterface Props {\n\t\talerts: AlertItem[];\n\t}\n\n\tlet { alerts }: Props = $props();\n</script>",
+		"packages/hub/src/components/planning-collaboration/HubListDetailListSummaryAndActions.svelte": "<script lang=\"ts\">\n\timport IconTextButton from '../shared-primitives/IconTextButton.svelte';\n\n\tlet {\n\t\tsummary,\n\t\teditLabel,\n\t\teditHref,\n\t\tdeleteLabel,\n\t\tdeleteHref\n\t}: {\n\t\tsummary: string;\n\t\teditLabel: string;\n\t\teditHref: string;\n\t\tdeleteLabel: string;\n\t\tdeleteHref: string;\n\t} = $props();\n</script>",
+		"packages/hub/src/components/planning-collaboration/HubListDetailToDoList.svelte": "<script lang=\"ts\">\n\timport type { Snippet } from 'svelte';\n\timport SectionHeading from '../shared-primitives/SectionHeading.svelte';\n\timport CountBadge from '../shared-primitives/CountBadge.svelte';\n\timport ItemList from '../shared-primitives/ItemList.svelte';\n\n\tlet {\n\t\ttitle,\n\t\tcount,\n\t\ttoDo,\n\t\tcompleted,\n\t\taddItemEntry\n\t}: {\n\t\ttitle: string;\n\t\tcount: string;\n\t\ttoDo: { name: string; checked: boolean; note: string; badge: string; dragLabel: string }[];\n\t\tcompleted: { name: string; checked: boolean; note: string; badge: string; dragLabel: string }[];\n\t\taddItemEntry?: Snippet;\n\t} = $props();\n</script>",
+		"packages/hub/src/components/planning-collaboration/HubListDetailAddItemEntry.svelte": "<script lang=\"ts\">\n\timport TextInput from '../shared-primitives/TextInput.svelte';\n\timport AddButton from '../shared-primitives/AddButton.svelte';\n\n\tlet {\n\t\tplaceholder,\n\t\tbuttonLabel,\n\t\tbuttonHref\n\t}: { placeholder: string; buttonLabel: string; buttonHref: string } = $props();\n</script>",
+		"packages/hub/src/components/planning-collaboration/HubListDetailCompletedItems.svelte": "<script lang=\"ts\">\n\timport SectionHeading from '../shared-primitives/SectionHeading.svelte';\n\timport CountBadge from '../shared-primitives/CountBadge.svelte';\n\timport TextActionButton from '../shared-primitives/TextActionButton.svelte';\n\timport ItemList from '../shared-primitives/ItemList.svelte';\n\n\tlet {\n\t\tdoneTitle,\n\t\tcount,\n\t\tclearLabel,\n\t\tclearHref,\n\t\trows,\n\t\tshowMoreLabel,\n\t\tshowMoreHref\n\t}: {\n\t\tdoneTitle: string;\n\t\tcount: string;\n\t\tclearLabel: string;\n\t\tclearHref: string;\n\t\trows: { name: string; checked: boolean }[];\n\t\tshowMoreLabel: string;\n\t\tshowMoreHref: string;\n\t} = $props();\n\n\tconst completedRows = $derived(\n\t\trows.map((row) => ({\n\t\t\tname: row.name,\n\t\t\tchecked: row.checked,\n\t\t\tnote: '',\n\t\t\tbadge: '',\n\t\t\tdragLabel: ''\n\t\t}))\n\t);\n</script>",
+		"packages/hub/src/components/planning-collaboration/HubListDetailProgress.svelte": "<script lang=\"ts\">\n\timport ProgressCard from '../shared-primitives/ProgressCard.svelte';\n\n\tlet {\n\t\ttitle,\n\t\tdone,\n\t\ttotal,\n\t\tdoneLabel,\n\t\tdetailText\n\t}: {\n\t\ttitle: string;\n\t\tdone: number;\n\t\ttotal: number;\n\t\tdoneLabel: string;\n\t\tdetailText: string;\n\t} = $props();\n</script>",
+		"packages/hub/src/components/planning-collaboration/HubListDetailTracking.svelte": "<script lang=\"ts\">\n\timport TrackingCard from '../shared-primitives/TrackingCard.svelte';\n\n\tinterface HubListDetailTrackingControl {\n\t\tlabel: string;\n\t\tchecked: boolean;\n\t}\n\n\tinterface HubListDetailTrackingRow {\n\t\tlabel: string;\n\t\tdetail: string;\n\t\tvalue: string;\n\t\tcontrol: HubListDetailTrackingControl | null;\n\t}\n\n\tinterface HubListDetailTrackingProps {\n\t\ttitle: string;\n\t\tchangeDateLabel: string;\n\t\tchangeDateHref: string;\n\t\trows: HubListDetailTrackingRow[];\n\t}\n\n\tlet { title, changeDateLabel, changeDateHref, rows }: HubListDetailTrackingProps = $props();\n</script>",
+		"packages/hub/src/components/planning-collaboration/HubListDetailAgentsThatCanAdd.svelte": "<script lang=\"ts\">\n\timport AgentsCard from '../shared-primitives/AgentsCard.svelte';\n\n\tlet {\n\t\ttitle,\n\t\tagents,\n\t\taddLabel,\n\t\taddHref,\n\t\trule\n\t}: {\n\t\ttitle: string;\n\t\tagents: { initials: string; agentName: string }[];\n\t\taddLabel: string;\n\t\taddHref: string;\n\t\trule: string;\n\t} = $props();\n</script>"
+	}
+}

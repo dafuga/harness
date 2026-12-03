@@ -171,6 +171,31 @@ describe('the phone facts of a build, read from the approved phone artboard', ()
 	}, 120_000);
 });
 
+describe('the fact files of a build', () => {
+	afterEach(() => workspace?.remove());
+
+	test('the facts of each part are committed with the rows as a file a long brief names', async () => {
+		// Run 122: the page's brief passed the task limit, so its facts must also stand in a file.
+		workspace = partTesterWorkspace();
+		const plan = await planLookArtboard(workspace.root);
+		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
+		const facts = (name: string) => `${realPlanFolder}/part-facts/${name}.md`;
+		const read = (name: string) => readFileSync(join(workspace.root, facts(name)), 'utf8');
+		const show = ['show', '--name-only', '--format=', 'HEAD'];
+		const commit = String(execFileSync('git', show, { cwd: workspace.root }))
+			.trim()
+			.split('\n');
+		const parts = ['done-card', 'done-ends', 'hublistdetailpage'].map(facts);
+		expect(commit).toEqual([...parts, rows].sort());
+		const page = read('hublistdetailpage');
+		expect(page).toMatch(/- e5 text "Bread"[^]*- text "Bread" \(e5\): struck through/);
+		expect(page).toContain('- text "Bread" (p2) at ');
+		expect(page).toContain('- switch "Show on Home" (e7)');
+		expect(read('done-ends')).toContain('- text "Bread" (e5): struck through');
+		expect(read('done-ends')).not.toContain('At 390px wide');
+	}, 120_000);
+});
+
 describe('the guard of the look facts', () => {
 	afterEach(() => workspace?.remove());
 

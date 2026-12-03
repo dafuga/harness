@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { buildTaskInput } from '../../../src/commands/development-tooling/build-command/buildTaskInput';
 import { newTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import { taskInputSchema } from '../../../src/repositories/agents-providers/module-task-repository/taskSchemas';
 import { buildPlanFixture } from './buildTaskFixture';
+import { realPageTask } from './realPageTask';
 
 const plan = buildPlanFixture();
 const built = newTaskBuild('zv81my49pj', plan, 'packages/hub/src/routes/lists/+page.svelte', {
@@ -104,5 +106,38 @@ describe('what a worker is told of the phone size', () => {
 		expect(pageBrief({ rows })).toContain('At 390px wide nothing may be wider than the screen');
 		expect(pageBrief({ rows })).not.toContain('Phone, read from the approved phone artboard');
 		expect(brief({ rows })).not.toContain('At 390px wide');
+	});
+});
+
+describe('the brief of a page of the real size', () => {
+	test('the page of the 36-part plan, with its look and phone facts, is a task the queue accepts', () => {
+		// Run 122: 35 of 36 parts passed and the page was never queued: its brief was 18,222 characters.
+		const { plan, build, page, options } = realPageTask();
+		const input = buildTaskInput(plan, build, page, options);
+		const refused = taskInputSchema.safeParse(input).error?.issues.map((issue) => issue.message);
+		expect(refused ?? []).toEqual([]);
+		// The facts the build fixed by script are named as a committed file, not left out.
+		const facts = `${plan.folder}/part-facts/hublistdetailpage.md`;
+		expect(input.instructions).toContain(
+			`${facts}\nRead that whole file before you write anything`
+		);
+		expect(input.instructions).not.toContain(
+			'Contract rows, fixed by the build before you started'
+		);
+		expect(input.instructions.length).toBeLessThan(12_000);
+		// What only this task knows stays in the brief: the sections as built, the data, the judge.
+		expect(input.instructions).toContain('- HubListDetailToDoList: ');
+		expect(input.instructions).toContain(`Data it shows:\n- ${plan.data[0].name}: `);
+		expect(input.instructions).toContain('only the shared tester lets the part pass');
+		// Every fixed row is still a contract input, so the task's contract hash covers it.
+		const fixed = input.wantedContract.inputs.filter(({ name }) => name.startsWith('row '));
+		expect(fixed).toHaveLength(options.rows.rows.length);
+	});
+
+	test('a part whose brief fits keeps its rows in the brief and names no file', () => {
+		const told = brief({ rows: [row('text', 'e77', 'To do')] });
+		expect(told).toContain('Contract rows, fixed by the build before you started');
+		expect(told).toContain('- e77 text "To do"');
+		expect(told).not.toContain('part-facts/');
 	});
 });
