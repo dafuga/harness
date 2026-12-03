@@ -100,6 +100,10 @@ test('poll uses the start watermark and receives each linked human comment once'
 			cursor: 30_000,
 			last_run: 50_000
 		});
+		const alert = database.prepare("SELECT v FROM meta WHERE k = 'watchdog_alerts'").get();
+		expect(alert).toEqual({
+			v: expect.stringContaining('New human reply on an item without a live run')
+		});
 		expect(database.prepare('SELECT event_id FROM adapter_events').all()).toEqual([
 			{ event_id: 'comment:101' }
 		]);

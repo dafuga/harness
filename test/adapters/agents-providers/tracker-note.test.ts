@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { TrackerNoteAdapter } from '../../../src/adapters/agents-providers/TrackerNoteAdapter';
 
-test('TrackerNoteAdapter lists only open, non-sensitive items of its agent', async () => {
+test('TrackerNoteAdapter includes completed owners and excludes sensitive items', async () => {
 	const calls: (readonly string[])[] = [];
 	const row = (id: string, extra: object = {}) => ({
 		...{ id, title: id, agent: 'demo', status: 'open' },
@@ -19,7 +19,10 @@ test('TrackerNoteAdapter lists only open, non-sensitive items of its agent', asy
 			]);
 		}
 	});
-	await expect(tracker.openItems()).resolves.toEqual([{ id: 'aaaaaa', title: 'aaaaaa1234' }]);
+	await expect(tracker.commentItems()).resolves.toEqual([
+		{ id: 'aaaaaa1234', title: 'aaaaaa1234' },
+		{ id: 'bbbbbb', title: 'bbbbbb', done: true }
+	]);
 	await tracker.note('aaaaaa', 'QA comment');
 	expect(calls.at(-1)).toEqual(['note', 'aaaaaa', 'QA comment']);
 	await expect(tracker.note('--help', 'x')).rejects.toThrow('Invalid tracker item id');
