@@ -58,14 +58,20 @@ test('the light theme reassigns only catalog colors, only on a root switched to 
 });
 
 const text = ['text', 'text-supporting', 'text-muted', 'primary', 'success', 'warning', 'error'];
+/* The text of a status chip, as the approved designs draw it on the soft fill of its status. */
+const inks = ['error-ink', 'warning-ink'];
 test.each(Object.entries(themes))(
 	'%s theme text and accents read on pages, cards and raised layers',
 	(name, theme) => {
 		/* The dark error red measures 4.49 on raised layers, as it did before there were themes. */
 		const least = name === 'dark' ? 4.48 : 4.5;
-		const weak = [...text, 'info'].flatMap((ink) =>
+		const weak = [...text, 'info', ...inks].flatMap((ink) =>
 			['background', 'surface', 'surface-raised', 'surface-card']
-				.map((paper) => ({ ink, paper, ratio: contrast(theme.get(ink)!, painted(theme, paper)) }))
+				.map((paper) => ({
+					ink,
+					paper,
+					ratio: contrast(painted(theme, ink), painted(theme, paper))
+				}))
 				.filter(({ ratio }) => ratio < least)
 		);
 		expect(weak).toEqual([]);
@@ -86,7 +92,9 @@ const design = {
 	'chip-grey': '#e3e6eb',
 	'chip-grey-text': '#33414f',
 	'text-dialog': '#1a2330',
-	'text-paused': '#444d58'
+	'text-paused': '#444d58',
+	'error-ink': '#a1181f',
+	'warning-ink': '#6e4c12'
 };
 test('the light theme paints the values of the approved designs', () => {
 	const light = Object.keys(design).map((name) => [name, painted(themes.light, name)]);
@@ -103,6 +111,8 @@ test('names the designs added keep the dark palette', () => {
 	expect(dark('chip-grey-text')).toBe(dark('text-supporting'));
 	expect(dark('text-dialog')).toBe(dark('text'));
 	expect(dark('text-paused')).toBe(dark('text-supporting'));
+	expect(dark('error-ink')).toBe(dark('error'));
+	expect(dark('warning-ink')).toBe(dark('warning'));
 });
 
 test.each(Object.entries(themes))(
