@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-DGLzgp/source
+
+ ✓ test/build-command.test.ts (3 tests) 83294ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  7423ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  3839ms
+   ✓ design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels  72029ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  00:53:49
+   Duration  90.61s (transform 244ms, setup 284ms, collect 71ms, tests 83.29s, environment 0ms, prepare 76ms)
+
