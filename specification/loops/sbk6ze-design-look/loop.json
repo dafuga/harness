@@ -2,7 +2,7 @@
 	"name": "sbk6ze-design-look",
 	"goal": "The contract stage reads look facts from the approved artboard and the shared tester judges struck text, borders, fills and boxes",
 	"createdAt": "2026-12-03T08:11:00.668Z",
-	"updatedAt": "2026-12-03T08:11:00.668Z",
+	"updatedAt": "2026-12-03T08:40:51.453Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T08:36:18.375Z",
+			"evidence": "Run 113 clone proof-argv ended BUILT 36/36 with Bread and Eggs unstruck, 'Add an agent' a solid filled button where the design has a dashed unfilled chip, the progress bar, tick and switch in the primary colour where the design paints green, and Done outside the To do card. Expected: the build reads these looks from the approved artboard and the tester judges them."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T08:36:54.439Z",
+			"evidence": "The plan's elements.json holds rectangles only and no fixture part or tester case looked at a line through text, a border, a fill or a box; build-judge.e2e fixed rows from a workspace without an approved design. Added fixture parts DoneItems, AgentsCard, ProgressCard, ToggleSwitch and a green ProgressBar on the real plan's look facts (look-rows.json), a small approved artboard planned in the fixture workspace, pure cases through judgePart with a told sight, and brief and stage cases."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T08:37:31.908Z",
+			"evidence": "ffd9dafcb (test-only): loop record red failed as required: 20 of 29 fail, e.g. 'expected +0 to be 1' (unstruck done items, the filled button and the figures outside the card exit 0), rows carry no look, the brief lacks the Look block and no report notes 'look not judged'."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T08:40:13.194Z",
+			"evidence": "9926fccc7 (src only): designLook.ts re-renders the approved artboard, guards every plan element's rectangle and reads looks with the tester's own in-page partLook.ts; buildPartLooks.ts writes row look, paints, surfaces and struck texts; partLookChecks.ts and partSurface.ts judge them in judgePart; buildLookBrief.ts tells the worker."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T08:40:51.453Z",
+			"evidence": "9926fccc7: loop record green passed on the same five unchanged test files, command and environment (29 of 29)."
 		},
 		{
 			"id": "siblings",
