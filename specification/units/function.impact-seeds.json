@@ -46,7 +46,7 @@
 				"name": "impactSeeds.sides",
 				"type": "Sides",
 				"required": true,
-				"description": "Base and head revisions (`ImpactSide`) whose only fields read are `config` and `manifests`; `revision`, `entries`, `scenarios` and `graph` are ignored. Only active manifests own changed files, while a changed unit manifest seeds its unit and that unit's owned files from both sides whatever their status.",
+				"description": "Base and head revisions (`ImpactSide`) whose `config` and `manifests` classify and own changes; `graph` edges are read only for paths `checkedElsewhere` claims, and `revision`, `entries` and `scenarios` are ignored. Only active manifests own changed files, while a changed unit manifest seeds its unit and that unit's owned files from both sides whatever their status.",
 				"examples": [
 					{
 						"base": {
@@ -323,7 +323,8 @@
 			{
 				"name": "impactSeeds.checkedElsewhere",
 				"type": "(path: string) => boolean",
-				"required": false
+				"required": false,
+				"description": "Optional predicate naming paths another check already covers, such as Swift a Mac compiles natively. Such a path seeds the graph only when a non-ownership edge on either side's graph points at it, and never adds an expansion. Defaults to undefined, which treats no path that way."
 			}
 		],
 		"outputs": [
@@ -367,7 +368,7 @@
 						"name": "impactSeeds.sides",
 						"type": "Sides",
 						"required": true,
-						"description": "Base and head revisions (`ImpactSide`) whose only fields read are `config` and `manifests`; `revision`, `entries`, `scenarios` and `graph` are ignored. Only active manifests own changed files, while a changed unit manifest seeds its unit and that unit's owned files from both sides whatever their status.",
+						"description": "Base and head revisions (`ImpactSide`) whose `config` and `manifests` classify and own changes; `graph` edges are read only for paths `checkedElsewhere` claims, and `revision`, `entries` and `scenarios` are ignored. Only active manifests own changed files, while a changed unit manifest seeds its unit and that unit's owned files from both sides whatever their status.",
 						"examples": [
 							{
 								"base": {
@@ -644,7 +645,8 @@
 					{
 						"name": "impactSeeds.checkedElsewhere",
 						"type": "(path: string) => boolean",
-						"required": false
+						"required": false,
+						"description": "Optional predicate naming paths another check already covers, such as Swift a Mac compiles natively. Such a path seeds the graph only when a non-ownership edge on either side's graph points at it, and never adds an expansion. Defaults to undefined, which treats no path that way."
 					}
 				],
 				"outputs": [

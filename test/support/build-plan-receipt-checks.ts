@@ -13,7 +13,7 @@ export function checkSharedBookkeeping(
 	// A user that names no listed part falls back to the page itself.
 	const page = 'ExamplePage';
 	const users = ['Message actions', 'Message actions', page, 'Message actions'];
-	users.push(...Array<string>(5).fill(page), 'First panel', ...Array<string>(5).fill(page));
+	users.push(...Array<string>(5).fill(page), 'First panel', ...Array<string>(10).fill(page));
 	expect(shared.map((s) => s.usedBy.join())).toEqual(users);
 }
 

@@ -1,5 +1,5 @@
 // @harness-uid u_dzpgq2okz4
-import { sampleHostAdmission } from './sampleHostAdmission';
+import { HostAdmissionReadings } from './HostAdmissionReadings';
 import { HostConcurrencyService } from '../HostConcurrencyService';
 import { ResourceQueueRepository } from '../resource-queue-service/ResourceQueueRepository';
 import {
@@ -12,12 +12,15 @@ import type { HostConcurrency } from '../../../core/execution-runtimes/hostConcu
 import type { TrackerResourceSample } from '../../../utils/projects-sessions/trackerMachine.types';
 
 /** Read the same host queues used at admission. Degraded telemetry must not hide the host. */
-export function hostConcurrencyTelemetry(
+export async function hostConcurrencyTelemetry(
 	sample: TrackerResourceSample
-): HostConcurrency | undefined {
+): Promise<HostConcurrency | undefined> {
 	try {
-		const controllers = new HostConcurrencyService({ sample: sampleHostAdmission });
+		const readings = new HostAdmissionReadings();
+		const { sample: read, identity } = readings;
+		const controllers = new HostConcurrencyService({ sample: read, identity });
 		try {
+			await readings.refresh(controllers.staleOwners());
 			const { sessions, reason } = controllers.status();
 			return { sessions, checks: checkCounts(sample), ...(reason && { reason }) };
 		} finally {

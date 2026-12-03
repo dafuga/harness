@@ -6,6 +6,7 @@ import { replaceCrop } from './designPlanPictures';
 import { elementBoxes, elementText } from './designCropCandidates';
 import { selectionFault, selectionPrompt, wrapperFault } from './designCropFacts';
 import { oneInstance, sharedPickFault } from './sharedPartCrop';
+import { paddedCropBoxes } from './paddedCropBoxes';
 import type { Context, Pass, Row } from './reviewDesignCrops.types';
 import type { Pick } from './selectDesignCrops.types';
 const selection = z.strictObject({
@@ -100,7 +101,9 @@ export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 		row.ids = item.ids;
 		row.separate = Boolean(item.separate) && item.ids.length > 1;
 		row.boxes = elementBoxes(c.elements, item.ids, row.separate);
-		const part = { name: row.name, file: row.file, boxes: row.boxes };
+		// The picture keeps the free space around each box; what is told of it stays that of its elements.
+		const boxes = paddedCropBoxes(c.elements, row.boxes, c.board);
+		const part = { name: row.name, file: row.file, boxes };
 		row.picture = await replaceCrop(c.page, c.board, part, c.session.run);
 	}
 }

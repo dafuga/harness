@@ -4,15 +4,15 @@
 	"uid": "u_2fz5pk6zlz",
 	"kind": "function",
 	"title": "agentChatCall",
-	"responsibility": "Owns the agentChatCall shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Declares the checked agent chat call (a sync call with its chat scope, verified sealed chain and parsed body) and the stored message row the chat routes page through.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatCall.types.ts"],
 		"symbols": ["AgentChatCall", "AgentChatPageRow"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [],
 		"errors": [],

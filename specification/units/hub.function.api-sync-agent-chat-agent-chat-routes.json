@@ -4,26 +4,28 @@
 	"uid": "u_rt7zcprrmy",
 	"kind": "function",
 	"title": "agentChatRoutes",
-	"responsibility": "Owns the agentChatRoutes shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Routes an authenticated agent chat request to the thread list, a thread's messages, summary or read marker, or the device outbox, after the chat device proof is checked.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatRoutes.ts"],
 		"symbols": ["serveAgentChat"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "serveAgentChat.call",
 				"type": "SyncCall",
-				"required": true
+				"required": true,
+				"description": "Signed-in sync call for /chat/<scope>[/<chat or outbox>[/<read or message id>]]."
 			}
 		],
 		"outputs": [
 			{
 				"name": "serveAgentChat",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "Promise of the handler's response, the proof check's problem response, 400 invalid-chat for a bad chat id, or 404 unknown-chat-route or unknown-outbox-route."
 			}
 		],
 		"errors": [],
@@ -35,13 +37,15 @@
 					{
 						"name": "serveAgentChat.call",
 						"type": "SyncCall",
-						"required": true
+						"required": true,
+						"description": "Signed-in sync call for /chat/<scope>[/<chat or outbox>[/<read or message id>]]."
 					}
 				],
 				"outputs": [
 					{
 						"name": "serveAgentChat",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "Promise of the handler's response, the proof check's problem response, 400 invalid-chat for a bad chat id, or 404 unknown-chat-route or unknown-outbox-route."
 					}
 				],
 				"errors": [],

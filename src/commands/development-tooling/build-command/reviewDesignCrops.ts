@@ -8,6 +8,7 @@ import { enlargedNote, modelPictures } from './designPlanPictures';
 import { hasVisibleDetail } from './designCropSheet';
 import { cropCuts, cropFacts, cropProblem, reviewPrompt } from './designCropFacts';
 import { allNames, named, selectElements } from './selectDesignCrops';
+import { partPictureFinding } from './partPictureFault';
 import type { Context, Label, Pass, Row } from './reviewDesignCrops.types';
 import type { CropRect } from './designCropCandidates.types';
 import type { CropProblem } from './designCropFacts.types';
@@ -32,6 +33,15 @@ async function codeFinding(c: Context, row: Row) {
 	const problem: CropProblem = blank ? 'empty' : 'clipped';
 	return blank || cuts.length ? { problem, reason } : undefined;
 }
+/**
+ * What the scripted plan check would refuse in a crop the reviewer passes: the part goes back to the
+ * picker with that reason while models are left to try, instead of ending the finished plan.
+ */
+function placeFinding(c: Context, row: Row) {
+	if (!row.ids.length) return undefined;
+	const part = { ...box(row.picture), name: row.name, ids: row.ids, separate: row.separate };
+	return partPictureFinding(c.elements, part, c.board);
+}
 /** For a section of the page, the boxes cut for the other sections; nothing for a shared part or the page itself. */
 function otherSections(parts: Row[], row: Row) {
 	const section = (part: Row) => part.file.startsWith('main-');
@@ -42,6 +52,15 @@ const unjudged = {
 	problem: 'unchecked' as const,
 	reason: 'The picture check returned no verdict for this crop.'
 };
+/** Settles a crop verdict: code checks override a pass, and failures feed back into the next pick. */
+async function settleFinding(
+	c: Context,
+	row: Row,
+	item: { problem: CropProblem; reason: string } | undefined
+) {
+	const seen = (await codeFinding(c, row)) ?? item ?? unjudged;
+	return (seen.problem === 'none' ? placeFinding(c, row) : undefined) ?? seen;
+}
 async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 	const stage = 'vision-check-' + pass.index + '-' + offset;
 	const pictures = rows.map((r) => r.picture);
@@ -67,13 +86,14 @@ async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 			if (!last) allNames(r.items, rows);
 		}
 	);
+	const model = c.session.attempts.filter((a) => a.stage === stage).at(-1)!.model;
 	for (const [i, item] of named(response.items, rows).entries()) {
-		const row = rows[i],
-			finding = (await codeFinding(c, row)) ?? item ?? unjudged;
+		const row = rows[i];
+		const finding = await settleFinding(c, row, item);
 		row.problem = finding.problem;
 		row.ok = row.problem === 'none';
 		row.reason = finding.reason;
-		row.model = c.session.attempts.filter((a) => a.stage === stage).at(-1)!.model;
+		row.model = model;
 		if (!row.ok) row.priorFailures.push(row.problem + ': ' + row.reason);
 		if (row.problem === 'extra') row.crowded.push(box(row.picture));
 	}

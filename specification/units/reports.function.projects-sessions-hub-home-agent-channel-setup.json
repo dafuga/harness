@@ -4,8 +4,8 @@
 	"uid": "u_xzyns7vjd2",
 	"kind": "function",
 	"title": "agentChannelSetup",
-	"responsibility": "Owns the agentChannelSetup shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Lists the Slack and Telegram rooms an agent can join and connects or disconnects one, through POST actions on the Hub outgoing-drafts API.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -20,52 +20,61 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "readAgentChannels.agentId",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Id of the agent whose connected, available and occupied rooms are listed."
 			},
 			{
 				"name": "readAgentChannels.signal",
 				"type": "AbortSignal",
-				"required": true
+				"required": true,
+				"description": "Abort signal that cancels the list request, for example when the channel dialog closes."
 			},
 			{
 				"name": "changeAgentChannel.agentId",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Id of the agent to connect to or disconnect from the room."
 			},
 			{
 				"name": "changeAgentChannel.room",
 				"type": "AgentChannelChoice",
-				"required": true
+				"required": true,
+				"description": "Room choice from the latest list; its id and revision are sent so a stale assignment is refused."
 			},
 			{
 				"name": "changeAgentChannel.connect",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "True sends agent-channel-connect; false sends agent-channel-disconnect."
 			}
 		],
 		"outputs": [
 			{
 				"name": "readAgentChannels",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Promise of the AgentChannelChoices answer: whether the store is a mock, and every room with its platform, installation, name, revision and state."
 			},
 			{
 				"name": "changeAgentChannel",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Promise of the refreshed AgentChannelChoices after the connect or disconnect was applied."
 			}
 		],
 		"errors": [
 			{
 				"name": "AgentChannelRoomChangedError",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "Thrown when the API answers 409, with the message 'The room assignment changed. Close and reopen to refresh.'"
 			},
 			{
 				"name": "AgentChannelSetupUnavailableError",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "Thrown for any other non-OK answer, with the message 'Channel setup is unavailable.'"
 			}
 		],
 		"errorStatus": "unknown",
@@ -76,18 +85,21 @@
 					{
 						"name": "readAgentChannels.agentId",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Id of the agent whose connected, available and occupied rooms are listed."
 					},
 					{
 						"name": "readAgentChannels.signal",
 						"type": "AbortSignal",
-						"required": true
+						"required": true,
+						"description": "Abort signal that cancels the list request, for example when the channel dialog closes."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readAgentChannels",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Promise of the AgentChannelChoices answer: whether the store is a mock, and every room with its platform, installation, name, revision and state."
 					}
 				],
 				"errors": [],
@@ -99,23 +111,27 @@
 					{
 						"name": "changeAgentChannel.agentId",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Id of the agent to connect to or disconnect from the room."
 					},
 					{
 						"name": "changeAgentChannel.room",
 						"type": "AgentChannelChoice",
-						"required": true
+						"required": true,
+						"description": "Room choice from the latest list; its id and revision are sent so a stale assignment is refused."
 					},
 					{
 						"name": "changeAgentChannel.connect",
 						"type": "boolean",
-						"required": true
+						"required": true,
+						"description": "True sends agent-channel-connect; false sends agent-channel-disconnect."
 					}
 				],
 				"outputs": [
 					{
 						"name": "changeAgentChannel",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Promise of the refreshed AgentChannelChoices after the connect or disconnect was applied."
 					}
 				],
 				"errors": [],

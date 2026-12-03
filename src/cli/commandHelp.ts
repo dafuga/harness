@@ -193,7 +193,7 @@ export const commandHelp = [
 		'Author, list and render design canvases of HTML artboards in designs/.',
 		'design [options]'
 	),
-	plainHelp('assistant', 'Run a Slack project assistant.', 'assistant [command]'),
+	plainHelp('assistant', 'Run a Slack project assistant.'),
 	plainHelp('qa-sync', 'Sync Slack QA threads to issues.', 'qa-sync [options]'),
 	plainHelp('credential', 'Manage Credential Vault requests.', 'credential [options]'),
 	plainHelp(

@@ -76,10 +76,15 @@
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
 			"src/commands/development-tooling/build-command/mockTaskRunner.ts",
+			"src/commands/development-tooling/build-command/paddedCropBoxes.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageComposition.types.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.types.ts",
+			"src/commands/development-tooling/build-command/partPictureFault.ts",
+			"src/commands/development-tooling/build-command/partPictureFault.types.ts",
+			"src/commands/development-tooling/build-command/planCallDeadline.ts",
+			"src/commands/development-tooling/build-command/planCallDeadline.types.ts",
 			"src/commands/development-tooling/build-command/planChange.ts",
 			"src/commands/development-tooling/build-command/planChange.types.ts",
 			"src/commands/development-tooling/build-command/planChangeContext.ts",
@@ -165,7 +170,6 @@
 			"missingTexts",
 			"ContentInventory",
 			"ContentItem",
-			"measureRendered",
 			"renderedCropBoxes",
 			"elementText",
 			"rectUnion",
@@ -174,10 +178,12 @@
 			"Edges",
 			"RenderedItem",
 			"Elements",
+			"MeasuredItem",
 			"Measured",
 			"cropProblem",
 			"selectionPrompt",
 			"reviewPrompt",
+			"drawn",
 			"cropInside",
 			"cropContents",
 			"likeLeftOut",
@@ -303,11 +309,31 @@
 			"currentReceipt",
 			"mockStageAdapter",
 			"mockTaskRunner",
+			"cropPadding",
+			"sides",
+			"past",
+			"overlap",
+			"drawnElements",
+			"paddedCropBoxes",
 			"pageComposition",
 			"Bindings",
 			"savePageDesign",
 			"readPageDesign",
 			"Approved",
+			"edgeRounding",
+			"crossedSides",
+			"edgeCrossings",
+			"partPictureFinding",
+			"partPictureFault",
+			"Side",
+			"Crossing",
+			"PartPicture",
+			"PictureFinding",
+			"planAdmissionWaitMs",
+			"planCallLimits",
+			"withCallDeadline",
+			"DeadlineCall",
+			"DeadlineOptions",
 			"planChange",
 			"ContractItem",
 			"ContractField",
@@ -1837,6 +1863,51 @@
 				"required": false
 			},
 			{
+				"name": "past.e",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "past.b",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "overlap.e",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "overlap.b",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "overlap.beyond",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "drawnElements.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "paddedCropBoxes.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "paddedCropBoxes.boxes",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "paddedCropBoxes.board",
+				"type": "Size",
+				"required": true
+			},
+			{
 				"name": "pageComposition.target",
 				"type": "string",
 				"required": true,
@@ -1897,6 +1968,76 @@
 				"required": false,
 				"default": "page",
 				"description": "Named target type."
+			},
+			{
+				"name": "crossedSides.e",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "crossedSides.b",
+				"type": "CropRect",
+				"required": true
+			},
+			{
+				"name": "edgeCrossings.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "edgeCrossings.areas",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "edgeCrossings.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "partPictureFinding.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "partPictureFinding.part",
+				"type": "PartPicture",
+				"required": true
+			},
+			{
+				"name": "partPictureFinding.board",
+				"type": "Size",
+				"required": true
+			},
+			{
+				"name": "partPictureFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "partPictureFault.part",
+				"type": "PartPicture",
+				"required": true
+			},
+			{
+				"name": "partPictureFault.board",
+				"type": "Size",
+				"required": true
+			},
+			{
+				"name": "planCallLimits.env",
+				"type": "Record<string, string | undefined>",
+				"required": false
+			},
+			{
+				"name": "withCallDeadline.call",
+				"type": "DeadlineCall<T>",
+				"required": true
+			},
+			{
+				"name": "withCallDeadline.options",
+				"type": "DeadlineOptions",
+				"required": true
 			},
 			{
 				"name": "planChange.request",
@@ -3236,18 +3377,6 @@
 					{
 						"name": "missingTexts",
 						"type": "string[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "measureRendered",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "measureRendered",
-						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -5464,6 +5593,103 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "past",
+				"inputs": [
+					{
+						"name": "past.e",
+						"type": "CropRect",
+						"required": true
+					},
+					{
+						"name": "past.b",
+						"type": "CropRect",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "past",
+						"type": "Record<Side, number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "overlap",
+				"inputs": [
+					{
+						"name": "overlap.e",
+						"type": "CropRect",
+						"required": true
+					},
+					{
+						"name": "overlap.b",
+						"type": "CropRect",
+						"required": true
+					},
+					{
+						"name": "overlap.beyond",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "overlap",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "drawnElements",
+				"inputs": [
+					{
+						"name": "drawnElements.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawnElements",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "paddedCropBoxes",
+				"inputs": [
+					{
+						"name": "paddedCropBoxes.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "paddedCropBoxes.boxes",
+						"type": "CropRect[]",
+						"required": true
+					},
+					{
+						"name": "paddedCropBoxes.board",
+						"type": "Size",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "paddedCropBoxes",
+						"type": "CropRect[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "pageComposition",
 				"inputs": [
 					{
@@ -5594,6 +5820,159 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "crossedSides",
+				"inputs": [
+					{
+						"name": "crossedSides.e",
+						"type": "CropRect",
+						"required": true
+					},
+					{
+						"name": "crossedSides.b",
+						"type": "CropRect",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "crossedSides",
+						"type": "Side[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "edgeCrossings",
+				"inputs": [
+					{
+						"name": "edgeCrossings.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "edgeCrossings.areas",
+						"type": "CropRect[]",
+						"required": true
+					},
+					{
+						"name": "edgeCrossings.ids",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "edgeCrossings",
+						"type": "Crossing[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "partPictureFinding",
+				"inputs": [
+					{
+						"name": "partPictureFinding.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "partPictureFinding.part",
+						"type": "PartPicture",
+						"required": true
+					},
+					{
+						"name": "partPictureFinding.board",
+						"type": "Size",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "partPictureFinding",
+						"type": "PictureFinding | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "partPictureFault",
+				"inputs": [
+					{
+						"name": "partPictureFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "partPictureFault.part",
+						"type": "PartPicture",
+						"required": true
+					},
+					{
+						"name": "partPictureFault.board",
+						"type": "Size",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "partPictureFault",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planCallLimits",
+				"inputs": [
+					{
+						"name": "planCallLimits.env",
+						"type": "Record<string, string | undefined>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planCallLimits",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withCallDeadline",
+				"inputs": [
+					{
+						"name": "withCallDeadline.call",
+						"type": "DeadlineCall<T>",
+						"required": true
+					},
+					{
+						"name": "withCallDeadline.options",
+						"type": "DeadlineOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withCallDeadline",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "planChange",

@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { HostConcurrencyService } from '../../services/execution-runtimes/HostConcurrencyService';
 import { sampleHostAdmission } from '../../services/execution-runtimes/host-concurrency-service/sampleHostAdmission';
+import { ProcessIdentityAdapter } from '../../services/agents-providers/agent-activity-service/ProcessIdentityAdapter';
 import { watchModuleTasks } from '../../services/agents-providers/module-task-worker-service/watchModuleTasks';
 import { type Command, Option } from 'commander';
 import { ModuleTaskService } from '../../services/agents-providers/ModuleTaskService';
@@ -144,7 +145,10 @@ async function worker(flags: WorkerFlags): Promise<void> {
 		stop = () => controller.abort(new TaskWorkerInterruptedError('Task worker interrupted.'));
 	process.once('SIGINT', stop);
 	process.once('SIGTERM', stop);
-	const admission = new HostConcurrencyService({ sample: sampleHostAdmission });
+	const admission = new HostConcurrencyService({
+		sample: sampleHostAdmission,
+		identity: new ProcessIdentityAdapter()
+	});
 	try {
 		const service = new ModuleTaskWorkerService(undefined, undefined, tracker, {
 			allowTaskChecks: flags.allowTaskChecks,

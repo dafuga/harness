@@ -20,7 +20,7 @@ Configured writer IDs can explicitly request “Create a GitHub issue …”, �
 Run the offline check from the pinned Harness checkout.
 
 ```sh
-bun run dev -- assistant check --config specification/examples/buildflexity-slack-assistant.json
+harness assistant check --config specification/examples/buildflexity-slack-assistant.json
 ```
 
 Use a project-owned, private credential directory provisioned by the approved secret-safe runner. The expected files are `slack-bot-token`, `slack-socket-token`, `github-app-key.pem` and `anthropic-api-key`. The assistant accepts regular files owned by the service user with no group or other permissions. Keep this directory outside the checkout. The runner uses the local Tracker spoke and supports an explicit Tracker executable path.

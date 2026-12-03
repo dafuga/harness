@@ -4,8 +4,8 @@
 	"uid": "u_iibxmyhucp",
 	"kind": "function",
 	"title": "AgentChannelRoomChangedError",
-	"responsibility": "Owns the AgentChannelRoomChangedError shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Error class, named 'AgentChannelRoomChangedError', that the agent channel setup client throws when the API answers 409 because a room's assignment changed since it was listed.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -14,7 +14,7 @@
 		"symbols": ["AgentChannelRoomChangedError"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [],
 		"errors": [],
