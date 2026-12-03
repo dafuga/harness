@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubRemindersPage",
+  "decision": "approved",
+  "approvalItem": "ex5yh1g1nn",
+  "revision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+  "artboards": [
+    {
+      "name": "Reminders: desktop",
+      "path": "designs/hub-drawn-pages/RemindersDesktop.html",
+      "blob": "82e43d4a72dcccf70bb9fe94a16443c52ae15d26"
+    },
+    {
+      "name": "Reminders: phone",
+      "path": "designs/hub-drawn-pages/RemindersPhone.html",
+      "blob": "1ff4bdae236c615988a95a99ded989cb0bb8b7ab"
+    }
+  ],
+  "library": []
+}
