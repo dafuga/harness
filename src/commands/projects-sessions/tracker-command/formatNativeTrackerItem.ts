@@ -43,6 +43,7 @@ function trackerItemMetadata(item: NativeTrackerItem) {
 		item.owner && `owner ${item.owner}`,
 		item.agent && `agent ${item.agent}`,
 		item.auto && 'auto-launch',
+		item.context_limit && `context limit ${item.context_limit.toLocaleString('en-US')} tokens`,
 		...trackerFollowThroughMetadata(item)
 	].filter(Boolean);
 }

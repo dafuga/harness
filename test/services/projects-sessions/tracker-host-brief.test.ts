@@ -54,6 +54,18 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	}
 });
 
+test.each([
+	[undefined, '150,000', '170,000 hard stop'],
+	[200_000, '200,000', '220,000 hard stop'],
+	[null, '150,000', '170,000 hard stop']
+])('uses the stored context limit %s in the initial and recovery brief', (limit, soft, hard) => {
+	for (const recovery of [false, true]) {
+		const brief = formatTrackerHostBrief({ ...item, context_limit: limit }, '', { recovery });
+		expect(brief).toContain(`Target <=${soft} active context tokens (${hard}).`);
+		expect(brief).toContain(`At ${soft} active context tokens, run tracker note abcdef`);
+	}
+});
+
 test('every session brief points browser work at the automation Chrome, not the main profile', () => {
 	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
 	expect(brief).toContain('http://127.0.0.1:9333');

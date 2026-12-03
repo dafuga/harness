@@ -23,6 +23,7 @@ import { withSlotSummary } from './trackerSlotAlerts';
 import { trackerTranscriptScan } from './trackerTranscriptScan';
 import { trackerCosInboxKinds, trackerCosInboxRetention } from './trackerCosInbox';
 import { trackerWatchdogPort } from './trackerWatchdogPort';
+import { trackerContextLimits } from './trackerHandoffTarget';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { watchHostSessions } from './trackerWatchHostSessions';
 import { trackerHubMessageDelivery } from './trackerHubMessages';
@@ -185,11 +186,13 @@ function inspectHostWatchdog(
 		const rows = readItems();
 		const snapshot = watchdogSnapshot(store, rows, panes, now());
 		const automaticHold = watchdogLaunchHold(automaticEnabled);
-		const itemId = id ? items.resolve(id).id : undefined;
+		const item = id ? items.get(id) : undefined;
+		const itemId = item?.id;
 		const slots = readTrackerSlotState(store, panes, { now: snapshot.now, cap: slotCap });
 		return {
 			computer: store.node,
 			available: true,
+			context: item ? trackerContextLimits(item.context_limit) : undefined,
 			slots: { ...slots.report, violations: slots.violations },
 			sessions: new WatchdogIdleService().plan({ ...snapshot, itemId }).actions,
 			startup: new WatchdogStartupService().plan({ ...snapshot, itemId }).actions,

@@ -288,6 +288,7 @@
 			"trackerHandoffHold",
 			"trackerContextLimit",
 			"trackerHardContextLimit",
+			"trackerContextLimits",
 			"handoffTarget",
 			"belowContextLimit",
 			"handoffKey",
@@ -1390,6 +1391,13 @@
 				"required": true
 			},
 			{
+				"name": "trackerContextLimits.limit",
+				"type": "number | null",
+				"required": false,
+				"default": null,
+				"description": "Stored soft context limit in tokens, or absent for the default policy."
+			},
+			{
 				"name": "handoffTarget.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1405,10 +1413,16 @@
 				"required": true
 			},
 			{
-				"name": "belowContextLimit.contextTokens",
-				"type": "number | undefined",
+				"name": "belowContextLimit.scan",
+				"type": "WatchdogScan",
 				"required": true,
-				"description": "Most recent active-context count, when the pane scan has a reading."
+				"description": "Snapshot used to resolve the pane to its current Tracker item."
+			},
+			{
+				"name": "belowContextLimit.pane",
+				"type": "WatchdogPane",
+				"required": true,
+				"description": "Pane being checked, including its most recent active-context reading."
 			},
 			{
 				"name": "handoffKey.pane",
@@ -5378,6 +5392,27 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerContextLimits",
+				"inputs": [
+					{
+						"name": "trackerContextLimits.limit",
+						"type": "number | null",
+						"required": false,
+						"default": null,
+						"description": "Stored soft context limit in tokens, or absent for the default policy."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerContextLimits",
+						"type": "{ soft: number; hard: number }",
+						"description": "The soft handoff threshold and hard threshold, in active context tokens."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "handoffTarget",
 				"inputs": [
 					{
@@ -5409,20 +5444,27 @@
 				"name": "belowContextLimit",
 				"inputs": [
 					{
-						"name": "belowContextLimit.contextTokens",
-						"type": "number | undefined",
+						"name": "belowContextLimit.scan",
+						"type": "WatchdogScan",
 						"required": true,
-						"description": "Most recent active-context count, when the pane scan has a reading."
+						"description": "Snapshot used to resolve the pane to its current Tracker item."
+					},
+					{
+						"name": "belowContextLimit.pane",
+						"type": "WatchdogPane",
+						"required": true,
+						"description": "Pane being checked, including its most recent active-context reading."
 					}
 				],
 				"outputs": [
 					{
 						"name": "belowContextLimit",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "True when the pane has a reading below its effective soft threshold."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "handoffKey",
