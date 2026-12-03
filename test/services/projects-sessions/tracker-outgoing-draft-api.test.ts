@@ -193,7 +193,9 @@ test('spoke relays show and discard requests to the hub with node identity', asy
 
 test('only the owner grant can list or assign provisioned channels through the Hub gateway', async () => {
 	vi.stubEnv('HARNESS_AGENT_CHANNEL_MOCK', '1');
-	onTestFinished(() => vi.unstubAllEnvs());
+	onTestFinished(() => {
+		vi.unstubAllEnvs();
+	});
 	const source = { platform: 'telegram', installationId: 'dev-telegram' };
 	const agent = { agentId: 'helper' };
 	const config = parseAgentChannelSettings(
