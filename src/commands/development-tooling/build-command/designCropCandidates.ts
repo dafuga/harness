@@ -17,7 +17,8 @@ function measureRendered() {
 		range.selectNodeContents(node);
 		return { text: node.textContent ?? '', box: box(range.getBoundingClientRect()) };
 	};
-	const clear = (colour: string) => colour === 'transparent' || /,\s*0\)$/.test(colour);
+	// Only a zero alpha is clear: rgb(0, 128, 0) also ends in a zero.
+	const clear = (colour: string) => /^transparent$|^rgba\(.*,\s*0\)$|\/\s*0\)$/.test(colour);
 	const painted = (el: Element) => {
 		const style = globalThis.getComputedStyle(el);
 		const edged = parseFloat(style.borderTopWidth) > 0 && !clear(style.borderTopColor);
@@ -38,6 +39,7 @@ function measureRendered() {
 		mixed: el.children.length > 0,
 		painted: painted(el),
 		wordless: !(el.textContent ?? '').trim(),
+		plain: !el.querySelector('svg,img,input,select,textarea,canvas,video'),
 		box: box(el.getBoundingClientRect()),
 		loose: Array.from(el.childNodes)
 			.filter((n) => n.nodeType === 3)
@@ -76,11 +78,21 @@ function framed(items: Measured, index: number): number {
 	}
 	return at;
 }
-/** The element whose box one is cut as: the pill it is the label of, then any frame that box fills. */
+/** Whether a box up to a button's height is a control drawn of plain painted shapes, such as a switch or a meter. */
+function shapes(items: Measured, index: number) {
+	if (index < 0) return false;
+	const { shown, painted, wordless, plain, box } = items[index];
+	return shown && painted && wordless && plain && box.bottom - box.top <= 64;
+}
+/** The element whose box one is cut as: the control it is a shape of or the pill it labels, then any frame it fills. */
 function cutFrom(items: Measured, index: number): number {
-	const up = items[index].parent;
-	const label = up >= 0 && !items[index].wordless && pill(items, up);
-	return framed(items, label ? up : index);
+	let at = index;
+	// A switch's knob or a meter's fill is no part alone: a painted shape inside such a control is cut as the control.
+	while (items[at].painted && items[at].wordless && shapes(items, items[at].parent))
+		at = items[at].parent;
+	const up = items[at].parent;
+	const label = up >= 0 && !items[at].wordless && pill(items, up);
+	return framed(items, label ? up : at);
 }
 export async function renderedCropBoxes(page: Page) {
 	const { width, height, items } = await page.evaluate(measureRendered);
