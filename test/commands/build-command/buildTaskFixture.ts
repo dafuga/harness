@@ -24,9 +24,18 @@ export function buildPlanFixture(): PublishedPlan {
 			{ name: 'List row', description: 'One list', usedBy: ['Lists table'], decision: 'adapt' },
 			{ name: 'Pill', description: 'Status chip', usedBy: ['List row'], image: 'shared-1.png' }
 		],
+		// As published plans have it: data names the design elements that show it, never a part.
 		data: [
-			{ name: 'Open lists', description: 'Lists the user can open', usedBy: ['Lists table'] },
-			{ name: 'Item count', description: 'Items in each list', usedBy: ['Lists table'] }
+			{
+				name: 'Open lists',
+				description: 'Lists the user can open',
+				usedBy: ['List rows "Groceries" and "Chores" (e12–e40)']
+			},
+			{
+				name: 'Item count',
+				description: 'Items in each list',
+				usedBy: ['Row count "12 items" (e15)']
+			}
 		]
 	};
 }
@@ -81,6 +90,17 @@ export function receiptFixture(
 	};
 }
 
+/** A built part as a worker lands it: props declared in its script, markup below. */
+export function partSourceFixture(path: string) {
+	return [
+		'<script lang="ts">',
+		`\tlet { label, tone = 'ok' }: { label: string; tone?: 'ok' | 'late' } = $props(); // ${path}`,
+		'</script>',
+		'',
+		'<span class="built-part">{label}</span>'
+	].join('\n');
+}
+
 const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 /**
@@ -94,6 +114,8 @@ export function fakePorts(
 ) {
 	const calls: string[] = [];
 	const notes: string[] = [];
+	const added: Record<string, unknown>[] = [];
+	const landed = new Set<string>();
 	let clock = 0;
 	let started = 0;
 	let flying = 0;
@@ -112,7 +134,10 @@ export function fakePorts(
 		add: async (input: Record<string, unknown>) => {
 			calls.push(`add ${String(input.id)}`);
 			if (fail.add) throw new Error(fail.add);
+			added.push(input);
 		},
+		// A part's file is on the build branch only once its wave has landed.
+		source: async (path: string) => (landed.has(path) ? partSourceFixture(path) : undefined),
 		work: async (worker: string, module: string, files: string[]) => {
 			calls.push(`work ${worker} ${module} ${files.join(',')}`);
 			peak = Math.max(peak, ++flying);
@@ -127,13 +152,14 @@ export function fakePorts(
 				...(typeof outcome === 'function' ? outcome(module) : outcome)
 			};
 		},
-		land: async (parts: { component: string }[]) => {
+		land: async (parts: { component: string; files: string[] }[]) => {
 			calls.push(`land ${parts.map((row) => row.component).join(',')}`);
+			for (const file of parts.flatMap((row) => row.files)) landed.add(file);
 			return 'f00d';
 		},
 		note: async (text: string) => void notes.push(text),
 		now: () => (clock += 60_000)
 	};
 	const ports: TaskBuildPorts = effects;
-	return { ports, calls, notes, peak: () => peak };
+	return { ports, calls, notes, added, peak: () => peak };
 }

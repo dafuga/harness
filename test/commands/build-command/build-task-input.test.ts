@@ -6,7 +6,7 @@ import {
 } from '../../../src/commands/development-tooling/build-command/buildTaskInput';
 import { newTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import { mockTaskRunner } from '../../../src/commands/development-tooling/build-command/mockTaskRunner';
-import { buildPlanFixture } from './buildTaskFixture';
+import { buildPlanFixture, partSourceFixture } from './buildTaskFixture';
 
 const target = 'packages/hub/src/routes/lists/+page.svelte';
 
@@ -65,8 +65,9 @@ describe('build part briefs', () => {
 	test('a shared component brief carries its crop, children and contract, not the page', () => {
 		const plan = buildPlanFixture();
 		const built = build();
-		const row = built.parts[1];
-		const input = taskInputSchema.parse(buildTaskInput(plan, built, row, 'hub.list-row'));
+		const [pillPart, row] = built.parts;
+		const landed = { [pillPart.target]: partSourceFixture(pillPart.target) };
+		const input = taskInputSchema.parse(buildTaskInput(plan, built, row, 'hub.list-row', landed));
 		expect(input.title).toBe('Build component ListRow');
 		expect(input.wantedContract?.responsibility).toBe('List row: One list');
 		expect(input.instructions).toContain(
@@ -74,9 +75,27 @@ describe('build part briefs', () => {
 		);
 		expect(input.instructions).toContain('Plan decision: adapt');
 		expect(input.instructions).not.toContain('Phone target');
-		const pill = taskInputSchema.parse(buildTaskInput(plan, built, built.parts[0], 'hub.pill'));
+		// The parent is given the props its landed child declares, not the child's markup.
+		expect(input.instructions).toContain(
+			`let { label, tone = 'ok' }: { label: string; tone?: 'ok' | 'late' } = $props(); // ${pillPart.target}`
+		);
+		expect(input.instructions).not.toContain('<span class="built-part">');
+		const pill = taskInputSchema.parse(buildTaskInput(plan, built, pillPart, 'hub.pill', {}));
 		expect(pill.instructions).toContain(`Design crop: ${plan.folder}/shared-1.png`);
 		expect(pill.instructions).toContain('Composes: none');
+		// No plan row names a part, so a part's content is never 'none': it arrives as props.
+		for (const brief of [input, pill]) {
+			expect(brief.instructions).not.toContain('Data it shows');
+			expect(brief.instructions).toContain('take each as a typed prop');
+			expect(brief.instructions).toContain('with two different sets of props');
+			expect(brief.wantedContract?.inputs.map((item) => item.name)).toEqual(['props']);
+		}
+	});
+
+	test('a composed part that is not on the build branch is named as missing, not guessed', () => {
+		const built = build();
+		const input = buildTaskInput(buildPlanFixture(), built, built.parts[1], 'hub.list-row', {});
+		expect(input.instructions).toContain('Pill.svelte\n  Props: not found on the build branch');
 	});
 
 	test('a workspace test runs through its own test entrypoint, a root test under Vitest', () => {
