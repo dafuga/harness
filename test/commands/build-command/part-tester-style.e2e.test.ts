@@ -27,15 +27,23 @@ const designed = {
 };
 
 /** Fix the real rows with those facts on the badge's crop root, or on the row that shows its text. */
-function fix(where: 'root' | 'row') {
+function fix(where: 'root' | 'row' | 'paint') {
 	fixRealRows(workspace.root);
 	const path = join(workspace.root, rows);
 	const fixed = JSON.parse(readFileSync(path, 'utf8')) as {
-		parts: { part: string; style?: object; rows: { id: string; look?: object }[] }[];
+		parts: {
+			part: string;
+			style?: object;
+			paints?: object[];
+			rows: { id: string; box: object; look?: object }[];
+		}[];
 	};
-	const badge = fixed.parts.find((row) => row.part === 'New badge')!;
-	if (where === 'root') badge.style = { id: badge.rows[0].id, ...designed };
-	else badge.rows[0].look = { struck: false, style: designed };
+	const badge = fixed.parts.find((part) => part.part === 'New badge')!;
+	const [{ id, box }] = badge.rows;
+	if (where === 'root') badge.style = { id, ...designed };
+	else if (where === 'row') badge.rows[0].look = { struck: false, style: designed };
+	// A fill the crop paints on an element that is no row: its hue, and the colour itself.
+	else badge.paints = [{ id, hue: 46, colour: 'rgb(246,231,180)', box }];
 	writeFileSync(path, JSON.stringify(fixed));
 }
 
@@ -82,6 +90,18 @@ describe('the style of a part against the approved artboard', () => {
 		expect(await judged('row-dark', 'dark')).toEqual({
 			exit: 1,
 			failures: [['e95', 'style', expected, 'background rgb(107,70,11)']]
+		});
+	}, 180_000);
+
+	test('a fill of the same hue in another shade cannot pass', async () => {
+		// Build #1: #755200 for the design's #f6e7b4. Both are yellow of one hue family, and a
+		// painted fill was judged on its hue alone.
+		fix('paint');
+		expect(await judged('pair-soft', 'soft')).toEqual({ exit: 0, failures: [] });
+		const painted = 'something painted rgb(246,231,180), as the design paints this element';
+		expect(await judged('pair-primary', 'primary')).toEqual({
+			exit: 1,
+			failures: [['e95', 'look', painted, 'painted here: rgb(117,82,0)']]
 		});
 	}, 180_000);
 });

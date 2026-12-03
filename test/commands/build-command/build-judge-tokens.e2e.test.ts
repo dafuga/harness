@@ -1,0 +1,77 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, describe, expect, test } from 'vitest';
+import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
+import { planLookArtboard } from './partLookFixture';
+import { partTesterWorkspace, realPlanFolder } from './partTesterFixture';
+import { chipSheet, themeWithTokens, themeWithout } from './partTokenFixture';
+
+let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
+const rows = `${realPlanFolder}/part-rows.json`;
+const { PATH, HOME, TMPDIR, LD_LIBRARY_PATH } = process.env;
+const fix = async (theme: string) => {
+	workspace = await partTesterWorkspace();
+	const plan = await planLookArtboard(workspace.root, { phone: false, theme }, chipSheet);
+	return fixBuildJudge(workspace.root, plan, { PATH, HOME, TMPDIR, LD_LIBRARY_PATH });
+};
+
+/*
+ * Build #1 (HubScheduledDialog): the design drew the Schedule button #f6e7b4 with a #e2c262 line
+ * and #6b4a00 text; the worker was told "yellow: --hx-color-primary" and built it #755200. The
+ * contract stage now reads the app's light theme as the tester renders it and names, for each
+ * colour a part draws, the token of that value.
+ */
+describe('the theme token of each colour a part draws', () => {
+	afterEach(() => workspace?.remove());
+
+	test('a colour the theme has a token for is told to the worker as that token', async () => {
+		expect((await fix(themeWithTokens))?.rows).toBe(rows);
+		const fixed = JSON.parse(readFileSync(join(workspace.root, rows), 'utf8')) as {
+			parts: { part: string; colours?: object[] }[];
+		};
+		const chip = fixed.parts.find((part) => part.part === 'Schedule chip')!;
+		// Among tokens of one value the role in the name decides: a fill is no line token.
+		expect(chip.colours).toEqual([
+			{ use: 'background', colour: 'rgb(246,231,180)', token: '--hx-color-primary-soft' },
+			{ use: 'border', colour: 'rgb(226,194,98)', token: '--hx-color-primary-line' },
+			{ use: 'text', colour: 'rgb(107,74,0)', token: '--hx-color-primary-ink' }
+		]);
+		const facts = readFileSync(
+			join(workspace.root, realPlanFolder, 'part-facts/schedule-chip.md'),
+			'utf8'
+		);
+		expect(facts).toContain(
+			[
+				'- background: var(--hx-color-primary-soft) = #f6e7b4',
+				'- border: var(--hx-color-primary-line) = #e2c262',
+				'- text: var(--hx-color-primary-ink) = #6b4a00'
+			].join('\n')
+		);
+		// No hue word stands for a token any more: yellow was read as the dark primary.
+		expect(facts).not.toMatch(/yellow: --hx-color-primary/);
+		const card = readFileSync(
+			join(workspace.root, realPlanFolder, 'part-facts/chip-card.md'),
+			'utf8'
+		);
+		expect(card).toContain('- text: var(--hx-color-text) = #0d1a26');
+	}, 120_000);
+
+	test('a colour no theme token has stops the build before any part work', async () => {
+		// A worker may not write a literal colour: without a token of the value no part can match.
+		const token = '--hx-[\\w-]+ = #[0-9a-f]{6}';
+		const missing = (use: string, value: string, name: string) =>
+			`${use} ${value} \\(the design draws it with ${name}; the nearest theme token is ${token}\\)`;
+		const refusal = new RegExp(
+			"^The design of HubListDetailPage draws 3 colours no token of the app's light theme has: " +
+				[
+					missing('background', '#f6e7b4', '--hx-color-primary-soft'),
+					missing('border', '#e2c262', '--hx-color-primary-line'),
+					missing('text', '#6b4a00', '--hx-color-primary-ink')
+				].join(', ') +
+				'\\. A worker may not write a literal colour, so no part can match them and no part work was started\\. ' +
+				'Give theme tokens these values, or draw the design in theme values, then build again\\.$'
+		);
+		await expect(fix(themeWithout)).rejects.toThrow(refusal);
+		expect(existsSync(join(workspace.root, rows))).toBe(false);
+	}, 120_000);
+});

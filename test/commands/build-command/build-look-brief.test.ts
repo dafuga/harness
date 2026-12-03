@@ -64,8 +64,9 @@ describe('what a worker is told of the look the shared tester judges', () => {
 				'The tester fails a mismatch both ways'
 			].join('\n')
 		);
-		// Colours are named by role, so the green comes from the success token, not a literal.
-		expect(told).toContain('green: --hx-color-success');
+		// Build #1: "yellow: --hx-color-primary" was built dark brown. No colour word names a token.
+		expect(told).not.toMatch(/(green|yellow|red|blue): --hx-color/);
+		expect(told).toContain('the theme token the Colours list of this part names for it');
 		expect(told).toContain('Rows of one box sit inside one border, shadow or background');
 	});
 
