@@ -1,0 +1,202 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-UDmPAj/source
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts (5 tests | 2 failed) 14108ms
+   ✓ the guard of the look facts > a plan element the artboard draws elsewhere stops the build before any part work  2608ms
+   × the guard of the look facts > a plan that saved its own render is read from that file at that size 2886ms
+     → expected undefined to deeply equal { …(3) }
+   × the guard of the design pictures > a part without its design picture stops the build before any part work 3023ms
+     → promise resolved "{ …(4) }" instead of rejecting
+   ✓ the style facts of a build, read from the approved artboard > the style each element draws is fixed with the rows and told to the worker  2813ms
+   ✓ the picture facts of a build, fixed with the rows > the size the design was measured at and the crop of each part are fixed with the rows  2769ms
+ ✓ test/commands/build-command/build-judge.e2e.test.ts (8 tests) 18251ms
+   ✓ fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once  2369ms
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  2220ms
+   ✓ a build that gets no judge > a computer that cannot start Chromium stops the build before any paid turn  1921ms
+   ✓ the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written  3099ms
+   ✓ the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out  3139ms
+   ✓ the phone facts of a build, read from the approved phone artboard > a design without a phone artboard fixes no phone rows and says why  2439ms
+   ✓ the fact files of a build > the facts of each part are committed with the rows as a file a long brief names  2946ms
+ ✓ test/commands/build-command/part-tester-stage.e2e.test.ts (5 tests) 13097ms
+   ✓ a build whose design look cannot be read > stops at the contract stage before any worker task, in a MOCK rehearsal too  582ms
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > the same icons from another set, on the same tokens, pass
+PART TESTER PASS: Reminder card (4 rows)
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+note: picture not judged: no design crop card-right.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > the tick built as a clock cannot pass
+PART TESTER FAIL: Reminder card (2 failed checks on 4 rows)
+- e13 [look 800x600] expected: the icon beside "Run the weekly approvals Due now Today 18:00" (e13) drawn as the design has it: <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>; seen: another icon: <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="3.5" height="14" rx="1"/><rect x="10" y="5" width="3.5" ...
+- pi2 [phone 390x844] expected: the icon beside "Run the weekly approvals Due now Today 18:00" (pi2) drawn as the design has it: <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>; seen: another icon: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop card-clock.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > a chip without its icon and a tab without its icon and badge cannot pass
+PART TESTER FAIL: Reminder card (4 failed checks on 4 rows)
+- e3 [look 800x600] expected: the icon beside "Laptop overloaded" (e3) drawn as the design has it: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>; seen: no icon: the part draws 2 icons where the design draws 3
+- p1 [phone 390x844] expected: "3" shown 2 times at the phone size, as the phone design has it; seen: shown once
+- pi1 [phone 390x844] expected: the icon beside "Laptop overloaded" (pi1) drawn as the design has it: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>; seen: no icon: the part draws 2 icons where the design draws 4
+- pi4 [phone 390x844] expected: the icon beside "3Tasks" (pi4) drawn as the design has it: <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="3.5" height="14" rx="1"/><rect x="10" y="5" width="3.5" height="9" rx="1"/><rect x="16.5" y="5" width="3.5" height="11" rx="1"/></svg>; seen: no icon: the part draws 2 icons where the ...
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop card-bare.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > the due tag painted with the warning token cannot pass
+PART TESTER FAIL: Reminder card (2 failed checks on 4 rows)
+- e10 [look 800x600] expected: "Due now" on a background of --hx-color-primary-tint, as the design has it; seen: its background is color(srgb 0.560784 0.262745 0 / 0.14)
+- e10 [style 800x600] expected: background rgb(225,217,199), as the design draws "Due now"; seen: background rgb(239,228,219)
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop card-warm.png beside the rows.
+
+ ✓ test/commands/build-command/part-tester-icons.e2e.test.ts (5 tests) 8364ms
+   ✓ a built part against the icons and tokens of its design > the same icons from another set, on the same tokens, pass  1411ms
+   ✓ a built part against the icons and tokens of its design > the tick built as a clock cannot pass  1150ms
+   ✓ a built part against the icons and tokens of its design > a chip without its icon and a tab without its icon and badge cannot pass  1113ms
+   ✓ a built part against the icons and tokens of its design > the due tag painted with the warning token cannot pass  1284ms
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER PASS: New badge (1 rows)
+note: picture not judged: no design crop badge-right.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [style 1440x900] expected: background rgb(254,243,199), as the design draws this part (e95); seen: background rgb(107,70,11)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop badge-dark.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [style 1440x900] expected: border 1px solid rgb(253,230,138), as the design draws this part (e95); seen: no border
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop badge-bare.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [style 1440x900] expected: radius pill, as the design draws this part (e95); seen: radius 4px
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop badge-square.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [style 1440x900] expected: bold text (700), as the design draws this part (e95); seen: regular text (400)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop badge-regular.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row
+PART TESTER PASS: New badge (1 rows)
+note: picture not judged: no design crop row-right.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [style 1440x900] expected: background rgb(254,243,199), as the design draws "New"; seen: background rgb(107,70,11)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop row-dark.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a fill of the same hue in another shade cannot pass
+PART TESTER PASS: New badge (1 rows)
+note: picture not judged: no design crop pair-soft.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a fill of the same hue in another shade cannot pass
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [look 1440x900] expected: something painted rgb(246,231,180), as the design paints this element; seen: painted here: rgb(117,82,0)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop pair-primary.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > rows that carry no record of what the contract stage read grant no pass
+PART TESTER PASS: New badge (1 rows)
+note: picture not judged: no design crop badge-unread.png beside the rows.
+
+ ❯ test/commands/build-command/part-tester-style.e2e.test.ts (4 tests | 1 failed) 8964ms
+   ✓ the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight  4847ms
+   ✓ the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row  1589ms
+   ✓ the style of a part against the approved artboard > a fill of the same hue in another shade cannot pass  1638ms
+   × the style of a part against the approved artboard > rows that carry no record of what the contract stage read grant no pass 835ms
+     → expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-look.e2e.test.ts > the guard of the look facts > a plan that saved its own render is read from that file at that size
+AssertionError: expected undefined to deeply equal { …(3) }
+
+[32m- Expected:[39m 
+{
+  "blob": "a7b26798100e76834a6cd98e3c71dbe5b8ed2e7f",
+  "elements": 9,
+  "viewport": {
+    "height": 700,
+    "width": 1000,
+  },
+}
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts:84:22
+     82|   const blob = String(execFileSync('git', show, { cwd: workspace.root …
+     83|   const viewport = { width: 1000, height: 700 };
+     84|   expect(fixed.read).toEqual({ blob, viewport, elements: 9 });
+       |                      ^
+     85|   // A render saved from another version of the design proves nothing …
+     86|   const record = join(workspace.root, realPlanFolder, 'artboard-render…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/commands/build-command/build-judge-look.e2e.test.ts > the guard of the design pictures > a part without its design picture stops the build before any part work
+AssertionError: promise resolved "{ …(4) }" instead of rejecting
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "hash": "4bd43a478632b42886fedca31959ea5c86f1c3b672a7bf9ac007b8e0543cc20f",[39m
+[31m+   "libs": "/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/chromium-libs/usr/lib/x86_64-linux-gnu",[39m
+[31m+   "out": "/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/part-tester-YEExuC/.cache/harness/part-tester/HubListDetailPage/run-fixture",[39m
+[31m+   "rows": "output/build-plans/HubListDetailPage/run-fixture/part-rows.json",[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts:111:3
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > rows that carry no record of what the contract stage read grant no pass
+AssertionError: expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "failures": [[39m
+[32m-     [[39m
+[32m-       "packages/hub/src/components/shared-primitives/StyleBadge.svelte",[39m
+[32m-       "look",[39m
+[32m-       "the design's look read by script for every design element of this part; when it was not, that is a plan/contract defect the worker cannot fix: re-plan the page",[39m
+[32m-       "the design's look could not be read for any element of this part: these rows carry no record that the contract stage read the approved design (rows made by hand or by an older build)",[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[31m+   "exit": 0,[39m
+[31m+   "failures": [],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-style.e2e.test.ts:121:40
+    119|   const seen =
+    120|    "the design's look could not be read for any element of this part: …
+    121|   expect(await judged('badge-unread')).toEqual({
+       |                                        ^
+    122|    exit: 1,
+    123|    failures: [[row, 'look', expected, seen]]
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  3 failed | 24 passed (27)
+   Start at  22:25:15
+   Duration  77.93s (transform 2.23s, setup 790ms, collect 6.98s, tests 62.78s, environment 1ms, prepare 351ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
