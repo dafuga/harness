@@ -38,6 +38,8 @@ export function readTrackerWorkstream(value: TrackerItemValue): TrackerWorkstrea
 	return workstream.safeParse(payload(value)).data;
 }
 
+export const trackerWorkstream = readTrackerWorkstream;
+
 export function normalizeTrackerWorkstream(value: TrackerItemValue): string | null {
 	if (value === null || value === '') return null;
 	const parsed = readTrackerWorkstream(value);

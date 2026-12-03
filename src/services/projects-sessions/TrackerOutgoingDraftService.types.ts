@@ -17,5 +17,12 @@ export type TrackerOutgoingSender = (
 
 export interface TrackerOutgoingDraftServiceOptions {
 	now?: () => number;
+	channelReplySender?: TrackerOutgoingSender;
 	provider?: (message: TrackerOutgoingMessage) => TrackerOutgoingSender | undefined;
+}
+
+export interface OutgoingDraftAgentRequest {
+	method: string;
+	subPath?: string;
+	payload?: unknown;
 }

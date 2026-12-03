@@ -17,7 +17,7 @@ import type {
 import { homeText } from './homeTrackerText';
 import { buildHomeMachines, isActiveHomeRun } from './buildHomeMachines';
 import { homeLaunchPause } from './homeSchedule';
-import { queuedReason, workRow } from './homeWorkRows';
+import { workRow } from './homeWorkRows';
 import { buildHomeBoard } from './homeBoardCards';
 
 export const homeLiveLimits = { projects: 200, rows: 100 } as const;

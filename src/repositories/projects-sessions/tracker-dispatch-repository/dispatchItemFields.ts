@@ -7,14 +7,10 @@ import {
 import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
 import type {
 	TrackerDispatchItem,
-	TrackerDispatchSnapshot,
 	TrackerLaunchIntent,
 	TrackerRunReceipt
 } from '../../../services/agents-providers/TrackerDispatcherService.types';
-import {
-	canonicalNode,
-	schedulingHold
-} from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
+import { schedulingHold } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerItem } from '../TrackerItemReadRepository.types';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import type {
@@ -39,6 +35,7 @@ export function dispatchItem(
 		status: (row.status ?? 'open') as TrackerDispatchItem['status'],
 		kind: row.kind ?? 'task',
 		notes: row.notes,
+		adapter_instructions: row.adapter_instructions,
 		owner: row.owner,
 		agent: row.agent,
 		due: row.due,
@@ -103,7 +100,7 @@ function answeredBlock(
 	const answer = clocks.answer ?? '';
 	const status = clocks.status ?? '';
 	if (!hasRecentAnswer(row, answer, clocks.question ?? '')) return false;
-	if (row.status === 'blocked') return answer > status;
+	if (row.status === 'blocked') return canResumeAnsweredBlock(clocks, answer, status);
 	if (
 		row.status !== 'in_progress' ||
 		(row.blocked_reason && answer <= (clocks.blocked_reason ?? ''))
@@ -116,6 +113,12 @@ function answeredBlock(
 	return Math.max(trackerClockMilliseconds(answer), trackerClockMilliseconds(status)) >= ended;
 }
 
+// A human answer can clear its own decision while the capacity wait still holds.
+function canResumeAnsweredBlock(clocks: Record<string, string>, answer: string, status: string) {
+	const wait = clocks.machine_wait;
+	return answer > status && (wait !== status || wait !== clocks.blocked_reason);
+}
+
 function hasRecentAnswer(row: TrackerDispatchRow, answer: string, question: string): boolean {
 	return Boolean(row.answered_at && row.resolved && !row.needs_daniel && answer > question);
 }
@@ -125,6 +128,8 @@ export function trackerStoredSchedulingHold(item: TrackerItem, now: number) {
 		{
 			title: item.title ?? '',
 			kind: item.kind ?? 'task',
+			notes: item.notes,
+			task_type: item.task_type,
 			status: item.status as TrackerDispatchItem['status'],
 			agent: item.agent,
 			owner: item.owner,
@@ -148,48 +153,6 @@ export const dispatchLaunchSource = `CASE
 		AND n.text LIKE 'auto-launch requested on %'
 	) THEN 'manual'
 	ELSE 'automatic' END`;
-
-export function canRequeueStoppedRun(snapshot: TrackerDispatchSnapshot, run: TrackerRunReceipt) {
-	const { item, runs, openSession, activeSessionKeys } = snapshot;
-	return (
-		item?.status === 'in_progress' &&
-		!item.launch &&
-		item.scheduleOff &&
-		!openSession &&
-		!activeSessionKeys?.length &&
-		!runs.some((entry) => entry !== run && entry.state !== 'finished')
-	);
-}
-
-export function canMoveUnclaimedLaunch(
-	snapshot: TrackerDispatchSnapshot,
-	node: string,
-	token: string,
-	now: number
-) {
-	const { item, runs, openSession, activeSessionKeys } = snapshot;
-	if (!item || !portableLaunchItem(item, now) || openSession || activeSessionKeys?.length)
-		return false;
-	return (
-		ownsPortableLaunch(item, node, token) &&
-		!runs.some((run) => run.auto_token === token || run.state !== 'finished')
-	);
-}
-
-function ownsPortableLaunch(item: TrackerDispatchItem, node: string, token: string) {
-	if (item.adapterDueOwner && canonicalNode(item.adapterDueOwner, {}) !== node) return false;
-	const intent = item.launch;
-	return (
-		intent?.token === token &&
-		(intent.source === 'due' || intent.source === 'automatic') &&
-		intent.target !== null &&
-		canonicalNode(intent.target, {}) === node
-	);
-}
-
-function portableLaunchItem(item: TrackerDispatchItem, now: number) {
-	return !item.sensitive && !item.repo && schedulingHold(item, now) === null;
-}
 
 export function hasUnmanagedSession(
 	db: SqliteDatabase,

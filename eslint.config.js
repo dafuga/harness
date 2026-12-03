@@ -23,6 +23,24 @@ export default [
 			}
 		}
 	},
+	{
+		// Standalone Node scripts and the browser helpers they drive.
+		files: ['deploy/**/*.mjs', 'test/**/*.mjs'],
+		languageOptions: {
+			globals: {
+				AbortSignal: 'readonly',
+				Buffer: 'readonly',
+				clearTimeout: 'readonly',
+				console: 'readonly',
+				fetch: 'readonly',
+				process: 'readonly',
+				setTimeout: 'readonly',
+				URL: 'readonly',
+				URLSearchParams: 'readonly',
+				WebSocket: 'readonly'
+			}
+		}
+	},
 	eslint.configs.recommended,
 	prettier,
 	{

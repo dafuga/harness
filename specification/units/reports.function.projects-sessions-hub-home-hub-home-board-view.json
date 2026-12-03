@@ -4,15 +4,17 @@
 	"uid": "u_ycw5bvew23",
 	"kind": "function",
 	"title": "hubHomeBoardView",
-	"responsibility": "Owns the hubHomeBoardView shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Projects live overview data and open asks into filtered board columns, session counts, computer resource summaries, and quota windows.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/forYouBoardCards.ts",
 			"packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
 			"packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.types.ts"
 		],
 		"symbols": [
+			"forYouBoardCards",
 			"boardColumns",
 			"boardView",
 			"boardSessions",
@@ -26,92 +28,135 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
+			{
+				"name": "forYouBoardCards.items",
+				"type": "HomeInfoCard[]",
+				"required": true
+			},
 			{
 				"name": "boardView.live",
 				"type": "HomeLiveOverview | undefined",
-				"required": true
+				"required": true,
+				"description": "Live overview snapshot from a linked computer, or undefined when unavailable."
 			},
 			{
 				"name": "boardView.asks",
 				"type": "HomeOpenAsk[]",
-				"required": true
+				"required": true,
+				"description": "Open questions that should appear in the Needs you column."
 			},
 			{
 				"name": "boardView.filter",
 				"type": "View.BoardFilter",
-				"required": true
+				"required": true,
+				"description": "Active project and search query filter for narrowing displayed cards."
 			},
 			{
 				"name": "boardSessions.live",
 				"type": "HomeLiveOverview | undefined",
-				"required": true
+				"required": true,
+				"description": "Live overview snapshot containing project rows and hidden run counts, or undefined."
 			},
 			{
 				"name": "boardComputer.machine",
 				"type": "HomeComputer",
-				"required": true
+				"required": true,
+				"description": "Computer status, resource metrics, and active session counts."
 			},
 			{
 				"name": "boardQuota.quota",
 				"type": "HomeSubscription[]",
-				"required": true
+				"required": true,
+				"description": "List of subscription quota records across providers."
 			},
 			{
 				"name": "boardQuota.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in milliseconds used to exclude stale quota readings."
 			}
 		],
 		"outputs": [
 			{
+				"name": "forYouBoardCards",
+				"type": "BoardViewCard[]"
+			},
+			{
 				"name": "boardColumns",
-				"type": "{ id: View.BoardColumnId; label: string }[]"
+				"type": "{ id: View.BoardColumnId; label: string }[]",
+				"description": "Ordered list of the five Home board column definitions (needs, todo, progress, waiting, done)."
 			},
 			{
 				"name": "boardView",
-				"type": "View.BoardView"
+				"type": "View.BoardView",
+				"description": "Filtered board columns with totals, sorted project counts, open count, and partial-board flags."
 			},
 			{
 				"name": "boardSessions",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Total running and private session count paired with a provider breakdown summary string."
 			},
 			{
 				"name": "boardComputer",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Formatted computer health word, CPU/RAM usage gauges, memory pressure label, and session activity count."
 			},
 			{
 				"name": "boardQuota",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Per-provider quota summaries with active weekly and 5-hour window details."
 			}
 		],
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
 			{
-				"name": "boardView",
+				"name": "forYouBoardCards",
 				"inputs": [
 					{
-						"name": "boardView.live",
-						"type": "HomeLiveOverview | undefined",
-						"required": true
-					},
-					{
-						"name": "boardView.asks",
-						"type": "HomeOpenAsk[]",
-						"required": true
-					},
-					{
-						"name": "boardView.filter",
-						"type": "View.BoardFilter",
+						"name": "forYouBoardCards.items",
+						"type": "HomeInfoCard[]",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
+						"name": "forYouBoardCards",
+						"type": "BoardViewCard[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "boardView",
+				"inputs": [
+					{
+						"name": "boardView.live",
+						"type": "HomeLiveOverview | undefined",
+						"required": true,
+						"description": "Live overview snapshot from a linked computer, or undefined when unavailable."
+					},
+					{
+						"name": "boardView.asks",
+						"type": "HomeOpenAsk[]",
+						"required": true,
+						"description": "Open questions that should appear in the Needs you column."
+					},
+					{
+						"name": "boardView.filter",
+						"type": "View.BoardFilter",
+						"required": true,
+						"description": "Active project and search query filter for narrowing displayed cards."
+					}
+				],
+				"outputs": [
+					{
 						"name": "boardView",
-						"type": "View.BoardView"
+						"type": "View.BoardView",
+						"description": "Filtered board columns with totals, sorted project counts, open count, and partial-board flags."
 					}
 				],
 				"errors": [],
@@ -123,13 +168,15 @@
 					{
 						"name": "boardSessions.live",
 						"type": "HomeLiveOverview | undefined",
-						"required": true
+						"required": true,
+						"description": "Live overview snapshot containing project rows and hidden run counts, or undefined."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardSessions",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Total running and private session count paired with a provider breakdown summary string."
 					}
 				],
 				"errors": [],
@@ -141,13 +188,15 @@
 					{
 						"name": "boardComputer.machine",
 						"type": "HomeComputer",
-						"required": true
+						"required": true,
+						"description": "Computer status, resource metrics, and active session counts."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardComputer",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Formatted computer health word, CPU/RAM usage gauges, memory pressure label, and session activity count."
 					}
 				],
 				"errors": [],
@@ -159,18 +208,21 @@
 					{
 						"name": "boardQuota.quota",
 						"type": "HomeSubscription[]",
-						"required": true
+						"required": true,
+						"description": "List of subscription quota records across providers."
 					},
 					{
 						"name": "boardQuota.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Current timestamp in milliseconds used to exclude stale quota readings."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardQuota",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Per-provider quota summaries with active weekly and 5-hour window details."
 					}
 				],
 				"errors": [],
@@ -192,6 +244,26 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-quota-windows",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-board-cards",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-board-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
 			"via": "import",
 			"origin": "derived"
 		}

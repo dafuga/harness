@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { measureRendered } from './designCropCandidates';
 export type CropRect = { x: number; y: number; width: number; height: number };
 export type Edges = { left: number; top: number; right: number; bottom: number };
 /** One selectable row of the rendered design: a visible element, or with tag text a loose run of text inside its parent. */
@@ -17,3 +18,5 @@ export type RenderedItem = {
 	trimmed: boolean;
 };
 export type Elements = RenderedItem[];
+
+export type Measured = ReturnType<typeof measureRendered>['items'];

@@ -39,11 +39,10 @@ test('the Mac inbox shows tracker changes as they happen and recovers from an ou
 	const hub = await startHubSpy();
 	const app = await _electron.launch({
 		executablePath: createRequire(import.meta.url)('electron') as string,
-		args: [await makeTemporaryDesktopEntry(temp, desktopRoot)],
+		args: [await makeTemporaryDesktopEntry(temp, desktopRoot, tracker.entrySetup)],
 		env: { ...electronFixtureEnvironment(), HARNESS_HUB_ORIGIN: hub.origin }
 	});
 	try {
-		await tracker.redirect(app);
 		browserErrors.watch(app.context());
 		const page = await seedHostedPage(app, join(temp, 'profile'), hub);
 		await page.setViewportSize({ width: 1280, height: 800 });

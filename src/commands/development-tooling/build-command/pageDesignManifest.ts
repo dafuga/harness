@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { Approved } from './pageDesignManifest.types';
 import { readFile, mkdir, writeFile, rename, rm, mkdtemp } from 'node:fs/promises';
 import { join, dirname, basename } from 'node:path';
 import { z } from 'zod';
@@ -6,7 +7,6 @@ import { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTr
 import { ExpectedCliError } from '../../../core/errors';
 import { canvasManifest } from '../../../../packages/reports/src/utils/planning-collaboration/canvasManifest';
 import type { BuildKind } from './buildStages.types';
-import type { approvedBuildDesign } from './approvedBuildDesign';
 
 const oid = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/);
 const board = z.object({
@@ -23,7 +23,6 @@ const manifest = z.object({
 	artboards: z.array(board).min(1),
 	library: z.array(board)
 });
-type Approved = NonNullable<Awaited<ReturnType<typeof approvedBuildDesign>>>['design'];
 function location(name: string, kind: BuildKind) {
 	if (!/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,119}$/u.test(name))
 		throw new ExpectedCliError('Invalid design page name.');

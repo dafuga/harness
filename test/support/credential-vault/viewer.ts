@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect } from 'vitest';
 import { VaultBrokerClientAdapter } from '../../../src/adapters/accounts-access/VaultBrokerClientAdapter';
 import { ViewerDeviceRepository } from '../../../src/repositories/execution-runtimes/ViewerDeviceRepository';
+import { VaultExecutorKeyRepository } from '../../../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
 import { agentRequest } from './broker';
 import { FakePhone, randomNonce } from './phone';
@@ -19,15 +20,10 @@ export async function brokerWithViewer(root: string, now: () => number) {
 	await writeFile(executable, '#!/bin/sh\nprintf "%s\\n" "$@" > "$0.args"\n', { mode: 0o700 });
 	const devices = new ViewerDeviceRepository(join(root, 'pairing'), now);
 	const phone = new FakePhone();
-	const trust = join(root, 'trust');
-	await writeFile(
-		trust,
-		JSON.stringify({
-			devices: [{ id: phone.deviceId, role: 'approver', signingKey: phone.signingKey }]
-		})
-	);
+	const trust = await writeTrust(join(root, 'trust'), phone);
 	const agentSocket = join(root, 'agent.sock');
 	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
+	new VaultExecutorKeyRepository(root).create();
 	const broker = await serveCredentialBroker({
 		socket: join(root, 'vault', 'broker.sock'),
 		state: root,
@@ -65,6 +61,14 @@ export async function brokerWithViewer(root: string, now: () => number) {
 	return { broker, agentSocket, args: `${executable}.args`, devices, phone };
 }
 
+/** Trust the fake phone as the only approver device. */
+async function writeTrust(trust: string, phone: FakePhone) {
+	const { deviceId: id, signingKey, decisionKey } = phone;
+	const devices = [{ id, role: 'approver', signingKey, decisionKey }];
+	await writeFile(trust, JSON.stringify({ devices }));
+	return trust;
+}
+
 const viewerCleanup = {
 	revokeInput: async () => undefined,
 	disposeForm: async () => undefined,
@@ -94,13 +98,16 @@ export async function verifyFixtureViewerGrant(
 	});
 	const unscoped = phone.prove(scopeOrigin, path, generic, { code });
 	await expect(client.call(path, unscoped)).rejects.toMatchObject({ status: 401 });
-	const signGrant = async () => {
+	const signGrant = async (usePollingKey = false) => {
 		const { nonce } = await client.call<{ nonce: string }>(
 			challenge,
 			phone.prove(scopeOrigin, challenge, randomNonce(), scope)
 		);
-		return phone.prove(scopeOrigin, path, nonce, { code });
+		return usePollingKey
+			? phone.prove(scopeOrigin, path, nonce, { code })
+			: phone.proveDecision(scopeOrigin, path, nonce, { code });
 	};
+	await expect(client.call(path, await signGrant(true))).rejects.toMatchObject({ status: 401 });
 	if (otherCode) {
 		const payload = Buffer.from(JSON.stringify({ code: otherCode })).toString('base64url');
 		await expect(client.call(path, { ...(await signGrant()), payload })).rejects.toMatchObject({

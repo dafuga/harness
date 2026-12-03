@@ -13,6 +13,7 @@
 			"src/services/projects-sessions/TrackerOutgoingDraftService.types.ts",
 			"src/services/projects-sessions/tracker-outgoing-draft-service/outgoingDraftAgentApi.ts",
 			"src/services/projects-sessions/tracker-outgoing-draft-service/outgoingDraftInput.ts",
+			"src/services/projects-sessions/tracker-outgoing-draft-service/outgoingDraftMatch.ts",
 			"src/services/projects-sessions/tracker-outgoing-draft-service/outgoingDraftOwnerApi.ts"
 		],
 		"symbols": [
@@ -20,21 +21,27 @@
 			"TrackerOutgoingDraftService.constructor",
 			"TrackerOutgoingDraftService.create",
 			"TrackerOutgoingDraftService.list",
+			"TrackerOutgoingDraftService.show",
 			"TrackerOutgoingDraftService.reviewQueue",
 			"TrackerOutgoingDraftService.edit",
 			"TrackerOutgoingDraftService.discard",
+			"TrackerOutgoingDraftService.withdraw",
 			"TrackerOutgoingDraftService.send",
 			"TrackerOutgoingActor",
 			"TrackerOutgoingSender",
 			"TrackerOutgoingDraftServiceOptions",
+			"OutgoingDraftAgentRequest",
 			"outgoingDraftPath",
 			"outgoingDraftSyncPath",
 			"outgoingDraftBodyLimit",
+			"outgoingDraftSubPath",
 			"outgoingDraftAgentApi",
 			"outgoingReceipt",
 			"parseOutgoingDraft",
 			"parseOutgoingEditor",
 			"parseOutgoingRevision",
+			"sameDraft",
+			"isEditableDraft",
 			"outgoingDraftOwnerPath",
 			"outgoingDraftOwnerApi"
 		]
@@ -65,7 +72,22 @@
 				"required": true
 			},
 			{
+				"name": "TrackerOutgoingDraftService.create.channelReply",
+				"type": "TrackerChannelReplyOrigin",
+				"required": false
+			},
+			{
 				"name": "TrackerOutgoingDraftService.list.actor",
+				"type": "TrackerOutgoingActor",
+				"required": true
+			},
+			{
+				"name": "TrackerOutgoingDraftService.show.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerOutgoingDraftService.show.actor",
 				"type": "TrackerOutgoingActor",
 				"required": true
 			},
@@ -98,6 +120,16 @@
 				"required": true
 			},
 			{
+				"name": "TrackerOutgoingDraftService.withdraw.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerOutgoingDraftService.withdraw.actor",
+				"type": "TrackerOutgoingActor",
+				"required": true
+			},
+			{
 				"name": "TrackerOutgoingDraftService.send.input",
 				"type": "unknown",
 				"required": true,
@@ -109,6 +141,16 @@
 				"required": true
 			},
 			{
+				"name": "outgoingDraftSubPath.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "outgoingDraftSubPath.base",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "outgoingDraftAgentApi.service",
 				"type": "TrackerOutgoingDraftService",
 				"required": true
@@ -117,6 +159,12 @@
 				"name": "outgoingDraftAgentApi.method",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "outgoingDraftAgentApi.subPath",
+				"type": "string",
+				"required": false,
+				"default": ""
 			},
 			{
 				"name": "outgoingDraftAgentApi.payload",
@@ -153,6 +201,31 @@
 				"unknownReason": "The input is raw JSON. This function establishes the required ID and revision."
 			},
 			{
+				"name": "sameDraft.existing",
+				"type": "TrackerOutgoingDraft",
+				"required": true
+			},
+			{
+				"name": "sameDraft.draft",
+				"type": "{ itemId: string; message: TrackerOutgoingMessage }",
+				"required": true
+			},
+			{
+				"name": "sameDraft.by",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isEditableDraft.current",
+				"type": "TrackerOutgoingDraft | undefined",
+				"required": true
+			},
+			{
+				"name": "isEditableDraft.revision",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "outgoingDraftOwnerApi.service",
 				"type": "TrackerOutgoingDraftService",
 				"required": true
@@ -161,6 +234,11 @@
 				"name": "outgoingDraftOwnerApi.auth",
 				"type": "TrackerSyncAuthService",
 				"required": true
+			},
+			{
+				"name": "outgoingDraftOwnerApi.channels",
+				"type": "AgentChannelManagement",
+				"required": false
 			},
 			{
 				"name": "outgoingDraftOwnerApi.request",
@@ -260,6 +338,11 @@
 						"name": "TrackerOutgoingDraftService.create.actor",
 						"type": "TrackerOutgoingActor",
 						"required": true
+					},
+					{
+						"name": "TrackerOutgoingDraftService.create.channelReply",
+						"type": "TrackerChannelReplyOrigin",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -284,6 +367,29 @@
 					{
 						"name": "TrackerOutgoingDraftService.list",
 						"type": "TrackerOutgoingDraft[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerOutgoingDraftService.show",
+				"inputs": [
+					{
+						"name": "TrackerOutgoingDraftService.show.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerOutgoingDraftService.show.actor",
+						"type": "TrackerOutgoingActor",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerOutgoingDraftService.show",
+						"type": "TrackerOutgoingDraft"
 					}
 				],
 				"errors": [],
@@ -356,6 +462,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "TrackerOutgoingDraftService.withdraw",
+				"inputs": [
+					{
+						"name": "TrackerOutgoingDraftService.withdraw.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerOutgoingDraftService.withdraw.actor",
+						"type": "TrackerOutgoingActor",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerOutgoingDraftService.withdraw",
+						"type": "TrackerOutgoingDraft"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerOutgoingDraftService.send",
 				"inputs": [
 					{
@@ -380,6 +509,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "outgoingDraftSubPath",
+				"inputs": [
+					{
+						"name": "outgoingDraftSubPath.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "outgoingDraftSubPath.base",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "outgoingDraftSubPath",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "outgoingDraftAgentApi",
 				"inputs": [
 					{
@@ -391,6 +543,12 @@
 						"name": "outgoingDraftAgentApi.method",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "outgoingDraftAgentApi.subPath",
+						"type": "string",
+						"required": false,
+						"default": ""
 					},
 					{
 						"name": "outgoingDraftAgentApi.payload",
@@ -476,6 +634,57 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "sameDraft",
+				"inputs": [
+					{
+						"name": "sameDraft.existing",
+						"type": "TrackerOutgoingDraft",
+						"required": true
+					},
+					{
+						"name": "sameDraft.draft",
+						"type": "{ itemId: string; message: TrackerOutgoingMessage }",
+						"required": true
+					},
+					{
+						"name": "sameDraft.by",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sameDraft",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isEditableDraft",
+				"inputs": [
+					{
+						"name": "isEditableDraft.current",
+						"type": "TrackerOutgoingDraft | undefined",
+						"required": true
+					},
+					{
+						"name": "isEditableDraft.revision",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isEditableDraft",
+						"type": "current is TrackerOutgoingDraft"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "outgoingDraftOwnerApi",
 				"inputs": [
 					{
@@ -487,6 +696,11 @@
 						"name": "outgoingDraftOwnerApi.auth",
 						"type": "TrackerSyncAuthService",
 						"required": true
+					},
+					{
+						"name": "outgoingDraftOwnerApi.channels",
+						"type": "AgentChannelManagement",
+						"required": false
 					},
 					{
 						"name": "outgoingDraftOwnerApi.request",
@@ -564,6 +778,16 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-local-api-service-tracker-local-response",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-agent-channel-management-agent-channel-management",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-agent-channel-management-agent-channel-owner-request",
 			"via": "import",
 			"origin": "derived"
 		},

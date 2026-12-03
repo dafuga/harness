@@ -2,13 +2,16 @@ import { Command } from 'commander';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, afterEach, expect, test, vi } from 'vitest';
-import { VaultBrokerClientAdapter } from '../../../src/adapters/accounts-access/VaultBrokerClientAdapter';
 import { VaultSealAdapter } from '../../../src/adapters/accounts-access/VaultSealAdapter';
 import { CredentialCommand } from '../../../src/commands/accounts-access/CredentialCommand';
+import { VaultExecutorKeyRepository } from '../../../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
 import { agentRequest } from '../../support/credential-vault/broker';
-import { assertInstalledBroker } from '../../support/credential-vault/installedBrokerAssertions';
-import { FakePhone, randomNonce } from '../../support/credential-vault/phone';
+import {
+	assertInstalledBroker,
+	assertPhoneIngress
+} from '../../support/credential-vault/installedBrokerAssertions';
+import { FakePhone } from '../../support/credential-vault/phone';
 import { reviewed, syntheticRecipe } from '../../support/credential-vault/recipe';
 import { createTempDirectory } from '../../support/temporary';
 
@@ -41,7 +44,14 @@ function files() {
 
 function trustFile(directory: string, phone: FakePhone): string {
 	const trust = join(directory, 'trust.json');
-	const devices = [{ id: phone.deviceId, role: 'approver', signingKey: phone.signingKey }];
+	const devices = [
+		{
+			id: phone.deviceId,
+			role: 'approver',
+			signingKey: phone.signingKey,
+			decisionKey: phone.decisionKey
+		}
+	];
 	writeFileSync(trust, JSON.stringify({ devices }));
 	return trust;
 }
@@ -138,6 +148,7 @@ test('a browser action is filed with the broker for phone approval', async () =>
 
 function protectedBrowserFixture() {
 	const paths = files();
+	new VaultExecutorKeyRepository(join(paths.directory, 'state')).create();
 	const phone = new FakePhone();
 	const socketPath = join(paths.directory, 's', 'broker.sock');
 	const agentSocket = join(paths.directory, 'agent.sock');
@@ -154,6 +165,7 @@ function protectedBrowserFixture() {
 			origin,
 			trust: trustFile(paths.directory, phone),
 			privateBrowserExecutor: {
+				phonePort: 0,
 				cleanup: {
 					revokeInput: async () => undefined,
 					disposeForm,
@@ -189,26 +201,17 @@ test('protected broker startup shares one recovered browser with its agent socke
 		options.origin,
 		trustFile(cli.directory, phone)
 	);
-	const { origin, socket: socketPath } = options;
+	const { origin } = options;
 	const served = await serveCredentialBroker(options);
 	closers.push(served.close);
-	const client = new VaultBrokerClientAdapter({ socketPath });
-	const path = '/v1/private-browser/offer';
-	const start = '/v1/private-browser/challenge';
-	const proof = () =>
-		phone.prove(origin, start, randomNonce(), { path, expiresAt: Date.now() + 20_000 });
-	const { nonce } = await client.call<{ nonce: string }>(start, proof());
-	expect(await client.call(path, phone.prove(origin, path, nonce))).toEqual({ offer: null });
 	expect(disposeForm).toHaveBeenCalledTimes(1);
 	expect(await agentRequest(agentSocket, '/read')).toEqual([200, { result: 'safe result' }]);
 	const [status, receipt] = await agentRequest(agentSocket, '/private-entry');
 	expect(status).toBe(202);
 	expect(await agentRequest(agentSocket, '/read')).toEqual([409, { error: 'Read unavailable' }]);
-	const issued = await client.call<{ nonce: string }>(start, proof());
-	expect(await client.call(path, phone.prove(origin, path, issued.nonce))).toMatchObject({
-		offer: { ...receipt, field: 'fixture-field' }
-	});
+	await assertPhoneIngress(served.phonePort, origin, phone, { ...receipt, field: 'fixture-field' });
 	await served.close();
+	await expect(fetch(`http://127.0.0.1:${served.phonePort}/`)).rejects.toThrow();
 	await expect(agentRequest(agentSocket, '/read')).rejects.toMatchObject({ code: 'ENOENT' });
 	expect(disposeForm).toHaveBeenCalledTimes(2);
 }, 20_000);

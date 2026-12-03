@@ -15,6 +15,7 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/readClaudeCosReceipt.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/submitClaudeTrackerDraft.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/submitClaudeTrackerDraft.types.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerClaudeAuth.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.ts",
@@ -23,8 +24,10 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedProviderCommands.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.types.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedSessionList.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedVerification.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerScript.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerResumeTranscripts.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxClose.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxPane.ts",
@@ -48,6 +51,7 @@
 			"CosReceipt",
 			"submitClaudeTrackerDraft",
 			"ClaudeComposer",
+			"trackerClaudeAuthProblem",
 			"trackerManagedCodexUsage",
 			"CodexCounters",
 			"trackerManagedHostLauncher",
@@ -72,17 +76,17 @@
 			"privateTrackerDirectory",
 			"trackerManagedProviderCommand",
 			"trackerManagedProviderEnvironment",
-			"trackerClaudeAuthProblem",
 			"trackerManagedResume",
 			"resumedProviderCommand",
 			"TrackerManagedResume",
+			"managedSessionListing",
 			"trackerManagedVerification",
-			"workerScript",
 			"launchTmux",
 			"trackerSocket",
 			"managedBrief",
 			"confirmManagedStartupAbsent",
 			"probeManagedTmuxSession",
+			"workerScript",
 			"hasClaudeConversation",
 			"findCodexConversation",
 			"closePaneNames",
@@ -196,11 +200,26 @@
 			},
 			{
 				"name": "submitClaudeTrackerDraft.effects",
-				"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; }",
+				"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; gemini?: boolean; }",
 				"required": true
 			},
 			{
 				"name": "submitClaudeTrackerDraft.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "trackerClaudeAuthProblem.trackerBin",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerClaudeAuthProblem.command",
+				"type": "TrackerManagedCommand",
+				"required": true
+			},
+			{
+				"name": "trackerClaudeAuthProblem.signal",
 				"type": "AbortSignal",
 				"required": true
 			},
@@ -380,21 +399,6 @@
 				"required": true
 			},
 			{
-				"name": "trackerClaudeAuthProblem.trackerBin",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "trackerClaudeAuthProblem.command",
-				"type": "TrackerManagedCommand",
-				"required": true
-			},
-			{
-				"name": "trackerClaudeAuthProblem.signal",
-				"type": "AbortSignal",
-				"required": true
-			},
-			{
 				"name": "trackerManagedResume.stateDirectory",
 				"type": "string",
 				"required": true
@@ -422,6 +426,16 @@
 			{
 				"name": "resumedProviderCommand.crashed",
 				"type": "{ session: string; briefPath: string }",
+				"required": true
+			},
+			{
+				"name": "managedSessionListing.tmux",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "managedSessionListing.signal",
+				"type": "AbortSignal",
 				"required": true
 			},
 			{
@@ -978,7 +992,7 @@
 					},
 					{
 						"name": "submitClaudeTrackerDraft.effects",
-						"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; }",
+						"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; gemini?: boolean; }",
 						"required": true
 					},
 					{
@@ -991,6 +1005,34 @@
 					{
 						"name": "submitClaudeTrackerDraft",
 						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerClaudeAuthProblem",
+				"inputs": [
+					{
+						"name": "trackerClaudeAuthProblem.trackerBin",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerClaudeAuthProblem.command",
+						"type": "TrackerManagedCommand",
+						"required": true
+					},
+					{
+						"name": "trackerClaudeAuthProblem.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerClaudeAuthProblem",
+						"type": "Promise<ClaudeStartupFailure | undefined>"
 					}
 				],
 				"errors": [],
@@ -1370,34 +1412,6 @@
 				"errorStatus": "none-found"
 			},
 			{
-				"name": "trackerClaudeAuthProblem",
-				"inputs": [
-					{
-						"name": "trackerClaudeAuthProblem.trackerBin",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "trackerClaudeAuthProblem.command",
-						"type": "TrackerManagedCommand",
-						"required": true
-					},
-					{
-						"name": "trackerClaudeAuthProblem.signal",
-						"type": "AbortSignal",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "trackerClaudeAuthProblem",
-						"type": "Promise<ClaudeStartupFailure | undefined>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "trackerManagedResume",
 				"inputs": [
 					{
@@ -1452,6 +1466,29 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "managedSessionListing",
+				"inputs": [
+					{
+						"name": "managedSessionListing.tmux",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "managedSessionListing.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "managedSessionListing",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "trackerManagedVerification",
@@ -2119,6 +2156,11 @@
 		},
 		{
 			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-claude-startup-phase",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-claude-trust",
 			"via": "import",
 			"origin": "derived"
 		},

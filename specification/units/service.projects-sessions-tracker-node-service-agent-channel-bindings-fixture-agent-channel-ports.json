@@ -1,0 +1,93 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-node-service-agent-channel-bindings-fixture-agent-channel-ports",
+	"uid": "u_g5v5aaeo2w",
+	"kind": "service",
+	"title": "fixtureAgentChannelPorts",
+	"responsibility": "Owns the fixtureAgentChannelPorts service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-node-service/agent-channel-bindings/fixtureAgentChannelPorts.ts"
+		],
+		"symbols": ["fixtureAgentChannelPorts"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "fixtureAgentChannelPorts.config",
+				"type": "AgentChannelConfig",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "fixtureAgentChannelPorts",
+				"type": "Omit<AgentChannelHostPorts, 'publishDraft'>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "fixtureAgentChannelPorts",
+				"inputs": [
+					{
+						"name": "fixtureAgentChannelPorts.config",
+						"type": "AgentChannelConfig",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fixtureAgentChannelPorts",
+						"type": "Omit<AgentChannelHostPorts, 'publishDraft'>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-platform-adapter-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel-host",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-agent-channel-config",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-node-service/agent-channel-bindings/fixtureAgentChannelPorts.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-node-service/agent-channel-bindings/fixtureAgentChannelPorts.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

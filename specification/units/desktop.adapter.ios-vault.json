@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-vault",
+	"uid": "u_3c2tx6sa34",
+	"kind": "adapter",
+	"title": "VaultApprovalCrypto",
+	"responsibility": "Owns the VaultApprovalCrypto integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/ios/App/App/Vault/VaultApprovalCrypto.swift",
+			"packages/desktop/ios/App/App/Vault/VaultApprovalRequest.swift",
+			"packages/desktop/ios/App/App/Vault/VaultLegacyAdd.swift"
+		],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/Vault/VaultApprovalCrypto.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/Vault/VaultApprovalCrypto.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

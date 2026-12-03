@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { getPriority, homedir, hostname } from 'node:os';
-import { join, relative } from 'node:path';
+import { delimiter, join, relative } from 'node:path';
 
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import type { CheckPlan } from './sharedCheck.types';
@@ -29,14 +29,29 @@ export function allowsE2e(): boolean {
 }
 
 export function backgroundArguments(args: string[]): string[] {
-	const priority = process.platform === 'darwin' ? ['/usr/sbin/taskpolicy', '-b'] : [];
+	// Keep background QoS (E-core pinning + throttled I/O) for interactive Macs, not the dedicated runner.
+	const priority =
+		process.platform === 'darwin' && !allowsE2e() ? ['/usr/sbin/taskpolicy', '-b'] : [];
 	return ['-n', String(Math.max(0, 10 - getPriority())), ...priority, ...args];
 }
 
 export function checkEnvironment(env: Record<string, string | undefined>) {
 	const allowed =
 		/^(?:PATH|HOME|TMPDIR|TMP|TEMP|USER|SHELL|TERM|LANG|TZ|CI|DISPLAY|XAUTHORITY|DEVELOPER_DIR|RUSTUP_TOOLCHAIN|CARGO_HOME|RUSTUP_HOME|BUN_INSTALL_CACHE_DIR|PLAYWRIGHT_BROWSERS_PATH|LC_\w+|HARNESS_RESOURCE_\w+|HARNESS_RESOURCES_HOME|HARNESS_DEBT_RATCHET_BASE)$/;
-	return Object.fromEntries(Object.entries(env).filter(([name]) => allowed.test(name)));
+	const filtered = Object.fromEntries(Object.entries(env).filter(([name]) => allowed.test(name)));
+	const home = filtered.HOME || homedir();
+	const entries = (filtered.PATH ?? '').split(delimiter).filter(Boolean);
+	const toolchainBins = [
+		filtered.CARGO_HOME ? join(filtered.CARGO_HOME, 'bin') : join(home, '.cargo', 'bin'),
+		join(home, '.bun', 'bin'),
+		'/opt/homebrew/bin',
+		'/usr/local/bin'
+	];
+	for (const dir of toolchainBins) {
+		if (!entries.includes(dir) && existsSync(dir)) entries.push(dir);
+	}
+	if (entries.length) filtered.PATH = entries.join(delimiter);
+	return filtered;
 }
 
 export function checkTypeConfig(root: string, cwd: string, files: string[]): string {

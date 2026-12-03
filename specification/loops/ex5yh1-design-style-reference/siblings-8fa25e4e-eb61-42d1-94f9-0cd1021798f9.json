@@ -1,0 +1,950 @@
+{
+	"schemaVersion": 1,
+	"revision": "d914c3c1cd6d46b4aa92cc694849d8336fce0aca",
+	"bugClass": {
+		"id": "reference-role-conflation",
+		"title": "Reference image conflates style and content",
+		"cause": "A single reference image is treated as both a style guide and a content/layout source. The generation request demands close matching to the image, and validation compares rendered regions or fills against it, so a style-only or content-only reference reproduces the old screen instead of applying only its intended role.",
+		"criteria": "Classify a site when its image-reference flow can independently fail in either of these ways: (1) a reference intended only to guide visual style is also used to reproduce its depicted content or layout; or (2) a reference intended only to provide content is also used to copy its visual style. Evidence may appear in request construction that asks for close image matching, in region-by-region visual checks against the reference, or in both. Mere use of reference images without conflating their roles does not qualify.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "--reference",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "referenceImage",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "reference_image",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "imageReference",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "match the reference",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "referenceImageUrl",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "regionByRegion",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "pixelmatch(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "toHaveScreenshot(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "backgroundColor",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "compareImages",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "matchImageSnapshot",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "toHaveScreenshot",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "generateImage",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "renderImage",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"reference",
+			"style",
+			"content",
+			"layout",
+			"image",
+			"screenshot",
+			"prompt",
+			"region",
+			"fill"
+		],
+		"pathHints": [
+			{
+				"contains": "src/commands/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -4
+			},
+			{
+				"contains": "test/services/",
+				"weight": -4
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -4
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10817,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "3da67e224c691fc43b9e",
+			"path": "src/commands/development-tooling/build-command/designReferenceDefects.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 66–78 inspect whether elements have a fill or border and compare chip text geometry with neighboring text. The excerpt shows a visual defect checker, but does not establish that checks compare rendered regions or fills against a reference image, or how this code is triggered."
+		},
+		{
+			"id": "c8d4cdd5beb1aa878d05",
+			"path": "src/commands/development-tooling/build-command/designReferenceOverlaps.ts",
+			"line": 76,
+			"lastLine": 76,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 64–76 identify text spilling beyond its nearest filled or bordered box. The excerpt shows a layout check, but does not establish reference-image comparison or a conflated style/content role, or how this code is triggered."
+		},
+		{
+			"id": "5e4517701106793813c2",
+			"path": "test/support/design-reference-run.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The test helper passes two seeded pictures through `--reference` (line 38), but this excerpt shows neither how those references are used nor any role conflation or close-match validation."
+		},
+		{
+			"id": "a80649990e15fbe59656",
+			"path": "src/commands/development-tooling/build-command/designStyleInputs.ts",
+			"line": 28,
+			"lastLine": 31,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`designStyleInputs.ts:22–30` rejects mixing `--reference` with style/content inputs and says reference redraws its pictures; `--style` is for look and `--content` for contents. This guard prevents the cited role conflation before a model call."
+		},
+		{
+			"id": "8a3530715616c70498e8",
+			"path": "src/commands/development-tooling/BuildCommand.ts",
+			"line": 86,
+			"lastLine": 86,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`BuildCommand.ts:80–86` assigns distinct CLI descriptions: `--reference` redraws approved pictures, `--style` supplies look only, and `--content` supplies content only. The visible interface distinguishes the roles."
+		},
+		{
+			"id": "2f014e5960307e8cae43",
+			"path": "scripts/score-build-plan.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`score-build-plan.ts:10–11` uses `--reference` for a handwritten plan JSON and separately accepts reference crops and generated output. The excerpt shows artifact scoring inputs, not image-reference generation or visual matching."
+		},
+		{
+			"id": "2947507ec5c8899e58b6",
+			"path": "scripts/score-design-plan.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`score-design-plan.ts:14–26` parses `--reference` as a design rubric JSON and compares artifact hashes for an optional review file. The excerpt shows rubric scoring, not conflated image-reference roles."
+		},
+		{
+			"id": "047bf347193bcda07b68",
+			"path": "test/design-references.test.ts",
+			"line": 193,
+			"lastLine": 199,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`design-references.test.ts:193–199` checks that invalid or incompatible reference, style, content, and model inputs are refused before model calls; it also expects `--style` without `--content` to fail. This is evidence of input guards, not role conflation."
+		},
+		{
+			"id": "1579b5a18b2cb36c959a",
+			"path": "test/design-references.test.ts",
+			"line": 211,
+			"lastLine": 212,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 199–212 are refusal tests. They assert that `--reference` redraws its pictures and that invalid options or missing approved designs are rejected; no conflation mechanism is shown in this excerpt."
+		},
+		{
+			"id": "358005d23d677a02c32a",
+			"path": "packages/desktop/test/examples/desktop.model.game-desktop-bridge-types.test.ts",
+			"line": 12,
+			"lastLine": 14,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "imageReference",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`desktop.model.game-desktop-bridge-types.test.ts:7–14` exercises a bridge image reader and checks its returned path string. It shows no generation prompt or reference-image role handling."
+		},
+		{
+			"id": "6fea5b859322b32fbff6",
+			"path": "src/commands/development-tooling/build-command/designReferenceDefects.ts",
+			"line": 52,
+			"lastLine": 60,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`designReferenceDefects.ts:40–60` counts visible DOM boxes and extracts computed style fields such as background color. The excerpt does not use a reference image or compare rendered regions against one."
+		},
+		{
+			"id": "862fe79c1d83bb800734",
+			"path": "src/commands/development-tooling/build-command/designReferenceOverlaps.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 3–20 inspect computed background fills and text overlap in a page; no reference image is supplied or compared, so this is a separate visual-layout check."
+		},
+		{
+			"id": "bf54b45693b0f127556a",
+			"path": "test/score-build-plan.test.ts",
+			"line": 134,
+			"lastLine": 136,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 122–136 pass JSON scorer inputs using `--reference` and `--reference-crops`; the excerpt concerns reporting build-plan scores, with no image generation request or rendered-region comparison."
+		},
+		{
+			"id": "88d5e1d33ef7ad1581e0",
+			"path": "test/score-design-plan.test.ts",
+			"line": 117,
+			"lastLine": 117,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 105–117 invoke a scoring CLI with a JSON design reference and generated/review inputs; this is report replay, not evidence of image references being conflated during generation or validation."
+		},
+		{
+			"id": "0082dd6710aa9ea1e738",
+			"path": "packages/desktop/test/examples/desktop.model.game-desktop-bridge-types.test.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "imageReference",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 15–27 test a desktop bridge image reader and return an `imageReference` value. The excerpt shows image reading, not a generation request or validation that conflates content and style."
+		},
+		{
+			"id": "76292594248bc89b046b",
+			"path": "test/score-build-plan.test.ts",
+			"line": 218,
+			"lastLine": 218,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At test/score-build-plan.test.ts:218, '--reference' appears only in a test asserting that missing scorer input paths are rejected. This does not show an image reference being used to guide style or content."
+		},
+		{
+			"id": "275063e7887d83bb2cac",
+			"path": "test/score-design-plan.test.ts",
+			"line": 130,
+			"lastLine": 130,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--reference",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At test/score-design-plan.test.ts:130, '--reference' is part of an assertion that scorer input paths are required. The excerpt provides no image-generation or visual-matching behavior."
+		},
+		{
+			"id": "f1c5d09e9e764cfe4fa4",
+			"path": "src/commands/development-tooling/build-command/designReferenceDefects.ts",
+			"line": 20,
+			"lastLine": 27,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At src/commands/development-tooling/build-command/designReferenceDefects.ts:8-27, the code checks rendered elements for small, empty, square icon-like boxes using size, border, radius, and visibility guards. It does not read or compare a reference image."
+		},
+		{
+			"id": "9c852691c413158c32a6",
+			"path": "packages/desktop/test/cli-integration.test.ts",
+			"line": 54,
+			"lastLine": 61,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "generateImage",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`cli-integration.test.ts:48–61` checks image generation with a local reference and verifies that it is transmitted as a `localImage`. The excerpt shows no instruction to match its style or content and no visual comparison against it."
+		},
+		{
+			"id": "a42ad30b418112161c2d",
+			"path": "packages/desktop/scripts/ios-acceptance-layout.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 7–19 measure safe-area coverage, footer layout, and horizontal fit from the live page; no reference image or reference-based validation is involved."
+		},
+		{
+			"id": "dfb02cddda8a4d21eaab",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
+			"line": 165,
+			"lastLine": 165,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 153–165 configure a desktop BrowserWindow and its canvas background color; there is no image-reference flow."
+		},
+		{
+			"id": "407408c9886c92a3e3e2",
+			"path": "packages/desktop/tests/e2e/ui-catalog-filters.spec.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 35–47 check distinct computed fills for buttons and a dialog in an interaction test; no reference image is used or matched."
+		},
+		{
+			"id": "21c50904c518f9650c0f",
+			"path": "packages/desktop/tests/e2e/ui-composer.spec.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 28–40 probe rendered CSS colors and open a design conversation; the excerpt contains no reference image use or image comparison."
+		},
+		{
+			"id": "dc48c7f9c0f7f46f8c05",
+			"path": "packages/hub/tests/e2e/hub-dock.spec.ts",
+			"line": 102,
+			"lastLine": 102,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 90–102 show an optional screenshot capture and a canvas reading of the dock's computed background color, plus an overflow assertion. No reference image is supplied or used to guide content/style, and no comparison to a reference is visible."
+		},
+		{
+			"id": "dae5e62307cd004bbf44",
+			"path": "packages/desktop/capacitor.config.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 2–16 configure the Capacitor shell's static build, including a fixed backgroundColor. There is no reference-image flow or image matching."
+		},
+		{
+			"id": "c5d7177e9c97b44a35a8",
+			"path": "packages/desktop/ios/App/App/HarnessAppearance.swift",
+			"line": 40,
+			"lastLine": 42,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 28–42 observe the web view's theme color and paint the shell background and interface style accordingly. This is theme handling; no reference image is used."
+		},
+		{
+			"id": "c0ad72c5bb773842fc8e",
+			"path": "packages/hub/tests/e2e/hosted-home.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 23–35 calculate text contrast and page-background lightness from computed colors. No reference image or reference-based validation appears."
+		},
+		{
+			"id": "81562121a935972d0ac7",
+			"path": "packages/reports/tests/e2e/support/component-previews/scrollbarReviewAssertions.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 11–23 inspect screenshot pixels for a scrollbar thumb matching its computed CSS color. This compares rendered pixels to a CSS color, not to a reference image for style or content."
+		},
+		{
+			"id": "5fbeada43fb526da9157",
+			"path": "packages/reports/tests/e2e/support/projectOverviewAssertions.ts",
+			"line": 142,
+			"lastLine": 142,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 130–142 compute text/background contrast from computed styles of visible nodes. There is no image-reference input or comparison."
+		},
+		{
+			"id": "715236732fce840485a8",
+			"path": "packages/desktop/tests/e2e/ui-composer.spec.ts",
+			"line": 149,
+			"lastLine": 149,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At packages/desktop/tests/e2e/ui-composer.spec.ts:137-149, the test reads computed colors from UI options after selecting one. This is an interaction-state check, with no image reference or reference-based content/style comparison."
+		},
+		{
+			"id": "98952beb852d4cc05f9a",
+			"path": "packages/desktop/tests/e2e/ui-composer.spec.ts",
+			"line": 187,
+			"lastLine": 187,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At packages/desktop/tests/e2e/ui-composer.spec.ts:175-187, the test asserts option colors and the single-option case. It shows UI color checks and a limiting one-option condition, not conflated image-reference roles."
+		},
+		{
+			"id": "dbe44e2906568ef1a0ca",
+			"path": "packages/hub/tests/e2e/hosted-home.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At packages/hub/tests/e2e/hosted-home.ts:32-44, the helper calculates text-to-background contrast and page background lightness from rendered CSS. No reference image is used for generation or validation."
+		},
+		{
+			"id": "71a962d0322604f55f32",
+			"path": "packages/hub/tests/e2e/hub-appearance.spec.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 34–46 record the document theme and background color at first paint and optionally capture a screenshot. They do not use an image reference to guide or validate the page."
+		},
+		{
+			"id": "b859633d8f7056409e9b",
+			"path": "packages/hub/tests/e2e/hub-home-board.spec.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 61–73 exercise board-card hover, click, panel visibility, and heading behavior; the computed card background is checked for interaction changes. No reference image is present."
+		},
+		{
+			"id": "eed18697d7bf5efb9bef",
+			"path": "packages/reports/tests/e2e/support/component-previews/catalogControlsChecks.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 39–43, the test reads computed text and background colors for the provider button and asserts they differ. It has no image reference or generation/matching flow, so the reference-role conflation mechanism is absent."
+		},
+		{
+			"id": "60a09a75dbf240cf228c",
+			"path": "packages/reports/tests/e2e/support/component-previews/consoleChatActions.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 71–79, the check compares computed styles of selected and unselected picker buttons. It is a UI assertion with no reference image or image-matching request."
+		},
+		{
+			"id": "c6331d5aa84cff47d559",
+			"path": "packages/reports/tests/e2e/support/shellChecks.ts",
+			"line": 132,
+			"lastLine": 132,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 126–132, the helper checks document scroll width and reads a pseudo-element’s underline color. No image reference is used for style or content matching."
+		},
+		{
+			"id": "2bfb416881e871169a6c",
+			"path": "packages/reports/tests/e2e/support/shellGeometry.ts",
+			"line": 74,
+			"lastLine": 74,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 62–74, the helper measures element geometry and a divider pseudo-element’s color, then asserts layout relationships. This is a direct geometry check, not image-reference matching."
+		},
+		{
+			"id": "2fac847ede61d82cd2ba",
+			"path": "packages/reports/tests/e2e/explorer-shell-verification-chip.spec.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 24–36, the test probes computed colors and inspects painted descendants of a verification mark. It contains no reference image or request to reproduce one."
+		},
+		{
+			"id": "524268d1cad270c94301",
+			"path": "packages/reports/tests/e2e/support/component-previews/reportPreviewAssertions.ts",
+			"line": 157,
+			"lastLine": 157,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 145–157, the helper compares disclosure paint before and after hover. The visible mechanism is a state-style assertion, with no image reference flow."
+		},
+		{
+			"id": "32e05db18998b30246b8",
+			"path": "packages/reports/tests/e2e/support/component-previews/shellVisualReviewAssertions.ts",
+			"line": 176,
+			"lastLine": 177,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 164–177, the helper checks tab overflow and scrollbar cue colors. It tests rendered UI properties without using a reference image."
+		},
+		{
+			"id": "34b26d1fdd59db7df81a",
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-audio.spec.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At lines 19–31, the test clicks the Audio tab and asserts its active indicator is visible. The interaction is followed by style checks, but no image reference is involved, so there is no style/content role conflation."
+		},
+		{
+			"id": "ea766d269bdaed42365d",
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-base-3.spec.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 27–39 inspect a stylesheet rule, root background color, font readiness, and capture shell screenshots. No image-reference flow or reference matching is shown."
+		},
+		{
+			"id": "84f5336ea36c1bef565f",
+			"path": "test/support/weakText.ts",
+			"line": 31,
+			"lastLine": 36,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 19–36 calculate text contrast from computed fills and ancestor backgrounds. This is a contrast helper; no reference image input or comparison appears."
+		},
+		{
+			"id": "5e349c581099eb11b815",
+			"path": "packages/reports/test/entityPreviewModels.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 6–18 compare model and helper card appearance across navigation states using computed CSS. No reference image is used."
+		},
+		{
+			"id": "babd08482ff586ad2459",
+			"path": "test/services/verification-evidence/native-video-recorder.test.ts",
+			"line": 54,
+			"lastLine": 59,
+			"score": -4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 42–59 exercise button hover and manually set background colors before recording states. This tests UI state capture, with no image-reference flow."
+		},
+		{
+			"id": "d64329e0d8d6ed0639a9",
+			"path": "test/services/verification-evidence/native-video-recorder.test.ts",
+			"line": 64,
+			"lastLine": 68,
+			"score": -4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "backgroundColor",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At test/services/verification-evidence/native-video-recorder.test.ts:52-68, the test directly changes a button's background color and checks computed styles while recording states. This is unrelated to image references."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/reference-role-conflation.json"
+}

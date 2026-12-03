@@ -1,0 +1,307 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-personal-workspace",
+	"uid": "u_mlqcgyt3o4",
+	"kind": "component",
+	"title": "HubPersonalWorkspace",
+	"responsibility": "Coordinates the multi-page Hub personal workspace shell, persisted scope state, scoped reply and agent views, calendar reminders, reply drawer, and chat overlay.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.projects-sessions-hub-home-quota",
+			"reports.component.projects-sessions-hub-home-hub-calendar-page",
+			"reports.component.projects-sessions-hub-home-hub-home-agents-section",
+			"reports.component.projects-sessions-hub-home-hub-home-usage",
+			"reports.component.projects-sessions-hub-home-hub-pages-shell",
+			"reports.component.projects-sessions-hub-home-hub-personal-agents-view",
+			"reports.component.projects-sessions-hub-home-hub-personal-board-view",
+			"reports.component.projects-sessions-hub-home-hub-personal-chat-overlay",
+			"reports.component.projects-sessions-hub-home-hub-reply-detail",
+			"reports.component.projects-sessions-hub-home-hub-reply-list-card",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte"
+		],
+		"symbols": [
+			"HubPersonalWorkspace",
+			"showWorkTasks",
+			"HubPersonalWorkspace.computers",
+			"HubPersonalWorkspace.quota"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubPersonalWorkspace.view",
+				"type": "HomeView",
+				"required": true,
+				"description": "Home view snapshot providing agents, computers, quota, and clock data."
+			},
+			{
+				"name": "HubPersonalWorkspace.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": false,
+				"default": null,
+				"description": "Optional personal workspace snapshot supplying drafts, messages, agents, chess state, and scope. Defaults to null."
+			},
+			{
+				"name": "HubPersonalWorkspace.actions",
+				"type": "PersonalWorkspaceActions",
+				"required": true,
+				"description": "Workspace action handlers for scope updates, drafts, chat messages, agents, and reminders."
+			},
+			{
+				"name": "HubPersonalWorkspace.open",
+				"type": "OpenHomeSection",
+				"required": true,
+				"description": "Callback to open legacy Home sections such as projects, scheduled, or plans."
+			},
+			{
+				"name": "HubPersonalWorkspace.send",
+				"type": "SendHomeChat",
+				"required": true,
+				"description": "Callback to send Home chat messages and ask responses."
+			},
+			{
+				"name": "HubPersonalWorkspace.receipt",
+				"type": "(id: string) => Promise<HomeChatReceipt>",
+				"required": true,
+				"description": "Async callback to fetch delivery receipts for sent Home messages."
+			},
+			{
+				"name": "HubPersonalWorkspace.initialPage",
+				"type": "HubPageId",
+				"required": false,
+				"default": "home",
+				"description": "Initial Hub page displayed before user navigation. Defaults to 'home'."
+			},
+			{
+				"name": "HubPersonalWorkspace.header",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubPersonalWorkspace.status",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubPersonalWorkspace.accountPanel",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet rendered inside the Settings page section. Defaults to undefined."
+			},
+			{
+				"name": "HubPersonalWorkspace.onOpenVault",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback to open the Vault modal from shell navigation. Defaults to undefined."
+			},
+			{
+				"name": "HubPersonalWorkspace.vaultPending",
+				"type": "number",
+				"required": false,
+				"default": 0,
+				"description": "Count of pending vault items shown as a badge when greater than zero. Defaults to 0."
+			},
+			{
+				"name": "HubPersonalWorkspace.vaultError",
+				"type": "string",
+				"required": false,
+				"default": "",
+				"description": "Vault error message forwarded to HubPagesShell for alert display. Defaults to \"\"."
+			},
+			{
+				"name": "HubPersonalWorkspace.pageOverrides",
+				"type": "Partial<Record<HubPageId, Snippet<[{ scope: HubScope }]>>>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Replaces the body of the named page inside the shell, given the current scope. Defaults to none: every page renders its own view."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubPersonalWorkspace",
+				"type": "markup",
+				"description": "Complete Hub workspace shell with page views, Needs you home section, quota widgets, reply drawer, and agent chat overlay."
+			},
+			{
+				"name": "showWorkTasks",
+				"type": "void",
+				"description": "Exported component method that widens a 'personal' scope to 'both' and navigates to the Tasks page."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "showWorkTasks",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "showWorkTasks",
+						"type": "void",
+						"description": "Exported component method that widens a 'personal' scope to 'both' and navigates to the Tasks page."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubPersonalWorkspace.computers",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubPersonalWorkspace.computers",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubPersonalWorkspace.quota",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubPersonalWorkspace.quota",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.projects-sessions-hub-home-quota",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-calendar-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-agents-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-usage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-pages-shell",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-personal-agents-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-personal-board-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-personal-chat-overlay",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-reply-detail",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-reply-list-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace-navigation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

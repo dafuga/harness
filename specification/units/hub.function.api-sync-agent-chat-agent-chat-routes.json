@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-agent-chat-agent-chat-routes",
+	"uid": "u_rt7zcprrmy",
+	"kind": "function",
+	"title": "agentChatRoutes",
+	"responsibility": "Owns the agentChatRoutes shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatRoutes.ts"],
+		"symbols": ["serveAgentChat"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "serveAgentChat.call",
+				"type": "SyncCall",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "serveAgentChat",
+				"type": "Promise<Response>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "serveAgentChat",
+				"inputs": [
+					{
+						"name": "serveAgentChat.call",
+						"type": "SyncCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveAgentChat",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-call-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-messages",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-threads",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatRoutes.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatRoutes.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

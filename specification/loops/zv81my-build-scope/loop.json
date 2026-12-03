@@ -1,0 +1,65 @@
+{
+	"name": "zv81my-build-scope",
+	"goal": "harness build task brief names only the files the worker may write",
+	"createdAt": "2026-12-02T21:59:16.765Z",
+	"updatedAt": "2026-12-02T22:04:22.907Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-02T22:02:18.512Z",
+			"evidence": "Opus workers wrote ListCard.svelte and listDetail.css; worker refused writes outside module because the brief allowed private components beside the page."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-02T22:02:47.748Z",
+			"evidence": "build-task-input.test.ts checked plan facts in the brief but not the writable file scope; now asserts the brief names only target and test."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-02T22:03:17.704Z",
+			"evidence": "red at a511d28c6: expected brief to contain 'Write only packages/hub/src/routes/li...'"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-02T22:03:48.139Z",
+			"evidence": "12e5209bd brief names only target and test, keeps page markup in the page"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T22:04:22.907Z",
+			"evidence": "green at 12e5209bd, same command"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

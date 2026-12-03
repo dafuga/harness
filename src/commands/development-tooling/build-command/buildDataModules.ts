@@ -1,8 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import type { DataBinding } from './buildDataModules.types';
 import { ExpectedCliError } from '../../../core/errors';
 import type { ContractEntry } from '../contracts-command/contracts.types';
-
-type DataBinding = { name: string; description: string; usedBy?: string[] };
 
 export function buildDataModules(
 	entries: ContractEntry[],

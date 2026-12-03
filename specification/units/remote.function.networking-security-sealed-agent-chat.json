@@ -1,0 +1,249 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-sealed-agent-chat",
+	"uid": "u_tmwnecp7dj",
+	"kind": "function",
+	"title": "sealedAgentChat",
+	"responsibility": "Derive opaque chat and message IDs, then validate, seal and open the selected conversation rows with the verified scope keys.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/sealedAgentChat.ts",
+			"packages/remote/src/utils/networking-security/sealedAgentChat.types.ts"
+		],
+		"symbols": [
+			"sealedAgentChatId",
+			"sealedAgentChat",
+			"openSealedAgentChat",
+			"AgentChatContent",
+			"AgentChatMessage",
+			"SealedAgentChatMessage",
+			"AgentChatDelivery",
+			"SealedAgentChatRow",
+			"AgentChatMessagePage",
+			"AgentChatPageCursor",
+			"AgentChatTransport",
+			"AgentChatPayload"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "sealedAgentChatId.keys",
+				"type": "ScopeKeys",
+				"required": true,
+				"description": "Verified chat scope keys for the record’s epoch."
+			},
+			{
+				"name": "sealedAgentChatId.conversation",
+				"type": "string",
+				"required": true,
+				"description": "The local conversation identifier used in opaque ID derivation."
+			},
+			{
+				"name": "sealedAgentChat.keys",
+				"type": "ScopeKeys",
+				"required": true,
+				"description": "Verified chat scope keys for the record’s epoch."
+			},
+			{
+				"name": "sealedAgentChat.chatId",
+				"type": "string",
+				"required": true,
+				"description": "The opaque ID of the conversation receiving or displaying this row."
+			},
+			{
+				"name": "sealedAgentChat.message",
+				"type": "AgentChatMessage",
+				"required": true,
+				"description": "A Daniel-facing row with a stable local message ID, timestamp, optional recipient and allowed content."
+			},
+			{
+				"name": "openSealedAgentChat.keys",
+				"type": "ScopeKeys",
+				"required": true,
+				"description": "Verified chat scope keys for the record’s epoch."
+			},
+			{
+				"name": "openSealedAgentChat.chatId",
+				"type": "string",
+				"required": true,
+				"description": "The opaque ID of the conversation receiving or displaying this row."
+			},
+			{
+				"name": "openSealedAgentChat.record",
+				"type": "SealedAgentChatMessage",
+				"required": true,
+				"description": "The sealed row and its opaque routing identifiers, read from storage or received over the network."
+			}
+		],
+		"outputs": [
+			{
+				"name": "sealedAgentChatId",
+				"type": "Promise<string>",
+				"description": "The chat’s opaque HMAC identifier, stable across scope key rotations."
+			},
+			{
+				"name": "sealedAgentChat",
+				"type": "Promise<SealedAgentChatMessage>",
+				"description": "The opaque chat ID, message ID and authenticated ciphertext envelope."
+			},
+			{
+				"name": "openSealedAgentChat",
+				"type": "Promise<AgentChatMessage>",
+				"description": "The authenticated conversation row with validated content and timestamp."
+			}
+		],
+		"errors": [
+			{
+				"name": "SealedError",
+				"type": "thrown",
+				"description": "The chat row, route, opaque ID, scope or revision failed validation or record authentication."
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "sealedAgentChatId",
+				"inputs": [
+					{
+						"name": "sealedAgentChatId.keys",
+						"type": "ScopeKeys",
+						"required": true,
+						"description": "Verified chat scope keys for the record’s epoch."
+					},
+					{
+						"name": "sealedAgentChatId.conversation",
+						"type": "string",
+						"required": true,
+						"description": "The local conversation identifier used in opaque ID derivation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sealedAgentChatId",
+						"type": "Promise<string>",
+						"description": "The chat’s opaque HMAC identifier, stable across scope key rotations."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sealedAgentChat",
+				"inputs": [
+					{
+						"name": "sealedAgentChat.keys",
+						"type": "ScopeKeys",
+						"required": true,
+						"description": "Verified chat scope keys for the record’s epoch."
+					},
+					{
+						"name": "sealedAgentChat.chatId",
+						"type": "string",
+						"required": true,
+						"description": "The opaque ID of the conversation receiving or displaying this row."
+					},
+					{
+						"name": "sealedAgentChat.message",
+						"type": "AgentChatMessage",
+						"required": true,
+						"description": "A Daniel-facing row with a stable local message ID, timestamp, optional recipient and allowed content."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sealedAgentChat",
+						"type": "Promise<SealedAgentChatMessage>",
+						"description": "The opaque chat ID, message ID and authenticated ciphertext envelope."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "openSealedAgentChat",
+				"inputs": [
+					{
+						"name": "openSealedAgentChat.keys",
+						"type": "ScopeKeys",
+						"required": true,
+						"description": "Verified chat scope keys for the record’s epoch."
+					},
+					{
+						"name": "openSealedAgentChat.chatId",
+						"type": "string",
+						"required": true,
+						"description": "The opaque ID of the conversation receiving or displaying this row."
+					},
+					{
+						"name": "openSealedAgentChat.record",
+						"type": "SealedAgentChatMessage",
+						"required": true,
+						"description": "The sealed row and its opaque routing identifiers, read from storage or received over the network."
+					}
+				],
+				"outputs": [
+					{
+						"name": "openSealedAgentChat",
+						"type": "Promise<AgentChatMessage>",
+						"description": "The authenticated conversation row with validated content and timestamp."
+					}
+				],
+				"errors": [
+					{
+						"name": "SealedError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.function.networking-security-sealed-record",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.function.networking-security-sealed-scope-keys",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.function.remote-bytes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-sealed-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-sealed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/sealedAgentChat.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/sealedAgentChat.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

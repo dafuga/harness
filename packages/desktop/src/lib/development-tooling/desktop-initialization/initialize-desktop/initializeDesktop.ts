@@ -1,4 +1,5 @@
 // @harness-uid u_3en7p2purk
+import { registerMacDictation } from '../../speech-dictation/registerMacDictation';
 import type { Backend } from './initializeDesktop.types';
 import { NativeConnectionService } from '../NativeConnectionService';
 import { ProjectRegistryService } from '../../../../services/projects-sessions/ProjectRegistryService';
@@ -27,7 +28,7 @@ import { trustedSender } from './trustedSender';
 import { prepareDesktopStorage, preserveMacProfile } from './macSafeStorage';
 import { guardDesktopNavigation } from './guardDesktopNavigation';
 import { followAppTheme } from './followAppTheme';
-import { appThemeCanvas } from '../../../../../../reports/src/utils/shared-primitives/appTheme';
+import { appThemeCanvas } from '$reports/utils/shared-primitives/readAppTheme';
 
 protocol.registerSchemesAsPrivileged([
 	{ scheme: 'harness', privileges: { standard: true, secure: true, supportFetchAPI: true } }
@@ -58,6 +59,7 @@ export async function initializeDesktop(): Promise<BrowserWindow | null> {
 		rendererAssets(assets, request.url, `ws://127.0.0.1:${port}`)
 	);
 	desktopIpc(ipcMain, (event) => bootstrap(backend, event));
+	registerMacDictation(() => windows.current?.window);
 	appLifecycle(backend);
 
 	return openWindow(backend);

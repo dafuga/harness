@@ -1,0 +1,176 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-agent-channel",
+	"uid": "u_ywjlop2os6",
+	"kind": "service",
+	"title": "AgentChannelService",
+	"responsibility": "Owns the AgentChannelService service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/agents-providers/AgentChannelService.ts",
+			"src/services/agents-providers/AgentChannelService.types.ts"
+		],
+		"symbols": [
+			"AgentChannelService",
+			"AgentChannelService.constructor",
+			"AgentChannelService.receive",
+			"AgentChannelService.run",
+			"AgentChannelSource",
+			"AgentChannelQuietHours",
+			"AgentChannelBinding",
+			"AgentChannelTurn",
+			"AgentChannelReply",
+			"AgentChannelOptions"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "AgentChannelService.constructor.options",
+				"type": "AgentChannelOptions",
+				"required": true
+			},
+			{
+				"name": "AgentChannelService.receive.source",
+				"type": "AgentChannelSource",
+				"required": true
+			},
+			{
+				"name": "AgentChannelService.receive.event",
+				"type": "PlatformEvent",
+				"required": true
+			},
+			{
+				"name": "AgentChannelService.run.turn",
+				"type": "AgentChannelTurn",
+				"required": true
+			},
+			{
+				"name": "AgentChannelService.run.signal",
+				"type": "AbortSignal",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "AgentChannelService.receive",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "AgentChannelService.run",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "AgentChannelService.receive",
+				"inputs": [
+					{
+						"name": "AgentChannelService.receive.source",
+						"type": "AgentChannelSource",
+						"required": true
+					},
+					{
+						"name": "AgentChannelService.receive.event",
+						"type": "PlatformEvent",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelService.receive",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelService.run",
+				"inputs": [
+					{
+						"name": "AgentChannelService.run.turn",
+						"type": "AgentChannelTurn",
+						"required": true
+					},
+					{
+						"name": "AgentChannelService.run.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelService.run",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "AgentChannelService.constructor",
+				"inputs": [
+					{
+						"name": "AgentChannelService.constructor.options",
+						"type": "AgentChannelOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-platform-adapter-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-redact-secrets",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel-service-channel-policy",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/AgentChannelService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/AgentChannelService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

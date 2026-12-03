@@ -49,12 +49,50 @@ test('unitIdentity derives kind and name from Harness scaffold folders', () => {
 	return assertIdentityEntries();
 });
 
+test('unitIdentity names route helpers by route path and Capacitor Swift by feature folder', () => {
+	const cases: Array<[string, string | undefined]> = [
+		['src/routes/api/hub-home/handleHome.ts', 'function.api-hub-home-handle-home'],
+		['src/routes/api/push/pushPolicy.types.ts', 'function.api-push-push-policy-types'],
+		['src/routes/browserApi.ts', 'function.browser-api'],
+		['src/routes/api/sync/syncHttp.server.ts', 'function.api-sync-sync-http'],
+		[
+			'src/routes/api/[...path]/hub-api-controller/HubApiController.ts',
+			'controller.api-path-hub-api-controller-hub-api'
+		],
+		['src/routes/api/replay-video/ReplayVideoService.ts', 'service.api-replay-video-replay-video'],
+		[
+			'src/routes/api/health/SiteReportNotFoundError.ts',
+			'function.api-health-site-report-not-found-error'
+		],
+		['src/routes/api/health/Widget.svelte', undefined],
+		['src/routes/api/health/env.d.ts', undefined],
+		['ios/App/App/Remote/RemoteCache.swift', 'adapter.ios-remote'],
+		['ios/App/App/Vault/Core/VaultStore.swift', 'adapter.ios-vault-core'],
+		['ios/App/App/AppDelegate.swift', 'adapter.ios-app-delegate'],
+		['ios/App/CapApp-SPM/Package.swift', 'adapter.ios-cap-app-spm'],
+		['ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift', 'adapter.ios-cap-app-spm'],
+		['ios/App/App/Info.plist', undefined],
+		['ios/Checks/Native/main.swift', undefined]
+	];
+	for (const [path, id] of cases) expect(unitIdentity(path)?.id, path).toBe(id);
+	expect(unitIdentity('ios/App/App/Sealed/SealedKeys.swift', 'desktop')?.id).toBe(
+		'desktop.adapter.ios-sealed'
+	);
+});
+
 test('unitIdentity prefixes named workspaces and skips tests and unknown files', () => {
 	expect(unitIdentity('src/services/ReportExportService.ts', 'reports')?.id).toBe(
 		'reports.service.report-export'
 	);
 	expect(unitIdentity('test/services/analytics.test.ts')).toBeUndefined();
 	expect(unitIdentity('README.md')).toBeUndefined();
+	for (const file of ['HubAccountChecks.swift', 'Support.swift']) {
+		expect(unitIdentity(`ios/Checks/Native/${file}`, 'desktop')?.id).toBe(
+			'desktop.script.check-ios-native'
+		);
+	}
+	expect(unitIdentity('ios/Checks/Native/fixture.json', 'desktop')).toBeUndefined();
+	expect(unitIdentity('ios/Checks/Native/Support.swift', 'reports')).toBeUndefined();
 });
 
 /** Classify representative visual, support, service and route paths without filesystem I/O. */

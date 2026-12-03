@@ -1,0 +1,110 @@
+{
+	"schemaVersion": 1,
+	"id": "service.planning-collaboration-design-canvas-service-deliver-design",
+	"uid": "u_fbbkk6bv5s",
+	"kind": "service",
+	"title": "deliverDesign",
+	"responsibility": "Owns the deliverDesign service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/planning-collaboration/design-canvas-service/deliverDesign.ts",
+			"src/services/planning-collaboration/design-canvas-service/deliverDesign.types.ts"
+		],
+		"symbols": [
+			"deliverDesign",
+			"DesignDeliverStage",
+			"DesignFlagPayload",
+			"DeliverDesignOptions",
+			"DeliverCommandRunner",
+			"DeliverDesignDeps",
+			"DeliverDesignResult",
+			"ExecContext"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "deliverDesign.options",
+				"type": "DeliverDesignOptions",
+				"required": true
+			},
+			{
+				"name": "deliverDesign.deps",
+				"type": "DeliverDesignDeps",
+				"required": false,
+				"default": {}
+			}
+		],
+		"outputs": [
+			{
+				"name": "deliverDesign",
+				"type": "Promise<DeliverDesignResult>"
+			}
+		],
+		"errors": [
+			{
+				"name": "DeliverDesignError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "deliverDesign",
+				"inputs": [
+					{
+						"name": "deliverDesign.options",
+						"type": "DeliverDesignOptions",
+						"required": true
+					},
+					{
+						"name": "deliverDesign.deps",
+						"type": "DeliverDesignDeps",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "deliverDesign",
+						"type": "Promise<DeliverDesignResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-planning",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-design-canvas-service-deliver-design-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/planning-collaboration/design-canvas-service/deliverDesign.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/planning-collaboration/design-canvas-service/deliverDesign.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

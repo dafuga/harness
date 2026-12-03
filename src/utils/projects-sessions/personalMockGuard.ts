@@ -1,3 +1,4 @@
+// @harness-uid u_72cflul75q
 import type {
 	PersonalMockContext,
 	PersonalMockEnv,
@@ -27,6 +28,8 @@ export function resolvePersonalMockMode(
 	if (reason) throw new PersonalMockProductionError(reason);
 	return { enabled: true, badge: 'MOCK', logPrefix: '[MOCK]' };
 }
+
+export const personalMockGuard = resolvePersonalMockMode;
 
 function productionReason(env: PersonalMockEnv, context: PersonalMockContext): string | null {
 	if (env.NODE_ENV === 'production') return 'NODE_ENV is production';

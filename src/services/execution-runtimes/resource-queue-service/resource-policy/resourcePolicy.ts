@@ -8,6 +8,8 @@ import {
 	type ResourceRequest,
 	type ResourceSnapshot
 } from '../../../../core/execution-runtimes/resourceTypes';
+import { limitModuleChecks } from './moduleCheckAdmission';
+export { moduleCheckTarget } from './moduleCheckAdmission';
 import type { Budget } from './resourcePolicy.types';
 export type { Budget } from './resourcePolicy.types';
 export function resourcePressure(
@@ -61,8 +63,21 @@ export function resourcePolicy(
 	const scopedOnly =
 		pressure !== null && !resourcePressure({ ...sample, memoryPressure: 'normal' }, config, now);
 	if (pressure && !scopedOnly) return { granted: [], reason: pressure };
-	const admitted = scopedOnly ? scopedJobs(jobs) : jobs;
-	if (admitted.length === 0) return { granted: [], reason: pressure };
+	const checks = checksWithoutModelTurns(jobs);
+	const admitted = limitModuleChecks(scopedOnly ? scopedJobs(checks) : checks, sample, queueOrder);
+	if (admitted.length === 0)
+		return {
+			granted: [],
+			reason: pressure ?? (checks.length ? 'Waiting for module check CPU capacity' : null)
+		};
+	return grantEligibleChecks(admitted, sample, config);
+}
+
+function grantEligibleChecks(
+	admitted: ResourceJob[],
+	sample: ResourceSnapshot,
+	config: ResourceConfig
+) {
 	const ids = new Set(admitted.map((job) => job.id));
 	const roots = admitted.filter(
 		(job) => !job.parentId || (job.state === 'running' && !ids.has(job.parentId))
@@ -172,4 +187,14 @@ function scopedJobs(jobs: ResourceJob[]): ResourceJob[] {
 	const scoped = (job: ResourceJob | undefined): boolean =>
 		!!job && (job.label === scopedVerificationLabel || scoped(byId.get(job.parentId ?? '')));
 	return jobs.filter((job) => scoped(job));
+}
+
+/** Model turns already hold an adaptive worker lease. Their nested commands consume check slots. */
+function checksWithoutModelTurns(jobs: ResourceJob[]) {
+	const modelTurns = new Set(jobs.filter(({ modelTurn }) => modelTurn).map(({ id }) => id));
+	return jobs
+		.filter(({ modelTurn }) => !modelTurn)
+		.map((job) =>
+			job.parentId && modelTurns.has(job.parentId) ? { ...job, parentId: undefined } : job
+		);
 }

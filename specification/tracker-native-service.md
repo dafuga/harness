@@ -119,12 +119,36 @@ operator verifies the stopped database and chooses a rollback.
   IDs to `{ "url": "...", "bearerFile": "/optional/private/bearer-token" }`.
   Name IDs in `itemCallbacks` to bind the exact legacy item or agent HTTP
   URL, in `chiefOfStaff` for direct attention reminders, and in the hub's
-  `webhook` for batched attention and recurring wakes. The foreground
+  `webhook` for batched attention and recurring wakes. `notifications.routes` maps
+  bot names to `{ "target": "ID", "aliases": [...] }`, and
+  `notifications.unrouted` sets the outbox fallback for item events no route claims.
+  `cos` sends ordinary events such as recurring wakes and completion updates to
+  the hub's webhook. `drop` skips unrouted delivery. Direct asks and the scheduled
+  attention digest keep their own delivery rules. Both settings require `webhook`.
+  The foreground
   supervisor runs the durable notification tick and transmits a stable
   `Idempotency-Key`. The receiver must honor that key across retries.
+  When the callback's owning node sees a completion or resolution for an
+  item URL outside its `itemCallbacks` allowlist, it sends no request. It
+  records the skipped delivery and adds a note and `tracker needs-attention`
+  entry without exposing the URL in the diagnostic. The item keeps its
+  current status. Adding the URL later applies to future callback events.
   The target owner must reconcile migrated callback mappings and pending
-  delivery receipts before enabling sending. Shell command targets and
-  legacy custom webhook headers require separate integration.
+  delivery receipts before enabling sending. A `{ "script": "/absolute/path" }`
+  target runs that fixed file with no arguments, the delivery JSON on stdin
+  and `TRACKER_DELIVERY_ID` set; a non-zero exit, a spawn error or a 20-second
+  timeout retries. `notifications.commandCallbacks` maps a legacy
+  `--callback-cmd` name to a script target. Item text chooses only the name:
+  it never supplies arguments or shell text. Unnamed commands are not run.
+  Legacy custom webhook headers require separate integration.
+- **Notification bot registrations.** Run `tracker agent register <name> --url <configured URL>`
+  on the computer that should send the callback. Registering the same name updates its binding.
+  `tracker agent list` reports local names and webhook hosts, including retained registrations
+  whose bindings are currently unavailable. `tracker agent rm <name>` stops queuing new callbacks
+  for that registration. The item’s `agent` must match the registered name exactly. The local
+  notification queue sends `done` and `resolved` events. The CLI also accepts `--cmd` when the node
+  supplies a configured command binding. The registration API accepts only destinations already
+  bound on the node and reports only the target kind and webhook host.
 - **30-minute digest.** The hub's `webhook` target gets updates and new
   needs-Daniel asks as one batch, at most once every 30 minutes. Quiet
   hours apply only to what is meant for Daniel. Chief of Staff and agents
@@ -140,16 +164,18 @@ operator verifies the stopped database and chooses a rollback.
   		"grok": { "url": "https://example.invalid/digest", "bearerFile": "/private/token" }
   	},
   	"webhook": "claude",
-  	"suggestions": ["play guitar", "practice a language", "just relax"]
+  	"suggestions": ["abc123defg", "hjk456mnpq"]
   }
   ```
 
   To switch, change `webhook` to another target ID and restart the service.
   Queued lines go to the new target. Session targets are digest only. Tracker
   types into one only while its composer is idle; a busy session is retried
-  after two minutes. From 08:00 to 22:00 Lisbon each digest adds the next entry of
-  `suggestions`; an empty list turns them off. Setting `webhook` also starts
-  the hub's recurring scheduler.
+  after two minutes. From 08:00 to 22:00 Lisbon, digests rotate through the
+  configured `suggestions` item IDs and show the selected item's ID and current
+  title. Only existing, open, undeleted items are eligible. Omitted or empty
+  lists and lists with no eligible entries produce no footer. Old free-text
+  entries are skipped. Setting `webhook` also starts the hub's recurring scheduler.
 
 - **Urgent workstreams.** Set the parent to urgent, assign its coordinating owner,
   and use `tracker update ID --workstream JSON`. The JSON takes `review_at`
@@ -291,7 +317,10 @@ operator verifies the stopped database and chooses a rollback.
   Claude pane. Tracker waits for an idle composer, records the computer and run
   once submission is confirmed, and alerts Chief of Staff if delivery stays
   pending. An answer that releases a finished blocked run allows the watcher to
-  relaunch the task. The answer stays available on the item during recovery.
+  relaunch the task. Only an answer to an open question releases a block. `answer`
+  or `resolve` on a blocked item with no open question records the reply, notes
+  that the item stays blocked and queues nothing, including on a track-only item
+  an agent blocked itself. `unblock` or an explicit `launch` releases it. The answer stays available on the item during recovery.
 
   Chief of Staff files ideas when Daniel raises them and sets the project.
   Use `add --next-step` or `update --next-step` to record a decision. Use
@@ -313,6 +342,11 @@ operator verifies the stopped database and chooses a rollback.
   GitHub sources. It uses the existing source owner, cursor, and
   `adapter-runner.lock` beside the journal. The GitHub CLI binding uses an
   explicit, private account directory and the existing `tracked` label.
+  Each normal poll also lists all open issues with that label, independent
+  of the intake watermark. Chief of Staff receives one alert per issue
+  without a durable link to an existing, nondeleted Tracker item. Completed
+  items still count. A successful sweep clears the alert when the link
+  becomes valid or the issue leaves the open, tracked set.
 - **Dispatch watchdog.** A dispatch tick has two minutes to finish.
   On timeout the scheduler cancels that tick and resumes polling. The
   next tick reconciles reservations for which a host start may have
@@ -480,12 +514,15 @@ adapter. Mac-only projects use interactive native Codex or Claude in the
 retained tmux socket on a registered Mac. The launcher creates a detached
 task worktree and records the attempt key before opening the worker pane.
 Native Codex and the Docker launcher use separate private profile directories
-as their homes. Native Claude uses the service account's home and login name
-to find its existing Claude Code session. Point `native.claude` at the
-installed Claude Code executable when using the default account configuration.
-A wrapper that overrides `CLAUDE_CONFIG_DIR` can hide the saved sign-in.
-Tracker runs `claude auth status` in the worker's account environment before
-creating the attempt worktree. It refuses a signed-out or unverifiable CLI.
+as their homes, while every launched worker shell sets `USER` and `LOGNAME` to
+the service account's login name so keychain lookups work. Native Claude uses
+the service account's home and login name to find its existing Claude Code
+session. Point `native.claude` at the installed Claude Code executable when
+using the default account configuration. A wrapper that overrides
+`CLAUDE_CONFIG_DIR` can hide the saved sign-in. Tracker runs `claude auth
+status` and a non-persistent `claude -p warm-up` preflight in the worker's
+account environment before creating the attempt worktree. It refuses a
+signed-out, expired, or unverifiable CLI.
 New Claude attempts stay queued until the tmux pane reaches its composer.
 A sign-in screen, first-run theme chooser, or two minutes without a composer
 counts as a startup failure and follows Tracker's retry and flag policy.
@@ -496,6 +533,19 @@ Tracker client only receives the verified loopback role and port. The
 generated client file holds inert placeholders for daemon-only paths.
 Use the immutable native `harness` and `tracker` shim in the configured
 tool directory so worker commands reach that foreground service.
+
+Every native launch brief points to the `computer-hygiene` skill. Before a
+launched session finishes or blocks its own item, it closes the unused tabs
+and windows it opened on each computer. Add a separate line to the
+`tracker done --note` value or the `tracker block` reason:
+
+```text
+hygiene: closed 0 tabs/windows I opened; left open: none
+```
+
+Use the actual count and describe any resources left open and why. The
+native CLI checks the line before sending an update for the launched
+session's item. The cleanup report is an attestation from the session.
 
 The staged managed Docker runner keeps the guest on `--network=none`.
 The separate relay fixture in #164 uses the attached streams for its
@@ -623,10 +673,36 @@ until each linked item is done and its grace period has passed. The sweep checks
 the provider prompt and pane identity immediately before closing, including the
 attempt marker for a managed launch.
 
-Closure leaves provider transcripts and worktrees in place. Tracker adds a note
+Closure leaves provider transcripts and worktrees in place; finished worktrees
+are reclaimed later (below). Tracker adds a note
 with the computer, closed session and provider resume command. Long-lived
 control sessions fall outside the auto-launch name filter. Pending flagged
 launches report `waiting on Daniel (flagged)` in autolaunch status.
+
+### Finished worktree reclaim
+
+A node with a managed launcher checks its own attempt directories every ten
+minutes, inspecting at most 20 checkouts per pass. It removes the checkout
+and its attempt directory when all of these hold:
+
+- Its run on this node finished and its tmux session is absent. Its item is
+  done or the run finished at least `launch.worktreeGraceHours` ago (default 24).
+- The attempt directory contains only the checkout and known launcher files.
+- No item that is not done names the first eight characters of the attempt
+  directory, and its own open item has no "resume from" note written during the
+  run or within an hour after it.
+- A configured repository registered it. It has no checked-out submodule, no
+  assume-unchanged or skip-worktree file, no tracked or untracked change, and no
+  ignored file outside rebuildable output (such as `node_modules`, `dist`,
+  `build`, `target` and `.cache`). `.env` files and unknown directories keep it.
+- HEAD and each branch or detached commit in its HEAD reflog is on a branch
+  that `git ls-remote` reports now, or merging it into the remote default branch
+  changes nothing (a squash merge). A detached commit held by a local branch
+  also counts. If no remote answers, the checkout stays.
+
+Removal runs `git worktree remove` without `--force`, so a locked or newly
+changed checkout stays. Local branches are never deleted. Each removal is
+logged. `launch.worktreeGraceHours` is a new key: remove it before rolling back.
 
 ### Launch events and waiting requests
 
@@ -648,6 +724,14 @@ item out before terminating the verified tmux session. The run remains in
 history and the task status stays available for follow-up. Use an explicit
 launch to start a new run or `tracker launch on ITEM` to allow unattended
 pickup again.
+
+### Blockers older than an answer
+
+An unflagged blocker is listed under "To unblock (Daniel)" only while no answer is newer
+than it. After a later answer the digest keeps it under BLOCKED, marked as older than the
+answer. Writing the blocker again, or releasing a decision, lists it again. A recovery brief
+whose last handoff is older than the latest answer says so above the handoff. A note alone
+does not supersede a blocker: record a new instruction as an answer, or replace the blocker.
 
 ### Reminder items
 
@@ -706,6 +790,23 @@ Chief of Staff destination, its webhook, or the primary Mac's existing CoS
 host binding. An unavailable destination is retried. Resolving, unflagging,
 unblocking, closing, ignoring or deleting the item cancels its reminder.
 The journal replicates the reminder time and the hub stores delivery receipts.
+
+### Session rules
+
+Run `tracker rule add "<rule>" --from <incident> --skill <name>` to record a
+rule from an incident. Supply one line of operational guidance without
+credentials or private paths. Tracker adds an incident note in the same
+journal operation. Retrying an identical rule on the same node returns the
+existing revision.
+
+Use `tracker rule list` for the current source, with optional `--skill <name>`,
+`--limit <count>`, or `--json`. Tracker sends the rule over its existing signed
+sync link. A disconnected computer sees it after that computer catches up.
+Native Claude and Codex launch briefs show recent rules, point to the full
+source, and tell sessions when to read the installed skills. Future rule
+additions require no software release or service restart. The owner-only
+Hub Project overview shows the five most recent rules from the desktop
+publisher.
 
 ### Legacy CLI inventory and remaining checks
 
@@ -812,8 +913,8 @@ Change it in the configuration and restart the node.
 - [ ] Bind external backup receipts for last result and next run. Qualify
       `backup now` and `restore --yes` with the backup owner and an isolated
       restore rehearsal.
-- [ ] Qualify `agent register/list/rm`, `webhook status/pause/resume/test`,
-      `cos-test`.
+- [x] Wire `agent register/list/rm` through the local notification registry.
+- [ ] Qualify `webhook status/pause/resume/test` and `cos-test`.
 - [x] Wire local `instructions [--check] [file...]`. It needs no service or config. The
       canonical block ships with Harness and names only native commands.
 - [x] Print human `history`, `check` and refused-duplicate matches, and the model pick
@@ -930,6 +1031,47 @@ supervise`, and install starts it at once. The supervisor holds one lock per
   service. Install adds `local.harness.tracker-health`, which runs every 4 hours
   in the Mac's time zone, runs whichever executable the service agent names and
   rotates that agent's log files. The executable must include `tracker health`.
+
+### Native rollout continuity
+
+After Daniel approves a native rollout, set the Tracker item owner and record the
+candidate and all unverified targets on that item. Use a full commit SHA and
+include each pending target from `mac`, `mb2`, and `iphone`.
+
+```sh
+tracker note <item> "Approved native rollout <sha>; pending: mac, mb2, iphone"
+tracker block <item> "Waiting on native release check <request-id> until <ISO-time>"
+```
+
+Use the request ID printed by the shared check when it queues. For another
+dependency, use `Waiting on native release dependency <receipt-id> until <ISO-time>`
+and include its evidence in the item notes. The hub queues one Chief of Staff
+alert for a missing owner or wake-up and for a wake-up more than five minutes
+late. A release remains open until all approved targets have verified readbacks.
+
+The hub reconciles a terminal result against the pinned candidate and request
+on its next watchdog tick. Passing checks reopen a matching wait for normal
+Tracker recovery. Git-lease failures route to the check owner on av30fy. A stale
+exact candidate with a recorded main SHA gets one wake-up against that base.
+The release owner runs the retry command from the clean saved feature checkout.
+
+```sh
+bun scripts/retry-native-release-check.ts <item> <saved-sha> <main-sha>
+```
+
+The command reserves the retry per item and base in the checkout's Git common
+directory, retains the original commit, and submits the newly rebased head to
+the exact release check queue. After a rebase, record the new candidate and its
+remaining targets before registering a wait for the new request. A retry grants
+no install approval. If the rebase conflicts or the process loses its receipt,
+use the retained original commit and reconcile the existing retry before acting
+on the release.
+
+For a planned managed context handoff, save the branch, exact SHA, pending
+checks, remaining targets, current provider authorization and the latest answer
+reference in the checkpoint. The dispatcher queues the successor in the same
+transaction that retires the predecessor once the pane is gone. An answer arriving
+during the handoff remains available for delivery to the successor.
 
 ## Completion review
 

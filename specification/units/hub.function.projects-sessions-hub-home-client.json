@@ -29,7 +29,8 @@
 			{
 				"name": "homeOutgoing.api",
 				"type": "BrowserApi",
-				"required": true
+				"required": true,
+				"description": "Authenticated browser API client used to read and submit outgoing drafts."
 			}
 		],
 		"outputs": [
@@ -93,13 +94,15 @@
 					{
 						"name": "homeOutgoing.api",
 						"type": "BrowserApi",
-						"required": true
+						"required": true,
+						"description": "Authenticated browser API client used to read and submit outgoing drafts."
 					}
 				],
 				"outputs": [
 					{
 						"name": "homeOutgoing",
-						"type": "HomeOutgoingSource"
+						"type": "HomeOutgoingSource",
+						"description": "Outgoing drafts source with read and write methods backed by the Hub browser session."
 					}
 				],
 				"errors": [],
@@ -116,6 +119,11 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		},

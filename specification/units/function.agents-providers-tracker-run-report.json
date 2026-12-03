@@ -17,7 +17,8 @@
 			"trackerRunReport",
 			"TrackerRunOutcome",
 			"TrackerRunRow",
-			"TrackerHistoryScope"
+			"TrackerHistoryScope",
+			"TrackerRunReportRow"
 		]
 	},
 	"contract": {
@@ -122,7 +123,7 @@
 				"outputs": [
 					{
 						"name": "trackerRunReport",
-						"type": "unknown",
+						"type": "TrackerRunReportRow[]",
 						"description": "Sorted attempt outcomes, measured durations, and API-equivalent cost estimates with coverage by rung and work type."
 					}
 				],

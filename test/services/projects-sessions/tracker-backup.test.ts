@@ -97,8 +97,9 @@ test('restore prepares a verified database that keeps local run state and gets a
 	const hub = await trackerBackupFixture('2026-11-27T04:00:00Z');
 	const taken = await hub.api('POST', '/backup/now');
 	hub.append('fixture002', 'Created after the backup');
-	hub.database.exec('CREATE TABLE local_fixture(v TEXT)');
-	hub.database.exec("INSERT INTO local_fixture VALUES ('happened')");
+	hub.database.exec(
+		"CREATE TABLE local_fixture(v TEXT); INSERT INTO local_fixture VALUES ('happened')"
+	);
 	expect(await hub.cli('backup', 'verify', taken.file)).toMatchObject({
 		code: 0,
 		out: expect.stringContaining('integrity ok')
@@ -106,20 +107,17 @@ test('restore prepares a verified database that keeps local run state and gets a
 	const to = join(hub.root, 'restored.db');
 	expect(await hub.cli('backup', 'restore', taken.file, '--to', to)).toMatchObject({ code: 0 });
 	const restored = new DatabaseSync(to);
-	expect(restored.prepare('SELECT id FROM items ORDER BY id').all()).toEqual([
-		{ id: 'fixture001' }
-	]);
+	const itemIds = restored.prepare('SELECT id FROM items ORDER BY id').all();
+	expect(itemIds).toEqual([{ id: 'fixture001' }]);
 	expect(restored.prepare('SELECT v FROM local_fixture').get()).toEqual({ v: 'happened' });
-	expect(restored.prepare("SELECT v FROM meta WHERE k = 'db_id'").get()).not.toEqual({
-		v: hub.dbId
-	});
+	const dbIdRow = restored.prepare("SELECT v FROM meta WHERE k = 'db_id'").get();
+	expect(dbIdRow).not.toEqual({ v: hub.dbId });
 	restored.close();
 	expect(await hub.cli('backup', 'restore', taken.file, '--to', to)).toMatchObject({ code: 1 });
 	expect(hub.database.prepare('SELECT count(*) AS n FROM items').get()).toEqual({ n: 2 });
 	const alone = join(hub.root, 'alone.db');
-	expect(
-		await hub.cli('backup', 'restore', taken.file, '--to', alone, '--without-local-state')
-	).toMatchObject({ code: 0 });
+	const restoreArgs = ['backup', 'restore', taken.file, '--to', alone, '--without-local-state'];
+	expect(await hub.cli(...restoreArgs)).toMatchObject({ code: 0 });
 	const withoutLive = new DatabaseSync(alone);
 	expect(
 		withoutLive.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'local_fixture'").get()
@@ -134,8 +132,7 @@ test('verify and restore read a WAL-mode copy that arrives without its sidecar f
 	const hub = await trackerBackupFixture('2026-11-27T04:00:00Z');
 	// The hourly job uses SQLite's .backup, which keeps the source's WAL journal mode.
 	const copy = join(hub.root, 'hourly.db');
-	hub.database.exec('PRAGMA journal_mode = WAL');
-	hub.database.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+	hub.database.exec('PRAGMA journal_mode = WAL; PRAGMA wal_checkpoint(TRUNCATE)');
 	const hourly = 'tracker-20261127T0300Z.db.gz';
 	writeFileSync(copy, readFileSync(join(hub.root, 'tracker.db')));
 	writeFileSync(join(hub.external, hourly), gzipSync(readFileSync(copy)));
@@ -149,20 +146,18 @@ test('another database never replaces or rotates the backups already in a folder
 	const hub = await trackerBackupFixture('2026-11-29T15:00:00Z'); // Sunday: also weekly.
 	await hub.tick();
 	const names = hub.files();
-	const contents = () =>
-		names.map((name) =>
-			createHash('sha256')
-				.update(readFileSync(join(hub.directory, name)))
-				.digest('hex')
-		);
+	const hash = (name: string) =>
+		createHash('sha256')
+			.update(readFileSync(join(hub.directory, name)))
+			.digest('hex');
+	const contents = () => names.map(hash);
 	const before = contents();
 	// A rehearsal hub left on the default folder: same day first, then a later day.
 	const other = await trackerBackupFixture('2026-11-29T17:00:00Z', hub);
 	await other.tick();
 	expect(contents()).toEqual(before);
-	expect(other.review(other.alerts()[0].chief_review)?.fields.question).toContain(
-		'another database'
-	);
+	const otherAlert = other.review(other.alerts()[0].chief_review);
+	expect(otherAlert?.fields.question).toContain('another database');
 	other.at('2026-11-30T17:00:00Z');
 	expect(await other.api('POST', '/backup/now')).toMatchObject({
 		ok: false,

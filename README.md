@@ -106,6 +106,28 @@ handles the account session and records its own result. See the
 
 The Explorer’s APIs catalog lists HTTP endpoints and method exports at the selected project revision. Each page has an APIs tab for source-recorded usage through its components and services. API cards open contracts and consumer links in the same revision. Computed or external requests are not presented as confirmed same-app endpoint dependencies.
 
+### Vault login requests and devices
+
+Run these commands on the broker computer, typically the Primary Mac.
+
+```sh
+harness vault requests
+harness vault request <id>
+harness vault cancel <id>
+harness vault resend <id>
+harness vault devices
+```
+
+The commands use the Credential Broker's owner-only Unix socket
+(`~/.credential-broker/client.sock` by default, or select `--socket` before the subcommand).
+The broker must support Vault management. The output is JSON with millisecond timestamps.
+Request history covers the current broker process, with pending entries first. Device
+status includes the broker computer and enrolled approvers, based on their latest
+signed poll. A null push status means the broker cannot report subscriptions.
+
+Resend signals the original requester during its short retry window. A retry
+creates a fresh request and fingerprint. Approval happens on the iPhone with Face ID.
+
 ## Tracker
 
 ```bash
@@ -141,7 +163,11 @@ someone is attached, or while its item is open and the provider reports a live
 background shell or monitor. A session that waits 15 minutes at its prompt
 with a question, a `stopped:` note or a reply to the idle check-in has its run
 finished. Blocked items and final reports are not relaunched until their item
-changes. To answer a blocked item and keep it waiting, use
+changes. An answer releases a blocked item only when it answers an open
+question. An answer with no open question, including a second one after the
+question was answered, is recorded and the item stays blocked; use
+`harness tracker unblock ITEM` to release it. To answer an open question and
+keep the item waiting, use
 `harness tracker answer ITEM "Wait for the review" --keep-blocked`.
 
 With no native configuration, Harness forwards the original options, output and
@@ -188,16 +214,18 @@ design or design review (UI polish is build work). `tracker show` marks an
 inferred type, `tracker list --kind <type>` filters by it, Hub Home shows it,
 and each run records it next to the chosen rung (`tracker runs --json`).
 
-| Type            | Route                                                                |
-| --------------- | -------------------------------------------------------------------- |
-| coordinator     | Opus 5.5 high                                                        |
-| design          | Fable 5.2 high                                                       |
-| deploy          | BuildFlexity: Opus 5.5 high. Others: Sonnet 5.5 high, then Opus high |
-| everything else | the cheapest rung, one rung up per failed attempt                    |
+| Type            | Route                                                                 |
+| --------------- | --------------------------------------------------------------------- |
+| coordinator     | retired (not launchable; module pipeline owner is the single command) |
+| design          | Fable 5.2 high                                                        |
+| deploy          | BuildFlexity: Opus 5.5 high. Others: Sonnet 5.5 high, then Opus high  |
+| everything else | the cheapest rung, one rung up per failed attempt                     |
 
-The hub reads the coordinator, design and deploy rows of the "Task-type rules"
+The hub reads the design and deploy rows of the "Task-type rules"
 table in `~/coding/model-status.md` and syncs them to the other computers, so
-those rows replace the models above. `routing.modelStatusFile` in the hub's node
+those rows replace the models above. Coordinator sessions are retired and never
+launch (`no coordinator sessions, Daniel 1 Dec; module pipeline owner is the
+single command`). `routing.modelStatusFile` in the hub's node
 config names another file. A missing or unreadable table keeps the last one read,
 and `autolaunch status` shows it as `task_table`. The cheaper rungs are built in.
 
@@ -297,6 +325,12 @@ checks sites affected by added or modified lines. The command exits nonzero
 for confirmed findings or incomplete semantic review. Add it to a project loop
 as an evaluator when reviewing a candidate branch. Both commands accept
 `--project`, `--commit`, `--model`, and `--review-limit` (48 by default).
+
+For defensive security review, `harness loop security init` creates a repository
+attack-surface description and starter bug classes. Scan the committed files,
+revalidate the leads, and prepare a separate red/green loop for each confirmed
+finding. The [security review guide](specification/features/implemented/security-review.md)
+covers the commands and run limits.
 
 ## API access from the CLI
 
@@ -1370,7 +1404,7 @@ A task without an exact model uses `auto`: `gpt-6-luna` at medium for headless
 work, or `claude-haiku-5-5` at medium when `verificationFiles` name a `*.spec.*`
 or `e2e/` file. A confirmed quota rejection retries once on the other provider.
 While the local Tracker prefers Claude only (`tracker autolaunch status` shows
-`provider_preference`), `task worker` runs every `auto` task on
+`provider_preference`), `harness task worker` runs every `auto` task on
 `claude-haiku-5-5` at medium, and a Claude quota rejection fails the attempt
 without falling back to Codex. The worker reads the preference before each claim
 and again at a Claude quota rejection. The usual choice returns when the

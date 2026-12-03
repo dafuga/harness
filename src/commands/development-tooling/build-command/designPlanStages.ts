@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import type { BoardDesign, Session } from './designPlanStages.types';
+import type { DesignPicture } from './designPlanPictures';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
@@ -11,11 +13,8 @@ import {
 	type ProposalInput
 } from './designPlanProposal';
 import { elementText } from './designCropCandidates';
-import type { Elements } from './designCropCandidates.types';
-import type { DesignPicture } from './designPlanPictures';
 import { settleSharedParts } from './settleSharedParts';
 import type { SharedPart } from './settleSharedParts.types';
-export type BoardDesign = { picture: DesignPicture; elements: Elements };
 const guidance =
 	'Use plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.';
 const sharedPrompt =
@@ -81,7 +80,7 @@ export async function runDesignStages(
 }
 
 async function sharedComponents(
-	session: ReturnType<typeof stageSession>,
+	session: Session,
 	inventory: string,
 	owners: string[],
 	library: BoardDesign[]
@@ -123,3 +122,4 @@ async function sharedComponents(
 	);
 	return { components: settled.components };
 }
+export type { BoardDesign } from './designPlanStages.types';

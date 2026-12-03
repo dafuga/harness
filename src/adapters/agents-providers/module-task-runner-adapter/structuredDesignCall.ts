@@ -1,4 +1,5 @@
 // @harness-uid u_rw64iex44n
+import type { DesignCall } from './structuredDesignCall.types';
 // Structured call and measured usage parsing from cej0t1, commit 1deeff9a1. The caller supplies the design route.
 import { z } from 'zod';
 import { taskProcess } from './taskProcess';
@@ -37,16 +38,6 @@ export function matchesModel(reported: string | undefined, expected: string): bo
 			/^\d{8}$/.test(reported.slice(expected.length + 1)))
 	);
 }
-
-type DesignCall = {
-	model: string;
-	effort: string;
-	budget: number;
-	prompt: string;
-	images?: Buffer[];
-	schema: z.ZodType;
-	signal: AbortSignal;
-};
 
 export async function structuredDesignCall(cwd: string, request: DesignCall) {
 	const model = request.model;
@@ -131,6 +122,8 @@ function designCommand(request: DesignCall) {
 		...(request.images?.length ? ['--input-format', 'stream-json'] : []),
 		'--output-format',
 		'stream-json',
+		// The context meter reads usage from message_start; without it a long answer looks unmetered.
+		'--include-partial-messages',
 		'--model',
 		request.model,
 		'--effort',

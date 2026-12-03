@@ -1,0 +1,170 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-tracker-module-runner",
+	"uid": "u_zrpuuxjlhj",
+	"kind": "workflow",
+	"title": "trackerModuleRunner",
+	"responsibility": "Owns the trackerModuleRunner command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/trackerModuleRunner.ts"],
+		"symbols": ["runTrackerModuleSession", "parseTrackerPoll"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runTrackerModuleSession.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runTrackerModuleSession.input",
+				"type": "ModuleExecutionInput",
+				"required": true
+			},
+			{
+				"name": "runTrackerModuleSession.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "runTrackerModuleSession.pollMs",
+				"type": "number",
+				"required": false,
+				"default": 15000
+			},
+			{
+				"name": "parseTrackerPoll.childId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseTrackerPoll.item",
+				"type": "TrackerShowPayload",
+				"required": true
+			},
+			{
+				"name": "parseTrackerPoll.started",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runTrackerModuleSession",
+				"type": "Promise<ModuleExecutionResult>"
+			},
+			{
+				"name": "parseTrackerPoll",
+				"type": "ModuleExecutionResult | null"
+			}
+		],
+		"errors": [
+			{
+				"name": "PipelineError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runTrackerModuleSession",
+				"inputs": [
+					{
+						"name": "runTrackerModuleSession.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runTrackerModuleSession.input",
+						"type": "ModuleExecutionInput",
+						"required": true
+					},
+					{
+						"name": "runTrackerModuleSession.signal",
+						"type": "AbortSignal",
+						"required": true
+					},
+					{
+						"name": "runTrackerModuleSession.pollMs",
+						"type": "number",
+						"required": false,
+						"default": 15000
+					}
+				],
+				"outputs": [
+					{
+						"name": "runTrackerModuleSession",
+						"type": "Promise<ModuleExecutionResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseTrackerPoll",
+				"inputs": [
+					{
+						"name": "parseTrackerPoll.childId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "parseTrackerPoll.item",
+						"type": "TrackerShowPayload",
+						"required": true
+					},
+					{
+						"name": "parseTrackerPoll.started",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseTrackerPoll",
+						"type": "ModuleExecutionResult | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "workflow.agents-providers-task-pipeline-escalation-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-pipeline-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/trackerModuleRunner.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/trackerModuleRunner.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,183 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-personal-agents-view",
+	"uid": "u_nrnvkk6bdm",
+	"kind": "component",
+	"title": "HubPersonalAgentsView",
+	"responsibility": "Displays the scoped personal and work agents grid with an Add agent dialog, or drills into an agent detail page with tool and channel dialogs.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-add-channel-dialog",
+			"reports.component.projects-sessions-hub-home-hub-add-tool-dialog",
+			"reports.component.projects-sessions-hub-home-hub-agent-card",
+			"reports.component.projects-sessions-hub-home-hub-agent-detail-page",
+			"reports.component.projects-sessions-hub-home-hub-new-agent-dialog",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubPersonalAgentsView.svelte"
+		],
+		"symbols": ["HubPersonalAgentsView"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubPersonalAgentsView.agents",
+				"type": "readonly PersonalAgentSummary[]",
+				"required": true,
+				"description": "List of agent summaries filtered by the active scope."
+			},
+			{
+				"name": "HubPersonalAgentsView.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Active hub scope used to filter visible agents and default the new-agent area."
+			},
+			{
+				"name": "HubPersonalAgentsView.selectedDetail",
+				"type": "PersonalAgentDetail | null",
+				"required": false,
+				"default": null,
+				"description": "Optional selected agent detail record; when present, renders the detail page instead of the agents grid. Defaults to null."
+			},
+			{
+				"name": "HubPersonalAgentsView.onOpenChat",
+				"type": "(agentId: string, trigger?: HTMLElement) => void",
+				"required": true,
+				"description": "Callback invoked with an agent id and optional trigger element to open chat."
+			},
+			{
+				"name": "HubPersonalAgentsView.onSelectDetail",
+				"type": "(agentId: string) => void",
+				"required": true,
+				"description": "Callback invoked with an agent id when an agent card is opened for detail view."
+			},
+			{
+				"name": "HubPersonalAgentsView.onClearDetail",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked to navigate back from the agent detail page to the agents grid."
+			},
+			{
+				"name": "HubPersonalAgentsView.actions",
+				"type": "PersonalWorkspaceActions",
+				"required": true,
+				"description": "Workspace action handlers for creating agents and managing agent tools and channels."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubPersonalAgentsView",
+				"type": "markup",
+				"description": "Either the agent detail view with add-tool/channel modals, or the scoped agent summary grid with the new-agent modal."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-add-channel-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-add-tool-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-agent-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-agent-detail-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-new-agent-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-agents",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalAgentsView.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalAgentsView.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

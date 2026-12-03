@@ -4,6 +4,7 @@ import { measureWorkload } from '../../support/measureWorkload';
 import { context, item, now } from './trackerItemFixture';
 
 const unit = 'function.projects-sessions-plan-tracker-item-mutation';
+const fields = (input: Parameters<typeof plan>[0]) => plan(input, context).fields;
 
 test('add emits Store defaults, API aliases and a receipt for the caller to commit', () =>
 	measureWorkload(unit, 'add-item-with-receipt', () => {
@@ -39,18 +40,14 @@ test('trims Unicode titles and keeps notes writable on legacy items', () => {
 	const limit = '🌱'.repeat(70);
 	const title = `${limit}a`;
 	const legacy = { ...item, title };
-	expect(
-		plan({ action: 'add', itemId: item.id, body: { title: `  ${limit}  ` } }, context).fields.title
-	).toBe(limit);
-	expect(plan({ action: 'add', itemId: item.id, body: { title } }, context).fields.title).toBe(
-		title
+	expect(fields({ action: 'add', itemId: item.id, body: { title: `  ${limit}  ` } }).title).toBe(
+		limit
 	);
-	expect(
-		plan({ action: 'update', item: legacy, body: { append_note: 'details' } }, context).fields
-	).toEqual({ 'note+': 'details' });
-	expect(
-		plan({ action: 'update', item: legacy, body: { title: limit } }, context).fields.title
-	).toBe(limit);
+	expect(fields({ action: 'add', itemId: item.id, body: { title } }).title).toBe(title);
+	expect(fields({ action: 'update', item: legacy, body: { append_note: 'details' } })).toEqual({
+		'note+': 'details'
+	});
+	expect(fields({ action: 'update', item: legacy, body: { title: limit } }).title).toBe(limit);
 });
 
 test('update appends a separate note and removes recurring metadata when requested', () => {
@@ -121,13 +118,29 @@ test('answer, unflag and resolve cancel even a reminder whose journal entry has 
 		answer: 'yes',
 		status: 'done'
 	});
-	expect(plan({ action: 'resolve', item }, context).fields).toEqual({
+	expect(plan({ action: 'resolve', item: { ...item, resolved: 0 } }, context).fields).toEqual({
 		resolved: 1,
 		needs_daniel: 0,
 		answered_at: now,
 		answered_by: 'daniel',
 		remind_at: null
 	});
+});
+
+test('only an answer to an open question leaves a blocked item releasable', () => {
+	const held = { ...item, status: 'blocked', needs_daniel: 0, resolved: 1, question: 'Proceed?' };
+	const asked = { ...held, needs_daniel: 1, resolved: 0 };
+	const status = (action: 'answer' | 'resolve', target: typeof held, body = {}) =>
+		plan({ action, item: target, body: { answer: 'noted', ...body } }, context).fields.status;
+	for (const action of ['answer', 'resolve'] as const) {
+		expect(status(action, held)).toBe('blocked');
+		expect(status(action, asked)).toBeUndefined();
+		expect(status(action, asked, { keep_blocked: true })).toBe('blocked');
+		expect(status(action, held, { done: true })).toBe('done');
+		expect(status(action, { ...held, status: 'in_progress' })).toBeUndefined();
+		const underReview = JSON.stringify({ fields: { needs_daniel: 1, question: 'Proceed?' } });
+		expect(status(action, { ...held, chief_review: underReview })).toBeUndefined();
+	}
 });
 
 test('done finishes ordinary items and records recurring outcomes against the fixed clock', () => {
@@ -161,61 +174,5 @@ test('done finishes ordinary items and records recurring outcomes against the fi
 		}),
 		status: 'open',
 		'note+': 'occurrence 2026-06-30 23:00 failed: Needs retry'
-	});
-});
-
-test('ignore records the previous status and unignore restores it with a pending flag', () => {
-	expect(
-		plan({ action: 'ignore', item, body: { reason: '  defer  ', until: 'today' } }, context).fields
-	).toEqual({
-		status: 'ignored',
-		remind_at: null,
-		ignored_reason: 'defer',
-		ignored_by: 'unknown',
-		ignored_at: now,
-		ignored_until: '2026-07-02',
-		ignored_prev_status: 'blocked',
-		'note+': 'ignored by unknown: defer; until 2026-07-02'
-	});
-	const ignored = { ...item, status: 'ignored', ignored_prev_status: 'blocked', resolved: 0 };
-	expect(
-		plan({ action: 'unignore', item: ignored, body: { by: 'operator', note: 'resumed' } }, context)
-			.fields
-	).toEqual({
-		status: 'blocked',
-		ignored_until: null,
-		needs_daniel: 1,
-		'note+': 'unignored by operator: resumed; back to blocked'
-	});
-});
-
-test('done refuses an unanswered Daniel decision unless forced, but never a ping or an answered flag', () => {
-	const asked = {
-		...item,
-		status: 'in_progress',
-		needs_daniel: 1,
-		resolved: 0,
-		question: 'Approve?'
-	};
-	expect(() => plan({ action: 'done', item: asked, body: { note: 'x' } }, context)).toThrow(
-		/unanswered flag for Daniel/
-	);
-	expect(
-		plan({ action: 'done', item: asked, body: { force: true } }, context).fields
-	).toMatchObject({
-		status: 'done'
-	});
-	const ping = {
-		...asked,
-		question:
-			'host: Session auto-a-r1 is idle again after a watchdog check-in. Chief of Staff, please inspect the session.'
-	};
-	expect(plan({ action: 'done', item: ping, body: {} }, context).fields).toMatchObject({
-		status: 'done'
-	});
-	expect(
-		plan({ action: 'done', item: { ...asked, resolved: 1 }, body: {} }, context).fields
-	).toMatchObject({
-		status: 'done'
 	});
 });

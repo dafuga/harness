@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_sabimz2fns -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
 	import GameLevelPreview from './GameLevelPreview.svelte';
 	import type { GameLevelReviewProps as Props } from './GameLevelReview.types';
@@ -57,15 +58,17 @@
 		{#if built}
 			<hx-p class="note">Built. Preview and Checkpoints are open for this level.</hx-p>
 		{:else if !status.readonly}
-			<hx-label class="field">
-				<hx-span>Requested changes</hx-span>
-				<hx-textarea
-					rows="2"
-					bind:value={feedback}
-					disabled={status.busy}
-					placeholder="Optional: what should change?"
-				></hx-textarea>
-			</hx-label>
+			<DictationField
+				><hx-label class="field">
+					<hx-span>Requested changes</hx-span>
+					<hx-textarea
+						rows="2"
+						bind:value={feedback}
+						disabled={status.busy}
+						placeholder="Optional: what should change?"
+					></hx-textarea>
+				</hx-label></DictationField
+			>
 		{/if}
 		{#if !status.readonly}
 			<hx-div class="actions">

@@ -27,7 +27,7 @@ for (const scheme of ['light', 'dark'] as const) {
 		expect(bar.y + bar.height).toBeLessThanOrEqual(tabs.y + 0.5);
 
 		// Scrolled to the end, the last of the page stays clear of the dock.
-		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+		await page.locator('.hs-main').evaluate((main) => main.scrollTo(0, main.scrollHeight));
 		const content = await boxOf(page, '.hs-content');
 		expect(content.y + content.height).toBeLessThanOrEqual((await boxOf(page, '.hd-bar')).y + 0.5);
 

@@ -19,3 +19,8 @@ export interface TrackerStoredNotificationAgent {
 	target: string;
 	created_at: number;
 }
+
+export interface TrackerNotificationAgentSummary {
+	name: string;
+	target: string;
+}

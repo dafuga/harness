@@ -12,6 +12,7 @@
 			"src/commands/development-tooling/BuildCommand.ts",
 			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.ts",
+			"src/commands/development-tooling/build-command/buildDataModules.types.ts",
 			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
 			"src/commands/development-tooling/build-command/buildInventory.ts",
 			"src/commands/development-tooling/build-command/buildOutput.ts",
@@ -19,42 +20,81 @@
 			"src/commands/development-tooling/build-command/buildPlanInput.ts",
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
+			"src/commands/development-tooling/build-command/buildTask.types.ts",
+			"src/commands/development-tooling/build-command/buildTaskInput.ts",
+			"src/commands/development-tooling/build-command/buildTaskOrder.ts",
+			"src/commands/development-tooling/build-command/buildTaskOrder.types.ts",
+			"src/commands/development-tooling/build-command/buildTaskPorts.ts",
+			"src/commands/development-tooling/build-command/buildTaskSchema.ts",
+			"src/commands/development-tooling/build-command/buildTaskStages.ts",
+			"src/commands/development-tooling/build-command/buildTaskStages.types.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/checkChangePlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/designChangeRegions.ts",
+			"src/commands/development-tooling/build-command/designContentInventory.ts",
+			"src/commands/development-tooling/build-command/designContentInventory.types.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.types.ts",
 			"src/commands/development-tooling/build-command/designCropSheet.ts",
+			"src/commands/development-tooling/build-command/designFromReferences.ts",
+			"src/commands/development-tooling/build-command/designFromReferences.types.ts",
+			"src/commands/development-tooling/build-command/designFromStyle.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
 			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
 			"src/commands/development-tooling/build-command/designPlanModes.ts",
 			"src/commands/development-tooling/build-command/designPlanPictures.ts",
+			"src/commands/development-tooling/build-command/designPlanPictures.types.ts",
 			"src/commands/development-tooling/build-command/designPlanProposal.ts",
+			"src/commands/development-tooling/build-command/designPlanProposal.types.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.ts",
+			"src/commands/development-tooling/build-command/designPlanStages.types.ts",
+			"src/commands/development-tooling/build-command/designReferenceArtboards.ts",
+			"src/commands/development-tooling/build-command/designReferenceArtboards.types.ts",
+			"src/commands/development-tooling/build-command/designReferenceDefects.ts",
+			"src/commands/development-tooling/build-command/designReferenceDefects.types.ts",
+			"src/commands/development-tooling/build-command/designReferenceDrawing.ts",
+			"src/commands/development-tooling/build-command/designReferenceDrawing.types.ts",
+			"src/commands/development-tooling/build-command/designReferenceFills.ts",
+			"src/commands/development-tooling/build-command/designReferenceFills.types.ts",
+			"src/commands/development-tooling/build-command/designReferenceOverlaps.ts",
+			"src/commands/development-tooling/build-command/designReferenceRender.ts",
+			"src/commands/development-tooling/build-command/designStyleInputs.ts",
+			"src/commands/development-tooling/build-command/designStyleInputs.types.ts",
+			"src/commands/development-tooling/build-command/designStyleScore.ts",
+			"src/commands/development-tooling/build-command/designStyleScore.types.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
+			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/liveBuild.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.types.ts",
+			"src/commands/development-tooling/build-command/liveTaskBuild.ts",
 			"src/commands/development-tooling/build-command/mockBuild.ts",
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
+			"src/commands/development-tooling/build-command/mockTaskRunner.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
+			"src/commands/development-tooling/build-command/pageComposition.types.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
+			"src/commands/development-tooling/build-command/pageDesignManifest.types.ts",
 			"src/commands/development-tooling/build-command/planChange.ts",
 			"src/commands/development-tooling/build-command/planChange.types.ts",
 			"src/commands/development-tooling/build-command/planChangeContext.ts",
 			"src/commands/development-tooling/build-command/planChangeFit.ts",
 			"src/commands/development-tooling/build-command/planChangeRows.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
+			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.ts",
+			"src/commands/development-tooling/build-command/selectDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
+			"src/commands/development-tooling/build-command/sharedPartCrop.ts",
+			"src/commands/development-tooling/build-command/sharedPartCrop.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -64,6 +104,7 @@
 			"BuildCommand.registerMode",
 			"approvedBuildDesign",
 			"buildDataModules",
+			"DataBinding",
 			"routeBuildDesign",
 			"buildInventory",
 			"table",
@@ -81,6 +122,29 @@
 			"BuildObservation",
 			"MockReceipt",
 			"BuildStageAdapter",
+			"PlanPart",
+			"PublishedPlan",
+			"TaskBuildStageName",
+			"BuildCause",
+			"TaskBuildStage",
+			"BuildPartKind",
+			"BuildPart",
+			"TaskBuild",
+			"BuildCoder",
+			"WorkerOutcome",
+			"TaskBuildPorts",
+			"checkArgv",
+			"buildTaskInput",
+			"newTaskBuild",
+			"Place",
+			"taskBuildPorts",
+			"taskBuildSchema",
+			"newTaskBuild",
+			"runTaskBuild",
+			"Save",
+			"Row",
+			"RecordRow",
+			"Run",
 			"trackerBuildCall",
 			"resolveBuildItem",
 			"contractBreaks",
@@ -92,6 +156,16 @@
 			"regionsOfCells",
 			"overlaps",
 			"changedRegions",
+			"contentInventory",
+			"styledHeights",
+			"inventoryPrompt",
+			"stylePrompt",
+			"plainText",
+			"itemTexts",
+			"missingTexts",
+			"ContentInventory",
+			"ContentItem",
+			"measureRendered",
 			"renderedCropBoxes",
 			"elementText",
 			"rectUnion",
@@ -100,6 +174,7 @@
 			"Edges",
 			"RenderedItem",
 			"Elements",
+			"Measured",
 			"cropProblem",
 			"selectionPrompt",
 			"reviewPrompt",
@@ -112,28 +187,107 @@
 			"selectionFault",
 			"CropProblem",
 			"hasVisibleDetail",
+			"drawsDesign",
+			"designFromReferences",
+			"Drawn",
+			"DrawTools",
+			"StyledSources",
+			"StyledDrawing",
+			"DrawnDesign",
+			"drawStyled",
 			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
 			"showArtboard",
 			"planTarget",
 			"designTarget",
-			"Box",
-			"DesignPicture",
 			"reviewScale",
 			"enlargedNote",
 			"savePicture",
 			"replaceCrop",
 			"modelPictures",
+			"Box",
+			"DesignPicture",
+			"Box",
+			"DesignPicture",
 			"dataStage",
 			"mainStage",
 			"sharedStage",
-			"ProposalInput",
 			"stageSession",
 			"proposeDesignPlan",
-			"BoardDesign",
+			"ProposalInput",
+			"ProposalInput",
+			"Receipt",
+			"Session",
+			"Step",
 			"runDesignStages",
+			"BoardDesign",
+			"Session",
+			"BoardDesign",
+			"referenceArtboard",
+			"referenceLayouts",
+			"presetSizes",
+			"readReferences",
+			"layoutPictures",
+			"pictureOrder",
+			"layoutReference",
+			"layoutSize",
+			"referencePrompt",
+			"artboardRules",
+			"checkArtboard",
+			"ReferencePicture",
+			"ReferenceLayout",
+			"emptyIconBoxes",
+			"chipNeighbours",
+			"touchingPair",
+			"defectFailure",
+			"TextBox",
+			"ChipLabel",
+			"ChipNeighbours",
+			"referenceRungs",
+			"referenceStartRung",
+			"rungsFrom",
+			"drawArtboard",
+			"climb",
+			"ReferenceStage",
+			"ReferenceRung",
+			"DrawnArtboard",
+			"DrawCheck",
+			"PictureCheck",
+			"DrawAttempt",
+			"DrawSession",
+			"DrawStep",
+			"pictureFills",
+			"alikeFill",
+			"rgb",
+			"fillGaps",
+			"fillFailure",
+			"largestFills",
+			"Fill",
+			"PictureFills",
+			"FillGaps",
+			"ReferenceShot",
+			"coveredTexts",
+			"spilledTexts",
+			"withArtboardPage",
+			"renderedCheck",
+			"referenceFailure",
+			"colourLikeness",
+			"shrunkPictures",
+			"isStyled",
+			"checkSources",
+			"styleSources",
+			"stylePictures",
+			"ContentFile",
+			"StyleArtboard",
+			"StyleSources",
+			"styleScore",
+			"styleCheck",
+			"StyleScores",
+			"StyleMeasure",
+			"StyleMatch",
 			"generateDesignPlan",
 			"designResult",
+			"Design",
 			"startLiveBuild",
 			"manageLiveBuild",
 			"buildBranch",
@@ -141,14 +295,19 @@
 			"writeLiveReceipt",
 			"BuildInventory",
 			"LiveReceipt",
+			"startTaskBuild",
+			"continueTaskBuild",
 			"startBuild",
 			"manageBuild",
 			"saveReceipt",
 			"currentReceipt",
 			"mockStageAdapter",
+			"mockTaskRunner",
 			"pageComposition",
+			"Bindings",
 			"savePageDesign",
 			"readPageDesign",
+			"Approved",
 			"planChange",
 			"ContractItem",
 			"ContractField",
@@ -178,6 +337,7 @@
 			"partChange",
 			"decideChangeRows",
 			"previewBuild",
+			"publishedBuildPlan",
 			"reviewDesignCrops",
 			"Context",
 			"Pass",
@@ -186,8 +346,17 @@
 			"allNames",
 			"named",
 			"selectElements",
+			"Pick",
 			"settleSharedParts",
 			"SharedPart",
+			"leastFilled",
+			"mostOfBoard",
+			"oneInstance",
+			"sharedCropFault",
+			"sharedPickFault",
+			"PartPick",
+			"Size",
+			"PartCrop",
 			"visibleBuildPictures"
 		]
 	},
@@ -417,10 +586,91 @@
 				"description": "Requested build category that selects the planning estimate."
 			},
 			{
+				"name": "checkArgv.test",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildTaskInput.plan",
+				"type": "PublishedPlan",
+				"required": true
+			},
+			{
+				"name": "buildTaskInput.build",
+				"type": "TaskBuild",
+				"required": true
+			},
+			{
+				"name": "buildTaskInput.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "buildTaskInput.module",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "newTaskBuild.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "newTaskBuild.plan",
+				"type": "PublishedPlan",
+				"required": true
+			},
+			{
+				"name": "newTaskBuild.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "newTaskBuild.coder",
+				"type": "BuildCoder",
+				"required": true
+			},
+			{
+				"name": "taskBuildPorts.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "taskBuildPorts.tracker",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runTaskBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true
+			},
+			{
+				"name": "runTaskBuild.plan",
+				"type": "PublishedPlan",
+				"required": true
+			},
+			{
+				"name": "runTaskBuild.ports",
+				"type": "TaskBuildPorts",
+				"required": true
+			},
+			{
+				"name": "runTaskBuild.save",
+				"type": "Save",
+				"required": true
+			},
+			{
 				"name": "trackerBuildCall.args",
 				"type": "string[]",
 				"required": true,
 				"description": "An argument vector for an installed Tracker command."
+			},
+			{
+				"name": "trackerBuildCall.answers",
+				"type": "number[]",
+				"required": false,
+				"default": [0]
 			},
 			{
 				"name": "resolveBuildItem.kind",
@@ -526,6 +776,61 @@
 				"type": "Buffer",
 				"required": true,
 				"description": "PNG bytes of the new approved artboard."
+			},
+			{
+				"name": "inventoryPrompt.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inventoryPrompt.content",
+				"type": "ContentFile[]",
+				"required": true
+			},
+			{
+				"name": "inventoryPrompt.goal",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "stylePrompt.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "stylePrompt.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "stylePrompt.pictures",
+				"type": "ReferencePicture[]",
+				"required": true
+			},
+			{
+				"name": "stylePrompt.asked",
+				"type": "{ layout: ReferenceLayout; width: number; inventory: ContentInventory; fills: string[] }",
+				"required": true
+			},
+			{
+				"name": "plainText.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "itemTexts.items",
+				"type": "ContentItem[]",
+				"required": true
+			},
+			{
+				"name": "missingTexts.shown",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "missingTexts.texts",
+				"type": "string[]",
+				"required": true
 			},
 			{
 				"name": "renderedCropBoxes.page",
@@ -687,6 +992,46 @@
 				"type": "DesignPicture",
 				"required": true,
 				"description": "Encoded PNG with its original pixel dimensions."
+			},
+			{
+				"name": "drawsDesign.options",
+				"type": "BuildOptions",
+				"required": true
+			},
+			{
+				"name": "designFromReferences.kind",
+				"type": "BuildKind",
+				"required": true
+			},
+			{
+				"name": "designFromReferences.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "designFromReferences.options",
+				"type": "BuildOptions",
+				"required": true
+			},
+			{
+				"name": "drawStyled.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "drawStyled.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "drawStyled.sources",
+				"type": "StyleSources",
+				"required": true
+			},
+			{
+				"name": "drawStyled.tools",
+				"type": "DrawTools",
+				"required": true
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
@@ -906,6 +1251,383 @@
 				"required": true
 			},
 			{
+				"name": "readReferences.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readReferences.paths",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "readReferences.label",
+				"type": "string",
+				"required": false,
+				"default": "Reference picture"
+			},
+			{
+				"name": "layoutPictures.pictures",
+				"type": "ReferencePicture[]",
+				"required": true
+			},
+			{
+				"name": "layoutPictures.layout",
+				"type": "ReferenceLayout",
+				"required": true
+			},
+			{
+				"name": "pictureOrder.pictures",
+				"type": "ReferencePicture[]",
+				"required": true
+			},
+			{
+				"name": "layoutReference.pictures",
+				"type": "ReferencePicture[]",
+				"required": true
+			},
+			{
+				"name": "layoutReference.layout",
+				"type": "ReferenceLayout",
+				"required": true
+			},
+			{
+				"name": "layoutSize.pictures",
+				"type": "ReferencePicture[]",
+				"required": true
+			},
+			{
+				"name": "layoutSize.layout",
+				"type": "ReferenceLayout",
+				"required": true
+			},
+			{
+				"name": "referencePrompt.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "referencePrompt.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "referencePrompt.pictures",
+				"type": "ReferencePicture[]",
+				"required": true
+			},
+			{
+				"name": "referencePrompt.layout",
+				"type": "ReferenceLayout",
+				"required": true
+			},
+			{
+				"name": "referencePrompt.size",
+				"type": "ArtboardSize",
+				"required": true
+			},
+			{
+				"name": "referencePrompt.fills",
+				"type": "string[]",
+				"required": false
+			},
+			{
+				"name": "artboardRules.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "artboardRules.layout",
+				"type": "ReferenceLayout",
+				"required": true
+			},
+			{
+				"name": "artboardRules.box",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkArtboard.layout",
+				"type": "ReferenceLayout",
+				"required": true
+			},
+			{
+				"name": "checkArtboard.size",
+				"type": "ArtboardSize",
+				"required": true
+			},
+			{
+				"name": "emptyIconBoxes.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "chipNeighbours.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "touchingPair.chips",
+				"type": "ChipNeighbours[]",
+				"required": true
+			},
+			{
+				"name": "defectFailure.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "rungsFrom.model",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "rungsFrom.stage",
+				"type": "ReferenceStage",
+				"required": true
+			},
+			{
+				"name": "drawArtboard.session",
+				"type": "DrawSession",
+				"required": true
+			},
+			{
+				"name": "drawArtboard.step",
+				"type": "Omit<DrawStep, 'schema'>",
+				"required": true
+			},
+			{
+				"name": "drawArtboard.check",
+				"type": "DrawCheck",
+				"required": true
+			},
+			{
+				"name": "climb.session",
+				"type": "DrawSession",
+				"required": true
+			},
+			{
+				"name": "climb.step",
+				"type": "DrawStep<T>",
+				"required": true
+			},
+			{
+				"name": "climb.check",
+				"type": "(made: T, attempt: number) => void | Promise<void>",
+				"required": true
+			},
+			{
+				"name": "pictureFills.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "pictureFills.picture",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "pictureFills.size",
+				"type": "ArtboardSize",
+				"required": true
+			},
+			{
+				"name": "alikeFill.one",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "alikeFill.other",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "rgb.colour",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "fillGaps.drawn",
+				"type": "PictureFills",
+				"required": true
+			},
+			{
+				"name": "fillGaps.wanted",
+				"type": "PictureFills",
+				"required": true
+			},
+			{
+				"name": "fillFailure.gaps",
+				"type": "FillGaps",
+				"required": true
+			},
+			{
+				"name": "fillFailure.cols",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "largestFills.wanted",
+				"type": "PictureFills",
+				"required": true
+			},
+			{
+				"name": "largestFills.least",
+				"type": "number",
+				"required": false,
+				"default": 0.03
+			},
+			{
+				"name": "coveredTexts.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "spilledTexts.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "withArtboardPage.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "withArtboardPage.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withArtboardPage.size",
+				"type": "ArtboardSize",
+				"required": true
+			},
+			{
+				"name": "withArtboardPage.use",
+				"type": "(page: Page) => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "renderedCheck.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "renderedCheck.drawn",
+				"type": "DrawnArtboard",
+				"required": true
+			},
+			{
+				"name": "renderedCheck.shot",
+				"type": "{ size: ArtboardSize; run: string; file: string; compare?: PictureCheck }",
+				"required": true
+			},
+			{
+				"name": "referenceFailure.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "referenceFailure.picture",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "referenceFailure.size",
+				"type": "ArtboardSize",
+				"required": true
+			},
+			{
+				"name": "referenceFailure.reference",
+				"type": "ReferenceShot",
+				"required": true
+			},
+			{
+				"name": "colourLikeness.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "colourLikeness.one",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "colourLikeness.other",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "shrunkPictures.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "shrunkPictures.pictures",
+				"type": "ReferencePicture[]",
+				"required": true
+			},
+			{
+				"name": "shrunkPictures.run",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "shrunkPictures.prefix",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isStyled.options",
+				"type": "BuildOptions",
+				"required": true
+			},
+			{
+				"name": "checkSources.options",
+				"type": "BuildOptions",
+				"required": true
+			},
+			{
+				"name": "styleSources.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "styleSources.options",
+				"type": "BuildOptions",
+				"required": true
+			},
+			{
+				"name": "stylePictures.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "stylePictures.style",
+				"type": "StyleSources['style']",
+				"required": true
+			},
+			{
+				"name": "styleScore.drawn",
+				"type": "PictureFills",
+				"required": true
+			},
+			{
+				"name": "styleScore.style",
+				"type": "PictureFills[]",
+				"required": true
+			},
+			{
+				"name": "styleCheck.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "styleCheck.measure",
+				"type": "StyleMeasure",
+				"required": true
+			},
+			{
 				"name": "generateDesignPlan.name",
 				"type": "string",
 				"required": true,
@@ -1012,6 +1734,31 @@
 				"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt."
 			},
 			{
+				"name": "startTaskBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true
+			},
+			{
+				"name": "startTaskBuild.commit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "startTaskBuild.options",
+				"type": "BuildOptions",
+				"required": true
+			},
+			{
+				"name": "continueTaskBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true
+			},
+			{
+				"name": "continueTaskBuild.commit",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "startBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -1078,6 +1825,16 @@
 				"type": "string",
 				"required": true,
 				"description": "Named success, escalation or failure response sequence for the offline adapters."
+			},
+			{
+				"name": "mockTaskRunner.files",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "mockTaskRunner.env",
+				"type": "typeof process.env",
+				"required": false
 			},
 			{
 				"name": "pageComposition.target",
@@ -1232,6 +1989,16 @@
 				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
 			},
 			{
+				"name": "publishedBuildPlan.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishedBuildPlan.name",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "reviewDesignCrops.c",
 				"type": "Context",
 				"required": true
@@ -1290,6 +2057,46 @@
 			{
 				"name": "settleSharedParts.library",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "oneInstance.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "oneInstance.pick",
+				"type": "PartPick",
+				"required": true
+			},
+			{
+				"name": "sharedCropFault.part",
+				"type": "PartCrop",
+				"required": true
+			},
+			{
+				"name": "sharedCropFault.board",
+				"type": "Size",
+				"required": true
+			},
+			{
+				"name": "sharedCropFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "sharedPickFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "sharedPickFault.pick",
+				"type": "PartPick & { name: string }",
+				"required": true
+			},
+			{
+				"name": "sharedPickFault.board",
+				"type": "Size",
 				"required": true
 			},
 			{
@@ -1910,6 +2717,146 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "checkArgv",
+				"inputs": [
+					{
+						"name": "checkArgv.test",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkArgv",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildTaskInput",
+				"inputs": [
+					{
+						"name": "buildTaskInput.plan",
+						"type": "PublishedPlan",
+						"required": true
+					},
+					{
+						"name": "buildTaskInput.build",
+						"type": "TaskBuild",
+						"required": true
+					},
+					{
+						"name": "buildTaskInput.part",
+						"type": "BuildPart",
+						"required": true
+					},
+					{
+						"name": "buildTaskInput.module",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildTaskInput",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "newTaskBuild",
+				"inputs": [
+					{
+						"name": "newTaskBuild.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "newTaskBuild.plan",
+						"type": "PublishedPlan",
+						"required": true
+					},
+					{
+						"name": "newTaskBuild.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "newTaskBuild.coder",
+						"type": "BuildCoder",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "newTaskBuild",
+						"type": "TaskBuild"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "taskBuildPorts",
+				"inputs": [
+					{
+						"name": "taskBuildPorts.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "taskBuildPorts.tracker",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "taskBuildPorts",
+						"type": "TaskBuildPorts"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "runTaskBuild",
+				"inputs": [
+					{
+						"name": "runTaskBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true
+					},
+					{
+						"name": "runTaskBuild.plan",
+						"type": "PublishedPlan",
+						"required": true
+					},
+					{
+						"name": "runTaskBuild.ports",
+						"type": "TaskBuildPorts",
+						"required": true
+					},
+					{
+						"name": "runTaskBuild.save",
+						"type": "Save",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runTaskBuild",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerBuildCall",
 				"inputs": [
 					{
@@ -1917,6 +2864,12 @@
 						"type": "string[]",
 						"required": true,
 						"description": "An argument vector for an installed Tracker command."
+					},
+					{
+						"name": "trackerBuildCall.answers",
+						"type": "number[]",
+						"required": false,
+						"default": [0]
 					}
 				],
 				"outputs": [
@@ -1980,12 +2933,14 @@
 					{
 						"name": "contractBreaks.before",
 						"type": "ContractSides",
-						"required": true
+						"required": true,
+						"description": "The shared unit's inputs, outputs and errors as registered today."
 					},
 					{
 						"name": "contractBreaks.after",
 						"type": "ContractSides",
-						"required": true
+						"required": true,
+						"description": "The same three lists after the proposed change."
 					}
 				],
 				"outputs": [
@@ -2003,12 +2958,14 @@
 					{
 						"name": "editedContract.before",
 						"type": "ContractSides",
-						"required": true
+						"required": true,
+						"description": "The shared unit's inputs, outputs and errors as registered today."
 					},
 					{
 						"name": "editedContract.edits",
 						"type": "ContractEdit[]",
-						"required": true
+						"required": true,
+						"description": "Proposed contract edits, applied in order."
 					}
 				],
 				"outputs": [
@@ -2031,7 +2988,8 @@
 					{
 						"name": "checkChangePlan.plan",
 						"type": "ChangePlan",
-						"required": true
+						"required": true,
+						"description": "A finished change plan with its decided rows and changed regions."
 					}
 				],
 				"outputs": [
@@ -2094,7 +3052,8 @@
 					{
 						"name": "regionsOfCells.cells",
 						"type": "DifferingCells",
-						"required": true
+						"required": true,
+						"description": "Picture size and the squares in which the two designs differ."
 					}
 				],
 				"outputs": [
@@ -2112,12 +3071,14 @@
 					{
 						"name": "overlaps.a",
 						"type": "CropRect",
-						"required": true
+						"required": true,
+						"description": "One box in artboard pixels."
 					},
 					{
 						"name": "overlaps.b",
 						"type": "CropRect",
-						"required": true
+						"required": true,
+						"description": "The other box in artboard pixels."
 					}
 				],
 				"outputs": [
@@ -2135,23 +3096,158 @@
 					{
 						"name": "changedRegions.page",
 						"type": "Page",
-						"required": true
+						"required": true,
+						"description": "A browser page used to decode and compare the two pictures."
 					},
 					{
 						"name": "changedRegions.before",
 						"type": "Buffer",
-						"required": true
+						"required": true,
+						"description": "PNG bytes of the earlier approved artboard."
 					},
 					{
 						"name": "changedRegions.after",
 						"type": "Buffer",
-						"required": true
+						"required": true,
+						"description": "PNG bytes of the new approved artboard."
 					}
 				],
 				"outputs": [
 					{
 						"name": "changedRegions",
 						"type": "Promise<CropRect[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inventoryPrompt",
+				"inputs": [
+					{
+						"name": "inventoryPrompt.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "inventoryPrompt.content",
+						"type": "ContentFile[]",
+						"required": true
+					},
+					{
+						"name": "inventoryPrompt.goal",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "inventoryPrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stylePrompt",
+				"inputs": [
+					{
+						"name": "stylePrompt.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "stylePrompt.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "stylePrompt.pictures",
+						"type": "ReferencePicture[]",
+						"required": true
+					},
+					{
+						"name": "stylePrompt.asked",
+						"type": "{ layout: ReferenceLayout; width: number; inventory: ContentInventory; fills: string[] }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stylePrompt",
+						"type": "Promise<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "plainText",
+				"inputs": [
+					{
+						"name": "plainText.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "plainText",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "itemTexts",
+				"inputs": [
+					{
+						"name": "itemTexts.items",
+						"type": "ContentItem[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "itemTexts",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "missingTexts",
+				"inputs": [
+					{
+						"name": "missingTexts.shown",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "missingTexts.texts",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "missingTexts",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "measureRendered",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "measureRendered",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -2494,6 +3590,85 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "drawsDesign",
+				"inputs": [
+					{
+						"name": "drawsDesign.options",
+						"type": "BuildOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawsDesign",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "designFromReferences",
+				"inputs": [
+					{
+						"name": "designFromReferences.kind",
+						"type": "BuildKind",
+						"required": true
+					},
+					{
+						"name": "designFromReferences.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "designFromReferences.options",
+						"type": "BuildOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "designFromReferences",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "drawStyled",
+				"inputs": [
+					{
+						"name": "drawStyled.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "drawStyled.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "drawStyled.sources",
+						"type": "StyleSources",
+						"required": true
+					},
+					{
+						"name": "drawStyled.tools",
+						"type": "DrawTools",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawStyled",
+						"type": "Promise<StyledDrawing>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "formatDesignOnlyPlan",
 				"inputs": [
 					{
@@ -2563,12 +3738,14 @@
 					{
 						"name": "showArtboard.page",
 						"type": "Page",
-						"required": true
+						"required": true,
+						"description": "The browser page that shows the artboard."
 					},
 					{
 						"name": "showArtboard.html",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "The artboard document, with its size declared in a meta tag."
 					}
 				],
 				"outputs": [
@@ -2946,6 +4123,850 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "readReferences",
+				"inputs": [
+					{
+						"name": "readReferences.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readReferences.paths",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "readReferences.label",
+						"type": "string",
+						"required": false,
+						"default": "Reference picture"
+					}
+				],
+				"outputs": [
+					{
+						"name": "readReferences",
+						"type": "Promise<ReferencePicture[]>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "layoutPictures",
+				"inputs": [
+					{
+						"name": "layoutPictures.pictures",
+						"type": "ReferencePicture[]",
+						"required": true
+					},
+					{
+						"name": "layoutPictures.layout",
+						"type": "ReferenceLayout",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutPictures",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pictureOrder",
+				"inputs": [
+					{
+						"name": "pictureOrder.pictures",
+						"type": "ReferencePicture[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pictureOrder",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "layoutReference",
+				"inputs": [
+					{
+						"name": "layoutReference.pictures",
+						"type": "ReferencePicture[]",
+						"required": true
+					},
+					{
+						"name": "layoutReference.layout",
+						"type": "ReferenceLayout",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutReference",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "layoutSize",
+				"inputs": [
+					{
+						"name": "layoutSize.pictures",
+						"type": "ReferencePicture[]",
+						"required": true
+					},
+					{
+						"name": "layoutSize.layout",
+						"type": "ReferenceLayout",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutSize",
+						"type": "ArtboardSize"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "referencePrompt",
+				"inputs": [
+					{
+						"name": "referencePrompt.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "referencePrompt.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "referencePrompt.pictures",
+						"type": "ReferencePicture[]",
+						"required": true
+					},
+					{
+						"name": "referencePrompt.layout",
+						"type": "ReferenceLayout",
+						"required": true
+					},
+					{
+						"name": "referencePrompt.size",
+						"type": "ArtboardSize",
+						"required": true
+					},
+					{
+						"name": "referencePrompt.fills",
+						"type": "string[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "referencePrompt",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "artboardRules",
+				"inputs": [
+					{
+						"name": "artboardRules.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "artboardRules.layout",
+						"type": "ReferenceLayout",
+						"required": true
+					},
+					{
+						"name": "artboardRules.box",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "artboardRules",
+						"type": "Promise<string[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkArtboard",
+				"inputs": [
+					{
+						"name": "checkArtboard.layout",
+						"type": "ReferenceLayout",
+						"required": true
+					},
+					{
+						"name": "checkArtboard.size",
+						"type": "ArtboardSize",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkArtboard",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "emptyIconBoxes",
+				"inputs": [
+					{
+						"name": "emptyIconBoxes.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "emptyIconBoxes",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "chipNeighbours",
+				"inputs": [
+					{
+						"name": "chipNeighbours.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "chipNeighbours",
+						"type": "Promise<ChipNeighbours[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "touchingPair",
+				"inputs": [
+					{
+						"name": "touchingPair.chips",
+						"type": "ChipNeighbours[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "touchingPair",
+						"type": "[string, string] | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "defectFailure",
+				"inputs": [
+					{
+						"name": "defectFailure.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "defectFailure",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "rungsFrom",
+				"inputs": [
+					{
+						"name": "rungsFrom.model",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "rungsFrom.stage",
+						"type": "ReferenceStage",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "rungsFrom",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "drawArtboard",
+				"inputs": [
+					{
+						"name": "drawArtboard.session",
+						"type": "DrawSession",
+						"required": true
+					},
+					{
+						"name": "drawArtboard.step",
+						"type": "Omit<DrawStep, 'schema'>",
+						"required": true
+					},
+					{
+						"name": "drawArtboard.check",
+						"type": "DrawCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawArtboard",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "climb",
+				"inputs": [
+					{
+						"name": "climb.session",
+						"type": "DrawSession",
+						"required": true
+					},
+					{
+						"name": "climb.step",
+						"type": "DrawStep<T>",
+						"required": true
+					},
+					{
+						"name": "climb.check",
+						"type": "(made: T, attempt: number) => void | Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "climb",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pictureFills",
+				"inputs": [
+					{
+						"name": "pictureFills.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "pictureFills.picture",
+						"type": "Buffer",
+						"required": true
+					},
+					{
+						"name": "pictureFills.size",
+						"type": "ArtboardSize",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pictureFills",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "alikeFill",
+				"inputs": [
+					{
+						"name": "alikeFill.one",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "alikeFill.other",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "alikeFill",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "rgb",
+				"inputs": [
+					{
+						"name": "rgb.colour",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "rgb",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "fillGaps",
+				"inputs": [
+					{
+						"name": "fillGaps.drawn",
+						"type": "PictureFills",
+						"required": true
+					},
+					{
+						"name": "fillGaps.wanted",
+						"type": "PictureFills",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fillGaps",
+						"type": "FillGaps"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "fillFailure",
+				"inputs": [
+					{
+						"name": "fillFailure.gaps",
+						"type": "FillGaps",
+						"required": true
+					},
+					{
+						"name": "fillFailure.cols",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fillFailure",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "largestFills",
+				"inputs": [
+					{
+						"name": "largestFills.wanted",
+						"type": "PictureFills",
+						"required": true
+					},
+					{
+						"name": "largestFills.least",
+						"type": "number",
+						"required": false,
+						"default": 0.03
+					}
+				],
+				"outputs": [
+					{
+						"name": "largestFills",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "coveredTexts",
+				"inputs": [
+					{
+						"name": "coveredTexts.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "coveredTexts",
+						"type": "Promise<[string, string][]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "spilledTexts",
+				"inputs": [
+					{
+						"name": "spilledTexts.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "spilledTexts",
+						"type": "Promise<[string, number][]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withArtboardPage",
+				"inputs": [
+					{
+						"name": "withArtboardPage.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "withArtboardPage.html",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withArtboardPage.size",
+						"type": "ArtboardSize",
+						"required": true
+					},
+					{
+						"name": "withArtboardPage.use",
+						"type": "(page: Page) => Promise<T>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withArtboardPage",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderedCheck",
+				"inputs": [
+					{
+						"name": "renderedCheck.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "renderedCheck.drawn",
+						"type": "DrawnArtboard",
+						"required": true
+					},
+					{
+						"name": "renderedCheck.shot",
+						"type": "{ size: ArtboardSize; run: string; file: string; compare?: PictureCheck }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderedCheck",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "referenceFailure",
+				"inputs": [
+					{
+						"name": "referenceFailure.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "referenceFailure.picture",
+						"type": "Buffer",
+						"required": true
+					},
+					{
+						"name": "referenceFailure.size",
+						"type": "ArtboardSize",
+						"required": true
+					},
+					{
+						"name": "referenceFailure.reference",
+						"type": "ReferenceShot",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "referenceFailure",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "colourLikeness",
+				"inputs": [
+					{
+						"name": "colourLikeness.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "colourLikeness.one",
+						"type": "Buffer",
+						"required": true
+					},
+					{
+						"name": "colourLikeness.other",
+						"type": "Buffer",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "colourLikeness",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "shrunkPictures",
+				"inputs": [
+					{
+						"name": "shrunkPictures.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "shrunkPictures.pictures",
+						"type": "ReferencePicture[]",
+						"required": true
+					},
+					{
+						"name": "shrunkPictures.run",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "shrunkPictures.prefix",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shrunkPictures",
+						"type": "Promise<Buffer[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isStyled",
+				"inputs": [
+					{
+						"name": "isStyled.options",
+						"type": "BuildOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isStyled",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkSources",
+				"inputs": [
+					{
+						"name": "checkSources.options",
+						"type": "BuildOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkSources",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "styleSources",
+				"inputs": [
+					{
+						"name": "styleSources.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "styleSources.options",
+						"type": "BuildOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "styleSources",
+						"type": "Promise<StyleSources>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stylePictures",
+				"inputs": [
+					{
+						"name": "stylePictures.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "stylePictures.style",
+						"type": "StyleSources['style']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stylePictures",
+						"type": "Promise<ReferencePicture[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "styleScore",
+				"inputs": [
+					{
+						"name": "styleScore.drawn",
+						"type": "PictureFills",
+						"required": true
+					},
+					{
+						"name": "styleScore.style",
+						"type": "PictureFills[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "styleScore",
+						"type": "StyleMatch"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "styleCheck",
+				"inputs": [
+					{
+						"name": "styleCheck.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "styleCheck.measure",
+						"type": "StyleMeasure",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "styleCheck",
+						"type": "PictureCheck"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "generateDesignPlan",
 				"inputs": [
 					{
@@ -3186,6 +5207,67 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "startTaskBuild",
+				"inputs": [
+					{
+						"name": "startTaskBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true
+					},
+					{
+						"name": "startTaskBuild.commit",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "startTaskBuild.options",
+						"type": "BuildOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "startTaskBuild",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "continueTaskBuild",
+				"inputs": [
+					{
+						"name": "continueTaskBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true
+					},
+					{
+						"name": "continueTaskBuild.commit",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "continueTaskBuild",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "startBuild",
 				"inputs": [
 					{
@@ -3354,6 +5436,34 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "mockTaskRunner",
+				"inputs": [
+					{
+						"name": "mockTaskRunner.files",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "mockTaskRunner.env",
+						"type": "typeof process.env",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockTaskRunner",
+						"type": "TaskRunner | undefined"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "pageComposition",
 				"inputs": [
 					{
@@ -3491,7 +5601,8 @@
 					{
 						"name": "planChange.request",
 						"type": "ChangeRequest",
-						"required": true
+						"required": true,
+						"description": "The page, its saved design, the final crops of every plan row and the model session of the run."
 					}
 				],
 				"outputs": [
@@ -3509,22 +5620,26 @@
 					{
 						"name": "readChangeContext.root",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "The repository whose registry and saved design are read."
 					},
 					{
 						"name": "readChangeContext.name",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "The page name as given to the plan command."
 					},
 					{
 						"name": "readChangeContext.kind",
 						"type": "BuildKind",
-						"required": true
+						"required": true,
+						"description": "Whether a page, component or feature is planned."
 					},
 					{
 						"name": "readChangeContext.design",
 						"type": "SavedDesign",
-						"required": true
+						"required": true,
+						"description": "The saved design: its manifest path and library sheets."
 					}
 				],
 				"outputs": [
@@ -3542,17 +5657,20 @@
 					{
 						"name": "fitParts.session",
 						"type": "ReturnType<typeof stageSession>",
-						"required": true
+						"required": true,
+						"description": "The plan run's model session, which receives the step receipt."
 					},
 					{
 						"name": "fitParts.parts",
 						"type": "PlannedPart[]",
-						"required": true
+						"required": true,
+						"description": "Every plan row with its final crop."
 					},
 					{
 						"name": "fitParts.facts",
 						"type": "ChangeFacts",
-						"required": true
+						"required": true,
+						"description": "Existing units and the changed regions of the design."
 					}
 				],
 				"outputs": [
@@ -3570,12 +5688,14 @@
 					{
 						"name": "partChange.part",
 						"type": "PlannedPart",
-						"required": true
+						"required": true,
+						"description": "One plan row with its final crop and library match."
 					},
 					{
 						"name": "partChange.facts",
 						"type": "ChangeFacts",
-						"required": true
+						"required": true,
+						"description": "Existing units, redrawn library sheets and the changed regions."
 					}
 				],
 				"outputs": [
@@ -3593,12 +5713,14 @@
 					{
 						"name": "decideChangeRows.fitted",
 						"type": "FittedPart[]",
-						"required": true
+						"required": true,
+						"description": "Every plan row with its linked unit and the model's answer about it."
 					},
 					{
 						"name": "decideChangeRows.facts",
 						"type": "ChangeFacts",
-						"required": true
+						"required": true,
+						"description": "Existing units and the changed regions of the design."
 					}
 				],
 				"outputs": [
@@ -3647,6 +5769,29 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "publishedBuildPlan",
+				"inputs": [
+					{
+						"name": "publishedBuildPlan.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishedBuildPlan.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishedBuildPlan",
+						"type": "Promise<PublishedPlan | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "reviewDesignCrops",
@@ -3787,6 +5932,85 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "oneInstance",
+				"inputs": [
+					{
+						"name": "oneInstance.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "oneInstance.pick",
+						"type": "PartPick",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "oneInstance",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sharedCropFault",
+				"inputs": [
+					{
+						"name": "sharedCropFault.part",
+						"type": "PartCrop",
+						"required": true
+					},
+					{
+						"name": "sharedCropFault.board",
+						"type": "Size",
+						"required": true
+					},
+					{
+						"name": "sharedCropFault.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedCropFault",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sharedPickFault",
+				"inputs": [
+					{
+						"name": "sharedPickFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "sharedPickFault.pick",
+						"type": "PartPick & { name: string }",
+						"required": true
+					},
+					{
+						"name": "sharedPickFault.board",
+						"type": "Size",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedPickFault",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "visibleBuildPictures",
 				"inputs": [
 					{
@@ -3885,6 +6109,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.planning-collaboration-design-command-render-design",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",
 			"origin": "derived"
@@ -3910,7 +6139,27 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.config.shared-primitives-app-style-tokens",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-artboard-document",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-artboard-size",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-module-task",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -3920,7 +6169,32 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-module-task-worker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-design-canvas-service-artboard-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-design-canvas-service-design-canvas",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.planning-collaboration-design-canvas-service-load-chromium",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.load-units",
 			"via": "import",
 			"origin": "derived"
 		}

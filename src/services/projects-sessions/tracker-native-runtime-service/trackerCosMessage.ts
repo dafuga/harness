@@ -1,5 +1,9 @@
 // @harness-uid u_bl6xl2h4a3
-import { isCosQuestion, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import {
+	isCosQuestion,
+	isTimeCriticalAlert,
+	staleDispatchHeartbeatKind
+} from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { cosFoldedLabel } from './trackerCosFreshness';
 import { trackerCosInboxKinds } from './trackerCosInbox';
@@ -23,9 +27,10 @@ const cutMark = '…';
 export function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
 	if (!alerts.length) return [];
 	const batch = [alerts[0]];
+	const urgent = isTimeCriticalAlert(alerts[0]);
 	const question = isCosQuestion(alerts[0]);
 	for (const alert of alerts.slice(1, cosBatchLimit)) {
-		if (isCosQuestion(alert) !== question) break;
+		if (isTimeCriticalAlert(alert) !== urgent || isCosQuestion(alert) !== question) break;
 		if (Buffer.byteLength(cosSummary([...batch, alert])) > cosMessageLimit) break;
 		batch.push(alert);
 	}
@@ -33,16 +38,14 @@ export function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
 }
 
 export function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
-	const summary = cosSummary(alerts);
 	const slots = new Map(
 		alerts.flatMap(({ host, slots }) => (slots ? [[host, plainCosText(slots)] as const] : []))
 	);
 	const lines = [...slots].map(([host, line]) => `${host}: ${line}`);
-	const withSlots = lines.length
-		? `${summary} || Slots by computer: ${lines.join(' || ')}`
-		: summary;
+	const trailer = lines.length ? ` || Slots by computer: ${lines.join(' || ')}` : '';
+	const withSlots = cosSummary(alerts, trailer) + trailer;
 	if (Buffer.byteLength(withSlots) <= cosMessageLimit) return withSlots;
-	return fitCosPreview(summary, cosMessageLimit);
+	return fitCosPreview(cosSummary(alerts), cosMessageLimit);
 }
 
 /** @pure One line of text: control and line-break characters become spaces. */
@@ -50,7 +53,7 @@ export function plainCosText(text: string) {
 	return text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ');
 }
 
-function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
+function cosSummary(alerts: readonly TrackerWatchdogAlert[], trailer = '') {
 	const references = alerts.map(cosReceiptReference).join(',');
 	const header =
 		'Tracker watchdog alerts for Chief of Staff. Review these items. ' +
@@ -59,8 +62,11 @@ function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
 	const previews = alerts.map(({ reason }) =>
 		Array.from(plainCosText(reason).trim()).slice(0, cosAlertPreviewLength).join('')
 	);
-	const spare = cosMessageLimit - Buffer.byteLength(header + labels.join(rowSeparator));
-	const shown = (alerts.every(routine) ? sharePreviews(previews, spare) : undefined) ?? previews;
+	const spare = cosMessageLimit - Buffer.byteLength(header + labels.join(rowSeparator) + trailer);
+	const shown =
+		(alerts.every(routine) || Boolean(trailer)
+			? sharePreviews(previews, spare, trailer ? 40 : shortestPreview)
+			: undefined) ?? previews;
 	return header + labels.map((label, index) => label + shown[index]).join(rowSeparator);
 }
 
@@ -68,7 +74,10 @@ function cosSummary(alerts: readonly TrackerWatchdogAlert[]) {
 function routine(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	return (
-		trackerCosInboxKinds.has(kind) && !isCosQuestion(alert) && !chiefReviewEmergency(kind, reason)
+		trackerCosInboxKinds.has(kind) &&
+		!isTimeCriticalAlert(alert) &&
+		!isCosQuestion(alert) &&
+		!chiefReviewEmergency(kind, reason)
 	);
 }
 
@@ -76,7 +85,11 @@ function routine(alert: TrackerWatchdogAlert) {
  * @pure Give every preview an equal share of the bytes; a short one leaves its rest to the
  * others. Nothing is returned when a share is too small to be worth reading.
  */
-function sharePreviews(previews: readonly string[], spare: number): string[] | undefined {
+function sharePreviews(
+	previews: readonly string[],
+	spare: number,
+	minimum = shortestPreview
+): string[] | undefined {
 	const shown = [...previews];
 	const bySize = previews
 		.map((text, index) => ({ index, size: Buffer.byteLength(text) }))
@@ -85,7 +98,7 @@ function sharePreviews(previews: readonly string[], spare: number): string[] | u
 	for (const [place, { index, size }] of bySize.entries()) {
 		const share = Math.floor(left / (previews.length - place));
 		if (size > share) {
-			if (share < shortestPreview) return undefined;
+			if (share < minimum) return undefined;
 			shown[index] = cutToBytes(previews[index], share);
 		}
 		left -= Buffer.byteLength(shown[index]);

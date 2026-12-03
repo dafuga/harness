@@ -1,0 +1,120 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.projects-sessions-hub-built-reminders",
+	"uid": "u_idmjszhc22",
+	"kind": "component",
+	"title": "HubBuiltReminders",
+	"responsibility": "Renders the harness-built Reminders page from live Hub reminders and wires New reminder, Done, Snooze and the detail dialog.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": ["hub.page.reminders", "reports.component.shared-primitives-atoms-html-p"]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/projects-sessions/HubBuiltReminders.svelte",
+			"packages/hub/src/components/projects-sessions/HubBuiltReminders.types.ts"
+		],
+		"symbols": ["HubBuiltReminders", "HubBuiltRemindersProps"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubBuiltReminders.reminders",
+				"type": "HomeReminder[] | null",
+				"required": true,
+				"description": "Tracker reminders read from the linked Mac, or null while unread."
+			},
+			{
+				"name": "HubBuiltReminders.stored",
+				"type": "PersonalWorkspaceReminder[]",
+				"required": true,
+				"description": "Reminders kept in the personal workspace store; listed without Done or Snooze."
+			},
+			{
+				"name": "HubBuiltReminders.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "The Work, Personal or both scope chosen in the shell."
+			},
+			{
+				"name": "HubBuiltReminders.now",
+				"type": "number",
+				"required": true,
+				"description": "The current time in epoch milliseconds, for due labels and snooze choices."
+			},
+			{
+				"name": "HubBuiltReminders.send",
+				"type": "SendHomeChat",
+				"required": true,
+				"description": "Sends the Done or Snooze message to the Mac, as the Home reminder row does."
+			},
+			{
+				"name": "HubBuiltReminders.receipt",
+				"type": "(id: string) => Promise<HomeChatReceipt>",
+				"required": true,
+				"description": "Reads whether the Mac applied a sent message."
+			},
+			{
+				"name": "HubBuiltReminders.createReminder",
+				"type": "(input: NewReminderInput) => Promise<void>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Saves a reminder from the New reminder dialog; when absent, New reminder opens the Chief of Staff chat instead."
+			},
+			{
+				"name": "HubBuiltReminders.openChat",
+				"type": "OpenHomeCosChat",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Opens the Chief of Staff chat with a New reminder item attached."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubBuiltReminders",
+				"type": "markup",
+				"description": "The built Reminders page, its status line and its dialogs."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-built-reminders-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.page.reminders",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/HubBuiltReminders.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/HubBuiltReminders.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

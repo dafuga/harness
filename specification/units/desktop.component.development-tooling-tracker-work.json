@@ -49,7 +49,8 @@
 			{
 				"name": "TrackerWork.signedIn",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Whether the user is signed in, enabling outgoing Chief of Staff draft actions and summary card."
 			}
 		],
 		"outputs": [

@@ -1,9 +1,10 @@
 // @harness-uid u_kw7hf3onif
+import type { Measured } from './designCropCandidates.types';
 import type { Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../core/errors';
 import type { CropRect, Edges, Elements } from './designCropCandidates.types';
 /** Runs inside the page: raw boxes of every element and of each run of text lying directly inside it. */
-function measureRendered() {
+export function measureRendered() {
 	const doc = globalThis.document;
 	// A dialog open over the page is the screen's subject: what it covers cannot be cut clean and is left out.
 	const dialogs = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"]';
@@ -105,7 +106,6 @@ function clipped(b: Edges, width: number, height: number): CropRect | undefined 
 	return rect.width > 0 && rect.height > 0 ? rect : undefined;
 }
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 140);
-type Measured = ReturnType<typeof measureRendered>['items'];
 /** Whether a box up to a button's height is painted and holds one label with nothing but icons beside it. */
 function pill(items: Measured, index: number) {
 	const { shown, painted, box, loose } = items[index];

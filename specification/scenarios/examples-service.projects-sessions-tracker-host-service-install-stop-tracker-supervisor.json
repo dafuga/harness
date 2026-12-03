@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-host-service-install-stop-tracker-supervisor",
+	"title": "service.projects-sessions-tracker-host-service-install-stop-tracker-supervisor examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-host-service-install-stop-tracker-supervisor"],
+	"builds": [],
+	"states": [
+		{
+			"id": "not-running",
+			"title": "A free lock means no supervisor to stop",
+			"coverage": "required"
+		},
+		{
+			"id": "stop",
+			"title": "A held lock signals the recorded pid",
+			"coverage": "required"
+		},
+		{
+			"id": "bad-pid",
+			"title": "Unsafe pid values are never signalled",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-host-service-install-stop-tracker-supervisor.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["not-running", "stop", "bad-pid"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["not-running", "stop", "bad-pid"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["not-running", "stop", "bad-pid"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-lane-faults",
+	"uid": "u_vbyg34lirp",
+	"kind": "script",
+	"title": "laneFaults",
+	"responsibility": "Owns the laneFaults build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/laneFaults.ts"],
+		"symbols": ["detectLaneFault"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "detectLaneFault.unitId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "detectLaneFault.row",
+				"type": "LockedRow",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "detectLaneFault",
+				"type": "RowShadowResult | null"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "detectLaneFault",
+				"inputs": [
+					{
+						"name": "detectLaneFault.unitId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "detectLaneFault.row",
+						"type": "LockedRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "detectLaneFault",
+						"type": "RowShadowResult | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/laneFaults.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/laneFaults.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

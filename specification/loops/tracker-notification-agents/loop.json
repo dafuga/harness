@@ -1,0 +1,45 @@
+{
+	"name": "tracker-notification-agents",
+	"goal": "Prove native Tracker registers, lists and removes node-local notification bots, delivers matching completions through configured bindings, and keeps targets private.",
+	"createdAt": "2026-11-29T01:25:59.456Z",
+	"updatedAt": "2026-11-29T01:36:41.355Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T01:27:40.067Z",
+			"evidence": "Legacy Tracker 7acf3ca stores registrations on each node and queues done/resolved callbacks for exact item agent matches. Native will reuse that table, queue and local configured targets. Check persisted registration, redacted summaries, correct delivery, runtime removal and binding rejection in a disposable node."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-29T01:31:10.970Z",
+			"evidence": "Native CLI and loopback registration endpoints use the existing agents table and node-local callback resolution. Configured-only writes preserve legacy upserts and local ownership. Retained target summaries expose only the callback kind and HTTP host."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-29T01:36:41.355Z",
+			"evidence": "Focused notification and host-effect suites passed 14 cases. Registry coverage exercises local upsert, URL and command summaries, bound command callbacks on done/resolved, rejection of unconfigured targets and future callback removal. The native E2E case verifies the CLI against an isolated node and real loopback receiver after restart."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

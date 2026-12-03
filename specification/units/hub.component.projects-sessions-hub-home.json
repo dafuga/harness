@@ -11,10 +11,12 @@
 		"level": "organism",
 		"uses": [
 			"hub.component.account-menu",
+			"hub.component.projects-sessions-hub-built-reminders",
 			"hub.component.projects-sessions-hub-home-cards",
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
 			"hub.component.projects-sessions-hub-home-notifications",
+			"reports.component.projects-sessions-hub-home-hub-personal-workspace",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-main",
 			"reports.component.shared-primitives-atoms-html-p"
@@ -22,11 +24,28 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/HubHome.svelte"],
-		"symbols": ["HubHome", "HubHome.accountMenu", "HubHome.notifications"]
+		"symbols": [
+			"HubHome",
+			"HubHome.builtReminders",
+			"HubHome.notifications",
+			"HubHome.liveStatus",
+			"HubHome.header",
+			"HubHome.accountMenu",
+			"HubHome.status",
+			"HubHome.accountPanel"
+		]
 	},
 	"contract": {
 		"origin": "declared",
-		"inputs": [],
+		"inputs": [
+			{
+				"name": "HubHome.children",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional signed-in Home content rendered above the dashboard cards."
+			}
+		],
 		"outputs": [
 			{
 				"name": "HubHome",
@@ -40,11 +59,17 @@
 		"initialization": [],
 		"snippets": [
 			{
-				"name": "HubHome.accountMenu",
-				"inputs": [],
+				"name": "HubHome.builtReminders",
+				"inputs": [
+					{
+						"name": "HubHome.builtReminders.scope",
+						"type": "HubScope",
+						"required": true
+					}
+				],
 				"outputs": [
 					{
-						"name": "HubHome.accountMenu",
+						"name": "HubHome.builtReminders",
 						"type": "markup"
 					}
 				],
@@ -62,6 +87,72 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.liveStatus",
+				"inputs": [
+					{
+						"name": "HubHome.liveStatus.legacy",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHome.liveStatus",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.header",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.header",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.accountMenu",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.accountMenu",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.status",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.status",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.accountPanel",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.accountPanel",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		]
 	},
@@ -73,6 +164,11 @@
 		},
 		{
 			"unit": "hub.component.account-menu",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.projects-sessions-hub-built-reminders",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -147,12 +243,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.projects-sessions-hub-personal-client",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.projects-sessions-hub-spec-document",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "hub.style.hub-home-index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-personal-workspace",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -168,6 +274,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-pages-shell-types",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,0 +1,92 @@
+{
+	"schemaVersion": 1,
+	"revision": "baab6b4f200e3d2c260ca11470a99c50f1b0179d",
+	"bugClass": {
+		"id": "stale-selector-canary",
+		"title": "Canary expressions reference retired DOM selectors",
+		"cause": "Canary pages or checks query DOM selectors that were removed or renamed, while their validation does not exercise those expressions against the built site. The selector drift therefore remains undetected and the check can give false confidence.",
+		"criteria": "Classify another site when canary or monitoring expressions select elements from rendered site DOM and those selectors can become stale as the UI changes, but validation does not run the expressions against the built site. This can occur through a canary page with embedded selector expressions or through a script that reads the site's DOM without integration against its build.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "querySelector",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "querySelectorAll",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "getElementById",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "locator(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "page.evaluate",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "document.",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "needs-you",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<script",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["canary", "selector", "dom", "hub", "needs-you"],
+		"pathHints": [
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "src/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			}
+		]
+	}
+}

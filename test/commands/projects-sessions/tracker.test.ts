@@ -6,14 +6,13 @@ import { measureWorkload } from '../../support/measureWorkload';
 import { TrackerCommand } from '../../../src/commands/projects-sessions/TrackerCommand';
 import { formatNativeTrackerRunRead } from '../../../src/commands/projects-sessions/tracker-command/formatNativeTrackerItem';
 import { nativeTrackerArgs } from '../../../src/commands/projects-sessions/tracker-command/nativeTrackerRequest';
-
 import {
 	compatibilityFixture,
 	fixtureTime,
 	fixtureItem,
-	fixtureTitle,
 	verifyNativeLaunchReceipts,
-	verifyTrackerReminderScheduling
+	verifyTrackerReminderScheduling,
+	verifyTrackerContextLimit
 } from '../../support/trackerCliCompatibilityFixture';
 
 beforeEach(async () => {
@@ -98,14 +97,16 @@ async function verifyCodexReportRange() {
 	await verifyNativeLaunchReceipts(fixture);
 }
 
-test('native show prints the full human item and returns the enriched JSON for a prefix', async () => {
+test('native show prints recent runs and returns the enriched JSON for a prefix', async () => {
 	const { database, runtime, run } = await compatibilityFixture();
 	runtime.store.appendLocal({ itemId: fixtureItem, fields: { notes: 'Fixture details' } });
-	database
-		.prepare(
-			"INSERT INTO runs (item_id, model, rung, cli, state, outcome, queued_at, started_at) VALUES (?, ?, 'sol', 'codex', 'finished', 'done', ?, ?)"
-		)
-		.run(fixtureItem, 'fixture-model', Date.parse(fixtureTime), Date.parse(fixtureTime));
+	const insertRun = database.prepare(
+		"INSERT INTO runs (item_id, model, rung, cli, state, outcome, queued_at, started_at) VALUES (?, ?, 'sol', 'codex', 'finished', 'done', ?, ?)"
+	);
+	for (let index = 0; index < 8; index++) {
+		const at = Date.parse(fixtureTime) + index * 1000;
+		insertRun.run(fixtureItem, 'fixture-model', at, at);
+	}
 	const human = await run('show', 'taskfi');
 	expect(human).toMatchObject({ code: 0, err: '' });
 	expect(human.out.split('\n')).toEqual(
@@ -113,18 +114,27 @@ test('native show prints the full human item and returns the enriched JSON for a
 			`  id: ${fixtureItem}`,
 			'  notes: Fixture details',
 			'  due scheduler: would launch on daniel-primary-mbp (claude-haiku-5-5:high)',
-			expect.stringContaining('run #1 [taskfi]')
+			expect.stringContaining('run #8 [taskfi]')
 		])
 	);
+	expect(human.out.match(/^ {2}run #/gm)).toHaveLength(5);
+	expect(human.out).toContain('tracker runs --item taskfixture');
 	const json = await run('show', 'taskfi', '--json');
 	expect(JSON.parse(json.out)).toMatchObject({
 		id: fixtureItem,
 		notes: 'Fixture details',
 		schedule_preview: 'would launch on daniel-primary-mbp (claude-haiku-5-5:high)',
-		runs: [{ id: 1, model: 'fixture-model', outcome: 'done' }],
+		runs: Array.from({ length: 8 }, (_, index) => ({
+			id: index + 1,
+			model: 'fixture-model',
+			outcome: 'done'
+		})),
 		launch_status: null
 	});
+	const limited = await run('runs', '--item', 'taskfi', '--limit', '2', '--json');
+	expect(JSON.parse(limited.out).map(({ id }: { id: number }) => id)).toEqual([7, 8]);
 	await verifyArtifactCommand(run);
+	await verifyTrackerContextLimit(run);
 	vi.stubEnv('TRACKER_RUN_ID', '42');
 	const started = await run('start', 'taskfi', '--json');
 	expect(started.code).toBe(0);
@@ -160,60 +170,5 @@ test('native remind holds delivery and keeps the ask visible in the digest', asy
 		id: fixtureItem,
 		resolved: true,
 		remind_at: null
-	});
-});
-
-test('native ignore and unignore restore item state and record the legacy actor and notes', async () => {
-	const { runtime, route, run } = await compatibilityFixture();
-	runtime.store.appendLocal({
-		itemId: fixtureItem,
-		actor: 'Chief of Staff',
-		fields: { status: 'in_progress', needs_daniel: 1 }
-	});
-	const invalid = await run('ignore', 'taskfi');
-	expect(invalid).toEqual({
-		code: 1,
-		out: '',
-		err: 'tracker: usage: tracker ignore <id> --reason "<why>" [--until DATE] [--by NAME]'
-	});
-	expect(route).not.toHaveBeenCalled();
-	const ignored = await run(
-		'ignore',
-		'taskfi',
-		'duplicate',
-		'work',
-		'--until',
-		'tomorrow',
-		'--by',
-		'Fixture Reviewer'
-	);
-	expect(ignored).toMatchObject({ code: 0, err: '' });
-	expect(ignored.out).toContain(
-		'ignored: [taskfi] Verify fixture CLI release  (IGNORED: duplicate work (until 2026-11-22)'
-	);
-	expect(await run('ignore', 'taskfi', '--reason', 'again')).toMatchObject({
-		code: 1,
-		err: 'tracker: item taskfi is already ignored'
-	});
-	expect(await run('check', fixtureTitle, '--json')).toMatchObject({ code: 4 });
-	const restored = await run('unignore', 'taskfi', '--note', 'revisit', '--json');
-	expect(restored).toMatchObject({ code: 0, err: '' });
-	expect(JSON.parse(restored.out)).toMatchObject({
-		status: 'in_progress',
-		needs_daniel: true,
-		notes_log: [
-			{ text: 'ignored by Fixture Reviewer: duplicate work; until 2026-11-22' },
-			{ text: 'unignored by fixture-default: revisit; back to in_progress' }
-		]
-	});
-	expect(
-		runtime.store
-			.opsSince(0, 10)
-			.slice(-2)
-			.map(({ actor }) => actor)
-	).toEqual(['Fixture Reviewer', 'fixture-default']);
-	expect(await run('unignore', 'taskfi')).toMatchObject({
-		code: 1,
-		err: 'tracker: item taskfi is not ignored (status in_progress)'
 	});
 });

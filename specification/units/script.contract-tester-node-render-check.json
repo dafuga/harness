@@ -1,0 +1,131 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-node-render-check",
+	"uid": "u_xcmop4i5wf",
+	"kind": "script",
+	"title": "nodeRenderCheck",
+	"responsibility": "Owns the nodeRenderCheck build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/nodeRenderCheck.ts",
+			"scripts/contract-tester/nodeRenderCheck.types.ts"
+		],
+		"symbols": ["createSsrHost", "SsrHost", "checkPlainNodeRenderRow", "SsrCheckResult"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "checkPlainNodeRenderRow.unitId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkPlainNodeRenderRow.row",
+				"type": "LockedRow",
+				"required": true
+			},
+			{
+				"name": "checkPlainNodeRenderRow.host",
+				"type": "SsrHost",
+				"required": true
+			},
+			{
+				"name": "checkPlainNodeRenderRow.timeoutMs",
+				"type": "number",
+				"required": false,
+				"default": 10000
+			}
+		],
+		"outputs": [
+			{
+				"name": "checkPlainNodeRenderRow",
+				"type": "Promise<RowShadowResult | null>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "checkPlainNodeRenderRow",
+				"inputs": [
+					{
+						"name": "checkPlainNodeRenderRow.unitId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "checkPlainNodeRenderRow.row",
+						"type": "LockedRow",
+						"required": true
+					},
+					{
+						"name": "checkPlainNodeRenderRow.host",
+						"type": "SsrHost",
+						"required": true
+					},
+					{
+						"name": "checkPlainNodeRenderRow.timeoutMs",
+						"type": "number",
+						"required": false,
+						"default": 10000
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkPlainNodeRenderRow",
+						"type": "Promise<RowShadowResult | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-ownership",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-html-query",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-locked-evidence",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-ssr-host",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/nodeRenderCheck.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/nodeRenderCheck.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

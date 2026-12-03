@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-home-live-payload",
+	"uid": "u_ukg7o7reue",
+	"kind": "function",
+	"title": "homeLivePayload",
+	"responsibility": "Parses the Home a linked computer sent over the encrypted connection, keeping its live tracker overview when it is readable and dropping it otherwise.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/hub-home/homeLivePayload.ts"],
+		"symbols": ["parseLinkedHome"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "parseLinkedHome.value",
+				"type": "unknown",
+				"required": true,
+				"description": "The decoded Home payload from the linked computer.",
+				"unknownReason": "Untrusted JSON from the linked computer; the function validates its shape with zod schemas."
+			}
+		],
+		"outputs": [
+			{
+				"name": "parseLinkedHome",
+				"type": "unknown",
+				"description": "The parsed Home snapshot, with a liveOverview field added when the payload carries one this Hub can read."
+			}
+		],
+		"errors": [
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "The value fails the Home snapshot schema of parseHomePayload; an unreadable live overview alone is dropped, not thrown."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "parseLinkedHome",
+				"inputs": [
+					{
+						"name": "parseLinkedHome.value",
+						"type": "unknown",
+						"required": true,
+						"description": "The decoded Home payload from the linked computer.",
+						"unknownReason": "Untrusted JSON from the linked computer; the function validates its shape with zod schemas."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseLinkedHome",
+						"type": "unknown",
+						"description": "The parsed Home snapshot, with a liveOverview field added when the payload carries one this Hub can read."
+					}
+				],
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "The value fails the Home snapshot schema of parseHomePayload; an unreadable live overview alone is dropped, not thrown."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-quota-usage-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-payload",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-privacy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-read-targets",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/homeLivePayload.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/homeLivePayload.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

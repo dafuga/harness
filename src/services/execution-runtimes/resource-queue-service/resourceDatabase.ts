@@ -15,13 +15,14 @@ export function resourceDatabase(home: string): ResourceDatabase {
 			? new (require('bun:sqlite').Database)(path)
 			: nodeDatabase(require('node:sqlite').DatabaseSync, path);
 	chmodSync(path, 0o600);
+	db.exec('PRAGMA busy_timeout=3000;');
 	const version = db.query('PRAGMA user_version').get() as { user_version: number };
 	if (![0, 1].includes(version.user_version)) {
 		db.close();
 		throw new UnsupportedResourceQueueSchemaError('Unsupported resource queue schema');
 	}
 	db.exec(
-		'PRAGMA busy_timeout=3000; PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS resource_jobs (sequence INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS resource_state (id TEXT PRIMARY KEY, data TEXT NOT NULL); PRAGMA user_version=1;'
+		'PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS resource_jobs (sequence INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS resource_state (id TEXT PRIMARY KEY, data TEXT NOT NULL); PRAGMA user_version=1;'
 	);
 	return db;
 }

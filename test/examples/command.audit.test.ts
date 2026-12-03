@@ -121,7 +121,8 @@ async function auditedDirectory(directory: string) {
 		const json = await run(['audit', directory, '--json']);
 		const coverage = await run(['audit', directory, '--coverage']);
 		const unsupported = await run(['audit', directory, '--profile', 'nope']);
-		return { text, json, coverage, unsupported, exitCode: process.exitCode };
+		const file = await run(['audit', join(directory, 'src', 'example.ts')]);
+		return { text, json, coverage, unsupported, file, exitCode: process.exitCode };
 	} finally {
 		vi.unstubAllEnvs();
 		process.exitCode = exitCode;
@@ -186,10 +187,12 @@ test('commander stopped help and refused options before runAudit', async () => {
 
 test('audit on a temp directory ran runAudit and printed the audit', async () => {
 	await withTempDir('harness-audit-command-', async (directory) => {
-		const { text, json, coverage, unsupported, exitCode } = await auditedDirectory(directory);
+		const { text, json, coverage, unsupported, file, exitCode } = await auditedDirectory(directory);
 		const result = JSON.parse(json.logged.join('\n'));
 		expect(text.error ?? json.error ?? coverage.error).toBeUndefined();
 		expect(unsupported.error).toBeInstanceOf(ExpectedCliError);
+		expect(file.error).toBeInstanceOf(ExpectedCliError);
+		expect(file.logged).toEqual([]);
 		expect(result.findings).toMatchObject([
 			{ path: 'src/example.ts', rule: 'harness-source-structure' }
 		]);

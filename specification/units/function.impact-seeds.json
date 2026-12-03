@@ -13,7 +13,7 @@
 			"src/services/reports-media/impact-service/impactSeeds.types.ts",
 			"src/utils/reports-media/impactSeeds.ts"
 		],
-		"symbols": ["impactSeeds", "Sides", "ImpactSeeds", "impactSeeds"]
+		"symbols": ["impactSeeds", "Sides", "SeededChange", "ImpactSeeds", "impactSeeds"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -319,6 +319,11 @@
 						}
 					}
 				]
+			},
+			{
+				"name": "impactSeeds.checkedElsewhere",
+				"type": "(path: string) => boolean",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -635,6 +640,11 @@
 								}
 							}
 						]
+					},
+					{
+						"name": "impactSeeds.checkedElsewhere",
+						"type": "(path: string) => boolean",
+						"required": false
 					}
 				],
 				"outputs": [

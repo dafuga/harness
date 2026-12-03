@@ -11,10 +11,7 @@
 		"source": [
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiCommand.ts"
 		],
-		"symbols": [
-			"trackerGeminiCommand",
-			"trackerGeminiModelAvailable"
-		]
+		"symbols": ["trackerGeminiCommand", "trackerGeminiModelAvailable"]
 	},
 	"contract": {
 		"origin": "declared",

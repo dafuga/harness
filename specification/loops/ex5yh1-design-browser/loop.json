@@ -1,0 +1,65 @@
+{
+	"name": "ex5yh1-design-browser",
+	"goal": "harness design page --reference finishes its model calls: a provider request made after the command closed its browser never reached the provider, so every call hit the 6 minute limit",
+	"createdAt": "2026-12-02T22:52:19.666Z",
+	"updatedAt": "2026-12-02T23:25:23.591Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-02T23:08:29.237Z",
+			"evidence": "harness design page HubTasksPage --reference <2 PNGs> on dcnuc3 stopped at the 6 min call limit 3 of 3 times (362 s) with no files. Per-line trace: run 1 streamed 59 s then went silent with the relay's upstream connection gone; run 2 never opened the upstream connection. A script doing Chromium launch+close and then the same call hangs the same way; with the browser kept open it ends in 122 s. Expected: the call ends and artboards are saved."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-02T23:09:02.909Z",
+			"evidence": "test/design-references.test.ts used a fake claude that never reports whether the command still holds its browser, never ends a call without a result and never draws too wide, so the browser-closed-before-call order and the no-climb-on-failed-call path were invisible. Reusable change: the shared fixture logs browser-open per call and fails calls the way real ones do."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-02T23:23:39.474Z",
+			"evidence": "35ad894b3: bun x vitest run test/design-references.test.ts fails with 'expected [ false, false, false ] to deeply equal [ true, true, true ]' (loop record red at 35ad894b37f1)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-02T23:24:07.561Z",
+			"evidence": "f8a03d1fd keeps one browser open until the last model call; a failed call climbs a rung; Sonnet first, --model picks the rung."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T23:25:23.591Z",
+			"evidence": "f8a03d1fd: same unchanged test passes 3/3 (loop record green at f8a03d1fdf9b). Live proof on dcnuc3: 5 pages x Sonnet and x Haiku all exit 0."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

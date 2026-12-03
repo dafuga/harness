@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-command.projects-sessions-tracker-command-native-tracker-job-request",
+	"title": "command.projects-sessions-tracker-command-native-tracker-job-request examples",
+	"kind": "headless",
+	"units": ["command.projects-sessions-tracker-command-native-tracker-job-request"],
+	"builds": [],
+	"states": [
+		{
+			"id": "job-list-gets-all-jobs",
+			"title": "job list with no id requests the job collection",
+			"coverage": "required"
+		},
+		{
+			"id": "job-set-posts-settings-body",
+			"title": "job set posts the command, wake-on and timeout",
+			"coverage": "required"
+		},
+		{
+			"id": "job-set-without-settings-has-undefined-body-fields",
+			"title": "job set with no flags still posts, with undefined fields",
+			"coverage": "required"
+		},
+		{
+			"id": "job-rm-deletes-and-test-posts-with-suffix",
+			"title": "job rm deletes and job test posts to the /test route, with the id URL-encoded",
+			"coverage": "required"
+		},
+		{
+			"id": "settings-without-set-are-rejected",
+			"title": "cmd, wake-on or timeout flags are rejected unless the mode is set",
+			"coverage": "required"
+		},
+		{
+			"id": "bad-shapes-throw-usage",
+			"title": "a missing id, extra words or an unknown mode throw the usage text",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/command.projects-sessions-tracker-command-native-tracker-job-request.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"job-list-gets-all-jobs",
+				"job-set-posts-settings-body",
+				"job-set-without-settings-has-undefined-body-fields",
+				"job-rm-deletes-and-test-posts-with-suffix",
+				"settings-without-set-are-rejected",
+				"bad-shapes-throw-usage"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"job-list-gets-all-jobs",
+				"job-set-posts-settings-body",
+				"job-set-without-settings-has-undefined-body-fields",
+				"job-rm-deletes-and-test-posts-with-suffix",
+				"settings-without-set-are-rejected",
+				"bad-shapes-throw-usage"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"job-list-gets-all-jobs",
+				"job-set-posts-settings-body",
+				"job-set-without-settings-has-undefined-body-fields",
+				"job-rm-deletes-and-test-posts-with-suffix",
+				"settings-without-set-are-rejected",
+				"bad-shapes-throw-usage"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

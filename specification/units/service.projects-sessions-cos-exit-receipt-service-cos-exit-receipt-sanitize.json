@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-cos-exit-receipt-service-cos-exit-receipt-sanitize",
+	"uid": "u_wtee3shv7l",
+	"kind": "service",
+	"title": "cosExitReceiptSanitize",
+	"responsibility": "Owns the cosExitReceiptSanitize service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptSanitize.ts"],
+		"symbols": ["sanitizeCosReceiptText", "sanitizeCommandName"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "sanitizeCosReceiptText.value",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "sanitizeCosReceiptText.maxLength",
+				"type": "number",
+				"required": false,
+				"default": 200
+			},
+			{
+				"name": "sanitizeCommandName.value",
+				"type": "string | null | undefined",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "sanitizeCosReceiptText",
+				"type": "string | null"
+			},
+			{
+				"name": "sanitizeCommandName",
+				"type": "string | null"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "sanitizeCosReceiptText",
+				"inputs": [
+					{
+						"name": "sanitizeCosReceiptText.value",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "sanitizeCosReceiptText.maxLength",
+						"type": "number",
+						"required": false,
+						"default": 200
+					}
+				],
+				"outputs": [
+					{
+						"name": "sanitizeCosReceiptText",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sanitizeCommandName",
+				"inputs": [
+					{
+						"name": "sanitizeCommandName.value",
+						"type": "string | null | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sanitizeCommandName",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptSanitize.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptSanitize.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

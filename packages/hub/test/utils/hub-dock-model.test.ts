@@ -61,8 +61,25 @@ describe('agents dock model', () => {
 			['shop', 'shop?']
 		]);
 		expect(model.working.map((row) => row.agent.id)).toEqual(['cos', 'builder']);
-		expect(dockPillText(model)).toBe('2 have questions');
-		expect(dockSummary(model)).toBe('2 have questions · 2 working');
+		expect(dockPillText(model)).toBe('3 questions');
+		expect(dockSummary(model)).toBe('3 questions · 2 working');
+
+		for (const [openAsks, askerCount] of [
+			[[ask('notes', 46), ask('notes', 134)], 1],
+			[[ask('notes', 46), ask('shop', 12)], 2]
+		] as const) {
+			const pair = hubDockModel(
+				{
+					agents: [],
+					asks: [agent('notes'), agent('shop')],
+					openAsks: [...openAsks]
+				},
+				now
+			);
+			expect(pair.asking).toHaveLength(askerCount);
+			expect(dockPillText(pair)).toBe('2 questions');
+			expect(dockSummary(pair)).toBe('2 questions · 0 working');
+		}
 	});
 
 	test('keeps an asking agent out of Working and leaves idle agents to New conversation', () => {
@@ -76,17 +93,21 @@ describe('agents dock model', () => {
 		);
 		expect(model.working).toEqual([]);
 		expect(model.reachable.map((entry) => entry.id)).toEqual(['cos', 'builder', 'idle']);
-		expect(dockPillText(model)).toBe('1 has a question');
-		expect(dockSummary(model)).toBe('1 has a question · 0 working');
+		expect(dockPillText(model)).toBe('1 question');
+		expect(dockSummary(model)).toBe('1 question · 0 working');
 	});
+});
 
+describe('agents dock presentation and scope', () => {
 	test('always reaches Chief of Staff and says so when nothing is happening', () => {
 		const model = hubDockModel({ agents: [], asks: [], openAsks: [] }, now);
 		expect(model.reachable.map((entry) => entry.name)).toEqual(['Chief of Staff']);
 		expect(dockPillText(model)).toBeNull();
 		expect(dockSummary(model)).toBe('No questions · 0 working');
 	});
+});
 
+describe('agents dock labels and visibility', () => {
 	test('says what a working agent does', () => {
 		const watching = agent('cos', { subAgents: { sessions: 7, tasks: [] } });
 		expect(dockActivity(watching)).toBe('Watching 7 sessions');

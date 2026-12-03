@@ -1,0 +1,64 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-section-heading",
+	"uid": "u_nlafdqo36k",
+	"kind": "component",
+	"title": "SectionHeading",
+	"responsibility": "Shows a heading followed by muted group labels.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/built/components/shared-primitives/SectionHeading.svelte"],
+		"symbols": ["SectionHeading", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "SectionHeading.title",
+				"type": "string",
+				"required": true,
+				"description": "The heading text."
+			},
+			{
+				"name": "SectionHeading.groups",
+				"type": "string[]",
+				"required": true,
+				"description": "Muted labels after the heading, such as the count."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SectionHeading",
+				"type": "markup",
+				"description": "The heading line."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/shared-primitives/SectionHeading.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/shared-primitives/SectionHeading.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

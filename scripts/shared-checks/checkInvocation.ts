@@ -12,8 +12,13 @@ import { isRootUnitCheck, preferredUnitWorkers, unitWorkerArguments } from './ch
 import type { SharedCheck } from './sharedCheck.types';
 
 export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
+	return runUnitAcrossHosts(snapshot, check, (candidate) => runLocalCheck(snapshot, candidate));
+}
+
+async function runLocalCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 	const { resources, env, signal } = snapshot;
-	const preferred = isRootUnitCheck(check) ? await preferredUnitWorkers(resources, env) : 1;
+	const usesWorkers = isRootUnitCheck(check) || check.id === 'test:e2e';
+	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env) : 1;
 	let started = false;
 	const reserve = (workers: number, waitTimeoutMs?: number) =>
 		resources.run(
@@ -26,9 +31,7 @@ export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 			async (context) => {
 				started = true;
 				await snapshot.beforeStart();
-				return await runUnitAcrossHosts(snapshot, check, (shard) =>
-					invokeCheck(snapshot, context, shard, workers)
-				);
+				return await invokeCheck(snapshot, context, check, workers);
 			},
 			{ signal, env, waitTimeoutMs }
 		);
@@ -59,7 +62,8 @@ export async function invokeCheck(
 		? ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config]
 		: unitWorkerArguments(check, workers);
 	const env = checkEnvironment(context.env);
-	if (isRootUnitCheck(check)) env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
+	if (isRootUnitCheck(check) || check.id === 'test:e2e')
+		env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
 	try {
 		return await runIsolated({
 			command: '/usr/bin/nice',

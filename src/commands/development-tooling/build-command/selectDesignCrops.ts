@@ -7,7 +7,7 @@ import { elementBoxes, elementText } from './designCropCandidates';
 import { selectionFault, selectionPrompt, wrapperFault } from './designCropFacts';
 import { oneInstance, sharedPickFault } from './sharedPartCrop';
 import type { Context, Pass, Row } from './reviewDesignCrops.types';
-import type { PartPick } from './sharedPartCrop.types';
+import type { Pick } from './selectDesignCrops.types';
 const selection = z.strictObject({
 	items: z.array(
 		z.strictObject({
@@ -24,7 +24,6 @@ export function allNames(items: { name: string }[], rows: Row[]) {
 /** Pairs each row with the answer given under its name, if any. */
 export const named = <T extends { name: string }>(items: T[], rows: Row[]) =>
 	rows.map((row) => items.find((x) => x.name === row.name));
-type Pick = PartPick | undefined;
 /** The boxes of the page's own sections: as picked in this answer, else as kept from an earlier one. */
 function sectionBoxes(c: Context, rows: Row[], picks: Pick[]) {
 	const sections = (c.parts ?? rows).filter((part) => part.file.startsWith('main-'));

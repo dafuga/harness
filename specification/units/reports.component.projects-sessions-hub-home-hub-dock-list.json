@@ -4,12 +4,13 @@
 	"uid": "u_4tqpqge2j4",
 	"kind": "component",
 	"title": "HubDockList",
-	"responsibility": "Owns the HubDockList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the Hub dock overview list grouping agents with pending questions above currently working agents.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.explorer-ui-explorer-kit-pill",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h3",
@@ -25,28 +26,33 @@
 		"symbols": ["HubDockList"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
 		"inputs": [
 			{
 				"name": "HubDockList.model",
 				"type": "HubDockModel",
-				"required": true
+				"required": true,
+				"description": "Dock list view model containing asking entries (with wait timestamps) and working agent rows."
 			},
 			{
 				"name": "HubDockList.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in epoch milliseconds used to render wait durations on asking rows."
 			},
 			{
 				"name": "HubDockList.pick",
 				"type": "(agentId: string) => void",
-				"required": true
+				"required": true,
+				"description": "Callback invoked with an agent ID when the user selects an agent row."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubDockList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Dock body markup with 'Have a question for you' and 'Working' sections, or an empty working state."
 			}
 		],
 		"errors": [],
@@ -57,6 +63,11 @@
 	"dependencies": [
 		{
 			"unit": "hub.function.projects-sessions-hub-home-presentation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
 			"via": "import",
 			"origin": "derived"
 		},

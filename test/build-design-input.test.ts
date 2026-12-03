@@ -39,10 +39,21 @@ beforeEach(() => {
 	for (const file of ['canvas.json', ...boards])
 		put(designDir + file, readFileSync(designDir + file, 'utf8'));
 	decision = { item: 'rkvbena0rh', decision: 'approved', revision: commit(), canvas: 'lists' };
-	input = readFileSync(inputPath, 'utf8').replace(
-		/^designRevision: .+$/m,
-		'designRevision: ' + decision.revision
-	);
+	input = [
+		'---',
+		'approvalItem: ' + decision.item,
+		'designRevision: ' + decision.revision,
+		'designCanvas: ' + decision.canvas,
+		'---',
+		'',
+		'| File | Role | Git blob |',
+		'| --- | --- | --- |',
+		...boards.map(
+			(file) =>
+				'| ' + file + ' | Test artboard | ' + git('rev-parse', 'HEAD:' + designDir + file) + ' |'
+		),
+		''
+	].join('\n');
 	put(inputPath, input);
 	commit();
 });

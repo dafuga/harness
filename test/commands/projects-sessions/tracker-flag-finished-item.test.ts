@@ -1,8 +1,9 @@
 import { realpathSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { cosSendWindowStart } from '../../../src/utils/projects-sessions/trackerCosSendWindow';
 import { withTempDir } from '../../support/temporary';
 import { trackerNeedsYouViews } from '../../support/trackerFinishedFlagViews';
-import { notificationSink } from '../../support/trackerNodeAssertions';
+import { notificationSink } from '../../support/trackerNotificationSink';
 import * as node from '../../support/trackerNodeProcess';
 import type { TrackerNodeFixture } from '../../support/trackerNodeProcess.types';
 
@@ -65,14 +66,20 @@ async function proveShownUntilAnswered(hub: TrackerNodeFixture, delivered: () =>
 		'Chief of Staff'
 	]);
 	expect(released).toMatchObject({ code: 0, stderr: '' });
-	expect(released.stdout).toContain('DONE, NEEDS DANIEL');
-	expectEveryView(await trackerNeedsYouViews(hub, id), true);
-	expect((await node.finishedTrackerProcess(hub, ['digest'])).stdout).toContain(
-		'ITEM DONE, FLAG STILL OPEN'
-	);
-	// Chief of Staff is pushed the ask itself, without waiting for anyone to open a view.
-	await expect.poll(delivered, { timeout: 20_000 }).toContain(question);
-	expect(delivered()).toContain('NEEDS DANIEL');
+	if (cosSendWindowStart(Date.now()) !== null) {
+		expect(released.stdout).toContain('DONE, NEEDS DANIEL');
+		expectEveryView(await trackerNeedsYouViews(hub, id), true);
+		expect((await node.finishedTrackerProcess(hub, ['digest'])).stdout).toContain(
+			'ITEM DONE, FLAG STILL OPEN'
+		);
+		// Chief of Staff is pushed the ask itself, without waiting for anyone to open a view.
+		await expect.poll(delivered, { timeout: 20_000 }).toContain(question);
+		expect(delivered()).toContain('NEEDS DANIEL');
+	} else {
+		expect(released.stdout).toContain('DONE, held until 08:00 Lisbon');
+		expectEveryView(await trackerNeedsYouViews(hub, id), false);
+		expect(delivered()).not.toContain(question);
+	}
 
 	expect(
 		await node.fixtureTrackerJson(hub, ['answer', id, '--option', '1', '--by', 'Daniel'])

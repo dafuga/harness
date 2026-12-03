@@ -1,14 +1,17 @@
 // @harness-uid u_r7qgepnoax
 import type { TrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream.types';
+import type { TrackerMessageEffect } from '../../../repositories/projects-sessions/TrackerAdapterRepository.types';
+import type { TrackerInfoMessage } from '../../../repositories/projects-sessions/tracker-item-read-repository/trackerForYou.types';
 import type { TrackerItemMatch } from '../../../utils/projects-sessions/checkTrackerItem.types';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
+import type { TrackerOutgoingDraft } from '../../../repositories/projects-sessions/TrackerOutgoingDraftRepository.types';
 import type { TrackerAdapterPollResult } from '../../../services/projects-sessions/TrackerAdapterPollService.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import type {
 	TrackerPlanning,
 	TrackerStage
 } from '../../../utils/projects-sessions/trackerPlanning.types';
-import type { trackerRunReport } from '../../../utils/agents-providers/trackerRunReport';
+import type { TrackerRunReportRow } from '../../../utils/agents-providers/trackerRunReport.types';
 
 /** The error body of a refused native request. */
 export interface NativeTrackerRefusal {
@@ -25,10 +28,21 @@ export interface NativeTrackerRequest {
 	body?: Readonly<Record<string, unknown>>;
 }
 
+export interface NativeTrackerAgentSummary {
+	name: string;
+	target: string;
+}
+
+export type NativeTrackerAgentResponse =
+	| NativeTrackerAgentSummary
+	| NativeTrackerAgentSummary[]
+	| { ok: true };
+
 /** The parsed command-line words of one `tracker` command, as `parseArgs` returns them. */
 export type NativeTrackerAskValues = Record<string, string | string[] | boolean | undefined>;
 
 export interface NativeTrackerItem {
+	unread_info?: TrackerInfoMessage[];
 	review_status?: string;
 	chief_answered?: boolean;
 	/** Set by reject: the auto-run charged with the rejected result. */
@@ -36,6 +50,7 @@ export interface NativeTrackerItem {
 	id: string;
 	kind: string;
 	task_type?: string;
+	context_limit?: number | null;
 	task_type_inferred?: boolean;
 	priority?: 'urgent' | 'normal' | 'low';
 	title: string;
@@ -75,6 +90,7 @@ export interface NativeTrackerItemDetail extends NativeTrackerItem {
 	answered_by?: string;
 	answered_at?: string;
 	notes?: string;
+	info_history?: TrackerInfoMessage[];
 	notes_log?: { at: string; node: string; text: string }[];
 	callback?: { target: string; node: string };
 	occurrence?: string;
@@ -104,7 +120,8 @@ export interface NativeTrackerAlertReceipt {
 
 export interface NativeTrackerAdapter {
 	id: string;
-	agent: string;
+	agent?: string;
+	effect?: TrackerMessageEffect;
 	paused: boolean;
 	runner?: string;
 	last_error?: string;
@@ -150,7 +167,7 @@ export interface NativeTrackerListedRun extends TrackerListedRun {
 
 export interface NativeTrackerRunReport {
 	ladder: string[];
-	rows: ReturnType<typeof trackerRunReport>;
+	rows: TrackerRunReportRow[];
 }
 
 export interface NativeTrackerPick {
@@ -168,3 +185,17 @@ export type NativeTrackerRunRead =
 	| NativeTrackerListedRun[]
 	| NativeTrackerRunReport
 	| NativeTrackerPick;
+
+export interface NativeTrackerDraftSummary {
+	id: string;
+	itemId: string;
+	channel: string;
+	status: string;
+	delivery: string;
+	revision: number;
+}
+
+export type NativeTrackerDraftResponse =
+	| TrackerOutgoingDraft
+	| NativeTrackerDraftSummary
+	| NativeTrackerDraftSummary[];

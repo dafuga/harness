@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.execution-runtimes-scripted-deploy-run-process",
+	"title": "function.execution-runtimes-scripted-deploy-run-process examples",
+	"kind": "headless",
+	"units": ["function.execution-runtimes-scripted-deploy-run-process"],
+	"builds": [],
+	"states": [
+		{
+			"id": "resolves-stdout",
+			"title": "Resolves with stdout as a string",
+			"coverage": "required"
+		},
+		{
+			"id": "scrubbed-config",
+			"title": "Uses defaults and a scrubbed environment",
+			"coverage": "required"
+		},
+		{
+			"id": "overrides",
+			"title": "Forwards cwd, timeout and signal",
+			"coverage": "required"
+		},
+		{
+			"id": "stdin-json",
+			"title": "Writes stdin as one JSON line and ignores stdin errors",
+			"coverage": "required"
+		},
+		{
+			"id": "failure-message",
+			"title": "Failures report only the description and exit code or signal",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.execution-runtimes-scripted-deploy-run-process.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"resolves-stdout",
+				"scrubbed-config",
+				"overrides",
+				"stdin-json",
+				"failure-message"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"resolves-stdout",
+				"scrubbed-config",
+				"overrides",
+				"stdin-json",
+				"failure-message"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"resolves-stdout",
+				"scrubbed-config",
+				"overrides",
+				"stdin-json",
+				"failure-message"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

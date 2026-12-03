@@ -8,7 +8,11 @@ import {
 	sizeOf,
 	trackerTaskRoute
 } from './classifyTrackerTask';
-import type { TrackerModelItem, TrackerTaskType } from './classifyTrackerTask.types';
+import type {
+	TrackerCoordinatorItem,
+	TrackerModelItem,
+	TrackerTaskType
+} from './classifyTrackerTask.types';
 
 export const trackerTaskTypes = [
 	'coordinator',
@@ -45,8 +49,16 @@ const designRules = [
 const designFollowUp = /\b(?:implement\w*|release|deploy\w*|verify|commit|click-through)\b/i;
 const systemDesign = /\b(?:schema|database|api|protocol|architecture|system design)\b/i;
 
+export const coordinatorRetiredReason =
+	'no coordinator sessions, Daniel 1 Dec; module pipeline owner is the single command';
+
 export function isTrackerTaskType(value: unknown): value is TrackerTaskType {
 	return trackerTaskTypes.includes(value as TrackerTaskType);
+}
+
+/** True when an item is explicitly or implicitly a retired coordinator/orchestrator session. */
+export function isCoordinatorTask(item: TrackerCoordinatorItem): boolean {
+	return trackerTaskType({ ...item, sensitive: Boolean(item.sensitive) }) === 'coordinator';
 }
 
 /** The type set with --kind, otherwise the one the title and brief describe. */

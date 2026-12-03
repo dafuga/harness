@@ -11,6 +11,7 @@ import type {
 import { trackerIsoTime } from './normalizeTrackerDue';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemInput } from './trackerItemInput';
+import { isBlockedOnWorkReason } from './isBlockedOnDaniel';
 import { trackerItemTransitions } from './trackerItemTransitions';
 
 export type {
@@ -44,19 +45,23 @@ function updateFields(
 		action === 'update'
 			? { fields: trackerItemInput(body, context, item), appendNote: body.append_note }
 			: trackerItemTransitions[action](item, body, context);
-	const fields = normalizeTrackerItemFields(change.fields, context);
+	const fields = normalizeMutationFields(change.fields, context, change.appendNote);
 	if (action !== 'move-on') guardNextStep(fields, item);
 	if (endsReminder(fields, (fields.kind ?? item.kind) === 'reminder')) fields.remind_at = null;
-	if (change.appendNote) fields['note+'] = String(change.appendNote);
 	if (Object.keys(fields).length === 0) throw trackerItemError('nothing to update');
 	return fields;
 }
 
+function closesNextStep(fields: TrackerItemFields): boolean {
+	return fields.status === 'ignored' || fields.needs_daniel === 0 || fields.deleted === 1;
+}
+
 function guardNextStep(fields: TrackerItemFields, item?: TrackerItemSnapshot): void {
-	if (!(fields.next_step ?? item?.next_step)) return;
+	const nextStep = fields.next_step ?? item?.next_step;
+	if (!nextStep) return;
 	if (fields.every ?? item?.every)
 		throw trackerItemError('recurring items cannot have a next step');
-	if (fields.status === 'ignored' || fields.needs_daniel === 0 || fields.deleted === 1)
+	if (!isBlockedOnWorkReason(String(nextStep)) && closesNextStep(fields))
 		throw trackerItemError('Daniel can close the next step with tracker move-on', 409);
 }
 
@@ -73,7 +78,7 @@ function createFields(
 	body: TrackerItemInput,
 	context: TrackerItemMutationContext
 ): TrackerItemFields {
-	const fields = normalizeTrackerItemFields(trackerItemInput(body, context), context);
+	const fields = normalizeMutationFields(trackerItemInput(body, context), context);
 	if (!fields.title) throw trackerItemError('title is required');
 	guardNextStep(fields);
 	return {
@@ -86,4 +91,17 @@ function createFields(
 		created_by: context.node,
 		...fields
 	};
+}
+
+/** Placement may add a journal note after input fields have been selected from the API allowlist. */
+function normalizeMutationFields(
+	input: TrackerItemInput,
+	context: TrackerItemMutationContext,
+	appendNote?: unknown
+): TrackerItemFields {
+	const { 'note+': placement, ...patch } = input;
+	const fields = normalizeTrackerItemFields(patch, context);
+	const note = [appendNote, placement].filter(Boolean).join('\n');
+	if (note) fields['note+'] = note;
+	return fields;
 }

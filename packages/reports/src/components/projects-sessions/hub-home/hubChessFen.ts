@@ -1,3 +1,4 @@
+// @harness-uid u_z5mke6ekqv
 // FEN parsing for the inline chess board (PR 632 batch F).
 import type {
 	ChessColor,

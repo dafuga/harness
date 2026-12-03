@@ -64,6 +64,15 @@ test('normalization preserves recurrence syntax and caller-supplied launch ident
 	});
 });
 
+test('normalizes only whole Tracker context limits up to 200,000 and supports clearing', () => {
+	for (const limit of [1, 200_000, '200000'])
+		expect(normalize({ context_limit: limit }, clock)).toEqual({ context_limit: Number(limit) });
+	for (const limit of ['default', null])
+		expect(normalize({ context_limit: limit }, clock)).toEqual({ context_limit: null });
+	for (const limit of [0, -1, 200_001, '200001', 4.5, '2e5', '', false])
+		expect(() => normalize({ context_limit: limit }, clock)).toThrow('from 1 to 200000');
+});
+
 test('normalization rejects unknown fields, bad dates, cron and callback input with legacy messages', () => {
 	expect(() => normalize({ foreign: 1 }, clock)).toThrow('unknown field "foreign"');
 	expect(() => normalize({ kind: 'ticket' }, clock)).toThrow(

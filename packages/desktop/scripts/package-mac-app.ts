@@ -7,6 +7,8 @@ import { dirname, join, resolve } from 'node:path';
 import { macIcon } from './mac-icon/mac-icon';
 import { MacPackageError } from './package-mac.types';
 import type { MacAppSources } from './package-mac-app.types';
+import { dictationBinary } from '../src/lib/development-tooling/speech-dictation/dictationChannels';
+import { stageMacDictation } from './speech-dictation/stageMacDictation';
 import { stageTrackerBundle } from './package-mac-tracker';
 
 export const bundleId = 'dev.harness.desktop';
@@ -78,6 +80,7 @@ export async function assembleMacApp(output: string, sources: MacAppSources): Pr
 	const helper = join(output, migrationBinary);
 	await mkdir(dirname(helper), { recursive: true });
 	compileMigrationHelper(helper);
+	stageMacDictation(output);
 	await stageTrackerBundle(output);
 	restrictBundleModes(output);
 }
@@ -99,6 +102,9 @@ export function verifyMacAppLayout(app: string): void {
 		throw new MacPackageError(`Artifact's executable must be named ${executableName}.`);
 	if (!lstatSync(join(app, 'Contents/MacOS', executable), { throwIfNoEntry: false })?.isFile())
 		throw new MacPackageError(`Artifact is missing its ${executableName} executable.`);
+	const dictation = lstatSync(join(app, dictationBinary), { throwIfNoEntry: false });
+	if (!dictation?.isFile() || (dictation.mode & 0o111) === 0)
+		throw new MacPackageError('Artifact is missing the executable Apple Speech helper.');
 	const writable = execFileSync('/usr/bin/find', [app, '!', '-type', 'l', '-perm', '+022'], {
 		encoding: 'utf8',
 		maxBuffer: 16 * 1024 * 1024

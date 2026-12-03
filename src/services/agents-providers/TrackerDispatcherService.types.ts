@@ -48,6 +48,7 @@ export interface TrackerDispatchItem extends TrackerLaunchOptions, TrackerDispat
 	id: string;
 	title: string;
 	notes?: string | null;
+	adapter_instructions?: string | null;
 	kind: string;
 	status: TrackerItemStatus;
 	agent?: string | null;
@@ -116,11 +117,12 @@ export interface TrackerDispatchPolicy {
 	/** Whether the requesting computer has an approved execution directory. */
 	localRepoAvailable?(item: TrackerDispatchItem): boolean;
 	opsWorkdirAvailable?(item: TrackerDispatchItem): boolean;
-	/** A null rung allows capacity to be checked for an invalid model request. */
+	/** Preview admission by default. Claims and retries reserve the available host admission. */
 	admit(
 		item: TrackerDispatchItem,
 		intent: TrackerLaunchIntent,
-		rung: TrackerLaunchRung | null
+		rung: TrackerLaunchRung | null,
+		reserve?: boolean
 	): string | null;
 	/** Why this computer may not start the provider now. */
 	providerHold?(cli: string): string | null;

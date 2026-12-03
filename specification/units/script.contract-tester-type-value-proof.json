@@ -1,0 +1,141 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-type-value-proof",
+	"uid": "u_2be2urrdbw",
+	"kind": "script",
+	"title": "typeValueProof",
+	"responsibility": "Owns the typeValueProof build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/typeValueProof.ts",
+			"scripts/contract-tester/typeValueProof.types.ts"
+		],
+		"symbols": ["buildValueProof", "judgeValueProof", "Ctx", "Role", "ValueProof", "RoleFacts"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "buildValueProof.spec",
+				"type": "ValueTypeCheck | null",
+				"required": true
+			},
+			{
+				"name": "judgeValueProof.ctx",
+				"type": "Ctx",
+				"required": true
+			},
+			{
+				"name": "judgeValueProof.spec",
+				"type": "ValueTypeCheck",
+				"required": true
+			},
+			{
+				"name": "judgeValueProof.proof",
+				"type": "ValueProof",
+				"required": true
+			},
+			{
+				"name": "judgeValueProof.lineErrors",
+				"type": "Map<number, string[]>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "buildValueProof",
+				"type": "ValueProof"
+			},
+			{
+				"name": "judgeValueProof",
+				"type": "RowShadowResult"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "buildValueProof",
+				"inputs": [
+					{
+						"name": "buildValueProof.spec",
+						"type": "ValueTypeCheck | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildValueProof",
+						"type": "ValueProof"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "judgeValueProof",
+				"inputs": [
+					{
+						"name": "judgeValueProof.ctx",
+						"type": "Ctx",
+						"required": true
+					},
+					{
+						"name": "judgeValueProof.spec",
+						"type": "ValueTypeCheck",
+						"required": true
+					},
+					{
+						"name": "judgeValueProof.proof",
+						"type": "ValueProof",
+						"required": true
+					},
+					{
+						"name": "judgeValueProof.lineErrors",
+						"type": "Map<number, string[]>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgeValueProof",
+						"type": "RowShadowResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-type-check-spec",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/typeValueProof.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/typeValueProof.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

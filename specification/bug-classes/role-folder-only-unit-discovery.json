@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"revision": "b837a06e1020b07470f7f4e0b25a7f3aea837fd2",
+	"bugClass": {
+		"id": "role-folder-only-unit-discovery",
+		"title": "Unit discovery misses files outside role folders",
+		"cause": "Unit discovery assigns a unit only when a file is inside a recognized role folder. Files in route-helper directories, feature folders, or other project directories therefore remain unassigned even when they belong to a unit.",
+		"criteria": "Classify another site under this cause when its unit identity logic recognizes only a fixed set of role-folder locations and leaves relevant source files unassigned if they are adjacent to route handlers, organized by feature, or stored elsewhere. Any one of those locations can exhibit the cause independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "unitIdentity",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "+server.ts",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "ios/Checks",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "roleFolders",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "featureFolders",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "unitIdentity",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "classifyUnit",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "resolveUnit",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getUnitIdentity",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "dirname",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "relative",
+				"weight": 2
+			}
+		],
+		"contextTerms": ["unitidentity", "unit", "role", "feature", "route", "capacitor", "swift"],
+		"pathHints": [
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "ios/",
+				"weight": 3
+			},
+			{
+				"contains": "+server.ts",
+				"weight": 4
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -2
+			}
+		]
+	}
+}

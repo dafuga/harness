@@ -1,4 +1,4 @@
-// @harness-uid u_lc2r6uxbj2
+// @harness-uid u_3vc2pbfrwx
 /** Which area of the Hub a page shows: Work, Personal or both together. */
 export type HubScope = 'work' | 'personal' | 'both';
 

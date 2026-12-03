@@ -68,15 +68,7 @@
 				"weight": 2
 			}
 		],
-		"contextTerms": [
-			"image",
-			"vision",
-			"width",
-			"height",
-			"scale",
-			"resize",
-			"pixel"
-		],
+		"contextTerms": ["image", "vision", "width", "height", "scale", "resize", "pixel"],
 		"pathHints": [
 			{
 				"contains": "src/services/",

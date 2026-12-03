@@ -31,7 +31,7 @@
 				"name": "recordRegression.input",
 				"type": "RecordRegressionInput",
 				"required": true,
-				"description": "Records red, green, or capture evidence for a loop; root defaults to process.cwd(), commit to HEAD, new-request test and unit arrays to [], and timeout to 600000 milliseconds. Capture defaults an omitted assertion to \"Focused evidence capture completed.\"; new requests need a nonblank command and, outside capture, a nonblank assertion, selected units must be active at the tested commit, timeout must be an integer from 1 through 3600000, and a green fix reuses its red record and rejects supplied command, assertion, test, or unit values.",
+				"description": "Records red, green, or capture evidence for a loop; root defaults to process.cwd(), commit to HEAD, new-request test and unit arrays to [], and timeout to 600000 milliseconds. Capture defaults an omitted assertion to \"Focused evidence capture completed.\"; new requests need a nonblank command and, outside capture, a nonblank assertion, selected units must be active at the tested commit, timeout must be an integer from 1 through 3600000, and optional fixInput paths are declared on red. A green fix inherits the red command, assertion, tests, units, and fix inputs and rejects supplied overrides.",
 				"examples": [
 					{
 						"loop": "regression-issue-428",
@@ -168,7 +168,7 @@
 						"name": "recordRegression.input",
 						"type": "RecordRegressionInput",
 						"required": true,
-						"description": "Records red, green, or capture evidence for a loop; root defaults to process.cwd(), commit to HEAD, new-request test and unit arrays to [], and timeout to 600000 milliseconds. Capture defaults an omitted assertion to \"Focused evidence capture completed.\"; new requests need a nonblank command and, outside capture, a nonblank assertion, selected units must be active at the tested commit, timeout must be an integer from 1 through 3600000, and a green fix reuses its red record and rejects supplied command, assertion, test, or unit values.",
+						"description": "Records red, green, or capture evidence for a loop; root defaults to process.cwd(), commit to HEAD, new-request test and unit arrays to [], and timeout to 600000 milliseconds. Capture defaults an omitted assertion to \"Focused evidence capture completed.\"; new requests need a nonblank command and, outside capture, a nonblank assertion, selected units must be active at the tested commit, timeout must be an integer from 1 through 3600000, and optional fixInput paths are declared on red. A green fix inherits the red command, assertion, tests, units, and fix inputs and rejects supplied overrides.",
 						"examples": [
 							{
 								"loop": "regression-issue-428",

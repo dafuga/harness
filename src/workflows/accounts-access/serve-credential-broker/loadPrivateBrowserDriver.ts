@@ -39,7 +39,9 @@ export async function loadPrivateBrowserDriver(
 				cleanup,
 				reviewedField,
 				submitField,
-				viewer
+				viewer,
+				phonePort: driver.phonePort,
+				phoneSignIn: driver.phoneSignIn && { subject: driver.phoneSignIn.subject }
 			},
 			release
 		};

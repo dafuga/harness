@@ -27,6 +27,7 @@
 			"src/services/projects-sessions/tracker-node-service/readTrackerBackupList.ts",
 			"src/services/projects-sessions/tracker-node-service/readTrackerNodeInspection.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerAdapterRoutes.ts",
+			"src/services/projects-sessions/tracker-node-service/trackerAgentRoute.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerAutolaunchCommand.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerDigestSession.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerDigestSession.types.ts",
@@ -34,9 +35,11 @@
 			"src/services/projects-sessions/tracker-node-service/trackerNodeConfig.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeConfig.types.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeListeners.ts",
+			"src/services/projects-sessions/tracker-node-service/trackerNodeMachineSampler.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeNotifications.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeOwnership.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
+			"src/services/projects-sessions/tracker-node-service/trackerNotificationsSchema.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerUpstreamLink.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerWatchdogResponse.ts"
 		],
@@ -57,6 +60,7 @@
 			"readTrackerNodeInspection",
 			"trackerSlowAdapterPath",
 			"trackerAdapterRoute",
+			"trackerAgentRoute",
 			"trackerCommandOrItemResponse",
 			"trackerDigestSession",
 			"DigestSessionItem",
@@ -68,19 +72,25 @@
 			"readTrackerSyncAuth",
 			"verifyTrackerLegacyFence",
 			"verifyTrackerDatabasePath",
+			"verifyTrackerJournalWritable",
 			"readPrivateText",
 			"readPrivateJson",
 			"TrackerNodeSessionTarget",
+			"TrackerNodeScriptTarget",
 			"TrackerNodeTarget",
+			"TrackerNodeWebhookEvent",
+			"TrackerNodeWebhookRoute",
 			"TrackerUpstream",
 			"TrackerNodeConfig",
 			"bindTrackerListener",
 			"unavailable",
 			"trackerNodeApi",
 			"trackerNodeSync",
+			"trackerNodeMachineSampler",
 			"trackerNodeNotifications",
 			"trackerNodeOwnership",
 			"trackerNodeRuntime",
+			"trackerNotificationsSchema",
 			"trackerUpstreamLink",
 			"allowedTrackerTransport",
 			"trackerWatchdogResponse"
@@ -93,6 +103,12 @@
 				"name": "TrackerNodeService.start.config",
 				"type": "TrackerNodeConfig",
 				"required": true
+			},
+			{
+				"name": "TrackerNodeService.start.enrolledScopes",
+				"type": "readonly TrackerSealedNodeOptions[]",
+				"required": false,
+				"default": []
 			},
 			{
 				"name": "TrackerNodeTransportError.constructor.message",
@@ -176,6 +192,21 @@
 			},
 			{
 				"name": "trackerAdapterRoute.runtime",
+				"type": "TrackerNativeRuntimeService",
+				"required": true
+			},
+			{
+				"name": "trackerAgentRoute.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "trackerAgentRoute.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerAgentRoute.runtime",
 				"type": "TrackerNativeRuntimeService",
 				"required": true
 			},
@@ -275,6 +306,11 @@
 				"required": true
 			},
 			{
+				"name": "verifyTrackerJournalWritable.path",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "readPrivateText.path",
 				"type": "string",
 				"required": true
@@ -332,6 +368,11 @@
 			{
 				"name": "trackerNodeSync.runtime",
 				"type": "TrackerNativeRuntimeService",
+				"required": true
+			},
+			{
+				"name": "trackerNodeMachineSampler.config",
+				"type": "TrackerNodeConfig",
 				"required": true
 			},
 			{
@@ -437,6 +478,10 @@
 				"type": "Promise<Response> | undefined"
 			},
 			{
+				"name": "trackerAgentRoute",
+				"type": "Response | Promise<Response> | undefined"
+			},
+			{
 				"name": "trackerCommandOrItemResponse",
 				"type": "unknown"
 			},
@@ -473,6 +518,10 @@
 				"type": "void"
 			},
 			{
+				"name": "verifyTrackerJournalWritable",
+				"type": "void"
+			},
+			{
 				"name": "readPrivateText",
 				"type": "string"
 			},
@@ -497,6 +546,10 @@
 				"type": "unknown"
 			},
 			{
+				"name": "trackerNodeMachineSampler",
+				"type": "unknown"
+			},
+			{
 				"name": "trackerNodeNotifications",
 				"type": "TrackerNativeNotificationOptions | undefined"
 			},
@@ -507,6 +560,10 @@
 			{
 				"name": "trackerNodeRuntime",
 				"type": "TrackerNativeRuntimeOptions"
+			},
+			{
+				"name": "trackerNotificationsSchema",
+				"type": "unknown"
 			},
 			{
 				"name": "trackerUpstreamLink",
@@ -548,6 +605,12 @@
 						"name": "TrackerNodeService.start.config",
 						"type": "TrackerNodeConfig",
 						"required": true
+					},
+					{
+						"name": "TrackerNodeService.start.enrolledScopes",
+						"type": "readonly TrackerSealedNodeOptions[]",
+						"required": false,
+						"default": []
 					}
 				],
 				"outputs": [
@@ -738,6 +801,34 @@
 					{
 						"name": "trackerAdapterRoute",
 						"type": "Promise<Response> | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAgentRoute",
+				"inputs": [
+					{
+						"name": "trackerAgentRoute.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "trackerAgentRoute.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerAgentRoute.runtime",
+						"type": "TrackerNativeRuntimeService",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAgentRoute",
+						"type": "Response | Promise<Response> | undefined"
 					}
 				],
 				"errors": [],
@@ -976,6 +1067,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "verifyTrackerJournalWritable",
+				"inputs": [
+					{
+						"name": "verifyTrackerJournalWritable.path",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyTrackerJournalWritable",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerNodeStartupError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readPrivateText",
 				"inputs": [
 					{
@@ -1111,6 +1225,24 @@
 				"outputs": [
 					{
 						"name": "trackerNodeSync",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerNodeMachineSampler",
+				"inputs": [
+					{
+						"name": "trackerNodeMachineSampler.config",
+						"type": "TrackerNodeConfig",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNodeMachineSampler",
 						"type": "unknown"
 					}
 				],
@@ -1414,6 +1546,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.execution-runtimes-host-concurrency-service-host-concurrency-telemetry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.networking-security-tracker-sync-auth",
 			"via": "import",
 			"origin": "derived"
@@ -1449,12 +1586,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-local-api-service-tracker-local-response",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-local-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-configured-agent-channels",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -1485,6 +1632,16 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-sealed-sync-tracker-sealed-sync",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-sealed-sync-tracker-sealed-tick",
 			"via": "import",
 			"origin": "derived"
 		},

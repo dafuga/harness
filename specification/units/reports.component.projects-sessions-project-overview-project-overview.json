@@ -41,6 +41,9 @@
 			"ProjectOverview.page",
 			"ProjectOverview.label",
 			"ProjectOverview.children",
+			"ProjectOverview.empty",
+			"ProjectOverview.label",
+			"ProjectOverview.children",
 			"ProjectOverviewProps",
 			"ProjectOverviewDetailRow"
 		]
@@ -107,6 +110,54 @@
 				"outputs": [
 					{
 						"name": "ProjectOverview.page",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ProjectOverview.label",
+				"inputs": [
+					{
+						"name": "ProjectOverview.label.rule",
+						"type": "TrackerSessionRule",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ProjectOverview.label",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ProjectOverview.children",
+				"inputs": [
+					{
+						"name": "ProjectOverview.children.rule",
+						"type": "TrackerSessionRule",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ProjectOverview.children",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ProjectOverview.empty",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ProjectOverview.empty",
 						"type": "markup"
 					}
 				],
@@ -284,6 +335,11 @@
 		},
 		{
 			"unit": "reports.style.project-overview-responsive",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-session-rule",
 			"via": "import",
 			"origin": "derived"
 		}

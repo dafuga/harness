@@ -1,21 +1,11 @@
 // @harness-uid u_kw7hf3onif
+import type { DesignPicture } from './designPlanPictures.types';
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { rectUnion } from './designCropCandidates';
 import type { CropRect as Rect } from './designCropCandidates.types';
-export type Box = { left: number; top: number; right: number; bottom: number };
-export type DesignPicture = {
-	name: string;
-	file: string;
-	sha256: string;
-	bytes: Buffer;
-	width: number;
-	height: number;
-	x: number;
-	y: number;
-};
 /** A crop whose shorter side has fewer pixels than this is enlarged for the reviewer. */
 const reviewShortSide = 128;
 /** The most a small crop is enlarged, and the longest side its enlarged picture may have. */
@@ -121,3 +111,4 @@ async function imageTransform(
 	);
 	return { bytes: Buffer.from(encoded.data, 'base64'), scale: encoded.scale };
 }
+export type { Box, DesignPicture } from './designPlanPictures.types';

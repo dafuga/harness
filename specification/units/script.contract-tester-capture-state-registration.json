@@ -1,0 +1,133 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-capture-state-registration",
+	"uid": "u_rblde7idlt",
+	"kind": "script",
+	"title": "captureStateRegistration",
+	"responsibility": "Owns the captureStateRegistration build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/captureStateRegistration.ts"],
+		"symbols": ["registerSpecStates", "registerRowStates"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "registerSpecStates.spec",
+				"type": "ContractSpec",
+				"required": true
+			},
+			{
+				"name": "registerSpecStates.register",
+				"type": "RegisterState",
+				"required": true
+			},
+			{
+				"name": "registerRowStates.spec",
+				"type": "ContractSpec",
+				"required": true
+			},
+			{
+				"name": "registerRowStates.register",
+				"type": "RegisterState",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "registerSpecStates",
+				"type": "void"
+			},
+			{
+				"name": "registerRowStates",
+				"type": "void"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "registerSpecStates",
+				"inputs": [
+					{
+						"name": "registerSpecStates.spec",
+						"type": "ContractSpec",
+						"required": true
+					},
+					{
+						"name": "registerSpecStates.register",
+						"type": "RegisterState",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerSpecStates",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "registerRowStates",
+				"inputs": [
+					{
+						"name": "registerRowStates.spec",
+						"type": "ContractSpec",
+						"required": true
+					},
+					{
+						"name": "registerRowStates.register",
+						"type": "RegisterState",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerRowStates",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-capture-state-specs",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-capture-state-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/captureStateRegistration.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/captureStateRegistration.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-row-settle",
+	"uid": "u_3ztyhgr3io",
+	"kind": "script",
+	"title": "browserRowSettle",
+	"responsibility": "Owns the browserRowSettle build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRowSettle.ts"],
+		"symbols": ["ChecksOutcome", "SettleTiming", "runChecksSettled"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runChecksSettled.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "runChecksSettled.checks",
+				"type": "BrowserCheck[]",
+				"required": true
+			},
+			{
+				"name": "runChecksSettled.initialHistory",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "runChecksSettled.timing",
+				"type": "SettleTiming",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runChecksSettled",
+				"type": "Promise<ChecksOutcome>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runChecksSettled",
+				"inputs": [
+					{
+						"name": "runChecksSettled.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "runChecksSettled.checks",
+						"type": "BrowserCheck[]",
+						"required": true
+					},
+					{
+						"name": "runChecksSettled.initialHistory",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "runChecksSettled.timing",
+						"type": "SettleTiming",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runChecksSettled",
+						"type": "Promise<ChecksOutcome>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-deadline",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-lane-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-locate",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-state-checks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRowSettle.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRowSettle.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

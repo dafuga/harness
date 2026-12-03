@@ -22,6 +22,7 @@
 			"testPath",
 			"metadata",
 			"regressionFiles",
+			"sameRegressionInputs",
 			"regressionFixCommit",
 			"regressionTestCommit",
 			"regressionTestCommit"
@@ -74,6 +75,32 @@
 				"examples": [
 					["tests/utils/regressionFiles.test.ts"]
 				]
+			},
+			{
+				"name": "regressionFiles.fixInputs",
+				"type": "string[]",
+				"required": false,
+				"default": [],
+				"description": "Optional exact tracked build or runner configuration paths declared on red. Each path is validated and its actual blob remains in the returned list."
+			},
+			{
+				"name": "sameRegressionInputs.red",
+				"type": "RegressionRecord['inputs']",
+				"required": true,
+				"description": "Path and blob entries sorted by path from the committed failing checkpoint."
+			},
+			{
+				"name": "sameRegressionInputs.green",
+				"type": "RegressionRecord['inputs']",
+				"required": true,
+				"description": "Path and blob entries sorted by path from the candidate passing checkpoint."
+			},
+			{
+				"name": "sameRegressionInputs.fixInputs",
+				"type": "string[]",
+				"required": false,
+				"default": [],
+				"description": "Exact paths declared on red whose blob hashes may differ. Both checkpoints still need an entry for every path."
 			},
 			{
 				"name": "regressionFixCommit.root",
@@ -185,7 +212,7 @@
 			{
 				"name": "regressionFixCommit",
 				"type": "Promise<void>",
-				"description": "Resolves with no value after validating that the fix commit differs from and descends from the red source commit, preserves the red inputs exactly, and changes at least one product-code path."
+				"description": "Resolves after checking that the fix descends from red, preserves every input path and undeclared hash, and changes product code or declared configuration in the fix commit."
 			},
 			{
 				"name": "regressionTestCommit",
@@ -197,7 +224,7 @@
 			{
 				"name": "ExpectedCliError",
 				"type": "thrown",
-				"description": "Raised when the named tests are empty or invalid, when a failing-test commit includes disallowed changes or names no changed test, or when a fix commit is reused, does not descend from the red commit, changes frozen inputs, or lacks a product-code change."
+				"description": "Raised when the named tests are empty or invalid, when a failing-test commit includes disallowed changes or names no changed test, or when a fix commit is reused, does not descend from the red commit, changes frozen inputs, or lacks a product-code or declared configuration change."
 			}
 		],
 		"errorStatus": "declared",
@@ -279,6 +306,13 @@
 						"examples": [
 							["tests/utils/regressionFiles.test.ts"]
 						]
+					},
+					{
+						"name": "regressionFiles.fixInputs",
+						"type": "string[]",
+						"required": false,
+						"default": [],
+						"description": "Optional exact tracked build or runner configuration paths declared on red. Each path is validated and its actual blob remains in the returned list."
 					}
 				],
 				"outputs": [
@@ -308,6 +342,39 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "sameRegressionInputs",
+				"inputs": [
+					{
+						"name": "sameRegressionInputs.red",
+						"type": "RegressionRecord['inputs']",
+						"required": true,
+						"description": "Path and blob entries sorted by path from the committed failing checkpoint."
+					},
+					{
+						"name": "sameRegressionInputs.green",
+						"type": "RegressionRecord['inputs']",
+						"required": true,
+						"description": "Path and blob entries sorted by path from the candidate passing checkpoint."
+					},
+					{
+						"name": "sameRegressionInputs.fixInputs",
+						"type": "string[]",
+						"required": false,
+						"default": [],
+						"description": "Exact paths declared on red whose blob hashes may differ. Both checkpoints still need an entry for every path."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sameRegressionInputs",
+						"type": "boolean",
+						"description": "Returns true when both lists have the same paths in order and every hash outside the declared scope matches."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "regressionFixCommit",
@@ -370,14 +437,14 @@
 					{
 						"name": "regressionFixCommit",
 						"type": "Promise<void>",
-						"description": "Resolves with no value after validating that the fix commit differs from and descends from the red source commit, preserves the red inputs exactly, and changes at least one product-code path."
+						"description": "Resolves after checking that the fix descends from red, preserves every input path and undeclared hash, and changes product code or declared configuration in the fix commit."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "Thrown when the candidate is the red source commit or is not its descendant, when the frozen inputs differ, or when the candidate changes no path classified as product code."
+						"description": "Thrown when the candidate is the red source commit or is not its descendant, when an input path changes or a blob outside the scope declared on red differs, or when the candidate changes no product-code or declared configuration path."
 					}
 				],
 				"errorStatus": "declared"

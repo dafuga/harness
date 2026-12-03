@@ -1,0 +1,5957 @@
+{
+	"schemaVersion": 1,
+	"revision": "b837a06e1020b07470f7f4e0b25a7f3aea837fd2",
+	"bugClass": {
+		"id": "role-folder-only-unit-discovery",
+		"title": "Unit discovery misses files outside role folders",
+		"cause": "Unit discovery assigns a unit only when a file is inside a recognized role folder. Files in route-helper directories, feature folders, or other project directories therefore remain unassigned even when they belong to a unit.",
+		"criteria": "Classify another site under this cause when its unit identity logic recognizes only a fixed set of role-folder locations and leaves relevant source files unassigned if they are adjacent to route handlers, organized by feature, or stored elsewhere. Any one of those locations can exhibit the cause independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "unitIdentity",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "+server.ts",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "ios/Checks",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "roleFolders",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "featureFolders",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "unitIdentity",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "classifyUnit",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "resolveUnit",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getUnitIdentity",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "dirname",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "relative",
+				"weight": 2
+			}
+		],
+		"contextTerms": ["unitidentity", "unit", "role", "feature", "route", "capacitor", "swift"],
+		"pathHints": [
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "ios/",
+				"weight": 3
+			},
+			{
+				"contains": "+server.ts",
+				"weight": 4
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 9977,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "14cb86c2bcc889093e9a",
+			"path": "src/utils/development-tooling/classify-path/classifyPath.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 25,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				},
+				{
+					"kind": "call",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "`classifyPath` passes every nonignored, nonglobal, nontest path to `unitIdentity` and classifies an undefined result as `other` (lines 15–27). The excerpt does not show which paths `unitIdentity` recognizes, so the proposed role-folder-only cause is not established."
+		},
+		{
+			"id": "805cd993687f9e910c7b",
+			"path": "src/utils/development-tooling/classify-path/unitIdentity.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "`unitIdentity` delegates path naming to `derive` after a special case for Rust crates, but the excerpt omits `derive` and its path rules (lines 48–53). It does not establish that identity is limited to role folders or that route helpers, feature folders, or other source paths remain unassigned."
+		},
+		{
+			"id": "d6e0e0c42011f2348a3b",
+			"path": "test/utils/unit-identity.test.ts",
+			"line": 42,
+			"lastLine": 48,
+			"score": 28,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				},
+				{
+					"kind": "call",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "This is a test fixture asserting identities for route helpers and feature-folder Swift cases (lines 42–48). It does not show the production identity logic or establish that files in those locations are left unassigned."
+		},
+		{
+			"id": "19c85fcac26c9b4e75e4",
+			"path": "src/utils/accounts-access/unitIdentity.ts",
+			"line": 2,
+			"lastLine": 3,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 2–3 are a re-export of unitIdentity; they show no unit classification or assignment logic. Trigger and behavior cannot be established here."
+		},
+		{
+			"id": "cd40d2199b0d9ad28251",
+			"path": "src/utils/development-tooling/classify-path/classifyPath.types.ts",
+			"line": 3,
+			"lastLine": 3,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Line 3 only imports the UnitIdentity type; the PathClass shape at lines 5–13 allows an optional identity but does not show how paths are classified or which folders are recognized."
+		},
+		{
+			"id": "b7b43689944ebf912c01",
+			"path": "src/utils/unitIdentity.ts",
+			"line": 2,
+			"lastLine": 3,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 2–3 are re-exports only. They do not establish the identity logic, triggering paths, or any role-folder limitation."
+		},
+		{
+			"id": "eb89a266e4f5940ddf7d",
+			"path": "test/examples/function.unit-identity.test.ts",
+			"line": 4,
+			"lastLine": 11,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				},
+				{
+					"kind": "call",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 5–20 show examples calling unitIdentity on a component path, a utility path, and a crate manifest, but omit expected identity values and the implementation. They do not establish whether files outside role folders are left unassigned."
+		},
+		{
+			"id": "61cdf7767af2800a95fe",
+			"path": "src/templates/development-tooling/scaffoldTypes.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 75–87 list scaffold descriptions for a SvelteKit API route and other generated file types. This documents a route path but does not show unit identity logic or whether files outside role folders are assigned."
+		},
+		{
+			"id": "2aaee9e3ac9ebc2742f5",
+			"path": "packages/desktop/test/catalog-entity-reads.test.ts",
+			"line": 124,
+			"lastLine": 124,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 112–124 construct a test fixture endpoint that owns `src/routes/api/orders/+server.ts`; this shows test data only, not how unit discovery assigns units or handles files elsewhere."
+		},
+		{
+			"id": "0b2f0d1e82616cdb229f",
+			"path": "packages/desktop/test/ios-cache-listing.test.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ios/Checks",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 3–15 set up a test that compiles Swift cache/session code from `ios/Checks/Native`; no unit identity implementation or discovery result is visible."
+		},
+		{
+			"id": "f4f934f16852c979f669",
+			"path": "src/cli/program/console-install-service/consoleHostFiles.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 78–90 define generated route files including `+server.ts`. This route-generation logic does not show unit discovery or whether associated files outside role folders remain unassigned."
+		},
+		{
+			"id": "eb5ece2245f4e2529fe1",
+			"path": "src/templates/development-tooling/appPieces.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 45–57 generate an API route and a test file, but do not show the unit assignment logic or discovery behavior for either location."
+		},
+		{
+			"id": "f359ab4dffd1035a11c2",
+			"path": "src/audit/development-tooling/functionNamingRules.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 34–46 check function naming and permit HTTP handler names in `+server.ts`; this audit rule does not establish unit discovery behavior."
+		},
+		{
+			"id": "35e9ee941ce49a59779f",
+			"path": "src/templates/module-system/offlineModule.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 35–47 describe offline service files and an endpoint service implementation; no unit identity logic or discovery behavior is shown."
+		},
+		{
+			"id": "6405f968d453a3ca15fe",
+			"path": "test/utils/unitIdentityEntries.ts",
+			"line": 36,
+			"lastLine": 44,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The test invokes `unitIdentity` for `src/services/BillingService.ts` and expects a desktop service identity (lines 36–44). It shows a test case, but not the implementation's folder recognition rules or whether other files remain unassigned."
+		},
+		{
+			"id": "6f7f3b239c9a8a740d2c",
+			"path": "packages/desktop/test/ios-cache-authority.test.ts",
+			"line": 9,
+			"lastLine": 9,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ios/Checks",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The excerpt defines paths to `ios/Checks/Native` and a test program (lines 1–9), but contains no unit identity logic or evidence that source files there are left unassigned."
+		},
+		{
+			"id": "74dfa7808ec97d5be896",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/trackerLaunchAgent.ts",
+			"line": 97,
+			"lastLine": 97,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Line 97 creates a directory using dirname(input.agent), but the excerpt shows LaunchAgent file staging and validation, not unit identity discovery or assignment. No triggering path for unassigned files is established."
+		},
+		{
+			"id": "9886e2fcca0feb019da6",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/trackerSessionLinks.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 26–38 inspect release symlinks and compare their target paths; the visible dirname calls are path checks. The excerpt provides no unit discovery logic or evidence of files left unassigned."
+		},
+		{
+			"id": "18c823b19e0c44f34c8c",
+			"path": "packages/reports/test/entityApiFixtures.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 18–33 define endpoint fixtures whose owned source and runtime entry point at route +server.ts files. This demonstrates fixture data, not the production unit identity logic or whether other project files remain unassigned."
+		},
+		{
+			"id": "06d6bc16d7645b8099b9",
+			"path": "test/examples/template.app-pieces.test.ts",
+			"line": 110,
+			"lastLine": 110,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 110–116 assert that a route planner emits a +server.ts file and its test. The excerpt is a test of generated file output and does not establish unit identity assignment or a missed-file trigger."
+		},
+		{
+			"id": "9f2f4ea305ad17cab73d",
+			"path": "test/services/unit-index/http.ts",
+			"line": 8,
+			"lastLine": 10,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 8–10 only define test fixture paths and invoke indexFiles; the excerpt does not show unit identity logic or whether files outside role folders are assigned."
+		},
+		{
+			"id": "587775f3bd30df080af5",
+			"path": "test/utils/unit-identity.test.ts",
+			"line": 75,
+			"lastLine": 83,
+			"score": 26,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ios/Checks",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				},
+				{
+					"kind": "call",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "447a4b7821c02f6ff1d7",
+			"path": "test/utils/unit-identity.test.ts",
+			"line": 84,
+			"lastLine": 88,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				},
+				{
+					"kind": "call",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "088744e8feaf4059b8e7",
+			"path": "test/utils/unit-identity.test.ts",
+			"line": 106,
+			"lastLine": 112,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				},
+				{
+					"kind": "call",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "942c63484c24c3e87f02",
+			"path": "src/utils/development-tooling/classify-path/classifyPath.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f77beccab07439b92e1e",
+			"path": "test/examples/function.unit-identity.test.ts",
+			"line": 15,
+			"lastLine": 21,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				},
+				{
+					"kind": "call",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cee3542009e52bf6cedc",
+			"path": "test/examples/function.unit-identity.test.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				},
+				{
+					"kind": "call",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "51986116adc263d90b81",
+			"path": "test/utils/unit-identity.test.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9f591d9923c884fcc83b",
+			"path": "packages/desktop/scripts/check-ios-sealed.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ios/Checks",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7aa12efa1ee8f4083389",
+			"path": "src/cli/program/console-install-service/consoleHostFiles.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cc8530ecdea7626c7026",
+			"path": "src/cli/program/console-install-service/consoleHostFiles.ts",
+			"line": 117,
+			"lastLine": 119,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5e015b15e1fcc428647f",
+			"path": "test/examples/function.unit-identity.test.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "381536e3fc3ccd8888ae",
+			"path": "test/examples/function.unit-identity.test.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "19e77599c83c11bdb007",
+			"path": "test/utils/unit-identity.test.ts",
+			"line": 8,
+			"lastLine": 11,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fc0b187d357af9f2238a",
+			"path": "test/utils/unitIdentityEntries.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "56bac91d04b7c87607d5",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/trackerBundleRecord.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7dc86df0e70e5de27194",
+			"path": "test/services/unit-index/nativeAndRouteHelpers.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "44a421ba0caddf97ae56",
+			"path": "test/services/unit-index/nativeAndRouteHelpers.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3c0a33a2cc9950c5f020",
+			"path": "test/services/unit-index/nativeAndRouteHelpers.ts",
+			"line": 68,
+			"lastLine": 69,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ios/Checks",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "79f54fc95c6336d4422e",
+			"path": "packages/reports/test/entityApiFixtures.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "912f52ff0d393998c5cd",
+			"path": "test/examples/workflow.install-console.test.ts",
+			"line": 132,
+			"lastLine": 132,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "57daa898b22468800048",
+			"path": "test/examples/workflow.install-console.test.ts",
+			"line": 148,
+			"lastLine": 148,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "329fe9d13f30d8635ca3",
+			"path": "test/services/unit-index/http.ts",
+			"line": 25,
+			"lastLine": 26,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b462e8f2ee2f7d8c9d38",
+			"path": "test/services/unit-index/http.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d3d3d8268b16299f276a",
+			"path": "packages/desktop/scripts/check-ios-limits.ts",
+			"line": 93,
+			"lastLine": 93,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4f5bda5e20e70a6bd0da",
+			"path": "test/console-update.e2e.test.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bef8e5475328a0b21b54",
+			"path": "test/examples/audit.function-naming-rules.test.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "769ac3e24553b53eba39",
+			"path": "test/examples/audit.function-naming-rules.test.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e067b4e7ff3b3b847cf0",
+			"path": "test/examples/function.resolve-import.test.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5ba6b067813a8127c61f",
+			"path": "test/examples/service.console-install.test.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "32528cd9401f861975d8",
+			"path": "test/examples/workflow.install-console.test.ts",
+			"line": 76,
+			"lastLine": 77,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cd5fd1a6252ce9aa5bf3",
+			"path": "test/examples/workflow.install-console.test.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "897dd710efd8c466fae4",
+			"path": "test/examples/workflow.install-console.test.ts",
+			"line": 173,
+			"lastLine": 173,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "74dd81d23b52e590251d",
+			"path": "test/pieces.test.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d87512a81071a3a1034",
+			"path": "test/services/console-install.test.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "85b4444f783ab375e3e2",
+			"path": "test/services/console-install.test.ts",
+			"line": 76,
+			"lastLine": 79,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e0e9365fad54e16326c5",
+			"path": "test/services/console-uninstall.test.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "42070c06856f528e2022",
+			"path": "test/services/console-uninstall.test.ts",
+			"line": 107,
+			"lastLine": 107,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "77b8b7c1f7123dd4b2e4",
+			"path": "test/support/consoleHost.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "60b8eebb23a04af1c442",
+			"path": "test/utils/console-host-files.test.ts",
+			"line": 14,
+			"lastLine": 20,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "117aecc289d184013db9",
+			"path": "test/utils/console-host-files.test.ts",
+			"line": 30,
+			"lastLine": 38,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "52a4d2197bd288f924ca",
+			"path": "test/utils/scan-imports.test.ts",
+			"line": 175,
+			"lastLine": 175,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3a80d326b460a74f12b4",
+			"path": "packages/desktop/scripts/ios-acceptance-source.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7f46d5d0f5a67bf815a3",
+			"path": "packages/desktop/scripts/ios-products.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "31eb5c3794af5f565e3e",
+			"path": "packages/desktop/scripts/package-mac-app.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "17057e15fdd36364ff13",
+			"path": "packages/desktop/scripts/package-mac-app.ts",
+			"line": 72,
+			"lastLine": 78,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8eebb3df0fe52491abc6",
+			"path": "packages/desktop/scripts/package-mac-tracker.ts",
+			"line": 17,
+			"lastLine": 24,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1f7f067561deb9b67b4a",
+			"path": "packages/desktop/tests/e2e/support/trackerOverviewPublisherFixture.ts",
+			"line": 166,
+			"lastLine": 166,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "906638a36216fe5c8db9",
+			"path": "packages/hub/test/support/headlessFixture.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bff774d4652dd53604c0",
+			"path": "src/adapters/accounts-access/VaultBrokerServerAdapter.ts",
+			"line": 62,
+			"lastLine": 63,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f52e6c337e9783b198c9",
+			"path": "src/cli/program/ConsoleUninstallService.ts",
+			"line": 95,
+			"lastLine": 102,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "838d3f6c926b69b3b88f",
+			"path": "src/commands/development-tooling/contracts-command/contractStates.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7c4d7442e7baf9a4dc51",
+			"path": "src/commands/development-tooling/contracts-command/readContractCatalog.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "860536068c047cb43d1a",
+			"path": "src/commands/development-tooling/contracts-command/readContractSnapshot.ts",
+			"line": 119,
+			"lastLine": 119,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c40a474cb241e35bf82a",
+			"path": "src/repositories/verification-evidence/UnitRegistryRepository.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d600ba3aea8af0882f22",
+			"path": "src/services/execution-runtimes/job-backfill/historicalRecord.ts",
+			"line": 8,
+			"lastLine": 9,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f70ff7725fcdf3beddf6",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fada61db790ae89180b1",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c7278b52a7476a92b326",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
+			"line": 144,
+			"lastLine": 144,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c523663c0e3602dd89ae",
+			"path": "src/services/verification-evidence/video-capture-service/captureReceipt.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0d4a3c2f03abf132d1f9",
+			"path": "src/services/verification-evidence/video-evidence-service/clipInputClosure.ts",
+			"line": 121,
+			"lastLine": 121,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "82ed73c4323512c9dfd4",
+			"path": "src/services/verification-evidence/video-evidence-service/clipInputClosure.ts",
+			"line": 133,
+			"lastLine": 137,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d45d549fbb3014fffba9",
+			"path": "src/workflows/development-tooling/rename-unit/renameUnit.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "01e238100b32d4b77b00",
+			"path": "packages/desktop/test/agent-picker-cleanup.test.ts",
+			"line": 182,
+			"lastLine": 182,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "be3a15d2dc06b1a08a46",
+			"path": "packages/desktop/test/catalog-listing-fixture.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2da9e516faca97467f46",
+			"path": "packages/desktop/test/examples/desktop.function.deployment-worktree.test.ts",
+			"line": 127,
+			"lastLine": 127,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8164ab15c3c00778fffd",
+			"path": "packages/game/src/repositories/game-authoring/GameDocumentRepository.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "46d67f2dbe7cf0002d49",
+			"path": "packages/planning/src/utils/planning-collaboration/plan-write/planCommit.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "07eaefdf5893c1230dfa",
+			"path": "packages/reports/src/services/reports-media/report-command-service/MiraReportAdapter.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8862e2e1a27985990047",
+			"path": "packages/reports/src/services/reports-media/report-command-service/PlaywrightReportAdapter.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d61ed916421a4717afe8",
+			"path": "packages/reports/src/services/reports-media/report-command-service/ReportImportService.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dd995ff2fd06dcccfa0b",
+			"path": "packages/reports/src/utils/reports-media/reportBuildIdentity.ts",
+			"line": 20,
+			"lastLine": 23,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7a053630b75bc6b5aa33",
+			"path": "packages/reports/src/utils/reports-media/reportBuildIdentity.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c952a7fb51122c649cb3",
+			"path": "packages/reports/src/utils/reports-media/reportFiles.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5b1a4111a2bfe7e0be4e",
+			"path": "packages/reports/src/utils/reports-media/reportServerRecord.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e089603df766b5015412",
+			"path": "src/adapters/accounts-access/VaultCdpRelayAdapter.ts",
+			"line": 35,
+			"lastLine": 38,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a6321227e823b04e781d",
+			"path": "src/adapters/accounts-access/VaultCdpRelayAdapter.ts",
+			"line": 74,
+			"lastLine": 74,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bdd27d0997c8e36a2ca0",
+			"path": "src/adapters/accounts-access/VaultCdpRelayAdapter.ts",
+			"line": 157,
+			"lastLine": 157,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6bcdff0bac94e55b2836",
+			"path": "src/adapters/agents-providers/managed-provider-docker-adapter/dockerLaunchJournal.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "09fb51df99928d0de9cb",
+			"path": "src/adapters/agents-providers/managed-provider-docker-adapter/dockerWorkspace.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cd28399a22bee03d1fbc",
+			"path": "src/adapters/agents-providers/managed-provider-docker-adapter/reconcileDockerWorkspace.ts",
+			"line": 135,
+			"lastLine": 135,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6e08f429a2c11f8bf56d",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
+			"line": 105,
+			"lastLine": 105,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb42d5beebd8ea770406",
+			"path": "src/adapters/development-tooling/planned-files/writePlannedFiles.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8b45f2543b26e5179186",
+			"path": "src/adapters/git-source-history/LfsAdapter.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6dbbe439db4af1b73e35",
+			"path": "src/adapters/git-source-history/WorkingTreeAdapter.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "93a01d75c2e2b582d1ce",
+			"path": "src/adapters/projects-sessions/TrackerHostResourceAdapter.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2d2843dbc1ff24561d7e",
+			"path": "src/adapters/verification-evidence/snapshot-adapter/SnapshotAdapter.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "47bcefcd669a7397e933",
+			"path": "src/adapters/verification-evidence/snapshot-adapter/SnapshotAdapter.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f9b2ecc398087ec9b50d",
+			"path": "src/adapters/verification-evidence/snapshot-adapter/SnapshotAdapter.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0c5507d29589d65ef53d",
+			"path": "src/adapters/verification-evidence/snapshot-adapter/SnapshotAdapter.ts",
+			"line": 206,
+			"lastLine": 206,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "869ab1dbee92d7698035",
+			"path": "src/adapters/verification-evidence/source-profile-adapter/SourceProfileAdapter.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f22c0a445f948a84bfc5",
+			"path": "src/audit/development-tooling/adapters/wasm.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e0434fac83f5d074d9bf",
+			"path": "src/audit/development-tooling/audit.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e50b2faedc352fad7d02",
+			"path": "src/audit/development-tooling/audit.ts",
+			"line": 123,
+			"lastLine": 123,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a7e6edf5d7c3ed6b66f3",
+			"path": "src/audit/development-tooling/cleanCodeCache.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b1d811ff5e2e82c3c7b6",
+			"path": "src/audit/development-tooling/cleanCodeDiscovery.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f30e6ed44444fdf97730",
+			"path": "src/audit/development-tooling/cleanCodeFiles.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "67ff013cf31820c0448e",
+			"path": "src/audit/development-tooling/cleanCodeRelated.ts",
+			"line": 15,
+			"lastLine": 18,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "313b144b52c7a042af25",
+			"path": "src/audit/development-tooling/cleanCodeRelated.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f3221c506024305d4c37",
+			"path": "src/audit/development-tooling/cleanCodeRelated.ts",
+			"line": 54,
+			"lastLine": 55,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ad294814f1e3692dc281",
+			"path": "src/audit/development-tooling/overviewLayout.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4a8e77758a65d9e42040",
+			"path": "src/audit/development-tooling/structure-rules/moduleCategoryFindings.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2c8fe07fd99ce3612c39",
+			"path": "src/cli/program/benchmark-service/benchmarkDefinition.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c3a7b0ae34d387f80fa0",
+			"path": "src/cli/program/benchmark-service/benchmarkWorkspace.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fd8903316cf5e4da804d",
+			"path": "src/cli/program/benchmark-service/benchmarkWorkspace.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb83b334f3eede73256e",
+			"path": "src/cli/program/history-index-service/history-media-service/HistoryMediaService.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "009dfcb7728eeec9bb97",
+			"path": "src/cli/program/history-prune/scanVerificationCache.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "639d488c483d8d68153d",
+			"path": "src/cli/program/history-prune/scanVerificationCache.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca0b577f50a2b21b1d49",
+			"path": "src/cli/program/history-prune/scanVerificationCache.ts",
+			"line": 170,
+			"lastLine": 170,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fe39f855ba6e176f06de",
+			"path": "src/cli/program/hook-install-service/HookInstallService.ts",
+			"line": 107,
+			"lastLine": 107,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7e4aaa210e85da0a56c1",
+			"path": "src/cli/program/run-report/runReport.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c0554640fbd89990c616",
+			"path": "src/commands/development-tooling/contracts-command/contractSelection.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a0641435707e19c90e27",
+			"path": "src/commands/projects-sessions/tracker-command/runTrackerInstructions.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "28bc64748d2c59de9b9b",
+			"path": "src/commands/projects-sessions/TrackerRehearsalCommand.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7fcf92d52d06fdb9f15d",
+			"path": "src/repositories/agents-providers/module-task-repository/taskOwner.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e16f32d7c4248a8092c8",
+			"path": "src/repositories/agents-providers/QaSyncStateRepository.ts",
+			"line": 29,
+			"lastLine": 37,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3dbc6aa4521015d8d055",
+			"path": "src/repositories/agents-providers/XDigestSendStateRepository.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "df87776dcf85a89c7128",
+			"path": "src/repositories/agents-providers/XDigestStateRepository.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "869b6380fa4a1d487fe1",
+			"path": "src/repositories/verification-evidence/BudgetLedgerRepository.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "82419a41f8afa9836733",
+			"path": "src/repositories/verification-evidence/ExplanationRepository.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3cc4de323988e33129a7",
+			"path": "src/repositories/verification-evidence/MeasurementRepository.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0039d8f6899766eaa159",
+			"path": "src/repositories/verification-evidence/ScenarioRepository.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d7c88d91fb69ebce01bd",
+			"path": "src/repositories/verification-evidence/VerificationStoreRepository.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d3c073afaede49df2338",
+			"path": "src/services/agents-providers/completion-hooks/completionRun.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7a6bd4382b307ae2ab95",
+			"path": "src/services/agents-providers/completion-hooks/lcovCoverage.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8a6065effcb36e17790b",
+			"path": "src/services/development-tooling/ModuleCategoryService.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d77696781a773ea89b40",
+			"path": "src/services/execution-runtimes/JobBackfillService.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b6edd24dc2ecc7474b1a",
+			"path": "src/services/execution-runtimes/JobBackfillService.ts",
+			"line": 44,
+			"lastLine": 45,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6288f3df72053af0f183",
+			"path": "src/services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostResourceLimits.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b363c459a273eca77e2",
+			"path": "src/services/explorer-ui/revision-detail-service/revisionMedia.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7e99a16a7a6f4cfed6ba",
+			"path": "src/services/explorer-ui/revision-detail-service/translationCatalog.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4f86ae58a96fa231415c",
+			"path": "src/services/module-system/moduleWrites.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f62e953898cd222c6564",
+			"path": "src/services/module-system/moduleWrites.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "429f96f534ffb8344d6a",
+			"path": "src/services/projects-sessions/ConsoleChangeService.ts",
+			"line": 76,
+			"lastLine": 76,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9aee3a0f4d18a9e4b1b9",
+			"path": "src/services/projects-sessions/tracker-health-service/trackerHealthFallback.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "61e3a0dcbef29ff3dd24",
+			"path": "src/services/projects-sessions/tracker-health-service/trackerHealthHostChecks.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5aea469cded6a59f436e",
+			"path": "src/services/projects-sessions/tracker-host-service-install/hostFileWrites.ts",
+			"line": 9,
+			"lastLine": 9,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "32b57c1d7b3cf52dd7ef",
+			"path": "src/services/projects-sessions/tracker-node-service/holdLegacySupervisorSocket.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f201e6bdc534f6df8d41",
+			"path": "src/services/projects-sessions/tracker-web-push-service/webPushFiles.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d468a6fab496541cd566",
+			"path": "src/services/verification-evidence/BuildIdentityService.ts",
+			"line": 86,
+			"lastLine": 86,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca852f5c28e96c8b0ab3",
+			"path": "src/services/verification-evidence/EvidenceRestoreService.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b942613ec469b039592b",
+			"path": "src/services/verification-evidence/video-archive-service/restore.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e4a8d862842f06bb8502",
+			"path": "src/services/verification-evidence/video-evidence-service/clipConfigInputs.ts",
+			"line": 84,
+			"lastLine": 84,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "670b5266e114e57f0a28",
+			"path": "src/services/verification-evidence/video-evidence-service/clipGeneratedInputs.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "405f3883cd8c940858e2",
+			"path": "src/services/verification-evidence/video-evidence-service/clipInputFiles.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0baf0d9096562d8c7e07",
+			"path": "src/services/verification-evidence/video-evidence-service/clipInputFiles.ts",
+			"line": 76,
+			"lastLine": 79,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "126f0768482a018c74c2",
+			"path": "src/services/verification-evidence/video-evidence-service/clipInputReferences.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0daac4ba74c00b609d15",
+			"path": "src/services/verification-evidence/video-evidence-service/clipInputReferences.ts",
+			"line": 111,
+			"lastLine": 111,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "35129c9d5904ffbe8c20",
+			"path": "src/services/verification-evidence/video-reference-service/binding.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0775db0ff8c25dbcf6f8",
+			"path": "src/templates/development-tooling/atomicPreprocess.js",
+			"line": 28,
+			"lastLine": 28,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "65d7c209114219a51ebe",
+			"path": "src/templates/development-tooling/atomicPreprocess.js",
+			"line": 71,
+			"lastLine": 71,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cdb9c8caee93dcabe0be",
+			"path": "src/utils/development-tooling/indexFiles.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9ed59814b805a801d49a",
+			"path": "src/utils/development-tooling/resolveImport.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c5d0be135168bd2fa990",
+			"path": "src/utils/development-tooling/staleBuild.ts",
+			"line": 7,
+			"lastLine": 9,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6037815a19c02815367e",
+			"path": "src/utils/reports-media/run-isolated/runIsolated.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f45fea8574629267eddb",
+			"path": "src/utils/verification-evidence/evidenceManifest.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3e63583ef582e256e530",
+			"path": "src/validators/execution-runtimes/DeployManifestValidator.ts",
+			"line": 139,
+			"lastLine": 139,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e32b6b7d30c81e0cfbe5",
+			"path": "src/validators/verification-evidence/scenario-manifest-validator/videoScenarioSources.ts",
+			"line": 147,
+			"lastLine": 147,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "725ae63f8b7a4692f932",
+			"path": "src/workflows/execution-runtimes/run-container-browser/containerBrowserPaths.ts",
+			"line": 14,
+			"lastLine": 22,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "274bccef71aa7c7bfe17",
+			"path": "src/workflows/projects-sessions/generate-code/atomLibrary.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5dad9db2dce9f175845d",
+			"path": "src/workflows/projects-sessions/generate-code/atomLibrary.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e669394f234d1c4331bb",
+			"path": "src/workflows/projects-sessions/generate-code/generationGroup.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "76f909f0fc5e102f2e6f",
+			"path": "src/workflows/projects-sessions/generate-code/groupedFiles.ts",
+			"line": 60,
+			"lastLine": 64,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0bcd71e3d91283dabf70",
+			"path": "src/workflows/projects-sessions/generate-code/groupedImports.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92a0f5e3d0892e57779b",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/check-run-service/CheckRunService.ts",
+			"line": 201,
+			"lastLine": 201,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "48233a58a0cb138c9d70",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/check-run-service/evidenceDirectoryFailure.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8c0dcb57750e33e55fa1",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/check-run-service/gatherCaptures.ts",
+			"line": 151,
+			"lastLine": 151,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9656d88d9ff3e7fcfe5d",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/check-run-service/videoPoster.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9c7d6f99d3eb35fbe575",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/check-run-service/videoPoster.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eb8b24073ed2f2bd1b76",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/verifyPlanReport.ts",
+			"line": 110,
+			"lastLine": 110,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9c1a6df0b9be94784c50",
+			"path": "packages/desktop/test/agent-picker-cleanup.test.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fc791ea3c6e4a9fa3fe6",
+			"path": "packages/desktop/test/agent-picker-cleanup.test.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "96cbec0c9ff9fa417eb2",
+			"path": "packages/desktop/test/backend-boundaries.test.ts",
+			"line": 118,
+			"lastLine": 121,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "80f45adcc2b919549554",
+			"path": "packages/desktop/test/examples/desktop.adapter.native-session.test.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0bbf6a8c282baec2a07d",
+			"path": "packages/desktop/test/examples/desktop.adapter.native-session.test.ts",
+			"line": 138,
+			"lastLine": 138,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e0ed7855caf9a2fb82b2",
+			"path": "packages/desktop/test/examples/desktop.function.deployment-worktree.test.ts",
+			"line": 67,
+			"lastLine": 73,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fd76708f4accd475c1dd",
+			"path": "packages/desktop/test/project-fixture.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dd81f6ab4b6fc74c46f2",
+			"path": "scripts/sync-game-sources.ts",
+			"line": 45,
+			"lastLine": 49,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2b0c55ec3dbae74f352a",
+			"path": "scripts/report-feature-status/featureStatusSources.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "557b8005df09ce70a19b",
+			"path": "scripts/report-feature-status/featureStatusSources.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "99fc375ba6f54e86a202",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts",
+			"line": 111,
+			"lastLine": 111,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb635f887de221a09334",
+			"path": "src/services/agents-providers/module-task-worker-service/providerCooldown.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "81c88d4e9af5acdcfbc3",
+			"path": "eslint.harness-rules.js",
+			"line": 206,
+			"lastLine": 206,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "14bb9db76759df19a7c7",
+			"path": "eslint.reuse-rules.js",
+			"line": 95,
+			"lastLine": 95,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a9d688dc5fdb81020775",
+			"path": "packages/reports/scripts/seed-sites.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6bf10957687783f20b61",
+			"path": "packages/reports/scripts/seed-sites.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d45ca0cd7464a7c6169",
+			"path": "packages/reports/tests/e2e/support/activityFixture.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "01757ee4f76c8936fb42",
+			"path": "scripts/build-kernel/pinnedToolchain.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2949cc99c537331eac75",
+			"path": "scripts/build-kernel/pinnedToolchain.ts",
+			"line": 92,
+			"lastLine": 92,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "084dcf7b3b778e88634f",
+			"path": "scripts/check-doc-links.ts",
+			"line": 126,
+			"lastLine": 126,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6f101bc6c6563a398904",
+			"path": "scripts/check-verification-forwards.ts",
+			"line": 123,
+			"lastLine": 123,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb94d24428eae43c89ee",
+			"path": "scripts/check-verification-forwards.ts",
+			"line": 165,
+			"lastLine": 165,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "30e02f1d6dcd92bc8917",
+			"path": "scripts/desktop-experiment-launcher.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d5a567d9695e71310e6c",
+			"path": "scripts/shared-checks/checkExecution.ts",
+			"line": 191,
+			"lastLine": 191,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "506b425203f35a4244d1",
+			"path": "scripts/shared-checks/checkScheduling.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4f5a054dedd37775238b",
+			"path": "test/examples/audit.adapters-cpp.fixture.ts",
+			"line": 12,
+			"lastLine": 17,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b13cf5d936a3f8810936",
+			"path": "test/support/consoleHost.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a30c819cb45d82a5b29a",
+			"path": "packages/reports/test/examples/reports.config.shell-playwright.test.ts",
+			"line": 38,
+			"lastLine": 39,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d72e599c95ce15ac743a",
+			"path": "packages/reports/test/support/previewFixture.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "959e2b07bcdb466d1ca1",
+			"path": "test/examples/adapter.snapshot.test.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "41d202945ae1ea66ca87",
+			"path": "test/examples/command.development-tooling-contracts-command-contract-documents.test.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "039db9ef68ce0b1898f3",
+			"path": "test/examples/command.development-tooling-contracts-command-contract-history-identity.fixture.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "460e4369e6d3618883e9",
+			"path": "test/examples/command.development-tooling-contracts-command-contract-states.test.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "53e8310a5e5165b88da8",
+			"path": "test/examples/command.development-tooling-contracts-command-read-contract-catalog.test.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ad7f6a10e2285dab22ac",
+			"path": "test/examples/command.development-tooling-contracts-command-read-contract-snapshot.test.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3916f9a35c809ee3c257",
+			"path": "test/examples/command.development-tooling-contracts-command-read-contract-snapshot.test.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c0fcd8f0a0a9f2f0cd10",
+			"path": "test/examples/command.scenarios.test.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1aeb574acceae781c949",
+			"path": "test/examples/command.units.test.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "324de1f46cd30755c85b",
+			"path": "test/examples/function.host-resource-limits.test.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "355401c78ec3159e190c",
+			"path": "test/examples/function.unit-documentation.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b6c321deb983c8f05656",
+			"path": "test/examples/repository.measurement.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4423beac521320a129b5",
+			"path": "test/examples/repository.measurement.test.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f1ff09af2cfd4f0a066a",
+			"path": "test/examples/repository.verification-store.fixtures.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "62ab7119acc8465ff521",
+			"path": "test/examples/script.desktop-experiment-launcher.test.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6412d495e8579faa2bf6",
+			"path": "test/examples/script.report-specification-storage.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "544b970242d4066eb4ff",
+			"path": "test/examples/service.console-install.test.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2c8f6c9079d0abefd236",
+			"path": "test/examples/workflow.run-budget.fixtures.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d3a5ecd53e47a43ac10e",
+			"path": "test/examples/workflow.run-budget.fixtures.ts",
+			"line": 38,
+			"lastLine": 46,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "226868009505f44803a3",
+			"path": "test/examples/workflow.run-explain.fixtures.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8a03a6bf1a589485b1db",
+			"path": "test/examples/workflow.run-verify.test.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9c873ee0f1d96e554998",
+			"path": "test/history-source.test.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "43a7fa78ac59feeb8006",
+			"path": "test/scaffold-contracts.test.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1206ce7387ed278e0c65",
+			"path": "test/shared-search-impact.test.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "14a71df27a7d42562e88",
+			"path": "test/support/browserRun.ts",
+			"line": 172,
+			"lastLine": 172,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6224c38d9f1acd91b52e",
+			"path": "test/support/contractsProject.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "577fe5f33b37d044fec6",
+			"path": "test/support/memoryTree.ts",
+			"line": 140,
+			"lastLine": 140,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d89363c0c984a7461c90",
+			"path": "test/support/project-template/atoms.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "34e1ab32ebac1f87a3a6",
+			"path": "test/support/trackerAreaFixture.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "076da853f4026d9ded73",
+			"path": "test/support/unitProject.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2f51eabda6c2e3a27a77",
+			"path": "test/support/unitsGuidanceProject.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "da558abc662958f402aa",
+			"path": "test/svelte-kit-configs.test.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "22b4acb5514e95f48ffa",
+			"path": "test/units-rename.test.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "adf8e61abe862bb47c73",
+			"path": "packages/collaboration/test/examples/collaboration.script.harness-audit.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2b77be46cebb2239537f",
+			"path": "packages/reports/test/examples/reports.adapter.playwright-report.test.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d4b5121d4bbe09bc77f",
+			"path": "packages/reports/test/examples/reports.adapter.r2-evidence-store.test.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "66a9d47e82bbbed16b6c",
+			"path": "packages/reports/test/examples/reports.config.shell-playwright.test.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "46844587d461c80cb021",
+			"path": "packages/reports/test/seed-harness-console.test.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e5239544d90394d9249e",
+			"path": "specification/designs/desktop-home/render.mjs",
+			"line": 8,
+			"lastLine": 8,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "babf2f97738a26dbb768",
+			"path": "specification/designs/hub-board/source/build.mjs",
+			"line": 10,
+			"lastLine": 10,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2b6c56b4da7442163f4c",
+			"path": "specification/designs/hub-board/source/render.mjs",
+			"line": 9,
+			"lastLine": 9,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8616e5fba8c23f99d085",
+			"path": "specification/designs/hub-home/render.mjs",
+			"line": 9,
+			"lastLine": 9,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "37bdeb7e4a39540fa85c",
+			"path": "specification/designs/hub-home/render.mjs",
+			"line": 57,
+			"lastLine": 57,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "46a7033141319d6a62df",
+			"path": "test/adapters/accounts-access/vault-broker-server.test.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c06071cc0cd0b781f252",
+			"path": "test/adapters/accounts-access/vault-cdp-relay.test.ts",
+			"line": 102,
+			"lastLine": 103,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4359fdc6d64ac71710d6",
+			"path": "test/examples/adapter.commit-tree.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2a9728748b5609035974",
+			"path": "test/examples/adapter.execution-runtimes-driver-queue.fixtures.ts",
+			"line": 6,
+			"lastLine": 6,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3da4ed52e6ba49fddc07",
+			"path": "test/examples/adapter.provider-catalog.fixture.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "edcefcbef68641e93e62",
+			"path": "test/examples/adapter.provider-catalog.test.ts",
+			"line": 73,
+			"lastLine": 74,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "95db6ec71c7fe68ca76b",
+			"path": "test/examples/audit.adapters-python.test.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "07c27879bb6d634f865c",
+			"path": "test/examples/audit.adapters-registry.test.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1afac02fe6a6c78dffc2",
+			"path": "test/examples/audit.adapters-rust.test.ts",
+			"line": 133,
+			"lastLine": 133,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "714212e5cdbf370e66b9",
+			"path": "test/examples/audit.adapters-wasm.test.ts",
+			"line": 78,
+			"lastLine": 82,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "493de938257182a3e818",
+			"path": "test/examples/audit.audit.test.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c791ad7fb14ac7839883",
+			"path": "test/examples/function.kernel-artifacts.test.ts",
+			"line": 53,
+			"lastLine": 55,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "223441bb5f403e5285a6",
+			"path": "test/examples/function.planning-artifact-paths.test.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "882c449b677d9b20b641",
+			"path": "test/examples/repository.project-work.fixtures.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ddc07632b252af4d49e3",
+			"path": "test/examples/repository.verification-store.test.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "79d1952419dc088ad894",
+			"path": "test/examples/script.build-picker.test.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2afb5282cdbfaaa88981",
+			"path": "test/examples/script.check-verification-forwards.fixture.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4c9e56567318da1a2fd7",
+			"path": "test/examples/script.package-website.test.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9cba09b000bc5bfcf0d1",
+			"path": "test/examples/service.task-completion-service-task-audit-record.test.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ecb1314ee6426c6c8da1",
+			"path": "test/examples/workflow.loop-next.test.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4ec3fbfcb9b848ce8bb9",
+			"path": "test/examples/workflow.run-audit.test.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4f58b740f73fc84b48d5",
+			"path": "test/examples/workflow.verification-evidence-run-verify-verify-plan-workflow.test.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4e39ebc2a02a77725d6c",
+			"path": "test/game-project.test.ts",
+			"line": 112,
+			"lastLine": 112,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4f8ea9084fd2a5977f32",
+			"path": "test/hooks-commit-msg.e2e.test.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a274d65933516722ded1",
+			"path": "test/hooks.e2e.test.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0ce0176dee5ac4898e38",
+			"path": "test/hooks.e2e.test.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8684313c28c59fe0439d",
+			"path": "test/hooks.e2e.test.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f364def516f057cf60a7",
+			"path": "test/self-verify-runtime-state.test.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6fc05c462d6bf2f4d7be",
+			"path": "test/services/commit-message-cleanup.test.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3a5acbf0632de6817b18",
+			"path": "test/support/browserTest.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "23bc94a857d96306e130",
+			"path": "test/support/cleanCodeFixture.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "881972610aec298c2d2d",
+			"path": "test/support/cli.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cfa54c71416a9a5582f3",
+			"path": "test/support/jevCli.ts",
+			"line": 6,
+			"lastLine": 6,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c2ef7943719d504d9c77",
+			"path": "test/support/managedProviderProcessFixture.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c43e0d1c891a4cf9d87c",
+			"path": "test/support/managedProviderProcessFixture.ts",
+			"line": 84,
+			"lastLine": 84,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a097456b7beb683276a5",
+			"path": "test/support/memoryTree.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f9a85a0a00d97972b5f8",
+			"path": "test/support/memoryTree.ts",
+			"line": 96,
+			"lastLine": 96,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aa1d0bf306aa02ad0f55",
+			"path": "test/support/project-template/foundations.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "39c5763a0bc66e6ee6a9",
+			"path": "test/support/project-template/foundations.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4ee176793d164d3d3032",
+			"path": "test/support/sharedHooks.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3c8a28c540393a240c94",
+			"path": "test/support/sqliteRuntimePackage.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "81164457ebf5ed41f658",
+			"path": "test/support/syntheticServices.ts",
+			"line": 93,
+			"lastLine": 93,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "da81c6843cf7ad29223a",
+			"path": "test/utils/edge-entry.test.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "25090d176b4cf346b755",
+			"path": "test/utils/explorer-ui/project-dependencies.test.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b6039271ef93114b16ec",
+			"path": "test/utils/pinned-toolchain.test.ts",
+			"line": 127,
+			"lastLine": 127,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "83a5d35743927cf4d005",
+			"path": "test/utils/script.check-doc-links.test.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "770a39b772b2b98105de",
+			"path": "test/utils/shared-select-impact/imports.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "35500c60a2611d169ca6",
+			"path": "test/utils/snapshot-additions.test.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "74bcb12c94a78d020958",
+			"path": "test/writing-activation.e2e.test.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "497e7a2d7cd6ac00be22",
+			"path": "test/services/agents-providers/module-task-worker.test.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cddb992ae757ec1a1712",
+			"path": "src/utils/accounts-access/classify-path/unitIdentity.types.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "unitIdentity",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This is a type re-export of `UnitIdentity` from the development-tooling module (lines 1–5). It contains no identity logic or assignment mechanism."
+		},
+		{
+			"id": "fe5ae61c0a930c4dbe58",
+			"path": "src/rules/explorer-ui/catalog.ts",
+			"line": 76,
+			"lastLine": 76,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The excerpt is a catalog of naming conventions, including framework route filenames and feature specifications (lines 64–76). It does not implement unit identity assignment or show the alleged missing guard."
+		},
+		{
+			"id": "cd79a14bff44cccf579b",
+			"path": "packages/desktop/scripts/check-ios-native.ts",
+			"line": 7,
+			"lastLine": 15,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ios/Checks",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This script explicitly gathers Swift files from the Remote, Account, Notifications, and `ios/Checks/Native` directories (lines 7–21). It concerns native check compilation, not unit discovery or identity assignment."
+		},
+		{
+			"id": "3d89c2314ac32cead6f2",
+			"path": "packages/desktop/scripts/check-ios-limits.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ios/Checks",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 13–20 define an iOS Swift size-check script that recursively collects .swift files under ios/App/App and ios/Checks. It does not perform unit identity assignment or exhibit the candidate cause."
+		},
+		{
+			"id": "e04c0d3d6b878c900337",
+			"path": "packages/desktop/scripts/check-ios-sealed.ts",
+			"line": 7,
+			"lastLine": 8,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ios/Checks",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 5–17 describe and build Swift sealed-layer checks from explicitly listed sources and globbed Sealed files. This is test tooling, not unit identity logic or the stated folder-assignment mechanism."
+		},
+		{
+			"id": "bd52a396375e535a3894",
+			"path": "packages/desktop/scripts/check-ios-vectors.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ios/Checks",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 8–18 compile explicit Swift remote files and an iOS checker against vectors. The visible mechanism is a fixed validation source list, not unit discovery or identity assignment."
+		},
+		{
+			"id": "76c2b370efd6abd346e6",
+			"path": "src/guides/development-tooling/console.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 61–73 show a guide mentioning a route handler path in an example restore command; no unit identity logic or path-triggered assignment appears at this site."
+		},
+		{
+			"id": "9258c815fffe0059061c",
+			"path": "test/services/unit-index/nativeAndRouteHelpers.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 15–27 show a test explicitly titled as registering route helpers beside endpoints and Swift units organized in feature folders; it asserts added units including `function.api-hub-home-handle-home` and `adapter.ios-sealed`. This is visible evidence of discovery handling both locations, so the candidate does not establish the proposed missing-unit cause."
+		},
+		{
+			"id": "0b6decb9c6e3e1ecbe04",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/activateTrackerService.ts",
+			"line": 17,
+			"lastLine": 18,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`releaseOf` uses nested `dirname` calls to identify a release from an executable path (lines 5–18). This is tracker activation logic, unrelated to unit identity or assigning source files."
+		},
+		{
+			"id": "aa0934ff8b205717a748",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-bridge/localDesignCanvases.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`inside` uses `relative` to reject canvas folders that resolve outside the project root (lines 43–49). This is a containment guard, unrelated to role-folder-based unit discovery."
+		},
+		{
+			"id": "2c37d66c4ce3a382e8a6",
+			"path": "packages/desktop/src/adapters/networking-security/NativeSessionAdapter.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This site writes an encrypted hosted-session credential after creating its parent directory (lines 44–56). It does not perform unit discovery or classify files by role folder."
+		},
+		{
+			"id": "126c092a5377e8f53702",
+			"path": "packages/desktop/src/adapters/networking-security/RemoteHostStoreAdapter.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This site creates a parent directory and writes encrypted remote-host state (lines 42–54). It contains no unit identity or source-file discovery mechanism."
+		},
+		{
+			"id": "4b450bb99f713246e7c6",
+			"path": "packages/desktop/src/adapters/reports-media/LocalDocumentAdapter.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This adapter creates a parent directory before writing a local document (lines 27–39). It does not identify units or discover project source files."
+		},
+		{
+			"id": "c7f5103b23be65e051e9",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/rendererAssets.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This code resolves renderer asset paths, checks they remain inside the root, and reads the asset (lines 48–60). Its `relative` call is for path containment, not unit discovery."
+		},
+		{
+			"id": "580e82229defcd28beb6",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/replaceSymlink.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This function creates a parent directory and atomically replaces a symlink (lines 9–21). It does not classify files into units."
+		},
+		{
+			"id": "46af15fce3a47127debf",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/trackerBundleRecord.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This code reads and atomically writes a tracker bundle record (lines 8–20). Its `dirname` call only locates the parent directory; no role-folder-based unit discovery is shown."
+		},
+		{
+			"id": "542d2448a81a8cab860c",
+			"path": "packages/desktop/src/utils/git-source-history/hostChanges.ts",
+			"line": 9,
+			"lastLine": 9,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 5–10 compute a path relative to root and explicitly return when the path is inside the root. This is host-change tracking scope logic, not unit assignment based on role folders."
+		},
+		{
+			"id": "e1a88231e5e51460145c",
+			"path": "packages/desktop/src/utils/projects-sessions/deploymentConfig.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 38–44 resolve deployment paths and reject paths outside the project; the visible guard constrains deployment config paths. No role-folder-based unit discovery is shown."
+		},
+		{
+			"id": "1bc270b4e6fdb57fa361",
+			"path": "src/services/verification-evidence/evidence-attach-service/attachedVideoRaw.ts",
+			"line": 27,
+			"lastLine": 32,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 15–32 filter eligible video captures, derive their directories, and check for receipt files before acknowledging them. This concerns video receipt handling, not unit discovery."
+		},
+		{
+			"id": "d6feb82e317f57cabdaa",
+			"path": "test/examples/workflow.install-console.test.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 45–57 test invalid restore inputs and expected errors; the route path is only a restore fixture. No role-folder-only discovery mechanism is visible."
+		},
+		{
+			"id": "47fa8e5450c60e8ae020",
+			"path": "packages/desktop/scripts/ios-products.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 109–117 compute product facts such as a relative report path and product properties. This is not unit discovery or unit identity classification."
+		},
+		{
+			"id": "0e3f54e06fa78dcdc64e",
+			"path": "src/audit/development-tooling/cleanCodeCache.ts",
+			"line": 71,
+			"lastLine": 74,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 63–74 validate that a cache directory and its resolved ancestor stay inside the project. This is a cache boundary guard, unrelated to assigning units based on role folders."
+		},
+		{
+			"id": "f5eae9c31dab621cc5f2",
+			"path": "src/templates/development-tooling/atomicMarkup.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 27–39 rewrite native atom tags and compute a relative atom-library directory for generated markup. This is path generation, not unit discovery."
+		},
+		{
+			"id": "17819137dc118f6c8ce0",
+			"path": "src/workflows/projects-sessions/generate-code/atomLibrary.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 29–41 map atomic component files to a chosen library directory and rewrite imports and markup metadata. No unit identity classification is shown."
+		},
+		{
+			"id": "a627505000a696683b83",
+			"path": "src/workflows/projects-sessions/generate-code/groupedImports.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "relative",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "dirname",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 87–99 resolve import specifiers against known paths and generate relative import addresses. This is import rewriting, not unit discovery."
+		},
+		{
+			"id": "92cf97a6938d32e55342",
+			"path": "test/audit.test.ts",
+			"line": 203,
+			"lastLine": 203,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 191–203 test whether SvelteKit route segment folder names are valid by creating route fixtures and checking audit findings. This concerns folder-name validation, not classifying files into units."
+		},
+		{
+			"id": "b3dd964d496cc90f16d8",
+			"path": "test/console-install.e2e.test.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "+server.ts",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 57–69 verify installed host build outputs and saved route contents, including a route handler path. This is installation/build behavior, not unit discovery."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/role-folder-only-unit-discovery.json"
+}

@@ -1,13 +1,7 @@
 // @harness-uid u_lx2pejcvnu
 /** Cheap root-help metadata, checked against every actual command registration. */
 export const commandHelp = [
-	{
-		name: 'codex',
-		signature: 'codex',
-		description: 'Local experimental Codex compatibility gateway.',
-		term: 'codex',
-		aliases: []
-	},
+	plainHelp('codex', 'Local experimental Codex compatibility gateway.'),
 	plainHelp('provider', 'Open the installed provider sign-in tools.'),
 	plainHelp('harbor', 'Use Harbor capabilities from its installed CLI and SDK.'),
 	plainHelp('plan', 'Plan a page, component or feature from its approved designs.'),
@@ -199,8 +193,14 @@ export const commandHelp = [
 		'Author, list and render design canvases of HTML artboards in designs/.',
 		'design [options]'
 	),
+	plainHelp('assistant', 'Run a Slack project assistant.', 'assistant [command]'),
 	plainHelp('qa-sync', 'Sync Slack QA threads to issues.', 'qa-sync [options]'),
 	plainHelp('credential', 'Manage Credential Vault requests.', 'credential [options]'),
+	plainHelp(
+		'vault',
+		'Generate, store and fill passwords in Harness Vault without disclosing them. Manage Vault login requests and devices. Approval happens on the iPhone with Face ID.',
+		'vault [options]'
+	),
 	plainHelp(
 		'container-browser',
 		'Run a private browser in a local container.',

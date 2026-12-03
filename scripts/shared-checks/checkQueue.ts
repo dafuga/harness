@@ -41,7 +41,7 @@ export class CheckQueue {
 			.transaction(() => {
 				if (superseded) cancelRequest(this.db, request.repo, superseded, request);
 				else if (request.exact && !request.release && request.item) {
-					const pending = this.pendingExact(request);
+					const pending = pendingExactRequest(this.db, request);
 					if (pending) return pending;
 				}
 				this.db
@@ -50,18 +50,6 @@ export class CheckQueue {
 				return request.id;
 			})
 			.immediate();
-	}
-
-	private pendingExact(request: CheckRequest): string | undefined {
-		return this.db
-			.query<{ id: string }, [string, string, string, string | null]>(
-				`SELECT id FROM requests WHERE result IS NULL
-					AND json_extract(request, '$.exact') = 1 AND json_extract(request, '$.release') = 0
-					AND json_extract(request, '$.repo') = ? AND json_extract(request, '$.commit') = ?
-					AND json_extract(request, '$.item') = ? AND json_extract(request, '$.base') IS ?
-					ORDER BY rowid LIMIT 1`
-			)
-			.get(request.repo, request.commit, request.item!, request.base ?? null)?.id;
 	}
 
 	cancel(repo: string, id: string): CheckResult {
@@ -140,25 +128,41 @@ export class CheckQueue {
 			.run(candidate.tree, candidate.base, JSON.stringify(plan));
 	}
 
-	async work(action: () => Promise<void>): Promise<boolean> {
-		const latch = new Database(join(this.home, 'worker.sqlite'));
-		try {
-			latch.exec('PRAGMA busy_timeout=0');
-			try {
-				latch.exec('BEGIN IMMEDIATE');
-			} catch (error) {
-				if (error instanceof Error && 'code' in error && error.code === 'SQLITE_BUSY') return false;
-				throw error;
-			}
-			await action();
-			return true;
-		} finally {
-			latch.close();
-		}
+	work(action: () => Promise<void>): Promise<boolean> {
+		return withWorkerLatch(this.home, action);
 	}
 
 	close(): void {
 		this.db.close();
+	}
+}
+
+function pendingExactRequest(db: Database, request: CheckRequest): string | undefined {
+	return db
+		.query<{ id: string }, [string, string, string, string | null]>(
+			`SELECT id FROM requests WHERE result IS NULL
+				AND json_extract(request, '$.exact') = 1 AND json_extract(request, '$.release') = 0
+				AND json_extract(request, '$.repo') = ? AND json_extract(request, '$.commit') = ?
+				AND json_extract(request, '$.item') = ? AND json_extract(request, '$.base') IS ?
+				ORDER BY rowid LIMIT 1`
+		)
+		.get(request.repo, request.commit, request.item!, request.base ?? null)?.id;
+}
+
+async function withWorkerLatch(home: string, action: () => Promise<void>): Promise<boolean> {
+	const latch = new Database(join(home, 'worker.sqlite'));
+	try {
+		latch.exec('PRAGMA busy_timeout=0');
+		try {
+			latch.exec('BEGIN IMMEDIATE');
+		} catch (error) {
+			if (error instanceof Error && 'code' in error && error.code === 'SQLITE_BUSY') return false;
+			throw error;
+		}
+		await action();
+		return true;
+	} finally {
+		latch.close();
 	}
 }
 

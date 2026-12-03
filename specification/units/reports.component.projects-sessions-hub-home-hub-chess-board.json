@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-chess-board",
+	"uid": "u_3suyvea6t3",
+	"kind": "component",
+	"title": "HubChessBoard",
+	"responsibility": "Renders an accessible 8x8 chess board figure from a FEN string with optional last-move square highlights and caption.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-figcaption",
+			"reports.component.shared-primitives-atoms-html-figure",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubChessBoard.svelte"],
+		"symbols": ["HubChessBoard"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubChessBoard.fen",
+				"type": "string",
+				"required": true,
+				"description": "FEN notation string representing the board position and side to move."
+			},
+			{
+				"name": "HubChessBoard.lastMove",
+				"type": "{ from?: string; to: string; san: string }",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional last move metadata (from, to, and SAN) used to highlight squares and enrich the aria-label. Defaults to undefined."
+			},
+			{
+				"name": "HubChessBoard.caption",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional caption text rendered inside a figcaption below the board. Defaults to undefined."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubChessBoard",
+				"type": "markup",
+				"description": "Figure markup containing the 64-square board grid (or unavailability fallback) and optional figcaption."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-figcaption",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-figure",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-chess-fen",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-send-chess",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubChessBoard.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubChessBoard.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

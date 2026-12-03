@@ -4,8 +4,9 @@ import type { TrackerItemNote } from '../../../repositories/projects-sessions/Tr
 import type { NativeTrackerItemDetail } from './nativeTrackerCli.types';
 
 /** A session reads this output into its context, so one command prints a bounded amount. */
-const pageChars = 12_000;
-const noteChars = 2_000;
+const pageChars = 6_000;
+const recentChars = 5_300;
+const noteChars = 1_200;
 const handoffChars = 4_000;
 
 const noteLine = ({ at, node, text }: TrackerItemNote) => `  note ${at} [${node}]: ${text}`;
@@ -17,7 +18,7 @@ const cutLine = (line: string, limit: number) =>
 export function formatNativeTrackerNotes(item: NativeTrackerItemDetail): string[] {
 	const notes = item.notes_log ?? [];
 	const lines = notes.map(noteLine);
-	if (lines.join('\n').length <= pageChars) return lines;
+	if (lines.join('\n').length <= recentChars) return lines;
 	const shown = recentLines(notes, lines);
 	const pointer = `  notes: showing ${shown.length} of ${notes.length}. Every note in full: tracker show ${item.id.slice(0, 6)} --notes-page 1 (to ${notePages(lines).length})`;
 	return [pointer, ...shown];
@@ -33,7 +34,7 @@ function recentLines(notes: readonly TrackerItemNote[], lines: readonly string[]
 		if (shown.has(index)) continue;
 		const line = cutLine(lines[index], noteChars);
 		used += line.length + 1;
-		if (used > pageChars) break;
+		if (used > recentChars) break;
 		shown.set(index, line);
 	}
 	return [...shown].sort(([left], [right]) => left - right).map(([, line]) => line);

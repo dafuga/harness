@@ -1,0 +1,316 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-escalation-policy",
+	"uid": "u_zzhfinmq4s",
+	"kind": "workflow",
+	"title": "escalationPolicy",
+	"responsibility": "Owns the escalationPolicy command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/escalationPolicy.ts"],
+		"symbols": [
+			"DEFAULT_WORKER_RUNG",
+			"ESCALATED_WORKER_RUNG",
+			"CONTRACT_WRITER_RUNG",
+			"CONTRACT_REVIEWER_RUNG",
+			"CONTRACT_SPOT_CHECK_RUNG",
+			"CONTRACT_SPOT_CHECK_EVERY",
+			"MAX_MODULE_ATTEMPTS",
+			"TRIAGE_AFTER_FAILURES",
+			"shouldOpusSpotCheck",
+			"rungForAttempt",
+			"shouldRunTriage",
+			"buildModulePrompt",
+			"buildTriagePrompt",
+			"buildIntegrationReviewPrompt",
+			"capText"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "shouldOpusSpotCheck.contractNumber",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "rungForAttempt.attemptNumber",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "shouldRunTriage.failedAttempts",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "buildModulePrompt.input",
+				"type": "ModuleExecutionInput",
+				"required": true
+			},
+			{
+				"name": "buildTriagePrompt.module",
+				"type": "PipelineModuleContract",
+				"required": true
+			},
+			{
+				"name": "buildTriagePrompt.failures",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "buildIntegrationReviewPrompt.plan",
+				"type": "PipelinePlan",
+				"required": true
+			},
+			{
+				"name": "buildIntegrationReviewPrompt.landedCommits",
+				"type": "readonly { moduleId: string; commit: string }[]",
+				"required": true
+			},
+			{
+				"name": "capText.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "capText.maxChars",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "DEFAULT_WORKER_RUNG",
+				"type": "PipelineRung"
+			},
+			{
+				"name": "ESCALATED_WORKER_RUNG",
+				"type": "PipelineRung"
+			},
+			{
+				"name": "CONTRACT_WRITER_RUNG",
+				"type": "PipelineRung"
+			},
+			{
+				"name": "CONTRACT_REVIEWER_RUNG",
+				"type": "PipelineRung"
+			},
+			{
+				"name": "CONTRACT_SPOT_CHECK_RUNG",
+				"type": "PipelineRung"
+			},
+			{
+				"name": "CONTRACT_SPOT_CHECK_EVERY",
+				"type": "unknown"
+			},
+			{
+				"name": "MAX_MODULE_ATTEMPTS",
+				"type": "unknown"
+			},
+			{
+				"name": "TRIAGE_AFTER_FAILURES",
+				"type": "unknown"
+			},
+			{
+				"name": "shouldOpusSpotCheck",
+				"type": "boolean"
+			},
+			{
+				"name": "rungForAttempt",
+				"type": "PipelineRung"
+			},
+			{
+				"name": "shouldRunTriage",
+				"type": "boolean"
+			},
+			{
+				"name": "buildModulePrompt",
+				"type": "string"
+			},
+			{
+				"name": "buildTriagePrompt",
+				"type": "string"
+			},
+			{
+				"name": "buildIntegrationReviewPrompt",
+				"type": "string"
+			},
+			{
+				"name": "capText",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "shouldOpusSpotCheck",
+				"inputs": [
+					{
+						"name": "shouldOpusSpotCheck.contractNumber",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shouldOpusSpotCheck",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "rungForAttempt",
+				"inputs": [
+					{
+						"name": "rungForAttempt.attemptNumber",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "rungForAttempt",
+						"type": "PipelineRung"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "shouldRunTriage",
+				"inputs": [
+					{
+						"name": "shouldRunTriage.failedAttempts",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shouldRunTriage",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "buildModulePrompt",
+				"inputs": [
+					{
+						"name": "buildModulePrompt.input",
+						"type": "ModuleExecutionInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildModulePrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildTriagePrompt",
+				"inputs": [
+					{
+						"name": "buildTriagePrompt.module",
+						"type": "PipelineModuleContract",
+						"required": true
+					},
+					{
+						"name": "buildTriagePrompt.failures",
+						"type": "readonly string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildTriagePrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildIntegrationReviewPrompt",
+				"inputs": [
+					{
+						"name": "buildIntegrationReviewPrompt.plan",
+						"type": "PipelinePlan",
+						"required": true
+					},
+					{
+						"name": "buildIntegrationReviewPrompt.landedCommits",
+						"type": "readonly { moduleId: string; commit: string }[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildIntegrationReviewPrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "capText",
+				"inputs": [
+					{
+						"name": "capText.text",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "capText.maxChars",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "capText",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/escalationPolicy.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/escalationPolicy.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

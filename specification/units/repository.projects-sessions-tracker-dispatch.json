@@ -19,6 +19,7 @@
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchEvents.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchEvents.types.ts",
+			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchPortability.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema.ts"
 		],
@@ -44,6 +45,8 @@
 			"dueStartKey",
 			"commitDecision",
 			"retireLegacyRun",
+			"trackerLaunchOverlap",
+			"liveLaunchRun",
 			"TrackerDispatchCommitTarget",
 			"TrackerDispatchCommitRequest",
 			"humanRedoCandidates",
@@ -52,8 +55,6 @@
 			"trackerCompletionVersion",
 			"trackerStoredSchedulingHold",
 			"dispatchLaunchSource",
-			"canRequeueStoppedRun",
-			"canMoveUnclaimedLaunch",
 			"hasUnmanagedSession",
 			"dispatchJournalFields",
 			"trackerDispatchControl",
@@ -64,6 +65,8 @@
 			"TrackerLaunchEvent",
 			"EventDetail",
 			"TrackerLaunchEventRow",
+			"canRequeueStoppedRun",
+			"canMoveUnclaimedLaunch",
 			"legacyUnstarted",
 			"assertLegacyDispatchRollbackSafe",
 			"dispatchRunRows",
@@ -76,7 +79,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerDispatchRepository.constructor.store",
@@ -156,6 +159,46 @@
 				"required": true
 			},
 			{
+				"name": "trackerLaunchOverlap.database",
+				"type": "TrackerPersistenceService[\"database\"]",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.node",
+				"type": "TrackerPersistenceService[\"node\"]",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.startToken",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "liveLaunchRun.run",
+				"type": "TrackerListedRun",
+				"required": true
+			},
+			{
+				"name": "liveLaunchRun.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "liveLaunchRun.now",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "humanRedoCandidates.database",
 				"type": "SqliteDatabase",
 				"required": true
@@ -192,36 +235,6 @@
 			},
 			{
 				"name": "trackerStoredSchedulingHold.now",
-				"type": "number",
-				"required": true
-			},
-			{
-				"name": "canRequeueStoppedRun.snapshot",
-				"type": "TrackerDispatchSnapshot",
-				"required": true
-			},
-			{
-				"name": "canRequeueStoppedRun.run",
-				"type": "TrackerRunReceipt",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.snapshot",
-				"type": "TrackerDispatchSnapshot",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.node",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.token",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.now",
 				"type": "number",
 				"required": true
 			},
@@ -312,6 +325,36 @@
 			},
 			{
 				"name": "markLaunchEventsBatched.lastId",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "canRequeueStoppedRun.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "canRequeueStoppedRun.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.token",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.now",
 				"type": "number",
 				"required": true
 			},
@@ -451,6 +494,14 @@
 			},
 			{
 				"name": "retireLegacyRun",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerLaunchOverlap",
+				"type": "unknown"
+			},
+			{
+				"name": "liveLaunchRun",
 				"type": "unknown"
 			},
 			{
@@ -788,6 +839,72 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerLaunchOverlap",
+				"inputs": [
+					{
+						"name": "trackerLaunchOverlap.database",
+						"type": "TrackerPersistenceService[\"database\"]",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.node",
+						"type": "TrackerPersistenceService[\"node\"]",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.startToken",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerLaunchOverlap",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "liveLaunchRun",
+				"inputs": [
+					{
+						"name": "liveLaunchRun.run",
+						"type": "TrackerListedRun",
+						"required": true
+					},
+					{
+						"name": "liveLaunchRun.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "liveLaunchRun.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "liveLaunchRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "humanRedoCandidates",
 				"inputs": [
 					{
@@ -873,62 +990,6 @@
 				"outputs": [
 					{
 						"name": "trackerStoredSchedulingHold",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "canRequeueStoppedRun",
-				"inputs": [
-					{
-						"name": "canRequeueStoppedRun.snapshot",
-						"type": "TrackerDispatchSnapshot",
-						"required": true
-					},
-					{
-						"name": "canRequeueStoppedRun.run",
-						"type": "TrackerRunReceipt",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "canRequeueStoppedRun",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "canMoveUnclaimedLaunch",
-				"inputs": [
-					{
-						"name": "canMoveUnclaimedLaunch.snapshot",
-						"type": "TrackerDispatchSnapshot",
-						"required": true
-					},
-					{
-						"name": "canMoveUnclaimedLaunch.node",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "canMoveUnclaimedLaunch.token",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "canMoveUnclaimedLaunch.now",
-						"type": "number",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "canMoveUnclaimedLaunch",
 						"type": "unknown"
 					}
 				],
@@ -1111,6 +1172,62 @@
 					{
 						"name": "markLaunchEventsBatched",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "canRequeueStoppedRun",
+				"inputs": [
+					{
+						"name": "canRequeueStoppedRun.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "canRequeueStoppedRun.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "canRequeueStoppedRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "canMoveUnclaimedLaunch",
+				"inputs": [
+					{
+						"name": "canMoveUnclaimedLaunch.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "canMoveUnclaimedLaunch.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "canMoveUnclaimedLaunch.token",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "canMoveUnclaimedLaunch.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "canMoveUnclaimedLaunch",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -1353,6 +1470,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-run-read",
 			"via": "import",
 			"origin": "derived"
 		},

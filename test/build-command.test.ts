@@ -16,8 +16,8 @@ import {
 	checkRejectedCrop,
 	checkSeparatePieces
 } from './support/build-plan-crop-checks';
+import { checkModelReceipts, checkSharedBookkeeping } from './support/build-plan-receipt-checks';
 import {
-	checkModelReceipts,
 	checkNoSynchronousCommands,
 	checkRetry,
 	checkStale,
@@ -162,20 +162,6 @@ test(
 		}),
 	180000
 );
-// Names, users and library fields the first model got slightly wrong are settled by code.
-function checkSharedBookkeeping(
-	shared: { name: string; decision: string; designMatch: unknown; usedBy: string[] }[]
-) {
-	expect(shared.map((s) => [s.name, s.decision, s.designMatch])).toEqual([
-		['Send button', 'reuse', 'Action button'],
-		...sharedParts.slice(1).map((name) => [name, 'new', null])
-	]);
-	// A user that names no listed part falls back to the page itself.
-	const page = 'ExamplePage';
-	const users = ['Message actions', 'Message actions', page, 'Message actions'];
-	users.push(...Array<string>(5).fill(page), 'First panel', ...Array<string>(5).fill(page));
-	expect(shared.map((s) => s.usedBy.join())).toEqual(users);
-}
 
 async function checkVisualReview(file: (name: string) => string) {
 	const check = JSON.parse(await readFile(file('check.json'), 'utf8'));

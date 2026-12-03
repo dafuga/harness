@@ -3,20 +3,6 @@ import { join } from 'node:path';
 import { expect } from 'vitest';
 import { runHarness } from './cli';
 
-export async function checkModelReceipts(file: (name: string) => string) {
-	for (const stage of ['data', 'main', 'shared']) {
-		const receipt = JSON.parse(await readFile(file('step-' + stage + '-1.json'), 'utf8'));
-		expect(receipt.validation).toBe('passed');
-		expect(receipt.inputs.images.length).toBe(0);
-		expect(receipt.measurement).toMatchObject({
-			stage,
-			model: 'claude-haiku-5-5',
-			attempt: 1,
-			costUsd: 0
-		});
-	}
-}
-
 export async function checkRetry(root: string, env: Record<string, string>) {
 	// The first plan is over: fail on a command it awaited synchronously before more plans run.
 	await checkNoSynchronousCommands(root);

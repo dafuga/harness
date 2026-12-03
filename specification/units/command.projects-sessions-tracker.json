@@ -17,28 +17,38 @@
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerItem.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerMatches.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerNotes.ts",
+			"src/commands/projects-sessions/tracker-command/formatNativeTrackerRunReport.ts",
 			"src/commands/projects-sessions/tracker-command/keepRefusedTrackerFlag.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.types.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerAgentRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAskOptions.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAutolaunchRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerCli.types.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerDraftRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerHelp.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerHygiene.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerInformationRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerInspectionRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerOptions.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerPlanningRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerRequest.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerReviewRequest.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerRule.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerRunRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerTimedItemRequest.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerWordRequest.ts",
 			"src/commands/projects-sessions/tracker-command/printNativeTrackerAddHint.ts",
 			"src/commands/projects-sessions/tracker-command/printNativeTrackerError.ts",
 			"src/commands/projects-sessions/tracker-command/readTrackerJsonFile.ts",
+			"src/commands/projects-sessions/tracker-command/renderNativeTracker.ts",
+			"src/commands/projects-sessions/tracker-command/renderNativeTrackerLaunch.ts",
 			"src/commands/projects-sessions/tracker-command/runLocalTrackerBackup.ts",
 			"src/commands/projects-sessions/tracker-command/runNativeTracker.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerCoordination.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerInstructions.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerInstructions.types.ts",
+			"src/commands/projects-sessions/tracker-command/trackerActor.ts",
 			"src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.types.ts",
@@ -64,11 +74,15 @@
 			"formatNativeTrackerMatches",
 			"formatNativeTrackerNotes",
 			"renderTrackerNotesPage",
+			"formatRunReport",
 			"keepRefusedTrackerFlag",
 			"nativeTrackerAdapterOptions",
 			"nativeTrackerAdapterUsage",
 			"nativeTrackerAdapterRequest",
 			"NativeTrackerAdapterValues",
+			"nativeTrackerAgentUsage",
+			"nativeTrackerAgentRequest",
+			"formatNativeTrackerAgent",
 			"nativeTrackerAskBody",
 			"nativeTrackerFlagBody",
 			"nativeTrackerAnswerBody",
@@ -77,6 +91,8 @@
 			"NativeTrackerRefusal",
 			"NativeTrackerListener",
 			"NativeTrackerRequest",
+			"NativeTrackerAgentSummary",
+			"NativeTrackerAgentResponse",
 			"NativeTrackerAskValues",
 			"NativeTrackerItem",
 			"NativeTrackerItemDetail",
@@ -90,9 +106,15 @@
 			"NativeTrackerRunReport",
 			"NativeTrackerPick",
 			"NativeTrackerRunRead",
+			"NativeTrackerDraftSummary",
+			"NativeTrackerDraftResponse",
 			"nativeTrackerDraftRequest",
+			"formatNativeTrackerDraft",
 			"wantsNativeTrackerHelp",
 			"printNativeTrackerHelp",
+			"requireTrackerHygiene",
+			"informationCommands",
+			"nativeTrackerInformationRequest",
 			"nativeTrackerInspectionRequest",
 			"nativeTrackerCommonOptions",
 			"itemFields",
@@ -102,12 +124,18 @@
 			"nativeTrackerPlanningRequest",
 			"nativeTrackerCommands",
 			"nativeTrackerArgs",
+			"nativeTrackerReviewRequest",
+			"nativeTrackerRuleRequest",
+			"formatNativeTrackerRules",
 			"nativeTrackerRunRequest",
 			"nativeTrackerQuery",
 			"nativeTrackerTimedItemRequest",
+			"wordRequest",
 			"printNativeTrackerAddHint",
 			"refuseNativeTrackerRequest",
 			"readTrackerJsonFile",
+			"renderNativeTracker",
+			"renderNativeTrackerLaunch",
 			"isLocalBackupCommand",
 			"runLocalTrackerBackup",
 			"renderTrackerBackup",
@@ -118,6 +146,7 @@
 			"runTrackerInstructions",
 			"TrackerInstructionsRepair",
 			"TrackerInstructionsResult",
+			"trackerActor",
 			"trackerInstructionsBlock",
 			"repairTrackerInstructions",
 			"trackerLandPull",
@@ -175,6 +204,11 @@
 				"name": "formatNativeTrackerInspection.data",
 				"type": "NativeTrackerInspection",
 				"required": true
+			},
+			{
+				"name": "formatNativeTrackerInspection.first",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "formatNativeTrackerAdapterReply.reply",
@@ -257,6 +291,11 @@
 				"required": true
 			},
 			{
+				"name": "formatRunReport.report",
+				"type": "NativeTrackerRunReport",
+				"required": true
+			},
+			{
 				"name": "keepRefusedTrackerFlag.args",
 				"type": "string[]",
 				"required": true
@@ -284,6 +323,26 @@
 			{
 				"name": "nativeTrackerAdapterRequest.values",
 				"type": "NativeTrackerAdapterValues",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerAgentRequest.words",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerAgentRequest.values",
+				"type": "NativeTrackerAskValues",
+				"required": true
+			},
+			{
+				"name": "formatNativeTrackerAgent.words",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "formatNativeTrackerAgent.data",
+				"type": "NativeTrackerAgentResponse",
 				"required": true
 			},
 			{
@@ -332,12 +391,47 @@
 				"required": false
 			},
 			{
-				"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
+				"name": "nativeTrackerDraftRequest.[action, arg, ...rest]",
 				"type": "string[]",
 				"required": true
 			},
 			{
+				"name": "formatNativeTrackerDraft.action",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "formatNativeTrackerDraft.data",
+				"type": "NativeTrackerDraftResponse",
+				"required": true
+			},
+			{
 				"name": "wantsNativeTrackerHelp.args",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "requireTrackerHygiene.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "requireTrackerHygiene.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "requireTrackerHygiene.body",
+				"type": "NativeTrackerRequest['body']",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerInformationRequest.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerInformationRequest.[first, ...rest]",
 				"type": "string[]",
 				"required": true
 			},
@@ -403,6 +497,31 @@
 				"required": true
 			},
 			{
+				"name": "nativeTrackerReviewRequest.words",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerReviewRequest.accept",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerRuleRequest.[verb, ...words]",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerRuleRequest.values",
+				"type": "Record<string, string | boolean | undefined>",
+				"required": true
+			},
+			{
+				"name": "formatNativeTrackerRules.data",
+				"type": "TrackerSessionRule | TrackerSessionRule[]",
+				"required": true
+			},
+			{
 				"name": "nativeTrackerRunRequest.command",
 				"type": "string",
 				"required": true
@@ -434,6 +553,21 @@
 			},
 			{
 				"name": "nativeTrackerTimedItemRequest.values",
+				"type": "Record<string, string | boolean | undefined>",
+				"required": true
+			},
+			{
+				"name": "wordRequest.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "wordRequest.words",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "wordRequest.values",
 				"type": "Record<string, string | boolean | undefined>",
 				"required": true
 			},
@@ -480,6 +614,46 @@
 			{
 				"name": "readTrackerJsonFile.description",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderNativeTracker.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderNativeTracker.data",
+				"type": "TrackerResponseBody",
+				"required": true
+			},
+			{
+				"name": "renderNativeTracker.words",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "renderNativeTracker.quiet",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.data",
+				"type": "Parameters<typeof renderLaunch>[0] & { launch_state?: string; error?: string }",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.ok",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.json",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.legacyRefusal",
+				"type": "() => Promise<number>",
 				"required": true
 			},
 			{
@@ -535,6 +709,21 @@
 			{
 				"name": "runTrackerInstructions.args",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "trackerActor.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerActor.by",
+				"type": "string | boolean | undefined",
+				"required": true
+			},
+			{
+				"name": "trackerActor.node",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -663,6 +852,10 @@
 				"type": "number"
 			},
 			{
+				"name": "formatRunReport",
+				"type": "string"
+			},
+			{
 				"name": "keepRefusedTrackerFlag",
 				"type": "Promise<void>"
 			},
@@ -677,6 +870,18 @@
 			{
 				"name": "nativeTrackerAdapterRequest",
 				"type": "NativeTrackerRequest | undefined"
+			},
+			{
+				"name": "nativeTrackerAgentUsage",
+				"type": "unknown"
+			},
+			{
+				"name": "nativeTrackerAgentRequest",
+				"type": "NativeTrackerRequest"
+			},
+			{
+				"name": "formatNativeTrackerAgent",
+				"type": "string"
 			},
 			{
 				"name": "nativeTrackerAskBody",
@@ -703,12 +908,28 @@
 				"type": "NativeTrackerRequest"
 			},
 			{
+				"name": "formatNativeTrackerDraft",
+				"type": "string"
+			},
+			{
 				"name": "wantsNativeTrackerHelp",
 				"type": "boolean"
 			},
 			{
 				"name": "printNativeTrackerHelp",
 				"type": "number"
+			},
+			{
+				"name": "requireTrackerHygiene",
+				"type": "void"
+			},
+			{
+				"name": "informationCommands",
+				"type": "unknown"
+			},
+			{
+				"name": "nativeTrackerInformationRequest",
+				"type": "NativeTrackerRequest"
 			},
 			{
 				"name": "nativeTrackerInspectionRequest",
@@ -747,6 +968,18 @@
 				"type": "unknown"
 			},
 			{
+				"name": "nativeTrackerReviewRequest",
+				"type": "NativeTrackerRequest"
+			},
+			{
+				"name": "nativeTrackerRuleRequest",
+				"type": "NativeTrackerRequest"
+			},
+			{
+				"name": "formatNativeTrackerRules",
+				"type": "string"
+			},
+			{
 				"name": "nativeTrackerRunRequest",
 				"type": "NativeTrackerRequest | undefined"
 			},
@@ -759,6 +992,10 @@
 				"type": "NativeTrackerRequest | undefined"
 			},
 			{
+				"name": "wordRequest",
+				"type": "NativeTrackerRequest | undefined"
+			},
+			{
 				"name": "printNativeTrackerAddHint",
 				"type": "Promise<void>"
 			},
@@ -768,6 +1005,14 @@
 			},
 			{
 				"name": "readTrackerJsonFile",
+				"type": "unknown"
+			},
+			{
+				"name": "renderNativeTracker",
+				"type": "void"
+			},
+			{
+				"name": "renderNativeTrackerLaunch",
 				"type": "unknown"
 			},
 			{
@@ -801,6 +1046,10 @@
 			{
 				"name": "runTrackerInstructions",
 				"type": "number"
+			},
+			{
+				"name": "trackerActor",
+				"type": "string"
 			},
 			{
 				"name": "trackerInstructionsBlock",
@@ -951,6 +1200,11 @@
 						"name": "formatNativeTrackerInspection.data",
 						"type": "NativeTrackerInspection",
 						"required": true
+					},
+					{
+						"name": "formatNativeTrackerInspection.first",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -1173,6 +1427,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "formatRunReport",
+				"inputs": [
+					{
+						"name": "formatRunReport.report",
+						"type": "NativeTrackerRunReport",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatRunReport",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "keepRefusedTrackerFlag",
 				"inputs": [
 					{
@@ -1234,6 +1506,52 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "nativeTrackerAgentRequest",
+				"inputs": [
+					{
+						"name": "nativeTrackerAgentRequest.words",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerAgentRequest.values",
+						"type": "NativeTrackerAskValues",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerAgentRequest",
+						"type": "NativeTrackerRequest"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatNativeTrackerAgent",
+				"inputs": [
+					{
+						"name": "formatNativeTrackerAgent.words",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "formatNativeTrackerAgent.data",
+						"type": "NativeTrackerAgentResponse",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatNativeTrackerAgent",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "nativeTrackerAskBody",
 				"inputs": [
 					{
@@ -1276,7 +1594,12 @@
 						"type": "Record<string, unknown>"
 					}
 				],
-				"errors": [],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -1328,7 +1651,7 @@
 						"type": "thrown"
 					}
 				],
-				"errorStatus": "found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "nativeTrackerAutolaunchRequest",
@@ -1362,7 +1685,7 @@
 				"name": "nativeTrackerDraftRequest",
 				"inputs": [
 					{
-						"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
+						"name": "nativeTrackerDraftRequest.[action, arg, ...rest]",
 						"type": "string[]",
 						"required": true
 					}
@@ -1379,6 +1702,29 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatNativeTrackerDraft",
+				"inputs": [
+					{
+						"name": "formatNativeTrackerDraft.action",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "formatNativeTrackerDraft.data",
+						"type": "NativeTrackerDraftResponse",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatNativeTrackerDraft",
+						"type": "string"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -1409,6 +1755,67 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "requireTrackerHygiene",
+				"inputs": [
+					{
+						"name": "requireTrackerHygiene.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "requireTrackerHygiene.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "requireTrackerHygiene.body",
+						"type": "NativeTrackerRequest['body']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "requireTrackerHygiene",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nativeTrackerInformationRequest",
+				"inputs": [
+					{
+						"name": "nativeTrackerInformationRequest.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerInformationRequest.[first, ...rest]",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerInformationRequest",
+						"type": "NativeTrackerRequest"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -1553,6 +1960,80 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "nativeTrackerReviewRequest",
+				"inputs": [
+					{
+						"name": "nativeTrackerReviewRequest.words",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerReviewRequest.accept",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerReviewRequest",
+						"type": "NativeTrackerRequest"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nativeTrackerRuleRequest",
+				"inputs": [
+					{
+						"name": "nativeTrackerRuleRequest.[verb, ...words]",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerRuleRequest.values",
+						"type": "Record<string, string | boolean | undefined>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerRuleRequest",
+						"type": "NativeTrackerRequest"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatNativeTrackerRules",
+				"inputs": [
+					{
+						"name": "formatNativeTrackerRules.data",
+						"type": "TrackerSessionRule | TrackerSessionRule[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatNativeTrackerRules",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "nativeTrackerRunRequest",
 				"inputs": [
 					{
@@ -1625,6 +2106,34 @@
 				"outputs": [
 					{
 						"name": "nativeTrackerTimedItemRequest",
+						"type": "NativeTrackerRequest | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wordRequest",
+				"inputs": [
+					{
+						"name": "wordRequest.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "wordRequest.words",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "wordRequest.values",
+						"type": "Record<string, string | boolean | undefined>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wordRequest",
 						"type": "NativeTrackerRequest | undefined"
 					}
 				],
@@ -1718,6 +2227,72 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderNativeTracker",
+				"inputs": [
+					{
+						"name": "renderNativeTracker.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "renderNativeTracker.data",
+						"type": "TrackerResponseBody",
+						"required": true
+					},
+					{
+						"name": "renderNativeTracker.words",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "renderNativeTracker.quiet",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderNativeTracker",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderNativeTrackerLaunch",
+				"inputs": [
+					{
+						"name": "renderNativeTrackerLaunch.data",
+						"type": "Parameters<typeof renderLaunch>[0] & { launch_state?: string; error?: string }",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.ok",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.json",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.legacyRefusal",
+						"type": "() => Promise<number>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderNativeTrackerLaunch",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -1883,6 +2458,34 @@
 					{
 						"name": "runTrackerInstructions",
 						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerActor",
+				"inputs": [
+					{
+						"name": "trackerActor.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerActor.by",
+						"type": "string | boolean | undefined",
+						"required": true
+					},
+					{
+						"name": "trackerActor.node",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerActor",
+						"type": "string"
 					}
 				],
 				"errors": [],
@@ -2148,7 +2751,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.projects-sessions-tracker-adapter",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -2159,6 +2772,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-session-rule",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -2179,6 +2797,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-hub-sync",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api-service-tracker-local-response",
 			"via": "import",
 			"origin": "derived"
 		},

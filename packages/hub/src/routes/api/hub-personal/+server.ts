@@ -1,3 +1,5 @@
+// @harness-uid u_3gjukogf6c
+import type { PersonalPrivateEnv } from './personalApiHandlers.types';
 import { env } from '$env/dynamic/private';
 import type { RequestHandler } from './$types';
 import { hubEnvConfig } from '../../../configs/development-tooling/hubEnvConfig';
@@ -10,7 +12,7 @@ const handler: RequestHandler = ({ request, platform, url }) => {
 	return servePersonal(request, {
 		ownerId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,
 		sessions: overviewSessions(config),
-		store: personalStoreFor(privateEnv, url.hostname),
+		store: personalStoreFor(privateEnv as PersonalPrivateEnv, url.hostname),
 		allowLiveFallback: true
 	});
 };

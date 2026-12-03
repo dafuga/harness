@@ -39,13 +39,17 @@ for (const [device, width, height] of [
 		await page.clock.setFixedTime(Date.parse(tracker.recordedAt));
 		const navigation = await page.goto('/');
 		await openTasks(page);
-
 		const live = tracker.runs.filter((run) => run.state === 'running' && run.ended_at === null);
 		await expect(page.getByRole('button', { name: /Sessions/ }).first()).toContainText(
 			String(live.length)
 		);
 		await captureHomeTop(page, test.info().outputPath(`home-top-${device}.png`));
 		await expectComputerWorkload(page, device, remoteTitles);
+		await page.getByRole('button', { name: /^MacBook 2/ }).click();
+		await expect(page.getByRole('dialog', { name: 'harbor-mbp-2' })).toContainText(
+			/Agent workers\s*24 running \/ 24 target.*Local checks\s*3 running \/ 0 target/s
+		);
+		await page.keyboard.press('Escape');
 		if (process.env.TAKE_SCREENSHOT === 'true')
 			await recordRendererMetrics(page, device, navigation?.request().timing().responseEnd);
 		const chips = page.getByRole('group', { name: 'Filter by project' });
@@ -139,7 +143,9 @@ test('a change on the Mac shows within one turn, also while change notices are c
 		(answer.openAsks ?? []).map((ask) => ask.itemId)
 	);
 	await expect(columnCount(page, 'In progress')).toHaveText(String(before.length));
-	await expect(page.getByRole('status', { name: 'Updates' })).toHaveText('Live');
+	await expect(page.locator('.hs-topbar').getByRole('status', { name: 'Updates' })).toHaveText(
+		'Live'
+	);
 	await expect(computer).toHaveAttribute('data-state', 'overloaded');
 	const stored = () => requests.filter((entry) => entry.path === '/api/hub-home').length;
 	const projects = () => requests.filter((entry) => entry.path === '/api/projects').length;

@@ -1,0 +1,170 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-agent-chat-agent-chat-threads",
+	"uid": "u_5zlfs3kcl2",
+	"kind": "function",
+	"title": "agentChatThreads",
+	"responsibility": "Owns the agentChatThreads shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatThreads.ts"],
+		"symbols": ["agentChatThreads", "putAgentChatThread", "readAgentChatThread"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "agentChatThreads.call",
+				"type": "AgentChatCall",
+				"required": true
+			},
+			{
+				"name": "putAgentChatThread.call",
+				"type": "AgentChatCall",
+				"required": true
+			},
+			{
+				"name": "putAgentChatThread.chatId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readAgentChatThread.call",
+				"type": "AgentChatCall",
+				"required": true
+			},
+			{
+				"name": "readAgentChatThread.chatId",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "agentChatThreads",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "putAgentChatThread",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "readAgentChatThread",
+				"type": "Promise<Response>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "agentChatThreads",
+				"inputs": [
+					{
+						"name": "agentChatThreads.call",
+						"type": "AgentChatCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentChatThreads",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "putAgentChatThread",
+				"inputs": [
+					{
+						"name": "putAgentChatThread.call",
+						"type": "AgentChatCall",
+						"required": true
+					},
+					{
+						"name": "putAgentChatThread.chatId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "putAgentChatThread",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readAgentChatThread",
+				"inputs": [
+					{
+						"name": "readAgentChatThread.call",
+						"type": "AgentChatCall",
+						"required": true
+					},
+					{
+						"name": "readAgentChatThread.chatId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readAgentChatThread",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-call-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatThreads.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatThreads.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

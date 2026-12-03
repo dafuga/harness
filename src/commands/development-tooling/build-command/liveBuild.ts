@@ -5,6 +5,7 @@ import { buildInventory } from './buildInventory';
 import { buildRequest } from './buildStages';
 import { resolveBuildItem, trackerBuildCall } from './buildTracker';
 import { buildBranch, readLiveReceipt, writeLiveReceipt } from './liveReceipt';
+import { continueTaskBuild, startTaskBuild } from './liveTaskBuild';
 import type { BuildKind, BuildOptions } from './buildStages.types';
 import type { LiveReceipt } from './liveReceipt.types';
 
@@ -28,10 +29,10 @@ export async function startLiveBuild(kind: BuildKind, name: string, options: Bui
 		inventoryMinutes: (performance.now() - start) / 60_000
 	};
 	const commit = await writeLiveReceipt(receipt);
-	return recordInventory(receipt, commit);
+	return recordInventory(receipt, commit, options);
 }
 
-async function recordInventory(receipt: LiveReceipt, commit: string) {
+async function recordInventory(receipt: LiveReceipt, commit: string, options: BuildOptions = {}) {
 	const marker = `[build:${commit}] inventory`;
 	const tracked = await resolveBuildItem(receipt.kind, receipt.name, receipt.item);
 	const paths = receipt.inventory.target
@@ -47,7 +48,9 @@ async function recordInventory(receipt: LiveReceipt, commit: string) {
 	}
 	receipt.status = 'awaiting-design';
 	const inventoryCommit = await writeLiveReceipt(receipt, commit);
-	return routeBuildDesign(receipt, inventoryCommit);
+	const built =
+		receipt.kind === 'page' ? await startTaskBuild(receipt, inventoryCommit, options) : undefined;
+	return built ?? routeBuildDesign(receipt, inventoryCommit);
 }
 
 export async function manageLiveBuild(action: string, item: string) {
@@ -63,7 +66,13 @@ export async function manageLiveBuild(action: string, item: string) {
 		await writeLiveReceipt(receipt, commit);
 		return receipt;
 	}
+	return resumeLiveBuild(receipt, commit);
+}
+
+function resumeLiveBuild(receipt: LiveReceipt, commit: string) {
 	if (receipt.status === 'recording-inventory') return recordInventory(receipt, commit);
+	if (receipt.taskBuild)
+		return receipt.status === 'built' ? receipt : continueTaskBuild(receipt, commit);
 	if (receipt.status === 'awaiting-design' || receipt.status === 'routing-design')
 		return routeBuildDesign(receipt, commit);
 	throw new ExpectedCliError(

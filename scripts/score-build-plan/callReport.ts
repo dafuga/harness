@@ -1,7 +1,9 @@
+// @harness-uid u_ecpeufu42v
+import type { Measurement, ModelStep } from './callReport.types';
 import { z } from 'zod';
 import type { comparePlans } from './compare';
 import type { Row } from './inputs';
-import { scoreSelections, type Selection } from './stages';
+import { scoreSelections } from './stages';
 
 export const modelStep = z.object({
 	stage: z.enum(['data', 'main', 'shared']),
@@ -16,18 +18,12 @@ const proposal = z.object({
 	data: z.array(choice),
 	parts: z.array(choice.extend({ role: z.enum(['page', 'section', 'shared']) }))
 });
-type Measurement = z.infer<typeof modelStep>;
-export type ModelStep = Measurement & {
-	units?: Selection[];
-	retried?: boolean;
-	validation?: string;
-	unavailable?: string;
-};
 
 function resolve(rows: z.infer<typeof choice>[], inventory: Row[]) {
 	return rows.map(({ name, status }) => {
 		const matches = inventory.filter((row) => row.name === name);
-		if (matches.length !== 1) throw new Error('Ambiguous or missing model output binding: ' + name);
+		if (matches.length !== 1)
+			throw new TypeError('Ambiguous or missing model output binding: ' + name);
 		return { id: matches[0].id, status };
 	});
 }
@@ -43,10 +39,10 @@ export function recordedSteps(
 	const attempts = new Map<string, number>();
 	for (const step of measured) {
 		const expected = (attempts.get(step.stage) ?? 0) + 1;
-		if (step.attempt !== expected) throw new Error('Out-of-order attempt for ' + step.stage);
+		if (step.attempt !== expected) throw new TypeError('Out-of-order attempt for ' + step.stage);
 		attempts.set(step.stage, step.attempt);
 	}
-	if (attempts.size !== 3) throw new Error('Completed staged run is missing a planning step');
+	if (attempts.size !== 3) throw new TypeError('Completed staged run is missing a planning step');
 	return measured.map((step) => {
 		if (attempts.get(step.stage) !== step.attempt) return step;
 		const units =
@@ -101,3 +97,5 @@ export function callReport(score: ReturnType<typeof comparePlans>, steps: ModelS
 	];
 	return { headers, rows, differences };
 }
+
+export type { ModelStep } from './callReport.types';

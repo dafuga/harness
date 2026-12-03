@@ -44,9 +44,12 @@ export async function recordRegression(input: RecordRegressionInput) {
 		return fail('First record the committed failing test with loop record --phase red.');
 	const request = regressionRequest(evidenceRequest(input), red);
 	const knownUnits = await declaredUnits(root, commit, request.units);
-	await regressionFiles(root, commit, request.tests);
-	if (red) await regressionFixCommit(root, commit, red);
-	else if (phase.data === 'red') await regressionTestCommit(root, commit, request.tests);
+	if (red) {
+		await regressionFixCommit(root, commit, red);
+	} else {
+		await regressionFiles(root, commit, request.tests, request.fixInputs);
+		if (phase.data === 'red') await regressionTestCommit(root, commit, request.tests);
+	}
 	return new RegressionProofService(root).run({
 		...request,
 		env: input.env,
@@ -113,22 +116,36 @@ export async function enforceRegressionStep(root: string, state: LoopState, step
 function regressionRequest(input: RecordRegressionInput, red?: RegressionRecord) {
 	if (red) {
 		if (
-			[input.command, input.assertion, ...(input.test ?? []), ...(input.unit ?? [])].some(Boolean)
+			[
+				input.command,
+				input.assertion,
+				input.fixInput,
+				...(input.test ?? []),
+				...(input.unit ?? [])
+			].some(Boolean)
 		)
 			fail(
-				'The fix must use the same command, tests, units and assertion from the failing record.'
+				'The fix must use the same command, tests, units, assertion and fix inputs from the failing record.'
 			);
-		return { tests: red.tests, units: red.units, command: red.command, assertion: red.assertion };
+		return {
+			tests: red.tests,
+			units: red.units,
+			command: red.command,
+			assertion: red.assertion,
+			fixInputs: red.fixInputs
+		};
 	}
 	return newRegressionRequest(input);
 }
 
 function newRegressionRequest(input: RecordRegressionInput) {
+	if (input.phase !== 'red' && input.fixInput) fail('Declare --fix-input on the red phase.');
 	const command = input.command?.trim(),
 		assertion = input.assertion?.trim();
 	if (!command || !assertion) return fail('Name --command and the actual failed --assertion.');
 	return {
 		tests: [...new Set(input.test ?? [])].sort(),
+		fixInputs: [...new Set(input.fixInput ?? [])].sort(),
 		units: [...new Set(input.unit ?? [])].sort(),
 		command,
 		assertion

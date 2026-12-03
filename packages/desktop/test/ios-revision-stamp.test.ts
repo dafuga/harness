@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -7,21 +7,26 @@ import { fileURLToPath } from 'node:url';
 
 const project = fileURLToPath(new URL('../ios/App/App.xcodeproj/project.pbxproj', import.meta.url));
 const plistBuddy = '/usr/libexec/PlistBuddy';
+const app = fileURLToPath(new URL('../ios/App', import.meta.url));
 let directory: string;
 let source: string;
 let plist: string;
 
 /** The Release-only revision stamp, read from the Xcode project so the test runs that exact script. */
 function stampScript(): string {
-	const converted = spawnSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', project], {
-		encoding: 'utf8'
-	});
-	expect(converted.status, converted.stderr).toBe(0);
-	const { objects } = JSON.parse(converted.stdout);
+	const objects = projectObjects();
 	const phase = Object.values(objects).find(
 		(entry) => (entry as { name?: string }).name === 'Stamp Harness build revision'
 	) as { shellScript: string };
 	return phase.shellScript;
+}
+
+function projectObjects() {
+	const converted = spawnSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', project], {
+		encoding: 'utf8'
+	});
+	expect(converted.status, converted.stderr).toBe(0);
+	return JSON.parse(converted.stdout).objects;
 }
 
 const git = (...args: string[]) =>
@@ -89,3 +94,37 @@ test.runIf(process.platform === 'darwin')('a Release build refuses a modified tr
 	expect(result.stderr).toContain('clean tracked worktree');
 	expect(revisionOf()).toBeNull();
 });
+
+test.runIf(process.platform === 'darwin')(
+	'device builds enable Vault APNs with a startup delegate',
+	() => {
+		const objects = projectObjects();
+		const target = Object.values(objects).find(
+			(entry) => (entry as { isa?: string }).isa === 'PBXNativeTarget'
+		) as { buildConfigurationList: string };
+		const configurations: string[] = objects[target.buildConfigurationList].buildConfigurations;
+		for (const id of configurations) {
+			const settings = objects[id].buildSettings;
+			expect(settings['SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphoneos*]']).toMatch(
+				/\bVAULT_APNS\b/
+			);
+			expect(settings.SWIFT_ACTIVE_COMPILATION_CONDITIONS).not.toMatch(/\bVAULT_APNS\b/);
+			const entitlements = join(app, settings['CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]']);
+			const result = spawnSync(plistBuddy, ['-c', 'Print :aps-environment', entitlements], {
+				encoding: 'utf8'
+			});
+			expect(result.status, result.stderr).toBe(0);
+			expect(result.stdout.trim()).toMatch(/^(development|production)$/);
+		}
+		const delegate = readFileSync(join(app, 'App/AppDelegate.swift'), 'utf8');
+		expect(delegate).toMatch(
+			/didFinishLaunchingWithOptions[\s\S]*?\.delegate = VaultNotifications\.shared[\s\S]*?return true/
+		);
+		for (const selector of [
+			'didRegisterForRemoteNotificationsWithDeviceToken',
+			'didFailToRegisterForRemoteNotificationsWithError'
+		]) {
+			expect(delegate).toContain(`VaultNotifications.shared.application(application, ${selector}:`);
+		}
+	}
+);

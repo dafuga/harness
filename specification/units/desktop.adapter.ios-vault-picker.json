@@ -1,0 +1,43 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-vault-picker",
+	"uid": "u_56tafiiz5r",
+	"kind": "adapter",
+	"title": "VaultAccountMatch",
+	"responsibility": "Owns the VaultAccountMatch integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/ios/App/App/Vault/Picker/VaultAccountMatch.swift",
+			"packages/desktop/ios/App/App/Vault/Picker/VaultAccountPickerSection.swift"
+		],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/Vault/Picker/VaultAccountMatch.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/Vault/Picker/VaultAccountMatch.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

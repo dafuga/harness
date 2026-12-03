@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { Design } from './generateDesignPlan.types';
 import { mkdir, mkdtemp, rm, writeFile, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/EvidenceTreeAdapter';
@@ -18,7 +19,6 @@ import { planChange } from './planChange';
 import { checkChangePlan } from './checkChangePlan';
 import type { ChangePlan } from './planChange.types';
 
-type Design = Awaited<ReturnType<typeof readPageDesign>>;
 async function capture(page: Page, design: Design, kind: 'artboards' | 'library', run: string) {
 	const pictures = [];
 	for (const [i, item] of design[kind].entries()) {

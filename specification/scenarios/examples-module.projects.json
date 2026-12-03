@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-module.projects",
+	"title": "module.projects examples",
+	"kind": "headless",
+	"units": ["module.projects"],
+	"builds": [],
+	"states": [
+		{
+			"id": "lists-one-ready-project-card-from-tracker-items",
+			"title": "Lists one ready project card from tracker items",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-empty-when-only-agent-name-is-not-displayable",
+			"title": "Returns empty when the only agent name is not displayable",
+			"coverage": "required"
+		},
+		{
+			"id": "reads-unavailable-when-the-tracker-fetch-rejects",
+			"title": "Reads unavailable when the tracker fetch rejects",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/module.projects.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"lists-one-ready-project-card-from-tracker-items",
+				"returns-empty-when-only-agent-name-is-not-displayable",
+				"reads-unavailable-when-the-tracker-fetch-rejects"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"lists-one-ready-project-card-from-tracker-items",
+				"returns-empty-when-only-agent-name-is-not-displayable",
+				"reads-unavailable-when-the-tracker-fetch-rejects"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"lists-one-ready-project-card-from-tracker-items",
+				"returns-empty-when-only-agent-name-is-not-displayable",
+				"reads-unavailable-when-the-tracker-fetch-rejects"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

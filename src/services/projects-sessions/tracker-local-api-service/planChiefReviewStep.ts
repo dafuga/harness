@@ -10,8 +10,7 @@ import type {
 import { trackerAskOptions } from '../../../utils/projects-sessions/trackerAskOptions';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
 import type { ChiefReviewRequest } from './trackerChiefReview.types';
-
-type ReviewStep = ChiefReviewRequest & { review: ChiefReview; reviewer: 'chief' | 'daniel' };
+import type { ReviewStep } from './planChiefReviewStep.types';
 
 export function planChiefReviewStep(
 	item: TrackerItemSnapshot,
@@ -86,11 +85,16 @@ function releasePlan(
 	return { ...plan, fields: { ...plan.fields, ...keptFromDraft(review, body), ...next } };
 }
 
-/** Rewording an ask never drops its confirm step or the documents Daniel needs to read. */
+/** Rewording an ask keeps its confirm step, documents and exact command. */
 function keptFromDraft({ fields }: ChiefReview, body: ChiefReviewRequest['body']) {
-	const { confirm, attachments, attachment_docs } = fields;
+	const { confirm, attachments, attachment_docs, ask_command, ask_host } = fields;
 	return {
 		...(body.confirm === undefined && typeof confirm === 'string' && { confirm }),
+		...(body.ask_command === undefined &&
+			typeof ask_command === 'string' && {
+				ask_command,
+				ask_host: typeof ask_host === 'string' ? ask_host : null
+			}),
 		...(body.attachments === undefined &&
 			typeof attachments === 'string' && {
 				attachments,

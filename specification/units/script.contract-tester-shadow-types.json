@@ -1,0 +1,56 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-shadow-types",
+	"uid": "u_evonekvox3",
+	"kind": "script",
+	"title": "shadowTypes",
+	"responsibility": "Owns the shadowTypes build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/shadowTypes.ts"],
+		"symbols": [
+			"ShadowVerdict",
+			"FailureStage",
+			"LockedEvidence",
+			"NodeSsrCheck",
+			"NodeSsrSpec",
+			"LockedRow",
+			"LockedTaskDoc",
+			"RowShadowResult",
+			"ModuleShadowSummary"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/shadowTypes.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/shadowTypes.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

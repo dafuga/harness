@@ -1,0 +1,65 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-icon-action",
+	"uid": "u_qdccandjxe",
+	"kind": "component",
+	"title": "IconAction",
+	"responsibility": "Shows one icon-only button whose accessible name is its label.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/built/components/shared-primitives/IconAction.svelte"],
+		"symbols": ["IconAction", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "IconAction.label",
+				"type": "string",
+				"required": true,
+				"description": "The accessible name; no text is visible."
+			},
+			{
+				"name": "IconAction.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called on click; without it the button does nothing."
+			}
+		],
+		"outputs": [
+			{
+				"name": "IconAction",
+				"type": "markup",
+				"description": "One icon button."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/shared-primitives/IconAction.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/shared-primitives/IconAction.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

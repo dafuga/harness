@@ -6,7 +6,7 @@ import { checkKey, SharedCheckCache } from './checkCache';
 import { checkGit, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
-import { checkPlan, installCheckDependencies } from './checkPlanning';
+import { checkPlan, installCheckChromium, installCheckDependencies } from './checkPlanning';
 import type { CheckQueue } from './checkQueue';
 import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
@@ -20,6 +20,8 @@ import type {
 	SharedCheck
 } from './sharedCheck.types';
 
+const plannerVersion = 2;
+
 export async function executeCandidate(
 	queue: CheckQueue,
 	candidate: CandidateTree,
@@ -27,11 +29,7 @@ export async function executeCandidate(
 	signal: AbortSignal
 ): Promise<CheckOutcome> {
 	const started = performance.now();
-	const saved = release ? undefined : queue.plan(candidate);
-	const previous = saved?.importsChecked ? saved : undefined;
-	const plan = previous ?? (await checkPlan(candidate, release));
-	signal.throwIfAborted();
-	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
+	const plan = await loadCandidatePlan(queue, candidate, release, signal);
 	const finish = candidateOutcome(candidate, plan, started);
 	if (plan.mode === 'invalid') return finish('failed', []);
 	const cache = new SharedCheckCache(queue, candidate);
@@ -45,11 +43,7 @@ export async function executeCandidate(
 			`${plan.reason} Include this candidate in the combined release check.`
 		);
 	}
-	if (
-		!allowsE2e() &&
-		(plan.checks.some((check) => check.browser && !satisfied.has(check.id)) ||
-			plan.setup?.some((check) => check.browser))
-	) {
+	if (!allowsE2e() && hasPendingBrowserWork(plan, satisfied)) {
 		return finish(
 			'blocked',
 			[...satisfied.values()],
@@ -66,6 +60,34 @@ export async function executeCandidate(
 		);
 		return finish(failed ? 'failed' : 'passed', observed, failed ?? plan.reason);
 	});
+}
+
+async function loadCandidatePlan(
+	queue: CheckQueue,
+	candidate: CandidateTree,
+	release: boolean,
+	signal: AbortSignal
+): Promise<CheckPlan> {
+	const previous = release ? undefined : currentCheckPlan(queue, candidate);
+	const plan = previous ?? (await checkPlan(candidate, release));
+	signal.throwIfAborted();
+	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, { ...plan, plannerVersion });
+	return plan;
+}
+
+function hasPendingBrowserWork(
+	plan: CheckPlan,
+	satisfied: ReadonlyMap<string, CheckObservation>
+): boolean {
+	return (
+		plan.checks.some((check) => check.browser && !satisfied.has(check.id)) ||
+		Boolean(plan.setup?.some((check) => check.browser))
+	);
+}
+
+function currentCheckPlan(queue: CheckQueue, candidate: CandidateTree): CheckPlan | undefined {
+	const cached = queue.plan(candidate);
+	return cached?.importsChecked && cached.plannerVersion === plannerVersion ? cached : undefined;
 }
 
 async function runCandidateChecks(
@@ -106,6 +128,7 @@ function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: nu
 		mode: plan.mode,
 		base: candidate.base,
 		testedCommit: candidate.commit,
+		workerPid: process.pid,
 		workerRssBytes: process.memoryUsage().rss,
 		tree: candidate.tree,
 		checks,
@@ -120,18 +143,31 @@ async function runPlan(
 	cache: SharedCheckCache,
 	observed: CheckObservation[]
 ): Promise<string | undefined> {
-	const setup = [installCheckDependencies, ...(plan.setup ?? [])].filter(
-		(check) =>
-			check !== installCheckDependencies || existsSync(join(snapshot.directory, 'bun.lock'))
-	);
+	// GitHub Actions provisions the locked browser on its isolated runner before starting checks.
+	const provisionChromium =
+		snapshot.env.GITHUB_ACTIONS !== 'true' && hasPendingBrowserWork(plan, satisfied);
+	const checkSnapshot = provisionChromium
+		? {
+				...snapshot,
+				env: {
+					...snapshot.env,
+					PLAYWRIGHT_BROWSERS_PATH: join(snapshot.queue.home, 'playwright-browsers')
+				}
+			}
+		: snapshot;
+	const setup = [
+		...(existsSync(join(snapshot.directory, 'bun.lock')) ? [installCheckDependencies] : []),
+		...(provisionChromium ? [installCheckChromium] : []),
+		...(plan.setup ?? [])
+	];
 	for (const check of setup) {
-		const result = await runCheck(snapshot, check);
+		const result = await runCheck(checkSnapshot, check);
 		snapshot.signal.throwIfAborted();
 		if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
 		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	}
 	try {
-		return await runChecks({ checks: plan.checks, satisfied }, snapshot, cache, observed);
+		return await runChecks({ checks: plan.checks, satisfied }, checkSnapshot, cache, observed);
 	} finally {
 		const executed = new Set(
 			observed.filter(({ source }) => source === 'executed').map(({ id }) => id)

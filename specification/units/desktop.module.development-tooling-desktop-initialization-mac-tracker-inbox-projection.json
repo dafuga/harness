@@ -22,6 +22,11 @@
 				"required": true
 			},
 			{
+				"name": "projectRow.now",
+				"type": "number",
+				"required": false
+			},
+			{
 				"name": "visible.item",
 				"type": "TrackerItem",
 				"required": true
@@ -69,6 +74,11 @@
 						"name": "projectRow.item",
 						"type": "TrackerItem",
 						"required": true
+					},
+					{
+						"name": "projectRow.now",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -150,6 +160,11 @@
 		},
 		{
 			"unit": "desktop.module.development-tooling-tracker-inbox-tracker-inbox",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-is-blocked-on-daniel",
 			"via": "import",
 			"origin": "derived"
 		},

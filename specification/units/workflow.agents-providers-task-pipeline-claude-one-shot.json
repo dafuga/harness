@@ -1,0 +1,252 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-claude-one-shot",
+	"uid": "u_57mi4vocki",
+	"kind": "workflow",
+	"title": "claudeOneShot",
+	"responsibility": "Owns the claudeOneShot command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/claudeOneShot.ts"],
+		"symbols": ["runClaudeOneShot", "runLiveTriage", "runLiveIntegrationReview", "extractTokens"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runClaudeOneShot.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runClaudeOneShot.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runClaudeOneShot.prompt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runClaudeOneShot.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "runLiveTriage.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runLiveTriage.module",
+				"type": "PipelineModuleContract",
+				"required": true
+			},
+			{
+				"name": "runLiveTriage.failures",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "runLiveTriage.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "runLiveIntegrationReview.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runLiveIntegrationReview.plan",
+				"type": "PipelinePlan",
+				"required": true
+			},
+			{
+				"name": "runLiveIntegrationReview.landedCommits",
+				"type": "readonly { moduleId: string; commit: string }[]",
+				"required": true
+			},
+			{
+				"name": "runLiveIntegrationReview.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "extractTokens.raw",
+				"type": "ClaudeJsonOutput",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runClaudeOneShot",
+				"type": "Promise<ClaudeJsonOutput>"
+			},
+			{
+				"name": "runLiveTriage",
+				"type": "Promise<TriageDecision>"
+			},
+			{
+				"name": "runLiveIntegrationReview",
+				"type": "Promise<IntegrationReviewResult>"
+			},
+			{
+				"name": "extractTokens",
+				"type": "{ input: number; output: number }"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runClaudeOneShot",
+				"inputs": [
+					{
+						"name": "runClaudeOneShot.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runClaudeOneShot.model",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runClaudeOneShot.prompt",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runClaudeOneShot.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runClaudeOneShot",
+						"type": "Promise<ClaudeJsonOutput>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "runLiveTriage",
+				"inputs": [
+					{
+						"name": "runLiveTriage.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runLiveTriage.module",
+						"type": "PipelineModuleContract",
+						"required": true
+					},
+					{
+						"name": "runLiveTriage.failures",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "runLiveTriage.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runLiveTriage",
+						"type": "Promise<TriageDecision>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runLiveIntegrationReview",
+				"inputs": [
+					{
+						"name": "runLiveIntegrationReview.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runLiveIntegrationReview.plan",
+						"type": "PipelinePlan",
+						"required": true
+					},
+					{
+						"name": "runLiveIntegrationReview.landedCommits",
+						"type": "readonly { moduleId: string; commit: string }[]",
+						"required": true
+					},
+					{
+						"name": "runLiveIntegrationReview.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runLiveIntegrationReview",
+						"type": "Promise<IntegrationReviewResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractTokens",
+				"inputs": [
+					{
+						"name": "extractTokens.raw",
+						"type": "ClaudeJsonOutput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractTokens",
+						"type": "{ input: number; output: number }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "workflow.agents-providers-task-pipeline-escalation-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/claudeOneShot.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/claudeOneShot.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

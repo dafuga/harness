@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { planTarget, designTarget } from './build-command/designPlanModes';
+import { designFromReferences, drawsDesign } from './build-command/designFromReferences';
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
 import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
@@ -8,14 +9,29 @@ import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
 
+/** Code-stage options for a page with a published plan. */
+function codeOptions(command: Command) {
+	return command
+		.option('--model <id>', 'Model that writes the code (default claude-haiku-5-5).')
+		.addOption(
+			new Option('--intelligence <level>', 'Code model effort.').choices([
+				'low',
+				'medium',
+				'high',
+				'xhigh',
+				'max'
+			])
+		)
+		.option('--target <path>', 'Route file to create when the page has none yet.');
+}
+
 export class BuildCommand {
 	register(program: Command) {
 		const build = program
 			.command('build')
 			.description('Design, review and build a page, component or feature.');
 		for (const kind of ['component', 'page', 'feature'] as const) {
-			build
-				.command(kind + ' <name>')
+			codeOptions(build.command(kind + ' <name>'))
 				.option('--verbose', 'Include contract paths, module IDs and source revisions.')
 				.option('--json', 'Print the full machine-readable result.')
 				.option('--goal <text>', 'What to create or change.')
@@ -82,7 +98,11 @@ export class BuildCommand {
 			if (mode === 'design')
 				target
 					.option('--goal <text>', 'Design request.')
-					.option('--from <item>', 'Use an existing design request.');
+					.option('--from <item>', 'Use an existing design request.')
+					.option('--reference <picture...>', "Redraw the page's own approved pictures.")
+					.option('--style <picture...>', 'Look only: PNGs or saved approved pages.')
+					.option('--content <file...>', 'Content only: old screenshots or source.')
+					.option('--model <rung>', 'First model for a drawing: haiku, sonnet or opus.');
 			target.action(async (name: string, options: BuildOptions) =>
 				this.print(await this.start(kind, name, { ...options, [mode]: true }))
 			);
@@ -92,6 +112,7 @@ export class BuildCommand {
 	private async start(kind: BuildKind, name: string, options: BuildOptions) {
 		if (options.plan) return planTarget(kind, name, options);
 		if (this.offline(options)) return startBuild(kind, name, options);
+		if (options.design && drawsDesign(options)) return designFromReferences(kind, name, options);
 		if (options.design) {
 			const result = await designTarget(kind, name, options);
 			if (result) return result;

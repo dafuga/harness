@@ -1,3 +1,4 @@
+// @harness-uid u_3r3rtgtukp
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -47,7 +48,8 @@ export async function scoreBuildPlan(args: string[]) {
 		console.log(usage);
 		return;
 	}
-	if (!values.reference || !values['reference-crops'] || !values.generated) throw new Error(usage);
+	if (!values.reference || !values['reference-crops'] || !values.generated)
+		throw new TypeError(usage);
 	const [ref, crops, gen] = await Promise.all([
 		artifact(values.reference),
 		artifact(values['reference-crops']),

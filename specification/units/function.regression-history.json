@@ -599,6 +599,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.regression-files",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.regression-types",
 			"via": "import",
 			"origin": "derived"

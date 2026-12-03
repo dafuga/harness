@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-health-service-restart-tracker",
+	"title": "service.projects-sessions-tracker-health-service-restart-tracker examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-health-service-restart-tracker"],
+	"builds": [],
+	"states": [
+		{
+			"id": "darwin",
+			"title": "macOS kickstarts the launchd service",
+			"coverage": "required"
+		},
+		{
+			"id": "linux",
+			"title": "Other platforms restart the user systemd unit",
+			"coverage": "required"
+		},
+		{
+			"id": "failure",
+			"title": "A non-zero exit or a rejection gives false",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-health-service-restart-tracker.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["darwin", "linux", "failure"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["darwin", "linux", "failure"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["darwin", "linux", "failure"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

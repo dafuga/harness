@@ -6,6 +6,7 @@ import type { TrackerRunReadRepository } from '../../../repositories/projects-se
 import { TrackerHubSyncService } from '../TrackerHubSyncService';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
+import { trackerNucJournalScope } from './trackerNucJournalScope';
 import { trackerHubMachines } from './nativeTrackerLinks';
 import { trackerHubDuePolicy } from './trackerAutolaunchAdmin';
 import type { composeTrackerDispatch } from './nativeTrackerDispatch';
@@ -30,12 +31,16 @@ export function composeTrackerResponder(
 		runs: () => runs,
 		duePolicy,
 		...permits,
-		now,
+		// Wire authentication defaults to wall time, matching the signed clients.
 		...syncResponder,
-		reviewIncomingAdds: role === 'hub' ? (ids) => reviewIncomingAdds(store, ids, now) : undefined,
-		landing: role === 'hub' ? trackerLandingAuthority(store, now) : undefined,
-		claimAreas: role === 'hub' ? trackerAreaAuthority(store) : undefined,
+		...(role === 'hub' && {
+			allowNucItem: trackerNucJournalScope(store),
+			reviewIncomingAdds: (ids: string[]) => reviewIncomingAdds(store, ids, now),
+			landing: trackerLandingAuthority(store, now),
+			claimAreas: trackerAreaAuthority(store)
+		}),
 		outgoingDrafts: runtime.outgoingDrafts.service,
+		agentChannelManagement: runtime.outgoingDrafts.management,
 		machines:
 			syncResponder.machines &&
 			trackerHubMachines(syncResponder.machines, runs, options, { machines, scheduler }),

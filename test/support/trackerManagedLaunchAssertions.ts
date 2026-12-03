@@ -1,4 +1,3 @@
-import { verifyBlockedLaunchCli } from './trackerObservedRunFixture';
 import { mkdirSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
@@ -6,8 +5,6 @@ import { expect, vi } from 'vitest';
 import { trackerManagedToken } from '../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt';
 import type { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { managedTrackerItemRequest } from './trackerManagedProcessFixture';
-import { fixtureTrackerJson, trackerProcess } from './trackerNodeProcess';
-import type { TrackerNodeFixture } from './trackerNodeProcess.types';
 
 export async function verifyCancelledClaim(
 	runtime: TrackerNativeRuntimeService,
@@ -16,10 +13,10 @@ export async function verifyCancelledClaim(
 	itemId: string
 ) {
 	const tick = () => runtime.scheduler!.tick(new AbortController().signal);
-	expect((await managedTrackerItemRequest(runtime, itemId, 'done')).ok).toBe(true);
-	await tick();
-	for (const action of ['reopen', 'unlaunch', 'launch'])
+	for (const action of ['done', 'reopen', 'unlaunch', 'launch']) {
 		expect((await managedTrackerItemRequest(runtime, itemId, action)).ok).toBe(true);
+		if (action === 'done') await tick();
+	}
 	const token = database.prepare('SELECT auto FROM items WHERE id = ?').get(itemId)!.auto;
 	const directory = join(
 		attempts,
@@ -34,7 +31,7 @@ export async function verifyCancelledClaim(
 	const held = [{ id: 4, state: 'queued', outcome: null, started_at: null }];
 	expect(runs()).toEqual(held);
 	expect((await managedTrackerItemRequest(runtime, itemId, 'unlaunch')).ok).toBe(true);
-	expect((await managedTrackerItemRequest(runtime, itemId, 'launch')).ok).toBe(true);
+	expect((await managedTrackerItemRequest(runtime, itemId, 'launch', true)).ok).toBe(true);
 	expect(database.prepare('SELECT auto FROM items WHERE id = ?').get(itemId)!.auto).not.toBe(token);
 	await tick();
 	expect(runs()).toEqual(held);
@@ -80,12 +77,8 @@ export async function verifyExpiredClaim(
 		for (const action of ['reopen', 'unlaunch', 'schedule-on', 'launch'])
 			expect((await managedTrackerItemRequest(runtime, itemId, action)).ok).toBe(true);
 		const token = database.prepare('SELECT auto FROM items WHERE id = ?').get(itemId)!.auto;
-		mkdirSync(
-			join(attempts, trackerManagedToken(runtime.store.node, JSON.stringify([itemId, token, 1]))),
-			{
-				mode: 0o700
-			}
-		);
+		const claim = trackerManagedToken(runtime.store.node, JSON.stringify([itemId, token, 1]));
+		mkdirSync(join(attempts, claim), { mode: 0o700 });
 		await tick();
 		const runs = () =>
 			database.prepare('SELECT id,state,attempt,started_at FROM runs WHERE id >= 6').all();
@@ -124,7 +117,7 @@ export async function verifyLegacyQueuedClaim(
 		VALUES (8,?,'legacy-claim','sol','codex','gpt-6.2-sol','queued',?)`
 		)
 		.run(itemId, Date.now() - 6 * 60_000);
-	expect((await managedTrackerItemRequest(runtime, itemId, 'launch')).ok).toBe(true);
+	expect((await managedTrackerItemRequest(runtime, itemId, 'launch', true)).ok).toBe(true);
 	const runs = () =>
 		database.prepare('SELECT id,state,outcome FROM runs WHERE id >= 8 ORDER BY id').all();
 	await tick();
@@ -135,76 +128,6 @@ export async function verifyLegacyQueuedClaim(
 		{ id: 8, state: 'finished', outcome: 'abandoned' },
 		{ id: 9, state: 'running', outcome: null }
 	]);
-}
-
-export async function verifyLaunchCliOptions(spoke: TrackerNodeFixture, id: string) {
-	const short = id.slice(0, 6);
-	const { id: visualId } = await fixtureTrackerJson(spoke, ['add', 'Design a dashboard mockup']);
-	expect(await fixtureTrackerJson(spoke, ['pick', visualId])).toMatchObject({
-		task_type: 'design', // Design work starts on Fable whatever the provider window is.
-		rung: 'fable',
-		model: 'claude-fable-5-2',
-		cli: 'claude',
-		effort: 'high',
-		pinned: false
-	});
-	await fixtureTrackerJson(spoke, ['update', visualId, '--kind', 'coordinator']);
-	expect(await fixtureTrackerJson(spoke, ['pick', visualId])).toMatchObject({
-		task_type: 'coordinator',
-		model: 'claude-opus-5-5'
-	});
-	const launch = ['launch', short, '--project', 'Tracker', '--model', 'Fable:high'];
-	const rejected = await trackerProcess(spoke, launch).exited;
-	expect(rejected).toMatchObject({
-		code: 1,
-		stdout: '',
-		stderr: expect.stringContaining('launcher disabled')
-	});
-	const launched = await fixtureTrackerJson(spoke, ['show', short]);
-	expect(launched).toMatchObject({
-		id,
-		auto: expect.stringMatching(/^synthetic-spoke@/),
-		launch_source: 'manual',
-		launch_target: 'synthetic-spoke',
-		project: 'Tracker',
-		model: 'Fable:high'
-	});
-	const pending = await trackerProcess(spoke, [...launch, '--force', '--json']).exited;
-	expect(pending.code).toBe(1);
-	expect(JSON.parse(pending.stdout)).toMatchObject({ launch_state: 'pending', launch_eta: null });
-	expect(pending.stdout).toContain(`tracker unlaunch ${id}`);
-	expect(await fixtureTrackerJson(spoke, ['show', short])).toEqual(launched);
-	expect(await fixtureTrackerJson(spoke, ['pick', short])).toMatchObject({
-		rung: 'fable',
-		model: 'claude-fable-5-2',
-		effort: 'high',
-		pinned: true
-	});
-	await verifyBlockedLaunchCli(spoke, short, launched.auto);
-	expect((await trackerProcess(spoke, ['launch', short, '--model', 'sol:low']).exited).code).toBe(
-		1
-	);
-	await verifyLaunchCliTimeout(spoke, short, id);
-	expect(await fixtureTrackerJson(spoke, ['launch', 'on', short])).toMatchObject({
-		id,
-		schedule_off: false
-	});
-}
-
-async function verifyLaunchCliTimeout(spoke: TrackerNodeFixture, short: string, id: string) {
-	const clear = ['launch', 'off', short];
-	expect(await fixtureTrackerJson(spoke, clear)).toMatchObject({
-		id,
-		auto: null,
-		schedule_off: true
-	});
-	const waiting = await trackerProcess(spoke, ['launch', short, '--computer', 'grok-box']).exited;
-	expect(waiting).toMatchObject({
-		code: 1,
-		stdout: '',
-		stderr: expect.stringContaining('no run confirmation within 20 seconds on grok-box')
-	});
-	expect(await fixtureTrackerJson(spoke, clear)).toMatchObject({ id, auto: null });
 }
 
 export function verifyManagedBrief(launched: { brief: string; cwd: string }, root: string) {

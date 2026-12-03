@@ -4,15 +4,18 @@
 	"uid": "u_dk4m7qzr2a",
 	"kind": "component",
 	"title": "HubDock",
-	"responsibility": "Owns the HubDock Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the floating Agents dock launcher and dialog with agent list, conversation picker, and per-agent chat panel, adapting between desktop panel and mobile modal sheet.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.harness-harness-icon",
 			"reports.component.projects-sessions-hub-home-hub-dock-chat",
 			"reports.component.projects-sessions-hub-home-hub-dock-list",
 			"reports.component.projects-sessions-hub-home-hub-dock-pick",
+			"reports.component.projects-sessions-hub-home-hub-home-agent-channels",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-dialog",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -28,30 +31,42 @@
 		"symbols": ["HubDock"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
 		"inputs": [
 			{
 				"name": "HubDock.source",
 				"type": "HubDockSource",
-				"required": true
+				"required": true,
+				"description": "Dock data source containing active agents, open asks, and reachable conversation targets."
 			},
 			{
 				"name": "HubDock.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in epoch milliseconds used for relative wait times and status formatting."
 			},
 			{
 				"name": "HubDock.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Callback to send a chat message or ask response to an agent."
 			},
 			{
 				"name": "HubDock.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Async callback that fetches the delivery receipt for a sent chat message by ID."
 			},
 			{
 				"name": "HubDock.followScheme",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "When true, applies the visitor color scheme wrapper class instead of keeping the dock dark. Defaults to false."
+			},
+			{
+				"name": "HubDock.channelSetup",
 				"type": "boolean",
 				"required": false,
 				"default": false
@@ -60,7 +75,8 @@
 		"outputs": [
 			{
 				"name": "HubDock",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered Agents dock launcher bar when closed or the Agents dialog with list, picker, or chat view when open."
 			}
 		],
 		"errors": [],
@@ -70,7 +86,27 @@
 	},
 	"dependencies": [
 		{
+			"unit": "hub.component.public-site-home-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.projects-sessions-hub-home-presentation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.style.hub-home-index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.harness-harness-icon",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -86,6 +122,11 @@
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-dock-pick",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-agent-channels",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -136,6 +177,36 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-dock-request",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-dock",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-dock-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-dock-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.project-overview-cards",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.project-overview-controls",
 			"via": "import",
 			"origin": "derived"
 		}

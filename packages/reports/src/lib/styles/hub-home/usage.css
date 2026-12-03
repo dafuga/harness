@@ -75,7 +75,7 @@
 }
 .hh-home .hh-usage-tokens,
 .hh-home .hh-usage-share {
-	font-variant-numeric: tabular-nums;
+	font-variant-numeric: var(--hx-style-numeric-tabular);
 	text-align: right;
 }
 .hh-home .hh-usage-tokens,

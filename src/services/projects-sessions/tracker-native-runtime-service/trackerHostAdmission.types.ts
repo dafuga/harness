@@ -12,3 +12,6 @@ export interface TrackerOccupiedRun {
 	deleted: number | null;
 	waiting: number | null;
 }
+
+/** Asks the NUC whether one run may start; false means the permit was refused. */
+export type TrackerNucPermit = (id: string, token: string, signal: AbortSignal) => Promise<boolean>;

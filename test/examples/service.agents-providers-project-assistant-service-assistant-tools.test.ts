@@ -45,6 +45,7 @@ test('Lists the read tools first and the three write tools last', () => {
 		'github_get_pull',
 		'github_read_file',
 		'github_list_runs',
+		'github_run_jobs',
 		'tracker_list',
 		'tracker_show',
 		'health_check',
@@ -53,6 +54,7 @@ test('Lists the read tools first and the three write tools last', () => {
 		'launch_tracker_item'
 	]);
 	expect(writes).toEqual([
+		false,
 		false,
 		false,
 		false,

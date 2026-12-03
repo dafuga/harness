@@ -1,0 +1,133 @@
+{
+	"schemaVersion": 1,
+	"id": "repository.accounts-access-vault-executor-key",
+	"uid": "u_kyxkdgahxj",
+	"kind": "repository",
+	"title": "VaultExecutorKeyRepository",
+	"responsibility": "Keeps the protected browser executor's long-term signing key in an owner-only file made once at install.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/repositories/accounts-access/VaultExecutorKeyRepository.ts",
+			"src/repositories/accounts-access/VaultExecutorKeyRepository.types.ts"
+		],
+		"symbols": [
+			"VaultExecutorKeyRepository",
+			"VaultExecutorKeyRepository.constructor",
+			"VaultExecutorKeyRepository.create",
+			"VaultExecutorKeyRepository.signer",
+			"VaultExecutorSigner",
+			"VaultExecutorSigner"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "VaultExecutorKeyRepository.constructor.state",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultExecutorKeyRepository.create",
+				"type": "string"
+			},
+			{
+				"name": "VaultExecutorKeyRepository.signer",
+				"type": "VaultExecutorSigner"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "The private browser executor key is missing or unprotected. Create it in the install step."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "VaultExecutorKeyRepository.create",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "VaultExecutorKeyRepository.create",
+						"type": "string"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The private browser executor key is missing or unprotected. Create it in the install step."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "VaultExecutorKeyRepository.signer",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "VaultExecutorKeyRepository.signer",
+						"type": "VaultExecutorSigner"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The private browser executor key is missing or unprotected. Create it in the install step."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "VaultExecutorKeyRepository.constructor",
+				"inputs": [
+					{
+						"name": "VaultExecutorKeyRepository.constructor.state",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultExecutorKeyRepository.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/repositories/accounts-access/VaultExecutorKeyRepository.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/repositories/accounts-access/VaultExecutorKeyRepository.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

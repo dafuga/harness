@@ -1,0 +1,165 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester",
+	"uid": "u_qfiyopvouv",
+	"kind": "script",
+	"title": "contract-tester",
+	"responsibility": "Validate and execute opt-in exact contract cases or estimate support for a frozen unit inventory.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester.ts", "scripts/contract-tester.types.ts"],
+		"symbols": ["parse", "runContractTester", "Options"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "parse.args",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "runContractTester.args",
+				"type": "string[]",
+				"required": true,
+				"description": "Standalone tester command-line arguments without the executable or script path."
+			}
+		],
+		"outputs": [
+			{
+				"name": "report",
+				"type": "JSON",
+				"description": "Writes a case report or a frozen inventory coverage report to stdout."
+			},
+			{
+				"name": "exit",
+				"type": "number",
+				"description": "Exits 0 for successful execution, 1 for failed or invalid cases, and 2 for invalid input or setup failure."
+			},
+			{
+				"name": "runContractTester",
+				"type": "Promise<number>",
+				"description": "Resolves to the suite exit code after writing the report."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract tester error",
+				"type": "thrown",
+				"description": "A built-in Error reports the rejected input, setup condition or mismatch. The callable entries describe their specific failure conditions."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "parse",
+				"inputs": [
+					{
+						"name": "parse.args",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parse",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runContractTester",
+				"inputs": [
+					{
+						"name": "runContractTester.args",
+						"type": "string[]",
+						"required": true,
+						"description": "Standalone tester command-line arguments without the executable or script path."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runContractTester",
+						"type": "Promise<number>",
+						"description": "Resolves to the suite exit code after writing the report."
+					}
+				],
+				"errors": [
+					{
+						"name": "Runner setup failed",
+						"type": "thrown",
+						"description": "The command arguments, schema, binding or runner setup cannot be used."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-bind-cases",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-call-row-worker",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-capture-states",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-coverage",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-node-worker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-run-suite",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-command",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-router",
+			"via": "dynamic-import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

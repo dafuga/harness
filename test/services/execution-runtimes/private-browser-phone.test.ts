@@ -22,9 +22,10 @@ function enrolledPhones(now: () => number) {
 	const phone = new FakePhone();
 	const wrongPhone = new FakePhone('other-phone');
 	const devices = new VaultDeviceRepository(
-		[phone, wrongPhone].map(({ deviceId, signingKey }) => ({
+		[phone, wrongPhone].map(({ deviceId, signingKey, decisionKey }) => ({
 			id: deviceId,
 			signingKey,
+			decisionKey,
 			role: 'approver'
 		})),
 		brokerOrigin,
@@ -48,6 +49,7 @@ async function fixture() {
 		expect(secret.equals(Buffer.from(fieldValue))).toBe(true);
 	});
 	const service = new PrivateBrowserPhoneService({
+		signOffer: () => 'synthetic-signature',
 		gate,
 		devices,
 		submitField,
@@ -67,7 +69,7 @@ async function fixture() {
 		const { runnerPublicKey, ...scope } = offered;
 		const sealed = phone.seal.seal(runnerPublicKey, offered.requestId, Buffer.from(value));
 		const { nonce } = devices.issue(device.deviceId);
-		return device.prove(brokerOrigin, path, nonce, { ...scope, sealed, ...updates });
+		return device.proveDecision(brokerOrigin, path, nonce, { ...scope, sealed, ...updates });
 	};
 	return {
 		offer,
@@ -131,6 +133,12 @@ test('rejects signed scope changes, another enrolled phone, the wrong route and 
 	}
 	expect(await service.submit(proof(offered, {}, wrongPhone))).toBe(false);
 	expect(await service.submit(proof(offered, {}, undefined, '/different'))).toBe(false);
+	const { runnerPublicKey, ...scope } = offered;
+	const sealed = phone.seal.seal(runnerPublicKey, offered.requestId, Buffer.from(fieldValue));
+	const pollingNonce = devices.issue(phone.deviceId).nonce;
+	expect(
+		await service.submit(phone.prove(brokerOrigin, submitPath, pollingNonce, { ...scope, sealed }))
+	).toBe(false);
 	clock.now = offered.expiresAt;
 	expect(service.activeOffer(poll(phone))).toBeUndefined();
 	expect(await service.submit(proof(offered))).toBe(false);

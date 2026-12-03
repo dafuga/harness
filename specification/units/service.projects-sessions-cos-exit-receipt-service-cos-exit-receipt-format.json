@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-cos-exit-receipt-service-cos-exit-receipt-format",
+	"uid": "u_ssl54cgk5j",
+	"kind": "service",
+	"title": "cosExitReceiptFormat",
+	"responsibility": "Owns the cosExitReceiptFormat service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptFormat.ts"],
+		"symbols": ["formatCosExitReceiptSummary"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "formatCosExitReceiptSummary.receipt",
+				"type": "CosExitReceipt",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "formatCosExitReceiptSummary",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "formatCosExitReceiptSummary",
+				"inputs": [
+					{
+						"name": "formatCosExitReceiptSummary.receipt",
+						"type": "CosExitReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatCosExitReceiptSummary",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-cos-exit-receipt",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptFormat.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptFormat.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -3,6 +3,7 @@
 <!-- @harness-uid u_mqkhzvyhou -->
 <!-- @harness-view overview -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { workOverview } from '$reports/components/projects-sessions/hub-home/hubHomeStatusText';
 	import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
@@ -25,11 +26,14 @@
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
+	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
+	import HubBuiltReminders from './HubBuiltReminders.svelte';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
+	let { children }: { children?: Snippet } = $props();
 	const { api, session, projects } = browserContext();
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
 	const initialPage = $derived((page.url.searchParams.get('page') as HubPageId | null) ?? 'home');
@@ -163,19 +167,35 @@
 	}
 </script>
 
-<hx-div class="home-scheme">
-	<hx-div class="home-page hh-home">
+<!-- prettier-ignore -->
+{#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} openChat={cosChat.open} />{/snippet}
+{#snippet notifications()}
+	{#if view.owner}<HubHomeNotifications />{/if}
+{/snippet}
+{#snippet liveStatus(legacy: boolean)}
+	{#if link === 'live'}
 		<!-- prettier-ignore -->
-		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name}>
-			{#snippet accountMenu()}<AccountMenu />{/snippet}
-			{#snippet notifications()}<HubHomeNotifications />{/snippet}
-		</HubHomeHeader>
-		{#if link === 'live'}
-			<hx-p class="po-page hh-page hh-live" role="status" aria-label="Updates" data-state={link}>
-				Live
-			</hx-p>
+		<hx-p class={legacy ? 'po-page hh-page hh-live' : 'hh-live'} role="status" aria-label="Updates" data-state={link}>Live</hx-p>
+	{/if}
+{/snippet}
+{#snippet header()}
+	<!-- prettier-ignore -->
+	<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name} notifications={needsOnly ? notifications : undefined}>
+		{#snippet accountMenu()}<AccountMenu />{/snippet}
+	</HubHomeHeader>
+{/snippet}
+<hx-div class="home-scheme">
+	<hx-div class={needsOnly ? 'home-page hh-home' : 'home-page hh-home hub-workspace'}>
+		{#if needsOnly}
+			{@render header()}
+			{@render liveStatus(true)}
 		{/if}
-		<hx-main class="po-page hh-page" data-harness-component="hub-home" aria-labelledby="hh-title">
+		<hx-main
+			class={needsOnly ? 'po-page hh-page' : undefined}
+			data-harness-component="hub-home"
+			aria-labelledby={needsOnly ? 'hh-title' : undefined}
+		>
+			{@render children?.()}
 			{#if needsOnly}<HubHomeCards
 					{view}
 					{open}
@@ -192,7 +212,10 @@
 					send={source.send}
 					receipt={source.receipt}
 					{initialPage}
+					{header}
+					pageOverrides={{ reminders: builtReminders }}
 				>
+					{#snippet status()}{@render notifications()}{@render liveStatus(false)}{/snippet}
 					{#snippet accountPanel()}<AccountMenu />{/snippet}
 				</HubPersonalWorkspace>{/if}
 		</hx-main>
