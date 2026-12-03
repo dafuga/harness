@@ -45,7 +45,9 @@ test('Creates, shares and records a canvas on the first sync', async () => {
 	expect(title).toBe('QA runbooks');
 	expect(markdown).toContain('- Login');
 	expect(ports.share).toHaveBeenCalledWith('F1', ['C1']);
-	expect(ports.saveState).toHaveBeenCalledWith({ canvasId: 'F1', digest: sha256(markdown) });
+	// The canvas id is saved before sharing so an interrupted sync replaces and shares it later.
+	expect(ports.saveState).toHaveBeenNthCalledWith(1, { canvasId: 'F1', digest: '' });
+	expect(ports.saveState).toHaveBeenLastCalledWith({ canvasId: 'F1', digest: sha256(markdown) });
 	record(
 		'creates-and-shares-canvas-first-time',
 		'first sync with no saved state creates, shares and records the canvas',
@@ -58,7 +60,7 @@ test('Writes nothing when the content digest is unchanged', async () => {
 	const ports = makePorts();
 	const service = new RunbookCanvasService(ports, options);
 	await service.sync();
-	const [[saved]] = ports.saveState.mock.calls;
+	const [saved] = ports.saveState.mock.calls.at(-1) ?? [];
 
 	ports.loadState.mockResolvedValue(saved);
 	ports.create.mockClear();
