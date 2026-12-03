@@ -2,7 +2,7 @@
 	"name": "build-plan-control-piece",
 	"goal": "A control picked by one of its inner shapes is cut as the whole control",
 	"createdAt": "2026-12-03T08:44:12.458Z",
-	"updatedAt": "2026-12-03T08:52:33.536Z",
+	"updatedAt": "2026-12-03T09:09:40.993Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:09:40.993Z",
+			"evidence": "siblings-421e8633-338b-4053-b08d-435b608cd287.json"
 		},
 		{
 			"id": "verify",
