@@ -72,7 +72,7 @@ describe('bottom-up build order without a page entry', () => {
 describe('layout components build order', () => {
 	test('layout components are built first before shared components, sections and pages, and reused once present', () => {
 		const plan = buildPlanFixture();
-		(plan as Record<string, unknown>).layout = [
+		plan.layout = [
 			{
 				id: 'Sidebar',
 				layoutRole: 'sidebar',
