@@ -1,7 +1,7 @@
 // @harness-uid u_ycw5bcrd23
 import { isWithin, WEEK_MS } from '../project-overview/projectOverviewItems';
 import { homeText } from './homeTrackerText';
-import { automatedNote } from './homeWorkNow';
+import { automatedNote, latestFailedRetest } from './homeWorkNow';
 import type * as Board from './homeBoard.types';
 import type {
 	HomeBoard,
@@ -60,15 +60,19 @@ function latestNotes(notes: { at: string; text: string }[]) {
 function boardCard({ item, row }: HomeBoardWork): HomeBoardCard {
 	const notes = item.notes_log ?? [];
 	const pr = pullRequest(notes);
+	const failedRetest = latestFailedRetest(item);
+	const title = failedRetest
+		? (homeText(`Failed retest · ${row.title}`, 200) ?? row.title)
+		: row.title;
 	return {
 		column: homeBoardColumn(row),
 		project: homeText(item.project || item.agent, 200) ?? 'No project',
-		row,
+		row: failedRetest ? { ...row, title } : row,
 		priority: priorities.find((priority) => priority === item.priority) ?? 'normal',
 		due: item.due ? new Date(item.due).toISOString() : null,
 		...(pr && { pr }),
 		// A week of finished work would triple the answer with notes few people open.
-		...(row.status !== 'done' && { notes: latestNotes(notes) })
+		...((row.status !== 'done' || failedRetest) && { notes: latestNotes(notes) })
 	};
 }
 
