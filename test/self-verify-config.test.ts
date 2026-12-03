@@ -66,7 +66,7 @@ test('named check profiles preserve all existing check IDs, commands and effecti
 		command: check.command,
 		timeoutMs: check.timeoutMs ?? config.timeouts.test
 	}));
-	expect(actual).toHaveLength(42);
+	expect(actual).toHaveLength(81);
 	expect(actual).toEqual(checksBaseline);
 });
 
