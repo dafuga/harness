@@ -9,7 +9,7 @@ import type { TrackerStage } from '../../src/utils/projects-sessions/trackerPlan
 const unitId = 'service.projects-sessions-tracker-local-api-service-ready-tracker-review';
 const readyTrackerReview = (
 	...args: Parameters<typeof readyTrackerReviewUnit>
-): Record<string, unknown> => readyTrackerReviewUnit(...args) as Record<string, unknown>;
+): Record<string, unknown> => readyTrackerReviewUnit(...args);
 
 const base: Record<string, unknown> = {
 	kind: 'plan',
