@@ -1,0 +1,40 @@
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp-save/harness-snapshot-V93Pr6/source
+
+ ❯ test/design-page-save.test.ts (1 test | 1 failed) 9599ms
+   × harness design page saves a page drawn from a style only after Daniel approved its canvas 9595ms
+     → expected 'Error: Provide a name and --goal or -…' to contain 'designs/quota-dialog is drawn but not…'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-page-save.test.ts > harness design page saves a page drawn from a style only after Daniel approved its canvas
+AssertionError: expected 'Error: Provide a name and --goal or -…' to contain 'designs/quota-dialog is drawn but not…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- designs/quota-dialog is drawn but not saved[39m
+[31m+ Error: Provide a name and --goal or --from.[39m
+[31m+[39m
+
+ ❯ test/design-page-save.test.ts:27:27
+     25|    // The drawing is committed and nothing names its review: the comma…
+     26|    const unnamed = await savePage(root, 'QuotaDialog');
+     27|    expect(unnamed.stderr).toContain('designs/quota-dialog is drawn but…
+       |                           ^
+     28|    expect(unnamed.stderr).toContain('--from');
+     29| 
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:07:43
+   Duration  19.18s (transform 223ms, setup 295ms, collect 52ms, tests 9.60s, environment 0ms, prepare 67ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
