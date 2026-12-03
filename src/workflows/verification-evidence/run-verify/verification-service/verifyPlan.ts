@@ -20,7 +20,9 @@ export function verifyPlan(input: PlanInput): PlannedCheck[] {
 				...(test.fullOnly ? { fullOnly: true } : {}),
 				target: test.target,
 				cwd: test.cwd ?? '.',
-				command: command(test.runner, test.target),
+				command: test.command
+					? test.command.replace('{target}', test.target)
+					: command(test.runner, test.target),
 				timeoutMs: test.timeoutMs ?? timeoutMs,
 				...(test.memoryMiB ? { memoryMiB: test.memoryMiB } : {})
 			})
