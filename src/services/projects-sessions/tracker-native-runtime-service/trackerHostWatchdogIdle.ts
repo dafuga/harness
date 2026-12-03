@@ -37,8 +37,7 @@ export async function resumeIdleSessions(
 	for (const run of snapshot.runs) {
 		signal.throwIfAborted();
 		const pane = snapshot.panes.find((candidate) => panes.matchesRun(candidate, run));
-		if (!pane || handled.has(pane.key) || panes.idlePrompt(pane) !== run.cli) continue;
-		if (paneBackgroundWork(pane)) continue;
+		if (!pane || handled.has(pane.key) || !canResumePane(pane, run)) continue;
 		const note = resumeNote(snapshot, run, pane);
 		if (!note) continue;
 		const item = activeWatchdogItem(items, run.itemId);
@@ -46,6 +45,10 @@ export async function resumeIdleSessions(
 		if (await resumePane({ store, driver, now: snapshot.now }, { pane, run, note }, signal))
 			handled.add(pane.key);
 	}
+}
+
+function canResumePane(pane: WatchdogPane, run: WatchdogRun) {
+	return panes.idlePrompt(pane) === run.cli && !paneBackgroundWork(pane);
 }
 
 function resumeNote(snapshot: WatchdogScan, run: WatchdogRun, pane: WatchdogPane) {

@@ -106,8 +106,12 @@ async function deliverCosQueue(
 ) {
 	const acknowledged = trackerAlertAcknowledged(store);
 	const present = alertsForDelivery(raised.filter((alert) => !acknowledged(alert)));
-	const inbox = freshCosInbox(store, present, now);
-	const deliverable = inbox.open;
+	const inbox = freshCosInbox(
+		store,
+		present.filter(({ kind }) => kind !== stallAlertKind),
+		now
+	);
+	const deliverable = [...inbox.open, ...present.filter(({ kind }) => kind === stallAlertKind)];
 	// Receipted, so an alert dealt with before it was sent stays quiet if its item reopens.
 	recordCosReceipts(
 		store,

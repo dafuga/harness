@@ -17,21 +17,25 @@ async function verifyTrackerTmuxSubmission(
 	},
 	signal: AbortSignal
 ): Promise<boolean> {
-	let submitted = false;
-	const expectedDraft = input.message.replace(/\s+/gu, '');
+	let expectedDraft: string | undefined = input.message.replace(/\s+/gu, '');
 	for (let attempt = 0; attempt < 8; attempt++) {
 		await delay(attempt === 0 ? 180 : 250, undefined, { signal });
 		const current = await effects.capture();
 		if (!current) return false;
-		const text = current.pane.screen?.replace(control, '');
-		if (!text) continue;
-		const draft = codexDraft(current.pane.y, text);
-		if (!draft && isWorking(current.pane.y, text, 'codex')) return true;
-		if (submitted || attempt === 0 || draft !== expectedDraft) continue;
-		submitted = await effects.submit(current);
-		if (!submitted) return false;
+		const state = codexSubmissionState(current.pane, expectedDraft);
+		if (state === 'working') return true;
+		if (attempt === 0 || state !== 'draft') continue;
+		expectedDraft = undefined;
+		if (!(await effects.submit(current))) return false;
 	}
 	return false;
+}
+
+function codexSubmissionState({ y, screen }: TrackerTmuxPane['pane'], expected?: string) {
+	const text = screen?.replace(control, '') ?? '';
+	const draft = codexDraft(y, text);
+	if (draft) return draft === expected ? 'draft' : 'waiting';
+	return isWorking(y, text, 'codex') ? 'working' : 'waiting';
 }
 
 function isWorking(cursor: number, text: string, cli: TrackerTmuxNudge['cli']): boolean {
