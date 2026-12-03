@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubLinkedComputerDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Linked computers: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Linked computers: phone"
+		}
+	]
+}
