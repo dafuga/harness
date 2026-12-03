@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T16:38:49.584Z","name":"ex5yh1-design-blocked-receipt","goal":"harness design page --json prints a blocked receipt (reason, attempts, cost, run folder) and exits 1 when a run ends without a drawing, instead of an empty standard output.","template":"bug-fix","templateLineage":["bug-fix"]}

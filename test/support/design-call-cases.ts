@@ -93,8 +93,22 @@ async function neverStarted({ root }: TemporaryRepo) {
 	await expect(readFile(join(root, 'fixture-bin/calls.log'))).rejects.toThrow();
 }
 
+/** A run that ends without a drawing still prints its receipt: why it stopped and what it tried. */
+async function blockedReceipt({ root }: TemporaryRepo) {
+	const run = await dropped(root, ['--json']);
+	const receipt = JSON.parse(run.stdout);
+	expect(receipt).toMatchObject({ mode: 'design', status: 'blocked', page: 'ExamplePage' });
+	expect(receipt.reason).toContain('desktop artboard: the model call never started');
+	expect(tried(receipt)).toEqual(['desktop sonnet not started']);
+	expect(receipt.costUsd).toBe(0);
+	const kept = await readFile(join(root, receipt.run, 'run.json'), 'utf8');
+	expect(JSON.parse(kept)).toEqual(receipt);
+	expect(run.exitCode).toBe(1);
+}
+
 /** What a model call goes through on a busy host, each as a title and its run in a fresh repo. */
 export const designCallCases = [
 	['counts a call limit from when the model starts, not while the call is queued', queuedCall],
-	['tries no dearer model when a call never starts', neverStarted]
+	['tries no dearer model when a call never starts', neverStarted],
+	['prints a blocked receipt as JSON when no drawing is made', blockedReceipt]
 ] as const;
