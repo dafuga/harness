@@ -55,12 +55,14 @@ function resumeNote(snapshot: WatchdogScan, run: WatchdogRun, pane: WatchdogPane
 	const row = snapshot.items.find(({ id }) => id === run.itemId);
 	if (row?.status !== 'in_progress' || (row.needsDaniel && !row.resolved)) return undefined;
 	const since = Math.max(run.startedAt ?? 0, run.resumedAt ?? 0, pane.createdAt);
-	return row.notes?.findLast(
-		({ at, text }) =>
-			at >= since &&
-			snapshot.now - at <= 2 * resumeGrace &&
-			(unblockNote.test(text) || completedCheck.test(text))
-	);
+	return row.notes
+		?.filter(
+			({ at, text }) =>
+				at >= since &&
+				snapshot.now - at <= 2 * resumeGrace &&
+				(unblockNote.test(text) || completedCheck.test(text))
+		)
+		.at(-1);
 }
 
 async function resumePane(
