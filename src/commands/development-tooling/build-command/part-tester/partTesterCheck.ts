@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import type { BuildRows, PartRows } from '../buildPartRows.types';
+import type { BuildRows } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
 import { judgePart } from './judgePart';
 import { openPartPage } from './partPage';
@@ -18,30 +18,36 @@ import { workerTestArgv } from './workerTestArgv';
 const text = { type: 'string' } as const;
 const options = {
 	...{ part: text, kind: text, target: text, rows: text, hash: text, test: text },
-	...{ props: text, out: text, stem: text, libs: text }
-};
+	...{ props: text, out: text, stem: text, libs: text },
+	selftest: { type: 'boolean' }
+} as const;
 
 /**
  * The check of one part task, run in the task's working folder at the worker's files: the
  * part's own test, then the build's shared tester against the rows the build fixed. Only this
  * verdict lets a part pass. By hand, leave out --hash and --test and give --props to try a part.
+ * --selftest only starts the browser.
  */
 export async function partTesterCheck(argv: string[], repo = process.cwd()): Promise<number> {
 	const { values } = parseArgs({ args: argv, options });
 	const { part, target, rows, hash, test } = values;
+	if (values.selftest) return selftest(values.libs);
 	if (!part || !target || !rows) return refuse('Give --part, --target and --rows.');
 	if (hash && (await partTesterHash(repo, rows)) !== hash)
 		return refuse('The rows or the tester differ from the ones the build fixed.');
 	if (test && !ownTestPasses(test, repo)) return 1;
-	const fixed = JSON.parse(await readFile(resolve(repo, rows), 'utf8')) as BuildRows;
-	const wanted = fixed.parts.find((row) => row.part === part);
-	if (!wanted) return refuse(`The fixed rows name no part "${part}".`);
-	return verdict({ ...values, target }, wanted, repo);
+	return verdict({ ...values, part, target, rows }, repo);
 }
 
 /** Judge the part, keep the report beside its screenshots and print it for the retry. */
-async function verdict(values: CheckFlags & { target: string }, rows: PartRows, repo: string) {
+async function verdict(
+	values: CheckFlags & Record<'part' | 'target' | 'rows', string>,
+	repo: string
+) {
 	const { target, libs } = values;
+	const fixed = JSON.parse(await readFile(resolve(repo, values.rows), 'utf8')) as BuildRows;
+	const rows = fixed.parts.find((row) => row.part === values.part);
+	if (!rows) return refuse(`The fixed rows name no part "${values.part}".`);
 	const out = values.out ?? join(repo, '.cache/harness/part-tester/out');
 	const stem = values.stem ?? basename(target).replace(/\.[^.]+$/, '');
 	const file = join(out, `${stem}.json`);
@@ -54,6 +60,17 @@ async function verdict(values: CheckFlags & { target: string }, rows: PartRows, 
 	await writeFile(file, JSON.stringify(report, null, '\t') + '\n');
 	console.log(partReportLines(report, file).join('\n'));
 	return report.verdict === 'pass' ? 0 : 1;
+}
+
+/** Before a build spends anything: can this host start the browser the tester judges in? */
+async function selftest(libs?: string) {
+	try {
+		await (await openPartPage(await partSightScript(), libs)).close();
+		return 0;
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		return refuse(`Chromium did not start: ${reason.split('\n').slice(0, 3).join(' ')}`);
+	}
 }
 
 /** Open the tester's own Vite and Chromium for one part, and close both whatever happens. */

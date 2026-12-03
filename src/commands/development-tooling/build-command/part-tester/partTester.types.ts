@@ -119,7 +119,7 @@ export type CheckFlags = Partial<
 		'part' | 'kind' | 'target' | 'rows' | 'hash' | 'test' | 'props' | 'out' | 'stem' | 'libs',
 		string
 	>
->;
+> & { selftest?: boolean };
 
 /** One example prop value the example render showed, and the marker that replaces it. */
 export interface PropMarker {

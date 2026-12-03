@@ -1,16 +1,21 @@
 // @harness-uid u_kw7hf3onif
+import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
+import { promisify } from 'node:util';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
+import { ExpectedCliError } from '../../../core/errors';
 import { buildPartRows } from './buildPartRows';
 import { partStem } from './buildTaskInput';
 import { commitPaths } from './landBuiltParts';
 import { partReportSummary } from './part-tester/partReport';
-import { partTesterHash } from './part-tester/partTesterHash';
+import { partTesterEntry, partTesterFolder, partTesterHash } from './part-tester/partTesterHash';
 import type { PartReport } from './part-tester/partTester.types';
 import type { BuildJudge, BuildPart, PublishedPlan } from './buildTask.types';
 
+const run = promisify(execFile);
 const box = z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() });
 const check = z.object({
 	visual: z.array(
@@ -39,6 +44,8 @@ export async function fixBuildJudge(
 	plan: PublishedPlan,
 	env = process.env
 ): Promise<BuildJudge | undefined> {
+	// The tester's files live in the built project; a project without them keeps its own tests.
+	if (!existsSync(join(root, partTesterFolder))) return undefined;
 	const crops = await planJson(root, plan, 'check.json', check);
 	const tree = await planJson(root, plan, 'elements.json', elements);
 	if (!crops || !tree) return undefined;
@@ -50,7 +57,23 @@ export async function fixBuildJudge(
 	const out = join(root, '.cache/harness/part-tester', plan.name, basename(plan.folder));
 	await mkdir(out, { recursive: true });
 	const libs = env.LD_LIBRARY_PATH;
+	await testerStarts(root, env, libs);
 	return { rows, hash: await partTesterHash(root, rows), out, ...(libs ? { libs } : {}) };
+}
+
+/**
+ * A tester that cannot start its browser would fail every part after its paid turn. Start it
+ * once first, with only what a task check is given: the library folder arrives as a flag.
+ */
+async function testerStarts(root: string, env: Record<string, string | undefined>, libs?: string) {
+	const argv = ['run', partTesterEntry, '--selftest', ...(libs ? ['--libs', libs] : [])];
+	const given = { PATH: env.PATH, HOME: env.HOME, TMPDIR: env.TMPDIR };
+	await run('bun', argv, { cwd: root, env: given, timeout: 120_000 }).catch(
+		(error: { stdout?: string; message: string }) => {
+			const reason = (error.stdout?.trim() ? error.stdout : error.message).trim().slice(-600);
+			throw new ExpectedCliError(`The shared part tester cannot run on this computer. ${reason}`);
+		}
+	);
 }
 
 /** The tester's own words on a part, from the report it left outside the task folder. */
