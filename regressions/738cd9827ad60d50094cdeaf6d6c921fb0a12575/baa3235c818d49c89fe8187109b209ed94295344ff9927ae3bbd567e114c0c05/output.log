@@ -1,0 +1,76 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/e3942c5a884ce276180340e877c251f489c270901a8cb9ddc389fa8d4814b469/tmp/harness-snapshot-Ke4AyL/source
+
+ ❯ test/build-command.test.ts (3 tests | 1 failed) 92218ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  7717ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  3557ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 80943ms
+     → expected [ 'Send button: empty', …(2) ] to deeply equal [ 'Note list: clipped', …(3) ]
+     → expected { name: 'Note list', …(10) } to match object { verdict: 'fixed', …(2) }
+(8 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 'Send button: empty', …(2) ] to deeply equal [ 'Note list: clipped', …(3) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "Note list: clipped",[39m
+[2m    "Send button: empty",[22m
+[2m    "Page title: extra",[22m
+[2m    "Draft list: extra",[22m
+[2m  ][22m
+
+ ❯ checkCropBoundaries test/support/build-plan-crop-checks.ts:52:21
+     50|   'Draft list: extra'
+     51|  ];
+     52|  expect.soft(kinds).toEqual(early);
+       |                     ^
+     53|  // A retry that grows beyond a crop rejected for extra content is ref…
+     54|  expect
+ ❯ test/build-command.test.ts:105:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected { name: 'Note list', …(10) } to match object { verdict: 'fixed', …(2) }
+(8 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "elementIds": [[22m
+[32m-     "e46",[39m
+[31m+     "e47",[39m
+[2m    ],[22m
+[32m-   "priorFailures": [[39m
+[32m-     "clipped: Shows one note of three",[39m
+[32m-   ],[39m
+[32m-   "verdict": "fixed",[39m
+[31m+   "priorFailures": [],[39m
+[31m+   "verdict": "OK",[39m
+[2m  }[22m
+
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:216:32
+    214|  // while sections that are each other's like neighbours, and shared p…
+    215|  const notes = { verdict: 'fixed', priorFailures: ['clipped: Shows one…
+    216|  expect.soft(row('Note list')).toMatchObject({ ...notes, elementIds: […
+       |                                ^
+    217|  const lone = /"name":"(First panel|Trimmed card)"[^}]*likeLeftOut/;
+    218|  expect.soft(prompts.join('\n')).not.toMatch(lone);
+ ❯ test/build-command.test.ts:106:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  10:57:07
+   Duration  99.39s (transform 229ms, setup 251ms, collect 69ms, tests 92.22s, environment 0ms, prepare 55ms)
+
