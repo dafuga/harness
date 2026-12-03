@@ -164,3 +164,38 @@ test(
 		}),
 	150000
 );
+
+test(
+	'harness design page refuses fixture names, repeated timestamps and filler hashes in inventories, drawings and review',
+	() =>
+		withTempRepo(async ({ root }) => {
+			const style = await seedReferences(root, ['StyleDesktop.png', 'StylePhone.png']);
+			const content = await seedOldScreen(root);
+			const { result } = await designPage(root, 'FixtureContentPage', [
+				...style.flatMap((picture) => ['--style', picture]),
+				...content,
+				...['--model', 'haiku']
+			]);
+			expect(result.status).toBe('review');
+			// Even with a --content screenshot, fixture content in inventory and drawings is refused and retried.
+			expect(tried(result)).toEqual([
+				'content haiku check failed, passed',
+				'desktop haiku check failed, passed',
+				'phone haiku passed'
+			]);
+			expect(result.attempts[0].reason).toContain('fixture content');
+			expect(result.attempts[2].reason).toContain('fixture content');
+			const inv = await readStep(root, result.run, 'step-content-1.json');
+			expect(inv.inputs.prompt).toContain('synthetic-');
+			const revDesk = await readStep(root, result.run, 'step-review-desktop-1.json');
+			expect(revDesk.inputs.prompt).toContain('- no-fixture-content:');
+			const desktop = await readFile(
+				join(root, 'designs/fixture-content-page/Desktop.html'),
+				'utf8'
+			);
+			expect(desktop).not.toContain('synthetic-');
+			expect(desktop).not.toContain('aaaaaa');
+			expect(desktop).not.toContain('20 Nov, 10:00');
+		}),
+	120000
+);
