@@ -1,0 +1,67 @@
+{
+	"name": "build-plan-design-clip",
+	"goal": "Content a design clips inside its own card is no crop fault",
+	"createdAt": "2026-12-03T09:33:19.394Z",
+	"updatedAt": "2026-12-03T10:02:13.615Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T09:34:45.175Z",
+			"evidence": "harness plan page HubTasksPage (candidate 4e7018b8f, run cfr2TQ): the 86 px Task card (overflow hidden) is rejected as 'The crop edge slices through: Needs you' because its chip row hangs 4 px below it, and the Task card list is called cut short. Expected: both pass; the design clips them itself."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T09:36:00.997Z",
+			"evidence": "test/build-command.test.ts: no fixture box clipped its own content, so every measured box was fully visible. The artboard gains a card with hidden overflow; build-plan-crop-checks.ts requires it cut whole first try and named as clipped by the design to the reviewer."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T09:57:38.842Z",
+			"evidence": "0d30561d5: bun x vitest run test/build-command.test.ts fails: expected [ 60, 10 ] to deeply equal [ 62, 16 ]; the first selection is refused with 'Trimmed card slices through: Late' and no reviewer row carries holdsWhole or clippedByDesign."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:01:38.300Z",
+			"evidence": "f2afe6a38: designCropCandidates.ts cuts each box to the part inside the artboard and every ancestor clipping its overflow and marks rows cut short; designCropFacts.ts gives the reviewer holdsWhole and clippedByDesign per crop with one prompt sentence."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:02:13.615Z",
+			"evidence": "f2afe6a38: bun x vitest run test/build-command.test.ts passes, 3 of 3. Tasks design measured with the repair: the Task card pick e102 has no slices-through and lists span: Needs you, span: Atlas as clipped by the design; Done lane e187 lists span: Done."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

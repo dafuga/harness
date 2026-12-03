@@ -193,5 +193,13 @@ export async function checkSeparatePieces(file: (name: string) => string) {
 	// So small a crop reaches the reviewer enlarged by a stated whole number; the saved crop above stays exact.
 	const shown = { size: [480, 64], enlarged: 8, told: true };
 	expect.soft(await reviewPicture(file, 'Send progress bar')).toEqual(shown);
+	// A card that hides its own overflow is cut whole first try: what the design clips is no crop fault.
+	const refused: string = (await read('step-elements-0-1.json')).validation;
+	expect.soft(refused).not.toContain('Trimmed card slices through');
+	expect.soft(row('Trimmed card').priorFailures).toEqual([]);
+	expect.soft(await cropSize(file, visual, 'Trimmed card')).toEqual([62, 16]);
+	// The reviewer is told that the crop holds the whole card and which content the design itself cuts short.
+	const facts = '"holdsWhole":["article"],"clippedByDesign":["span: Late"]';
+	expect.soft(prompts.join('\n')).toContain(facts);
 	await checkSectionWrappers(file);
 }

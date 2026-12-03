@@ -45,6 +45,7 @@ function measureRendered() {
 		wordless: !(el.textContent ?? '').trim(),
 		plain: !el.querySelector('svg,img,input,select,textarea,canvas,video'),
 		clips: globalThis.getComputedStyle(el).overflowY !== 'visible',
+		position: globalThis.getComputedStyle(el).position,
 		box: box(el.getBoundingClientRect()),
 		ink: (el.textContent ?? '').trim() && flows(el) ? run(el).box : box(el.getBoundingClientRect()),
 		loose: Array.from(el.childNodes)
@@ -68,6 +69,32 @@ function holdLetters(items: Measured) {
 			});
 		Object.assign(box, { top, bottom });
 	}
+}
+/** Cuts every box down to what the design shows of it, inside the artboard and each ancestor that clips its overflow. Returns the boxes cut short. */
+function showVisible(items: Measured, board: Edges) {
+	const frames: Edges[] = [],
+		short = new Set<Edges>();
+	const trim = (box: Edges, frame: Edges) => {
+		const left = Math.max(box.left, frame.left),
+			top = Math.max(box.top, frame.top);
+		const part = { left, top, right: Math.min(box.right, frame.right), bottom: 0 };
+		part.bottom = Math.min(box.bottom, frame.bottom);
+		// Less than a pixel lost is rounding, not clipping.
+		const lost = [left - box.left, top - box.top, box.right - part.right, box.bottom - part.bottom];
+		if (lost.some((side) => side >= 1)) short.add(box);
+		Object.assign(box, part);
+	};
+	for (const [i, item] of items.entries()) {
+		let up = item.parent;
+		// A box taken out of the flow is clipped only from the positioned ancestor it is placed in.
+		while (item.position === 'absolute' && up >= 0 && items[up].position === 'static')
+			up = items[up].parent;
+		const frame = item.position === 'fixed' || up < 0 ? board : frames[up];
+		trim(item.box, frame);
+		frames[i] = item.clips ? item.box : frame;
+		for (const run of item.loose) trim(run.box, frames[i]);
+	}
+	return short;
 }
 /** The whole-pixel part of a box lying inside the artboard, if any. */
 function clipped(b: Edges, width: number, height: number): CropRect | undefined {
@@ -119,6 +146,7 @@ function cutFrom(items: Measured, index: number): number {
 export async function renderedCropBoxes(page: Page) {
 	const { width, height, items } = await page.evaluate(measureRendered);
 	holdLetters(items);
+	const short = showVisible(items, { left: 0, top: 0, right: width, bottom: height });
 	const rows: Elements = [];
 	const ids = new Map<number, string>();
 	const clip = (b: Edges) => clipped(b, width, height);
@@ -136,13 +164,14 @@ export async function renderedCropBoxes(page: Page) {
 		while (up >= 0 && !ids.has(up)) up = items[up].parent;
 		const text = clean(loose.map((l) => l.text).join(' '));
 		const row = { id, parent: ids.get(up) ?? '-', tag, role, label, text, painted: cut.painted };
-		add(row, rect);
+		add({ ...row, trimmed: short.has(cut.box) }, rect);
 		// Text sharing its element with child elements can be selected without them.
 		const runs = loose
-			.map((l) => ({ text: clean(l.text), box: clip(pill(items, i) ? item.box : l.box) }))
+			.map((l) => ({ text: clean(l.text), box: pill(items, i) ? item.box : l.box }))
+			.map((l) => ({ text: l.text, box: clip(l.box), trimmed: short.has(l.box) }))
 			.filter((l) => item.mixed && l.text && l.box);
 		const run = { parent: id, tag: 'text', role: '', label: '', painted: false };
-		for (const l of runs) add({ ...run, id: 't' + rows.length, text: l.text }, l.box!);
+		for (const { box, ...l } of runs) add({ ...run, ...l, id: 't' + rows.length }, box!);
 	}
 	return rows;
 }
