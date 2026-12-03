@@ -20,17 +20,28 @@ async function fitArtboard(page: Page) {
 const same = (one: DesignBox, other: DesignBox) =>
 	(['x', 'y', 'width', 'height'] as const).every((side) => one[side] === other[side]);
 
+/** What finds a loose text run again: the element it lies in, and its words. */
+const runKey = ({ parent, text }: Partial<DesignElement>) => `${parent}\n${text}`;
+
 /**
  * Pure: the plan elements a fresh render of the artboard does not draw where the plan read them,
  * in plan order, each with both of its boxes. None when every element is found again in place.
+ * An element is found by its id, its place in the document. A loose text run has no such place:
+ * its number counts the rows listed before it, which another listing of the same artboard need
+ * not share, so it is found by its element and its words, runs alike in the order drawn.
  */
 export function artboardDrift(
 	plan: DesignElement[],
-	fresh: { id: string; rect: DesignBox }[]
+	fresh: (Partial<DesignElement> & { id: string; rect: DesignBox })[]
 ): MovedElement[] {
 	const now = new Map(fresh.map((element) => [element.id, element.rect]));
-	return plan.flatMap(({ id, rect }) => {
-		const seen = now.get(id);
+	const runs = new Map<string, DesignBox[]>();
+	for (const element of fresh.filter(({ tag }) => tag === 'text'))
+		runs.set(runKey(element), [...(runs.get(runKey(element)) ?? []), element.rect]);
+	return plan.flatMap((element) => {
+		const { id, rect } = element;
+		const run = element.tag === 'text' ? runs.get(runKey(element))?.shift() : undefined;
+		const seen = run ?? (runs.size && element.tag === 'text' ? undefined : now.get(id));
 		if (seen && same(seen, rect)) return [];
 		return [{ id, plan: rect, ...(seen ? { now: seen } : {}) }];
 	});
