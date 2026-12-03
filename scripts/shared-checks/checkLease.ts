@@ -3,26 +3,10 @@ import { ExpectedCliError } from '../../src/core/errors';
 import { randomUUID } from 'node:crypto';
 import { checkGit, emptyCheckCommit } from './checkGit';
 import type { CandidateTree, CheckLeaseTarget } from './sharedCheck.types';
+import type { HeldCheckLease, LeaseRenewalHooks, LeaseRenewalOutcome } from './checkLease.types';
 
 const leaseMs = 180_000;
 const renewalMs = 45_000;
-
-export interface HeldCheckLease {
-	oid: string;
-	expires: number;
-}
-
-export interface LeaseRenewalHooks {
-	write: (prior: string) => HeldCheckLease;
-	read: () => string | undefined;
-	now?: () => number;
-	log?: (message: string) => void;
-}
-
-export interface LeaseRenewalOutcome {
-	held: HeldCheckLease;
-	lostReason?: string;
-}
 
 export async function withSharedCheckLease<T>(
 	candidate: CandidateTree,

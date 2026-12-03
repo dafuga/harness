@@ -13,13 +13,7 @@ import type {
 	VaultPasswordReceipt,
 	VaultPasswordServiceDeps
 } from '../VaultPasswordService.types';
-
-export interface ResolvedVaultIdentity {
-	domain: string;
-	service: string;
-	account: string;
-	handle: string;
-}
+import type { ResolvedVaultIdentity } from './vaultPasswordHelpers.types';
 
 export function resolveCreateIdentity(input: CreateVaultPasswordInput): ResolvedVaultIdentity {
 	const { domain, service } = resolveVaultSite(input.site, input.service);

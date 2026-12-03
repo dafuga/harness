@@ -92,3 +92,12 @@ export interface CosExitReceiptOptions {
 	) => Promise<{ ok: boolean; error?: string }>;
 	now?: () => number;
 }
+
+export interface CosExitRecordInput {
+	failureMode: CosExitFailureMode;
+	identity: CosSessionIdentity;
+	exitStatus: number | null;
+	exitSignal: number | null;
+	deadAt: number | null;
+	signal: AbortSignal;
+}

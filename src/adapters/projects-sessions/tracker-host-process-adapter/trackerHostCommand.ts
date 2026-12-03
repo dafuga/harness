@@ -4,6 +4,7 @@ import type { Readable } from 'node:stream';
 import { realpathSync, statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { TrackerHostProcessError } from './TrackerHostProcessError';
+import type { HostCommandOptions } from './trackerHostCommand.types';
 
 export function controlledTrackerExecutable(path: string): string {
 	if (!isAbsolute(path)) throw new TypeError('Tracker host driver path must be absolute');
@@ -18,13 +19,6 @@ export function controlledTrackerExecutable(path: string): string {
 		throw new TypeError('Tracker host driver must be an owner-controlled executable');
 	return executable;
 }
-
-type HostCommandOptions = Partial<{
-	input: string;
-	environment: Record<string, string>;
-	maxBuffer: number;
-	timeoutMs: number;
-}>;
 
 export function runTrackerHostCommand(
 	executable: string,
