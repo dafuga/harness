@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"revision": "bbc68439f5eac7bc5d3da12df9f8a5b3cbaf4d18",
+	"bugClass": {
+		"id": "overlay-context-eval-gap",
+		"title": "Dialog overlays lose meaningful page context",
+		"cause": "Generation guidance, visual checks, and output-content checks are misaligned for dialogs, drawers, or sheets over a page: guidance can omit the underlying page or flatten the backdrop to one color, while checks can penalize a correctly dimmed page and accept a placeholder without requiring real surrounding content.",
+		"criteria": "Classify a site when either failure path is present: overlay-generation instructions omit or flatten the underlying page while visual checks treat the resulting dimming or fill as invalid; or generated-output checks permit placeholders where surrounding page content belongs and no measured rule requires that content. Look for dialog, drawer, or sheet overlays rendered over an existing page and compare the generation guidance with the actual acceptance criteria.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "--style",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "--content",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "backdrop",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "placeholder",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "backgroundColor",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "palette",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "dialog",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "drawer",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "sheet",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "toHaveStyle",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getComputedStyle",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"dialog",
+			"drawer",
+			"sheet",
+			"backdrop",
+			"palette",
+			"placeholder",
+			"content",
+			"style"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/loops/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": -2
+			}
+		]
+	}
+}

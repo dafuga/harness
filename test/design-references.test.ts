@@ -6,11 +6,15 @@ import { designCallCases } from './support/design-call-cases';
 import { seedReferences } from './support/design-reference-fixture';
 import {
 	checkCanvas,
+	checkStyledCalls,
 	designPage,
 	draw,
+	paths,
+	reasons,
 	refusals,
 	seedOldScreen,
 	seedSavedDesign,
+	tokenStyles,
 	tried
 } from './support/design-reference-run';
 
@@ -80,27 +84,30 @@ test(
 				'phone sonnet check failed',
 				'phone opus passed'
 			]);
-			const reasons = result.attempts.map((a: { reason?: string }) => a.reason ?? '');
 			// A card filled another colour than the reference's card, where the card is.
-			expect(reasons[0]).toContain("lacks the reference's fill rgb(200,220,250)");
-			expect(reasons[1]).toContain('3 empty boxes stand where icons belong');
-			expect(reasons[3]).toContain('"Needs you" touches "Delta"');
-			expect(reasons[4]).toContain('"First row of text" lies under "Second row over it"');
+			expect(reasons(result)[0]).toContain("lacks the reference's fill rgb(200,220,250)");
+			expect(reasons(result)[1]).toContain('3 empty boxes stand where icons belong');
+			expect(reasons(result)[3]).toContain('"Needs you" touches "Delta"');
+			expect(reasons(result)[4]).toContain('"First row of text" lies under "Second row over it"');
 		}),
 	90000
 );
 
 test(
-	'harness design page climbs when text runs out of its box',
+	'harness design page climbs when a drawing uses a property it never defines or text runs out of its box',
 	() =>
 		withTempRepo(async ({ root }) => {
-			const { result } = await draw(root, ['--model', 'sonnet'], 'SpillPage');
+			const { result } = await draw(root, ['--model', 'haiku'], 'SpillPage');
 			expect(tried(result)).toEqual([
+				'desktop haiku check failed',
 				'desktop sonnet passed',
+				'phone haiku check failed',
 				'phone sonnet check failed',
 				'phone opus passed'
 			]);
-			expect(result.attempts[1].reason).toContain('"Caption cut by its box" spills');
+			expect(reasons(result)[0]).toContain('never defines --hx-radius, --hx-space-16');
+			expect(reasons(result)[2]).toContain('never defines --hx-font-family-body');
+			expect(reasons(result)[3]).toContain('"Caption cut by its box" spills');
 		}),
 	90000
 );
@@ -124,17 +131,11 @@ test(
 			]);
 			// The old screen is read once, for what it holds: its picture and its source.
 			expect(calls[0]).toMatchObject({ layout: 'content', images: ['image/jpeg'], source: true });
-			const sent = async (step: string) =>
-				JSON.parse(await readFile(join(root, result.run, step), 'utf8')).inputs.images;
-			const old = await sent('step-content-1.json');
-			// A drawing model gets the style picture of its layout and the inventory as text, never
-			// the old screen, and is told the picture sets the look only.
-			for (const [i, step] of ['step-desktop-1.json', 'step-phone-1.json'].entries()) {
-				expect(calls[1 + i * 2]).toMatchObject({ look: true, closely: false, inventory: true });
-				expect(calls[1 + i * 2]).toMatchObject({ images: ['image/jpeg'], source: false });
-				expect(await sent(step)).toHaveLength(1);
-				expect(await sent(step)).not.toEqual(old);
-			}
+			await checkStyledCalls(root, result, calls);
+			// With no saved design the phone is given the desktop's :root tokens and defines none.
+			expect(calls.slice(1).map((call) => call.owned)).toEqual([false, false, true, true]);
+			const [, phone] = await tokenStyles(root, 'quota-dialog');
+			expect(phone).toContain('--card:rgb(200,220,250);--primary:#f3c33b}');
 			// A drawing in the old screen's colours fails on style; one that drops an item on content.
 			expect(result.attempts[1].reason).toContain(
 				'0% of the drawing is in the colours of the style'
@@ -145,11 +146,8 @@ test(
 			expect(result.scores.desktop.style).toBeGreaterThan(0.95);
 			expect(result.scores.phone).toMatchObject({ contentShown: 4, contentItems: 4 });
 			expect(result.inventory.items).toHaveLength(4);
-			expect(result.style.map((picture: { path: string }) => picture.path)).toEqual(style);
-			expect(result.content.map((file: { path: string }) => file.path)).toEqual([
-				'refs/OldQuota.png',
-				'refs/QuotaDialog.svelte'
-			]);
+			expect(paths(result.style)).toEqual(style);
+			expect(paths(result.content)).toEqual(['refs/OldQuota.png', 'refs/QuotaDialog.svelte']);
 			const desktop = await readFile(join(root, 'designs/quota-dialog/Desktop.html'), 'utf8');
 			expect(desktop).toContain('content="1440x1100"');
 			expect(desktop).not.toContain('rgb(11,18,32)');
@@ -158,25 +156,30 @@ test(
 );
 
 test(
-	'harness design page takes its style from the approved designs saved in designs/pages',
+	'harness design page gives both layouts the colour tokens of the saved designs it takes its style from',
 	() =>
 		withTempRepo(async (repo) => {
 			const saved = await seedSavedDesign(repo);
 			const content = await seedOldScreen(repo.root);
-			const { result, calls } = await designPage(repo.root, 'QuotaDialog', [
-				...content,
-				'--model',
-				'opus'
-			]);
+			const asked = [...content, '--model', 'sonnet'];
+			const { result, calls } = await designPage(repo.root, 'TokensPage', asked);
 			expect(tried(result)).toEqual([
-				'content opus passed',
+				'content sonnet passed',
+				'desktop sonnet check failed',
 				'desktop opus passed',
+				'phone sonnet check failed',
 				'phone opus passed'
 			]);
-			expect(result.style.map((picture: { path: string }) => picture.path)).toEqual(saved);
+			expect(reasons(result)[1]).toContain('redefines the design token --primary');
+			expect(reasons(result)[3]).toContain('2 literal colours outside the design tokens: #755200');
+			expect(paths(result.style)).toEqual(saved);
 			expect(calls[1]).toMatchObject({ width: '1440', images: ['image/jpeg'], look: true });
-			expect(calls[2]).toMatchObject({ width: '390', images: ['image/jpeg'], look: true });
+			expect(calls[3]).toMatchObject({ width: '390', images: ['image/jpeg'], owned: true });
 			expect(result.scores.phone.style).toBeGreaterThan(0.95);
+			// The primary button is one colour on both layouts: the saved design's, written by the tool.
+			const [desktop, phone] = await tokenStyles(repo.root, 'tokens-page');
+			expect(desktop).toContain('--primary:#f3c33b}');
+			expect(phone).toBe(desktop);
 		}),
 	90000
 );
