@@ -60,7 +60,9 @@ function composes(build: TaskBuild, part: BuildPart, landed: Record<string, stri
 	const used = build.parts.filter((child) => part.uses.includes(child.name));
 	const line = (child: BuildPart) =>
 		`- ${child.component}: ${child.target}\n  Props: ${declaredProps(landed[child.target])}`;
-	return used.length ? '\n' + used.map(line).join('\n') : 'none';
+	const rule =
+		'Import each of these files and render it where the design draws it; do not draw one again inline.';
+	return used.length ? [rule, ...used.map(line)].join('\n') : 'none';
 }
 
 /** Sections and the page match the desktop artboard and, separately, the phone one. */

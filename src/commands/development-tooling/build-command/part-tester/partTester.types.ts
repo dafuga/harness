@@ -20,9 +20,9 @@ export interface Viewport {
 
 /** One row the built part did not meet: what the contract expects and what the browser saw. */
 export interface RowFailure {
-	/** The design element id of the row, or the example prop for a swapped value. */
+	/** The design element id of the row, the example prop of a swapped value, or a planned part's file. */
 	row: string;
-	check: 'example' | 'swap' | 'order' | 'slot' | 'render';
+	check: 'example' | 'swap' | 'order' | 'slot' | 'render' | 'compose';
 	viewport: string;
 	expected: string;
 	seen: string;
@@ -121,7 +121,7 @@ export type CheckFlags = Partial<
 		'part' | 'kind' | 'target' | 'rows' | 'hash' | 'test' | 'props' | 'out' | 'stem' | 'libs',
 		string
 	>
-> & { selftest?: boolean };
+> & { selftest?: boolean; uses?: string[] };
 
 /** One example prop value the example render showed, and the marker that replaces it. */
 export interface PropMarker {

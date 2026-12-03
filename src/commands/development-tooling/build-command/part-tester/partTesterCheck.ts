@@ -12,6 +12,7 @@ import { partSightScript } from './partSightScript';
 import { partTesterHash } from './partTesterHash';
 import { partTesterProject } from './partTesterProject';
 import type { CheckFlags, PartJudgeInput } from './partTester.types';
+import { composeFailures } from './partUses';
 import { openPartRenderer } from './renderPart';
 import { workerTestArgv } from './workerTestArgv';
 
@@ -19,13 +20,14 @@ const text = { type: 'string' } as const;
 const options = {
 	...{ part: text, kind: text, target: text, rows: text, hash: text, test: text },
 	...{ props: text, out: text, stem: text, libs: text },
-	selftest: { type: 'boolean' }
+	selftest: { type: 'boolean' },
+	uses: { type: 'string', multiple: true }
 } as const;
 
 /**
  * The check of one part task, run in the task's working folder at the worker's files: the
  * part's own test, then the build's shared tester against the rows the build fixed. Only this
- * verdict lets a part pass. By hand, leave out --hash and --test and give --props to try a part.
+ * verdict lets a part pass. --uses names each built part the plan composes it from. By hand, leave out --hash and --test and give --props to try a part.
  * --selftest only starts the browser.
  */
 export async function partTesterCheck(argv: string[], repo = process.cwd()): Promise<number> {
@@ -57,6 +59,10 @@ async function verdict(
 	const kind = (values.kind ?? 'component') as BuildPartKind;
 	const props = values.props && JSON.parse(await readFile(values.props, 'utf8'));
 	const report = await judged({ repo, kind, target, rows, props, out, stem }, libs);
+	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
+	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
+	report.failures.push(...composeFailures(source, target, values.uses ?? []));
+	if (report.failures.length) report.verdict = 'fail';
 	await writeFile(file, JSON.stringify(report, null, '\t') + '\n');
 	console.log(partReportLines(report, file).join('\n'));
 	return report.verdict === 'pass' ? 0 : 1;

@@ -30,14 +30,16 @@ export const checkArgv = workerTestArgv;
 export const partStem = (part: Pick<BuildPart, 'image' | 'component'>) =>
 	(part.image ?? part.component).replace(/\.[^.]+$/, '');
 
-/** The part's own test, then the build's shared tester against the fixed rows: the one judge. */
-function judgeArgv(part: BuildPart, judge: BuildJudge) {
+/** The part's own test, then the build's shared tester against the fixed rows and the parts it must be made from: the one judge. */
+function judgeArgv(build: TaskBuild, part: BuildPart, judge: BuildJudge) {
+	const used = build.parts.filter((child) => part.uses.includes(child.name));
 	return [
 		...['bun', 'run', partTesterEntry, '--part', part.name, '--kind', part.kind],
 		...['--target', part.target, '--test', part.test],
 		...['--rows', judge.rows, '--hash', judge.hash],
 		...['--out', judge.out, '--stem', partStem(part)],
-		...(judge.libs ? ['--libs', judge.libs] : [])
+		...(judge.libs ? ['--libs', judge.libs] : []),
+		...used.flatMap((child) => ['--uses', child.target])
 	];
 }
 
@@ -88,7 +90,7 @@ export function buildTaskInput(
 		verificationFiles: [part.test],
 		instructions: buildTaskBrief(plan, build, part, { landed, rows: judged?.rows }),
 		check: {
-			argv: judged ? judgeArgv(part, judged.judge) : checkArgv(part.test),
+			argv: judged ? judgeArgv(build, part, judged.judge) : checkArgv(part.test),
 			timeoutMs: 300000
 		},
 		wantedContract: {
