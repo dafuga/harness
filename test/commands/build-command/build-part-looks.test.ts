@@ -57,6 +57,32 @@ describe('the plan elements an approved artboard no longer draws where the plan 
 	});
 });
 
+describe('a loose text run of the plan, found again in the artboard', () => {
+	const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+	const run = (id: string, text: string, x: number) => ({
+		...{ id, parent: 'e201', tag: 'text', role: '', label: '', text },
+		rect: box(x, 113, 19, 16)
+	});
+
+	test('is the same run under another number: its element and its words find it', () => {
+		// Plan run-jx0Bhw (HubScheduledDialog): elements are numbered by their place in the document,
+		// but a run of text by the rows listed before it. The plan listed the dialog (t11), the
+		// contract stage the whole artboard (t203): 9 runs were called moved and no part could start.
+		const plan = [run('t11', 'All', 958)];
+		expect(artboardDrift(plan, [run('t203', 'All', 958)])).toEqual([]);
+		// Two runs with the same words in one element are taken in order.
+		const twice = [run('t11', 'All', 958), run('t12', 'All', 990)];
+		expect(artboardDrift(twice, [run('t203', 'All', 958), run('t204', 'All', 990)])).toEqual([]);
+		// A run drawn elsewhere, or not drawn, is still told as moved.
+		expect(artboardDrift(plan, [run('t203', 'All', 960)])).toEqual([
+			{ id: 't11', plan: box(958, 113, 19, 16), now: box(960, 113, 19, 16) }
+		]);
+		expect(artboardDrift(plan, [run('t203', 'Routines', 958)])).toEqual([
+			{ id: 't11', plan: box(958, 113, 19, 16) }
+		]);
+	});
+});
+
 describe('the look facts of the parts when some plan elements moved', () => {
 	const moved = real.elements
 		.filter((element) => ['e50', 'e56', 'e60', 'e65', 'e69'].includes(element.id))
