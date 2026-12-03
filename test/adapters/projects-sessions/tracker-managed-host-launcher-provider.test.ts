@@ -7,7 +7,12 @@ import {
 	writeFileSync
 } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import * as hostCommand from '../../../src/adapters/projects-sessions/tracker-host-process-adapter/trackerHostCommand';
+import {
+	trackerManagedProviderCommand,
+	trackerManagedProviderEnvironment
+} from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedProviderCommands';
 import { trackerManagedHostLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
 import { trackerManagedToken } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt';
 import type { TrackerHostStartRequest } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
@@ -16,6 +21,40 @@ import { withTempRepo } from '../../support/temporary';
 
 const node = 'daniel-primary-mbp';
 const client = { node, role: 'hub' as const, apiPort: 49281, syncPort: 49282 };
+
+test('Linux Claude launches use the launch account home when sudo supplied a root home', async () => {
+	vi.stubEnv('HOME', '/root');
+	vi.stubEnv('CLAUDE_CONFIG_DIR', '/root/.claude');
+	const account = vi.spyOn(hostCommand, 'runTrackerHostCommand').mockResolvedValue({
+		code: 0,
+		stdout: 'harness:x:1001:1001::/home/harness:/bin/bash\n',
+		stderr: ''
+	});
+	try {
+		const command = await trackerManagedProviderCommand(
+			{ native: { codex: '/bin/codex', claude: '/bin/claude', profile: '/profile' } },
+			{
+				...launchInput('/fixture', 1, 'abc123def4'),
+				node: 'dcnuc3',
+				platform: 'linux',
+				selection: { provider: 'claude', model: 'haiku', intelligence: 'low' }
+			},
+			'/fixture/brief.md',
+			'linux'
+		);
+		expect(command).toMatchObject({ home: '/home/harness', username: 'harness' });
+		expect(trackerManagedProviderEnvironment('/bin', command!)).toMatchObject({
+			HOME: '/home/harness',
+			USER: 'harness'
+		});
+		expect(trackerManagedProviderEnvironment('/bin', command!)).not.toHaveProperty(
+			'CLAUDE_CONFIG_DIR'
+		);
+	} finally {
+		account.mockRestore();
+		vi.unstubAllEnvs();
+	}
+});
 
 test(
 	'a managed provider is refreshed on launch and reconciled after its pane dies or disappears',
@@ -78,7 +117,11 @@ function pointLink(link: string, target: string) {
 	renameSync(`${link}.next`, link);
 }
 
-function launchInput(repo: string, runId: number, itemId: string): TrackerHostStartRequest {
+function launchInput(
+	repo: string,
+	runId: number,
+	itemId: string
+): Extract<TrackerHostStartRequest, { repo: string }> {
 	return {
 		node,
 		runId,

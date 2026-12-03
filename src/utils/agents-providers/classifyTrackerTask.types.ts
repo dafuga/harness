@@ -2,6 +2,8 @@
 export interface TrackerModelItem {
 	title?: string | null;
 	notes?: string | null;
+	adapter_instructions?: string | null;
+	notes_log?: readonly { text: string }[];
 	project?: string | null;
 	agent?: string | null;
 	sensitive?: boolean | number | null;

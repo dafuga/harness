@@ -5,7 +5,6 @@ import { TrackerHostResourceAdapter } from '../../../adapters/projects-sessions/
 import { trackerHostLaunchPort, trackerRouteBackend } from './trackerHostLaunchPort';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
-import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
 import { trackerHostModelPolicy } from './trackerHostModelPick';
 import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
@@ -20,14 +19,15 @@ import type {
 	TrackerHostDispatchSettings,
 	TrackerHostRoute,
 	TrackerHostRouteItem,
+	TrackerHostRunnerOptions,
 	TrackerHostTarget
 } from './trackerHostLaunch.types';
 import { configuredTrackerProviderHold } from './trackerProviderHolds';
+import { spokeNucPermit } from './trackerHubPermits';
 import { trackerHostRunner } from './trackerHostRunner';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
-
 export function trackerHostLaunch(
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
@@ -39,11 +39,12 @@ export function trackerHostLaunch(
 		workerClient?: TrackerWorkerClient;
 		transcriptRoots?: readonly string[];
 		now?: () => number;
-		ladderConfig?: TrackerLadderConfig;
+		ladderConfig?: TrackerHostDispatchSettings['ladderConfig'];
 		hostResources?: TrackerHostResources;
+		nucPermit?: TrackerHostRunnerOptions['nucPermit'];
 	} = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
-	const { adapter } = effects;
+	const { adapter, nucPermit } = effects;
 	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
 	const node = canonicalNode(store.node, {});
 	const repositories = new Map(
@@ -56,6 +57,7 @@ export function trackerHostLaunch(
 		approvedRoute(item, repositories, node, opsWorkdir);
 	const tmux = trackerLaunchTmux(config, node, effects.tmuxExecutable);
 	const host = trackerHostRunner(store, driver, routeFor, {
+		nucPermit,
 		tmux,
 		legacyRunDirectory: config.legacyRunDirectory,
 		verifyCommand: (run) =>
@@ -80,7 +82,6 @@ export function trackerHostLaunch(
 		...hostDueSchedule(config, adapter)
 	};
 }
-
 function hostDueSchedule(config: TrackerHostLaunchConfig, adapter?: TrackerHostAdapterConfig) {
 	const [enabled, adapterDue] = [config.due !== false, adapter?.scheduleDue === true];
 	return {
@@ -88,7 +89,6 @@ function hostDueSchedule(config: TrackerHostLaunchConfig, adapter?: TrackerHostA
 		due: () => ({ enabled, paused: false, localDue: true, adapterDue })
 	};
 }
-
 function trackerLaunchTmux(config: TrackerHostLaunchConfig, node: string, configured?: string) {
 	const executable = configured ?? ('managed' in config ? config.managed.tmux : undefined);
 	return executable ? new TrackerTmuxAdapter({ executable, node }) : undefined;
@@ -201,10 +201,11 @@ export function configuredHostDispatch(
 	settings: TrackerHostDispatchSettings
 ) {
 	const { launch, watchdog, adapter, workerClient } = effects ?? {};
-	const { now, automaticEnabled, ladderConfig } = settings;
+	const { now, automaticEnabled, ladderConfig, links } = settings;
 	return launch
 		? trackerHostLaunch(store, launch, {
 				workerClient,
+				nucPermit: spokeNucPermit(store, links),
 				hostResources: effects?.hostResources,
 				automaticEnabled,
 				transcriptRoots: watchdog?.transcriptRoots,

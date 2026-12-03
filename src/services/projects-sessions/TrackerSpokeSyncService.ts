@@ -3,13 +3,13 @@ import { z } from 'zod';
 import type { TrackerWireValue } from './TrackerHubSyncService.types';
 import { TrackerSyncAuthService } from '../networking-security/TrackerSyncAuthService';
 import type {
+	TrackerSpokePermitScope,
 	TrackerSpokeOptions,
 	TrackerSpokePullResult,
 	TrackerSpokeRequest,
 	TrackerSpokeStore,
 	TrackerSpokePostBody
 } from './TrackerSpokeSyncService.types';
-
 const pushBatchSize = 500;
 
 export function trackerMetaKeys(prefix: string) {
@@ -77,7 +77,11 @@ export class TrackerSpokeSyncService {
 	}
 
 	/** A signed, parsed hub decision. Transport or response failures propagate to the owner. */
-	async permitDue(id: string, token: string, scope: 'due' | 'automatic' = 'due'): Promise<boolean> {
+	async permitDue(
+		id: string,
+		token: string,
+		scope: TrackerSpokePermitScope = 'due'
+	): Promise<boolean> {
 		const response = await this.#post('/sync/permit-' + scope, { id, token });
 		return duePermit.parse(response).allowed;
 	}
@@ -124,17 +128,13 @@ export class TrackerSpokeSyncService {
 		const pathAndQuery = `/sync/pull?since=${since}&wait=${this.#wait}`;
 		const response = await this.#request({ method: 'GET', pathAndQuery }, (this.#wait + 15) * 1000);
 		if (version !== this.#identityVersion) return { status: 'stale' };
-		const { ops, last, db_id, hub, due_policy } = decodeTrackerPullPage(response, since);
+		const page = decodeTrackerPullPage(response, since, this.#store.node);
+		const { ops, last, db_id, hub, due_policy } = page;
 		if (this.#acceptIdentity(db_id)) return { status: 'reset' };
 		// If the cursor write fails, the journal deduplicates the same operations on retry.
 		this.#store.applyOps(ops.map(({ seq: _remoteSequence, ...op }) => op));
 		this.#store.writeMeta({ [key]: String(last) });
-		return {
-			status: 'applied',
-			last,
-			hub,
-			...(due_policy !== undefined ? { duePolicy: due_policy } : {})
-		};
+		return appliedTrackerPage(last, hub, due_policy);
 	}
 
 	#acceptIdentity(dbId: string): boolean {
@@ -157,7 +157,6 @@ export class TrackerSpokeSyncService {
 		return cursor;
 	}
 }
-
 const identity = z.string().min(1);
 const duePermit = z.object({ allowed: z.boolean() });
 const telemetryResponse = z.object({
@@ -173,6 +172,7 @@ const pullPage = z.object({
 	last: sequence,
 	max: sequence,
 	due_policy: z.json().optional(),
+	journal_scope: z.literal('harness').optional(),
 	ops: z.array(
 		z.looseObject({
 			seq: sequence,
@@ -192,16 +192,27 @@ function decodeTrackerPushReceipt(reply: unknown): string {
 	return parsed.data.db_id;
 }
 
-function decodeTrackerPullPage(reply: unknown, since: number) {
+function decodeTrackerPullPage(reply: unknown, since: number, node: string) {
 	const parsed = pullPage.safeParse(reply);
 	if (!parsed.success) throw new TypeError('Invalid Tracker pull page');
 	const page = parsed.data;
+	const scoped = node === 'dcnuc3';
+	if (scoped !== (page.journal_scope === 'harness'))
+		throw new TypeError('Invalid Tracker pull journal scope');
 	let last = Math.min(since, page.max);
 	for (const { seq } of page.ops) {
 		if (seq <= since || seq <= last) throw new TypeError('Invalid Tracker pull page sequence');
 		last = seq;
 	}
-	if (last > page.max || last !== page.last)
+	if (page.last > page.max || (scoped ? page.last < last : page.last !== last))
 		throw new TypeError('Invalid Tracker pull page cursor');
 	return page;
+}
+
+function appliedTrackerPage(
+	last: number,
+	hub: string,
+	duePolicy?: TrackerWireValue
+): TrackerSpokePullResult {
+	return { status: 'applied', last, hub, ...(duePolicy !== undefined && { duePolicy }) };
 }
