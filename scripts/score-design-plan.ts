@@ -1,3 +1,4 @@
+// @harness-uid u_kkngllbxvw
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
@@ -27,7 +28,7 @@ export async function scoreDesignPlan(args: string[]) {
 		console.log(usage);
 		return;
 	}
-	if (!values.reference || !values.generated) throw new Error(usage);
+	if (!values.reference || !values.generated) throw new TypeError(usage);
 	const [ref, gen, matching] = await Promise.all([
 		artifact(values.reference),
 		artifact(values.generated),
@@ -35,7 +36,7 @@ export async function scoreDesignPlan(args: string[]) {
 	]);
 	const links = matching ? review.parse(matching.value) : undefined;
 	if (links && (links.referenceHash !== ref.hash || links.generatedHash !== gen.hash))
-		throw new Error('Correspondences belong to different input bytes');
+		throw new TypeError('Correspondences belong to different input bytes');
 	const expected = validateDesign(ref.value),
 		actual = readDesignRun(gen.value);
 	console.log(designReport(expected, actual.page, links ?? { parts: [], needs: [] }));

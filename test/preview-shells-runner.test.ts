@@ -25,8 +25,6 @@ const planned = (path: string) =>
 	}));
 const preview = (spec: string) =>
 	`ENTITY_PREVIEW_HOME=output/entity-preview bun x playwright test --config test/entityPreviewPlaywright.ts test/${spec}`;
-const plannedPreview = (spec: string) =>
-	spec === 'entity-preview-contract.spec.ts' ? `bun x playwright test test/${spec}` : preview(spec);
 const previews = readdirSync('packages/reports/test')
 	.filter((name) => /^entity-preview[\w-]*\.spec\.ts$/.test(name))
 	.sort();
@@ -89,7 +87,7 @@ test('every entity preview spec of the reports package is run by the config that
 	for (const spec of previews)
 		expect([spec, planned(`packages/reports/test/${spec}`)[0].command]).toEqual([
 			spec,
-			plannedPreview(spec)
+			preview(spec)
 		]);
 });
 

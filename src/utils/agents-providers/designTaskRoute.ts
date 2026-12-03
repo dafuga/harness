@@ -1,15 +1,7 @@
 // @harness-uid u_gs5pnxnxt4
+import type { DesignTier, DesignRouteChoice } from './designTaskRoute.types';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
-
-export type DesignTier = 'variant' | 'page' | 'core';
-
-export interface DesignRouteChoice {
-	tier: DesignTier;
-	spec: string;
-	retry: string[];
-	label: string;
-}
 
 const explicitTier =
 	/\bdesign[- ]tier\s*[:=]\s*(variant|simple|sonnet|page|flow|medium|opus|core|novel|new|fable)\b/i;
@@ -72,7 +64,7 @@ export function classifyDesignTier(item: TrackerModelItem): DesignTier {
 	return 'core';
 }
 
-export function designRouteChoice(
+export function designTaskRoute(
 	item: TrackerModelItem,
 	table: TrackerTaskTable = {}
 ): DesignRouteChoice {
@@ -85,3 +77,7 @@ export function designRouteChoice(
 	}
 	return { tier, spec: table.design ?? 'fable:high', retry: [], label: 'design' };
 }
+
+export type { DesignTier, DesignRouteChoice } from './designTaskRoute.types';
+
+export { designTaskRoute as designRouteChoice };

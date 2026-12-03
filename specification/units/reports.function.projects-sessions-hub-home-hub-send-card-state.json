@@ -1,0 +1,354 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-send-card-state",
+	"uid": "u_2xqt2fompp",
+	"kind": "function",
+	"title": "hubSendCardState",
+	"responsibility": "Derives Hub outgoing send-card view state, formats settled timestamps, validates HTTPS links, and commits or reverts inline draft edits before sending.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubSendCardState.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubSendCardState.types.ts"
+		],
+		"symbols": [
+			"verifiedHttpsLink",
+			"initialSendCardLocal",
+			"formatSettledTime",
+			"fieldsFor",
+			"deriveSendCardState",
+			"commitSend",
+			"undoChanges",
+			"SendCardPhase",
+			"SendCardLocalState",
+			"SendCardViewState",
+			"SendCommitResult",
+			"SendCardActions"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "verifiedHttpsLink.value",
+				"type": "string",
+				"required": false,
+				"description": "Optional raw URL string to validate as an HTTPS link."
+			},
+			{
+				"name": "initialSendCardLocal.draft",
+				"type": "HomeOutgoingDraft",
+				"required": true,
+				"description": "Outgoing draft used to seed the initial local editing state."
+			},
+			{
+				"name": "formatSettledTime.ms",
+				"type": "number",
+				"required": false,
+				"description": "Optional epoch timestamp in milliseconds for when a draft settled."
+			},
+			{
+				"name": "fieldsFor.draft",
+				"type": "HomeOutgoingDraft",
+				"required": true,
+				"description": "Outgoing draft whose channel metadata determines the editable fields payload."
+			},
+			{
+				"name": "fieldsFor.body",
+				"type": "string",
+				"required": true,
+				"description": "Edited message body text to pack into the outgoing draft fields."
+			},
+			{
+				"name": "deriveSendCardState.draft",
+				"type": "HomeOutgoingDraft",
+				"required": true,
+				"description": "Server outgoing draft record rendered by the send card."
+			},
+			{
+				"name": "deriveSendCardState.local",
+				"type": "SendCardLocalState",
+				"required": true,
+				"description": "Local unsaved editing and submission state for the send card."
+			},
+			{
+				"name": "commitSend.draft",
+				"type": "HomeOutgoingDraft",
+				"required": true,
+				"description": "Outgoing draft being saved and sent."
+			},
+			{
+				"name": "commitSend.local",
+				"type": "SendCardLocalState",
+				"required": true,
+				"description": "Mutable local send-card state tracking unsaved text and uncertain revisions."
+			},
+			{
+				"name": "commitSend.actions",
+				"type": "SendCardActions",
+				"required": true,
+				"description": "Edit and send callbacks invoked to persist changes and request delivery."
+			},
+			{
+				"name": "undoChanges.draft",
+				"type": "HomeOutgoingDraft",
+				"required": true,
+				"description": "Outgoing draft whose original message body is restored."
+			},
+			{
+				"name": "undoChanges.local",
+				"type": "SendCardLocalState",
+				"required": true,
+				"description": "Local send-card state cleared after reverting unsaved edits."
+			},
+			{
+				"name": "undoChanges.edit",
+				"type": "NonNullable<SendCardActions['edit']>",
+				"required": true,
+				"description": "Edit callback invoked to persist the reverted draft fields."
+			}
+		],
+		"outputs": [
+			{
+				"name": "verifiedHttpsLink",
+				"type": "string | undefined",
+				"description": "Normalized HTTPS URL string when valid, or undefined otherwise."
+			},
+			{
+				"name": "initialSendCardLocal",
+				"type": "SendCardLocalState",
+				"description": "Initial local editing state for a send card."
+			},
+			{
+				"name": "formatSettledTime",
+				"type": "string | undefined",
+				"description": "Short formatted time string for the settled timestamp, or undefined."
+			},
+			{
+				"name": "fieldsFor",
+				"type": "HomeOutgoingFields",
+				"description": "Editable outgoing draft field payload for the updated message body."
+			},
+			{
+				"name": "deriveSendCardState",
+				"type": "SendCardViewState",
+				"description": "Derived send-card phase, button labels, and disabled flags."
+			},
+			{
+				"name": "commitSend",
+				"type": "Promise<SendCommitResult>",
+				"description": "Outcome of saving any unsaved edits and requesting draft delivery."
+			},
+			{
+				"name": "undoChanges",
+				"type": "Promise<void>",
+				"description": "True when reverting the draft succeeded, or false if the edit call failed."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "verifiedHttpsLink",
+				"inputs": [
+					{
+						"name": "verifiedHttpsLink.value",
+						"type": "string",
+						"required": false,
+						"description": "Optional raw URL string to validate as an HTTPS link."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifiedHttpsLink",
+						"type": "string | undefined",
+						"description": "Normalized HTTPS URL string when valid, or undefined otherwise."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "initialSendCardLocal",
+				"inputs": [
+					{
+						"name": "initialSendCardLocal.draft",
+						"type": "HomeOutgoingDraft",
+						"required": true,
+						"description": "Outgoing draft used to seed the initial local editing state."
+					}
+				],
+				"outputs": [
+					{
+						"name": "initialSendCardLocal",
+						"type": "SendCardLocalState",
+						"description": "Initial local editing state for a send card."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "formatSettledTime",
+				"inputs": [
+					{
+						"name": "formatSettledTime.ms",
+						"type": "number",
+						"required": false,
+						"description": "Optional epoch timestamp in milliseconds for when a draft settled."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatSettledTime",
+						"type": "string | undefined",
+						"description": "Short formatted time string for the settled timestamp, or undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "fieldsFor",
+				"inputs": [
+					{
+						"name": "fieldsFor.draft",
+						"type": "HomeOutgoingDraft",
+						"required": true,
+						"description": "Outgoing draft whose channel metadata determines the editable fields payload."
+					},
+					{
+						"name": "fieldsFor.body",
+						"type": "string",
+						"required": true,
+						"description": "Edited message body text to pack into the outgoing draft fields."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fieldsFor",
+						"type": "HomeOutgoingFields",
+						"description": "Editable outgoing draft field payload for the updated message body."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "deriveSendCardState",
+				"inputs": [
+					{
+						"name": "deriveSendCardState.draft",
+						"type": "HomeOutgoingDraft",
+						"required": true,
+						"description": "Server outgoing draft record rendered by the send card."
+					},
+					{
+						"name": "deriveSendCardState.local",
+						"type": "SendCardLocalState",
+						"required": true,
+						"description": "Local unsaved editing and submission state for the send card."
+					}
+				],
+				"outputs": [
+					{
+						"name": "deriveSendCardState",
+						"type": "SendCardViewState",
+						"description": "Derived send-card phase, button labels, and disabled flags."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "commitSend",
+				"inputs": [
+					{
+						"name": "commitSend.draft",
+						"type": "HomeOutgoingDraft",
+						"required": true,
+						"description": "Outgoing draft being saved and sent."
+					},
+					{
+						"name": "commitSend.local",
+						"type": "SendCardLocalState",
+						"required": true,
+						"description": "Mutable local send-card state tracking unsaved text and uncertain revisions."
+					},
+					{
+						"name": "commitSend.actions",
+						"type": "SendCardActions",
+						"required": true,
+						"description": "Edit and send callbacks invoked to persist changes and request delivery."
+					}
+				],
+				"outputs": [
+					{
+						"name": "commitSend",
+						"type": "Promise<SendCommitResult>",
+						"description": "Outcome of saving any unsaved edits and requesting draft delivery."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "undoChanges",
+				"inputs": [
+					{
+						"name": "undoChanges.draft",
+						"type": "HomeOutgoingDraft",
+						"required": true,
+						"description": "Outgoing draft whose original message body is restored."
+					},
+					{
+						"name": "undoChanges.local",
+						"type": "SendCardLocalState",
+						"required": true,
+						"description": "Local send-card state cleared after reverting unsaved edits."
+					},
+					{
+						"name": "undoChanges.edit",
+						"type": "NonNullable<SendCardActions['edit']>",
+						"required": true,
+						"description": "Edit callback invoked to persist the reverted draft fields."
+					}
+				],
+				"outputs": [
+					{
+						"name": "undoChanges",
+						"type": "Promise<void>",
+						"description": "True when reverting the draft succeeded, or false if the edit call failed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubSendCardState.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubSendCardState.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

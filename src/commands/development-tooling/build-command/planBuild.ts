@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { PlanScope } from './planBuild.types';
 import { dirname } from 'node:path';
 import { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
 import { ExpectedCliError } from '../../../core/errors';
@@ -56,20 +57,6 @@ async function inventoryPlan(kind: BuildKind, name: string, root: string, base: 
 		scope,
 		entries
 	});
-}
-
-interface PlanScope {
-	kind: BuildKind;
-	name: string;
-	base: string;
-	source: string;
-	input?: string;
-	details?: Awaited<ReturnType<typeof buildPlanDetails>>;
-	approvedInput: boolean;
-	target: string;
-	declared: string[];
-	scope: Set<string>;
-	entries: ContractEntry[];
 }
 
 export function renderPlan(plan: PlanScope) {

@@ -1,5 +1,5 @@
 // @harness-uid u_e4ixbh3sxm
-import type { AppTheme, AppThemeRoot } from './appTheme.types';
+import type { AppTheme, AppThemeRoot } from './readAppTheme.types';
 
 /** Each device keeps its own choice here. Both app.html boot scripts read the same key. */
 export const appThemeKey: string = 'harness.theme';

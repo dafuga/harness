@@ -2854,6 +2854,11 @@
 			"unit": "function.projects-sessions-tracker-unattended-hold",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

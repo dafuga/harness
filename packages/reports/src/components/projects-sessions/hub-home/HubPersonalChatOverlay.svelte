@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_p9chatovly -->
+<!-- @harness-uid u_anrq6zmbvs -->
 <script lang="ts">
 	import '$reports/lib/styles/hub-home/personal-workspace.css';
 	import type { HomeOutgoingActions, HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';

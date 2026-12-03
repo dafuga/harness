@@ -1,4 +1,4 @@
-// @harness-uid u_kq3mzbt7ua
+// @harness-uid u_r4wnlxc2ye
 /** Which area the Hub shows: Work, Personal or both. Mirrors the Work/Personal switch's scope type. */
 export type HubScope = 'work' | 'personal' | 'both';
 

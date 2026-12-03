@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_p9bdview01 -->
+<!-- @harness-uid u_3h3m3whgtd -->
 <script lang="ts">
 	import '$reports/lib/styles/hub-home/personal-workspace.css';
 	import { filterByScope } from '$reports/lib/projects-sessions/hub-home/hubScope';

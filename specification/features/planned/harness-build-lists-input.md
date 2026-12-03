@@ -25,9 +25,9 @@ Build the open list named **Groceries** through `harness build page HubListDetai
 
 Daniel approved the designs on 1 December in Tracker item `rkvben` and assigned this single-list build in `p8ad25hax8`. The approved [Lists specification](https://github.com/dafuga/harness/blob/509ba4b81c548300bbe6e6f18ada0dc5884e3c2d/specification/features/planned/hub-lists.md) describes adding, ticking, editing, reordering, deleting, tracking and agent-kept rows. Resolve the following files under `designs/lists/` at that commit.
 
-| File                | Role in the open-list flow                                            | Git blob                                 |
-| ------------------- | --------------------------------------------------------------------- | ---------------------------------------- |
-| ListDesktop.html    | Groceries, progress, add field, Done, tracking and agent access       | bd3207a05cf340e38f492c41c2ba92e57d92cf08 |
+| File             | Role in the open-list flow                                      | Git blob                                 |
+| ---------------- | --------------------------------------------------------------- | ---------------------------------------- |
+| ListDesktop.html | Groceries, progress, add field, Done, tracking and agent access | bd3207a05cf340e38f492c41c2ba92e57d92cf08 |
 
 [Draft PR #703](https://github.com/dafuga/harness/pull/703) already contains the v1 list store, entry card, detail component and browser flow. Reference snapshot `fdd1a10f7a9a24fbb43ba8b2e2e7aac09e134a03`. Those units are absent from benchmark main `a9ffdafaba672fd75ee9776a1e99e1e427a36a49`. Resolve the owning units at the actual build base before generating code. Preserve their identities and original authorship. Coordinate integration with `683q5a` when the candidate still depends on that branch.
 
@@ -37,11 +37,11 @@ Keep Progress, Tracking and Agents that can add under the list detail page. They
 
 ## Contract input
 
-| Owner in #703                       | Input and expected result                                                                                                                                                                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HubListDetailPage`                 | Consume the selected list, item order, completion, tracking, access state and mutation callbacks. Render its heading, counts, To do and Done sections. Reflect successful changes after reopening.                                                |
-| `HubListItemRow`                    | Preserve item identity, authored text, attribution, order and timestamps. Enter saves, Escape cancels, Alt+Arrow reorders. Show the optimistic tick, its undo affordance and the subsequent move into Done.                                       |
-| `HubListDetailSidebar`              | Show progress, tracking, date/reminder and allowed agents on desktop. Make tracking reachable from the compact phone view.                                                                                                                        |
+| Owner in #703          | Input and expected result                                                                                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HubListDetailPage`    | Consume the selected list, item order, completion, tracking, access state and mutation callbacks. Render its heading, counts, To do and Done sections. Reflect successful changes after reopening.          |
+| `HubListItemRow`       | Preserve item identity, authored text, attribution, order and timestamps. Enter saves, Escape cancels, Alt+Arrow reorders. Show the optimistic tick, its undo affordance and the subsequent move into Done. |
+| `HubListDetailSidebar` | Show progress, tracking, date/reminder and allowed agents on desktop. Make tracking reachable from the compact phone view.                                                                                  |
 
 Use synthetic Groceries data with 12 items, 5 done and 7 to do, including Oat milk and Candles for Saturday added by Family at 18:36. Show the latest two completed items and expand the remaining three. Add two newline-separated items, tick one, undo, edit, cancel an edit, reorder, delete and undo within six seconds. Verify counts, persisted order, focus and attributions. Include an empty list, an all-done list, a long linked item, a read-only list and simple attribution. Keep 44 px phone controls and wrap long text.
 

@@ -1,0 +1,96 @@
+{
+	"schemaVersion": 1,
+	"id": "script.score-build-plan",
+	"uid": "u_3r3rtgtukp",
+	"kind": "script",
+	"title": "score-build-plan",
+	"responsibility": "Owns the score-build-plan build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/score-build-plan.ts"],
+		"symbols": ["scoreBuildPlan"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "scoreBuildPlan.args",
+				"type": "string[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "scoreBuildPlan",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "scoreBuildPlan",
+				"inputs": [
+					{
+						"name": "scoreBuildPlan.args",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "scoreBuildPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.score-build-plan-inputs",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.score-build-plan-report",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.score-build-plan-retries",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/score-build-plan.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/score-build-plan.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

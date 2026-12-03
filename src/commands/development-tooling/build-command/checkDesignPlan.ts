@@ -1,16 +1,9 @@
 // @harness-uid u_kw7hf3onif
+import type { CheckInput } from './checkDesignPlan.types';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
-import type { DesignPicture } from './designPlanPictures';
-type CheckInput = {
-	pictures: Omit<DesignPicture, 'bytes'>[];
-	main: { image: string }[];
-	shared: { image: string; decision: string; designMatch: string | null }[];
-	data: unknown[];
-	generation: { steps: { stage: string; costUsd: number }[]; costUsd: number };
-};
 export async function checkDesignPlan(run: string, plan: CheckInput, tableText: string) {
 	const order = [...new Set(plan.generation.steps.map((s) => s.stage))];
 	if (order.join(',') !== 'data,main,shared')

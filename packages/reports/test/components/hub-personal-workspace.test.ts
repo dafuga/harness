@@ -170,8 +170,8 @@ describe('hubPersonalWorkspace projection and assembly', () => {
 				personal,
 				actions,
 				open: () => {},
-				send: async () => ({ status: 'sent', messageId: 'm1' }),
-				receipt: async () => ({ status: 'sent', messageId: 'm1' })
+				send: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' }),
+				receipt: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' })
 			}
 		});
 		expect(body).toContain('MOCK');

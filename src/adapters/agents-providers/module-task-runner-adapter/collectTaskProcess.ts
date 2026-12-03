@@ -5,16 +5,14 @@ import type { TaskRunInput } from '../../../repositories/agents-providers/Module
 import type { TaskProcessResult } from '../ModuleTaskRunnerAdapter.types';
 import type { ProviderSessionAdapter } from '../ProviderSessionAdapter';
 import type { ProviderRequestGate } from './ProviderRequestGate';
+import type { CollectTaskOptions } from './collectTaskProcess.types';
 import { TaskOutputOverflowError, type TaskChild } from './taskProcess.types';
 import { processMonitor, killGroup } from './taskProcessMonitor';
 import { parsePositiveIntegerEnvironmentValue } from './taskProcess';
 
 const defaultCloseGraceMs = 2_000;
 
-export interface CollectTaskOptions {
-	gate?: ProviderRequestGate;
-	closeGraceMs?: number;
-}
+export type { CollectTaskOptions } from './collectTaskProcess.types';
 
 export function collectTaskProcess(
 	child: TaskChild,

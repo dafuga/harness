@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm';
 import postcss from 'postcss';
 import { expect, test } from 'vitest';
 import { appStyleTokensConfig as config } from '../../../src/configs/shared-primitives/appStyleTokensConfig';
-import { appThemeCanvas, appThemeKey } from '../../../src/utils/shared-primitives/appTheme';
+import { appThemeCanvas, appThemeKey } from '../../../src/utils/shared-primitives/readAppTheme';
 
 const root = resolve(import.meta.dirname, '../../../../..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');

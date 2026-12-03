@@ -4,8 +4,8 @@
 	"uid": "u_prfhm7q2kd",
 	"kind": "component",
 	"title": "HubHomePreference",
-	"responsibility": "Owns the HubHomePreference Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays an active model provider preference banner while the current timestamp precedes the preference expiration.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -18,24 +18,27 @@
 		"symbols": ["HubHomePreference"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomePreference.preference",
 				"type": "HomeProviderPreference",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional temporary provider preference specifying the provider and ISO expiration timestamp. Defaults to undefined."
 			},
 			{
 				"name": "HubHomePreference.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in epoch milliseconds checked against the preference expiration."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomePreference",
-				"type": "markup"
+				"type": "markup",
+				"description": "Status paragraph describing the active Gemini or Claude provider preference until expiration, or empty markup when expired or omitted."
 			}
 		],
 		"errors": [],

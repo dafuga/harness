@@ -1,0 +1,131 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-build-design-input-read-approved-build-design",
+	"uid": "u_uyj3daq7by",
+	"kind": "command",
+	"title": "readApprovedBuildDesign",
+	"responsibility": "Owns the readApprovedBuildDesign command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/commands/development-tooling/build-design-input/readApprovedBuildDesign.ts",
+			"src/commands/development-tooling/build-design-input/readApprovedBuildDesign.types.ts"
+		],
+		"symbols": ["readApprovedBuildDesign", "BuildDesignDecision", "ResolveBuildDesignDecision"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "readApprovedBuildDesign.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readApprovedBuildDesign.inputPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readApprovedBuildDesign.resolveApproval",
+				"type": "ResolveBuildDesignDecision",
+				"required": true
+			},
+			{
+				"name": "readApprovedBuildDesign.buildRevision",
+				"type": "string",
+				"required": false,
+				"default": "HEAD"
+			}
+		],
+		"outputs": [
+			{
+				"name": "readApprovedBuildDesign",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readApprovedBuildDesign",
+				"inputs": [
+					{
+						"name": "readApprovedBuildDesign.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readApprovedBuildDesign.inputPath",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readApprovedBuildDesign.resolveApproval",
+						"type": "ResolveBuildDesignDecision",
+						"required": true
+					},
+					{
+						"name": "readApprovedBuildDesign.buildRevision",
+						"type": "string",
+						"required": false,
+						"default": "HEAD"
+					}
+				],
+				"outputs": [
+					{
+						"name": "readApprovedBuildDesign",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/build-design-input/readApprovedBuildDesign.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/build-design-input/readApprovedBuildDesign.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

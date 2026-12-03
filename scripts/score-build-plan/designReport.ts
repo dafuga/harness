@@ -1,3 +1,5 @@
+// @harness-uid u_ezclybsfl6
+import type { Score } from './designReport.types';
 import { compareDesign } from './designComparison';
 import type { Design, Review } from './designInputs';
 
@@ -11,7 +13,6 @@ function table(headers: string[], rows: (string | number)[][]) {
 	return [line(headers), line(headers.map(() => '---')), ...rows.map(line)].join('\n');
 }
 const dash = '—';
-type Score = ReturnType<typeof compareDesign>;
 function counts(score: Score, ref: Design, gen: Design, scope: 'main' | 'shared') {
 	const eligible = (p: Design['parts'][number], page: Design) =>
 		p.scope === scope && p.name !== page.root;
@@ -55,17 +56,37 @@ function dataRows(s: Score) {
 	for (const p of s.needs.extra) rows.push([dash, p.name, p.description, 'Extra']);
 	return rows;
 }
-export function designReport(ref: Design, gen: Design, review: Review) {
-	const s = compareDesign(ref, gen, review);
+function cropSummary(s: Score, referenceCount: number) {
 	const locations = s.visual.flatMap((m) => (m.iou === undefined ? [] : [m.iou]));
 	const average = locations.length
 		? (locations.reduce((a, b) => a + b, 0) / locations.length).toFixed(3)
 		: dash;
+	return (
+		'Mean crop IoU ' +
+		average +
+		' over ' +
+		locations.length +
+		' of ' +
+		referenceCount +
+		' reference parts. Geometry is comparable only on the same artboard and blob.'
+	);
+}
+function librarySummary(s: Score, ref: Design) {
 	const required = ref.parts.filter((p) => p.scope === 'shared' && p.action === 'reuse');
 	const correct = s.visual.filter(
 		(m) =>
 			m.ref.scope === 'shared' && m.gen.scope === 'shared' && m.ref.action === 'reuse' && m.decision
 	);
+	return (
+		'Named library reuse found: ' +
+		correct.length +
+		'/' +
+		required.length +
+		'. Generated extras are measured against the desktop reference; some may be appropriate for the other supplied artboards.'
+	);
+}
+export function designReport(ref: Design, gen: Design, review: Review) {
+	const s = compareDesign(ref, gen, review);
 	const differences = [
 		...s.edges.missed.map((x) => ['Missed', x]),
 		...s.edges.extra.map((x) => ['Extra', x])
@@ -86,11 +107,7 @@ export function designReport(ref: Design, gen: Design, review: Review) {
 		'',
 		'The main-step counts exclude the full-page row supplied by the renderer. Names and documented design correspondences identify parts. A data field can serve more than one need. Library agreement requires the same reuse decision and the named library component when one is specified. The denominator includes matched parts with a reference decision.',
 		'',
-		'Named library reuse found: ' +
-			correct.length +
-			'/' +
-			required.length +
-			'. Generated extras are measured against the desktop reference; some may be appropriate for the other supplied artboards.',
+		librarySummary(s, ref),
 		'',
 		'## Parts and picture overlap',
 		'',
@@ -106,13 +123,7 @@ export function designReport(ref: Design, gen: Design, review: Review) {
 			visualRows(s)
 		),
 		'',
-		'Mean crop IoU ' +
-			average +
-			' over ' +
-			locations.length +
-			' of ' +
-			ref.parts.length +
-			' reference parts. Geometry is comparable only on the same artboard and blob.',
+		cropSummary(s, ref.parts.length),
 		'',
 		'## Data needs',
 		'',

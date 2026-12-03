@@ -1,3 +1,4 @@
+// @harness-uid u_pytstqrdis
 import { z } from 'zod';
 
 const label = z.string().trim().min(1);
@@ -22,16 +23,13 @@ export const design = z.object({
 	parts: z.array(part),
 	needs: z.array(concept)
 });
-const match = z.object({ reference: label, generated: label, reason: label });
+export const match = z.object({ reference: label, generated: label, reason: label });
 export const review = z.object({
 	referenceHash: label,
 	generatedHash: label,
 	parts: z.array(match),
 	needs: z.array(match)
 });
-export type Design = z.infer<typeof design>;
-export type Match = z.infer<typeof match>;
-export type Review = Pick<z.infer<typeof review>, 'parts' | 'needs'>;
 export function key(name: string) {
 	return name.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
 }
@@ -39,14 +37,14 @@ export function validateDesign(raw: unknown) {
 	const page = design.parse(raw);
 	for (const rows of [page.parts, page.needs]) {
 		const names = new Set(rows.map((r) => key(r.name)));
-		if (names.size !== rows.length) throw new Error('Duplicate design concept name');
+		if (names.size !== rows.length) throw new TypeError('Duplicate design concept name');
 	}
 	if (!page.parts.some((r) => r.scope === 'main' && r.name === page.root))
-		throw new Error('Unknown design root');
+		throw new TypeError('Unknown design root');
 	const names = new Set(page.parts.map((r) => key(r.name)));
 	for (const row of page.parts)
 		for (const used of row.uses)
-			if (!names.has(key(used))) throw new Error('Unknown design part in uses: ' + used);
+			if (!names.has(key(used))) throw new TypeError('Unknown design part in uses: ' + used);
 	return page;
 }
 
@@ -80,12 +78,12 @@ export function readDesignRun(value: unknown) {
 	const all = [...result.main, ...result.shared];
 	const pictures = new Map(result.pictures.map((p) => [p.file, p]));
 	if (pictures.size !== result.pictures.length)
-		throw new Error('Duplicate design picture filename');
+		throw new TypeError('Duplicate design picture filename');
 	const shared = new Set(result.shared.map((p) => p.name));
 	const names = new Set(all.map((p) => p.name));
 	for (const p of all)
 		for (const caller of p.usedBy)
-			if (!names.has(caller)) throw new Error('Unknown caller in design receipt: ' + caller);
+			if (!names.has(caller)) throw new TypeError('Unknown caller in design receipt: ' + caller);
 	const parts = all.map((p) => ({
 		name: p.name,
 		description: p.description,
@@ -108,3 +106,5 @@ export function readDesignRun(value: unknown) {
 		library: inputs.library.map((p) => p.name)
 	};
 }
+
+export type { Design, Match, Review } from './designInputs.types';
