@@ -2,6 +2,9 @@
 	import { setContext, onDestroy, untrack } from 'svelte';
 	import { Controls, SvelteFlow, type Edge, type Node } from '@xyflow/svelte';
 	import { key } from '../../../../../hub/src/utils/browserContext';
+	import type { HostedBrowser } from '../../../../../hub/src/utils/development-tooling/browserContext';
+	import { provideHubHomeSource } from '../../../../../hub/src/components/projects-sessions/hubHomeSource.svelte';
+	import { provideHomeCosChat } from '../../../../src/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import {
 		nativeAccountContext,
 		remoteContext
@@ -84,6 +87,15 @@
 	);
 	let flowEdges = $state.raw<Edge[]>([]);
 	setContext(key, fixture.hub);
+	if (
+		id === 'hub.page.root' ||
+		id === 'hub.component.projects-sessions-hub-home' ||
+		id === 'hub.component.projects-sessions-hub-agent-dock'
+	) {
+		const browser = fixture.hub as unknown as HostedBrowser;
+		const home = provideHubHomeSource(browser, () => browser.session.actor?.id);
+		provideHomeCosChat(home.refresh);
+	}
 	setContext(remoteContext, fixture.remote);
 	if (id === 'desktop.page.tracker')
 		setContext<NativeAccountContext>(nativeAccountContext, {

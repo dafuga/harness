@@ -3,6 +3,8 @@
 	import type { ProjectSnapshot } from '../../../../../desktop/src/models/development-tooling/Desktop.types';
 	import type { ProjectSummary } from 'collaboration';
 	import type { SendHomeChat } from '../../../../src/components/projects-sessions/hub-home/hubHomeView.types';
+	import type { HomeOutgoingDraft } from '../../../../src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
+	import { reminderGroups } from '../../../../src/lib/projects-sessions/hub-home/reminderGroups';
 	import HubHomeRow from '../../../../src/components/projects-sessions/hub-home/HubHomeRow.svelte';
 	import { browserContext } from '../../../../../hub/src/utils/development-tooling/browserContext';
 	import { catalogHomeView, catalogWorkProject } from './hubHomeCatalogData';
@@ -18,10 +20,39 @@
 	let list = $state<ProjectSummary[]>([]);
 	let snapshots = $state<Record<string, ProjectSnapshot>>({});
 	const view = $derived({ ...catalogHomeView, projects: list, projectSnapshots: snapshots });
-	const name = $derived(id.replace('hub.component.projects-sessions-hub-', ''));
+	const name = $derived(
+		id.replace(
+			/^(hub\.component\.projects-sessions|reports\.component\.projects-sessions-hub-home)-hub-/,
+			''
+		)
+	);
 	const noop = () => {};
 	const send: SendHomeChat = async ({ id }) => ({ id, status: 'sent' });
 	const receipt = async (id: string) => ({ id, status: 'sent' as const });
+	const draft: HomeOutgoingDraft = {
+		id: 'friday-schedule',
+		revision: 1,
+		status: 'draft',
+		delivery: 'idle',
+		message: {
+			channel: 'gmail',
+			account: 'studio@example.test',
+			to: ['morgan@example.test'],
+			cc: [],
+			subject: 'Friday production schedule',
+			body: 'Hi Morgan, could you confirm the Friday delivery window before noon?'
+		}
+	};
+	const now = catalogHomeView.now;
+	const workReminders = reminderGroups(catalogReminders, (reminder) => reminder)[0];
+	const newReminder = {
+		scope: 'work',
+		date: '2026-11-20',
+		onSubmit: async () => {},
+		onClose: noop
+	};
+	const alerts = { overloaded: 0, needsYou: 1, remindersDue: 1 };
+	const usage = [{ id: 'codex', name: 'Codex', tokens: '12K', share: '100%', fill: 100 }];
 	const ask = {
 		itemId: 'example1',
 		agentId: 'cos',
@@ -111,6 +142,39 @@
 		'home-quota': { quota: view.quota, now: view.now, connected: true, reload: noop },
 		'home-quota-pills': { subscriptions: view.quota, now: view.now },
 		'home-reminder': { reminder: catalogReminders[0], now: view.now, send, receipt },
+		'home-reminder-detail': {
+			reminder: catalogReminders[0],
+			title: catalogReminders[0].title,
+			now,
+			busy: false,
+			status: '',
+			actions: true,
+			tap: noop,
+			close: noop
+		},
+		'home-reminder-group': { group: workReminders, now, send, receipt },
+		'home-preference': {
+			preference: { provider: 'gemini', until: new Date(now + 3_600_000).toISOString() },
+			now
+		},
+		'home-outgoing-draft-card': { draft, send: noop, discard: noop, edit: noop },
+		'home-outgoing-draft-editor': { draft, save: noop, close: noop },
+		'home-usage': { view },
+		'home-usage-list': { title: 'By model', rows: usage },
+		'new-agent-dialog': { open: true, onSubmit: async () => {}, onClose: noop },
+		'new-reminder-dialog': newReminder,
+		'pages-shell': {
+			activePage: 'home',
+			scope: 'both',
+			alerts,
+			onNavigate: noop,
+			onScopeChange: noop
+		},
+		'home-dashboard': {
+			scope: 'both',
+			tiles: [{ id: 'work', label: 'Open tasks', work: 3, personal: 1 }]
+		},
+		'scope-switch': { scope: 'both', onChange: noop },
 		'home-reminders': { reminders: catalogReminders, now: view.now, send, receipt },
 		'home-row': { title: 'Review the export columns', meta: 'Atlas · 2h ago' },
 		'home-schedule': { runs: view.schedule, now: view.now, connected: true },

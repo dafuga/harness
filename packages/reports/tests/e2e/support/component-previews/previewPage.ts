@@ -2,7 +2,7 @@ import { isHubHomePreview } from './hubHomeCatalogData';
 import { allStatesSnapshot, NOW } from '../projectOverviewFixture';
 import { previewMountMarkup } from './previewMountMarkup';
 import { recordPreviewCapture } from './recordPreviewCapture';
-import { captureClip, usesNativePopup } from './previewCapturePolicy';
+import { captureClip, requiresCapture, usesNativePopup } from './previewCapturePolicy';
 import { routeShellCatalog } from './shellCatalogRoutes';
 import type { PreviewCaptureTarget } from './previewPage.types';
 import { expect, type Locator, type Page } from '@playwright/test';
@@ -145,9 +145,11 @@ async function readyRoute(page: Page, id: string) {
 	if (id === 'hub.page.projects-project-id-harness-path')
 		await expect(page.getByRole('heading', { name: 'Pages', exact: true })).toBeVisible();
 	if (id === 'hub.page.projects-project-id-members')
-		await expect(
-			page.getByRole('cell', { name: 'ada@example.invalid', exact: true })
-		).toBeVisible();
+		await expect(page.getByText('ada@example.invalid', { exact: true })).toBeVisible();
+	if (id === 'hub.page.projects')
+		await expect(page.getByRole('link', { name: 'Northstar Store', exact: true })).toBeVisible();
+	if (id === 'hub.component.projects-sessions-delivered-features')
+		await expect(page.getByText('Review the order export', { exact: true })).toBeVisible();
 	if (['hub.page.root', 'hub.component.projects-sessions-hub-home'].includes(id))
 		await expect(page.getByRole('heading', { name: hubHeadline })).toBeVisible();
 	else if (isHubHomePreview(id))
@@ -159,13 +161,12 @@ const publicDownloadPreview = new Set([
 ]);
 const overviewPreviews = new Set([
 	'desktop.page.projects',
-	'hub.page.projects',
 	'hub.page.tracker-overview',
 	'reports.page.harness-projects'
 ]);
 
 async function routeProjectOverview(page: Page, id: string) {
-	if (overviewPreviews.has(id) && id !== 'desktop.page.projects') {
+	if ((overviewPreviews.has(id) || id === 'hub.page.projects') && id !== 'desktop.page.projects') {
 		const path = id === 'reports.page.harness-projects' ? 'project-overview' : 'tracker-overview';
 		await page.route(`**/api/${path}`, (route) => route.fulfill({ json: allStatesSnapshot() }));
 	}
@@ -194,7 +195,8 @@ export async function capturePreview(
 	await assertPreviewCaptureState(page.locator(`[data-preview-unit="${id}"]`), id, interaction);
 	await settlePreviewAudio(page.locator(`[data-preview-unit="${id}"]`), id, variant);
 	await frameDesktopCapture(page, id);
-	if (!evidenceRequested() && !process.env.COMPONENT_PREVIEW_SHOTS && !nativeOpen) return;
+	if (!evidenceRequested() && !process.env.COMPONENT_PREVIEW_SHOTS && !requiresCapture(id, variant))
+		return;
 	const bounds = await previewCaptureBounds(page, id, variant);
 	// A native popup is captured from the visible viewport, so its declared bounds stop there.
 	const clip = captureClip(page, bounds, nativeOpen);

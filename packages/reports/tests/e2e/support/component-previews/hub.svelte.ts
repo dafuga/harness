@@ -84,6 +84,8 @@ export function hubPreview(id: string, shown: ProjectSnapshot) {
 
 function hubCases(): PreviewCases {
 	return {
+		'hub.component.projects-sessions-delivered-features': { project: 'Northstar Store' },
+		'hub.component.projects-sessions-hub-agent-dock': {},
 		'hub.component.account-menu': { projectId: project.id },
 		...hubDesignCases(project.id),
 		'hub.component.accounts-access-linked-computers': {},

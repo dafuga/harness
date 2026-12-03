@@ -12,7 +12,11 @@ import { previewAnswerOptions } from './shared';
 
 const prefix = 'hub.component.projects-sessions-hub-';
 export function isHubHomePreview(id: string) {
-	return id.startsWith(prefix + 'home') || id === prefix + 'quota-subscription';
+	return (
+		id.startsWith(prefix + 'home') ||
+		id === prefix + 'quota-subscription' ||
+		id.startsWith('reports.component.projects-sessions-hub-home-hub-')
+	);
 }
 
 const catalogAsk = {
