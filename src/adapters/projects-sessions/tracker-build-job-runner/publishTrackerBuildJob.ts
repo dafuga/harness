@@ -25,7 +25,9 @@ const designReceipt = z.object({
 	status: z.literal('review'),
 	page: z.string(),
 	canvas: z.string().regex(/^(?:designs\/)?[a-z\d][a-z\d-]{0,63}$/i),
-	pictures: z.array(z.string()).max(24)
+	base: z.object({ revision: z.string() }),
+	pictures: z.array(z.string()).min(1).max(24),
+	diffs: z.array(z.string()).max(24).optional()
 });
 
 export async function publishTrackerBuildJob(
@@ -94,12 +96,15 @@ async function publishDesign(
 ) {
 	const receipt = designReceipt.parse(value);
 	if (receipt.page !== job.page) throw new Error('Design receipt does not match the approved page');
+	if (receipt.base.revision !== job.design.commit)
+		throw new Error('Design receipt does not match the approved design revision');
 	const folder = receipt.canvas.startsWith('designs/')
 		? receipt.canvas
 		: 'designs/' + receipt.canvas;
+	const pictures = [...new Set([...(receipt.diffs ?? []), ...receipt.pictures])].slice(0, 24);
 	const root = await realpath(git.root);
 	const paths = await Promise.all(
-		receipt.pictures.map(async (picture) => {
+		pictures.map(async (picture) => {
 			const file = await realpath(isAbsolute(picture) ? picture : join(root, picture));
 			const path = relative(root, file);
 			if (path.startsWith('..' + sep) || isAbsolute(path) || !path.endsWith('.png'))
