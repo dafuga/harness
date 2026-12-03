@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "GameSettingsPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Game settings: View settings dialog, desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Game settings: View settings sheet (phone)"
+		}
+	]
+}
