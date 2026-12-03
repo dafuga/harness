@@ -1,0 +1,61 @@
+{
+	"name": "sbk6ze-phone-rows",
+	"goal": "The contract stage reads the approved phone artboard and the shared tester judges the page at the phone size, sideways scroll included",
+	"createdAt": "2026-12-03T10:28:14.838Z",
+	"updatedAt": "2026-12-03T10:42:54.208Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:42:11.204Z",
+			"evidence": "Run 114 clone proof-look2 ended BUILT 36/36 while the page at 390 wide was the desktop layout stacked and 399px wide (9px sideways scroll, 'Add an agent' past the edge). The approved phone artboard (ListPhone.html, 390x844) shows a back button, the title, '5 of 12 done', date and On Home chips, the items and the add field at the bottom. Expected: the build fixes that artboard's rows for the page and the tester judges them at 390 wide and refuses a sideways scroll."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:42:54.208Z",
+			"evidence": "judgePart looked at sections and pages at 390x844 and judged nothing there ('rows and order were not judged: the plan lists no elements for the phone artboard'); no contract-stage case had a phone artboard (planLookArtboard approved the desktop file only) and no tester case measured the document width. Strengthened: planLookArtboard approves a phone artboard drawn over a covered tab bar, build-judge.e2e reads its rows and what it leaves out, part-tester-phone states the sights per size through judgePart, part-tester-look.e2e has a 420px wide section and a part with phone rows in Chromium, build-look-brief reads the worker's phone block."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

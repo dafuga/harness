@@ -25,6 +25,25 @@ body { margin: 0; font: 14px/20px sans-serif; }
 <a class="add" href="#add">Add an agent</a><i class="switch" role="switch" aria-label="Show on Home"></i>
 <div><a href="#more">Show 3 more</a></div></section></body></html>`;
 
+/**
+ * The phone artboard of the same page, a layout of its own: a back link and the heading on one
+ * line, the struck item, and the field with its button at the bottom. No agent chip, no switch
+ * and no footer link. The page is a full screen drawn over the app's tab bar, as the real one is.
+ */
+export const phoneArtboard = `<!doctype html><html><head><meta name="artboard-size" content="390x844" />
+<style>
+body { margin: 0; font: 14px/20px sans-serif; }
+.tabs { position: absolute; inset: auto 0 0 0; height: 48px; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
+.bar { display: flex; gap: 8px; padding: 12px; }
+.struck { text-decoration: line-through; }
+ul { flex: 1; }
+</style></head><body><nav class="tabs"><a href="#home">Home</a></nav>
+<main class="screen"><header class="bar"><a href="#back" aria-label="Back">&lsaquo;</a><h1>Done</h1></header>
+<ul><li><b class="struck">Bread</b></li></ul>
+<form class="bar"><input aria-label="New item" placeholder="Add an item" /><button>Add</button></form></main></body></html>`;
+const phone = 'designs/lists/ListPhone.html';
+
 const part = (name: string, usedBy: string[]) => ({ name, description: name, usedBy, image: null });
 
 /** The crop roots of that artboard's plan: a card, and a part cropped at its two ends. */
@@ -39,16 +58,26 @@ const visual = [
  * and recorded in designs/pages, and the plan's element tree is read from it by the plan's own
  * script on this computer, so the same file renders to the same rectangles whatever its fonts.
  */
-export async function planLookArtboard(root: string): Promise<PublishedPlan> {
+export async function planLookArtboard(
+	root: string,
+	design = { phone: true }
+): Promise<PublishedPlan> {
 	const git = (...args: string[]) => String(execFileSync('git', args, { cwd: root })).trim();
 	mkdirSync(join(root, dirname(artboard)), { recursive: true });
 	writeFileSync(join(root, artboard), lookArtboard);
-	git('add', artboard);
+	writeFileSync(join(root, phone), phoneArtboard);
+	git('add', artboard, phone);
 	git('commit', '-q', '-m', 'feat: the approved list design');
-	const board = { name: 'A list', path: artboard, blob: git('rev-parse', `HEAD:${artboard}`) };
+	const blob = (path: string) => git('rev-parse', `HEAD:${path}`);
+	const board = { name: 'A list', path: artboard, blob: blob(artboard) };
+	const small = { name: 'A list on iPhone', path: phone, blob: blob(phone) };
 	const approved = {
 		...{ version: 1, page, decision: 'approved', approvalItem: 'sbk6zejn71' },
-		...{ revision: git('rev-parse', 'HEAD'), artboards: [board], library: [] }
+		...{
+			revision: git('rev-parse', 'HEAD'),
+			artboards: design.phone ? [board, small] : [board],
+			library: []
+		}
 	};
 	mkdirSync(join(root, 'designs/pages'), { recursive: true });
 	writeFileSync(join(root, `designs/pages/${page}.json`), JSON.stringify(approved));
@@ -60,7 +89,11 @@ export async function planLookArtboard(root: string): Promise<PublishedPlan> {
 	writeFileSync(join(root, realPlanFolder, 'check.json'), JSON.stringify({ visual }));
 	return {
 		...{ name: page, folder: realPlanFolder, designRevision: approved.revision },
-		...{ approvalItem: approved.approvalItem, artboards: [artboard], data: [] },
+		...{
+			approvalItem: approved.approvalItem,
+			artboards: design.phone ? [artboard, phone] : [artboard],
+			data: []
+		},
 		main: [part(page, []), part('Done card', [page])],
 		shared: [part('Done ends', ['Done card'])]
 	};

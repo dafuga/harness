@@ -79,6 +79,7 @@ describe('fixing the judge of a build', () => {
 const fixedRows = () =>
 	JSON.parse(readFileSync(join(workspace.root, rows), 'utf8')) as {
 		look?: string;
+		phone?: string;
 		parts: Record<string, unknown>[];
 	};
 const named = (fixed: ReturnType<typeof fixedRows>, name: string) =>
@@ -118,6 +119,52 @@ describe('the look facts of a build, read again from the approved artboard', () 
 		// The page has no crop: its boxes come from the whole artboard, and it paints nothing.
 		expect(named(fixed, 'HubListDetailPage').surfaces).toMatchObject([{ id: 'e1' }]);
 		expect(named(fixed, 'HubListDetailPage').paints).toBeUndefined();
+	}, 120_000);
+});
+
+describe('the phone facts of a build, read from the approved phone artboard', () => {
+	afterEach(() => workspace?.remove());
+
+	test('the page gets the rows of the approved phone artboard, and what it leaves out', async () => {
+		// Run 114: the page at 390 wide was the desktop layout stacked; no row came from the phone.
+		workspace = partTesterWorkspace();
+		const plan = await planLookArtboard(workspace.root);
+		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
+		const fixed = fixedRows();
+		const phone = named(fixed, 'HubListDetailPage').phone as {
+			rows: { id: string; kind: string; role?: string; value: string; box: { y: number } }[];
+			absent: string[];
+		};
+		expect(phone).toMatchObject({ width: 390, height: 844 });
+		expect(phone.rows.map(({ id, kind, role, value }) => [id, role ?? kind, value])).toEqual([
+			['p1', 'text', 'Done'],
+			['p2', 'text', 'Bread'],
+			['p3', 'text', 'Add'],
+			['p4', 'text', 'Add an item'],
+			['p5', 'button', 'Back'],
+			['p6', 'textbox', 'New item'],
+			['p3', 'button', 'Add']
+		]);
+		// The tab bar under the full-screen page is in the markup and covered: a person never sees it.
+		expect(JSON.stringify(phone.rows)).not.toContain('Home');
+		// Boxes are the phone artboard's own: the heading above the item, the item above the field.
+		const y = (id: string) => phone.rows.find((row) => row.id === id)!.box.y;
+		expect(y('p1')).toBeLessThan(y('p2'));
+		expect(y('p2')).toBeLessThan(y('p4'));
+		// The agent chip, the switch and the footer link of the desktop artboard are not on the phone.
+		expect(phone.absent).toEqual(['e6', 'e7', 'e9']);
+		expect(fixed.phone).toBeUndefined();
+		expect(named(fixed, 'Done card').phone).toBeUndefined();
+	}, 120_000);
+
+	test('a design without a phone artboard fixes no phone rows and says why', async () => {
+		workspace = partTesterWorkspace();
+		const plan = await planLookArtboard(workspace.root, { phone: false });
+		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
+		const fixed = fixedRows();
+		expect(fixed.phone).toBe('the approved design has no phone artboard');
+		expect(JSON.stringify(fixed.parts)).not.toContain('"phone"');
+		expect(named(fixed, 'Done card').surfaces).toMatchObject([{ id: 'e1' }]);
 	}, 120_000);
 });
 

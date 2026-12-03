@@ -24,6 +24,14 @@ const brief = (fixed: object) =>
 		rows: { part: part.name, ...fixed } as never
 	}).instructions;
 
+const whole = built.parts.find(({ kind }) => kind !== 'component')!;
+/** The brief of a section or page whose rows the build fixed with these facts. */
+const pageBrief = (fixed: object) =>
+	buildTaskInput(plan, built, whole, {
+		...{ module: 'hub.part', judge },
+		rows: { part: whole.name, ...fixed } as never
+	}).instructions;
+
 describe('what a worker is told of the look the shared tester judges', () => {
 	test('struck texts, dashed and filled controls, painted colours and boxes, in plain words', () => {
 		const told = brief({
@@ -67,5 +75,34 @@ describe('what a worker is told of the look the shared tester judges', () => {
 		const older = [row('text', 'e77', 'To do'), row('link', 'e68', 'Edit list')];
 		expect(brief({ rows: older })).not.toContain('Look, read from the approved design');
 		expect(brief({ rows: older })).toContain('- e68 link "Edit list"');
+	});
+});
+
+describe('what a worker is told of the phone size', () => {
+	test('the page is told the rows of the phone artboard and what it leaves out', () => {
+		const at = (x: number, y: number) => ({ x, y, width: 60, height: 20 });
+		const phone = {
+			...{ width: 390, height: 844, absent: ['e68'] },
+			rows: [
+				{ id: 'p1', kind: 'text', value: '5 of 12 done', box: at(290, 110) },
+				{ id: 'p4', kind: 'control', role: 'button', value: 'Add', box: at(294, 740) }
+			]
+		};
+		const rows = [row('text', 'e77', 'To do'), row('link', 'e68', 'Edit list')];
+		const told = pageBrief({ rows, phone });
+		expect(told).toContain(
+			[
+				'Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):',
+				'- text "5 of 12 done" (p1) at 290,110, 60x20px',
+				'- button "Add" (p4) at 294,740, 60x20px',
+				'It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):',
+				'- link "Edit list" (e68)',
+				'At 390px wide nothing may be wider than the screen'
+			].join('\n')
+		);
+		// A section has no phone rows of its own, but it must fit the phone; a component is not told.
+		expect(pageBrief({ rows })).toContain('At 390px wide nothing may be wider than the screen');
+		expect(pageBrief({ rows })).not.toContain('Phone, read from the approved phone artboard');
+		expect(brief({ rows })).not.toContain('At 390px wide');
 	});
 });

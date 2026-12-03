@@ -137,6 +137,54 @@ describe('the look of a part against the approved artboard', () => {
 	}, 180_000);
 });
 
+describe('a section at the phone size', () => {
+	test('a section wider than the phone cannot pass: a person would scroll sideways', async () => {
+		// Run 114: the built page was 399px wide at 390; nothing judged the width of the document.
+		const wide = await judged('done', 'done-wide', { wide: true });
+		const sideways = { check: 'phone', viewport: '390x844', row: expect.stringContaining(folder) };
+		expect(wide).toMatchObject({
+			exit: 1,
+			failures: [{ ...sideways, expected: 'no sideways scroll at 390px wide' }]
+		});
+		expect(wide.failures[0].seen).toMatch(/^the page is 4\d\dpx wide: ".+" ends at x 4\d\d$/);
+	}, 180_000);
+});
+
+describe('a part with the rows of the approved phone artboard', () => {
+	test('what the phone artboard shows must be shown at 390 wide, and what it leaves out must not', async () => {
+		// Run 114: at 390 wide the page was the desktop stack; no row of the phone artboard was fixed.
+		const fixed = realLookRows() as { parts: { part: string }[]; page: object[] };
+		const at = (y: number) => ({ x: 16, y, width: 60, height: 20 });
+		const phone = {
+			...{ width: 390, height: 844, absent: ['e195'] },
+			rows: [
+				{ id: 'p1', kind: 'text', value: 'Done', box: at(600) },
+				{ id: 'p2', kind: 'text', value: 'Bread', box: at(656) },
+				{ id: 'p3', kind: 'text', value: '5 of 12 done', box: at(74) }
+			]
+		};
+		const parts = fixed.parts.map((part) =>
+			part.part === 'Completed items' ? { ...part, phone } : part
+		);
+		writeFileSync(join(workspace.root, rows), JSON.stringify({ ...fixed, parts }));
+		const stack = await judged('done', 'done-stack');
+		writeFileSync(join(workspace.root, rows), JSON.stringify(realLookRows()));
+		expect(stack.exit).toBe(1);
+		expect(stack.failures.map(({ row, check, viewport }) => [row, check, viewport])).toEqual([
+			['p3', 'phone', '390x844'],
+			['e195', 'phone', '390x844']
+		]);
+		expect(stack.failures[0]).toMatchObject({
+			expected: '"5 of 12 done" shown at the phone size, as the phone design has it',
+			seen: 'not in the page'
+		});
+		expect(stack.failures[1].expected).toBe(
+			'"Show 3 more" not shown at the phone size: the phone design leaves it out'
+		);
+		expect(stack.notes[0]).toContain('the 3 rows of the approved phone artboard were judged');
+	}, 180_000);
+});
+
 describe('rows the build fixed without look facts', () => {
 	test('an older plan judges no look, and a reason not to read it is noted on every report', async () => {
 		fixRealRows(workspace.root);

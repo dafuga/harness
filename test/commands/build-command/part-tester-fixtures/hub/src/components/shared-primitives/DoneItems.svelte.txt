@@ -5,7 +5,8 @@
 		clearLabel,
 		items,
 		moreLabel,
-		unstruck = false
+		unstruck = false,
+		wide = false
 	}: {
 		heading: string;
 		count: number;
@@ -14,10 +15,12 @@
 		moreLabel: string;
 		/** The wrong build the tester must refuse: done items not struck through, as run 113 built them. */
 		unstruck?: boolean;
+		/** The wrong build the tester must refuse: wider than a phone, as run 114 built the page. */
+		wide?: boolean;
 	} = $props();
 </script>
 
-<section class="done">
+<section class="done" class:done-wide={wide}>
 	<header class="done-head">
 		<h3>{heading}</h3>
 		<span class="done-count">{count}</span>
@@ -35,6 +38,9 @@
 </section>
 
 <style>
+	.done-wide {
+		min-width: 420px;
+	}
 	.done {
 		color: var(--hx-color-text);
 	}

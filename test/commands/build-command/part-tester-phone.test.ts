@@ -1,0 +1,147 @@
+import { describe, expect, test } from 'vitest';
+import { judgePart } from '../../../src/commands/development-tooling/build-command/part-tester/judgePart';
+import type { PartTools } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
+
+const at = (x: number, y: number, width = 60, height = 20) => ({ x, y, width, height });
+const text = (id: string, value: string, box = at(0, 0)) => ({ id, kind: 'text', value, box });
+const control = (role: string, id: string, value: string, box = at(0, 0)) => ({
+	...text(id, value, box),
+	...{ kind: 'control', role }
+});
+/** One row as the page shows it at some size: where it is, or why a person cannot see it. */
+const seen = (edges = [0, 0, 60, 20]) => ({ ok: true, seen: 'visible', count: 1, edges });
+const unseen = { ok: false, seen: 'not in the page', count: 0, edges: null };
+const view = '390x844';
+
+const desktop = [
+	text('e49', 'Groceries'),
+	control('link', 'e68', 'Edit list'),
+	text('e77', 'To do')
+];
+const phone = {
+	...{ width: 390, height: 844, absent: ['e68', 'e77'] },
+	rows: [
+		text('p1', 'Groceries', at(70, 28)),
+		text('p2', '5 of 12 done', at(290, 110)),
+		control('textbox', 'p3', 'Add an item', at(16, 740, 270, 44)),
+		control('button', 'p4', 'Add', at(294, 740, 80, 44))
+	]
+};
+const placed = [seen([70, 28, 130, 48]), seen([290, 110, 350, 130])];
+const field = [seen([16, 740, 286, 784]), seen([294, 740, 374, 784])];
+
+/** The page built as the phone artboard: only its heading is kept from the desktop rows. */
+const good = {
+	stacked: { rows: [seen(), unseen, unseen] },
+	phone: { rows: [...placed, ...field] }
+};
+
+/**
+ * The tester over a page whose sight it is told at each size: no browser and no project. A page
+ * or section is looked at once at the desktop size, then at the phone size with its desktop rows
+ * (`stacked`) and, when the build fixed phone rows, once more with those (`phone`).
+ */
+async function judged(part: object, sights: { stacked?: object; phone?: object }, kind = 'page') {
+	const renderer = {
+		project: { root: '.', styles: [], html: '' },
+		part: async () => ({ html: () => ({ head: '', body: '' }) }),
+		styles: async () => ''
+	};
+	const rows = { part: 'Page', rows: desktop, ...part };
+	const blank = { values: [], built: null, texts: [] };
+	const told = { ...good, ...sights };
+	const looks: string[] = [];
+	const page = {
+		look: async (look: { viewport: { width: number }; rows: object[]; shot: string }) => {
+			looks.push(look.shot.split('/').at(-1)!);
+			if (look.viewport.width > 600) return { ...blank, rows: look.rows.map(() => seen()) };
+			return { ...blank, ...(look.rows === rows.rows ? told.stacked : told.phone) };
+		}
+	};
+	const input = { repo: '.', kind, target: 'Page.svelte', rows, out: '.', stem: 'page', props: {} };
+	const report = await judgePart(input as never, { renderer, page } as unknown as PartTools);
+	const failures = report.failures
+		.filter((failure) => failure.viewport === view)
+		.map(({ row, check, expected, seen }) => [row, check, expected, seen]);
+	return { failures, notes: report.notes, looks };
+}
+
+describe('the page at the phone size against the approved phone artboard', () => {
+	test('every row of the phone artboard is shown there', async () => {
+		const built = await judged({ phone }, {});
+		expect(built.failures).toEqual([]);
+		expect(built.looks.slice(0, 3)).toEqual([
+			'page.example-1440x900.png',
+			'page.example-390x844.png',
+			'page.phone-390x844.png'
+		]);
+		expect(built.notes).toContain(
+			'At 390x844 the 4 rows of the approved phone artboard were judged; 2 desktop elements it leaves out must not be shown there.'
+		);
+		// Run 114: the page at 390 wide was the desktop stack, without the phone's own progress line.
+		const stack = { rows: [placed[0], unseen, ...field] };
+		expect((await judged({ phone }, { phone: stack })).failures).toEqual([
+			[
+				'p2',
+				'phone',
+				'"5 of 12 done" shown at the phone size, as the phone design has it',
+				'not in the page'
+			]
+		]);
+	});
+
+	test('rows the phone artboard stacks or sets side by side cannot be built otherwise', async () => {
+		const three = (sight: object) =>
+			judged({ phone }, { phone: sight }).then(({ failures }) =>
+				failures.map((failure) => failure.slice(0, 3))
+			);
+		const upside = [seen([70, 800, 130, 820]), placed[1], ...field];
+		expect(await three({ rows: upside })).toEqual([
+			['p1>p3', 'order', '"Groceries" above textbox "Add an item", as the design has them']
+		]);
+		const stacked = [...placed, seen([16, 740, 374, 784]), seen([16, 790, 96, 834])];
+		const beside = 'textbox "Add an item" left of button "Add", on one line as the design has them';
+		expect(await three({ rows: stacked })).toEqual([['p3|p4', 'beside', beside]]);
+	});
+
+	test('a desktop row the phone artboard leaves out cannot be shown at the phone size', async () => {
+		const shown = { rows: [seen(), seen(), unseen] };
+		expect((await judged({ phone }, { stacked: shown })).failures).toEqual([
+			[
+				'e68',
+				'phone',
+				'link "Edit list" not shown at the phone size: the phone design leaves it out',
+				'shown, as on the desktop'
+			]
+		]);
+		// A page without phone facts keeps every desktop row it likes at the phone size.
+		const older = await judged({}, { stacked: shown });
+		expect(older.failures).toEqual([]);
+		expect(older.notes[0]).toContain('At 390x844 rows and order were not judged');
+		expect(older.looks).not.toContain('page.phone-390x844.png');
+	});
+});
+
+describe('sideways scroll at the phone size', () => {
+	const wide = { ...good.stacked, wide: 399, over: '"Add an agent" ends at x 399' };
+	const failure = [
+		'Page.svelte',
+		'phone',
+		'no sideways scroll at 390px wide',
+		'the page is 399px wide: "Add an agent" ends at x 399'
+	];
+
+	test('a page or a section wider than the phone cannot pass, with or without phone rows', async () => {
+		// Run 114: the built page was 399px wide at 390 and scrolled sideways by 9px.
+		expect((await judged({ phone }, { stacked: wide })).failures).toEqual([failure]);
+		expect((await judged({}, { stacked: wide }, 'section')).failures).toEqual([failure]);
+		const fits = { ...good.stacked, wide: 390, over: '' };
+		expect((await judged({}, { stacked: fits }, 'section')).failures).toEqual([]);
+	});
+
+	test('a component is drawn at its own width and is not looked at at the phone size', async () => {
+		const component = await judged({ phone }, { stacked: wide }, 'component');
+		expect(component.looks.filter((shot) => shot.includes('390'))).toEqual([]);
+		expect(component.failures).toEqual([]);
+	});
+});
