@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { brokeUser, changeReport, changeWords, compatStop } from './buildChangeCheck';
+import { judgeExistingPart } from './buildExistingPart';
 import { isInfraFailure, maxInfraRetries } from './buildInfraRetry';
 import { unreadLookBlock } from './buildLookGate';
 import { lostChild, relaunched } from './buildLaunchRetry';
@@ -70,6 +71,7 @@ async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
 /** Code and tester for one part. Each attempt reserves its spend before the worker is called. */
 export async function codePart(run: TaskRun, part: BuildPart) {
 	if (run.stopped) return false;
+	if (part.existing) return judgeExistingPart(run, part);
 	// Haiku gets one automatic retry per run; infra failures retry without spending a part try.
 	for (let attempt = 1; attempt <= 2; attempt++) {
 		const outcome = await attemptPart(run, part, attempt === 2 ? 'contract' : 'code');

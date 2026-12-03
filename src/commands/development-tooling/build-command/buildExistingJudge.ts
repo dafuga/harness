@@ -1,0 +1,47 @@
+// @harness-uid u_kw7hf3onif
+import { execFile } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import type { ExistingVerdict } from './buildLayout.types';
+import { partJudgeArgv, partStem } from './buildTaskInput';
+import { partReportSummary } from './part-tester/partReport';
+import type { PartReport } from './part-tester/partTester.types';
+import type { BuildPart, TaskBuild } from './buildTask.types';
+
+const run = promisify(execFile);
+const told = 2000;
+
+/** Every failed check of a report, as what was expected and what was seen: the differences. */
+const differences = (report: PartReport) =>
+	report.failures
+		.map((row) => `${row.row} [${row.check}] expected: ${row.expected}; seen: ${row.seen}`)
+		.join(' | ')
+		.slice(0, told);
+
+/**
+ * Judge an existing component as it is: the shared tester runs in the build's own tree, with
+ * the arguments a part task's check has but without a test of the part's own, for no worker
+ * wrote one. A pass gives the tester's one line; a fail every measured difference.
+ */
+export async function judgeExistingFile(
+	root: string,
+	build: TaskBuild,
+	part: BuildPart,
+	env: Record<string, string | undefined> = process.env
+): Promise<ExistingVerdict> {
+	const judge = build.judge;
+	if (!judge) return { passed: false, detail: 'the build fixed no judge' };
+	const [program, ...argv] = partJudgeArgv(build, part, judge);
+	const given = { PATH: env.PATH, HOME: env.HOME, TMPDIR: env.TMPDIR };
+	const ran = await run(program, argv, { cwd: root, env: given, timeout: 300_000 }).then(
+		() => true,
+		() => false
+	);
+	const file = join(judge.out, `${partStem(part)}.json`);
+	const text = await readFile(file, 'utf8').catch(() => undefined);
+	if (text === undefined) return { passed: false, detail: 'the shared tester left no verdict' };
+	const report = JSON.parse(text) as PartReport;
+	const passed = ran && report.verdict === 'pass';
+	return { passed, detail: passed ? partReportSummary(report) : differences(report) };
+}

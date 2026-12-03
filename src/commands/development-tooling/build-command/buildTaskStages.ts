@@ -100,7 +100,8 @@ function newRun(
 /** Before the first wave: the feature, every unregistered target in one commit, unlanded parts. */
 async function prepare(run: TaskRun, scope: BuildPart[]) {
 	const { receipt, build, plan, ports } = run;
-	const pending = scope.filter((part) => !part.reused && !part.module);
+	// An existing component is no target of this build: nothing is registered or written for it.
+	const pending = scope.filter((part) => !part.reused && !part.module && !part.existing);
 	const started = ports.now();
 	receipt.status = 'registering-target';
 	try {
@@ -158,7 +159,8 @@ async function buildWave(run: TaskRun, ready: BuildPart[], label: string) {
 	const before = new Map(ready.map((part) => [part, part.stages.length]));
 	const queued: BuildPart[] = [];
 	for (const part of ready)
-		if (passed(part, 'contracts') || (await contracts(run, part))) queued.push(part);
+		if (part.existing || passed(part, 'contracts') || (await contracts(run, part)))
+			queued.push(part);
 	await pooled(queued, build.concurrency!, (part) => codePart(run, part));
 	await land(run, ready.filter(built));
 	const parts = ready.map((part) => ({ part, rows: part.stages.slice(before.get(part)) }));

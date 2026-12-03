@@ -78,6 +78,8 @@ export interface PartJudgeInput {
 	stem: string;
 	/** Library folder Chromium needs on hosts that lack its system libraries. */
 	libs?: string;
+	/** A shared layout part: judged as a component, with the shell's extent where its crop spans it. */
+	layout?: boolean;
 	/** Why the build wrote no look facts beside the rows; every part then fails on its look. */
 	look?: string;
 	/** The size the plan measured the design at: the part is rendered in a page of that size. */

@@ -5,6 +5,7 @@ import { besideFailures, rightEndFailures } from './partBeside';
 import { lookFailures } from './partLookChecks';
 import { orderFailures } from './partOrder';
 import { noTextFailures } from './partOwnText';
+import { containerStyle } from './partContainer';
 import { judgePhone } from './partPhone';
 import { judgePicture, proofShot, readDesignProof } from './partPicture';
 import type { DesignProof } from './partPicture.types';
@@ -176,16 +177,17 @@ const missing = (rows: ContractRow[], sight: PageSight, viewport: string): RowFa
  * the design's size is also pictured alone, for the proof against that crop.
  */
 function looker(
-	{ kind, rows, out, stem }: PartJudgeInput,
+	input: PartJudgeInput,
 	{ renderer, page }: PartTools,
 	draw: { html: PartHtml; proof?: DesignProof; desktop: Viewport },
 	report: PartReport
 ): LookAt {
+	const { kind, rows, out, stem } = input;
 	const project = renderer.project;
 	return async (props, viewport, name, values) => {
 		const { head, body } = draw.html(props);
 		const full = size(viewport) === size(draw.desktop);
-		const width = rows.box && (kind === 'component' || full) ? `width:${rows.box.width}px` : '';
+		const width = containerStyle(input, viewport, full);
 		const shot = join(out, `${stem}.${name}-${size(viewport)}.png`);
 		const document = `<!doctype html><html ${project.html}><head><meta charset="utf-8"><style>${await renderer.styles()}</style>${head}</head><body><div id="part" style="${width}">${body}</div></body></html>`;
 		report.screenshots.push(shot);

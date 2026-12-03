@@ -7,7 +7,7 @@ const column = 924;
 const shownLines = 3;
 /** What a person compares first: the picture proof, then the look read from the artboard. */
 const firstChecks = ['picture', 'look'];
-const kinds = ['component', 'section', 'page'];
+const kinds = ['layout', 'component', 'section', 'page'];
 
 const marks: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const escape = (text: string) => text.replace(/[&<>"]/g, (mark) => marks[mark]);

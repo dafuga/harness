@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { rowsOnParts } from './buildChangeRows';
+import { planLayoutFields } from './buildLayoutPlan';
 import type { PublishedPlan } from './buildTask.types';
 
 const users = z.array(
@@ -24,7 +25,9 @@ const part = z.object({
 	tests: z.array(z.string()).optional(),
 	previousImage: z.string().nullable().optional(),
 	users: users.optional(),
-	compatible: z.string().optional()
+	compatible: z.string().optional(),
+	// What the plan says of layout parts and reuse: an assumed shape, read in one place.
+	...planLayoutFields
 });
 // The decisions of a change plan, saved in one block: one row for every part.
 const changeRow = z.object({

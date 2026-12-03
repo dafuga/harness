@@ -4,8 +4,8 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { BuildRows } from '../buildPartRows.types';
-import type { BuildPartKind } from '../buildTask.types';
 import { judgePart } from './judgePart';
+import { askedKind } from './partContainer';
 import { openPartPage } from './partPage';
 import { askedCrop, unjudgedPicture } from './partPicture';
 import { partReportLines } from './partReport';
@@ -61,12 +61,12 @@ async function verdict(
 	await mkdir(out, { recursive: true });
 	// A verdict left by an earlier round must not be read as this round's.
 	await rm(file, { force: true });
-	const kind = (values.kind ?? 'component') as BuildPartKind;
+	const { kind, layout } = askedKind(values.kind);
 	const props = values.props && JSON.parse(await readFile(values.props, 'utf8'));
 	const { viewport } = fixed;
 	const look = lookReason(fixed);
 	const picture = askedCrop(resolve(repo, dirname(values.rows)), rows, stem);
-	const part = { repo, kind, target, rows, props, out, stem, look, viewport, picture };
+	const part = { repo, kind, layout, target, rows, props, out, stem, look, viewport, picture };
 	const report = await judged(part, libs);
 	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
 	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');

@@ -8,6 +8,7 @@ import { ModuleTaskService } from '../../../services/agents-providers/ModuleTask
 import { ModuleTaskWorkerService } from '../../../services/agents-providers/ModuleTaskWorkerService';
 import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
 import { changeVerdict } from './buildChangeLookup';
+import { judgeExistingFile } from './buildExistingJudge';
 import { fixBuildJudge, judgeVerdict } from './buildJudge';
 import { buildSheetRequest, writeBuildSheet } from './buildSheet';
 import { atomsLookup, listReuse, seedTarget } from './buildTargetSeed';
@@ -42,6 +43,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		// A MOCK rehearsal reads the design's look too and stops where a real build would.
 		judge: (plan, target) => fixBuildJudge(root, plan, process.env, target),
 		verdict: judgeVerdict,
+		judgeExisting: (build, part) => judgeExistingFile(root, build, part),
 		change: changeVerdict,
 		sheet: (build, plan) => writeBuildSheet(buildSheetRequest(root, build, plan)),
 		source: async (path) =>
