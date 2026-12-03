@@ -11,13 +11,10 @@
 		"source": [
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHardStop.ts"
 		],
-		"symbols": [
-			"atHardContextLimit",
-			"hardStopContextHandoff"
-		]
+		"symbols": ["atHardContextLimit", "hardStopContextHandoff"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "atHardContextLimit.target",
