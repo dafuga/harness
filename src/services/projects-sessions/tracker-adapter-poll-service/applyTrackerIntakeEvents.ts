@@ -1,9 +1,12 @@
 // @harness-uid u_wlip653voz
+import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
+import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { matchesGithubIssue } from './githubIntakeRecord';
 import type { TrackerAdapterRepository } from '../../../repositories/projects-sessions/TrackerAdapterRepository';
 import type {
 	TrackerAdapterCandidate,
 	TrackerAdapterLink,
+	TrackerAdapterItem,
 	TrackerAdapterSource
 } from '../../../repositories/projects-sessions/TrackerAdapterRepository.types';
 import type {
@@ -72,8 +75,37 @@ export function applyTrackerIntakeEvent(
 	store.appendLocal({ itemId: link.item_id, fields, actor: link.source_id }, () => {
 		repository.saveEvent(link, event.id);
 		if (event.state) repository.saveState(link, event.state);
+		if (event.nudge) notifyUnattendedComment(store, item, link, event);
 	});
 	return true;
+}
+
+function notifyUnattendedComment(
+	store: TrackerPersistenceService,
+	item: TrackerAdapterItem,
+	link: TrackerAdapterLink,
+	event: TrackerAdapterEvent
+): void {
+	if (item.status === 'ignored') return;
+	const runs = new TrackerRunReadRepository(store.database, store.node);
+	const active = runs
+		.list({ itemId: link.item_id })
+		.some((run) => run.state === 'running' && run.ended_at === null && run.node && run.tmux);
+	if (active && item.status !== 'blocked' && item.status !== 'done') return;
+	const state =
+		item.status === 'blocked' || item.status === 'done' ? item.status : 'without a live run';
+	recordWatchdogAlert(
+		store,
+		{
+			itemId: link.item_id,
+			kind: 'alert',
+			key: `${link.item_id}:github-comment`,
+			reason: `New human reply on an item ${state}. ${event.note}`,
+			identity: `${link.source_id}:${event.id}`,
+			localOnly: true
+		},
+		store.now()
+	);
 }
 
 export function recordIssueAcceptance(

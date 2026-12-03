@@ -43,14 +43,26 @@ async function noteComments(
 	const { issue, channel, parentTs } = thread;
 	const route = routeQaItem(await run.items(), issue, run.config.tracker.inboxItem);
 	const { config, workspaceUrl } = run;
-	const text = qaCommentNote({
+	const failedRetest = comments.some(isFailedRetest);
+	const note = qaCommentNote({
 		...{ config, workspaceUrl, channel, parentTs, issue, comments },
 		routing: route.routing
 	});
-	if (!run.report.dryRun) await run.ports.tracker.note(route.item, text);
+	const text = failedRetest ? note.replace('\n', '\nFailed retest reported in QA.\n') : note;
+	if (!run.report.dryRun) {
+		const at = Math.max(...comments.map(({ ts }) => Math.floor(Number(ts) * 1000)));
+		await run.ports.tracker.note(route.item, text, { at, failedRetest });
+	}
 	run.report.actions.push({ kind: 'note', issue, item: route.item, text });
 }
 
 function isHumanComment(reply: QaSlackMessage): boolean {
 	return !!reply.user && !reply.botId && (!reply.subtype || humanSubtypes.has(reply.subtype));
+}
+
+function isFailedRetest({ text }: QaSlackMessage): boolean {
+	const unquoted = text.replace(/```[\s\S]*?```|`[^`\n]*`|^\s*(?:>|&gt;).*$/gm, ' ');
+	return /\b(?:re-?test|qa|verification)\s*(?::|-)?\s*(?:has\s+)?failed\b|\b(?:still (?:broken|fails?|failing)|does not (?:open|load|display|work|save)|steps to reproduce)\b/i.test(
+		unquoted
+	);
 }

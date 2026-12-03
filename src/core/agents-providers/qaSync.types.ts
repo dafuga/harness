@@ -16,7 +16,7 @@ export interface QaSyncConfig {
 		/** Slack user or bot ids, besides the testers, whose retest requests count. */
 		requesters: string[];
 	};
-	/** Comments go to the one open item naming the issue, otherwise to the inbox item. */
+	/** Comments go to the unique issue owner or the inbox. */
 	tracker: { agent: string; inboxItem: string };
 	lookbackDays: number;
 }
@@ -49,11 +49,17 @@ export interface QaIssueLabels {
 export interface QaTrackerItem {
 	id: string;
 	title: string;
+	done?: boolean;
+}
+
+export interface QaHumanComment {
+	at: number;
+	failedRetest: boolean;
 }
 
 export interface QaTrackerNotes {
-	openItems(): Promise<QaTrackerItem[]>;
-	note(id: string, text: string): Promise<void>;
+	commentItems(): Promise<QaTrackerItem[]>;
+	note(id: string, text: string, comment?: QaHumanComment): Promise<void>;
 }
 
 export interface QaThreadState {

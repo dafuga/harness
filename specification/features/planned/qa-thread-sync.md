@@ -31,9 +31,13 @@ configuration only.
   ignored. The environment is the one named in the request,
   else the only one named in the reply, else the default.
 - **Comments:** new human replies become one tracker note per thread per pass. It
-  goes to the one open item of the project's agent whose title names that issue
-  and no other. Otherwise it goes to `tracker.inboxItem` with the related item
+  goes to a unique open issue owner, or a unique completed owner when no open
+  owner exists. Otherwise it goes to `tracker.inboxItem` with the related item
   ids. Slack text is shortened, redacted and marked as untrusted.
+- **Handoff:** Tracker alerts the Chief of Staff inbox when the owner is blocked,
+  completed or has no live run. Reports of failed retests also alert during a
+  live run and appear on the existing Hub task card. When a reply is newer than
+  the item's current block, the alert marks that block reason as stale.
 - Labels are only ever added. Nothing is removed or replaced, and nothing is
   posted to Slack. Pull request numbers are never labelled.
 - Edited and deleted replies are not handled again. Threads are watched while the
@@ -49,8 +53,8 @@ when a thread's latest reply is past its cursor. Rate limits are waited out.
 
 The state file is owner-only. The first pass applies existing check marks and
 treats existing replies as already seen (`--backfill-comments` includes them). A
-reply cursor moves only after its labels and note were written, so a failed pass
-retries. A crash between a tracker note and the state save can repeat that note.
+reply cursor moves only after the labels, note and any alert are accepted.
+Retries reuse an existing matching note. Tracker coalesces repeated alerts.
 A failed thread does not stop the others; a one-off run then exits 1. With
 `--watch`, errors are printed and the next pass retries, so the host must watch
 the output.

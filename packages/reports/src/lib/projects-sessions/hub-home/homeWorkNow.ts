@@ -19,11 +19,20 @@ function line(value: string | null | undefined, limit = longest): string | null 
 	return `${cut.slice(0, word > 0 ? word : limit - 1)}…`;
 }
 
+/** Show a failed QA retest until the next substantive update on the item. */
+export function latestFailedRetest(item: TrackerItemRecord): boolean {
+	const latest = [...(item.notes_log ?? [])]
+		.reverse()
+		.find(({ text }) => !automatedNote.test(text.trim()) && !text.startsWith('Area claim on '));
+	return /^QA comment on [^\n]+\nFailed retest reported in QA\.\n/.test(latest?.text ?? '');
+}
+
 /**
  * @pure Where a piece of work really is: why it is blocked, or the latest milestone its owner
  * noted. Planning stages stay at their default for most items, so they cannot say this.
  */
 export function homeWorkNow(item: TrackerItemRecord): string | null {
+	if (latestFailedRetest(item)) return 'Failed retest reported in QA';
 	if (item.status === 'blocked') {
 		const reason = line(item.blocked_reason ?? item.question);
 		if (reason) return `Blocked: ${reason}`;
