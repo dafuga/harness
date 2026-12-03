@@ -42,24 +42,27 @@ const drawn = await taskBuildPorts(root, 'zv81my49pj').sheet!(
 );
 const mock = { sheet: relative(root, drawn), ...size(drawn), child: await child() };
 
-// A build that ran: the Pill failed its look and left its picture.
+// A build that ran one part: the Pill failed its look and left its pictures.
 const failure = { row: 'e7', check: 'look', expected: 'a light fill', seen: 'a dark fill' };
 const shot = join(tested, 'shared-1.example-31x29.png');
-const report = { part: 'Pill', verdict: 'fail', failures: [failure], screenshots: [shot] };
+const built = join(tested, 'shared-1.built-31x29.png');
+const proof = { picture: { built }, screenshots: [shot, built] };
+const report = { part: 'Pill', verdict: 'fail', failures: [failure], ...proof };
 writeFileSync(join(tested, 'shared-1.json'), JSON.stringify(report));
-writeFileSync(shot, syntheticPng(60, 60));
+writeFileSync(shot, syntheticPng(1440, 960));
+writeFileSync(built, syntheticPng(31, 29));
 const said: string[] = [];
 const log = console.log;
 console.log = (line: string) => void said.push(line);
 const exit = await buildSheetCheck(
-	['--plan', plan.folder, '--tested', tested, '--out', 'again.png'],
+	['--plan', plan.folder, '--tested', tested, '--out', 'again.png', '--only-tested'],
 	root
 );
 console.log = log;
 const again = size(join(root, 'again.png'));
 const script = {
 	...{ exit, said: relative(root, said.at(-1) ?? ''), width: again.width },
-	...{ taller: again.height > mock.height, child: await child() }
+	...{ shorter: again.height < mock.height, fitted: again.height < 400, child: await child() }
 };
 
 console.log(JSON.stringify({ mock: { ...mock, height: undefined }, script }));

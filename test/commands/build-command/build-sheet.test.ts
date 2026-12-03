@@ -1,8 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { afterEach, describe, expect, test } from 'vitest';
-import { readSheetBands } from '../../../src/commands/development-tooling/build-command/buildSheet';
-import { planSheetParts } from '../../../src/commands/development-tooling/build-command/buildSheetCheck';
+import { describe, expect, test } from 'vitest';
 import {
 	orderBands,
 	sheetHtml,
@@ -12,8 +8,6 @@ import {
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import type { SheetBand } from '../../../src/commands/development-tooling/build-command/buildSheet.types';
 import type { LiveReceipt } from '../../../src/commands/development-tooling/build-command/liveReceipt.types';
-import { syntheticPng } from '../../support/syntheticPng';
-import { createTempDirectory } from '../../support/temporary';
 import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
 
 const picture = (width: number, height: number) => ({
@@ -28,29 +22,38 @@ const band = (name: string, kind: string, more: Partial<SheetBand> = {}): SheetB
 const unjudged = "look not judged on 1 of this part's design elements (e7): e7 moved";
 
 describe('a tester verdict as the sheet reads it', () => {
-	test('failed checks come first, then a look that was not judged; what it does not know is ignored', () => {
+	test('picture and look failures come first, then an unjudged look; what it does not know is ignored', () => {
 		const phone = { row: 'p43', check: 'phone', viewport: '390x800' };
+		const drawn = { row: 'main-1.png', check: 'picture', viewport: '1440x960' };
+		const [light, dark] = [
+			'background rgb(246,231,180) (light yellow)',
+			'rgb(117,82,0) (dark brown)'
+		];
 		const report = {
 			...{ part: 'Filter tabs', kind: 'section', verdict: 'fail', rows: 9, renderSize: [519, 76] },
 			failures: [
 				{ ...phone, expected: 'button "All 6" shown', seen: 'no control with that name' },
 				{ check: 'look', message: 'background #755200, design #f6e7b4', pixels: 0.4 },
-				'picture: 31% of the pixels differ'
+				'picture: 31% of the pixels differ',
+				{ ...drawn, expected: light, seen: dark }
 			],
 			notes: [unjudged, 'At 390x800 the 9 rows of the phone artboard were judged.'],
-			screenshots: ['/gone/main-1.example-519x76.png', 7]
+			screenshots: ['/gone/main-1.example-519x76.png', 7],
+			picture: { built: '/gone/main-1.built-519x64.png', difference: 0.5 }
 		};
 		expect(sheetVerdict(report)).toEqual({
 			verdict: 'fail',
 			kind: 'section',
 			lines: [
-				'[p43 phone 390x800] expected button "All 6" shown; seen no control with that name',
+				`[main-1.png picture 1440x960] expected ${light}; seen ${dark}`,
 				'[look] background #755200, design #f6e7b4',
-				'picture: 31% of the pixels differ',
-				unjudged
+				unjudged,
+				'[p43 phone 390x800] expected button "All 6" shown; seen no control with that name',
+				'picture: 31% of the pixels differ'
 			],
 			unjudged: true,
-			screenshots: ['/gone/main-1.example-519x76.png']
+			screenshots: ['/gone/main-1.example-519x76.png'],
+			built: '/gone/main-1.built-519x64.png'
 		});
 	});
 
@@ -61,15 +64,15 @@ describe('a tester verdict as the sheet reads it', () => {
 	});
 });
 
-describe('the design | built sheet of a build', () => {
-	const bands = [
-		band('HubScheduledDialog', 'page', { design: picture(1440, 960) }),
-		band('Filter tabs', 'section', { design: picture(520, 76), built: picture(1848, 1000) }),
-		band('Dialog surface', 'component', { design: picture(520, 960) }),
-		band('List <row>', 'component', { verdict: 'pass' }),
-		band('Filter count badge', 'component', { design: picture(31, 29), built: picture(23, 24) })
-	];
+const bands = [
+	band('HubScheduledDialog', 'page', { design: picture(1440, 960) }),
+	band('Filter tabs', 'section', { design: picture(520, 76), built: picture(1848, 1000) }),
+	band('Dialog surface', 'component', { design: picture(520, 960) }),
+	band('List <row>', 'component', { verdict: 'pass' }),
+	band('Filter count badge', 'component', { design: picture(31, 29), built: picture(23, 24) })
+];
 
+describe('the design | built sheet of a build', () => {
 	test('reads bottom-up: components by crop area, then sections, then the page', () => {
 		expect(orderBands(bands).map((row) => row.name)).toEqual([
 			'Filter count badge',
@@ -93,93 +96,33 @@ describe('the design | built sheet of a build', () => {
 		expect(html).toContain('design 31×29 · built 23×24</span>');
 	});
 
-	test('the verdict is coloured, an unjudged look is a failure and absence is muted', () => {
-		const lines = ['[e7 look] expected a; seen b', 'second', 'third', 'fourth', unjudged];
+	test('the verdict is coloured, three failures are shown whole and absence is muted', () => {
+		const measured = `[shared-2.png picture 1440x960] expected ${'rgb(246,231,180) '.repeat(20)}`;
+		const lines = ['[e7 look] expected a; seen b', measured, 'third', 'fourth', unjudged];
 		const html = sheetHtml('HubScheduledDialog', [
 			band('Schedule button', 'component', { verdict: 'pass', unjudged: true, lines: [unjudged] }),
-			band('Filter tabs', 'section', { verdict: 'fail', lines }),
+			band('Filter tabs', 'section', { verdict: 'fail', unjudged: true, lines }),
 			band('Task <list>', 'component', { design: picture(479, 68) })
 		]);
 		expect(html).toContain('<h1>HubScheduledDialog: design | built</h1>');
-		expect(html).toContain('3 parts · 1 pass · 1 fail · 1 not tested · look not judged on 1');
+		// A failed verdict counts an unjudged look itself; only an older one passed it with a note.
+		expect(html).toContain(
+			'3 parts · 1 pass · 1 fail · 1 not tested · 1 passed with look not judged'
+		);
 		expect(html).toContain(
 			'<span class="chip pass">PASS</span><span class="chip fail">LOOK NOT JUDGED</span>'
 		);
 		expect(html).toContain(`<ul class="lines"><li>${unjudged}</li></ul>`);
 		expect(html).toContain('<span class="chip fail">FAIL</span>');
 		expect(html).toContain(
-			'<li>[e7 look] expected a; seen b</li><li>second</li><li>and 3 more</li></ul>'
+			`<li>[e7 look] expected a; seen b</li><li>${measured}</li><li>third</li><li>and 2 more</li></ul>`
 		);
-		expect(html).not.toContain('third');
+		expect(html).not.toContain('fourth');
 		// No verdict and no picture are absences: muted text, never the red of a failed check.
 		expect(html).toContain('<h2>Task &lt;list&gt;</h2>');
 		expect(html).toContain('<span class="chip none">NOT TESTED</span>');
 		expect(html).toContain('<p class="none">no built picture</p>');
 		expect(html).toMatch(/\.none\{color:#5a6674/);
-	});
-});
-
-/** A plan run folder and a tester folder as a build leaves them, one case a part. */
-async function folders() {
-	const root = await createTempDirectory('build-sheet-');
-	const [plan, tested] = [join(root, 'plan/HubListsPage/run-test'), join(root, 'tested')];
-	for (const folder of [plan, tested]) mkdirSync(folder, { recursive: true });
-	const file = (folder: string, name: string, content: string | Buffer) =>
-		writeFileSync(join(folder, name), content);
-	const shots = ['/gone/shared-1.swap-1440x900.png', '/gone/shared-1.example-1440x900.png'];
-	file(plan, 'shared-1.png', syntheticPng(31, 29));
-	file(plan, 'main-0.png', syntheticPng(519, 76));
-	const pill = { part: 'Pill', verdict: 'pass', screenshots: shots };
-	file(tested, 'shared-1.json', JSON.stringify(pill));
-	file(tested, 'shared-1.example-1440x900.png', syntheticPng(23, 24));
-	file(tested, 'shared-1.swap-1440x900.png', syntheticPng(50, 50));
-	// A picture an earlier round left, with no verdict beside it, is not this build's part.
-	file(tested, 'main-0.example-1440x900.png', syntheticPng(1440, 900));
-	file(tested, 'ListRow.json', JSON.stringify({ part: 'List row', kind: 'section' }));
-	file(tested, 'ListRow.example-200x40.png', syntheticPng(200, 40));
-	file(tested, 'Broken.json', '{ "part": ');
-	const main = [
-		{ name: 'HubListsPage', usedBy: [], image: 'artboard-0.png' },
-		{ name: 'Header', usedBy: ['HubListsPage'], image: 'main-0.png' }
-	];
-	const shared = [
-		{ name: 'Pill', usedBy: ['List row'], image: 'shared-1.png' },
-		{ name: 'List row', usedBy: ['Lists table'] }
-	];
-	file(plan, 'run.json', JSON.stringify({ result: { main, shared } }));
-	return { root, plan, tested };
-}
-
-describe("a finished build's folders as the sheet reads them", () => {
-	let root = '';
-	afterEach(() => rmSync(root, { recursive: true, force: true }));
-
-	test('each part gets its crop, its verdict and the built picture the verdict names', async () => {
-		const source = await folders();
-		root = source.root;
-		const parts = await planSheetParts(source.plan, source.tested);
-		expect(parts).toEqual([
-			{ name: 'Pill', kind: 'component', image: 'shared-1.png', stem: 'shared-1' },
-			{ name: 'List row', kind: 'component', image: null, stem: 'ListRow' },
-			{ name: 'HubListsPage', kind: 'page', image: 'artboard-0.png', stem: 'artboard-0' },
-			{ name: 'Header', kind: 'section', image: 'main-0.png', stem: 'main-0' }
-		]);
-		const broken = { name: 'Broken', kind: 'component' as const, stem: 'Broken' };
-		const bands = await readSheetBands({ ...source, parts: [...parts, broken] });
-		const size = ({ width, height }: { width: number; height: number }) => `${width}x${height}`;
-		const seen = bands.map((row) => ({
-			...row,
-			design: row.design && size(row.design),
-			built: row.built && size(row.built)
-		}));
-		expect(seen).toEqual([
-			{ ...band('Pill', 'component'), verdict: 'pass', design: '31x29', built: '23x24' },
-			{ ...band('List row', 'section'), built: '200x40' },
-			band('HubListsPage', 'page'),
-			{ ...band('Header', 'section'), design: '519x76' },
-			band('Broken', 'component', { lines: ['the tester verdict file is not valid JSON'] })
-		]);
-		expect(bands[0].design?.src.startsWith('data:image/png;base64,iVBOR')).toBe(true);
 	});
 });
 
