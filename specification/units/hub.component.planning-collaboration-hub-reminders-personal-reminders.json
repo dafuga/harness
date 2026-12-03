@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-reminders-personal-reminders",
+	"kind": "component",
+	"title": "HubRemindersPersonalReminders",
+	"responsibility": "Owns the HubRemindersPersonalReminders Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubRemindersPersonalReminders.svelte"
+		],
+		"symbols": ["HubRemindersPersonalReminders"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "HubRemindersPersonalReminders",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubRemindersPersonalReminders.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubRemindersPersonalReminders.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

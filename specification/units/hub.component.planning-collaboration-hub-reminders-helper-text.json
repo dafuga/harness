@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-reminders-helper-text",
+	"kind": "component",
+	"title": "HubRemindersHelperText",
+	"responsibility": "Owns the HubRemindersHelperText Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/components/planning-collaboration/HubRemindersHelperText.svelte"],
+		"symbols": ["HubRemindersHelperText"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "HubRemindersHelperText",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubRemindersHelperText.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubRemindersHelperText.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

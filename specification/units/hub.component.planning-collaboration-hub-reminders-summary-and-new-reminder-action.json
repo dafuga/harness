@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-reminders-summary-and-new-reminder-action",
+	"kind": "component",
+	"title": "HubRemindersSummaryAndNewReminderAction",
+	"responsibility": "Owns the HubRemindersSummaryAndNewReminderAction Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubRemindersSummaryAndNewReminderAction.svelte"
+		],
+		"symbols": ["HubRemindersSummaryAndNewReminderAction"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "HubRemindersSummaryAndNewReminderAction",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubRemindersSummaryAndNewReminderAction.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubRemindersSummaryAndNewReminderAction.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
