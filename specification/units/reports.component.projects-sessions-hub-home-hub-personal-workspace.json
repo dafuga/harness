@@ -94,6 +94,12 @@
 				"description": "Optional snippet rendered inside the Settings page section. Defaults to undefined."
 			},
 			{
+				"name": "HubPersonalWorkspace.homePanel",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
 				"name": "HubPersonalWorkspace.onOpenVault",
 				"type": "() => void",
 				"required": false,

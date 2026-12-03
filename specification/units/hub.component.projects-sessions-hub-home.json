@@ -15,6 +15,7 @@
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
 			"hub.component.projects-sessions-hub-home-notifications",
+			"hub.component.projects-sessions-module-progress",
 			"reports.component.projects-sessions-hub-home-hub-personal-workspace",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-main",
@@ -23,7 +24,13 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/HubHome.svelte"],
-		"symbols": ["HubHome", "HubHome.accountMenu", "HubHome.notifications", "HubHome.accountPanel"]
+		"symbols": [
+			"HubHome",
+			"HubHome.accountMenu",
+			"HubHome.notifications",
+			"HubHome.accountPanel",
+			"HubHome.homePanel"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -75,6 +82,18 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.homePanel",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.homePanel",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		]
 	},
@@ -106,6 +125,11 @@
 		},
 		{
 			"unit": "hub.component.projects-sessions-hub-home-notifications",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.projects-sessions-module-progress",
 			"via": "import",
 			"origin": "derived"
 		},

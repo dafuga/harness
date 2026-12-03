@@ -1,0 +1,127 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-module-status-service-read-harness-plan",
+	"uid": "u_7loeenu5rm",
+	"kind": "service",
+	"title": "readHarnessPlan",
+	"responsibility": "Builds the Harness plan from the registered active units, contract waves and named examples at a pinned revision.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/module-status-service/readHarnessPlan.ts"],
+		"symbols": ["readHarnessPlan"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readHarnessPlan.tree",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Pinned Git tree providing Harness registry, contract wave and example files."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readHarnessPlan",
+				"type": "Promise<ModulePlan>",
+				"description": "Planned, written, reviewed, exempt and landed unit identities."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "The pinned revision has no Harness unit registry."
+			},
+			{
+				"name": "GitCommandError",
+				"type": "thrown",
+				"description": "A required Git object could not be read."
+			},
+			{
+				"name": "SyntaxError",
+				"type": "thrown",
+				"description": "A committed registry, wave, or example file contains malformed JSON."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readHarnessPlan",
+				"inputs": [
+					{
+						"name": "readHarnessPlan.tree",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Pinned Git tree providing Harness registry, contract wave and example files."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHarnessPlan",
+						"type": "Promise<ModulePlan>",
+						"description": "Planned, written, reviewed, exempt and landed unit identities."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The pinned revision has no Harness unit registry."
+					},
+					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "A required Git object could not be read."
+					},
+					{
+						"name": "SyntaxError",
+						"type": "thrown",
+						"description": "A committed registry, wave, or example file contains malformed JSON."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.commit-tree",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-contract-review",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-module-status-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/module-status-service/readHarnessPlan.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/module-status-service/readHarnessPlan.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

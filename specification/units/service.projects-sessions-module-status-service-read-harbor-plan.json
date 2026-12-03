@@ -1,0 +1,117 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-module-status-service-read-harbor-plan",
+	"uid": "u_lighlnloyg",
+	"kind": "service",
+	"title": "readHarborPlan",
+	"responsibility": "Builds the Harbor plan from its module map, unit breakdowns and unit contracts at a pinned revision.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/module-status-service/readHarborPlan.ts"],
+		"symbols": ["readHarborPlan"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readHarborPlan.tree",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Pinned Git tree providing Harbor specification files."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readHarborPlan",
+				"type": "Promise<ModulePlan>",
+				"description": "Known planned, written, reviewed and covered units with unresolved parents and unambiguous unit aliases."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "The pinned revision has no Harbor module map."
+			},
+			{
+				"name": "GitCommandError",
+				"type": "thrown",
+				"description": "A required Git object could not be read."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readHarborPlan",
+				"inputs": [
+					{
+						"name": "readHarborPlan.tree",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Pinned Git tree providing Harbor specification files."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHarborPlan",
+						"type": "Promise<ModulePlan>",
+						"description": "Known planned, written, reviewed and covered units with unresolved parents and unambiguous unit aliases."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The pinned revision has no Harbor module map."
+					},
+					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "A required Git object could not be read."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.commit-tree",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-contract-review",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-module-status-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/module-status-service/readHarborPlan.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/module-status-service/readHarborPlan.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

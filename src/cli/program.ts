@@ -11,6 +11,7 @@ import { ContractsCommand } from '../commands/development-tooling/ContractsComma
 import { ProviderSignInCommand } from '../commands/agents-providers/ProviderSignInCommand';
 import { registerTaskCommand } from './program/TaskCommand';
 import { TrackerCommand } from '../commands/projects-sessions/TrackerCommand';
+import { ModulesStatusCommand } from '../commands/projects-sessions/ModulesStatusCommand';
 import { ModuleCommand } from '../commands/module-system/ModuleCommand';
 import { ApiCommand } from '../commands/networking-security/ApiCommand';
 import { sdkPackage } from '../utils/development-tooling/buildStamp';
@@ -77,6 +78,7 @@ export function buildProgram(): Command {
 	new TrackerCommand().register(program);
 	new DeployCommand().register(program);
 	new ModuleCommand().register(program);
+	new ModulesStatusCommand().register(program);
 	new ApiCommand().register(program);
 	new PermissionsCommand().register(program);
 	registerHistoryCommand(program);

@@ -8,6 +8,7 @@ import type {
 	IncludedTrackerItem,
 	TrackerRunRecord
 } from '../project-overview/projectOverviewTracker.types';
+import type { ModuleStatus } from '../../../../../../src/services/projects-sessions/module-status-service/moduleStatus.types';
 import type { HomeBoard } from './homeBoard.types';
 import type { HomeAgent, HomePastDue, OwnerHomeSnapshot } from './hubHome.types';
 import type { TrackerStage } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
@@ -89,6 +90,8 @@ export interface HomeComputer extends OverviewMachine {
 
 /** Every project, session and run one computer's Tracker knows, read when it was asked. */
 export interface HomeLiveOverview {
+	/** Aggregate counts only, shared over the encrypted linked-device connection. */
+	moduleStatus?: ModuleStatus;
 	readAt: string;
 	projects: HomeWorkProject[];
 	machines: HomeComputer[];

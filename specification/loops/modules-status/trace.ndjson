@@ -1,0 +1,4 @@
+{"event":"loop.created","timestamp":"2026-11-29T21:55:23.718Z","name":"modules-status","goal":"Both CLIs and Hub report the same traceable Harness and Harbor module progress, with a seconds-fast CLI and explicit gaps for missing evidence.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-11-29T22:02:18.970Z","loop":"modules-status","step":"spec","evidence":"specification/features/planned/modules-status.md"}
+{"event":"step.completed","timestamp":"2026-11-29T22:25:40.093Z","loop":"modules-status","step":"implement","evidence":"Both CLI entry points, Git-backed reader, and encrypted linked Hub Home are implemented."}
+{"event":"step.completed","timestamp":"2026-11-29T22:25:41.816Z","loop":"modules-status","step":"test","evidence":"Nine focused CLI and collector tests plus nine Hub tests pass on MB2. Built Hub browser fixture passed five cases in the prior run."}

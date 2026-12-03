@@ -1,0 +1,138 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-module-status-service-read-module-queues",
+	"uid": "u_kq4z6xxemd",
+	"kind": "service",
+	"title": "readModuleQueues",
+	"responsibility": "Reconciles replicated queue snapshots into unique task and module counts, with main and trailing-hour evidence.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/module-status-service/readModuleQueues.ts"],
+		"symbols": ["readModuleQueues"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readModuleQueues.source",
+				"type": "ModuleSource & { root: string }",
+				"required": true,
+				"description": "Local project checkout and optional device-labelled queue replicas."
+			},
+			{
+				"name": "readModuleQueues.plan",
+				"type": "ModulePlan",
+				"required": true,
+				"description": "Known units and aliases used to match job records to the plan."
+			},
+			{
+				"name": "readModuleQueues.now",
+				"type": "number",
+				"required": true,
+				"description": "End of the trailing-hour observation window in epoch milliseconds."
+			},
+			{
+				"name": "readModuleQueues.main",
+				"type": "string",
+				"required": true,
+				"description": "Pinned main commit used to check whether accepted evidence landed."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readModuleQueues",
+				"type": "unknown",
+				"description": "Unique module statuses, device rates, queue revisions and unavailable or unmatched counts."
+			}
+		],
+		"errors": [
+			{
+				"name": "GitCommandError",
+				"type": "thrown",
+				"description": "Main history could not be read to verify accepted evidence. Missing replicas are counted in the result."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readModuleQueues",
+				"inputs": [
+					{
+						"name": "readModuleQueues.source",
+						"type": "ModuleSource & { root: string }",
+						"required": true,
+						"description": "Local project checkout and optional device-labelled queue replicas."
+					},
+					{
+						"name": "readModuleQueues.plan",
+						"type": "ModulePlan",
+						"required": true,
+						"description": "Known units and aliases used to match job records to the plan."
+					},
+					{
+						"name": "readModuleQueues.now",
+						"type": "number",
+						"required": true,
+						"description": "End of the trailing-hour observation window in epoch milliseconds."
+					},
+					{
+						"name": "readModuleQueues.main",
+						"type": "string",
+						"required": true,
+						"description": "Pinned main commit used to check whether accepted evidence landed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readModuleQueues",
+						"type": "unknown",
+						"description": "Unique module statuses, device rates, queue revisions and unavailable or unmatched counts."
+					}
+				],
+				"errors": [
+					{
+						"name": "GitCommandError",
+						"type": "thrown",
+						"description": "Main history could not be read to verify accepted evidence. Missing replicas are counted in the result."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-module-status-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/module-status-service/readModuleQueues.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/module-status-service/readModuleQueues.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

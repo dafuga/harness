@@ -1,0 +1,138 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-module-status",
+	"uid": "u_c2a7qdshra",
+	"kind": "service",
+	"title": "ModuleStatusService",
+	"responsibility": "Combines committed module plans, main-branch evidence and local queue receipts for both projects.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/ModuleStatusService.ts"],
+		"symbols": [
+			"ModuleStatusService",
+			"ModuleStatusService.constructor",
+			"ModuleStatusService.read"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ModuleStatusService.constructor.sources",
+				"type": "ModuleSources",
+				"required": false,
+				"default": {},
+				"description": "Optional per-project local repository, plan revision and queue overrides."
+			},
+			{
+				"name": "ModuleStatusService.read.now",
+				"type": "number",
+				"required": false,
+				"description": "Millisecond timestamp for the report and trailing hour. Defaults to the current time."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ModuleStatusService.read",
+				"type": "Promise<ModuleStatus>",
+				"description": "Returns both project summaries and the observation time. Unreadable projects have unknown counts."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "ModuleStatusService.read",
+				"inputs": [
+					{
+						"name": "ModuleStatusService.read.now",
+						"type": "number",
+						"required": false,
+						"description": "Millisecond timestamp for the report and trailing hour. Defaults to the current time."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ModuleStatusService.read",
+						"type": "Promise<ModuleStatus>",
+						"description": "Returns both project summaries and the observation time. Unreadable projects have unknown counts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "ModuleStatusService.constructor",
+				"inputs": [
+					{
+						"name": "ModuleStatusService.constructor.sources",
+						"type": "ModuleSources",
+						"required": false,
+						"default": {},
+						"description": "Optional per-project local repository, plan revision and queue overrides."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ModuleStatusService.constructor",
+						"type": "unknown",
+						"description": "Creates a reader which resolves defaults from the environment and local project paths."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.commit-tree",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-module-status-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-read-harbor-plan",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-read-harness-plan",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-read-module-queues",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/ModuleStatusService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/ModuleStatusService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
