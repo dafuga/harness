@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
+import { rowsOnParts } from './buildChangeRows';
 import type { PublishedPlan } from './buildTask.types';
 
 const users = z.array(
@@ -78,7 +79,8 @@ export async function publishedBuildPlan(
 		const parsed = time ? await readJson(join(root, folder, 'run.json'), run) : undefined;
 		if (parsed?.result.name !== name) continue;
 		const artboards = approved.artboards.map((board) => board.path);
-		return { ...parsed.result, folder, artboards };
+		// A change plan's decisions go onto its parts here, so every reader of the plan sees them.
+		return rowsOnParts({ ...parsed.result, folder, artboards });
 	}
 	return undefined;
 }
