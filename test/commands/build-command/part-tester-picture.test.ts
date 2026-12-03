@@ -176,7 +176,9 @@ describe('where the part lies in its crop, and the size the design was measured 
 		writeFileSync(join(root, plan.folder, 'artboard-render.json'), '{"viewport":{"width":"x"}}');
 		expect(await readDesignViewport(root, plan)).toEqual({ width: 1440, height: 900 });
 	});
+});
 
+describe('the crop a part is held against', () => {
 	test('the build fixes the crop a part is held against; by hand its stem names one', () => {
 		const rows = {
 			parts: [
@@ -190,16 +192,21 @@ describe('where the part lies in its crop, and the size the design was measured 
 			{ name: 'Page', image: 'artboard-0.png' }
 		];
 		const fixed = withCrops(rows, parts, (image) => image === 'shared-5.png');
+		const none = 'the plan folder does not hold artboard-0.png';
 		expect(fixed.parts).toEqual([
 			{ part: 'Badge', rows: [], picture: 'shared-5.png' },
-			rows.parts[1]
+			{ part: 'Page', rows: [], unpictured: none }
 		]);
 		const named = askedCrop('/repo/plan', fixed.parts[0], 'badge');
 		expect(named).toEqual({ crop: '/repo/plan/shared-5.png', must: true });
-		const tried = askedCrop('/repo/plan', fixed.parts[1], 'badge');
+		const marked = askedCrop('/repo/plan', fixed.parts[1], 'badge');
+		expect(marked).toEqual({ crop: '/repo/plan/badge.png', must: false, none });
+		// Rows that say nothing of pictures: a part tried by hand on an older plan.
+		const tried = askedCrop('/repo/plan', rows.parts[1], 'badge');
 		expect(tried).toEqual({ crop: '/repo/plan/badge.png', must: false });
 		const report = { picture: undefined } as never;
 		expect(unjudgedPicture(report, named)).toEqual([]);
+		expect(unjudgedPicture(report, marked)).toEqual([]);
 		expect(unjudgedPicture(report, tried)).toEqual([
 			'note: picture not judged: no design crop badge.png beside the rows.'
 		]);
