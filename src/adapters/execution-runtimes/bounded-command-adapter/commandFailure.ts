@@ -6,8 +6,11 @@ import { CommandTimeoutError } from './commandFailure.types';
 export class BoundedCommandFailure extends Error {
 	declare readonly stdout: Buffer;
 	declare readonly stderr: string;
-	constructor(message: string, stdout: Buffer, stderr: string) {
+	/** The runtime's errno code when it could not start or watch the child: the command said nothing. */
+	declare readonly code?: string;
+	constructor(message: string, stdout: Buffer, stderr: string, code?: string) {
 		super(message);
+		if (code) this.code = code;
 		this.name = 'BoundedCommandFailure';
 		// Not enumerable: an uncaught failure prints its message, not up to maxBuffer bytes of
 		// captured output (a 480 MB evidence read once dumped 156 MB into the terminal).

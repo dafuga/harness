@@ -23,7 +23,7 @@ export interface PublishedPlan {
 
 export type TaskBuildStageName = 'contracts' | 'code' | 'tester';
 
-export type BuildCause = 'code' | 'contract' | 'budget';
+export type BuildCause = 'code' | 'contract' | 'budget' | 'spawn';
 
 export interface TaskBuildStage {
 	stage: TaskBuildStageName;

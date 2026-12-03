@@ -1,0 +1,67 @@
+{
+	"name": "sbk6ze-spawn-ebadf",
+	"goal": "A child command the runtime could not start or watch (EBADF, epoll_ctl) is stopped and rejected at once, retried by the build, and never reported as the part's contract failing.",
+	"createdAt": "2026-12-03T10:29:45.846Z",
+	"updatedAt": "2026-12-03T11:03:04.055Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:34:16.018Z",
+			"evidence": "Run 114, real harness build page: a child command failed with 'BoundedCommandFailure: EBADF: bad file descriptor, epoll_ctl' twice. Attempt 1: the error left the CLI uncaught, the process stayed at 100 percent CPU with a dead git child for 50 min (proof-look-run.log). Attempt 2: the one add of Alert chip failed, was recorded 'contracts fail (contract)' and blocked the build at 33 of 36 (proof-look2-run.log line 2828). Expected: a child the runtime cannot watch is stopped and rejected at once with its errno code; the build tries the add again and, if still lost, records cause spawn, not contract. Reproduction: emit the error on a live child through onSpawn; fake add that throws the lost-child failure."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:34:16.581Z",
+			"evidence": "test/adapters/execution-runtimes/bounded-command.test.ts covered deadline, overflow, cancel and a launch that never starts (ENOENT), never an error on a child that is running, so nothing showed the adapter waits for the deadline, keeps the child and drops the errno code. test/commands/build-command/build-task-stages.test.ts had one failing add, a plain refusal string from fakePorts: no input for a command that said nothing, and no add that ran although its exit was lost. Reusable change: fakePorts takes lost and ran (buildTaskFixture.ts), a new adapter case and a new stages case."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:02:52.654Z",
+			"evidence": "8ce59684f (test-only): loop record red failed as required on 'bun x vitest run test/adapters/execution-runtimes/bounded-command.test.ts test/commands/build-command/build-task-stages.test.ts -t the runtime': expected 'build-blocked' to be 'built' (a lost add blocked the build as a contract failure) and expected 4008 to be less than 2000 (a live child given EBADF ran until its 4 s deadline)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:03:01.861Z",
+			"evidence": "1d49d91ae: an error on a started child kills its group and rejects at once with the errno code (BoundedCommandAdapter, commandFailure); the build starts a lost task add again, up to 3 times, counts a later 'already exists' as added, and records cause spawn (buildLaunchRetry, buildTaskPart, BuildCause, schema). Tests unchanged."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:03:04.055Z",
+			"evidence": "loop record green passed at 1d49d91ae on the same command and tests (2 passed, 16 skipped by the name filter). Whole files of the two tests: 18 of 18, three runs, and three more on one CPU. The same lost child under Bun 1.2.18: rejected in 22 ms with code EBADF, child gone."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

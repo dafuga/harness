@@ -89,8 +89,11 @@ function collect(
 					stop(new CommandOutputLimitError('Command output limit exceeded.'));
 			});
 		}
-		child.once('error', (error) => {
-			failure ??= error;
+		let errno: string | undefined;
+		// The runtime lost this child: it may still run, and its exit may never be reported.
+		child.once('error', (error: Error & { code?: unknown }) => {
+			errno = typeof error.code === 'string' ? error.code : undefined;
+			stop(error);
 		});
 		child.once('exit', () => killGroup(child));
 		child.once('close', (code) => {
@@ -103,7 +106,8 @@ function collect(
 					new BoundedCommandFailure(
 						failure instanceof Error ? failure.message : 'Command failed.',
 						captured.stdout,
-						captured.stderr
+						captured.stderr,
+						errno
 					)
 				);
 			else resolve({ code: code ?? 1, ...captured });
