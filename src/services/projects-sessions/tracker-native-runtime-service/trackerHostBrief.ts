@@ -11,9 +11,11 @@ import type { TrackerHostTarget } from './trackerHostLaunch.types';
 import { floorReasons, projectOf } from '../../../utils/agents-providers/classifyTrackerTask';
 import {
 	coordinatorRetiredReason,
-	isCoordinatorTask
+	isCoordinatorTask,
+	trackerTaskType
 } from '../../../utils/agents-providers/trackerTaskType';
 import { mockModePlanningRule } from '../../../utils/agents-providers/mockModePlanningRule';
+import { formatTrackerDesignBrief } from './trackerDesignBrief';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 import {
 	TrackerSessionRuleRepository,
@@ -51,12 +53,28 @@ function trackerLaunchRules(soft: number, hard: number) {
 export function formatTrackerHostBrief(
 	item: TrackerItem,
 	completion: string,
+	options: {
+		recovery?: boolean;
+		cpuBudget?: number;
+		launch?: string;
+		rules?: TrackerSessionRule[];
+	} = {}
+): string {
+	if (trackerTaskType(item) === 'design') {
+		return formatTrackerDesignBrief(item, completion, options);
+	}
+	return formatStandardHostBrief(item, completion, options);
+}
+
+function formatStandardHostBrief(
+	item: TrackerItem,
+	completion: string,
 	{
 		recovery = false,
 		cpuBudget,
 		launch,
 		rules = []
-	}: { recovery?: boolean; cpuBudget?: number; launch?: string; rules?: TrackerSessionRule[] } = {}
+	}: { recovery?: boolean; cpuBudget?: number; launch?: string; rules?: TrackerSessionRule[] }
 ): string {
 	const id = item.id.slice(0, 6);
 	const risks = floorReasons(item);
