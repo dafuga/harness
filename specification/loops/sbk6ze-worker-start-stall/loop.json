@@ -1,0 +1,61 @@
+{
+	"name": "sbk6ze-worker-start-stall",
+	"goal": "A worker launch that waits for CPU and memory admission does not use up its part's work limit, is bounded, and fails as never started with the wait recorded.",
+	"createdAt": "2026-12-03T16:53:35.836Z",
+	"updatedAt": "2026-12-03T16:55:39.809Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T16:54:35.472Z",
+			"evidence": "71xe2n Refresh build (clone build-refresh, CLI 27e50688e, task records read with 'task list --json'): six executions ran 6 to 17 min with sessionId null, no peak context, no usage, status interrupted, error 'The operation was aborted.' and failureCause timeout (Close icon button 15:38:54-15:48:58, Check volume and history 15:33:16-15:48:58, Refresh settings dialog second session 15:42:47-15:48:58, three parts 15:49:10-16:06:07). That error is the launch rejecting before a child exists: a spawned child aborted reads 'Task CLI interrupted.' and a spawned child without telemetry is stopped at 120 s. The only wait before the spawn in taskProcess is CPU and memory admission (resourceWork, default wait 30 min, silent). Healthy sessions of the same build started 1 to 4 s after their claim. Expected: the wait does not use up the 17 min part limit, is bounded and is reported; a launch never admitted fails as 'never started'."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T16:55:39.809Z",
+			"evidence": "test/commands/build-command/build-task-stages.test.ts 'a worker turn past the part limit is stopped' starts its 17 min at the port call and mocks the worker service, so a turn still waiting for admission looks like work; test/adapters/agents-providers/task-process-exit-close.test.ts and module-task-runner.test.ts hand collectTaskProcess a child that already exists, so no test ever holds a launch in the resource queue. Missing lifecycle: launch requested, waiting, admitted or never admitted. Reusable change: task-process-start.test.ts drives taskProcess with a stand-in admission (late, never), and build-part-start.test.ts drives the live port's part limit with launch events."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
