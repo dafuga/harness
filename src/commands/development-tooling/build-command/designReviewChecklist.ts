@@ -13,7 +13,7 @@ export const reviewChecklist: readonly ReviewItem[] = [
 	},
 	{
 		id: 'no-fixture-content',
-		rule: 'No obvious test or fixture content: no synthetic-, fixture-, mock-, sample-, dummy-, test- or example- prefixed names (like "synthetic-sync" or "test-repo"), no placeholder person names (like "Ada Example" or "Test User"), no identical timestamp repeated across separate cards or rows (like every item showing "20 Nov, 10:00"), and no filler commit hashes or IDs (like "aaaaaa", "000000" or "abcdef").'
+		rule: 'No obvious test or fixture content: no synthetic-, fixture-, mock-, sample-, dummy-, test- or example- prefixed names (like "synthetic-sync" or "test-repo"), no placeholder person or generic project names (like "Ada Example", "Test User", "Alpha", "Beta" or "Project Beta"; lowercase release terms like "Birch beta" are fine), no identical timestamp repeated across separate cards or rows (like every item showing "20 Nov, 10:00"), and no filler commit hashes or IDs (like "aaaaaa", "000000" or "abcdef").'
 	},
 	{
 		id: 'no-clipping',
