@@ -65,4 +65,36 @@ describe('build failure diagnostics', () => {
 			costUsd: 0
 		});
 	});
+
+	test('infra failures retry without spending either of the two part tries and record queuedMinutes', async () => {
+		let calls = 0;
+		const plan = buildPlanFixture();
+		const fake = fakePorts(() => {
+			calls++;
+			if (calls === 1)
+				return {
+					status: 'failed',
+					error: 'SQLITE_BUSY: database is locked',
+					costUsd: 0,
+					checkPassed: false,
+					queuedMinutes: 0.4
+				};
+			if (calls === 2) return { checkPassed: false, queuedMinutes: 0.1 };
+			return { checkPassed: true, queuedMinutes: 0.2 };
+		});
+		const receipt = await runTaskBuild(
+			receiptFixture(plan, { parts: 'Pill' }),
+			plan,
+			fake.ports,
+			async () => undefined
+		);
+		expect(receipt.status).toBe('parts-built');
+		expect(calls).toBe(3);
+		const codes = receipt.taskBuild!.parts[0].stages.filter((row) => row.stage === 'code');
+		expect(codes.map((row) => [row.result, row.cause, row.queuedMinutes])).toEqual([
+			['fail', 'infra', 0.4],
+			['pass', undefined, 0.1],
+			['pass', undefined, 0.2]
+		]);
+	});
 });
