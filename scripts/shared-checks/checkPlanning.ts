@@ -8,7 +8,9 @@ import { CommitTreeAdapter } from '../../src/adapters/git-source-history/CommitT
 import { SourceIndexService } from '../../src/services/development-tooling/source-index-service/SourceIndexService';
 import { UnitRuntimeService } from '../../src/services/execution-runtimes/UnitRuntimeService';
 import { ImpactService } from '../../src/services/reports-media/impact-service/ImpactService';
-import type { ImpactReport } from '../../src/core/development-tooling/impactTypes';
+import type { ImpactReport, ImpactSide } from '../../src/core/development-tooling/impactTypes';
+import { classifyPath } from '../../src/utils/accounts-access/classify-path/classifyPath';
+import { graphTests } from '../../src/utils/reports-media/impactReport';
 import { loadSide, type RevisionSide } from '../../src/workflows/development-tooling/loadRevisions';
 import {
 	neededBuilds,
@@ -118,8 +120,9 @@ async function focusedPlan(
 		return broadPlan('unknown', 'iPhone Swift can only be checked on macOS.');
 	}
 	const runtime = new UnitRuntimeService(repo).kernel('module');
+	const [baseSide, headSide] = checkImpactSides(base, head);
 	const impact = await new ImpactService(runtime)
-		.compute(base, head, native?.covers)
+		.compute(baseSide, headSide, native?.covers)
 		.finally(() => runtime.close());
 	if (impact.expanded) {
 		return broadPlan('unknown', expansionReason(impact));
@@ -211,6 +214,23 @@ async function selectedPlan(
 			...(native?.checks ?? [])
 		]
 	};
+}
+
+function checkImpactSides(base: ImpactSide, head: ImpactSide): [ImpactSide, ImpactSide] {
+	const before = new Set(graphTests(base.graph));
+	const after = new Set(graphTests(head.graph));
+	const testOnly = treeChanges(base.entries, head.entries).every(({ path, status }) => {
+		const { classification } = classifyPath(path, status === 'removed' ? base.config : head.config);
+		return (
+			classification === 'ignored' || (status === 'modified' && before.has(path) && after.has(path))
+		);
+	});
+	if (!testOnly) return [base, head];
+	// Existing test entry points select themselves and their known dependents in both graphs.
+	return [
+		{ ...base, graph: { ...base.graph, uncertain: [] } },
+		{ ...head, graph: { ...head.graph, uncertain: [] } }
+	];
 }
 
 function checkSetup(steps: typeof defaultVerifyConfig.setup) {
