@@ -108,8 +108,9 @@ describe('the look facts of a build, read again from the approved artboard', () 
 		const fixed = fixedRows();
 		expect(fixed.look).toBeUndefined();
 		const card = named(fixed, 'Done card');
+		// The style facts each element also carries are told in build-judge-look.e2e.test.ts.
 		const looks = (card.rows as { id: string; kind: string; look: object }[]).map(
-			({ id, kind, look }) => [id, kind, look]
+			({ id, kind, look }) => [id, kind, { ...look, style: undefined }]
 		);
 		// A text has its size and its single line; a control the box it draws, whatever its width.
 		const one = { struck: false, size: 14, lines: 1 };

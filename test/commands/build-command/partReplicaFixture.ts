@@ -17,8 +17,8 @@ const drawnElements = () =>
 /**
  * The real plan's elements as empty boxes at the plan's own rectangles. An id is a position in
  * the document, so hidden fillers stand where the real artboard has elements the plan left out.
- * A faint tint keeps every background neither a strong colour nor clearly none: nothing of the
- * real design's colours is claimed.
+ * A see-through image as background keeps every fill unread, neither a colour nor clearly none:
+ * nothing of the real design's colours or styles is claimed.
  */
 export function replicaArtboard(elements = drawnElements()) {
 	let next = 1;
@@ -33,7 +33,7 @@ export function replicaArtboard(elements = drawnElements()) {
 	};
 	const roots = elements.filter((element) => element.parent === '-');
 	return `<!doctype html><html><head><meta name="artboard-size" content="1440x900" />
-<style>body { margin: 0; } div { position: absolute; box-sizing: border-box; background: rgba(255, 0, 0, 0.2); }</style>
+<style>body { margin: 0; } div { position: absolute; box-sizing: border-box; background: linear-gradient(transparent, transparent); }</style>
 </head><body>${roots.map((root) => draw(root, { x: 0, y: 0 })).join('')}</body></html>`;
 }
 

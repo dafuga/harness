@@ -121,7 +121,15 @@ describe('a built part against the icons and tokens of its design', () => {
 	test('the due tag painted with the warning token cannot pass', async () => {
 		const warm = await judged('card-warm', 'warm');
 		expect(warm.exit).toBe(1);
-		expect(warm.told).toEqual([['e10', 'look', desk]]);
+		// The wrong token is another colour too: the tag's style says which, beside its token.
+		expect(warm.told).toEqual([
+			['e10', 'look', desk],
+			['e10', 'style', desk]
+		]);
+		expect(warm.failures[1]).toMatchObject({
+			expected: 'background rgb(225,217,199), as the design draws "Due now"',
+			seen: 'background rgb(239,228,219)'
+		});
 		expect(warm.failures[0]).toMatchObject({
 			expected: '"Due now" on a background of --hx-color-primary-tint, as the design has it',
 			seen: expect.stringMatching(/^its background is /)
