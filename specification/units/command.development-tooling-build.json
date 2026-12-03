@@ -118,6 +118,8 @@
 			"DrawTools",
 			"StyledSources",
 			"StyledDrawing",
+			"DrawRunTotals",
+			"BlockedDesign",
 			"DrawnDesign",
 			"drawStyled",
 			"formatDesignOnlyPlan",
@@ -2567,14 +2569,14 @@
 					{
 						"name": "designFromReferences",
 						"type": "Promise<DrawnDesign | string>",
-						"description": "Draws each layout, saves the Desktop and Phone artboards to the canvas, renders them in the light theme and writes run.json. Returns the review receipt with JSON or verbose output, otherwise text tables. A styled receipt adds the style and content hashes, the inventory and each layout's scores."
+						"description": "Draws each layout, saves the Desktop and Phone artboards to the canvas, renders them in the light theme and writes run.json. Returns the review receipt with JSON or verbose output, otherwise text tables. A styled receipt adds the style and content hashes, the inventory and each layout's scores. A run that a refusal ends while drawing or saving writes a blocked receipt to run.json instead (status 'blocked', page, reason, attempts, cost, minutes and run folder) and, with JSON output, returns it; the command prints it and exits 1."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "Mock mode ('Drawing from references needs a live model. Mock mode made none.'), inputs checkSources refuses, or a budget that is not a positive number ('Design budget must be positive.'). Failures of reading the pictures or content, choosing the model and drawing a layout pass through."
+						"description": "Mock mode ('Drawing from references needs a live model. Mock mode made none.'), inputs checkSources refuses, or a budget that is not a positive number ('Design budget must be positive.'). Failures of reading the pictures or content and choosing the model pass through. A refusal while drawing or saving (ExpectedCliError: no model passed, a call that never started, an exhausted budget) passes through after the blocked receipt is written, unless JSON output was asked for; other errors pass through unrecorded."
 					}
 				],
 				"errorStatus": "declared"

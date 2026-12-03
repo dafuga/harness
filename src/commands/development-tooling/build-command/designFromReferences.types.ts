@@ -28,8 +28,24 @@ export interface StyledSources {
 /** The artboards of a styled drawing with what they were made from. */
 export type StyledDrawing = StyledSources & { drawn: Drawn };
 
+/** What a run says whether or not it drew: what was tried and spent, and where its evidence is. */
+export interface DrawRunTotals {
+	attempts: DrawAttempt[];
+	costUsd: number;
+	minutes: number;
+	run: string;
+}
+
+/** A run that ended without a drawing: why it stopped. */
+export interface BlockedDesign extends DrawRunTotals {
+	mode: 'design';
+	status: 'blocked';
+	page: string;
+	reason: string;
+}
+
 /** What a reference drawing produced, what it cost and where to review it. */
-export interface DrawnDesign extends Partial<StyledSources> {
+export interface DrawnDesign extends Partial<StyledSources>, DrawRunTotals {
 	mode: 'design';
 	status: 'review';
 	page: string;
@@ -37,8 +53,4 @@ export interface DrawnDesign extends Partial<StyledSources> {
 	artboards: { name: string; title: string; path: string }[];
 	pictures: string[];
 	references: { path: string; sha256: string }[];
-	attempts: DrawAttempt[];
-	costUsd: number;
-	minutes: number;
-	run: string;
 }
