@@ -24,13 +24,7 @@ import type { Drawn, DrawnDesign, DrawTools } from './designFromReferences.types
 import type { ReferencePicture } from './designReferenceArtboards.types';
 import type { DrawSession } from './designReferenceDrawing.types';
 import { checkSources, isStyled, styleSources } from './designStyleInputs';
-
-const canvasName = (name: string) =>
-	name
-		.replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-		.replace(/[^A-Za-z0-9]+/g, '-')
-		.replace(/^-|-$/g, '')
-		.toLowerCase();
+import { drawnCanvasName } from './drawnDesignApproval';
 
 /** Whether a design is drawn from pictures: redrawn from its own, or styled after others. */
 export const drawsDesign = (options: BuildOptions): boolean =>
@@ -67,7 +61,7 @@ export async function designFromReferences(kind: BuildKind, name: string, option
 		const { drawn, ...made } = sources
 			? await drawStyled(root, target, sources, tools)
 			: { drawn: await drawLayouts(root, target, pictures, tools) };
-		const canvas = canvasName(name);
+		const canvas = drawnCanvasName(name);
 		const saved = await saveArtboards(root, canvas, name, drawn);
 		const receipt: DrawnDesign = {
 			mode: 'design',
