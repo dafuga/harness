@@ -1,6 +1,5 @@
 // @harness-uid u_aownyn25pz
-/** The tokens each group owns, in the order Styles shows them: the purpose-named choices first, then
- *  the foundation scales they draw from. */
+/** Tokens by group, in Styles order: purpose-named choices, then the foundation scales. */
 const groupPrefixes = {
 	Colors: /^--hx-color-/,
 	Typography: /^--hx-(?:font-family-(?:body|heading|code)|type-size-(?:body|heading|caption))$/,
@@ -24,12 +23,10 @@ export const appStyleTokensConfig = {
 	/** The light theme: only catalog colors, reassigned on the root a person switched to light. */
 	themeFile: 'packages/reports/src/lib/styles/app-theme-light.css',
 	groups: Object.keys(groupPrefixes) as (keyof typeof groupPrefixes)[],
-	/** The first group of the foundation inventory, listed compactly after the choices. */
-	foundation: 'Type scale',
+	foundation: 'Type scale', // The first foundation group, listed compactly after the choices.
 	/** Legacy CSS aliases stay valid for existing consumers, but are not catalog choices. */
 	legacyAliases: /^--hx-(?:bg|gold|muted|font-family-sans)$/,
-	/** A token name no group claims stays unclassified. */
-	groupPrefixes,
+	groupPrefixes, // A token name no group claims stays unclassified.
 	groupDescriptions: {
 		Colors:
 			'One base variable per purpose, then treatments mixed from it: -soft fills behind its text, -line borders that fill, -ink is the text on it, -wash glows, -tint fills checked controls, and direct, indirect, added and removed paint change-map nodes.',
@@ -46,8 +43,7 @@ export const appStyleTokensConfig = {
 		'Effects and opacity': 'Blur and hover treatments, and the translucency of quieter content.',
 		'Responsive breakpoints': 'Reference widths, repeated literally by media queries.'
 	},
-	/** What each choice is for, the one variable that assigns it, and where the apps read it. A
-	 *  color's treatments are subordinate states of its base variable, never a second base. */
+	/** Each choice: its purpose, its one base variable, its readers. Treatments never add a base. */
 	roles: {
 		Colors: [
 			{
@@ -92,14 +88,19 @@ export const appStyleTokensConfig = {
 				use: 'blocked, unproven or interrupted work that needs attention but has not failed.',
 				where: 'Blocked badges, unproven notices, audio and replay warnings, project activity.',
 				base: '--hx-color-warning',
-				tokens: ['--hx-color-warning-soft', '--hx-color-warning-line']
+				tokens: ['--hx-color-warning-soft', '--hx-color-warning-line', '--hx-color-warning-ink']
 			},
 			{
 				name: 'Error',
 				use: 'failed checks, errors and broken states that stopped the work.',
 				where: 'Failed badges and verdicts, error messages and notices, failed deployment steps.',
 				base: '--hx-color-error',
-				tokens: ['--hx-color-error-soft', '--hx-color-error-line', '--hx-color-removed']
+				tokens: [
+					'--hx-color-error-soft',
+					'--hx-color-error-line',
+					'--hx-color-error-ink',
+					'--hx-color-removed'
+				]
 			},
 			{
 				name: 'Info',

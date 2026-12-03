@@ -27,8 +27,10 @@
 	--hx-color-added: color-mix(in srgb, var(--hx-color-success) 35%, var(--hx-color-background));
 	--hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
 	--hx-color-warning-line: color-mix(in srgb, var(--hx-color-warning) 40%, transparent);
+	--hx-color-warning-ink: var(--hx-color-warning);
 	--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
 	--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
+	--hx-color-error-ink: var(--hx-color-error);
 	--hx-color-removed: color-mix(in srgb, var(--hx-color-error) 35%, var(--hx-color-background));
 	--hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);
 	--hx-color-info-line: color-mix(in srgb, var(--hx-color-info) 40%, transparent);
