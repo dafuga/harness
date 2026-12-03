@@ -2754,7 +2754,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.05433756000000001,
+  "costUsd": 0.20737531000000006,
   "inventoryMinutes": 0.03735193471666667,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-WL11T6",
@@ -2911,10 +2911,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.024544754166666582
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 4 rounds.",
+            "result": "fail",
+            "costUsd": 0.15303775000000006,
+            "cause": "code",
+            "minutes": 7.942189397216667
           }
         ],
         "module": "hub.component.shared-primitives-card-frame",
-        "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869"
+        "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869",
+        "checkpoint": "667821e700107a3b6a2a34f77b9206f471d36e32"
       },
       {
         "name": "Reminder group card",
