@@ -18,27 +18,20 @@ async function verifyTrackerTmuxSubmission(
 	signal: AbortSignal
 ): Promise<boolean> {
 	let submitted = false;
+	const expectedDraft = input.message.replace(/\s+/gu, '');
 	for (let attempt = 0; attempt < 8; attempt++) {
 		await delay(attempt === 0 ? 180 : 250, undefined, { signal });
 		const current = await effects.capture();
 		if (!current) return false;
 		const text = current.pane.screen?.replace(control, '');
 		if (!text) continue;
-		if (isWorking(current.pane.y, text, input.cli)) return true;
-		if (submitted || !needsSecondEnter(current, text, input, attempt)) continue;
+		const draft = codexDraft(current.pane.y, text);
+		if (!draft && isWorking(current.pane.y, text, 'codex')) return true;
+		if (submitted || attempt === 0 || draft !== expectedDraft) continue;
 		submitted = await effects.submit(current);
 		if (!submitted) return false;
 	}
 	return false;
-}
-
-function needsSecondEnter(
-	current: TrackerTmuxPane,
-	text: string,
-	input: TrackerTmuxNudge,
-	attempt: number
-) {
-	return attempt > 0 && input.cli === 'codex' && hasDraft(current, text, input.message);
 }
 
 function isWorking(cursor: number, text: string, cli: TrackerTmuxNudge['cli']): boolean {
@@ -48,17 +41,17 @@ function isWorking(cursor: number, text: string, cli: TrackerTmuxNudge['cli']): 
 	return (cli === 'codex' ? codexWorking : claudeWorking).test(nearby.join('\n'));
 }
 
-function hasDraft({ pane }: TrackerTmuxPane, text: string, message: string): boolean {
-	const lines = text.split('\n').slice(0, pane.y + 1);
+function codexDraft(cursor: number, text: string): string {
+	const lines = text.split('\n').slice(0, cursor + 1);
 	const fromCursor = lines.slice(-12).reverse();
 	const last = fromCursor.findIndex((line) => /^›\s/u.test(line));
-	if (last === -1) return false;
+	if (last === -1) return '';
 	const draft = fromCursor
 		.slice(0, last + 1)
 		.reverse()
 		.join('')
 		.replace(/^›\s*/u, '');
-	return draft.replace(/\s+/gu, '') === message.replace(/\s+/gu, '');
+	return draft.replace(/\s+/gu, '');
 }
 
 export async function sendTrackerTmuxNudge(
