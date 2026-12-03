@@ -1,0 +1,123 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { delimiter, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, test } from 'vitest';
+import { runCommand } from '../../support/cli';
+import { createTempDirectory } from '../../support/temporary';
+import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
+
+const child = fileURLToPath(new URL('./liveBuildChild.ts', import.meta.url));
+const item = 'zv81my49pj';
+const target = 'packages/hub/src/routes/lists/+page.svelte';
+const branch = `build/${item}`;
+
+/** The tracker a live build asks: the item is there, and every note fails, as an outage would. */
+const tracker = `#!/usr/bin/env node
+const [action] = process.argv.slice(2);
+if (action !== 'show') process.exit(action === 'note' ? 1 : 2);
+console.log(JSON.stringify({ id: '${item}', title: 'Build the Lists page', project: 'harness' }));
+`;
+
+let root = '';
+const git = (...args: string[]) =>
+	execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+/** A repository whose one commit holds the approved design and the published plan. */
+async function planRepo() {
+	root = await createTempDirectory('build-live-parts-');
+	const plan = buildPlanFixture();
+	const approved = { decision: 'approved', artboards: [{ path: plan.artboards[0] }] };
+	const result = { ...plan, folder: undefined, artboards: undefined };
+	for (const folder of ['designs/pages', plan.folder, 'bin'])
+		mkdirSync(join(root, folder), { recursive: true });
+	writeFileSync(join(root, 'designs/pages/HubListsPage.json'), JSON.stringify(approved));
+	writeFileSync(join(root, plan.folder, 'run.json'), JSON.stringify({ result }));
+	writeFileSync(join(root, 'bin/tracker'), tracker, { mode: 0o755 });
+	git('init', '-q', '-b', 'main');
+	git('config', 'user.name', 'Harness Fixture');
+	git('config', 'user.email', 'harness-fixture@example.invalid');
+	git('add', 'designs', 'output');
+	git('commit', '-qm', 'chore: plan');
+}
+
+/** One live build entry, run as the CLI runs it: under Bun, in the repository, MOCK worker only. */
+function live(...call: unknown[]) {
+	const path = join(root, 'bin') + delimiter + process.env.PATH;
+	const env = { PATH: path, HARNESS_ANALYTICS_DISABLED: '1', HARNESS_BUILD_MOCK_RUNNER: '1' };
+	return runCommand(['bun', child, JSON.stringify(call)], root, false, env);
+}
+const start = (parts: string) =>
+	live('start', 'page', 'HubListsPage', { from: item, target, parts });
+const receipts = () => git('for-each-ref', '--format=%(refname)', 'refs/heads/build');
+const stored = () => JSON.parse(git('show', `${branch}:build.json`)) as Record<string, unknown>;
+
+/** A blocked build of the selected Pill, whose Pill has passed and landed since. */
+function storeBlockedSelection() {
+	const receipt = receiptFixture(buildPlanFixture(), { parts: 'Pill', concurrency: 12 });
+	const build = receipt.taskBuild!;
+	const passed = { result: 'pass' as const, detail: 'passed', minutes: 1, costUsd: 0 };
+	build.parts[0].stages.push({ stage: 'tester', actor: 'harness task check', ...passed });
+	Object.assign(build.parts[0], { module: 'hub.pill', checkpoint: 'beef', landed: 'f00d' });
+	const inventory = { baseCommit: git('rev-parse', 'HEAD'), operation: 'create', target: null };
+	const none = { specification: null, components: [], canvases: [] };
+	const saved = { ...receipt, status: 'build-blocked', inventory: { ...inventory, ...none } };
+	saved.taskBuild = { ...build, selected: ['Pill'], featureAdded: true } as typeof build;
+	git('switch', '-q', '-c', branch);
+	writeFileSync(join(root, 'build.json'), JSON.stringify(saved, null, 2) + '\n');
+	git('add', 'build.json');
+	git('commit', '-qm', 'chore: record Harness build progress');
+	git('switch', '-q', 'main');
+}
+
+describe('harness build page --parts', () => {
+	test('a selection the plan cannot satisfy is refused before the build has a receipt', async () => {
+		await planRepo();
+		const unknown = await start('Pill, Nope');
+		expect(unknown.exitCode).toBe(1);
+		expect(unknown.stderr).toContain(
+			'--parts names "Nope", which the plan does not have. The plan\'s parts are: "Pill", "List row", "Header", "Lists table", "HubListsPage".'
+		);
+		const open = await start('Lists table');
+		expect(open.exitCode).toBe(1);
+		expect(open.stderr).toContain('"Lists table" composes "List row". Add it to --parts.');
+		expect(receipts()).toBe('');
+	}, 120_000);
+
+	test('the selection is in the first receipt, so an interrupted start resumes with it', async () => {
+		await planRepo();
+		// The tracker note fails right after the first receipt: no target is registered yet.
+		const interrupted = await start(' Header ,Pill');
+		expect(interrupted.stderr).toContain('Tracker note failed');
+		expect(stored()).toMatchObject({
+			status: 'recording-inventory',
+			taskBuild: { selected: ['Pill', 'Header'] }
+		});
+		expect(git('rev-parse', 'main')).toBe(git('rev-parse', `${branch}~1`));
+	}, 120_000);
+});
+
+describe('harness build continue on a build of selected parts', () => {
+	test('keeps the stored selection, stores a new --concurrency and starts no other part', async () => {
+		await planRepo();
+		storeBlockedSelection();
+		const head = git('rev-parse', 'HEAD');
+		const refused = await live('continue', item, { concurrency: '0' });
+		expect(refused.stderr).toContain('--concurrency must be a positive whole number.');
+		expect(stored()).toMatchObject({ status: 'build-blocked', taskBuild: { concurrency: 12 } });
+		const resumed = JSON.parse((await live('continue', item, { concurrency: '3' })).stdout);
+		expect(resumed).toMatchObject({
+			status: 'parts-built',
+			taskBuild: { selected: ['Pill'], concurrency: 3 }
+		});
+		expect(stored()).toEqual(resumed);
+		// Nothing was registered or landed for the parts left out: the source branch did not move.
+		expect(git('rev-parse', 'HEAD')).toBe(head);
+		const rest = resumed.taskBuild.parts.slice(1) as { module?: string; stages: unknown[] }[];
+		expect(rest.every((part) => !part.module && !part.stages.length)).toBe(true);
+		// A finished selection stays finished: continue returns the receipt and builds nothing.
+		expect(JSON.parse((await live('continue', item)).stdout)).toEqual(resumed);
+		expect(stored()).toEqual(resumed);
+	}, 120_000);
+});

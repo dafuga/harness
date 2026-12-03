@@ -65,9 +65,15 @@ export function wideBuildPlanFixture(shared = 26, sections = 9): PublishedPlan {
 	};
 }
 
+/** `parts` is the value of `--parts`; `exists` says which part files the tree holds already. */
 export function receiptFixture(
 	plan = buildPlanFixture(),
-	limits: { concurrency?: number; reserveUsd?: number } = {}
+	limits: {
+		concurrency?: number;
+		reserveUsd?: number;
+		parts?: string;
+		exists?: (path: string) => boolean;
+	} = {}
 ): LiveReceipt {
 	return {
 		kind: 'page',
@@ -85,8 +91,8 @@ export function receiptFixture(
 		taskBuild: newTaskBuild('zv81my49pj', plan, 'packages/hub/src/routes/lists/+page.svelte', {
 			codeModel: 'claude-haiku-5-5',
 			intelligence: 'medium',
-			...limits,
-			exists: () => false
+			exists: () => false,
+			...limits
 		})
 	};
 }
