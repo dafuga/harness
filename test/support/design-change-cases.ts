@@ -13,7 +13,7 @@ import {
 } from './design-change-fixture';
 import { approve, changePage, chip, logged, removal } from './design-change-run';
 import type { ChangeReceipt } from './design-change-cases.types';
-import { tried } from './design-reference-run';
+import { reasons as firstReasons, tried } from './design-reference-run';
 import type { TemporaryRepo } from './temporary.types';
 
 /** Each artboard holds the chip and every old text; its only changed region is the chip row. */
@@ -44,17 +44,17 @@ async function checkBoards(root: string, result: ChangeReceipt) {
 async function drawsOnlyTheChange({ root, git }: TemporaryRepo) {
 	const revision = await seedApprovedLists({ root, git });
 	const { result, calls } = await changePage(root, ['--change', chip]);
-	// Desktop and tablet start at Sonnet, the phone at Haiku; each failed check climbs a rung.
+	// Desktop and tablet start at Sonnet, the phone at Haiku; a check failed twice climbs a rung.
 	expect(tried(result)).toEqual([
-		'desktop sonnet check failed',
+		'desktop sonnet check failed, check failed',
 		'desktop opus passed',
-		'desktop sonnet check failed',
+		'desktop sonnet check failed, check failed',
 		'desktop opus passed',
-		'phone haiku check failed',
-		'phone sonnet check failed',
+		'phone haiku check failed, check failed',
+		'phone sonnet check failed, check failed',
 		'phone opus passed'
 	]);
-	const reasons = result.attempts.map((a: { reason?: string }) => a.reason ?? '');
+	const reasons = firstReasons(result);
 	expect(reasons[0]).toContain('lacks 1 of 7 texts of the approved artboard: "Errands"');
 	expect(reasons[2]).toContain('outside the changed regions');
 	expect(reasons[4]).toContain('nothing changed');
@@ -68,7 +68,7 @@ async function drawsOnlyTheChange({ root, git }: TemporaryRepo) {
 		change: chip,
 		base: { revision, approvalItem: 'fixture-item' }
 	});
-	expect(result.costUsd).toBeCloseTo(0.76);
+	expect(result.costUsd).toBeCloseTo(0.92);
 	expect(result.artboards.map((a: { path: string }) => a.path)).toEqual(listsPaths);
 	for (const call of calls)
 		expect(call).toMatchObject({ change: chip, old: true, only: true, images: ['image/jpeg'] });
@@ -157,7 +157,8 @@ async function replaysInMockMode({ root, git }: TemporaryRepo) {
 	const live = await changePage(root, ['--change', chip, '--model', 'opus']);
 	const drawn = await readFile(join(root, listsPaths[0]), 'utf8');
 	git('checkout', '--', 'designs/lists');
-	// A recording holds failures too: a first answer whose edit finds nothing climbs a rung.
+	// A recording holds failures too: after a first answer whose edit finds nothing, the next
+	// recorded answer is the same model's second try.
 	const recorded = JSON.parse(
 		await readFile(join(root, live.result.run, 'recording.json'), 'utf8')
 	);
@@ -170,10 +171,7 @@ async function replaysInMockMode({ root, git }: TemporaryRepo) {
 	// The recorded answers are replayed: no provider call is made and nothing is spent.
 	expect(mock.calls).toHaveLength(3);
 	expect(mock.result).toMatchObject({ operation: 'change', mock: true, costUsd: 0 });
-	expect(tried(mock.result).slice(0, 2)).toEqual([
-		'desktop sonnet check failed',
-		'desktop opus passed'
-	]);
+	expect(tried(mock.result)[0]).toBe('desktop sonnet check failed, passed');
 	expect(mock.result.attempts[0].reason).toContain('is not in the approved artboard');
 	expect(mock.stderr).toContain('MOCK');
 	expect(await readFile(join(root, listsPaths[0]), 'utf8')).toBe(drawn);
