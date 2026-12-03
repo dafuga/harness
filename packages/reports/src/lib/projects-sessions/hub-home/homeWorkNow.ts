@@ -35,10 +35,8 @@ export function latestFailedRetest(item: TrackerItemRecord): boolean {
  */
 export function homeWorkNow(item: TrackerItemRecord): string | null {
 	if (latestFailedRetest(item)) return 'Failed retest reported';
-	if (item.status === 'blocked') {
-		const reason = line(item.blocked_reason ?? item.question);
-		if (reason) return `Blocked: ${reason}`;
-	}
+	const blocked = blockSummary(item);
+	if (blocked) return blocked;
 	const claim = line(item.area_claim);
 	const notes = item.notes_log ?? [];
 	for (let index = notes.length - 1; index >= 0; index -= 1) {
@@ -47,4 +45,10 @@ export function homeWorkNow(item: TrackerItemRecord): string | null {
 			return line([claim, line(text)].filter(Boolean).join(' · '), hubLimit);
 	}
 	return claim;
+}
+
+function blockSummary(item: TrackerItemRecord): string | null {
+	if (item.status !== 'blocked') return null;
+	const reason = line(item.blocked_reason ?? item.question);
+	return reason ? `Blocked: ${reason}` : null;
 }
