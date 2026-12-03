@@ -289,6 +289,43 @@ part, climbs, and lines of new code. The test: the same plan commit and judge, b
 writing and three times wiring, on an idle computer. Wiring is kept if it passes at least as
 often and costs less.
 
+## One pipeline for everything
+
+Everything Harness runs enters the same way: Daniel's ask becomes a tracker task, the task syncs
+to every computer, and auto-launch starts it on the most available computer with the cheapest
+model that can do it. Only work that builds something new or changes code then goes through
+design, plan and build, with his approval at each step.
+
+| Kind of work                 | Today                                                             | In the one pipeline                                       |
+| ---------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
+| Task                         | Launches if it is a task with a project                           | Unchanged                                                 |
+| Reminder                     | The hub sends a notice only; a reminder can never start a session | A due reminder that carries work creates a normal task    |
+| Repeating work               | A shell job on the hub only, in a table that does not sync        | Each run is a normal task, placed like any other          |
+| Lookup, no project           | Skips placement; runs only in the Mac operations folder           | A general workspace on every computer; placed normally    |
+| Lookup that reads a web page | Guessed as computer use: primary Mac only, on Terra               | A read-only lookup type: any computer, cheapest model     |
+| Project code change          | Launches straight into coding; stages are labels and gate nothing | Design, plan and build step tasks, each held for approval |
+
+Gaps and fixes, all in the tracker (read on 3 December):
+
+| Gap                                                           | Fix                                                                                                |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Only items of kind task can launch                            | Keep one launchable kind; reminders, repeats, plans and goals create tasks when due                |
+| A reminder only notifies                                      | A reminder may hold a task to create when it fires; a plain reminder still only notifies           |
+| Repeating jobs run on the hub outside launch and sync         | The repeat creates a synced task each time; the hub shell job remains for hub chores               |
+| No project means no placement                                 | Map a general workspace on each computer so placement can choose among them                        |
+| Only module jobs start on Haiku; simple work starts on Sonnet | Lookups and simple tasks start on the cheapest model and climb on failure                          |
+| Web lookups are pinned to the primary Mac                     | Split reading a page from operating a browser; only the second stays on the primary                |
+| Stages do not gate launches                                   | The step tasks of [coordinate](#coordinate-a-task-chain-not-a-new-kind-of-session) carry the gates |
+
+Limits that stay: work that operates Daniel's signed-in browser stays on the primary Mac, deploy
+and computer-use tasks never climb models by themselves, and items owned by Daniel or held for a
+decision do not launch. One shared Claude subscription caps everything; a quota stop holds tasks
+rather than failing them.
+
+Proof for this part of phase 2: one task, one reminder with work, one repeating task, one lookup
+and one page change, each entered once and each started without help on a computer chosen by
+placement, with the model and computer recorded on the item.
+
 ## Coordinate: a task chain, not a new kind of session
 
 Recommendation: no new session type. A plain task is not enough either, because a page is three
@@ -337,14 +374,14 @@ One real page costs USD 0.2 to 1.1 and 15 to 30 minutes, so rehearsal comes firs
 
 ## Rollout
 
-| Phase | Work                                                                                                                          | Proof                                                                                                                      | Rough cost and time                  |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 0     | **Pilot, no code.** Build one planned page on all three computers                                                             | Tester verdicts, minutes a part and fingerprints per computer                                                              | USD 1 to 3; half a day               |
-| 1     | Resource database lock fix; requests to the command owners for host slots and limits                                          | Seven Hub pages on the NUC alone: no lock errors; time-limit stops counted                                                 | 1 to 2 days                          |
-| 2     | Pull: step tasks on auto-launch, `tracker coordinate`, approval gates, the task rule, placement footprints, fingerprint check | Seven pages across three computers through all three steps; one computer stopped mid-build and its page finishes elsewhere | 2 to 3 days; USD 5 to 10 a proof run |
-| 3     | Module catalog version 0 and the wire audit; requests for matching and wire briefs                                            | Two pages, three runs each way: pass rate, USD and minutes a part                                                          | 3 to 4 days; about USD 10            |
-| 4     | Parts across computers (a request to the build's owners)                                                                      | One 36 part page under 15 minutes                                                                                          | Only if phase 2 data asks for it     |
-| 5     | Full catalog from the module system; local model trial                                                                        | Share of parts wired per page; trial thresholds above                                                                      | After `cej0t1` and #738 land         |
+| Phase | Work                                                                                                                                                                                             | Proof                                                                                                                      | Rough cost and time                  |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 0     | **Pilot, no code.** Build one planned page on all three computers                                                                                                                                | Tester verdicts, minutes a part and fingerprints per computer                                                              | USD 1 to 3; half a day               |
+| 1     | Resource database lock fix; requests to the command owners for host slots and limits                                                                                                             | Seven Hub pages on the NUC alone: no lock errors; time-limit stops counted                                                 | 1 to 2 days                          |
+| 2     | One pipeline (reminders, repeats and lookups create placed tasks); pull: step tasks on auto-launch, `tracker coordinate`, approval gates, the task rule, placement footprints, fingerprint check | Seven pages across three computers through all three steps; one computer stopped mid-build and its page finishes elsewhere | 2 to 3 days; USD 5 to 10 a proof run |
+| 3     | Module catalog version 0 and the wire audit; requests for matching and wire briefs                                                                                                               | Two pages, three runs each way: pass rate, USD and minutes a part                                                          | 3 to 4 days; about USD 10            |
+| 4     | Parts across computers (a request to the build's owners)                                                                                                                                         | One 36 part page under 15 minutes                                                                                          | Only if phase 2 data asks for it     |
+| 5     | Full catalog from the module system; local model trial                                                                                                                                           | Share of parts wired per page; trial thresholds above                                                                      | After `cej0t1` and #738 land         |
 
 Phases 1 and 3 run side by side. Times are session days and are estimates; the pilot replaces
 them with measurements.
