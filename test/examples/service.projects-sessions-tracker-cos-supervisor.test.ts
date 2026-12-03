@@ -45,7 +45,6 @@ beforeEach(() => {
 	mocks.host.mockResolvedValue({ code: 0, stdout: '', stderr: '' });
 	rmSync(stateFile, { force: true });
 });
-
 afterAll(() => rmSync(stateDirectory, { recursive: true, force: true }));
 function service(extra: Partial<CosSupervisorOptions> = {}) {
 	return new TrackerCosSupervisorService({
