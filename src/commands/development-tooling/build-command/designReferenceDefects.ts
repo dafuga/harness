@@ -78,16 +78,26 @@ export function chipNeighbours(page: Page): Promise<ChipNeighbours[]> {
 		};
 		const words = (node: Node) => (node.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
 		const flat = ({ left, right, top, bottom }: DOMRect) => ({ left, right, top, bottom });
-		/** The box of a node's drawn text: for bare text, from its first to its last letter. */
+		// Letters line by line, cut where their element ends (an ellipsis); a block's width is not ink.
 		const ink = (node: Node) => {
-			const range = doc.createRange();
-			range.selectNodeContents(node);
-			if (node.nodeType === 3) {
-				const { data } = node as Text;
-				range.setStart(node, Math.max(0, data.search(/\S/)));
-				range.setEnd(node, data.trimEnd().length);
-			}
-			return flat(range.getBoundingClientRect());
+			const walker = doc.createTreeWalker(node, 4);
+			const texts = node.nodeType === 3 ? [node as Text] : [];
+			while (walker.nextNode()) texts.push(walker.currentNode as Text);
+			const lines = texts.flatMap((text) => {
+				const range = doc.createRange();
+				range.setStart(text, Math.max(0, text.data.search(/\S/)));
+				range.setEnd(text, text.data.trimEnd().length);
+				const held = text.parentElement!.getBoundingClientRect();
+				const cut = (line: DOMRect) => ({ ...flat(line), right: Math.min(line.right, held.right) });
+				return [...range.getClientRects()].map(cut);
+			});
+			const edge = (side: 'left' | 'right' | 'top' | 'bottom') => lines.map((line) => line[side]);
+			return {
+				left: Math.min(...edge('left')),
+				right: Math.max(...edge('right')),
+				top: Math.min(...edge('top')),
+				bottom: Math.max(...edge('bottom'))
+			};
 		};
 		const described = (node?: Node) =>
 			node && {
