@@ -4,6 +4,7 @@ import {
 	partReportLines,
 	partReportSummary
 } from '../../../src/commands/development-tooling/build-command/part-tester/partReport';
+import { composeFailures } from '../../../src/commands/development-tooling/build-command/part-tester/partUses';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import {
 	propLeaves,
@@ -108,5 +109,59 @@ describe('the verdict as a retry reads it', () => {
 			'e0 expected text "Row 0" visible to a person; seen not in the page (+29 more)'
 		);
 		expect(partReportSummary({ ...report, verdict: 'pass', failures: [] })).toBe('40 rows seen');
+	});
+});
+
+describe('a part is built from the parts the plan gives it', () => {
+	const folder = 'packages/hub/src/components';
+	const target = `${folder}/shared-primitives/ItemRow.svelte`;
+	const tick = `${folder}/shared-primitives/TickCheckbox.svelte`;
+	const badge = `${folder}/shared-primitives/NewBadge.svelte`;
+	const frame = `${folder}/explorer-kit/CardFrame.svelte`;
+	const built = (script: string, markup: string) =>
+		`<script module lang="ts">export const example = { name: 'Milk' };</script>\n<script lang="ts">\n${script}\n</script>\n${markup}\n`;
+	const composed = built(
+		[
+			"import TickCheckbox, {\n\texample as tickExample\n} from './TickCheckbox.svelte';",
+			"import NewBadge from './NewBadge.svelte';",
+			"import CardFrame from '$components/explorer-kit/CardFrame.svelte';"
+		].join('\n'),
+		'<CardFrame>{#snippet body()}<TickCheckbox {...tickExample} /><NewBadge label="New" />{/snippet}</CardFrame>'
+	);
+
+	test('every planned part imported and rendered as a tag passes', () => {
+		expect(composeFailures(composed, target, [tick, badge, frame])).toEqual([]);
+		expect(composeFailures(built('', '<input type="checkbox" />'), target, [])).toEqual([]);
+	});
+
+	test('a planned part drawn again inline fails, named by its file', () => {
+		const inline = built('', '<input type="checkbox" /><span class="badge">New</span>');
+		expect(composeFailures(inline, target, [tick, badge])).toEqual([
+			{
+				...{ row: tick, check: 'compose', viewport: 'source' },
+				expected: 'TickCheckbox.svelte is imported and rendered: the plan builds this part from it',
+				seen: 'no import of it: drawn again inline or left out'
+			},
+			{
+				...{ row: badge, check: 'compose', viewport: 'source' },
+				expected: 'NewBadge.svelte is imported and rendered: the plan builds this part from it',
+				seen: 'no import of it: drawn again inline or left out'
+			}
+		]);
+	});
+
+	test('an import alone is not use: the tag must be in the markup, outside comments', () => {
+		const unused = built(
+			"import TickCheckbox from './TickCheckbox.svelte';",
+			'<!-- <TickCheckbox /> --><input type="checkbox" />'
+		);
+		expect(composeFailures(unused, target, [tick]).map((failure) => failure.seen)).toEqual([
+			'imported as TickCheckbox but never rendered'
+		]);
+	});
+
+	test('a file of the same name in another folder is a different part', () => {
+		const other = built("import NewBadge from '../other/NewBadge.svelte';", '<NewBadge />');
+		expect(composeFailures(other, target, [badge])).toHaveLength(1);
 	});
 });
