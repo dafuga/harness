@@ -155,6 +155,11 @@
 		"timeoutMs": 600000
 	},
 	{
+		"id": "packages/reports/test/entity-preview-contract.spec.ts",
+		"command": "ENTITY_PREVIEW_HOME=output/entity-preview bun x playwright test --config test/entityPreviewPlaywright.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
 		"id": "packages/reports/test/entity-preview-metric-diff.spec.ts",
 		"command": "ENTITY_PREVIEW_HOME=output/entity-preview bun x playwright test --config test/entityPreviewPlaywright.ts {target}",
 		"timeoutMs": 600000

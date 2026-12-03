@@ -22,8 +22,9 @@ export function buildTrackerDigest(
 	rows: TrackerItemRow[],
 	nowMs: number,
 	timeZone: string,
-	{ runs, projects, doneIds = [] }: TrackerDigestSources
+	sources: TrackerDigestSources
 ): TrackerDigest {
+	const { runs, projects, doneIds } = sources;
 	const localTime = stampTrackerTime(nowMs, timeZone);
 	const [today] = localTime.split(' ');
 	const groups: TrackerDigestGroups = {

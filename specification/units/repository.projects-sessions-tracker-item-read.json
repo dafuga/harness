@@ -17,6 +17,7 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/listBlockedOnCos.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
@@ -61,6 +62,7 @@
 			"TrackerBriefInProgressItem",
 			"TrackerBriefDigest",
 			"formatTrackerDigest",
+			"listBlockedOnCos",
 			"readUrgentTrackerWorkstreams",
 			"WorkstreamRow",
 			"WorkstreamJournalRow",
@@ -192,13 +194,8 @@
 				"required": true
 			},
 			{
-				"name": "buildTrackerDigest.runs",
-				"type": "TrackerRunReadRepository",
-				"required": true
-			},
-			{
-				"name": "buildTrackerDigest.projects",
-				"type": "TrackerProjectStatus[]",
+				"name": "buildTrackerDigest.sources",
+				"type": "TrackerDigestSources",
 				"required": true
 			},
 			{
@@ -220,6 +217,22 @@
 				"name": "formatTrackerDigest.digest",
 				"type": "TrackerDigest",
 				"required": true
+			},
+			{
+				"name": "listBlockedOnCos.rows",
+				"type": "readonly TrackerItemRow[]",
+				"required": true
+			},
+			{
+				"name": "listBlockedOnCos.itemsById",
+				"type": "ReadonlyMap<string, TrackerDigestItem>",
+				"required": true
+			},
+			{
+				"name": "listBlockedOnCos.extraDoneIds",
+				"type": "readonly string[]",
+				"required": false,
+				"default": []
 			},
 			{
 				"name": "readUrgentTrackerWorkstreams.database",
@@ -650,13 +663,8 @@
 						"required": true
 					},
 					{
-						"name": "buildTrackerDigest.runs",
-						"type": "TrackerRunReadRepository",
-						"required": true
-					},
-					{
-						"name": "buildTrackerDigest.projects",
-						"type": "TrackerProjectStatus[]",
+						"name": "buildTrackerDigest.sources",
+						"type": "TrackerDigestSources",
 						"required": true
 					}
 				],
@@ -733,6 +741,35 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "listBlockedOnCos",
+				"inputs": [
+					{
+						"name": "listBlockedOnCos.rows",
+						"type": "readonly TrackerItemRow[]",
+						"required": true
+					},
+					{
+						"name": "listBlockedOnCos.itemsById",
+						"type": "ReadonlyMap<string, TrackerDigestItem>",
+						"required": true
+					},
+					{
+						"name": "listBlockedOnCos.extraDoneIds",
+						"type": "readonly string[]",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "listBlockedOnCos",
+						"type": "TrackerDigestItem[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "readUrgentTrackerWorkstreams",
@@ -1166,6 +1203,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api",
 			"via": "import",
 			"origin": "derived"
 		}
