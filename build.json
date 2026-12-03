@@ -3121,7 +3121,8 @@
         ],
         "module": "hub.component.shared-primitives-reminder-list",
         "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869",
-        "checkpoint": "b31a5d9bd2d844e223b3ba9800a34be7788216ed"
+        "checkpoint": "b31a5d9bd2d844e223b3ba9800a34be7788216ed",
+        "landed": "37790e043b93f4da3db855ea6b4b4557175b6111"
       },
       {
         "name": "Page title",
