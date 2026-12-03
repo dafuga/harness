@@ -5,6 +5,9 @@ import { join, relative } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { renderDesign } from '../../planning-collaboration/design-command/renderDesign';
+import { drawingReviewer, reviewRows } from './designDrawingReview';
+import type { DrawingReview } from './designDrawingReview.types';
+import { spentUsd } from './designMeasuredCall';
 import { drawArtboard, rungsFrom } from './designReferenceDrawing';
 import { largestFills, pictureFills } from './designReferenceFills';
 import { referenceFailure, renderedCheck, shrunkPictures } from './designReferenceRender';
@@ -20,17 +23,17 @@ import {
 	referencePrompt
 } from './designReferenceArtboards';
 import type { BuildKind, BuildOptions } from './buildStages.types';
-import type { Drawn, DrawnDesign, DrawTools } from './designFromReferences.types';
+import type {
+	BlockedDesign,
+	Drawn,
+	DrawnDesign,
+	DrawRunTotals,
+	DrawTools
+} from './designFromReferences.types';
 import type { ReferencePicture } from './designReferenceArtboards.types';
 import type { DrawSession } from './designReferenceDrawing.types';
 import { checkSources, isStyled, styleSources } from './designStyleInputs';
-
-const canvasName = (name: string) =>
-	name
-		.replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-		.replace(/[^A-Za-z0-9]+/g, '-')
-		.replace(/^-|-$/g, '')
-		.toLowerCase();
+import { drawnCanvasName } from './drawnDesignApproval';
 
 /** Whether a design is drawn from pictures: redrawn from its own, or styled after others. */
 export const drawsDesign = (options: BuildOptions): boolean =>
@@ -49,6 +52,7 @@ async function runFolders(root: string, name: string) {
 /**
  * Draw desktop and phone artboards for review, climbing a model rung on a failure: redrawn from
  * the page's own approved pictures, or in the look of style pictures with the old screen's content.
+ * A run that ends without a drawing keeps a blocked receipt, and prints it when JSON is asked for.
  */
 export async function designFromReferences(kind: BuildKind, name: string, options: BuildOptions) {
 	const budget = referenceBudget(options);
@@ -60,14 +64,22 @@ export async function designFromReferences(kind: BuildKind, name: string, option
 	// One browser stays open until the last model call ends: a provider request made after a
 	// browser closed in this process never reaches the provider.
 	const browser = await (await loadChromium(root)).launch();
+	const reviews: DrawingReview[] = [];
+	const session: DrawSession = { cwd, run, budget, model: options.model, attempts: [], reviews };
+	const totals = (): DrawRunTotals => ({
+		attempts: session.attempts,
+		reviews,
+		costUsd: spentUsd(session),
+		minutes: (performance.now() - started) / 60000,
+		run: relative(root, run)
+	});
 	try {
-		const session: DrawSession = { cwd, run, budget, model: options.model, attempts: [] };
 		const tools = { session, browser };
 		const target = 'the ' + kind + ' ' + name;
 		const { drawn, ...made } = sources
 			? await drawStyled(root, target, sources, tools)
 			: { drawn: await drawLayouts(root, target, pictures, tools) };
-		const canvas = canvasName(name);
+		const canvas = drawnCanvasName(name);
 		const saved = await saveArtboards(root, canvas, name, drawn);
 		const receipt: DrawnDesign = {
 			mode: 'design',
@@ -77,17 +89,37 @@ export async function designFromReferences(kind: BuildKind, name: string, option
 			...saved,
 			references: pictures.map(({ path, sha256 }) => ({ path, sha256 })),
 			...made,
-			attempts: session.attempts,
-			costUsd: session.attempts.reduce((sum, a) => sum + a.costUsd, 0),
-			minutes: (performance.now() - started) / 60000,
-			run: relative(root, run)
+			...totals()
 		};
 		await writeFile(join(run, 'run.json'), JSON.stringify(receipt, null, 2) + '\n');
 		return options.json || options.verbose ? receipt : formatDrawn(receipt);
+	} catch (error) {
+		return await blockedDesign(error, { name, json: options.json, folder: run, totals });
 	} finally {
 		await browser.close();
 		await rm(cwd, { recursive: true, force: true });
 	}
+}
+
+/**
+ * The receipt of a run a refusal ended: why it stopped, what was tried and what was spent, kept in
+ * run.json. It is returned for printing when JSON was asked for; otherwise the refusal is thrown.
+ */
+async function blockedDesign(
+	error: unknown,
+	run: { name: string; json?: boolean; folder: string; totals: () => DrawRunTotals }
+) {
+	if (!(error instanceof ExpectedCliError)) throw error;
+	const receipt: BlockedDesign = {
+		mode: 'design',
+		status: 'blocked',
+		page: run.name,
+		reason: error.message,
+		...run.totals()
+	};
+	await writeFile(join(run.folder, 'run.json'), JSON.stringify(receipt, null, 2) + '\n');
+	if (!run.json) throw error;
+	return receipt;
 }
 
 /** Each layout is drawn from its own pictures, then checked as a canvas file and as a picture. */
@@ -95,10 +127,13 @@ async function drawLayouts(
 	root: string,
 	target: string,
 	pictures: ReferencePicture[],
-	{ session, browser }: DrawTools
+	tools: DrawTools
 ) {
 	const drawn: Drawn = {};
+	const { session, browser } = tools;
 	const { run } = session;
+	const style = layoutReference(pictures, 'desktop')?.bytes;
+	const review = drawingReviewer(tools, { target, style });
 	for (const layout of referenceLayouts) {
 		const size = layoutSize(pictures, layout);
 		const shown = layoutPictures(pictures, layout);
@@ -115,7 +150,7 @@ async function drawLayouts(
 		const artboard = await drawArtboard(session, step, async (made, n) => {
 			checkArtboard(layout, size)(made);
 			const file = 'step-' + layout + '-' + n + '.png';
-			await renderedCheck(browser, made, { size, run, file, compare });
+			return review(layout, n, await renderedCheck(browser, made, { size, run, file, compare }));
 		});
 		drawn[layout] = { ...artboard, size };
 	}
@@ -156,11 +191,12 @@ async function saveArtboards(root: string, canvas: string, name: string, drawn: 
 function formatDrawn(receipt: DrawnDesign) {
 	return [
 		receipt.page + ' — drawn for review (USD ' + receipt.costUsd.toFixed(2) + ')',
-		'Layout | Model | Result | USD | Minutes',
-		'--- | --- | --- | --- | ---',
+		'Layout | Model | Try | Result | USD | Minutes',
+		'--- | --- | --- | --- | --- | ---',
 		...receipt.attempts.map((a) =>
-			[a.stage, a.model, a.outcome, a.costUsd.toFixed(3), a.minutes.toFixed(1)].join(' | ')
+			[a.stage, a.model, a.try, a.outcome, a.costUsd.toFixed(3), a.minutes.toFixed(1)].join(' | ')
 		),
+		...reviewRows(receipt.reviews),
 		'',
 		'Artboard | Source | Picture',
 		'--- | --- | ---',

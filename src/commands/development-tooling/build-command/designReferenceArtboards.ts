@@ -12,6 +12,7 @@ import {
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { DesignCanvasError } from '../../../../packages/reports/src/models/planning-collaboration/DesignCanvasError';
 import { appStyleTokensConfig } from '../../../../packages/reports/src/configs/shared-primitives/appStyleTokensConfig';
+import { undefinedFailure } from './designArtboardTokens';
 import type { ReferenceLayout, ReferencePicture } from './designReferenceArtboards.types';
 
 export const referenceArtboard = z.object({
@@ -109,20 +110,25 @@ export async function referencePrompt(
 		.join('\n\n');
 }
 
-/** What every drawn artboard must be, whatever it is drawn from, with the project's tokens. */
+/**
+ * What every drawn artboard must be, whatever it is drawn from. Its colours are tokens it
+ * defines after the project's, unless `written` tells of tokens the tool writes into it.
+ */
 export async function artboardRules(
 	root: string,
 	layout: ReferenceLayout,
-	box: string
+	box: string,
+	written?: string
 ): Promise<string[]> {
-	const tokens = await projectTokens(root);
+	const tokens = written ? '' : await projectTokens(root);
 	return [
 		'Draw every icon as an inline SVG shape, never as an empty box. Leave at least 6px between a chip or badge and the text beside it. Lay rows out in normal flow or flex, never at fixed top offsets or heights, so no text is drawn over another or cut off.',
 		'The artboard is one complete HTML document with <meta name="artboard-size" content="' +
 			box +
 			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',
 		'Forbidden: script, link, frame, iframe, object, embed, form, meta refresh, on* handler attributes and any external URL. Keep it under 200 KB.',
-		'Define colour tokens on :root, override them under :root[data-theme="dark"], and use var(--token) for every colour.',
+		written ??
+			'Define colour tokens on :root, override them under :root[data-theme="dark"], and use var(--token) for every colour.',
 		...(tokens
 			? [
 					'Project design tokens; reuse these names and values (dark is the default theme):\n' +
@@ -133,7 +139,10 @@ export async function artboardRules(
 	];
 }
 
-/** A measured failure: an artboard the canvas would refuse sends the model up one rung. */
+/**
+ * A measured failure sends the model up one rung: an artboard the canvas would refuse, or one
+ * that reads a custom property it never defines.
+ */
 export function checkArtboard(layout: ReferenceLayout, size: ArtboardSize) {
 	return (drawn: z.output<typeof referenceArtboard>) => {
 		try {
@@ -142,5 +151,7 @@ export function checkArtboard(layout: ReferenceLayout, size: ArtboardSize) {
 			if (!(error instanceof DesignCanvasError)) throw error;
 			throw new ExpectedCliError(layout + ' artboard: ' + error.message);
 		}
+		const unset = undefinedFailure(drawn.html);
+		if (unset) throw new ExpectedCliError(layout + ' artboard: ' + unset);
 	};
 }

@@ -1,0 +1,69 @@
+{
+	"name": "68vzvg-design-tries-examples",
+	"goal": "design page gives each model rung two tries with the measured failure as feedback, and turns code-only placeholders into example values the drawing must show",
+	"createdAt": "2026-12-03T15:05:06.730Z",
+	"updatedAt": "2026-12-03T17:34:50.330Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T15:12:19.640Z",
+			"evidence": "j8xn9q run 133 receipts (design/output/design-pages/*/run-*/step-*.json): Haiku failed one measured check (Work and AddSession lacked 1 text, Projects backdrop 27% under 30%, PlanDetail phone gave no artboard size) and the ladder went straight to Sonnet or Opus, although the failure text was ready to hand back. Code-only inventories (ComputerDetail, PlanDetail) listed template slots such as {computer name} and [plan title]; Haiku failed them and Sonnet passed by drawing the slots. Expected: two tries per model with the measured failure as feedback, and example values in place of slots that every drawing must show."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T15:12:20.275Z",
+			"evidence": "test/design-references.test.ts and its fake provider (test/support/design-reference-fixture.ts) missed both. Fixture gap: every slip was keyed by model family and repeated whatever the prompt said, so no case had a model correct itself when told the measured failure, and the tests asserted one call per rung. Input gap: content was always an old-screen picture plus source with literal texts; no case read a screen from source alone, so an inventory of template slots never reached the content check. Assertion gap: nothing refused braces or brackets in an inventory or a drawing. Change: tried() reads tries per rung, Haiku's phone slip is corrected on feedback, and a ComputerDetail case (source only) expects example values."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T15:48:35.824Z",
+			"evidence": "463f10d26: vitest run test/design-styled.test.ts test/design-references.test.ts failed 7 of 8 cases on the old ladder, e.g. expected [ 'content haiku passed', …(2) ] to deeply equal [ …(3) ] (ComputerDetail: slots passed the inventory and Haiku was asked once)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T16:02:51.578Z",
+			"evidence": "d8e052b11: climb asks each model up to twice and feeds the measured failure back (designReferenceDrawing.ts); designExampleValues.ts refuses template slots in a source-only inventory and in any styled drawing; the inventory prompt asks example values when no picture is given. Tests unchanged since 463f10d26."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T16:02:54.720Z",
+			"evidence": "d8e052b11: the same command passed 8 of 8 (loop record green). Also passing on the fix: test/design-dialog-over.test.ts 2/2 and test/design-change.test.ts (5/6 before one stale expectation was put in the red commit; rerun pending in verify)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-03T17:34:50.330Z",
+			"evidence": "siblings-32d67065-2300-462e-a639-6b3a572e5a96.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
