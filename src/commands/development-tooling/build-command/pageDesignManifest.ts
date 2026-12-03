@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
-import type { Approved } from './pageDesignManifest.types';
-import { readFile, mkdir, writeFile, rename, rm, mkdtemp } from 'node:fs/promises';
+import type { ApprovedPins } from './pageDesignManifest.types';
+import { access, readFile, mkdir, writeFile, rename, rm, mkdtemp } from 'node:fs/promises';
 import { join, dirname, basename } from 'node:path';
 import { z } from 'zod';
 import { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
@@ -41,7 +41,7 @@ const stem = (path: string) =>
 export async function savePageDesign(
 	root: string,
 	name: string,
-	design: Approved,
+	design: ApprovedPins,
 	kind: BuildKind = 'page'
 ) {
 	const tree = await CommitTreeAdapter.open(root, design.reviewedRevision);
@@ -88,6 +88,17 @@ export async function savePageDesign(
 		await rm(temp, { recursive: true, force: true });
 	}
 	return { manifest: path, ...record };
+}
+/** Whether a design of this target is saved, read or not. */
+export async function hasPageDesign(
+	root: string,
+	name: string,
+	kind: BuildKind = 'page'
+): Promise<boolean> {
+	return access(join(root, location(name, kind))).then(
+		() => true,
+		() => false
+	);
 }
 export async function readPageDesign(root: string, name: string, kind: BuildKind = 'page') {
 	const path = location(name, kind);

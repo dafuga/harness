@@ -1,4 +1,8 @@
 /* @harness-uid u_wa26dzwmqo */
+.ex-table-content {
+	min-width: 0;
+}
+
 .ex-config-values :global(:is(th, td)) {
 	padding-block: var(--hx-space-12);
 	vertical-align: top;
