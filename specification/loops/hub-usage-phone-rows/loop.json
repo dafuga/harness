@@ -2,7 +2,7 @@
 	"name": "hub-usage-phone-rows",
 	"goal": "Model usage on Home keeps long task titles readable on a phone and its footnote matches what is counted",
 	"createdAt": "2026-12-03T22:22:52.928Z",
-	"updatedAt": "2026-12-03T22:24:04.486Z",
+	"updatedAt": "2026-12-03T22:31:50.338Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,27 +25,37 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:26:43.828Z",
+			"evidence": "At the red commit 3 of 3 device cases failed toContainText(expected) for the footnote; a stubbed pre-run on the unchanged build also failed the phone geometry check (name 115.7px, need >= 262.8px)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:26:45.487Z",
+			"evidence": "Footnote text corrected; at <=720px the task list gives the title its own grid row."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:26:47.979Z",
+			"evidence": "Unchanged spec 3/3 at 2d0ee3d32b, recorded by loop record --phase green; phone screenshot inspected."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:31:33.694Z",
+			"evidence": "siblings-debd903d-80bd-40c5-88f5-693bfa442c22.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:31:50.338Z",
+			"evidence": "Hub usage spec 3/3 (desktop, tablet dark, phone) with shared browser error fixture; phone and desktop screenshots inspected, spacing checked; quota unit tests 5/5; units check valid."
 		}
 	],
 	"evaluators": [
