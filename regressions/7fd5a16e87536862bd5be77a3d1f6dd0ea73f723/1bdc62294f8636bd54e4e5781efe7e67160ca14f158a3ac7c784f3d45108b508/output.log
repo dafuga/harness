@@ -1,0 +1,15 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-BzeyJw/source
+
+ ✓ test/design-references.test.ts (5 tests) 38133ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first  7972ms
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  7099ms
+   ✓ harness design page climbs when a region of the drawing differs from its reference  7151ms
+   ✓ harness design page climbs when text runs out of its box  5860ms
+   ✓ harness design page refuses a wrong reference or model before any model call  10049ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  01:33:30
+   Duration  45.82s (transform 224ms, setup 322ms, collect 45ms, tests 38.13s, environment 0ms, prepare 61ms)
+
