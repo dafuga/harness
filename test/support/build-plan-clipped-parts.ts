@@ -33,11 +33,15 @@ export const clippedComponents = clippedNames
 			`,{name:'${name}',description:'One ${name.toLowerCase()}.',usedBy:['ExamplePage'],decision:'new',library:''}`
 	)
 	.join('');
-/** The pretend picker selects each by its label: of the two chips the second, whose neighbour lies on its left, and of the two rows the first. */
+/**
+ * The pretend picker selects each by its label: of the two chips the second, whose neighbour lies on
+ * its left, and of the two rows the first. For the row it first picks the day label, whole and well
+ * cut, until that is rejected.
+ */
 export const clippedPicks = clippedNames
 	.map((name) => [name, name === 'Filter chip' ? -1 : 0] as const)
-	.map(
-		([name, at]) =>
-			`pick['${name}']=()=>({ids:[lines.filter(s=>s.includes('|${name}|')).at(${at}).split('|')[0]]});`
-	)
+	.map(([name, at]) => {
+		const label = name === 'Commit row' ? `'+(r.failed.length?'${name}':'Day label')+'` : name;
+		return `pick['${name}']=r=>({ids:[lines.filter(s=>s.includes('|${label}|')).at(${at}).split('|')[0]]});`;
+	})
 	.join('');

@@ -148,7 +148,12 @@ export async function checkClippedCrops(file: (name: string) => string) {
 		const receipt = saved.visual.find((v) => v.name === name)!;
 		const rows = inventory.filter((line) => line.includes('|' + name + '|'));
 		const id = rows.at(name === 'Filter chip' ? -1 : 0)!.split('|')[0];
-		expect.soft(receipt).toMatchObject({ verdict: 'OK', elementIds: [id] });
+		// The row was first pictured as the day label: the reviewer passed that, the command did not.
+		const wrong =
+			'unrelated: Commit row shows other content: nothing reading "Commit row" lies whole in its picture.';
+		const priorFailures = name === 'Commit row' ? [wrong] : [];
+		const verdict = priorFailures.length ? 'fixed' : 'OK';
+		expect.soft(receipt).toMatchObject({ verdict, elementIds: [id], priorFailures });
 		expect.soft(elements.find((e) => e.id === id)?.rect, name).toEqual(rect(element));
 		const cut = saved.plan.pictures.find((p) => p.name === name)!;
 		expect.soft([cut.x, cut.y, cut.width, cut.height], name).toEqual(picture);

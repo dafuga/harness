@@ -42,13 +42,9 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	expect.soft(count).toMatchObject({ verdict: 'OK', elementIds: [id('span')], priorFailures: [] });
 	const first = await read('content-check-0.json');
 	const kinds = first.failures.map((f: Row & { problem: string }) => f.name + ': ' + f.problem);
-	const early = [
-		'Note list: clipped',
-		'Send button: empty',
-		'Page title: extra',
-		'Draft list: extra'
-	];
-	expect.soft(kinds).toEqual(early);
+	// The row pictured as the day label is passed by the reviewer and rejected by the command.
+	const early = 'Note list: clipped, Send button: empty, Page title: extra, Draft list: extra';
+	expect.soft(kinds.join(', ')).toBe(early + ', Commit row: unrelated');
 	// A retry that grows beyond a crop rejected for extra content is refused before any picture check.
 	expect
 		.soft((await read('step-elements-2-1.json')).validation)
