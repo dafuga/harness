@@ -2,7 +2,7 @@
 	"name": "sbk6ze-layout-schema",
 	"goal": "The build reads the plan's own layout rows (result.layout): reuse by source or by an earlier page's layout, never a second copy; a layout drawn behind a dialog page is no child of that page; a missing one stops as the earlier page's to build first.",
 	"createdAt": "2026-12-03T23:27:25.393Z",
-	"updatedAt": "2026-12-03T23:28:39.005Z",
+	"updatedAt": "2026-12-03T23:35:25.419Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,17 +25,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T23:32:25.277Z",
+			"evidence": "Red commit 52685f361: build-layout-order.test.ts and build-layout-use.test.ts fail on dea4581f0 (recorded: to deeply equal: a plan's result.layout rows give no layout parts)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T23:34:46.832Z",
+			"evidence": "Fix commit fb9ababa5: buildLayoutPlan.ts parses result.layout rows and folds them into the plan's shared parts (backdrop parts used by none); layoutPart places each by id or source, marks one in the tree as existing or reused, and refuses a missing reuse and an adapt; changePlan ignores layout sources; fixBuildJudge reads judgedPlan; the sheet check lists layout rows first. Red tests unchanged."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T23:35:25.419Z",
+			"evidence": "loop record --phase green passed at fb9ababa5 with the unchanged red command."
 		},
 		{
 			"id": "siblings",
