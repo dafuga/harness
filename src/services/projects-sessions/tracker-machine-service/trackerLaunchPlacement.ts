@@ -10,6 +10,7 @@ import {
 	trackerTaskRoute
 } from '../../../utils/agents-providers/classifyTrackerTask';
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
+import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
@@ -22,14 +23,19 @@ const desktopChrome = /\b(?:chrome|chromium|cdp)\b/i;
 
 /** Desktop computer-use requires the primary Mac's browser and session. */
 export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undefined {
-	if (item.task_type === 'research') return undefined;
+	const type = launchTaskType(item);
+	if (type === 'research') return undefined;
 	if (
-		item.task_type === 'computer-use' ||
+		type === 'computer-use' ||
 		trackerTaskRoute(item) === 'computer-use' ||
 		desktopChrome.test(`${item.title ?? ''} ${item.notes ?? ''}`)
 	)
 		return 'daniel-primary-mbp';
 	return undefined;
+}
+
+function launchTaskType(item: TrackerModelItem): string {
+	return item.task_type ?? trackerTaskType(item);
 }
 
 /**
@@ -44,7 +50,7 @@ export function trackerLaunchPlacement(
 ): TrackerPlacedLaunch | undefined {
 	if (item.repo) return undefined;
 	const project = (item.project ?? item.agent)?.toLowerCase();
-	if (!project && item.task_type !== 'research') return undefined;
+	if (!project && launchTaskType(item) !== 'research') return undefined;
 	const sessionSlots = launcherNodes(
 		view,
 		{ project, onlyNode: trackerDesktopLaunchHost(item) },
