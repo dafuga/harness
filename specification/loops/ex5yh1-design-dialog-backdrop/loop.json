@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-dialog-backdrop",
 	"goal": "harness design page draws a dialog over its page (the saved design laid under a scrim, else the page drawn from the old screen), never over an empty backdrop",
 	"createdAt": "2026-12-03T11:53:18.955Z",
-	"updatedAt": "2026-12-03T12:27:54.431Z",
+	"updatedAt": "2026-12-03T12:33:11.474Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:33:11.474Z",
+			"evidence": "siblings-7c613e3d-3a1c-40f1-9c02-4d6b9f4bc954.json"
 		},
 		{
 			"id": "verify",
