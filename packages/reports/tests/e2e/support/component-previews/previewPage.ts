@@ -3,7 +3,7 @@ import { allStatesSnapshot, NOW } from '../projectOverviewFixture';
 import { previewMountMarkup } from './previewMountMarkup';
 import { recordPreviewCapture } from './recordPreviewCapture';
 import { captureClip, requiresCapture, usesNativePopup } from './previewCapturePolicy';
-import { routeShellCatalog } from './shellCatalogRoutes';
+import { assertHubRouteReady, routeShellCatalog } from './shellCatalogRoutes';
 import type { PreviewCaptureTarget } from './previewPage.types';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { join } from 'node:path';
@@ -143,22 +143,7 @@ async function readyRoute(page: Page, id: string) {
 	};
 	if (headings[id])
 		await expect(page.getByRole('heading', { name: headings[id], exact: true })).toBeVisible();
-	if (id === 'hub.page.projects-project-id-harness-path')
-		await expect(page.getByRole('heading', { name: 'Pages', exact: true })).toBeVisible();
-	if (id === 'hub.page.projects-project-id-members')
-		await expect(page.getByText('ada@example.invalid', { exact: true })).toBeVisible();
-	if (id === 'hub.page.projects')
-		await expect(
-			page.getByRole('link', { name: 'Open Northstar Store', exact: true })
-		).toBeVisible();
-	if (id === 'hub.component.projects-sessions-delivered-features')
-		await expect(page.getByText('Review the order export', { exact: true })).toBeVisible();
-	if (['hub.page.root', 'hub.component.projects-sessions-hub-home'].includes(id))
-		await expect(page.getByRole('list', { name: 'Summary', exact: true })).toContainText(
-			'Needs you 1'
-		);
-	else if (isHubHomePreview(id))
-		await expect(page.locator('[data-catalog-home-part]')).toBeAttached();
+	await assertHubRouteReady(page, id);
 }
 const publicDownloadPreview = new Set([
 	'hub.component.public-site-home-page',

@@ -30,7 +30,15 @@ import { desktopPreviewVariant } from './desktopPreviewVariants';
 import { desktopRuntimeReady } from './desktopRuntimeVariants';
 import { shellArtworkProps } from './shellArtwork';
 import ShellContentPreview from './ShellContentPreview.svelte';
-const desktopChooserCases: PreviewCases = {
+const desktopStandaloneCases: PreviewCases = {
+	'desktop.component.projects-sessions-native-account-menu': {
+		surface: 'mac',
+		devices: noop,
+		signOut: noop
+	},
+	'desktop.component.projects-sessions-native-home-shell': {
+		environment: { kind: 'electron', local: true, trackerHome: catalogTrackerHomeSource }
+	},
 	'desktop.component.explorer-ui-entity-section-tabs': {
 		names: ['Overview', 'States', 'History', 'Source'],
 		tab: 'States',
@@ -68,17 +76,9 @@ export function previewFixture(id: string, variant = '') {
 		...gameCases,
 		...remote.cases,
 		...hub.cases,
-		...desktopChooserCases,
+		...desktopStandaloneCases,
 		'reports.component.accounts-access-device-list-row': { name: 'Harbor Mac', status: 'Online' },
-		'desktop.component.remote-connection': { workspace: desktop.workspace },
-		'desktop.component.projects-sessions-native-account-menu': {
-			surface: 'mac',
-			devices: noop,
-			signOut: noop
-		},
-		'desktop.component.projects-sessions-native-home-shell': {
-			environment: { kind: 'electron', local: true, trackerHome: catalogTrackerHomeSource }
-		}
+		'desktop.component.remote-connection': { workspace: desktop.workspace }
 	};
 	// A route module is opened at its own address; it renders what the history holds there.
 	// A Desktop page reads the orders project over the synthetic bridge installed for it.

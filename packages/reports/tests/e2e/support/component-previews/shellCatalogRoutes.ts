@@ -1,4 +1,5 @@
-import type { Page, Route } from '@playwright/test';
+import { expect, type Page, type Route } from '@playwright/test';
+import { isHubHomePreview } from './hubHomeCatalogData';
 import { revision, record } from '../../../../test/entityFixture';
 import { activity } from './activity';
 import { serveVideoPlayerFixture } from './videoPlayerFixture';
@@ -78,4 +79,23 @@ async function routeDeliveredFeatures(page: Page) {
 		})
 	);
 	await page.route('**/api/tracker-overview/deliveries?item=*', serveVideoPlayerFixture);
+}
+
+export async function assertHubRouteReady(page: Page, id: string) {
+	if (id === 'hub.page.projects-project-id-harness-path')
+		await expect(page.getByRole('heading', { name: 'Pages', exact: true })).toBeVisible();
+	if (id === 'hub.page.projects-project-id-members')
+		await expect(page.getByText('ada@example.invalid', { exact: true })).toBeVisible();
+	if (id === 'hub.page.projects')
+		await expect(
+			page.getByRole('link', { name: 'Open Northstar Store', exact: true })
+		).toBeVisible();
+	if (id === 'hub.component.projects-sessions-delivered-features')
+		await expect(page.getByText('Review the order export', { exact: true })).toBeVisible();
+	if (['hub.page.root', 'hub.component.projects-sessions-hub-home'].includes(id))
+		await expect(page.getByRole('list', { name: 'Summary', exact: true })).toContainText(
+			'Needs you 1'
+		);
+	else if (isHubHomePreview(id))
+		await expect(page.locator('[data-catalog-home-part]')).toBeAttached();
 }
