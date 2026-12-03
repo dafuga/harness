@@ -5,6 +5,7 @@
 <script lang="ts">
 	import type { InboxFlag } from '../../../models/development-tooling/TrackerInbox.types';
 	import OtherAnswerModal from '$reports/components/explorer-ui/explorer-kit/OtherAnswerModal.svelte';
+	import CommandBlock from '$reports/components/explorer-ui/explorer-kit/CommandBlock.svelte';
 	import {
 		flagQuestion,
 		orderedOptions
@@ -47,6 +48,13 @@
 </script>
 
 {#if flag.state === 'open'}
+	{#if flag.ask_command}
+		<CommandBlock
+			label={flag.ask_host ? `Run on ${flag.ask_host}` : 'Command to run'}
+			command={flag.ask_command}
+			copyable
+		/>
+	{/if}
 	<hx-section class="choices" aria-label="Choose an answer">
 		<hx-ul class="plain" class:compact>
 			{#each choices as { number, option } (number)}

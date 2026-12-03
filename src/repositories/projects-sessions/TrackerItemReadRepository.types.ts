@@ -123,6 +123,8 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		asked_at?: string;
 		options?: TrackerAskOption[];
 		confirm?: string;
+		ask_command?: string;
+		ask_host?: string;
 		/** Documents of the ask; their text is read one at a time. */
 		attachments?: TrackerAttachment[];
 		answer_option?: number;
@@ -155,7 +157,7 @@ export type TrackerDigestItem = Pick<
 	| 'updated_at'
 > &
 	TrackerChase &
-	Partial<Pick<TrackerItem, 'options' | 'confirm' | 'review_status'>> &
+	Partial<Pick<TrackerItem, 'options' | 'confirm' | 'review_status' | 'ask_command' | 'ask_host'>> &
 	TrackerNextStep & {
 		project?: string;
 		remind_at?: string;

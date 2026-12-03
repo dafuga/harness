@@ -39,6 +39,8 @@ export const trackerItemFields = [
 	'answer_origin',
 	'options',
 	'confirm',
+	'ask_command',
+	'ask_host',
 	'answer_option',
 	'attachments',
 	'attachment_docs',

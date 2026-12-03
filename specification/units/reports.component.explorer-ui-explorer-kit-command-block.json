@@ -4,16 +4,19 @@
 	"uid": "u_chfbh7n647",
 	"kind": "component",
 	"title": "Command block",
-	"responsibility": "Shows a labelled CLI command for the reader to copy and run.",
+	"responsibility": "Show a labelled command with an optional copy button and clipboard feedback.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
 		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-code",
+			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-figcaption",
 			"reports.component.shared-primitives-atoms-html-figure",
-			"reports.component.shared-primitives-atoms-html-pre"
+			"reports.component.shared-primitives-atoms-html-pre",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
@@ -36,13 +39,20 @@
 				"required": true,
 				"description": "The required CLI command string rendered inside the code element. Whitespace and line breaks are preserved, and long lines or tokens may wrap in the preformatted block.",
 				"examples": ["pnpm install", "pnpm test --filter reports"]
+			},
+			{
+				"name": "CommandBlock.copyable",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Show an accessible Copy command button and announce the clipboard result."
 			}
 		],
 		"outputs": [
 			{
 				"name": "CommandBlock",
 				"type": "markup",
-				"description": "A figure containing a caption from label and a preformatted code block from command. The block preserves whitespace and wraps long content."
+				"description": "A figure with the label and preformatted command. The copy button writes the exact command and announces Copied or a manual copy instruction if clipboard access fails."
 			}
 		],
 		"errors": [],
@@ -52,7 +62,17 @@
 	},
 	"dependencies": [
 		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.shared-primitives-atoms-html-code",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -68,6 +88,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-pre",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}

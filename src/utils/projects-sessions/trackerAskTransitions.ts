@@ -18,13 +18,26 @@ function trackerAskChoiceFields(
 	item: TrackerItemSnapshot,
 	body: TrackerItemInput
 ): TrackerItemInput {
+	const command = commandFields(item, body);
 	if (body.options !== undefined) {
 		const attached = attachmentFields(item, body);
 		const choices = { options: body.options, confirm: body.confirm ?? null };
-		return { ...choices, ...attached, ...clearedChoice(item) };
+		return { ...choices, ...attached, ...command, ...clearedChoice(item) };
 	}
-	if (body.question) return { ...clearedAsk(item), ...attachmentFields(item, body) };
-	return {};
+	if (body.question) return { ...clearedAsk(item), ...attachmentFields(item, body), ...command };
+	return command;
+}
+
+function commandFields(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemInput {
+	if (body.ask_host != null && body.ask_command == null)
+		throw trackerItemError('host requires a command');
+	if (body.ask_command !== undefined)
+		return { ask_command: body.ask_command, ask_host: body.ask_host ?? null };
+	return body.question || body.options !== undefined ? clearedCommand(item) : {};
+}
+
+function clearedCommand(item: TrackerItemSnapshot): TrackerItemInput {
+	return item.ask_command || item.ask_host ? { ask_command: null, ask_host: null } : {};
 }
 
 /** A new ask keeps only the documents sent with it. */
@@ -39,6 +52,7 @@ function clearedAsk(item: TrackerItemSnapshot): TrackerItemInput {
 	return {
 		...(item.options || item.confirm ? { options: null, confirm: null } : {}),
 		...(item.attachments ? { attachments: null, attachment_docs: null } : {}),
+		...clearedCommand(item),
 		...clearedChoice(item)
 	};
 }

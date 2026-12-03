@@ -17,6 +17,7 @@
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import type { SendHomeChat } from './hubHomeView.types';
 	import HubHomeAsk from './HubHomeAsk.svelte';
+	import CommandBlock from '$reports/components/explorer-ui/explorer-kit/CommandBlock.svelte';
 
 	let {
 		asks,
@@ -103,6 +104,13 @@
 						>
 					</hx-div>
 					{#if viewerUrl}
+						{#if ask.ask_command}
+							<CommandBlock
+								label={ask.ask_host ? `Run on ${ask.ask_host}` : 'Command to run'}
+								command={ask.ask_command}
+								copyable
+							/>
+						{/if}
 						<hx-button
 							type="button"
 							class="po-action hh-needs-talk"
