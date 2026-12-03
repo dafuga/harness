@@ -10,6 +10,7 @@ import {
 	ladderFrom,
 	parseTrackerModelSpec
 } from '../../../utils/agents-providers/parseTrackerModelSpec';
+import { planAdmissionWaitMs, planCallLimits, withCallDeadline } from './planCallDeadline';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 const word = z.string().trim().min(1);
 const section = z.strictObject({ name: word, description: word });
@@ -59,14 +60,14 @@ async function measuredCall(
 	const started = performance.now();
 	if (input.verbose)
 		console.error('Plan model: ' + stage + ' ' + selected.model + ' (' + selected.effort + ')');
-	const result = await structuredDesignCall(input.cwd, {
-		...selected,
-		budget,
-		schema,
-		images,
-		prompt,
-		signal: AbortSignal.timeout(360000)
-	});
+	const request = { ...selected, budget, schema, images, prompt };
+	// The deadline counts from admission: on a loaded host a call waits for its reservation, it does not fail.
+	const admission = (admitted: () => void) => ({ admitted, waitTimeoutMs: planAdmissionWaitMs });
+	const result = await withCallDeadline(
+		(signal, admitted) =>
+			structuredDesignCall(input.cwd, { ...request, signal, admission: admission(admitted) }),
+		{ stage, run: session.run, ...planCallLimits(), report: (line) => console.error(line) }
+	);
 	const receipt = {
 		stage,
 		attempt,

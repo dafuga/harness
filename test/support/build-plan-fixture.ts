@@ -123,7 +123,7 @@ const pretendClaude = `#!/usr/bin/env bun
 const raw=await Bun.stdin.text(),msg=raw.trimStart().startsWith('{')?JSON.parse(raw).message.content:[{text:raw}];
 const prompt=msg[0].text,images=msg.slice(1),model=process.argv[process.argv.indexOf('--model')+1];
 if(/SOURCE_CANARY|designs\\/|Example\\.html|specification\\/|\\.svelte/.test(prompt)||images.some(i=>i.type!=='image'||i.source.media_type!=='image/jpeg'))process.exit(3);
-if(images.length && !prompt.startsWith('Inspect each crop'))process.exit(4);
+if(images.length && !prompt.startsWith('Inspect each crop'))process.exit(4);const stall=import.meta.dir+'/stall.js';if(await Bun.file(stall).exists())await(await import(stall)).default(prompt);
 let output;
 if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  output={data:[{name:'Message delivery',description:'Send a message.',usedBy:['Message actions']}]};

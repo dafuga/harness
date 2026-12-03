@@ -17,6 +17,7 @@ import {
 	checkSeparatePieces
 } from './support/build-plan-crop-checks';
 import { checkClippedCrops } from './support/build-plan-clipped-checks';
+import { checkCallTimeout } from './support/build-plan-timeout-checks';
 import { checkModelReceipts, checkSharedBookkeeping } from './support/build-plan-receipt-checks';
 import {
 	checkNoSynchronousCommands,
@@ -149,6 +150,16 @@ test(
 			await checkStale(root, env);
 		}),
 	300000
+);
+
+test(
+	'a plan model call that gives no answer in time is tried once more, then ends the plan with one line and keeps its run folder',
+	() =>
+		withTempRepo(async ({ root, git }) => {
+			const { env } = await approvedExample(root, git);
+			await checkCallTimeout(root, env);
+		}),
+	120000
 );
 
 test(

@@ -66,7 +66,8 @@ export async function structuredDesignCall(cwd: string, request: DesignCall) {
 					}
 				}) + '\n'
 			: request.prompt,
-		signal: request.signal
+		signal: request.signal,
+		admission: request.admission
 	});
 	if (response.stop) throw new Error('Claude session stopped (' + response.stop + ').');
 	const result = readClaudeResult(response.stdout, model, response.code);
