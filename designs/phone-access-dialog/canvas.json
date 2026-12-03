@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "PhoneAccessDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Phone access: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Phone access: phone"
+		}
+	]
+}
