@@ -1,0 +1,1373 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubRemindersPage",
+    "designRevision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+    "approvalItem": "ex5yh1g1nn",
+    "imageFolder": "output/build-plans/HubRemindersPage/run-WL11T6",
+    "pictures": [
+      {
+        "name": "HubRemindersPage",
+        "file": "artboard-0.png",
+        "sha256": "b296a9ad411371c2f8cfb8786f0941588a49372a08ae0d723b768a2c7197df40",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page title",
+        "file": "main-0.png",
+        "sha256": "f245e0a80504af8d4dde1bb1bfd1452c10ec6be6eeb0960f2469cad912b13f8a",
+        "width": 107,
+        "height": 21,
+        "x": 253,
+        "y": 20
+      },
+      {
+        "name": "Attention chips",
+        "file": "main-1.png",
+        "sha256": "c517825ce351e7eed0d775a8e1d977dc25a2a738613ce70c4279d27180549130",
+        "width": 575,
+        "height": 32,
+        "x": 833,
+        "y": 15
+      },
+      {
+        "name": "Summary and new reminder action",
+        "file": "main-2.png",
+        "sha256": "fc7715968cf702eca329e8ed3d66a75b417eb48e42c2e2170e5f16e0fa142a97",
+        "width": 1155,
+        "height": 42,
+        "x": 253,
+        "y": 88
+      },
+      {
+        "name": "Work reminders",
+        "file": "main-3.png",
+        "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+        "width": 571,
+        "height": 469,
+        "x": 253,
+        "y": 156
+      },
+      {
+        "name": "Personal reminders",
+        "file": "main-4.png",
+        "sha256": "f85c8f00490d61c510db6e7978fa69eae36549c8014417a7a1082728a72f10b5",
+        "width": 571,
+        "height": 469,
+        "x": 837,
+        "y": 156
+      },
+      {
+        "name": "Helper text",
+        "file": "main-5.png",
+        "sha256": "ab1d4d9faf3edec0516e75d2ae6e9689a51d4303a536962ac9ad3837b7a6c37b",
+        "width": 1155,
+        "height": 38,
+        "x": 253,
+        "y": 646
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "3b3c51b3d5133132d7526ee035b527a96c624f8e3a92eaf58af4d71168a143ef",
+        "width": 666,
+        "height": 166,
+        "x": 253,
+        "y": 20
+      },
+      {
+        "name": "Attention chip",
+        "file": "shared-1.png",
+        "sha256": "55c3c1c0cbd369022b01873739c8e56d64614d960754b3e4dd202fb56ca70b78",
+        "width": 161,
+        "height": 32,
+        "x": 833,
+        "y": 15
+      },
+      {
+        "name": "New reminder button",
+        "file": "shared-2.png",
+        "sha256": "4a57baf8f461004a97b261f7e43ef9827c1cffbdc753fb0d060528e26e3d2c54",
+        "width": 134,
+        "height": 42,
+        "x": 1274,
+        "y": 88
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-3.png",
+        "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+        "width": 571,
+        "height": 469,
+        "x": 253,
+        "y": 156
+      },
+      {
+        "name": "Reminder group card",
+        "file": "shared-4.png",
+        "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+        "width": 571,
+        "height": 469,
+        "x": 253,
+        "y": 156
+      },
+      {
+        "name": "Reminder list",
+        "file": "shared-5.png",
+        "sha256": "f7fde99751612f765baf597d9842e5ef8035d2b2d8fc88c09400c317a49b791f",
+        "width": 569,
+        "height": 427,
+        "x": 254,
+        "y": 197
+      },
+      {
+        "name": "Reminder row",
+        "file": "shared-6.png",
+        "sha256": "cb79703931c440ab86e868b897bd8896d77a9e331c381987805b4a88ad734614",
+        "width": 569,
+        "height": 61,
+        "x": 254,
+        "y": 197
+      },
+      {
+        "name": "Reminder meta tag",
+        "file": "shared-7.png",
+        "sha256": "6e5214ccdcef813851a20076072b070518d266fb968f4bdf3261fda8bd4bc1a6",
+        "width": 78,
+        "height": 16,
+        "x": 340,
+        "y": 231
+      },
+      {
+        "name": "Icon action",
+        "file": "shared-8.png",
+        "sha256": "f7e4abb90c0272e781eaaeb49d184cfeada6f09ce2de5b29261dd2393846bd6d",
+        "width": 29,
+        "height": 28,
+        "x": 735,
+        "y": 213
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0054275999999999994,
+          "minutes": 0.6854075289333332,
+          "usage": {
+            "input_tokens": 6111,
+            "output_tokens": 9633,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001778,
+          "minutes": 0.15135276795000002,
+          "usage": {
+            "input_tokens": 8605,
+            "output_tokens": 1835,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.005038900000000001,
+          "minutes": 0.6598111850499999,
+          "usage": {
+            "input_tokens": 6614,
+            "output_tokens": 8755,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0029964,
+          "minutes": 0.35694712096666675,
+          "usage": {
+            "input_tokens": 5974,
+            "output_tokens": 4798,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00043560000000000007,
+          "minutes": 0.057227176083333324,
+          "usage": {
+            "input_tokens": 2256,
+            "output_tokens": 420,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009415000000000001,
+          "minutes": 0.09880535493333324,
+          "usage": {
+            "input_tokens": 4315,
+            "output_tokens": 1020,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009844,
+          "minutes": 0.12068979616666668,
+          "usage": {
+            "input_tokens": 3659,
+            "output_tokens": 1237,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011258000000000002,
+          "minutes": 0.13149531323333333,
+          "usage": {
+            "input_tokens": 4278,
+            "output_tokens": 1396,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 2.261736243316667,
+      "costUsd": 0.0187282,
+      "artboard": "designs/hub-drawn-pages/RemindersDesktop.html",
+      "artboardBlob": "82e43d4a72dcccf70bb9fe94a16443c52ae15d26"
+    },
+    "main": [
+      {
+        "name": "HubRemindersPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Page title",
+        "description": "Static 'Reminders' heading at the top of the main content area (e50).",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Attention chips",
+        "description": "Header row of four status chips: the 'Laptop overloaded' alert with an icon and no count, plus the counts '3 need you', '2 reminders due', and '1 login needed' (e51).",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Summary and new reminder action",
+        "description": "Row above the lists with the summary line '11 in the next 14 days · 2 due now' and the primary 'New reminder' button, which opens the Chief of Staff chat (e70).",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Work reminders",
+        "description": "Work group: its header with the label 'Work' and the count '7 · 2 due now', followed by its list of seven reminder rows. Each row has a title, a due label, an optional source label, and two icon-only row action buttons (e73 group, section e74).",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Personal reminders",
+        "description": "Personal group: its header with the label 'Personal' and the count '4', followed by its list of four reminder rows. Each row has a title, a due label, an optional source label, and two icon-only row action buttons (section e176).",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Helper text",
+        "description": "Truncated static guidance paragraph explaining the list order, that a title opens the detail view, and that New reminder opens the Chief of Staff chat (e236).",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Bold text label that names a group or the page. Shows the page-level \"Reminders\" title, and the bold group labels \"Work\" and \"Personal\", each followed by a separate count caption such as \"7 · 2 due now\".",
+        "usedBy": [
+          "Page title",
+          "Work reminders",
+          "Personal reminders"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Attention chip",
+        "description": "Small pill-shaped label that shows a short status phrase with a leading icon or small dot, such as \"Laptop overloaded\", \"3 need you\", \"2 reminders due\" and \"1 login needed\". Four are shown side by side in the header area.",
+        "usedBy": [
+          "Attention chips"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "New reminder button",
+        "description": "Single text button labelled \"New reminder\" placed beside the summary line. It is the only button in the summary row.",
+        "usedBy": [
+          "Summary and new reminder action"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Bounded box around grouped content, bordered or filled, that holds a heading and its list. It is the generic container from which the group cards are built.",
+        "usedBy": [
+          "Reminder group card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Reminder group card",
+        "description": "Card built from the card frame for one group of reminders. It holds a Section heading with a count caption above a Reminder list. The Work card shows seven reminder rows and the Personal card shows four.",
+        "usedBy": [
+          "Work reminders",
+          "Personal reminders"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Reminder list",
+        "description": "Vertical stack of Reminder row items inside a reminder group card, placed below the group heading.",
+        "usedBy": [
+          "Work reminders",
+          "Personal reminders"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Reminder row",
+        "description": "Repeated item in a reminder list. Shows a reminder title such as \"Run the weekly approvals\" above a meta line with a time or due label and a tag, plus two icon-only actions on the same item.",
+        "usedBy": [
+          "Reminder list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Reminder meta tag",
+        "description": "Small text label in the meta line of a reminder row, such as \"Due now\", \"Today 18:00\", \"Cedar\" or \"Atlas · Weekly\".",
+        "usedBy": [
+          "Reminder row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Icon action",
+        "description": "Icon-only action in a reminder row: a fixed square control with a single small glyph and no text label. Each row shows two of these.",
+        "usedBy": [
+          "Reminder row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Page title",
+        "description": "Static heading 'Reminders' at the top of the main content area.",
+        "usedBy": [
+          "Page heading (e50)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Reminder title",
+        "description": "Short text for each reminder. Clicking a title opens a detail view (full text, Done, Snooze until, per the helper text). That view is hidden and not inventoried here, so only the title and the full reminder text it needs are listed.",
+        "usedBy": [
+          "Title of 'Run the weekly approvals' (e80)",
+          "Title of 'Check the Birch payment balance' (e94)",
+          "Title of 'Renew the Cedar test build' (e108)",
+          "Title of 'Review the Delta store listing' (e122)",
+          "Title of 'Send the Atlas invoice' (e136)",
+          "Title of 'Rotate the Birch signing key' (e150)",
+          "Title of 'Plan the Cedar January release' (e164)",
+          "Title of 'Call the garage about the service' (e182)",
+          "Title of 'Pay the home insurance' (e196)",
+          "Title of 'Book the dentist' (e210)",
+          "Title of 'Order a birthday present' (e224)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Reminder due label",
+        "description": "Main time label for each reminder, such as 'Due now', 'Today 18:00', 'Tomorrow 09:00', 'Wed 2 Dec', or 'Mon 7 Dec'.",
+        "usedBy": [
+          "Due label on 'Run the weekly approvals' (e82)",
+          "Due label on 'Check the Birch payment balance' (e96)",
+          "Due label on 'Renew the Cedar test build' (e110)",
+          "Due label on 'Review the Delta store listing' (e124)",
+          "Due label on 'Send the Atlas invoice' (e138)",
+          "Due label on 'Rotate the Birch signing key' (e152)",
+          "Due label on 'Plan the Cedar January release' (e166)",
+          "Due label on 'Call the garage about the service' (e184)",
+          "Due label on 'Pay the home insurance' (e198)",
+          "Due label on 'Book the dentist' (e212)",
+          "Due label on 'Order a birthday present' (e226)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Secondary due date",
+        "description": "Some reminders show a second, separate due date next to the main time. Examples: 'Fri 4 Dec' with 'Due Mon 7 Dec' (Rotate the Birch signing key) and 'Tomorrow' with 'Due Thu 3 Dec' (Pay the home insurance). The data must hold both a main time and a due date.",
+        "usedBy": [
+          "Due date 'Due Mon 7 Dec' on Rotate the Birch signing key (e153)",
+          "Due date 'Due Thu 3 Dec' on Pay the home insurance (e199)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Source or category label",
+        "description": "Short tag per reminder naming a project, owner, or area, such as 'Atlas · Weekly', 'Birch · Daily', 'Cedar', 'Delta', 'Car', 'Health', or 'Family'. This label is optional: 'Pay the home insurance' shows none.",
+        "usedBy": [
+          "Label on 'Run the weekly approvals' (e83)",
+          "Label on 'Check the Birch payment balance' (e97)",
+          "Label on 'Renew the Cedar test build' (e111)",
+          "Label on 'Review the Delta store listing' (e125)",
+          "Label on 'Send the Atlas invoice' (e139)",
+          "Label on 'Rotate the Birch signing key' (e153)",
+          "Label on 'Plan the Cedar January release' (e167)",
+          "Label on 'Call the garage about the service' (e185)",
+          "Label on 'Book the dentist' (e213)",
+          "Label on 'Order a birthday present' (e227)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Section grouping",
+        "description": "Reminders are grouped into two sections by group name: 'Work' and 'Personal'. Each reminder belongs to one group.",
+        "usedBy": [
+          "Work section header 'Work' (e76) and its list (e74)",
+          "Personal section header 'Personal' (e178) and its list (e176)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Section counts",
+        "description": "Per-group totals. Work has 7 reminders with 2 due now. Personal has 4 reminders.",
+        "usedBy": [
+          "Work count '7 · 2 due now' (e77)",
+          "Personal count '4' (e179)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Ordering rule",
+        "description": "Reminders are listed with due-now items first, then by time, within each group.",
+        "usedBy": [
+          "Work reminder list (e74)",
+          "Personal reminder list (e176)",
+          "Helper text describing the order (e236)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Upcoming summary",
+        "description": "Count of reminders due in the next 14 days (11) and count of reminders due now (2).",
+        "usedBy": [
+          "Summary line '11 in the next 14 days · 2 due now' (e71)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Current date and time",
+        "description": "Needed to decide 'Due now', 'Today', and 'Tomorrow' labels, the 14-day window, and the ordering.",
+        "usedBy": [
+          "Summary line (e71)",
+          "Relative labels such as 'Today 18:00' (e110) and 'Tomorrow 09:00' (e124)",
+          "Due-now labels (e82, e96)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Attention alert",
+        "description": "A named alert, 'Laptop overloaded', shown as a header chip with an icon and no count.",
+        "usedBy": [
+          "Alert icon (e53)",
+          "Alert text 'Laptop overloaded' (e56)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Attention counts",
+        "description": "Counts of items needing the user's action, by type: 3 need you, 2 reminders due, and 1 login needed. The '2 reminders due' count matches the due-now count.",
+        "usedBy": [
+          "'3 need you' chip (e57, e60)",
+          "'2 reminders due' chip (e61, e65)",
+          "'1 login needed' chip (e66, e69)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Row action buttons",
+        "description": "Each reminder row has two icon-only buttons on its right side. Their labels are not visible in the design, so their purpose is not confirmed.",
+        "usedBy": [
+          "Two icon buttons on 'Run the weekly approvals' (e84: e85, e88)",
+          "Two icon buttons on 'Check the Birch payment balance' (e98: e99, e102)",
+          "Two icon buttons on 'Renew the Cedar test build' (e112: e113, e116)",
+          "Two icon buttons on 'Review the Delta store listing' (e126: e127, e130)",
+          "Two icon buttons on 'Send the Atlas invoice' (e140: e141, e144)",
+          "Two icon buttons on 'Rotate the Birch signing key' (e154: e155, e158)",
+          "Two icon buttons on 'Plan the Cedar January release' (e168: e169, e172)",
+          "Two icon buttons on 'Call the garage about the service' (e186: e187, e190)",
+          "Two icon buttons on 'Pay the home insurance' (e200: e201, e204)",
+          "Two icon buttons on 'Book the dentist' (e214: e215, e218)",
+          "Two icon buttons on 'Order a birthday present' (e228: e229, e232)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "New reminder action",
+        "description": "Primary button that opens the Chief of Staff chat with a prefilled message beginning with 'R'. The rest of the message is cut off in the design, so its content is not known.",
+        "usedBy": [
+          "'New reminder' button (e72)",
+          "Helper text describing the button (e236)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Helper text",
+        "description": "Static guidance text explaining the list order, that a title opens the detail view, and that New reminder opens the Chief of Staff chat. The text is truncated in the design.",
+        "usedBy": [
+          "Guidance paragraph (e236)"
+        ],
+        "status": "Implied by design"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubRemindersPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page crop shows sidebar, header, summary row, both groups and the footer note, with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b296a9ad411371c2f8cfb8786f0941588a49372a08ae0d723b768a2c7197df40",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Page title",
+        "image": "main-0.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Enlarged crop shows the complete 'Reminders' heading and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f245e0a80504af8d4dde1bb1bfd1452c10ec6be6eeb0960f2469cad912b13f8a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Attention chips",
+        "image": "main-1.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "All four chips are fully visible: Laptop overloaded with icon, 3 need you, 2 reminders due, 1 login needed.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c517825ce351e7eed0d775a8e1d977dc25a2a738613ce70c4279d27180549130",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Summary and new reminder action",
+        "image": "main-2.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full summary line '11 in the next 14 days · 2 due now' and the complete 'New reminder' button.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fc7715968cf702eca329e8ed3d66a75b417eb48e42c2e2170e5f16e0fa142a97",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Work reminders",
+        "image": "main-3.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Header 'Work 7 · 2 due now' and all seven reminder rows with their action buttons are visible, with the card edge included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Personal reminders",
+        "image": "main-4.png",
+        "elementIds": [
+          "e176"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Personal header with count 4 and all four reminder rows, each with title, due label, source label and both action buttons.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f85c8f00490d61c510db6e7978fa69eae36549c8014417a7a1082728a72f10b5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Helper text",
+        "image": "main-5.png",
+        "elementIds": [
+          "e236"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full guidance paragraph, ending with 'than the page.' and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ab1d4d9faf3edec0516e75d2ae6e9689a51d4303a536962ac9ad3837b7a6c37b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e50",
+          "e76",
+          "e178"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Reminders h1 and the Work and Personal bold labels; the separate count captions are not part of this named part and are correctly absent.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3b3c51b3d5133132d7526ee035b527a96c624f8e3a92eaf58af4d71168a143ef",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Attention chip",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows one complete pill with its leading monitor icon and the text 'Laptop overloaded', with both rounded ends visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "55c3c1c0cbd369022b01873739c8e56d64614d960754b3e4dd202fb56ca70b78",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "New reminder button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole button with its border and the full label 'New reminder'.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4a57baf8f461004a97b261f7e43ef9827c1cffbdc753fb0d060528e26e3d2c54",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full filled, bordered box with its Work heading, count caption and all seven reminder rows, with the bottom border visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Reminder group card",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete Work group card with its Section heading, count caption and seven reminder rows, all within the border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Reminder list",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e78",
+          "e92",
+          "e106",
+          "e120",
+          "e134",
+          "e148",
+          "e162"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the stack of all seven reminder rows, from the first row to the last, with no heading or other card content beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f7fde99751612f765baf597d9842e5ef8035d2b2d8fc88c09400c317a49b791f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Reminder row",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows one complete reminder row: title, Due now tag, Atlas · Weekly meta text and both icon actions, with no neighbouring rows.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cb79703931c440ab86e868b897bd8896d77a9e331c381987805b4a88ad734614",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Reminder meta tag",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e83"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Enlarged crop shows the whole Atlas · Weekly text from the first letter to the last, with nothing else beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6e5214ccdcef813851a20076072b070518d266fb968f4bdf3261fda8bd4bc1a6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon action",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e85"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete circular control outline with a single check glyph inside. The glyph is whole, nothing beside the control is included, and the circle is fully inside the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f7e4abb90c0272e781eaaeb49d184cfeada6f09ce2de5b29261dd2393846bd6d",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 16,
+    "main": 7,
+    "shared": 9,
+    "behaviors": 15,
+    "chargedAttempts": 8
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubRemindersPage.json",
+    "artboards": [
+      {
+        "name": "Reminders: desktop",
+        "path": "designs/hub-drawn-pages/RemindersDesktop.html",
+        "blob": "82e43d4a72dcccf70bb9fe94a16443c52ae15d26"
+      },
+      {
+        "name": "Reminders: phone",
+        "path": "designs/hub-drawn-pages/RemindersPhone.html",
+        "blob": "1ff4bdae236c615988a95a99ded989cb0bb8b7ab"
+      }
+    ],
+    "library": []
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Page title",
+          "description": "Static heading 'Reminders' at the top of the main content area.",
+          "usedBy": [
+            "Page heading (e50)"
+          ]
+        },
+        {
+          "name": "Reminder title",
+          "description": "Short text for each reminder. Clicking a title opens a detail view (full text, Done, Snooze until, per the helper text). That view is hidden and not inventoried here, so only the title and the full reminder text it needs are listed.",
+          "usedBy": [
+            "Title of 'Run the weekly approvals' (e80)",
+            "Title of 'Check the Birch payment balance' (e94)",
+            "Title of 'Renew the Cedar test build' (e108)",
+            "Title of 'Review the Delta store listing' (e122)",
+            "Title of 'Send the Atlas invoice' (e136)",
+            "Title of 'Rotate the Birch signing key' (e150)",
+            "Title of 'Plan the Cedar January release' (e164)",
+            "Title of 'Call the garage about the service' (e182)",
+            "Title of 'Pay the home insurance' (e196)",
+            "Title of 'Book the dentist' (e210)",
+            "Title of 'Order a birthday present' (e224)"
+          ]
+        },
+        {
+          "name": "Reminder due label",
+          "description": "Main time label for each reminder, such as 'Due now', 'Today 18:00', 'Tomorrow 09:00', 'Wed 2 Dec', or 'Mon 7 Dec'.",
+          "usedBy": [
+            "Due label on 'Run the weekly approvals' (e82)",
+            "Due label on 'Check the Birch payment balance' (e96)",
+            "Due label on 'Renew the Cedar test build' (e110)",
+            "Due label on 'Review the Delta store listing' (e124)",
+            "Due label on 'Send the Atlas invoice' (e138)",
+            "Due label on 'Rotate the Birch signing key' (e152)",
+            "Due label on 'Plan the Cedar January release' (e166)",
+            "Due label on 'Call the garage about the service' (e184)",
+            "Due label on 'Pay the home insurance' (e198)",
+            "Due label on 'Book the dentist' (e212)",
+            "Due label on 'Order a birthday present' (e226)"
+          ]
+        },
+        {
+          "name": "Secondary due date",
+          "description": "Some reminders show a second, separate due date next to the main time. Examples: 'Fri 4 Dec' with 'Due Mon 7 Dec' (Rotate the Birch signing key) and 'Tomorrow' with 'Due Thu 3 Dec' (Pay the home insurance). The data must hold both a main time and a due date.",
+          "usedBy": [
+            "Due date 'Due Mon 7 Dec' on Rotate the Birch signing key (e153)",
+            "Due date 'Due Thu 3 Dec' on Pay the home insurance (e199)"
+          ]
+        },
+        {
+          "name": "Source or category label",
+          "description": "Short tag per reminder naming a project, owner, or area, such as 'Atlas · Weekly', 'Birch · Daily', 'Cedar', 'Delta', 'Car', 'Health', or 'Family'. This label is optional: 'Pay the home insurance' shows none.",
+          "usedBy": [
+            "Label on 'Run the weekly approvals' (e83)",
+            "Label on 'Check the Birch payment balance' (e97)",
+            "Label on 'Renew the Cedar test build' (e111)",
+            "Label on 'Review the Delta store listing' (e125)",
+            "Label on 'Send the Atlas invoice' (e139)",
+            "Label on 'Rotate the Birch signing key' (e153)",
+            "Label on 'Plan the Cedar January release' (e167)",
+            "Label on 'Call the garage about the service' (e185)",
+            "Label on 'Book the dentist' (e213)",
+            "Label on 'Order a birthday present' (e227)"
+          ]
+        },
+        {
+          "name": "Section grouping",
+          "description": "Reminders are grouped into two sections by group name: 'Work' and 'Personal'. Each reminder belongs to one group.",
+          "usedBy": [
+            "Work section header 'Work' (e76) and its list (e74)",
+            "Personal section header 'Personal' (e178) and its list (e176)"
+          ]
+        },
+        {
+          "name": "Section counts",
+          "description": "Per-group totals. Work has 7 reminders with 2 due now. Personal has 4 reminders.",
+          "usedBy": [
+            "Work count '7 · 2 due now' (e77)",
+            "Personal count '4' (e179)"
+          ]
+        },
+        {
+          "name": "Ordering rule",
+          "description": "Reminders are listed with due-now items first, then by time, within each group.",
+          "usedBy": [
+            "Work reminder list (e74)",
+            "Personal reminder list (e176)",
+            "Helper text describing the order (e236)"
+          ]
+        },
+        {
+          "name": "Upcoming summary",
+          "description": "Count of reminders due in the next 14 days (11) and count of reminders due now (2).",
+          "usedBy": [
+            "Summary line '11 in the next 14 days · 2 due now' (e71)"
+          ]
+        },
+        {
+          "name": "Current date and time",
+          "description": "Needed to decide 'Due now', 'Today', and 'Tomorrow' labels, the 14-day window, and the ordering.",
+          "usedBy": [
+            "Summary line (e71)",
+            "Relative labels such as 'Today 18:00' (e110) and 'Tomorrow 09:00' (e124)",
+            "Due-now labels (e82, e96)"
+          ]
+        },
+        {
+          "name": "Attention alert",
+          "description": "A named alert, 'Laptop overloaded', shown as a header chip with an icon and no count.",
+          "usedBy": [
+            "Alert icon (e53)",
+            "Alert text 'Laptop overloaded' (e56)"
+          ]
+        },
+        {
+          "name": "Attention counts",
+          "description": "Counts of items needing the user's action, by type: 3 need you, 2 reminders due, and 1 login needed. The '2 reminders due' count matches the due-now count.",
+          "usedBy": [
+            "'3 need you' chip (e57, e60)",
+            "'2 reminders due' chip (e61, e65)",
+            "'1 login needed' chip (e66, e69)"
+          ]
+        },
+        {
+          "name": "Row action buttons",
+          "description": "Each reminder row has two icon-only buttons on its right side. Their labels are not visible in the design, so their purpose is not confirmed.",
+          "usedBy": [
+            "Two icon buttons on 'Run the weekly approvals' (e84: e85, e88)",
+            "Two icon buttons on 'Check the Birch payment balance' (e98: e99, e102)",
+            "Two icon buttons on 'Renew the Cedar test build' (e112: e113, e116)",
+            "Two icon buttons on 'Review the Delta store listing' (e126: e127, e130)",
+            "Two icon buttons on 'Send the Atlas invoice' (e140: e141, e144)",
+            "Two icon buttons on 'Rotate the Birch signing key' (e154: e155, e158)",
+            "Two icon buttons on 'Plan the Cedar January release' (e168: e169, e172)",
+            "Two icon buttons on 'Call the garage about the service' (e186: e187, e190)",
+            "Two icon buttons on 'Pay the home insurance' (e200: e201, e204)",
+            "Two icon buttons on 'Book the dentist' (e214: e215, e218)",
+            "Two icon buttons on 'Order a birthday present' (e228: e229, e232)"
+          ]
+        },
+        {
+          "name": "New reminder action",
+          "description": "Primary button that opens the Chief of Staff chat with a prefilled message beginning with 'R'. The rest of the message is cut off in the design, so its content is not known.",
+          "usedBy": [
+            "'New reminder' button (e72)",
+            "Helper text describing the button (e236)"
+          ]
+        },
+        {
+          "name": "Helper text",
+          "description": "Static guidance text explaining the list order, that a title opens the detail view, and that New reminder opens the Chief of Staff chat. The text is truncated in the design.",
+          "usedBy": [
+            "Guidance paragraph (e236)"
+          ]
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Page title",
+          "description": "Static 'Reminders' heading at the top of the main content area (e50)."
+        },
+        {
+          "name": "Attention chips",
+          "description": "Header row of four status chips: the 'Laptop overloaded' alert with an icon and no count, plus the counts '3 need you', '2 reminders due', and '1 login needed' (e51)."
+        },
+        {
+          "name": "Summary and new reminder action",
+          "description": "Row above the lists with the summary line '11 in the next 14 days · 2 due now' and the primary 'New reminder' button, which opens the Chief of Staff chat (e70)."
+        },
+        {
+          "name": "Work reminders",
+          "description": "Work group: its header with the label 'Work' and the count '7 · 2 due now', followed by its list of seven reminder rows. Each row has a title, a due label, an optional source label, and two icon-only row action buttons (e73 group, section e74)."
+        },
+        {
+          "name": "Personal reminders",
+          "description": "Personal group: its header with the label 'Personal' and the count '4', followed by its list of four reminder rows. Each row has a title, a due label, an optional source label, and two icon-only row action buttons (section e176)."
+        },
+        {
+          "name": "Helper text",
+          "description": "Truncated static guidance paragraph explaining the list order, that a title opens the detail view, and that New reminder opens the Chief of Staff chat (e236)."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Bold text label that names a group or the page. Shows the page-level \"Reminders\" title, and the bold group labels \"Work\" and \"Personal\", each followed by a separate count caption such as \"7 · 2 due now\".",
+          "usedBy": [
+            "Page title",
+            "Work reminders",
+            "Personal reminders"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Attention chip",
+          "description": "Small pill-shaped label that shows a short status phrase with a leading icon or small dot, such as \"Laptop overloaded\", \"3 need you\", \"2 reminders due\" and \"1 login needed\". Four are shown side by side in the header area.",
+          "usedBy": [
+            "Attention chips"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "New reminder button",
+          "description": "Single text button labelled \"New reminder\" placed beside the summary line. It is the only button in the summary row.",
+          "usedBy": [
+            "Summary and new reminder action"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Bounded box around grouped content, bordered or filled, that holds a heading and its list. It is the generic container from which the group cards are built.",
+          "usedBy": [
+            "Reminder group card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Reminder group card",
+          "description": "Card built from the card frame for one group of reminders. It holds a Section heading with a count caption above a Reminder list. The Work card shows seven reminder rows and the Personal card shows four.",
+          "usedBy": [
+            "Work reminders",
+            "Personal reminders"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Reminder list",
+          "description": "Vertical stack of Reminder row items inside a reminder group card, placed below the group heading.",
+          "usedBy": [
+            "Work reminders",
+            "Personal reminders"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Reminder row",
+          "description": "Repeated item in a reminder list. Shows a reminder title such as \"Run the weekly approvals\" above a meta line with a time or due label and a tag, plus two icon-only actions on the same item.",
+          "usedBy": [
+            "Reminder list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Reminder meta tag",
+          "description": "Small text label in the meta line of a reminder row, such as \"Due now\", \"Today 18:00\", \"Cedar\" or \"Atlas · Weekly\".",
+          "usedBy": [
+            "Reminder row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Icon action",
+          "description": "Icon-only action in a reminder row: a fixed square control with a single small glyph and no text label. Each row shows two of these.",
+          "usedBy": [
+            "Reminder row"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubRemindersPage",
+      "file": "artboard-0.png",
+      "sha256": "b296a9ad411371c2f8cfb8786f0941588a49372a08ae0d723b768a2c7197df40",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page title",
+      "file": "main-0.png",
+      "sha256": "f245e0a80504af8d4dde1bb1bfd1452c10ec6be6eeb0960f2469cad912b13f8a",
+      "width": 107,
+      "height": 21,
+      "x": 253,
+      "y": 20
+    },
+    {
+      "name": "Attention chips",
+      "file": "main-1.png",
+      "sha256": "c517825ce351e7eed0d775a8e1d977dc25a2a738613ce70c4279d27180549130",
+      "width": 575,
+      "height": 32,
+      "x": 833,
+      "y": 15
+    },
+    {
+      "name": "Summary and new reminder action",
+      "file": "main-2.png",
+      "sha256": "fc7715968cf702eca329e8ed3d66a75b417eb48e42c2e2170e5f16e0fa142a97",
+      "width": 1155,
+      "height": 42,
+      "x": 253,
+      "y": 88
+    },
+    {
+      "name": "Work reminders",
+      "file": "main-3.png",
+      "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+      "width": 571,
+      "height": 469,
+      "x": 253,
+      "y": 156
+    },
+    {
+      "name": "Personal reminders",
+      "file": "main-4.png",
+      "sha256": "f85c8f00490d61c510db6e7978fa69eae36549c8014417a7a1082728a72f10b5",
+      "width": 571,
+      "height": 469,
+      "x": 837,
+      "y": 156
+    },
+    {
+      "name": "Helper text",
+      "file": "main-5.png",
+      "sha256": "ab1d4d9faf3edec0516e75d2ae6e9689a51d4303a536962ac9ad3837b7a6c37b",
+      "width": 1155,
+      "height": 38,
+      "x": 253,
+      "y": 646
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "3b3c51b3d5133132d7526ee035b527a96c624f8e3a92eaf58af4d71168a143ef",
+      "width": 666,
+      "height": 166,
+      "x": 253,
+      "y": 20
+    },
+    {
+      "name": "Attention chip",
+      "file": "shared-1.png",
+      "sha256": "55c3c1c0cbd369022b01873739c8e56d64614d960754b3e4dd202fb56ca70b78",
+      "width": 161,
+      "height": 32,
+      "x": 833,
+      "y": 15
+    },
+    {
+      "name": "New reminder button",
+      "file": "shared-2.png",
+      "sha256": "4a57baf8f461004a97b261f7e43ef9827c1cffbdc753fb0d060528e26e3d2c54",
+      "width": 134,
+      "height": 42,
+      "x": 1274,
+      "y": 88
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-3.png",
+      "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+      "width": 571,
+      "height": 469,
+      "x": 253,
+      "y": 156
+    },
+    {
+      "name": "Reminder group card",
+      "file": "shared-4.png",
+      "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+      "width": 571,
+      "height": 469,
+      "x": 253,
+      "y": 156
+    },
+    {
+      "name": "Reminder list",
+      "file": "shared-5.png",
+      "sha256": "f7fde99751612f765baf597d9842e5ef8035d2b2d8fc88c09400c317a49b791f",
+      "width": 569,
+      "height": 427,
+      "x": 254,
+      "y": 197
+    },
+    {
+      "name": "Reminder row",
+      "file": "shared-6.png",
+      "sha256": "cb79703931c440ab86e868b897bd8896d77a9e331c381987805b4a88ad734614",
+      "width": 569,
+      "height": 61,
+      "x": 254,
+      "y": 197
+    },
+    {
+      "name": "Reminder meta tag",
+      "file": "shared-7.png",
+      "sha256": "6e5214ccdcef813851a20076072b070518d266fb968f4bdf3261fda8bd4bc1a6",
+      "width": 78,
+      "height": 16,
+      "x": 340,
+      "y": 231
+    },
+    {
+      "name": "Icon action",
+      "file": "shared-8.png",
+      "sha256": "f7e4abb90c0272e781eaaeb49d184cfeada6f09ce2de5b29261dd2393846bd6d",
+      "width": 29,
+      "height": 28,
+      "x": 735,
+      "y": 213
+    }
+  ]
+}

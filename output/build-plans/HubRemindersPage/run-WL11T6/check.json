@@ -1,0 +1,256 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubRemindersPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full page crop shows sidebar, header, summary row, both groups and the footer note, with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b296a9ad411371c2f8cfb8786f0941588a49372a08ae0d723b768a2c7197df40",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Page title",
+      "image": "main-0.png",
+      "elementIds": [
+        "e50"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Enlarged crop shows the complete 'Reminders' heading and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f245e0a80504af8d4dde1bb1bfd1452c10ec6be6eeb0960f2469cad912b13f8a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Attention chips",
+      "image": "main-1.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "All four chips are fully visible: Laptop overloaded with icon, 3 need you, 2 reminders due, 1 login needed.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c517825ce351e7eed0d775a8e1d977dc25a2a738613ce70c4279d27180549130",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Summary and new reminder action",
+      "image": "main-2.png",
+      "elementIds": [
+        "e70"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full summary line '11 in the next 14 days · 2 due now' and the complete 'New reminder' button.",
+      "model": "claude-haiku-5-5",
+      "sha256": "fc7715968cf702eca329e8ed3d66a75b417eb48e42c2e2170e5f16e0fa142a97",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Work reminders",
+      "image": "main-3.png",
+      "elementIds": [
+        "e74"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Header 'Work 7 · 2 due now' and all seven reminder rows with their action buttons are visible, with the card edge included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Personal reminders",
+      "image": "main-4.png",
+      "elementIds": [
+        "e176"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the Personal header with count 4 and all four reminder rows, each with title, due label, source label and both action buttons.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f85c8f00490d61c510db6e7978fa69eae36549c8014417a7a1082728a72f10b5",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Helper text",
+      "image": "main-5.png",
+      "elementIds": [
+        "e236"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full guidance paragraph, ending with 'than the page.' and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ab1d4d9faf3edec0516e75d2ae6e9689a51d4303a536962ac9ad3837b7a6c37b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e50",
+        "e76",
+        "e178"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the Reminders h1 and the Work and Personal bold labels; the separate count captions are not part of this named part and are correctly absent.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3b3c51b3d5133132d7526ee035b527a96c624f8e3a92eaf58af4d71168a143ef",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Attention chip",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows one complete pill with its leading monitor icon and the text 'Laptop overloaded', with both rounded ends visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "55c3c1c0cbd369022b01873739c8e56d64614d960754b3e4dd202fb56ca70b78",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "New reminder button",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e72"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole button with its border and the full label 'New reminder'.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4a57baf8f461004a97b261f7e43ef9827c1cffbdc753fb0d060528e26e3d2c54",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e74"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full filled, bordered box with its Work heading, count caption and all seven reminder rows, with the bottom border visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Reminder group card",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e74"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete Work group card with its Section heading, count caption and seven reminder rows, all within the border.",
+      "model": "claude-haiku-5-5",
+      "sha256": "13ddba4b237f1042a7ca0c54b4ce3e8a208d277d59647229ae575bda90db590d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Reminder list",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e78",
+        "e92",
+        "e106",
+        "e120",
+        "e134",
+        "e148",
+        "e162"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the stack of all seven reminder rows, from the first row to the last, with no heading or other card content beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f7fde99751612f765baf597d9842e5ef8035d2b2d8fc88c09400c317a49b791f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Reminder row",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e78"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows one complete reminder row: title, Due now tag, Atlas · Weekly meta text and both icon actions, with no neighbouring rows.",
+      "model": "claude-haiku-5-5",
+      "sha256": "cb79703931c440ab86e868b897bd8896d77a9e331c381987805b4a88ad734614",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Reminder meta tag",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e83"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Enlarged crop shows the whole Atlas · Weekly text from the first letter to the last, with nothing else beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6e5214ccdcef813851a20076072b070518d266fb968f4bdf3261fda8bd4bc1a6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon action",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e85"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows one complete circular control outline with a single check glyph inside. The glyph is whole, nothing beside the control is included, and the circle is fully inside the crop.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f7e4abb90c0272e781eaaeb49d184cfeada6f09ce2de5b29261dd2393846bd6d",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 16,
+  "main": 7,
+  "shared": 9,
+  "behaviors": 15,
+  "chargedAttempts": 8
+}

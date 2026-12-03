@@ -1,0 +1,90 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Bold text label that names a group or the page. Shows the page-level \"Reminders\" title, and the bold group labels \"Work\" and \"Personal\", each followed by a separate count caption such as \"7 · 2 due now\".",
+      "usedBy": [
+        "Page title",
+        "Work reminders",
+        "Personal reminders"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Attention chip",
+      "description": "Small pill-shaped label that shows a short status phrase with a leading icon or small dot, such as \"Laptop overloaded\", \"3 need you\", \"2 reminders due\" and \"1 login needed\". Four are shown side by side in the header area.",
+      "usedBy": [
+        "Attention chips"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "New reminder button",
+      "description": "Single text button labelled \"New reminder\" placed beside the summary line. It is the only button in the summary row.",
+      "usedBy": [
+        "Summary and new reminder action"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Bounded box around grouped content, bordered or filled, that holds a heading and its list. It is the generic container from which the group cards are built.",
+      "usedBy": [
+        "Reminder group card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Reminder group card",
+      "description": "Card built from the card frame for one group of reminders. It holds a Section heading with a count caption above a Reminder list. The Work card shows seven reminder rows and the Personal card shows four.",
+      "usedBy": [
+        "Work reminders",
+        "Personal reminders"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Reminder list",
+      "description": "Vertical stack of Reminder row items inside a reminder group card, placed below the group heading.",
+      "usedBy": [
+        "Work reminders",
+        "Personal reminders"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Reminder row",
+      "description": "Repeated item in a reminder list. Shows a reminder title such as \"Run the weekly approvals\" above a meta line with a time or due label and a tag, plus two icon-only actions on the same item.",
+      "usedBy": [
+        "Reminder list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Reminder meta tag",
+      "description": "Small text label in the meta line of a reminder row, such as \"Due now\", \"Today 18:00\", \"Cedar\" or \"Atlas · Weekly\".",
+      "usedBy": [
+        "Reminder row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon action",
+      "description": "Icon-only action in a reminder row: a fixed square control with a single small glyph and no text label. Each row shows two of these.",
+      "usedBy": [
+        "Reminder row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

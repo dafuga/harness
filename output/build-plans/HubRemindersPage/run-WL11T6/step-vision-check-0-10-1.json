@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 8 shows its crop at 8 times its design size, each design pixel drawn as a block of 8 by 8 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Card frame\",\"description\":\"Bounded box around grouped content, bordered or filled, that holds a heading and its list. It is the generic container from which the group cards are built.\",\"contains\":[\"b: Work\",\"span: 7 · 2 due now\",\"div: Run the weekly approvals\",\"span: Due now\",\"span: Atlas · Weekly\",\"svg\",\"div: Check the Birch payment balance\",\"span: Birch · Daily\",\"div: Renew the Cedar test build\",\"span: Today 18:00\",\"span: Cedar\",\"div: Review the Delta store listing\",\"span: Tomorrow 09:00\",\"span: Delta\"],\"holdsWhole\":[\"section\"]},{\"name\":\"Reminder group card\",\"description\":\"Card built from the card frame for one group of reminders. It holds a Section heading with a count caption above a Reminder list. The Work card shows seven reminder rows and the Personal card shows four.\",\"contains\":[\"b: Work\",\"span: 7 · 2 due now\",\"div: Run the weekly approvals\",\"span: Due now\",\"span: Atlas · Weekly\",\"svg\",\"div: Check the Birch payment balance\",\"span: Birch · Daily\",\"div: Renew the Cedar test build\",\"span: Today 18:00\",\"span: Cedar\",\"div: Review the Delta store listing\",\"span: Tomorrow 09:00\",\"span: Delta\"],\"holdsWhole\":[\"section\"]},{\"name\":\"Reminder list\",\"description\":\"Vertical stack of Reminder row items inside a reminder group card, placed below the group heading.\",\"contains\":[\"div: Run the weekly approvals\",\"span: Due now\",\"span: Atlas · Weekly\",\"svg\",\"div: Check the Birch payment balance\",\"span: Birch · Daily\",\"div: Renew the Cedar test build\",\"span: Today 18:00\",\"span: Cedar\",\"div: Review the Delta store listing\",\"span: Tomorrow 09:00\",\"span: Delta\",\"div: Send the Atlas invoice\",\"span: Wed 2 Dec\"],\"holdsWhole\":[\"div\",\"div\",\"div\",\"div\",\"div\",\"div\",\"div\"]},{\"name\":\"Reminder row\",\"description\":\"Repeated item in a reminder list. Shows a reminder title such as \\\"Run the weekly approvals\\\" above a meta line with a time or due label and a tag, plus two icon-only actions on the same item.\",\"contains\":[\"div: Run the weekly approvals\",\"span: Due now\",\"span: Atlas · Weekly\",\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Reminder meta tag\",\"description\":\"Small text label in the meta line of a reminder row, such as \\\"Due now\\\", \\\"Today 18:00\\\", \\\"Cedar\\\" or \\\"Atlas · Weekly\\\".\",\"contains\":[\"span: Atlas · Weekly\"],\"holdsWhole\":[\"span\"],\"enlarged\":8}]",
+    "images": [
+      "4c57a54c54cbda125edd8231f1a511039f404adb950253119311a20c9fb4373a",
+      "4c57a54c54cbda125edd8231f1a511039f404adb950253119311a20c9fb4373a",
+      "931fd1e3706ee7c47fe59461c4207fd53348e340c045e5429161ee6c8c6adca2",
+      "b24da35e0389be8a4eede71585f7ba5445f2485ce6cc5e326fa0bb043286b872",
+      "1c2cf0d5acd1c62f01da6a40042b5a94fb164d938b861937647bc5acdb58e617"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011258000000000002,
+    "minutes": 0.13149531323333333,
+    "usage": {
+      "input_tokens": 4278,
+      "output_tokens": 1396,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Crop shows the full filled, bordered box with its Work heading, count caption and all seven reminder rows, with the bottom border visible."
+      },
+      {
+        "name": "Reminder group card",
+        "problem": "none",
+        "reason": "Crop shows the complete Work group card with its Section heading, count caption and seven reminder rows, all within the border."
+      },
+      {
+        "name": "Reminder list",
+        "problem": "none",
+        "reason": "Crop shows the stack of all seven reminder rows, from the first row to the last, with no heading or other card content beside them."
+      },
+      {
+        "name": "Reminder row",
+        "problem": "none",
+        "reason": "Crop shows one complete reminder row: title, Due now tag, Atlas · Weekly meta text and both icon actions, with no neighbouring rows."
+      },
+      {
+        "name": "Reminder meta tag",
+        "problem": "none",
+        "reason": "Enlarged crop shows the whole Atlas · Weekly text from the first letter to the last, with nothing else beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Personal reminders\",\"description\":\"Personal group: its header with the label 'Personal' and the count '4', followed by its list of four reminder rows. Each row has a title, a due label, an optional source label, and two icon-only row action buttons (section e176).\",\"contains\":[\"b: Personal\",\"span: 4\",\"div: Call the garage about the service\",\"span: Today 17:30\",\"span: Car\",\"svg\",\"div: Pay the home insurance\",\"span: Tomorrow\",\"span: Due Thu 3 Dec\",\"div: Book the dentist\",\"span: Wed 2 Dec\",\"span: Health\",\"div: Order a birthday present\",\"span: Mon 7 Dec\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Helper text\",\"description\":\"Truncated static guidance paragraph explaining the list order, that a title opens the detail view, and that New reminder opens the Chief of Staff chat (e236).\",\"contains\":[\"p: Due first, then by time. A title opens the detai\"],\"holdsWhole\":[\"p\"],\"section\":true},{\"name\":\"Section heading\",\"description\":\"Bold text label that names a group or the page. Shows the page-level \\\"Reminders\\\" title, and the bold group labels \\\"Work\\\" and \\\"Personal\\\", each followed by a separate count caption such as \\\"7 · 2 due now\\\".\",\"contains\":[\"h1: Reminders\",\"b: Work\",\"b: Personal\"],\"holdsWhole\":[\"h1\",\"b\",\"b\"]},{\"name\":\"Attention chip\",\"description\":\"Small pill-shaped label that shows a short status phrase with a leading icon or small dot, such as \\\"Laptop overloaded\\\", \\\"3 need you\\\", \\\"2 reminders due\\\" and \\\"1 login needed\\\". Four are shown side by side in the header area.\",\"contains\":[\"svg\",\"span: Laptop overloaded\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"New reminder button\",\"description\":\"Single text button labelled \\\"New reminder\\\" placed beside the summary line. It is the only button in the summary row.\",\"contains\":[\"span: New reminder\"],\"holdsWhole\":[\"span\"],\"enlarged\":4}]",
+    "images": [
+      "e14661680da2c587c92984cdce6a58954b84635781ad5837679c3637ca9c1f6f",
+      "78981c70636aac86ecb2e460a3dc7dfa87ca6b2933d30f8ae86f0a2e9cb599f7",
+      "4e9a442423b3bff092270a88b9581b623ae993a5c03c40e2fc58026f30a763fe",
+      "2f36b5e2da2459c4414aba652c71b93452e0843956c36dbd93889f3cd2b7760f",
+      "6f54170e0d0cfbf30fc4c01936bafa6c70cf77ba123fd87f1cfa75cb07188965"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009844,
+    "minutes": 0.12068979616666668,
+    "usage": {
+      "input_tokens": 3659,
+      "output_tokens": 1237,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Personal reminders",
+        "problem": "none",
+        "reason": "Crop shows the Personal header with count 4 and all four reminder rows, each with title, due label, source label and both action buttons."
+      },
+      {
+        "name": "Helper text",
+        "problem": "none",
+        "reason": "Crop shows the full guidance paragraph, ending with 'than the page.' and nothing beside it."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Crop shows the Reminders h1 and the Work and Personal bold labels; the separate count captions are not part of this named part and are correctly absent."
+      },
+      {
+        "name": "Attention chip",
+        "problem": "none",
+        "reason": "Crop shows one complete pill with its leading monitor icon and the text 'Laptop overloaded', with both rounded ends visible."
+      },
+      {
+        "name": "New reminder button",
+        "problem": "none",
+        "reason": "Crop shows the whole button with its border and the full label 'New reminder'."
+      }
+    ]
+  },
+  "validation": "passed"
+}

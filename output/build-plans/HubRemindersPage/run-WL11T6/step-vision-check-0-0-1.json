@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 7 shows its crop at 7 times its design size, each design pixel drawn as a block of 7 by 7 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubRemindersPage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Harness Hub\",\"span: Home\",\"span: Tasks\",\"span: 3\",\"span: Reminders\",\"span: 2\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h1: Reminders\",\"span: Laptop overloaded\"],\"holdsWhole\":[]},{\"name\":\"Page title\",\"description\":\"Static 'Reminders' heading at the top of the main content area (e50).\",\"contains\":[\"h1: Reminders\"],\"holdsWhole\":[\"h1\"],\"section\":true,\"enlarged\":7},{\"name\":\"Attention chips\",\"description\":\"Header row of four status chips: the 'Laptop overloaded' alert with an icon and no count, plus the counts '3 need you', '2 reminders due', and '1 login needed' (e51).\",\"contains\":[\"svg\",\"span: Laptop overloaded\",\"span: 3 need you\",\"span: 2 reminders due\",\"span: 1 login needed\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Summary and new reminder action\",\"description\":\"Row above the lists with the summary line '11 in the next 14 days · 2 due now' and the primary 'New reminder' button, which opens the Chief of Staff chat (e70).\",\"contains\":[\"div: 11 in the next 14 days · 2 due now\",\"span: New reminder\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Work reminders\",\"description\":\"Work group: its header with the label 'Work' and the count '7 · 2 due now', followed by its list of seven reminder rows. Each row has a title, a due label, an optional source label, and two icon-only row action buttons (e73 group, section e74).\",\"contains\":[\"b: Work\",\"span: 7 · 2 due now\",\"div: Run the weekly approvals\",\"span: Due now\",\"span: Atlas · Weekly\",\"svg\",\"div: Check the Birch payment balance\",\"span: Birch · Daily\",\"div: Renew the Cedar test build\",\"span: Today 18:00\",\"span: Cedar\",\"div: Review the Delta store listing\",\"span: Tomorrow 09:00\",\"span: Delta\"],\"holdsWhole\":[\"section\"],\"section\":true}]",
+    "images": [
+      "a36075c59f1250770b025349164f4f0de99a1e4b24f72c75b7026b452517e940",
+      "401cc058ce5f13040b638b0068f19d6b263bf31ed589aa765228315d4ffaf096",
+      "ac082d2ff8b2c1eb3285b678aa9cce23dfc0db3899203e59ead6ac97d789279b",
+      "fc69b9a9878fb80013905b21f182d264d64587b3dd6525435798d41622f53053",
+      "4c57a54c54cbda125edd8231f1a511039f404adb950253119311a20c9fb4373a"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009415000000000001,
+    "minutes": 0.09880535493333324,
+    "usage": {
+      "input_tokens": 4315,
+      "output_tokens": 1020,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubRemindersPage",
+        "problem": "none",
+        "reason": "Full page crop shows sidebar, header, summary row, both groups and the footer note, with nothing cut off."
+      },
+      {
+        "name": "Page title",
+        "problem": "none",
+        "reason": "Enlarged crop shows the complete 'Reminders' heading and nothing beside it."
+      },
+      {
+        "name": "Attention chips",
+        "problem": "none",
+        "reason": "All four chips are fully visible: Laptop overloaded with icon, 3 need you, 2 reminders due, 1 login needed."
+      },
+      {
+        "name": "Summary and new reminder action",
+        "problem": "none",
+        "reason": "Shows the full summary line '11 in the next 14 days · 2 due now' and the complete 'New reminder' button."
+      },
+      {
+        "name": "Work reminders",
+        "problem": "none",
+        "reason": "Header 'Work 7 · 2 due now' and all seven reminder rows with their action buttons are visible, with the card edge included."
+      }
+    ]
+  },
+  "validation": "passed"
+}
