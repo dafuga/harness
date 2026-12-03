@@ -9,6 +9,7 @@ import type {
 	CosObservation,
 	CosSupervisorOptions
 } from '../../src/services/projects-sessions/TrackerCosSupervisorService.types';
+import type { Case } from './service.projects-sessions-tracker-cos-supervisor.test.types';
 
 const mocks = vi.hoisted(() => ({
 	observe: vi.fn(),
@@ -76,7 +77,6 @@ const writeState = (state: unknown) => writeFileSync(stateFile, JSON.stringify(s
 const readState = () => JSON.parse(readFileSync(stateFile, 'utf8'));
 const hostCommand = (index: number) => mocks.host.mock.calls[index][1] as string[];
 
-type Case = { name: string; input: unknown; output: unknown };
 function record(state: string, cases: Case[]) {
 	recordExampleCases(
 		{ unitId, symbol, state, evidence: 'examples-cases', file: `${state}.json` },

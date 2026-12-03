@@ -2,6 +2,7 @@ import { test } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { trackerAskTransitions } from '../../src/utils/projects-sessions/trackerAskTransitions';
+import type { Failure } from './function.projects-sessions-tracker-ask-transitions.test.types';
 
 const unitId = 'function.projects-sessions-tracker-ask-transitions';
 const symbol = 'trackerAskTransitions';
@@ -21,8 +22,6 @@ function askItem(overrides: Record<string, unknown> = {}): never {
 		...overrides
 	} as never;
 }
-
-type Failure = { message: string; status?: number };
 
 function failureOf(run: () => unknown): Failure | null {
 	try {

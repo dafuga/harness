@@ -6,13 +6,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { observeCosSession } from '../../src/adapters/projects-sessions/tracker-cos-supervisor/observeCosSession';
 import { cosHostCommand } from '../../src/adapters/projects-sessions/tracker-cos-supervisor/cosHostCommand';
+import type {
+	Case,
+	Reply
+} from './adapter.projects-sessions-tracker-cos-supervisor-observe-cos-session.test.types';
 
 vi.mock('../../src/adapters/projects-sessions/tracker-cos-supervisor/cosHostCommand', () => ({
 	cosHostCommand: vi.fn()
 }));
-
-type Reply = { code: number; stdout: string; stderr: string };
-type Case = { name: string; input: unknown } & ({ output: unknown } | { error: unknown });
 
 const SESSION_ID = '12345678-1234-1234-1234-123456789abc';
 const dirs: string[] = [];

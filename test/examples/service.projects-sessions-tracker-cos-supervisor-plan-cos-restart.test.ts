@@ -5,9 +5,8 @@ import {
 	planCosRestart as planCosRestartUnit,
 	cosHealthyAfter
 } from '../../src/services/projects-sessions/tracker-cos-supervisor/planCosRestart';
-import type { CosRestartPlan } from '../../src/services/projects-sessions/TrackerCosSupervisorService.types';
+import type { StartPlan } from './service.projects-sessions-tracker-cos-supervisor-plan-cos-restart.test.types';
 
-type StartPlan = Extract<CosRestartPlan, { action: 'start' }>;
 const planCosRestart = (...args: Parameters<typeof planCosRestartUnit>): StartPlan =>
 	planCosRestartUnit(...args) as StartPlan;
 

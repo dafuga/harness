@@ -10,6 +10,7 @@ import { harnessIphoneClientId } from '../src/workflows/accounts-access/serve-cr
 import { compileNativePhone, nativePhone } from './support/credential-vault/nativePhone';
 import { postPhone, signInExecutor } from './support/credential-vault/signInExecutor';
 import type { VaultProof } from '../src/validators/accounts-access/VaultWireValidator.types';
+import type { Phone, TokenCall } from './credential-vault-ios-phone-sign-in.e2e.test.types';
 
 // The compiled iPhone sources run their own Google sign-in against the real protected broker.
 // Google is synthetic: the test reads the browser address and signs the ID token itself.
@@ -21,14 +22,6 @@ const root = mkdtempSync(join(tmpdir(), 'cb-sign-in-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('base64url');
-
-type Phone = ReturnType<typeof nativePhone>;
-interface TokenCall {
-	url: string;
-	method: string;
-	contentType: string;
-	body: string;
-}
 
 test.skipIf(process.platform !== 'darwin')(
 	'the iPhone sources bind the phone through their own Google sign-in',

@@ -10,10 +10,9 @@ import {
 	appendingTrackerChild,
 	supervisorLog
 } from '../../src/services/projects-sessions/tracker-host-supervisor-service/appendingTrackerChild';
+import type { FakeChild } from './service.projects-sessions-tracker-host-supervisor-service-appending-tracker-child.test.types';
 
 vi.mock('node:child_process', () => ({ spawn: vi.fn() }));
-
-type FakeChild = EventEmitter & { kill: ReturnType<typeof vi.fn> };
 
 const spawnMock = vi.mocked(spawn);
 const symbol = 'appendingTrackerChild';

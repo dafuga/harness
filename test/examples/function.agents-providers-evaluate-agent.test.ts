@@ -7,13 +7,11 @@ import { evaluateAgent } from '../../src/utils/agents-providers/evaluateAgent';
 import { runLoopEvaluatorProcess } from '../../src/utils/execution-runtimes/runLoopEvaluatorProcess';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { expect } from '../verificationExpect';
+import type { Fake, Result } from './function.agents-providers-evaluate-agent.test.types';
 
 vi.mock('../../src/utils/execution-runtimes/runLoopEvaluatorProcess', () => ({
 	runLoopEvaluatorProcess: vi.fn()
 }));
-
-type Result = { code: number; stdout: string; stderr: string };
-type Fake = (directory: string, command: string[], options: unknown) => Promise<Result>;
 
 const runner = vi.mocked(runLoopEvaluatorProcess);
 const schema = z.strictObject({ ok: z.boolean() });
