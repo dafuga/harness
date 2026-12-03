@@ -2,7 +2,7 @@
 	"name": "agm4ca-live-completion-proof",
 	"goal": "Reject Tracker completion before any journal change when a site named for live verification has no per-site observation; require Chief of Staff to review the observations.",
 	"createdAt": "2026-12-03T17:32:56.027Z",
-	"updatedAt": "2026-12-03T17:37:40.515Z",
+	"updatedAt": "2026-12-03T17:47:37.473Z",
 	"template": "regression-prevention",
 	"templateLineage": ["regression-prevention"],
 	"enforceOrder": true,
@@ -46,17 +46,23 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:45:23.159Z",
+			"evidence": "Exact immutable green 3f39c7acdd passed the same Tracker completion scenario and test command as the d22ca7c459 red record."
 		},
 		{
 			"id": "guard",
 			"title": "In an isolated fixture or temporary workspace, prove reintroducing the original failure makes the guard fail; restore and prove it passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:45:26.972Z",
+			"evidence": "On an isolated 3f39c7acdd worktree, replaced only the planner with the pre-guard version. The completion fixture regressed to HTTP 200 instead of 409. Verified fixed head passes the same scenario and removed the temporary worktree."
 		},
 		{
 			"id": "verify",
 			"title": "Repeat until the guard and relevant project checks pass; verify affected UI flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending while proof fails.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:47:37.473Z",
+			"evidence": "Exact source 3f39c7acdd passed 35 focused Tracker runtime, API, phone, planner, brief and CLI tests, plus scoped TypeScript, ESLint, Prettier and git diff checks. No frontend or screenshots changed. Tracker landing runs the independent exact shared check on harbor-mbp-2."
 		}
 	],
 	"evaluators": [
