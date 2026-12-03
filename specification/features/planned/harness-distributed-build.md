@@ -8,15 +8,17 @@ reviewedAt: null
 
 # Feature: design, plan and build across computers, with the cheapest model wiring modules
 
-Tracker `3ftqh5`. Plan only: nothing here is built, and no Harness code changes until Daniel
-approves it. It extends [`harness build`](harness-build-command.md).
+Tracker `3ftqh5`. Daniel approved the plan and all phases on 3 December 2026. This work does not
+edit the design, plan or build command code: their owning items do (`ex5yh1`, `j8xn9q`,
+`bwstjg`, `sbk6ze`). Anything below that needs a change inside a command is a request to them. It extends [`harness build`](harness-build-command.md).
 
 ## Overview
 
 Two questions, two answers.
 
-1. **Several computers.** Give each computer whole pages first, not single parts. A page run
-   already keeps all its state in Git, so this needs no new queue. Split one page's parts across
+1. **Several computers.** Give each computer whole page steps first, not single parts. Each
+   step (design, plan, build) is a tracker task that the most available computer pulls and runs
+   with the existing command. A page run keeps its state in Git, so this needs no new queue. Split one page's parts across
    computers only if a single page is still too slow afterwards.
 2. **Cheapest model.** Stop asking the model to write every part from nothing. Hand it a short
    catalog of ready modules and let it only wire them; a part with no fitting module is written as
@@ -86,39 +88,46 @@ measures the real figure. Together they give about 16 honest slots against 12 ov
 
 ### Unit of work
 
-| Level | Unit per computer      | New code                      | Gain                                   | When                          |
-| ----- | ---------------------- | ----------------------------- | -------------------------------------- | ----------------------------- |
-| 1     | A whole page command   | A dispatcher; no queue change | Pages in parallel: up to about 3 times | First                         |
-| 2     | One part of one page   | A shared part queue           | One page faster: at most about 2 times | Only if level 1 is not enough |
-| —     | One screen of a design | None beyond level 1           | Small: a screen costs 5 to 6 minutes   | Folded into level 1           |
+| Level | Unit per computer      | New code                         | Gain                                   | When                          |
+| ----- | ---------------------- | -------------------------------- | -------------------------------------- | ----------------------------- |
+| 1     | A whole page command   | Tracker tasks; no command change | Pages in parallel: up to about 3 times | First                         |
+| 2     | One part of one page   | A shared part queue              | One page faster: at most about 2 times | Only if level 1 is not enough |
+| —     | One screen of a design | None beyond level 1              | Small: a screen costs 5 to 6 minutes   | Folded into level 1           |
 
 Level 2 gains little because a page's waves are a chain. The measured 36 part page ran waves of
 18, 8, 4, 4, 1 and 1: six steps that cannot overlap, however many computers help.
 
-### Level 1: one page per computer
+### Level 1: each page step is a tracker task
 
-A dispatcher on the primary Mac takes a list of pages and, for each one:
+Pull, not push. Nothing reaches into another computer over SSH. The tracker already syncs every
+computer and starts new work with the cheapest model that can do it on the most available
+computer. Each page step rides on that.
 
-1. Asks `tracker place` for a computer with room (new kinds `design`, `plan` and `build-page`,
-   each with a measured thread and memory need).
-2. Runs the plain command there with `tracker host-work ssh <computer> -- harness build page …`.
-   No model session babysits the run. `host-work` needs a managed tracker run, so the dispatcher
-   runs inside one.
-3. Lets the command push its own state: the design branch, the plan commit and its ref, or the
-   `build/<item>` branch after every wave.
-4. On a dead computer or an expired lease, runs `harness build continue <item>` on another
-   computer from the pushed branch.
+1. A page is one tracker item with three step tasks under it: design, plan, build. A later
+   update to the page is a new set of steps under the same item.
+2. Each step task names one existing command and its inputs. Auto-launch places it; the session
+   runs the command unchanged, posts its picture sheet and figures, and stops.
+3. A step is released only when Daniel approved the step before it (see
+   [the rule](#rule-for-tasks-harness-starts)).
+4. The session pushes what the next step needs, because the next step may run elsewhere.
+5. A step whose computer dies is launched again by the tracker. A build resumes with
+   `harness build continue` from its pushed branch.
 
-The dispatcher lives on the primary Mac because SSH only works from the Macs outwards. Work and
-results move through GitHub and the tracker, which every computer already reaches.
+| Step   | Command the task runs                       | Session pushes                                  | Approval before the next step |
+| ------ | ------------------------------------------- | ----------------------------------------------- | ----------------------------- |
+| Design | `harness design page`, then `design attach` | The design branch                               | Daniel approves the design    |
+| Plan   | `harness plan page`                         | A branch holding the committed plan run folder  | Daniel approves the plan      |
+| Build  | `harness build page` or `build continue`    | The `build/<item>` branch and the built commits | Daniel reviews the built page |
 
-| Artifact          | How it moves                                                      | Gap to close                                        |
-| ----------------- | ----------------------------------------------------------------- | --------------------------------------------------- |
-| Approved designs  | Design branch on GitHub; the page file pins the reviewed commit   | None                                                |
-| Plan and crops    | The committed run folder plus `refs/harness/build-plans/<commit>` | Build needs the folder in its tree: fetch and merge |
-| Built parts       | Wave commits on `build/<item>`                                    | Confirm it is pushed after every wave               |
-| Receipts and cost | `build.json` on the branch; tracker notes per wave                | Record the computer on each row                     |
-| Model ladder      | A file in each home folder today                                  | Pin the ladder in the run receipt                   |
+| Artifact          | How it moves                                                    | Gap found on 3 December                      |
+| ----------------- | --------------------------------------------------------------- | -------------------------------------------- |
+| Approved designs  | Design branch on GitHub; the page file pins the reviewed commit | None                                         |
+| Plan and crops    | A pushed branch with the run folder                             | Plan refs exist only in the NUC's repository |
+| Built parts       | Wave commits and `build/<item>`, pushed by the session          | Nothing is pushed today                      |
+| Receipts and cost | `build.json` on the branch; the step task's notes               | The computer is not recorded                 |
+| Model ladder      | A file in each home folder                                      | Must be the same file on every computer      |
+
+The pushes are plain Git steps in the task, so no command changes.
 
 **Same picture everywhere.** The plan and the tester both measure rendered pages. The NUC has no
 Inter font, so its text is wider than on the Macs. Before a computer may plan or test, it renders
@@ -145,28 +154,32 @@ memory admission for many workers; reuse it rather than writing a second one.
 
 | Layer           | Decides                    | Mechanism                                                          |
 | --------------- | -------------------------- | ------------------------------------------------------------------ |
-| Which computer  | Room for a whole page run  | `tracker place`, 80% processor and 75% memory targets              |
-| On the computer | How many parts run at once | The host resource queue: slots from threads, shared by every build |
-| Per call        | When its time limit starts | At admission, not when it joined the queue                         |
+| Which computer  | Room for a whole page step | Tracker launch placement, 80% processor and 75% memory targets     |
+| On the computer | How many parts run at once | The step task passes `--concurrency`: primary 6, MB2 4, NUC 6      |
+| Across all      | Model quota                | One shared Claude subscription: quota, not threads, is the ceiling |
 
-Changes this needs in Harness:
+Placement gets a footprint per step kind (design, plan, build page) so two builds do not land on
+one computer. A build's footprint is its cap in threads. These are tracker settings.
 
-- `--concurrency` becomes a ceiling. The real number is what the host queue grants, so three
-  builds on one computer share its slots instead of each taking 12.
-- A part or call that waited for a slot is not timed while it waits. Whether today's limits
-  include the wait is to be confirmed in phase 1.
-- Fix the `database is locked` path (set the wait before the first statement; give analytics a
-  wait too). No tracker item covers it yet.
+Requests to the command owners, not work for this plan's items:
+
+- Let the host resource queue grant the number of parts in flight, with `--concurrency` as a
+  ceiling, so sessions that start builds by hand share a computer too.
+- Start a part's or call's time limit at admission. Whether today's limits include the wait is
+  to be confirmed.
+
+Outside the commands, and in scope: fix the `database is locked` path in the resource database
+(set the wait before the first statement; give analytics a wait too). No tracker item covered it.
 
 ### Failure and retry
 
-| Failure                           | Response                                                            |
-| --------------------------------- | ------------------------------------------------------------------- |
-| Tester refuses the part           | As today: one more try, then the part blocks and names its contract |
-| Time limit, quota, lock, lost SSH | Infrastructure failure: retry elsewhere, never counted as a try     |
-| Computer stops reporting          | Lease expires; its page continues elsewhere from the pushed branch  |
-| Three infrastructure failures     | The computer is drained and the tracker item says why               |
-| GitHub unreachable                | The run keeps working locally and pushes when it can                |
+| Failure                            | Response                                                            |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| Tester refuses the part            | As today: one more try, then the part blocks and names its contract |
+| Time limit, quota, lock, lost link | Infrastructure failure: retry elsewhere, never counted as a try     |
+| Computer stops reporting           | Lease expires; its page continues elsewhere from the pushed branch  |
+| Three infrastructure failures      | The computer is drained and the tracker item says why               |
+| GitHub unreachable                 | The run keeps working locally and pushes when it can                |
 
 Today parts that hit the 17 minute limit end up blocked. Under load that turns a slow computer
 into blocked pages, which is most of the 3 December results below.
@@ -174,15 +187,16 @@ into blocked pages, which is most of the 3 December results below.
 ### Secrets
 
 Nothing secret moves. Every computer keeps its own provider sign-in and its own GitHub access.
-Tasks, crops and results are Git objects. The child environment allowlist is unchanged. The
-dispatcher uses the existing one-way SSH from the Macs and stores no credentials. Open question:
-if every computer signs in to the same subscription, spreading work adds threads but not quota.
+Tasks, crops and results are tracker records and Git objects. With pull there is no SSH between
+computers at all, so the one-way rule holds by construction. The box joins by reporting to the
+tracker when it is online and is never required.
 
 ### Cost
 
 Model cost per part does not change: about USD 0.015 to 0.03 a part, USD 0.2 to 1.1 a page.
 Spreading removes waste: calls that time out and climb to Sonnet or Opus, and blocked pages that
-are run again. Level 1 adds no model spend because the dispatcher is a script.
+are run again. Each step adds one short session that runs a single command; on the cheapest
+model that is cents. The pilot's Mac legs run this way and give the real figure.
 
 ## Part 2: the cheapest model wires modules
 
@@ -197,6 +211,10 @@ are run again. Level 1 adds no model spend because the dispatcher is a script.
   Contracts and check data cost the other USD 0.26.
 
 ### Design
+
+The catalog script and the wire audit sit outside the commands and are in scope. Matching in the
+plan, the wire brief and the escalation steps are inside them: they go to `bwstjg` and `sbk6ze`
+as requests with this section as the specification.
 
 **1. A catalog of ready modules (script, no model).** One JSON file per package, built from the
 registry. A module is listed only when its contract is reviewed, its checks pass and it has a
@@ -271,32 +289,65 @@ part, climbs, and lines of new code. The test: the same plan commit and judge, b
 writing and three times wiring, on an idle computer. Wiring is kept if it passes at least as
 often and costs less.
 
+## Coordinate: a task chain, not a new kind of session
+
+Recommendation: no new session type. A plain task is not enough either, because a page is three
+steps with an approval between each. The answer is a small command that only creates tracker
+items.
+
+- `tracker coordinate "<request>"` creates the page item and its three step tasks, each held
+  until the step before it is approved. It runs no model and waits for nothing.
+- State lives in the tracker, so no session sits idle through Daniel's review, and any computer
+  can take the next step.
+- Approval of a step releases the next one. Design already has this gate (the design review);
+  plan and build get the same review with their picture sheet.
+- A request that covers several pages or is unclear needs judgment once: a short planning session
+  splits it into page items, shows Daniel the list, and ends. It does not drive the steps.
+
+A long-lived coordinating session was considered and not chosen: it would hold context and spend
+money while waiting for approvals, and it would tie a page to one computer.
+
+## Rule for tasks Harness starts
+
+Wording for `AGENTS.md` and the launch brief, installed in phase 2:
+
+> When a task Harness starts needs code changes, prefer the Harness commands: `design`, then
+> `plan`, then `build`. Take each step in turn. Daniel approves the design before the plan
+> starts, and the plan before the build starts. Say so when a change cannot go through them
+> (no screen, or a bug loop with its failing test first) and why.
+
+| Gate          | What Daniel sees                       | Released by                     |
+| ------------- | -------------------------------------- | ------------------------------- |
+| Design → plan | The design review with artboards       | His approval on the design item |
+| Plan → build  | The plan picture sheet and part list   | His approval on the plan task   |
+| Build → done  | The build picture sheet, cost and time | His review on the build task    |
+
 ## Mock mode first
 
-One real page build costs USD 0.2 to 1.1 and 15 to 30 minutes, so rehearsal comes first.
+One real page costs USD 0.2 to 1.1 and 15 to 30 minutes, so rehearsal comes first.
 
-- Extend the existing `--mock` and `HARNESS_BUILD_MOCK_RUNNER=1` to the dispatcher. Several
-  clones on one host stand in for computers; placement and SSH sit behind their existing ports.
-- Fixtures cover a finished page, a tester refusal, a time limit, a dead computer mid-wave and a
-  fingerprint mismatch. No network.
-- `MOCK` appears in logs and receipts. Mock mode refuses live tracker and provider settings, as
-  the build mock does now, and a test proves zero paid calls.
-- Dispatcher and admission tests use mock mode by default. One real three-computer run per
-  release sits behind an explicit flag and a USD 5 cap. The build owner refreshes fixtures.
+- The task chain is rehearsed with the commands' existing mock modes (`--mock`,
+  `HARNESS_BUILD_MOCK_RUNNER=1`) and a test tracker. Several clones stand in for computers.
+- Fixtures cover a finished page, a refused approval, a tester refusal, a dead computer mid-build
+  and a fingerprint mismatch. No network.
+- `MOCK` appears in task notes and receipts. Mock mode refuses live tracker and provider settings,
+  as the build mock does now, and a test proves zero paid calls.
+- Chain tests use mock mode by default. One real three-computer run per release sits behind an
+  explicit flag and a USD 5 cap. The phase 2 owner refreshes fixtures.
 
 ## Rollout
 
-| Phase | Work                                                                                      | Proof                                                                                            | Rough cost and time                  |
-| ----- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------ |
-| 0     | **Pilot, no code.** Build one planned page on all three computers by hand                 | Same tester verdicts on each; minutes a part per computer; fingerprints                          | USD 1 to 3; half a day               |
-| 1     | Host slots, limits that start at admission, lock fix, infrastructure failures not counted | Seven Hub pages on the NUC alone: no time-limit stops, no lock errors                            | 1 to 2 days                          |
-| 2     | Mock dispatcher, then the real one; fingerprint check; push per wave                      | Seven pages across three computers; one computer stopped mid-run and its page finishes elsewhere | 2 to 3 days; USD 5 to 10 a proof run |
-| 3     | Catalog version 0, matching in the plan, wire briefs, the audit, receipt rows             | Two pages, three runs each way: pass rate, USD and minutes a part                                | 3 to 4 days; about USD 10            |
-| 4     | Parts across computers                                                                    | One 36 part page under 15 minutes                                                                | Only if phase 2 data asks for it     |
-| 5     | Full catalog from the module system; local model trial                                    | Share of parts wired per page; trial thresholds above                                            | After `cej0t1` and #738 land         |
+| Phase | Work                                                                                                                          | Proof                                                                                                                      | Rough cost and time                  |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 0     | **Pilot, no code.** Build one planned page on all three computers                                                             | Tester verdicts, minutes a part and fingerprints per computer                                                              | USD 1 to 3; half a day               |
+| 1     | Resource database lock fix; requests to the command owners for host slots and limits                                          | Seven Hub pages on the NUC alone: no lock errors; time-limit stops counted                                                 | 1 to 2 days                          |
+| 2     | Pull: step tasks on auto-launch, `tracker coordinate`, approval gates, the task rule, placement footprints, fingerprint check | Seven pages across three computers through all three steps; one computer stopped mid-build and its page finishes elsewhere | 2 to 3 days; USD 5 to 10 a proof run |
+| 3     | Module catalog version 0 and the wire audit; requests for matching and wire briefs                                            | Two pages, three runs each way: pass rate, USD and minutes a part                                                          | 3 to 4 days; about USD 10            |
+| 4     | Parts across computers (a request to the build's owners)                                                                      | One 36 part page under 15 minutes                                                                                          | Only if phase 2 data asks for it     |
+| 5     | Full catalog from the module system; local model trial                                                                        | Share of parts wired per page; trial thresholds above                                                                      | After `cej0t1` and #738 land         |
 
-Phases 1 and 3 touch different code and can run side by side. Times are session days and are
-estimates; the pilot replaces them with measurements.
+Phases 1 and 3 run side by side. Times are session days and are estimates; the pilot replaces
+them with measurements.
 
 ### Smallest first step
 
@@ -309,11 +360,18 @@ It answers the three things everything else rests on: whether the plan and teste
 macOS and Linux, how many parts each computer really carries, and whether a build can be set up
 on the Macs from Git alone.
 
-## Decisions for Daniel
+## Decisions made
 
-1. Approve the pilot (phase 0).
-2. May the primary Mac take build work while in use, at about six parts?
-3. Do all computers share one model subscription? If so, quota, not threads, may cap phase 2.
+Daniel, 3 December 2026, on `3ftqh5`:
+
+1. The plan and all phases are approved; the pilot runs now.
+2. The primary Mac may take build work while in use, at about six parts (MB2 four, NUC six).
+3. All computers share one Claude subscription, so quota is the ceiling in phase 2.
+4. Pull, not push: steps are tracker tasks on auto-launch. No SSH dispatcher.
+5. The design, plan and build command code is not edited by this work.
+6. Tasks that need code prefer design, plan, build, with his approval at each step.
+
+Phase items: `eqq0m0` (1), `32ykkk` (2), `2qw7q8` (3), `fh1hpw` (4), `rrvjaz` (5).
 
 ## Existing items this builds on
 
@@ -327,8 +385,8 @@ on the Macs from Git alone.
 | `cej0t1` | Haiku step builds; tester (#738)                    | Blocked           | Phase 5 catalog            |
 | `fq8hym` | NUC as a module worker                              | Blocked, stale    | Done in practice           |
 
-New items to open after approval: the host admission and lock fix, the dispatcher, and the
-module catalog with wiring. None exists today (`tracker check`, 3 December).
+No item covered host admission, the lock fix, the task chain or the module catalog before these
+(`tracker check`, 3 December).
 
 ## Not in scope
 
