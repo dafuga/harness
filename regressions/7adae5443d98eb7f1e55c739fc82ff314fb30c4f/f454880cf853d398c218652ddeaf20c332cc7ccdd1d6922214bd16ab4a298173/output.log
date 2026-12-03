@@ -1,0 +1,81 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-pbnMaA/source
+
+ ❯ test/tracker-node.e2e.test.ts (7 tests | 1 failed | 6 skipped) 6201ms
+   ↓ foreground hub and spoke converge over signed loopback and route compatibility commands and notifications
+   ↓ watchdog CLI acknowledges a receipt and routes a peer alert to its running item only
+   ↓ startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop
+   × a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt 6197ms
+     → expected 'Landing command failed: bun run\n' to contain 'fixture gate rejected the candidate'
+     → expected '{"id":"6mxfvrshev","task_type":"defau…' to contain 'Tracker land #7 exited 1'
+     → expected '{"id":"6mxfvrshev","task_type":"defau…' to contain 'Tracker land #7 exited 0'
+   ↓ the hub CLI manages box jobs and a spoke is refused
+   ↓ the candidate claims the standalone supervisor socket and refuses a listening predecessor
+   ↓ relaunches a killed managed tmux session and flags after three failed recoveries
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt
+AssertionError: expected 'Landing command failed: bun run\n' to contain 'fixture gate rejected the candidate'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- fixture gate rejected the candidate[39m
+[31m+ Landing command failed: bun run[39m
+[31m+[39m
+
+ ❯ test/support/trackerLandingCliFixture.ts:165:32
+    163|    const failure = land();
+    164|    expect.soft(failure.status).toBe(1);
+    165|    expect.soft(failure.stderr).toContain('fixture gate rejected the ca…
+       |                                ^
+    166|    expect.soft(existsSync(join(root, 'merged'))).toBe(false);
+    167|    expect
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ proveTrackerLandingCli test/support/trackerLandingCliFixture.ts:118:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt
+AssertionError: expected '{"id":"6mxfvrshev","task_type":"defau…' to contain 'Tracker land #7 exited 1'
+
+Expected: [32m"Tracker land #7 exited 1"[39m
+Received: [31m"{"id":"6mxfvrshev","task_type":"default","task_type_inferred":true,"kind":"task","priority":"normal","title":"Synthetic isolated landing","status":"open","stage":"idea","planning":{"artifacts":{},"promotions":[]},"blocked_reason":null,"due":null,"remind_at":null,"auto":null,"project":null,"repo":null,"computer":null,"launch_target":null,"launch_source":null,"launch_pick":null,"schedule_off":true,"schedule_hold":{"reason":"Task added with --later","until":"2026-12-04T19:36:56.005Z"},"schedule_status":null,"model":null,"sensitive":false,"recurring":false,"every":null,"every_tz":null,"occurrence":null,"last_result":null,"missed":null,"owner":null,"agent":null,"parent":null,"notes":null,"notes_log":[],"needs_daniel":false,"question":null,"answer":null,"answered_at":null,"answered_by":null,"resolved":false,"callback":null,"created_at":"2026-12-03T19:36:56.004Z","created_by":"synthetic-hub","updated_at":"2026-12-03T19:36:56.005Z","deleted":false,"schedule_preview":"Task added with --later until 2026-12-04T19:36:56.005Z"}"[39m
+
+ ❯ test/support/trackerLandingCliFixture.ts:169:6
+    167|    expect
+    168|     .soft(JSON.stringify(await fixtureTrackerJson(spoke, ['show', id])…
+    169|     .toContain('Tracker land #7 exited 1');
+       |      ^
+    170|    unlinkSync(failCheck);
+    171|    const output = land();
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ proveTrackerLandingCli test/support/trackerLandingCliFixture.ts:118:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt
+AssertionError: expected '{"id":"6mxfvrshev","task_type":"defau…' to contain 'Tracker land #7 exited 0'
+
+Expected: [32m"Tracker land #7 exited 0"[39m
+Received: [31m"{"id":"6mxfvrshev","task_type":"default","task_type_inferred":true,"kind":"task","priority":"normal","title":"Synthetic isolated landing","status":"open","stage":"idea","planning":{"artifacts":{},"promotions":[]},"blocked_reason":null,"due":null,"remind_at":null,"auto":null,"project":null,"repo":null,"computer":null,"launch_target":null,"launch_source":null,"launch_pick":null,"schedule_off":true,"schedule_hold":{"reason":"Task added with --later","until":"2026-12-04T19:36:56.005Z"},"schedule_status":null,"model":null,"sensitive":false,"recurring":false,"every":null,"every_tz":null,"occurrence":null,"last_result":null,"missed":null,"owner":null,"agent":null,"parent":null,"notes":null,"notes_log":[{"at":"2026-12-03T19:37:00.058Z","node":"synthetic-hub","text":"Landing fixture/project#7 on 15fab3a8681ed8565f17deffa84dca8dd0ee0a55 at checked head 24e00d071c173c775cd55c09e38ae2ffb94db98b (synthetic-spoke)"}],"needs_daniel":false,"question":null,"answer":null,"answered_at":null,"answered_by":null,"resolved":false,"callback":null,"created_at":"2026-12-03T19:36:56.004Z","created_by":"synthetic-hub","updated_at":"2026-12-03T19:37:00.058Z","deleted":false,"schedule_preview":"Task added with --later until 2026-12-04T19:36:56.005Z"}"[39m
+
+ ❯ test/support/trackerLandingCliFixture.ts:175:74
+    173|    expect(output.status).toBe(0);
+    174|    assertLandingResult(root, checkout, output.stdout);
+    175|    expect(JSON.stringify(await fixtureTrackerJson(spoke, ['show', id])…
+       |                                                                          ^
+    176|     'Tracker land #7 exited 0'
+    177|    );
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ proveTrackerLandingCli test/support/trackerLandingCliFixture.ts:118:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  19:36:48
+   Duration  12.34s (transform 1.40s, setup 141ms, collect 1.95s, tests 6.20s, environment 0ms, prepare 41ms)
+
