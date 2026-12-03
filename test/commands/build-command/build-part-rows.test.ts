@@ -26,6 +26,13 @@ describe('part rows of the real HubListDetailPage plan, read by script', () => {
 		]);
 	});
 
+	test('a frame several parts compose leaves the crop content to the part it was cropped at', () => {
+		expect(rows('Card frame')).toEqual([]);
+		expect(texts('Progress card')).toContain('5 of 12');
+		expect(texts('Page title')).toEqual(texts('Page header'));
+		expect(texts('Count badge')).toEqual(['7']);
+	});
+
 	test('the tick checkbox has a name and no text, so showing the name is the row above it', () => {
 		expect(texts('Tick checkbox')).toEqual([]);
 		expect(controls('Tick checkbox')).toEqual(['checkbox Oat milk']);
