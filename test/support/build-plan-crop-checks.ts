@@ -172,5 +172,13 @@ export async function checkSeparatePieces(file: (name: string) => string) {
 	expect.soft(row('Send progress bar')).toMatchObject(meter);
 	// Picked by its fill, a shape inside a control drawn of plain shapes, it is cut as the whole 60 by 8 track.
 	expect.soft(await cropSize(file, visual, 'Send progress bar')).toEqual([60, 8]);
+	// A card that hides its own overflow is cut whole first try: what the design clips is no crop fault.
+	const refused: string = (await read('step-elements-0-1.json')).validation;
+	expect.soft(refused).not.toContain('Trimmed card slices through');
+	expect.soft(row('Trimmed card').priorFailures).toEqual([]);
+	expect.soft(await cropSize(file, visual, 'Trimmed card')).toEqual([62, 16]);
+	// The reviewer is told that the crop holds the whole card and which content the design itself cuts short.
+	const facts = '"holdsWhole":["article"],"clippedByDesign":["span: Late"]';
+	expect.soft(prompts.join('\n')).toContain(facts);
 	await checkSectionWrappers(file);
 }
