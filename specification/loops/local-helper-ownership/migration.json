@@ -6966,6 +6966,42 @@
 			"commit": "66a32ed5e8b2ed42bb220d89e82f87a2663c4747",
 			"reason": "Ask the planner to estimate real test cost and include the mock-mode checklist in costly app proposals.",
 			"definition": "8bd18d770bb636dbf1ed28c5a0bbe1471d261c8c9e870acf9e22ed74de3a01d3"
+		},
+		{
+			"unit": "function.impact-seeds",
+			"name": "impactSeeds",
+			"commit": "7bc0cbab54269f98ef36087b0c932efb1948bbf9",
+			"to": "src/services/reports-media/impact-service/impactSeeds.ts",
+			"ownerSource": "src/services/reports-media/impact-service/ImpactService.ts",
+			"reason": "Skip seeding a file another check already covers unless the impact graph uses it, so natively checked Swift does not reselect every uncertain test.",
+			"definition": "f5cb31d59b513cde3811a8fec4c513c2b2134c38ad50beb69aae3b3c3107d444"
+		},
+		{
+			"unit": "function.pinned-toolchain",
+			"name": "pinnedToolchain",
+			"commit": "d37275a5d33c382b1ddcbe8d042b870a1948af18",
+			"to": "scripts/build-kernel/pinnedToolchain.ts",
+			"ownerSource": "scripts/build-kernel/build-kernel.ts",
+			"reason": "Fall back to rustup in the Cargo home bin folder when rustup is not on the PATH of a headless shared check.",
+			"definition": "3c7d588fb9a8673ca4be4740dd55f5b78fcd4aef6435e1187d1f93b93588bb21"
+		},
+		{
+			"unit": "function.unit-identity",
+			"name": "unitIdentity",
+			"commit": "59ae185b52f3bb94d77157977d788e7fec3037e8",
+			"to": "src/utils/development-tooling/classify-path/unitIdentity.ts",
+			"ownerSource": "src/utils/development-tooling/classify-path/classifyPath.ts",
+			"reason": "Register route-side scripts, Capacitor Swift feature folders and the native iOS check inputs as their own units.",
+			"definition": "84568e966906764e3fbae6a98f02a865a9797bc96b0bb9fcfca386e3166202ea"
+		},
+		{
+			"unit": "hub.function.hub-runtime",
+			"name": "hubRuntime",
+			"commit": "245557321a71c9ce0adc189ddb18e3d6b1a1ad17",
+			"to": "packages/hub/src/routes/api/[...path]/hubRuntime.ts",
+			"ownerSource": "packages/hub/src/routes/api/[...path]/+server.ts",
+			"reason": "Persist Hub collaboration records in private D1 and only issue GitHub tokens for the one configured installation and repository.",
+			"definition": "aabbf274a79d2ca8f9f48fdeec41d6323fab493907396ef30f507479acc3534b"
 		}
 	],
 	"retiredOwners": [
