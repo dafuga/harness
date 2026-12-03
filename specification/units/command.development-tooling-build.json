@@ -23,9 +23,11 @@
 			"src/commands/development-tooling/build-command/buildTask.types.ts",
 			"src/commands/development-tooling/build-command/buildTaskInput.ts",
 			"src/commands/development-tooling/build-command/buildTaskOrder.ts",
+			"src/commands/development-tooling/build-command/buildTaskOrder.types.ts",
 			"src/commands/development-tooling/build-command/buildTaskPorts.ts",
 			"src/commands/development-tooling/build-command/buildTaskSchema.ts",
 			"src/commands/development-tooling/build-command/buildTaskStages.ts",
+			"src/commands/development-tooling/build-command/buildTaskStages.types.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
@@ -81,6 +83,7 @@
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.ts",
+			"src/commands/development-tooling/build-command/selectDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
@@ -124,10 +127,15 @@
 			"checkArgv",
 			"buildTaskInput",
 			"newTaskBuild",
+			"Place",
 			"taskBuildPorts",
 			"taskBuildSchema",
 			"newTaskBuild",
 			"runTaskBuild",
+			"Save",
+			"Row",
+			"RecordRow",
+			"Run",
 			"trackerBuildCall",
 			"resolveBuildItem",
 			"checkDesignPlan",
@@ -142,6 +150,7 @@
 			"missingTexts",
 			"ContentInventory",
 			"ContentItem",
+			"measureRendered",
 			"renderedCropBoxes",
 			"elementText",
 			"rectUnion",
@@ -150,6 +159,7 @@
 			"Edges",
 			"RenderedItem",
 			"Elements",
+			"Measured",
 			"cropProblem",
 			"selectionPrompt",
 			"reviewPrompt",
@@ -292,6 +302,7 @@
 			"allNames",
 			"named",
 			"selectElements",
+			"Pick",
 			"settleSharedParts",
 			"SharedPart",
 			"visibleBuildPictures"
@@ -1692,7 +1703,7 @@
 			},
 			{
 				"name": "mockTaskRunner.env",
-				"type": "NodeJS.ProcessEnv",
+				"type": "typeof process.env",
 				"required": false
 			},
 			{
@@ -2829,6 +2840,18 @@
 					{
 						"name": "missingTexts",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "measureRendered",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "measureRendered",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -5001,7 +5024,7 @@
 					},
 					{
 						"name": "mockTaskRunner.env",
-						"type": "NodeJS.ProcessEnv",
+						"type": "typeof process.env",
 						"required": false
 					}
 				],

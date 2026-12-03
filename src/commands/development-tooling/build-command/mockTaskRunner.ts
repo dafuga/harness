@@ -9,7 +9,7 @@ const mockTest = "import { test } from 'vitest';\n\ntest('MOCK', () => {});\n";
 /** Offline code worker for build tests: writes each verification file and makes no model call. */
 export function mockTaskRunner(
 	files: string[],
-	env: NodeJS.ProcessEnv = process.env
+	env: typeof process.env = process.env
 ): TaskRunner | undefined {
 	if (env.HARNESS_BUILD_MOCK_RUNNER !== '1') return undefined;
 	if (env.NODE_ENV === 'production')

@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { Box, DesignPicture } from './designPlanPictures.types';
+import type { DesignPicture } from './designPlanPictures.types';
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -2,8 +2,8 @@ import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { runHarness } from './cli';
+import type { Row } from './build-plan-crop-checks.types';
 
-type Row = { name: string; image: string; verdict: string };
 /** The pixel size of the picture cut for one accepted part. */
 async function cropSize(file: (name: string) => string, visual: Row[], name: string) {
 	const row = visual.find((v) => v.name === name)!;

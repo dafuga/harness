@@ -55,11 +55,16 @@ describe('bottom-up build order', () => {
 		});
 		expect(build.parts.filter((part) => part.reused).map((part) => part.name)).toEqual(['Pill']);
 	});
+});
 
+describe('bottom-up build order without a page entry', () => {
 	test('a plan without its own page entry still ends with the page', () => {
 		const plan = buildPlanFixture();
 		plan.main = plan.main.slice(1);
-		const build = newTaskBuild('zv81my49pj', plan, target, { ...coder, exists: () => false });
+		const build = newTaskBuild('zv81my49pj', plan, target, {
+			...coder,
+			exists: () => false
+		});
 		expect(build.parts.at(-1)).toMatchObject({ kind: 'page', uses: ['Header', 'Lists table'] });
 	});
 });

@@ -7,6 +7,7 @@ import type {
 	PublishedPlan,
 	TaskBuild
 } from './buildTask.types';
+import type { Place } from './buildTaskOrder.types';
 
 const rank: Record<BuildPartKind, number> = { component: 0, section: 1, page: 2 };
 const words = (name: string) => name.match(/[A-Za-z0-9]+/g) ?? [];
@@ -15,13 +16,6 @@ const pascal = (name: string) =>
 		.map((word) => word[0].toUpperCase() + word.slice(1))
 		.join('');
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-
-interface Place {
-	item: string;
-	plan: PublishedPlan;
-	target: string;
-	exists: (path: string) => boolean;
-}
 
 /** Pure: every planned part, leaves first: shared components, then page sections, then the page. */
 export function newTaskBuild(

@@ -5,23 +5,13 @@ import type {
 	BuildPart,
 	PublishedPlan,
 	TaskBuildPorts,
-	TaskBuildStage,
 	TaskBuildStageName,
 	WorkerOutcome
 } from './buildTask.types';
 import type { LiveReceipt } from './liveReceipt.types';
+import type { RecordRow, Row, Run, Save } from './buildTaskStages.types';
 
 export { newTaskBuild } from './buildTaskOrder';
-
-type Save = (receipt: LiveReceipt) => Promise<void>;
-type Row = Omit<TaskBuildStage, 'minutes'>;
-type RecordRow = (part: BuildPart, row: Row, started: number) => Promise<boolean>;
-interface Run {
-	receipt: LiveReceipt;
-	plan: PublishedPlan;
-	ports: TaskBuildPorts;
-	record: RecordRow;
-}
 
 /** Bottom-up build: each planned part gets contracts → code → tester as its own module task. */
 export async function runTaskBuild(

@@ -58,16 +58,7 @@
 				"weight": 2
 			}
 		],
-		"contextTerms": [
-			"progress",
-			"meter",
-			"track",
-			"fill",
-			"count",
-			"value",
-			"step",
-			"description"
-		],
+		"contextTerms": ["progress", "meter", "track", "fill", "count", "value", "step", "description"],
 		"pathHints": [
 			{
 				"contains": "packages/desktop",
