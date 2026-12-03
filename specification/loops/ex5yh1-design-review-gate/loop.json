@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-review-gate",
 	"goal": "Gate every drawn design artboard with a second-model vision review (Haiku first, Sonnet to confirm failures), refuse angle-bracket placeholders, and put Daniel's list-card, desktop options-grid and app sidebar navigation rules into the drawing prompt.",
 	"createdAt": "2026-12-03T18:36:26.923Z",
-	"updatedAt": "2026-12-03T18:55:46.454Z",
+	"updatedAt": "2026-12-03T19:15:50.168Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T19:15:50.168Z",
+			"evidence": "siblings-2688ff38-5d8e-414c-8513-a8686eedb20c.json"
 		},
 		{
 			"id": "verify",
