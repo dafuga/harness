@@ -2,7 +2,7 @@
 	"name": "sbk6ze-part-compose",
 	"goal": "The shared part tester fails a built part that does not import and render every part the plan builds it from",
 	"createdAt": "2026-12-03T04:26:48.463Z",
-	"updatedAt": "2026-12-03T04:26:48.463Z",
+	"updatedAt": "2026-12-03T04:36:17.310Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T04:33:51.969Z",
+			"evidence": "Run 109 clone proof-slot: 36 of 36 parts passed the shared tester, yet To do list, Item list, Item row, Progress card, Settings row, Tracking card and Agents card import none of their planned children and redraw them inline. Expected: such a part fails."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T04:34:27.979Z",
+			"evidence": "part-tester-check.e2e.test.ts and build-task-judge.test.ts only judged rows, order, swap and slots: no case gave the tester a part's planned children, and the fixture ShownItemRow (inline copy of Item row) passed. Added that case and the argv/brief assertion."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T04:35:03.566Z",
+			"evidence": "f9532ff1d: 2 failed. expected [ '--stem', 'ListRow' ] to deeply equal [ '--uses', …(1) ]; and TypeError: Unknown option '--uses' after the inline copy alone exited 0."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T04:35:39.337Z",
+			"evidence": "34d9af465: buildTaskInput passes --uses <child target> per planned child; part-tester/partUses.ts composeFailures fails a source without the import or the tag (check 'compose'); brief states the rule."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T04:36:17.310Z",
+			"evidence": "34d9af465: same two test files, unchanged, pass (loop record green); test/commands/build-command 93 of 93 with the unit cases."
 		},
 		{
 			"id": "siblings",
