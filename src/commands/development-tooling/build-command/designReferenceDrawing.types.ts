@@ -1,7 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import type { z } from 'zod';
+import type { Page } from '@playwright/test';
 import type { referenceArtboard } from './designReferenceArtboards';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
+
+/** What one model call makes: the content inventory, or the artboard of one layout. */
+export type ReferenceStage = ReferenceLayout | 'content';
 
 /** A model rung a reference drawing may start from. */
 export type ReferenceRung = 'haiku' | 'sonnet' | 'opus';
@@ -12,16 +16,22 @@ export type DrawnArtboard = z.output<typeof referenceArtboard>;
 /** A measured check of the artboard an attempt drew; it throws what the next rung must correct. */
 export type DrawCheck = (drawn: DrawnArtboard, attempt: number) => void | Promise<void>;
 
+/** A measure of the rendered artboard and its picture: what is unlike its source, if anything. */
+export type PictureCheck = (page: Page, picture: Buffer) => Promise<string | undefined>;
+
 /** One model call: what ran, what it cost and why it did not pass. */
 export interface DrawAttempt {
-	stage: ReferenceLayout;
+	stage: ReferenceStage;
 	attempt: number;
 	model: string;
 	effort: string;
+	/** From the request to the end of the call, the wait for a resource reservation included. */
 	minutes: number;
+	/** The wait for a resource reservation before the model started; absent when it never did. */
+	queuedMinutes?: number;
 	/** Zero when the call stopped before the provider reported a cost. */
 	costUsd: number;
-	outcome: 'passed' | 'check failed' | 'call failed';
+	outcome: 'passed' | 'check failed' | 'call failed' | 'not started';
 	reason?: string;
 	usage?: unknown;
 }
@@ -35,9 +45,10 @@ export interface DrawSession {
 	attempts: DrawAttempt[];
 }
 
-/** One layout to draw from the reference pictures. */
-export interface DrawStep {
-	layout: ReferenceLayout;
+/** One structured answer to ask for: a layout drawn from pictures, or a content inventory. */
+export interface DrawStep<T = DrawnArtboard> {
+	stage: ReferenceStage;
 	prompt: string;
 	images: Buffer[];
+	schema: z.ZodType<T>;
 }

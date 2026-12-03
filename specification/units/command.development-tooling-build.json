@@ -24,8 +24,11 @@
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/designContentInventory.ts",
+			"src/commands/development-tooling/build-command/designContentInventory.types.ts",
 			"src/commands/development-tooling/build-command/designFromReferences.ts",
 			"src/commands/development-tooling/build-command/designFromReferences.types.ts",
+			"src/commands/development-tooling/build-command/designFromStyle.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
 			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
 			"src/commands/development-tooling/build-command/designPlanModes.ts",
@@ -45,6 +48,11 @@
 			"src/commands/development-tooling/build-command/designReferenceFills.types.ts",
 			"src/commands/development-tooling/build-command/designReferenceOverlaps.ts",
 			"src/commands/development-tooling/build-command/designReferenceRender.ts",
+			"src/commands/development-tooling/build-command/designStyleInputs.ts",
+			"src/commands/development-tooling/build-command/designStyleInputs.types.ts",
+			"src/commands/development-tooling/build-command/designStyleScore.ts",
+			"src/commands/development-tooling/build-command/designStyleScore.types.ts",
+			"src/commands/development-tooling/build-command/drawnDesignApproval.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/liveBuild.ts",
@@ -95,9 +103,25 @@
 			"resolveBuildItem",
 			"checkDesignPlan",
 			"CheckInput",
+			"contentInventory",
+			"styledHeights",
+			"inventoryPrompt",
+			"stylePrompt",
+			"plainText",
+			"itemTexts",
+			"missingTexts",
+			"ContentInventory",
+			"ContentItem",
+			"drawsDesign",
 			"designFromReferences",
 			"Drawn",
+			"DrawTools",
+			"StyledSources",
+			"StyledDrawing",
+			"DrawRunTotals",
+			"BlockedDesign",
 			"DrawnDesign",
+			"drawStyled",
 			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
 			"planTarget",
@@ -128,11 +152,14 @@
 			"Inputs",
 			"referenceArtboard",
 			"referenceLayouts",
+			"presetSizes",
 			"readReferences",
 			"layoutPictures",
+			"pictureOrder",
 			"layoutReference",
 			"layoutSize",
 			"referencePrompt",
+			"artboardRules",
 			"checkArtboard",
 			"ReferencePicture",
 			"ReferenceLayout",
@@ -147,13 +174,17 @@
 			"referenceStartRung",
 			"rungsFrom",
 			"drawArtboard",
+			"climb",
+			"ReferenceStage",
 			"ReferenceRung",
 			"DrawnArtboard",
 			"DrawCheck",
+			"PictureCheck",
 			"DrawAttempt",
 			"DrawSession",
 			"DrawStep",
 			"pictureFills",
+			"alikeFill",
 			"rgb",
 			"fillGaps",
 			"fillFailure",
@@ -164,8 +195,25 @@
 			"ReferenceShot",
 			"coveredTexts",
 			"spilledTexts",
+			"withArtboardPage",
 			"renderedCheck",
+			"referenceFailure",
 			"colourLikeness",
+			"shrunkPictures",
+			"isStyled",
+			"checkSources",
+			"styleSources",
+			"stylePictures",
+			"ContentFile",
+			"StyleArtboard",
+			"StyleSources",
+			"styleScore",
+			"styleCheck",
+			"StyleScores",
+			"StyleMeasure",
+			"StyleMatch",
+			"drawnCanvasName",
+			"approvedDrawnDesign",
 			"generateDesignPlan",
 			"designResult",
 			"Design",
@@ -184,8 +232,10 @@
 			"pageComposition",
 			"Bindings",
 			"savePageDesign",
+			"hasPageDesign",
 			"readPageDesign",
 			"Approved",
+			"ApprovedPins",
 			"planBuild",
 			"renderPlan",
 			"activeEntries",
@@ -486,6 +536,79 @@
 				"required": true
 			},
 			{
+				"name": "inventoryPrompt.target",
+				"type": "string",
+				"required": true,
+				"description": "Plain name of the screen, such as 'the page QuotaDialog'. The request asks only for what belongs to it."
+			},
+			{
+				"name": "inventoryPrompt.content",
+				"type": "ContentFile[]",
+				"required": true,
+				"description": "Old screenshots and source files of the screen. Pictures are listed by number and file name; each source text is appended under its path."
+			},
+			{
+				"name": "inventoryPrompt.goal",
+				"type": "string",
+				"required": false,
+				"default": "undefined",
+				"description": "What the person asking wants of the screen, from --goal. Omitted, the request names no wish."
+			},
+			{
+				"name": "stylePrompt.root",
+				"type": "string",
+				"required": true,
+				"description": "Project directory whose design token and theme files are added to the request."
+			},
+			{
+				"name": "stylePrompt.target",
+				"type": "string",
+				"required": true,
+				"description": "Plain name of what is drawn, such as 'the page QuotaDialog'."
+			},
+			{
+				"name": "stylePrompt.pictures",
+				"type": "ReferencePicture[]",
+				"required": true,
+				"description": "Style pictures attached to the call, listed by number and file name. The request says they set the look only."
+			},
+			{
+				"name": "stylePrompt.asked",
+				"type": "{ layout: ReferenceLayout; width: number; inventory: ContentInventory; fills: string[] }",
+				"required": true,
+				"description": "Layout to draw, its width in pixels, the content inventory to show and the style pictures' largest flat colours as 'rgb(r,g,b) n%'."
+			},
+			{
+				"name": "plainText.text",
+				"type": "string",
+				"required": true,
+				"description": "Text as drawn or as listed in the inventory."
+			},
+			{
+				"name": "itemTexts.items",
+				"type": "ContentItem[]",
+				"required": true,
+				"description": "Inventory items in reading order; a text may be listed more than once."
+			},
+			{
+				"name": "missingTexts.shown",
+				"type": "string",
+				"required": true,
+				"description": "Everything the drawing shows: its rendered text and its aria-label, title, alt, placeholder and value attributes."
+			},
+			{
+				"name": "missingTexts.texts",
+				"type": "string[]",
+				"required": true,
+				"description": "Distinct inventory texts the drawing must show."
+			},
+			{
+				"name": "drawsDesign.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Command options. --reference, --style or --content with at least one value selects drawing."
+			},
+			{
 				"name": "designFromReferences.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -501,7 +624,31 @@
 				"name": "designFromReferences.options",
 				"type": "BuildOptions",
 				"required": true,
-				"description": "Command options: reference picture paths, optional first model, budget in US dollars (3 when omitted) and JSON or verbose output. Mock mode, a goal and a tracker item are refused."
+				"description": "Command options: --reference pictures to redraw, or --content files with optional --style pictures or saved page names and an optional --goal; optional first model, budget in US dollars (3 when omitted) and JSON or verbose output. Mock mode and a tracker item are refused."
+			},
+			{
+				"name": "drawStyled.root",
+				"type": "string",
+				"required": true,
+				"description": "Project directory for tokens and saved designs."
+			},
+			{
+				"name": "drawStyled.target",
+				"type": "string",
+				"required": true,
+				"description": "Plain name of what is drawn, such as 'the page QuotaDialog'."
+			},
+			{
+				"name": "drawStyled.sources",
+				"type": "StyleSources",
+				"required": true,
+				"description": "Style sources (PNG pictures or saved artboards), content files and the optional goal, as styleSources returns them."
+			},
+			{
+				"name": "drawStyled.tools",
+				"type": "DrawTools",
+				"required": true,
+				"description": "The run session (budget, first model, receipts) and the open browser every call and check shares."
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
@@ -708,6 +855,13 @@
 				"description": "Paths of the approved reference pictures: at most 8, each a PNG of at most 5 MB."
 			},
 			{
+				"name": "readReferences.label",
+				"type": "string",
+				"required": false,
+				"default": "Reference picture",
+				"description": "Words that start a refusal, naming what the picture is for. Defaults to 'Reference picture'."
+			},
+			{
 				"name": "layoutPictures.pictures",
 				"type": "ReferencePicture[]",
 				"required": true,
@@ -718,6 +872,12 @@
 				"type": "ReferenceLayout",
 				"required": true,
 				"description": "Layout to select for. A picture up to 600px wide shows the phone layout, a wider one the desktop layout."
+			},
+			{
+				"name": "pictureOrder.pictures",
+				"type": "ReferencePicture[]",
+				"required": true,
+				"description": "Pictures in the order they are attached to a model call."
 			},
 			{
 				"name": "layoutReference.pictures",
@@ -781,6 +941,24 @@
 				"description": "Largest flat colours of the layout's own picture with their share, each as 'rgb(r,g,b) n%'. When given and not empty, the request tells the model to use exactly these colours. Omitted, no colours are named."
 			},
 			{
+				"name": "artboardRules.root",
+				"type": "string",
+				"required": true,
+				"description": "Project directory whose design token and theme files are read. A file that cannot be read is left out."
+			},
+			{
+				"name": "artboardRules.layout",
+				"type": "ReferenceLayout",
+				"required": true,
+				"description": "Layout named in the example title."
+			},
+			{
+				"name": "artboardRules.box",
+				"type": "string",
+				"required": true,
+				"description": "Text of the artboard-size meta the artboard must declare, such as '1440x960' or '390xHEIGHT'."
+			},
+			{
 				"name": "checkArtboard.layout",
 				"type": "ReferenceLayout",
 				"required": true,
@@ -823,10 +1001,10 @@
 				"description": "First model asked with --model: haiku, sonnet or opus. Undefined takes the layout's default."
 			},
 			{
-				"name": "rungsFrom.layout",
-				"type": "ReferenceLayout",
+				"name": "rungsFrom.stage",
+				"type": "ReferenceStage",
 				"required": true,
-				"description": "Layout whose default first model applies: sonnet for desktop, haiku for phone."
+				"description": "Stage whose default first model applies: haiku for content and phone, sonnet for desktop."
 			},
 			{
 				"name": "drawArtboard.session",
@@ -836,15 +1014,33 @@
 			},
 			{
 				"name": "drawArtboard.step",
-				"type": "DrawStep",
+				"type": "Omit<DrawStep, 'schema'>",
 				"required": true,
-				"description": "Layout to draw, its request text and the pictures sent with it."
+				"description": "Layout to draw as the stage, its request text and the pictures sent with it. The answer is parsed as a title and HTML."
 			},
 			{
 				"name": "drawArtboard.check",
 				"type": "DrawCheck",
 				"required": true,
 				"description": "Measured check called with each parsed artboard and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next model as the correction."
+			},
+			{
+				"name": "climb.session",
+				"type": "DrawSession",
+				"required": true,
+				"description": "The run: model working directory, run folder for step files, budget in US dollars, optional first model and the receipts so far. Each attempt's receipt is appended to it."
+			},
+			{
+				"name": "climb.step",
+				"type": "DrawStep<T>",
+				"required": true,
+				"description": "Stage (content, desktop or phone), request text, pictures sent with it and the schema the answer must parse as."
+			},
+			{
+				"name": "climb.check",
+				"type": "(made: T, attempt: number) => void | Promise<void>",
+				"required": true,
+				"description": "Measured check called with each parsed answer and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next model as the correction."
 			},
 			{
 				"name": "pictureFills.browser",
@@ -863,6 +1059,18 @@
 				"type": "ArtboardSize",
 				"required": true,
 				"description": "Width and height the picture is scaled to before counting. It also sets the grid: about one region per 180px each way."
+			},
+			{
+				"name": "alikeFill.one",
+				"type": "number",
+				"required": true,
+				"description": "A colour as 0xRRGGBB."
+			},
+			{
+				"name": "alikeFill.other",
+				"type": "number",
+				"required": true,
+				"description": "Another colour as 0xRRGGBB."
 			},
 			{
 				"name": "rgb.colour",
@@ -920,6 +1128,30 @@
 				"description": "Browser page showing the drawn artboard."
 			},
 			{
+				"name": "withArtboardPage.browser",
+				"type": "Browser",
+				"required": true,
+				"description": "Open browser. A context is opened at the artboard size and closed afterwards, also when use throws."
+			},
+			{
+				"name": "withArtboardPage.html",
+				"type": "string",
+				"required": true,
+				"description": "Artboard HTML, shown in the light theme."
+			},
+			{
+				"name": "withArtboardPage.size",
+				"type": "ArtboardSize",
+				"required": true,
+				"description": "Viewport width and height in pixels."
+			},
+			{
+				"name": "withArtboardPage.use",
+				"type": "(page: Page) => Promise<T>",
+				"required": true,
+				"description": "Work done on the loaded page. Scripts are off and every network request is aborted."
+			},
+			{
 				"name": "renderedCheck.browser",
 				"type": "Browser",
 				"required": true,
@@ -933,9 +1165,33 @@
 			},
 			{
 				"name": "renderedCheck.shot",
-				"type": "{ size: ArtboardSize; run: string; file: string; reference?: ReferenceShot }",
+				"type": "{ size: ArtboardSize; run: string; file: string; compare?: PictureCheck }",
 				"required": true,
-				"description": "Artboard size, run folder and file name of the saved screenshot, and optionally the layout's own reference picture with its counted fills."
+				"description": "Artboard size, run folder and file name of the saved screenshot, and optionally compare: a check of the page and its picture against what the artboard was drawn from."
+			},
+			{
+				"name": "referenceFailure.browser",
+				"type": "Browser",
+				"required": true,
+				"description": "Open browser used to compare the pictures."
+			},
+			{
+				"name": "referenceFailure.picture",
+				"type": "Buffer",
+				"required": true,
+				"description": "PNG screenshot of the drawn artboard."
+			},
+			{
+				"name": "referenceFailure.size",
+				"type": "ArtboardSize",
+				"required": true,
+				"description": "Artboard size both pictures are counted at."
+			},
+			{
+				"name": "referenceFailure.reference",
+				"type": "ReferenceShot",
+				"required": true,
+				"description": "The layout's own reference picture with its counted fills."
 			},
 			{
 				"name": "colourLikeness.browser",
@@ -954,6 +1210,120 @@
 				"type": "Buffer",
 				"required": true,
 				"description": "PNG bytes of the picture it is compared with."
+			},
+			{
+				"name": "shrunkPictures.browser",
+				"type": "Browser",
+				"required": true,
+				"description": "Open browser. A page is opened to re-encode the pictures and closed afterwards."
+			},
+			{
+				"name": "shrunkPictures.pictures",
+				"type": "ReferencePicture[]",
+				"required": true,
+				"description": "PNG pictures to send to a model."
+			},
+			{
+				"name": "shrunkPictures.run",
+				"type": "string",
+				"required": true,
+				"description": "Run folder the JPEG copies are written to."
+			},
+			{
+				"name": "shrunkPictures.prefix",
+				"type": "string",
+				"required": true,
+				"description": "File name prefix of the copies: <prefix>-<n>.jpg."
+			},
+			{
+				"name": "isStyled.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Command options."
+			},
+			{
+				"name": "checkSources.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Command options: reference, style, content, goal and from."
+			},
+			{
+				"name": "styleSources.root",
+				"type": "string",
+				"required": true,
+				"description": "Project directory paths are resolved against and saved designs are read from."
+			},
+			{
+				"name": "styleSources.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Command options. --content lists at most 8 files: PNG screenshots, or text source of at most 48 KB together. --style lists PNG paths or names of approved designs saved in designs/pages; omitted, every saved design is taken in name order."
+			},
+			{
+				"name": "stylePictures.browser",
+				"type": "Browser",
+				"required": true,
+				"description": "Open browser used to render saved artboards."
+			},
+			{
+				"name": "stylePictures.style",
+				"type": "StyleSources['style']",
+				"required": true,
+				"description": "Style sources in order: PNG pictures, or saved artboards with their HTML and size."
+			},
+			{
+				"name": "styleScore.drawn",
+				"type": "PictureFills",
+				"required": true,
+				"description": "Flat colours counted on the picture of the drawn artboard."
+			},
+			{
+				"name": "styleScore.style",
+				"type": "PictureFills[]",
+				"required": true,
+				"description": "Flat colours counted on each style picture, of any layout."
+			},
+			{
+				"name": "styleCheck.browser",
+				"type": "Browser",
+				"required": true,
+				"description": "Open browser used to count the drawing's colours."
+			},
+			{
+				"name": "styleCheck.measure",
+				"type": "StyleMeasure",
+				"required": true,
+				"description": "Declared artboard size, the style pictures' counted fills, the distinct inventory texts and a callback that receives the measured scores of every attempt."
+			},
+			{
+				"name": "drawnCanvasName.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name as given to harness design, such as HubQuotaDialog."
+			},
+			{
+				"name": "approvedDrawnDesign.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout whose HEAD holds the drawn canvas and whose history holds the reviewed commit."
+			},
+			{
+				"name": "approvedDrawnDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name; its drawing lives in the canvas designs/<name in kebab case>."
+			},
+			{
+				"name": "approvedDrawnDesign.options",
+				"type": "Pick<BuildOptions, 'from' | 'goal'>",
+				"required": true,
+				"description": "--from names the tracker item of the design review, by its full id or the start of it; omitted, the session's own item in TRACKER_ITEM_ID is asked. --goal marks a new design request."
+			},
+			{
+				"name": "approvedDrawnDesign.saved",
+				"type": "boolean",
+				"required": true,
+				"description": "True when a design of this target is already saved."
 			},
 			{
 				"name": "generateDesignPlan.name",
@@ -1155,12 +1525,31 @@
 			},
 			{
 				"name": "savePageDesign.design",
-				"type": "Approved",
+				"type": "ApprovedPins",
 				"required": true,
 				"description": "Independently approved design decision and immutable artboard pins."
 			},
 			{
 				"name": "savePageDesign.kind",
+				"type": "BuildKind",
+				"required": false,
+				"default": "page",
+				"description": "Named target type."
+			},
+			{
+				"name": "hasPageDesign.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout containing the saved designs."
+			},
+			{
+				"name": "hasPageDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name."
+			},
+			{
+				"name": "hasPageDesign.kind",
 				"type": "BuildKind",
 				"required": false,
 				"default": "page",
@@ -1998,6 +2387,163 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "inventoryPrompt",
+				"inputs": [
+					{
+						"name": "inventoryPrompt.target",
+						"type": "string",
+						"required": true,
+						"description": "Plain name of the screen, such as 'the page QuotaDialog'. The request asks only for what belongs to it."
+					},
+					{
+						"name": "inventoryPrompt.content",
+						"type": "ContentFile[]",
+						"required": true,
+						"description": "Old screenshots and source files of the screen. Pictures are listed by number and file name; each source text is appended under its path."
+					},
+					{
+						"name": "inventoryPrompt.goal",
+						"type": "string",
+						"required": false,
+						"default": "undefined",
+						"description": "What the person asking wants of the screen, from --goal. Omitted, the request names no wish."
+					}
+				],
+				"outputs": [
+					{
+						"name": "inventoryPrompt",
+						"type": "string",
+						"description": "The inventory request: list the screen's purpose and everything a person reads or uses, with exact texts, groups and drawing notes, and report nothing about its look."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "stylePrompt",
+				"inputs": [
+					{
+						"name": "stylePrompt.root",
+						"type": "string",
+						"required": true,
+						"description": "Project directory whose design token and theme files are added to the request."
+					},
+					{
+						"name": "stylePrompt.target",
+						"type": "string",
+						"required": true,
+						"description": "Plain name of what is drawn, such as 'the page QuotaDialog'."
+					},
+					{
+						"name": "stylePrompt.pictures",
+						"type": "ReferencePicture[]",
+						"required": true,
+						"description": "Style pictures attached to the call, listed by number and file name. The request says they set the look only."
+					},
+					{
+						"name": "stylePrompt.asked",
+						"type": "{ layout: ReferenceLayout; width: number; inventory: ContentInventory; fills: string[] }",
+						"required": true,
+						"description": "Layout to draw, its width in pixels, the content inventory to show and the style pictures' largest flat colours as 'rgb(r,g,b) n%'."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stylePrompt",
+						"type": "Promise<string>",
+						"description": "The drawing request: the pictures give the look only, the numbered inventory gives the content only, the old look is not shown, and the model declares a height from 600 to 2400px."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "plainText",
+				"inputs": [
+					{
+						"name": "plainText.text",
+						"type": "string",
+						"required": true,
+						"description": "Text as drawn or as listed in the inventory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "plainText",
+						"type": "string",
+						"description": "The text in NFKC form, lower case, with runs of white space as one space and typographic quotes and ellipsis as plain ones."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "itemTexts",
+				"inputs": [
+					{
+						"name": "itemTexts.items",
+						"type": "ContentItem[]",
+						"required": true,
+						"description": "Inventory items in reading order; a text may be listed more than once."
+					}
+				],
+				"outputs": [
+					{
+						"name": "itemTexts",
+						"type": "string[]",
+						"description": "The distinct item texts in their first order, compared as plainText: what a drawing must show."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "missingTexts",
+				"inputs": [
+					{
+						"name": "missingTexts.shown",
+						"type": "string",
+						"required": true,
+						"description": "Everything the drawing shows: its rendered text and its aria-label, title, alt, placeholder and value attributes."
+					},
+					{
+						"name": "missingTexts.texts",
+						"type": "string[]",
+						"required": true,
+						"description": "Distinct inventory texts the drawing must show."
+					}
+				],
+				"outputs": [
+					{
+						"name": "missingTexts",
+						"type": "string[]",
+						"description": "The texts not found anywhere in what is shown, compared as plainText. Empty when every text is shown."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "drawsDesign",
+				"inputs": [
+					{
+						"name": "drawsDesign.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Command options. --reference, --style or --content with at least one value selects drawing."
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawsDesign",
+						"type": "boolean",
+						"description": "True when the design is drawn from pictures: redrawn from its own with --reference, or styled with --style or --content."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "designFromReferences",
 				"inputs": [
 					{
@@ -2016,21 +2562,65 @@
 						"name": "designFromReferences.options",
 						"type": "BuildOptions",
 						"required": true,
-						"description": "Command options: reference picture paths, optional first model, budget in US dollars (3 when omitted) and JSON or verbose output. Mock mode, a goal and a tracker item are refused."
+						"description": "Command options: --reference pictures to redraw, or --content files with optional --style pictures or saved page names and an optional --goal; optional first model, budget in US dollars (3 when omitted) and JSON or verbose output. Mock mode and a tracker item are refused."
 					}
 				],
 				"outputs": [
 					{
 						"name": "designFromReferences",
 						"type": "Promise<DrawnDesign | string>",
-						"description": "Draws each layout, saves the Desktop and Phone artboards to the canvas, renders them in the light theme and writes run.json. Returns the review receipt with JSON or verbose output, otherwise the same as text tables."
+						"description": "Draws each layout, saves the Desktop and Phone artboards to the canvas, renders them in the light theme and writes run.json. Returns the review receipt with JSON or verbose output, otherwise text tables. A styled receipt adds the style and content hashes, the inventory and each layout's scores. A run that a refusal ends while drawing or saving writes a blocked receipt to run.json instead (status 'blocked', page, reason, attempts, cost, minutes and run folder) and, with JSON output, returns it; the command prints it and exits 1."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "Mock mode ('Drawing from references needs a live model. Mock mode made none.'), a goal or --from ('--reference takes only the target name and its pictures.') or a budget that is not a positive number ('Design budget must be positive.'). Failures of reading the pictures, choosing the model and drawing a layout pass through."
+						"description": "Mock mode ('Drawing from references needs a live model. Mock mode made none.'), inputs checkSources refuses, or a budget that is not a positive number ('Design budget must be positive.'). Failures of reading the pictures or content and choosing the model pass through. A refusal while drawing or saving (ExpectedCliError: no model passed, a call that never started, an exhausted budget) passes through after the blocked receipt is written, unless JSON output was asked for; other errors pass through unrecorded."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "drawStyled",
+				"inputs": [
+					{
+						"name": "drawStyled.root",
+						"type": "string",
+						"required": true,
+						"description": "Project directory for tokens and saved designs."
+					},
+					{
+						"name": "drawStyled.target",
+						"type": "string",
+						"required": true,
+						"description": "Plain name of what is drawn, such as 'the page QuotaDialog'."
+					},
+					{
+						"name": "drawStyled.sources",
+						"type": "StyleSources",
+						"required": true,
+						"description": "Style sources (PNG pictures or saved artboards), content files and the optional goal, as styleSources returns them."
+					},
+					{
+						"name": "drawStyled.tools",
+						"type": "DrawTools",
+						"required": true,
+						"description": "The run session (budget, first model, receipts) and the open browser every call and check shares."
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawStyled",
+						"type": "Promise<StyledDrawing>",
+						"description": "Reads the old screen once into an inventory, then draws each layout from at most 3 style pictures and that inventory. Returns the artboards with the style and content hashes, the inventory and each layout's scores."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A measured failure ends a layout when no rung passes: a declared size other than '<width>xHEIGHT' with HEIGHT from 600 to 2400, or a failure of checkArtboard, renderedCheck or styleCheck. Budget and model errors of climb pass through."
 					}
 				],
 				"errorStatus": "declared"
@@ -2162,7 +2752,7 @@
 					{
 						"name": "designTarget",
 						"type": "unknown",
-						"description": "Return an approved design and its saved manifest when available."
+						"description": "Return an approved design and its saved manifest when available. A target with a committed spec binding is saved from it; a target drawn by harness design is saved from the approved tracker review of its own canvas, named by --from or TRACKER_ITEM_ID."
 					}
 				],
 				"errors": [
@@ -2464,6 +3054,13 @@
 						"type": "string[]",
 						"required": true,
 						"description": "Paths of the approved reference pictures: at most 8, each a PNG of at most 5 MB."
+					},
+					{
+						"name": "readReferences.label",
+						"type": "string",
+						"required": false,
+						"default": "Reference picture",
+						"description": "Words that start a refusal, naming what the picture is for. Defaults to 'Reference picture'."
 					}
 				],
 				"outputs": [
@@ -2477,7 +3074,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "More than 8 paths ('Give at most 8 reference pictures.'), or 'Reference picture <path>' followed by 'could not be read.', 'is not a PNG.' or 'is larger than 5 MB.'"
+						"description": "More than 8 paths ('Give at most 8 reference pictures.'), or '<label> <path>' followed by 'could not be read.', 'is not a PNG.' or 'is larger than 5 MB.'"
 					}
 				],
 				"errorStatus": "declared"
@@ -2503,6 +3100,26 @@
 						"name": "layoutPictures",
 						"type": "ReferencePicture[]",
 						"description": "The pictures that show the layout, in their given order; every picture when none shows it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pictureOrder",
+				"inputs": [
+					{
+						"name": "pictureOrder.pictures",
+						"type": "ReferencePicture[]",
+						"required": true,
+						"description": "Pictures in the order they are attached to a model call."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pictureOrder",
+						"type": "string",
+						"description": "Their file names as '1. name; 2. name'. Empty for no pictures."
 					}
 				],
 				"errors": [],
@@ -2606,6 +3223,38 @@
 						"name": "referencePrompt",
 						"type": "Promise<string>",
 						"description": "The drawing request as text: what to draw, the picture order, the measured colours, the artboard and markup rules, and the project's design tokens."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "artboardRules",
+				"inputs": [
+					{
+						"name": "artboardRules.root",
+						"type": "string",
+						"required": true,
+						"description": "Project directory whose design token and theme files are read. A file that cannot be read is left out."
+					},
+					{
+						"name": "artboardRules.layout",
+						"type": "ReferenceLayout",
+						"required": true,
+						"description": "Layout named in the example title."
+					},
+					{
+						"name": "artboardRules.box",
+						"type": "string",
+						"required": true,
+						"description": "Text of the artboard-size meta the artboard must declare, such as '1440x960' or '390xHEIGHT'."
+					}
+				],
+				"outputs": [
+					{
+						"name": "artboardRules",
+						"type": "Promise<string[]>",
+						"description": "The request lines every drawn artboard shares: inline SVG icons, chip spacing, normal flow, one self-contained HTML document, forbidden markup, colour tokens, the project tokens when present, and the answer shape."
 					}
 				],
 				"errors": [],
@@ -2733,10 +3382,10 @@
 						"description": "First model asked with --model: haiku, sonnet or opus. Undefined takes the layout's default."
 					},
 					{
-						"name": "rungsFrom.layout",
-						"type": "ReferenceLayout",
+						"name": "rungsFrom.stage",
+						"type": "ReferenceStage",
 						"required": true,
-						"description": "Layout whose default first model applies: sonnet for desktop, haiku for phone."
+						"description": "Stage whose default first model applies: haiku for content and phone, sonnet for desktop."
 					}
 				],
 				"outputs": [
@@ -2766,9 +3415,9 @@
 					},
 					{
 						"name": "drawArtboard.step",
-						"type": "DrawStep",
+						"type": "Omit<DrawStep, 'schema'>",
 						"required": true,
-						"description": "Layout to draw, its request text and the pictures sent with it."
+						"description": "Layout to draw as the stage, its request text and the pictures sent with it. The answer is parsed as a title and HTML."
 					},
 					{
 						"name": "drawArtboard.check",
@@ -2781,14 +3430,52 @@
 					{
 						"name": "drawArtboard",
 						"type": "Promise<DrawnArtboard>",
-						"description": "Title and HTML of the first artboard that parses and passes the check. Each attempt climbs one model rung, logs its receipt and writes step-<layout>-<n>.json with its inputs, measurement and output."
+						"description": "Title and HTML of the first artboard that parses and passes the check, through climb: each attempt climbs one model rung, logs its receipt and writes step-<layout>-<n>.json with its inputs, measurement and output."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "No budget is left ('Design budget exhausted before the <layout> artboard.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), or every rung failed ('<layout> artboard: no model passed.' followed by each model's reason). Other errors of the check pass through."
+						"description": "No budget is left ('Design budget exhausted before the <layout> artboard.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), every rung failed ('<layout> artboard: no model passed.' followed by each model's reason), or a call never started ('<layout> artboard: the model call never started.' with the reason). Other errors of the check pass through."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "climb",
+				"inputs": [
+					{
+						"name": "climb.session",
+						"type": "DrawSession",
+						"required": true,
+						"description": "The run: model working directory, run folder for step files, budget in US dollars, optional first model and the receipts so far. Each attempt's receipt is appended to it."
+					},
+					{
+						"name": "climb.step",
+						"type": "DrawStep<T>",
+						"required": true,
+						"description": "Stage (content, desktop or phone), request text, pictures sent with it and the schema the answer must parse as."
+					},
+					{
+						"name": "climb.check",
+						"type": "(made: T, attempt: number) => void | Promise<void>",
+						"required": true,
+						"description": "Measured check called with each parsed answer and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next model as the correction."
+					}
+				],
+				"outputs": [
+					{
+						"name": "climb",
+						"type": "Promise<T>",
+						"description": "The first answer that parses and passes the check. Each attempt climbs one model rung from the stage's first (haiku for content and phone, sonnet for desktop, or --model), logs its receipt and writes step-<stage>-<n>.json. A call may run eight minutes (HARNESS_DESIGN_CALL_MS milliseconds), counted from when the model starts: its wait for a resource reservation is recorded as queuedMinutes and not counted."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "No budget is left ('Design budget exhausted before the <stage name>.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), every rung failed ('<stage name>: no model passed.' with each model's reason), or a call never started, which ends the run without another rung ('<stage name>: the model call never started.' with the reason, outcome 'not started'). The stage name is 'content inventory' or '<layout> artboard'. Other errors of the check pass through."
 					}
 				],
 				"errorStatus": "declared"
@@ -2820,6 +3507,32 @@
 						"name": "pictureFills",
 						"type": "Promise<PictureFills>",
 						"description": "Exact colours with their pixel counts, per grid region and over the whole picture, with the grid's columns, rows and total pixels. A colour is kept from 0.3% of its area."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "alikeFill",
+				"inputs": [
+					{
+						"name": "alikeFill.one",
+						"type": "number",
+						"required": true,
+						"description": "A colour as 0xRRGGBB."
+					},
+					{
+						"name": "alikeFill.other",
+						"type": "number",
+						"required": true,
+						"description": "Another colour as 0xRRGGBB."
+					}
+				],
+				"outputs": [
+					{
+						"name": "alikeFill",
+						"type": "boolean",
+						"description": "True when every channel differs by at most 12, so both count as the same fill."
 					}
 				],
 				"errors": [],
@@ -2965,6 +3678,44 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "withArtboardPage",
+				"inputs": [
+					{
+						"name": "withArtboardPage.browser",
+						"type": "Browser",
+						"required": true,
+						"description": "Open browser. A context is opened at the artboard size and closed afterwards, also when use throws."
+					},
+					{
+						"name": "withArtboardPage.html",
+						"type": "string",
+						"required": true,
+						"description": "Artboard HTML, shown in the light theme."
+					},
+					{
+						"name": "withArtboardPage.size",
+						"type": "ArtboardSize",
+						"required": true,
+						"description": "Viewport width and height in pixels."
+					},
+					{
+						"name": "withArtboardPage.use",
+						"type": "(page: Page) => Promise<T>",
+						"required": true,
+						"description": "Work done on the loaded page. Scripts are off and every network request is aborted."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withArtboardPage",
+						"type": "Promise<T>",
+						"description": "What use returns."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "renderedCheck",
 				"inputs": [
 					{
@@ -2981,25 +3732,63 @@
 					},
 					{
 						"name": "renderedCheck.shot",
-						"type": "{ size: ArtboardSize; run: string; file: string; reference?: ReferenceShot }",
+						"type": "{ size: ArtboardSize; run: string; file: string; compare?: PictureCheck }",
 						"required": true,
-						"description": "Artboard size, run folder and file name of the saved screenshot, and optionally the layout's own reference picture with its counted fills."
+						"description": "Artboard size, run folder and file name of the saved screenshot, and optionally compare: a check of the page and its picture against what the artboard was drawn from."
 					}
 				],
 				"outputs": [
 					{
 						"name": "renderedCheck",
 						"type": "Promise<void>",
-						"description": "Resolves when the saved screenshot passes: not wider than the artboard, at least 40 characters of text, colours and region fills like the reference when one is given, and no markup defect."
+						"description": "Resolves when the saved screenshot passes: not wider than the artboard, at least 40 characters of text, no failure from compare when one is given, and no markup defect."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "The first measured failure, worded as the correction: content 'wider than the <width>px artboard', 'almost no text', colour likeness under 0.85, a reference fill missing or a fill added, or a defect from defectFailure."
+						"description": "The first measured failure, worded as the correction: content 'wider than the <width>px artboard', 'almost no text', what compare returns (reference likeness and fills, or style score and content), or a defect from defectFailure."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "referenceFailure",
+				"inputs": [
+					{
+						"name": "referenceFailure.browser",
+						"type": "Browser",
+						"required": true,
+						"description": "Open browser used to compare the pictures."
+					},
+					{
+						"name": "referenceFailure.picture",
+						"type": "Buffer",
+						"required": true,
+						"description": "PNG screenshot of the drawn artboard."
+					},
+					{
+						"name": "referenceFailure.size",
+						"type": "ArtboardSize",
+						"required": true,
+						"description": "Artboard size both pictures are counted at."
+					},
+					{
+						"name": "referenceFailure.reference",
+						"type": "ReferenceShot",
+						"required": true,
+						"description": "The layout's own reference picture with its counted fills."
+					}
+				],
+				"outputs": [
+					{
+						"name": "referenceFailure",
+						"type": "Promise<string | undefined>",
+						"description": "The correction for a redrawn artboard, or undefined: colour likeness under 0.85 first, then a reference fill missing from its region or a large fill the reference lacks."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -3032,6 +3821,264 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shrunkPictures",
+				"inputs": [
+					{
+						"name": "shrunkPictures.browser",
+						"type": "Browser",
+						"required": true,
+						"description": "Open browser. A page is opened to re-encode the pictures and closed afterwards."
+					},
+					{
+						"name": "shrunkPictures.pictures",
+						"type": "ReferencePicture[]",
+						"required": true,
+						"description": "PNG pictures to send to a model."
+					},
+					{
+						"name": "shrunkPictures.run",
+						"type": "string",
+						"required": true,
+						"description": "Run folder the JPEG copies are written to."
+					},
+					{
+						"name": "shrunkPictures.prefix",
+						"type": "string",
+						"required": true,
+						"description": "File name prefix of the copies: <prefix>-<n>.jpg."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shrunkPictures",
+						"type": "Promise<Buffer[]>",
+						"description": "JPEG copies in the same order, scaled down until all together stay within 52 KB."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isStyled",
+				"inputs": [
+					{
+						"name": "isStyled.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Command options."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isStyled",
+						"type": "boolean",
+						"description": "True when --style or --content has at least one value: the look and the content are given apart."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkSources",
+				"inputs": [
+					{
+						"name": "checkSources.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Command options: reference, style, content, goal and from."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkSources",
+						"type": "void",
+						"description": "Returns nothing when the inputs fit one way of drawing."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "--from, or --goal without --style or --content ('--reference takes only the target name and its pictures.'); --reference together with --style or --content ('--reference redraws its pictures; with --content give the look as --style.'); --style without --content ('--style needs --content: an old screenshot or source listing what the screen holds.')."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "styleSources",
+				"inputs": [
+					{
+						"name": "styleSources.root",
+						"type": "string",
+						"required": true,
+						"description": "Project directory paths are resolved against and saved designs are read from."
+					},
+					{
+						"name": "styleSources.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Command options. --content lists at most 8 files: PNG screenshots, or text source of at most 48 KB together. --style lists PNG paths or names of approved designs saved in designs/pages; omitted, every saved design is taken in name order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "styleSources",
+						"type": "Promise<StyleSources>",
+						"description": "The style sources in the given order (a PNG as a picture, a saved design as its artboards read at the pinned revision), the content files with their SHA-256, and the goal. Nothing is rendered and no model is called."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "More than 8 content files; 'Content file <path> could not be read.' or 'is neither a PNG nor text.'; source over 48 KB; 'Content picture' or 'Style picture <path>' could not be read, is not a PNG or is larger than 5 MB; no saved design and no --style ('No approved design is saved in designs/pages.'); a style name without an approved design ('No approved design is available for <name>.')."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "stylePictures",
+				"inputs": [
+					{
+						"name": "stylePictures.browser",
+						"type": "Browser",
+						"required": true,
+						"description": "Open browser used to render saved artboards."
+					},
+					{
+						"name": "stylePictures.style",
+						"type": "StyleSources['style']",
+						"required": true,
+						"description": "Style sources in order: PNG pictures, or saved artboards with their HTML and size."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stylePictures",
+						"type": "Promise<ReferencePicture[]>",
+						"description": "One picture per source in the same order. A PNG is returned as given; a saved artboard is rendered at its size in the light theme, with its path, bytes, SHA-256 and size."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "styleScore",
+				"inputs": [
+					{
+						"name": "styleScore.drawn",
+						"type": "PictureFills",
+						"required": true,
+						"description": "Flat colours counted on the picture of the drawn artboard."
+					},
+					{
+						"name": "styleScore.style",
+						"type": "PictureFills[]",
+						"required": true,
+						"description": "Flat colours counted on each style picture, of any layout."
+					}
+				],
+				"outputs": [
+					{
+						"name": "styleScore",
+						"type": "StyleMatch",
+						"description": "score: the share, 0 to 1, of the drawing's flat colour area in a colour some style picture has; odd: its largest colour none has, with its share. Positions are not compared."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "styleCheck",
+				"inputs": [
+					{
+						"name": "styleCheck.browser",
+						"type": "Browser",
+						"required": true,
+						"description": "Open browser used to count the drawing's colours."
+					},
+					{
+						"name": "styleCheck.measure",
+						"type": "StyleMeasure",
+						"required": true,
+						"description": "Declared artboard size, the style pictures' counted fills, the distinct inventory texts and a callback that receives the measured scores of every attempt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "styleCheck",
+						"type": "PictureCheck",
+						"description": "A check of the rendered artboard that returns the correction or undefined: content more than 8px taller than the declared height, under 70% of the flat colour area in the style pictures' colours, or inventory texts not shown (up to 6 are named). It never compares with the old screen."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "drawnCanvasName",
+				"inputs": [
+					{
+						"name": "drawnCanvasName.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name as given to harness design, such as HubQuotaDialog."
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawnCanvasName",
+						"type": "string",
+						"description": "The canvas a drawing of this target is written to: the name in lower kebab case (HubQuotaDialog gives hub-quota-dialog)."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "approvedDrawnDesign",
+				"inputs": [
+					{
+						"name": "approvedDrawnDesign.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout whose HEAD holds the drawn canvas and whose history holds the reviewed commit."
+					},
+					{
+						"name": "approvedDrawnDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name; its drawing lives in the canvas designs/<name in kebab case>."
+					},
+					{
+						"name": "approvedDrawnDesign.options",
+						"type": "Pick<BuildOptions, 'from' | 'goal'>",
+						"required": true,
+						"description": "--from names the tracker item of the design review, by its full id or the start of it; omitted, the session's own item in TRACKER_ITEM_ID is asked. --goal marks a new design request."
+					},
+					{
+						"name": "approvedDrawnDesign.saved",
+						"type": "boolean",
+						"required": true,
+						"description": "True when a design of this target is already saved."
+					}
+				],
+				"outputs": [
+					{
+						"name": "approvedDrawnDesign",
+						"type": "Promise<ApprovedPins | undefined>",
+						"description": "The approved review of a drawn target: item, canvas, reviewed commit and each artboard of that canvas with its blob. Undefined when HEAD has no such canvas, or when the item holds no approval of it and a design is already saved or --goal asks a new one."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "No approval and nothing saved: without an item 'designs/<canvas> is drawn but not saved. Name the tracker item of its review: --from <item>.'; with one, unless Daniel answered exactly Approve on the review of this canvas, 'The tracker decision does not approve this item and canvas.' An artboard whose bytes at HEAD differ from the reviewed commit: 'Artboard bytes do not match at <HEAD>: <path>'. A malformed --from, a failed tracker call or a reviewed commit absent from this repository also stop the save."
+					}
+				],
 				"errorStatus": "declared"
 			},
 			{
@@ -3491,7 +4538,7 @@
 					},
 					{
 						"name": "savePageDesign.design",
-						"type": "Approved",
+						"type": "ApprovedPins",
 						"required": true,
 						"description": "Independently approved design decision and immutable artboard pins."
 					},
@@ -3522,6 +4569,39 @@
 						"description": "Invalid design input or unavailable verified output."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "hasPageDesign",
+				"inputs": [
+					{
+						"name": "hasPageDesign.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout containing the saved designs."
+					},
+					{
+						"name": "hasPageDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name."
+					},
+					{
+						"name": "hasPageDesign.kind",
+						"type": "BuildKind",
+						"required": false,
+						"default": "page",
+						"description": "Named target type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasPageDesign",
+						"type": "Promise<boolean>",
+						"description": "True when the saved design file of this target exists; its content is not read."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{

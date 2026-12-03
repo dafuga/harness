@@ -1,11 +1,13 @@
 // @harness-uid u_kw7hf3onif
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import type { Browser, Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../core/errors';
 import { artboardDocument } from '../../../../packages/reports/src/utils/planning-collaboration/artboardDocument';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { defectFailure } from './designReferenceDefects';
-import type { DrawnArtboard } from './designReferenceDrawing.types';
+import { modelPictures } from './designPlanPictures';
+import type { ReferencePicture } from './designReferenceArtboards.types';
+import type { DrawnArtboard, PictureCheck } from './designReferenceDrawing.types';
 import { fillFailure, fillGaps, pictureFills } from './designReferenceFills';
 import type { ReferenceShot } from './designReferenceFills.types';
 
@@ -14,20 +16,14 @@ const grid = 32;
 /** A light design drawn dark falls far below this; a drawing in the reference's colours passes. */
 const leastLikeness = 0.85;
 
-/**
- * Render a drawn artboard at its size and measure it; the picture is kept beside the step. It
- * fails when wider than its size or almost empty, when its colours or the fills of its regions
- * differ from the layout's own reference picture, when boxes stand where icons belong, or when a
- * chip touches the text beside it.
- */
-export async function renderedCheck(
+/** Open an artboard at its size in the light theme, with scripts off and no network. */
+export async function withArtboardPage<T>(
 	browser: Browser,
-	drawn: DrawnArtboard,
-	shot: { size: ArtboardSize; run: string; file: string; reference?: ReferenceShot }
-) {
-	const { width, height } = shot.size;
+	{ html, size }: { html: string; size: ArtboardSize },
+	use: (page: Page) => Promise<T>
+): Promise<T> {
 	const context = await browser.newContext({
-		viewport: { width, height },
+		viewport: size,
 		deviceScaleFactor: 1,
 		colorScheme: 'light',
 		javaScriptEnabled: false
@@ -35,16 +31,32 @@ export async function renderedCheck(
 	try {
 		await context.route('**/*', (route) => route.abort());
 		const page = await context.newPage();
-		await page.setContent(artboardDocument(drawn.html, 'light'), { waitUntil: 'load' });
-		const picture = await page.screenshot({ path: join(shot.run, shot.file) });
-		const failure =
-			(await sizeFailure(page, width)) ??
-			(shot.reference && (await referenceFailure(browser, picture, shot.size, shot.reference))) ??
-			(await defectFailure(page));
-		if (failure) throw new ExpectedCliError(failure);
+		await page.setContent(artboardDocument(html, 'light'), { waitUntil: 'load' });
+		return await use(page);
 	} finally {
 		await context.close();
 	}
+}
+
+/**
+ * Render a drawn artboard at its size and measure it; the picture is kept beside the step. It
+ * fails when wider than its size or almost empty, when `compare` finds its picture unlike what
+ * it was drawn from, when boxes stand where icons belong, or when a chip touches the text
+ * beside it.
+ */
+export async function renderedCheck(
+	browser: Browser,
+	drawn: DrawnArtboard,
+	shot: { size: ArtboardSize; run: string; file: string; compare?: PictureCheck }
+) {
+	await withArtboardPage(browser, { html: drawn.html, size: shot.size }, async (page) => {
+		const picture = await page.screenshot({ path: join(shot.run, shot.file) });
+		const failure =
+			(await sizeFailure(page, shot.size.width)) ??
+			(await shot.compare?.(page, picture)) ??
+			(await defectFailure(page));
+		if (failure) throw new ExpectedCliError(failure);
+	});
 }
 
 async function sizeFailure(page: Page, width: number) {
@@ -66,12 +78,12 @@ async function sizeFailure(page: Page, width: number) {
 }
 
 /** A wrong theme first, then the fills of each region against the reference's. */
-async function referenceFailure(
+export async function referenceFailure(
 	browser: Browser,
 	picture: Buffer,
 	size: ArtboardSize,
 	reference: ReferenceShot
-) {
+): Promise<string | undefined> {
 	const alike = await colourLikeness(browser, picture, reference.bytes);
 	if (alike < leastLikeness)
 		return (
@@ -109,6 +121,21 @@ export async function colourLikeness(browser: Browser, one: Buffer, other: Buffe
 			},
 			{ pictures: [one.toString('base64'), other.toString('base64')], grid }
 		);
+	} finally {
+		await page.close();
+	}
+}
+
+/** The provider gate counts picture bytes as text, so send small JPEG copies of the pictures. */
+export async function shrunkPictures(
+	browser: Browser,
+	pictures: ReferencePicture[],
+	{ run, prefix }: { run: string; prefix: string }
+): Promise<Buffer[]> {
+	const page = await browser.newPage();
+	try {
+		const inputs = pictures.map((p) => ({ ...p, name: basename(p.path), file: '', x: 0, y: 0 }));
+		return (await modelPictures(page, inputs, run, prefix)).map((p) => p.bytes);
 	} finally {
 		await page.close();
 	}

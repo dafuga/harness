@@ -21,10 +21,15 @@ import { ModuleTaskRunError } from './ModuleTaskRunError';
 import { collectTaskProcess } from './collectTaskProcess';
 import { hardContextTokens, providerCompactionTokens } from './sessionPolicy';
 
-/** Keep native subscription auth on this host. The Docker pilot runs offline. */
+/**
+ * Keep native subscription auth on this host. The Docker pilot runs offline. `admitted` is given
+ * the input once the work holds its resource reservation and returns what runs: a caller starts
+ * a run limit there, so the wait for a reservation is not counted against it.
+ */
 export async function taskProcess(
 	command: string[],
-	input: TaskRunInput
+	input: TaskRunInput,
+	admitted: (queued: TaskRunInput) => TaskRunInput = (queued) => queued
 ): Promise<TaskProcessResult> {
 	const image = dockerTaskImage(
 		input.platform,
@@ -44,10 +49,12 @@ export async function taskProcess(
 				image ? managedProviderDockerResources.memoryMiB : 2048
 			)
 		},
-		(resources) =>
-			image
-				? runDockerTaskProcess(command, input, resources, image)
-				: runNativeTaskProcess(command, input, resources),
+		(resources) => {
+			const run = admitted(input);
+			return image
+				? runDockerTaskProcess(command, run, resources, image)
+				: runNativeTaskProcess(command, run, resources);
+		},
 		process.env,
 		{ signal: input.signal }
 	);
