@@ -2,7 +2,7 @@
 	"name": "tracker-completed-dependencies",
 	"goal": "Release and relaunch tracker items when their named dependency is done",
 	"createdAt": "2026-12-03T22:05:47.627Z",
-	"updatedAt": "2026-12-03T22:11:53.991Z",
+	"updatedAt": "2026-12-03T22:17:41.337Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,12 +41,16 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:15:59.057Z",
+			"evidence": "The unchanged supervisor regression passed after the hub released the completed dependency and the scheduler started exactly one run."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:17:41.337Z",
+			"evidence": "siblings-f9a0b7e2-3198-43d6-9bf4-4b368c7dbc79.json"
 		},
 		{
 			"id": "verify",
