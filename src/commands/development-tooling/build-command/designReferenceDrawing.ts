@@ -11,6 +11,7 @@ import {
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 import { referenceArtboard } from './designReferenceArtboards';
 import type {
+	DesignAnswer,
 	DrawAttempt,
 	DrawCheck,
 	DrawSession,
@@ -127,7 +128,7 @@ async function measuredDraw<T>(
 	};
 	let data: unknown;
 	try {
-		const result = await structuredDesignCall(session.cwd, {
+		const result: DesignAnswer = await (session.call ?? structuredDesignCall)(session.cwd, {
 			...selected,
 			budget,
 			schema: step.schema,

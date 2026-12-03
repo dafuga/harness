@@ -40,6 +40,15 @@ export interface DrawSession {
 	budget: number;
 	model?: string;
 	attempts: DrawAttempt[];
+	/** Stands in for the provider call when recorded answers are replayed in mock mode. */
+	call?: (cwd: string, request: { prompt: string }) => Promise<DesignAnswer>;
+}
+
+/** What a design call returns that a drawing reads. */
+export interface DesignAnswer {
+	costUsd: number;
+	data: unknown;
+	usage?: unknown;
 }
 
 /** One structured answer to ask for: a layout drawn from pictures, or a content inventory. */
