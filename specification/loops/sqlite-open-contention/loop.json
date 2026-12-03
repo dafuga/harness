@@ -2,9 +2,11 @@
 	"name": "sqlite-open-contention",
 	"goal": "Prove queue and analytics opens tolerate SQLite lock contention while preserving schema validation and initialization",
 	"createdAt": "2026-12-03T18:36:06.868Z",
-	"updatedAt": "2026-12-03T18:40:20.186Z",
+	"updatedAt": "2026-12-03T18:46:01.234Z",
 	"template": "bug-fix",
-	"templateLineage": ["bug-fix"],
+	"templateLineage": [
+		"bug-fix"
+	],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -39,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T18:46:01.234Z",
+			"evidence": "The same seven tests passed at c33f37bb9d in a clean snapshot. Red and green used an identical allowlisted environment and unchanged test files."
 		},
 		{
 			"id": "siblings",
