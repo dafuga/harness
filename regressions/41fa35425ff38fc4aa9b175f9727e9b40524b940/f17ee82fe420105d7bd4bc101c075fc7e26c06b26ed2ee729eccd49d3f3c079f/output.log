@@ -1,0 +1,88 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'vitest run "$@"' -- test/config/shared-primitives/app-theme-colors.test.ts test/utils/shared-primitives/app-theme.test.ts
+[harness resources] Waiting for CPU and memory reservations
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-theme/harness-snapshot-HhAcbm/source/packages/reports
+
+ ❯ test/config/shared-primitives/app-theme-colors.test.ts (11 tests | 4 failed) 37ms
+   ✓ the light theme reassigns only catalog colors, only on a root switched to light 7ms
+   ✓ dark theme text and accents read on pages, cards and raised layers 3ms
+   ✓ light theme text and accents read on pages, cards and raised layers 3ms
+   × the light theme paints the values of the approved designs 7ms
+     → --hx-color-text-dialog is in the catalog: expected undefined to be defined
+   × names the designs added keep the dark palette 2ms
+     → --hx-color-text-dialog is in the catalog: expected undefined to be defined
+   × dark theme chips and soft buttons carry their text 2ms
+     → --hx-color-text-dialog is in the catalog: expected undefined to be defined
+   × light theme chips and soft buttons carry their text 1ms
+     → --hx-color-text-dialog is in the catalog: expected undefined to be defined
+   ✓ a filled primary control reads in the light theme 0ms
+   ✓ shells paint the same page color as each theme 4ms
+   ✓ desktop paints the saved theme before the page loads 4ms
+   ✓ hub paints the saved theme before the page loads 3ms
+ ✓ test/utils/shared-primitives/app-theme.test.ts (9 tests) 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/config/shared-primitives/app-theme-colors.test.ts > the light theme paints the values of the approved designs
+AssertionError: --hx-color-text-dialog is in the catalog: expected undefined to be defined
+ ❯ painted test/config/shared-primitives/app-theme-colors.test.ts:25:56
+     23| function painted(theme: Map<string, string>, name: string): string {
+     24|  const value = theme.get(name);
+     25|  expect(value, `--hx-color-${name} is in the catalog`).toBeDefined();
+       |                                                        ^
+     26|  const forwarded = /^var\(--hx-color-([\w-]+)\)$/.exec(value!);
+     27|  return forwarded ? painted(theme, forwarded[1]) : value!;
+ ❯ test/config/shared-primitives/app-theme-colors.test.ts:92:57
+ ❯ test/config/shared-primitives/app-theme-colors.test.ts:92:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/config/shared-primitives/app-theme-colors.test.ts > names the designs added keep the dark palette
+AssertionError: --hx-color-text-dialog is in the catalog: expected undefined to be defined
+ ❯ painted test/config/shared-primitives/app-theme-colors.test.ts:25:56
+     23| function painted(theme: Map<string, string>, name: string): string {
+     24|  const value = theme.get(name);
+     25|  expect(value, `--hx-color-${name} is in the catalog`).toBeDefined();
+       |                                                        ^
+     26|  const forwarded = /^var\(--hx-color-([\w-]+)\)$/.exec(value!);
+     27|  return forwarded ? painted(theme, forwarded[1]) : value!;
+ ❯ dark test/config/shared-primitives/app-theme-colors.test.ts:98:33
+ ❯ test/config/shared-primitives/app-theme-colors.test.ts:104:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/config/shared-primitives/app-theme-colors.test.ts > dark theme chips and soft buttons carry their text
+ FAIL  test/config/shared-primitives/app-theme-colors.test.ts > light theme chips and soft buttons carry their text
+AssertionError: --hx-color-text-dialog is in the catalog: expected undefined to be defined
+ ❯ painted test/config/shared-primitives/app-theme-colors.test.ts:25:56
+     23| function painted(theme: Map<string, string>, name: string): string {
+     24|  const value = theme.get(name);
+     25|  expect(value, `--hx-color-${name} is in the catalog`).toBeDefined();
+       |                                                        ^
+     26|  const forwarded = /^var\(--hx-color-([\w-]+)\)$/.exec(value!);
+     27|  return forwarded ? painted(theme, forwarded[1]) : value!;
+ ❯ test/config/shared-primitives/app-theme-colors.test.ts:131:21
+ ❯ test/config/shared-primitives/app-theme-colors.test.ts:128:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 16 passed (20)
+   Start at  22:01:51
+   Duration  1.07s (transform 229ms, setup 433ms, collect 78ms, tests 45ms, environment 0ms, prepare 197ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
+error: script "test:unit" exited with code 1
