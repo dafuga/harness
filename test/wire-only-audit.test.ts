@@ -60,6 +60,12 @@ describe('wire-only composition', () => {
 		expect(findings.filter((rule) => rule === 'wire-catalog-import')).toHaveLength(4);
 	});
 
+	it('rejects a dynamic import in a template expression', () => {
+		expect(
+			rules(`${script}{#await import('./Unlisted.svelte')}{:then _module}<Card />{/await}`)
+		).toContain('wire-catalog-import');
+	});
+
 	it('does not recognize an approved atom with a different library path', () => {
 		expect(rules(`${script.replace('../lib/atoms', './other-atoms')}<hx-div />`)).toContain(
 			'wire-catalog-atom'
