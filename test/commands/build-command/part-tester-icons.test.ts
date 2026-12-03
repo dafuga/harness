@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import type { BuildRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { lookBrief } from '../../../src/commands/development-tooling/build-command/buildLookBrief';
 import { withLooks } from '../../../src/commands/development-tooling/build-command/buildPartLooks';
 import { phoneFacts } from '../../../src/commands/development-tooling/build-command/designPhone';
@@ -130,7 +131,7 @@ describe('icons and repeats at the phone size', () => {
 		const seen = [{ edges: at(20), points: clock, mark: icons.bars, by: 'Tasks' }];
 		const phone = { width: 390, height: 844, sight: { texts, controls: [], icons: seen } };
 		const found = phoneFacts({ part: 'Page', rows: [] }, phone);
-		expect(found.rows.map(({ id, value, times }: never) => [id, value, times])).toEqual([
+		expect(found.rows.map(({ id, value, times }) => [id, value, times])).toEqual([
 			['p1', '3', 2],
 			['p2', 'Tasks', undefined]
 		]);
@@ -164,7 +165,7 @@ describe('the icon and token facts of the contract stage', () => {
 	};
 	const fixed = () =>
 		withLooks(
-			{ parts: [{ part: 'Card', rows: [chip] }], page: [] } as never,
+			{ parts: [{ part: 'Card', rows: [chip] }], page: [] } as unknown as BuildRows,
 			input,
 			looks as never
 		);

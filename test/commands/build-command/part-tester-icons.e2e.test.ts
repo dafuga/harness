@@ -56,16 +56,16 @@ afterAll(() => workspace?.remove());
 
 describe('the icons and tokens the contract stage reads from the approved artboards', () => {
 	test('each icon of a crop, the token behind each chip, and what the phone repeats are fixed', () => {
-		const card = named('Reminder card') as never as { icons: object[]; rows: { id: string }[] };
+		const card = named('Reminder card') as never as {
+			icons: object[];
+			rows: { id: string; look: { paint?: string[] } }[];
+		};
 		expect(card.icons).toMatchObject([
 			{ id: 'e3', mark: icons.monitor, by: 'Laptop overloaded' },
 			{ id: 'e13', mark: icons.tick, by: expect.stringContaining('Run the weekly approvals') },
 			{ id: 'e16', mark: icons.clock }
 		]);
-		const paint = card.rows.map(({ id, look }: never) => [
-			id,
-			(look as { paint?: string[] }).paint
-		]);
+		const paint = card.rows.map(({ id, look }) => [id, look.paint]);
 		expect(paint).toEqual([
 			['e6', ['--hx-color-primary-tint']],
 			['e9', undefined],
