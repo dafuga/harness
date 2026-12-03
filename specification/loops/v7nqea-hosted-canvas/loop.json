@@ -2,9 +2,11 @@
 	"name": "v7nqea-hosted-canvas",
 	"goal": "Keep the Hub Designs page usable when its first listed canvas has a malformed manifest",
 	"createdAt": "2026-11-30T23:28:31.336Z",
-	"updatedAt": "2026-11-30T23:53:22.464Z",
+	"updatedAt": "2026-12-03T23:13:19.292Z",
 	"template": "bug-fix",
-	"templateLineage": ["bug-fix"],
+	"templateLineage": [
+		"bug-fix"
+	],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -46,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T23:13:19.292Z",
+			"evidence": "siblings-89dec486-6c10-4c1f-9f58-052ac1b880eb.json"
 		},
 		{
 			"id": "verify",

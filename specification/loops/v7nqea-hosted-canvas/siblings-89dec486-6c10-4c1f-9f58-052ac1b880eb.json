@@ -1,0 +1,1284 @@
+{
+	"schemaVersion": 1,
+	"revision": "7daf9c2358fa5addc3d7f046e928253e4442f9bf",
+	"bugClass": {
+		"id": "unreadable-default-entry",
+		"title": "Default selection can land on unreadable catalog entries",
+		"cause": "When no item is explicitly selected, a catalog loader chooses the first entry without checking whether its manifest or backing file can be read. An unreadable default then prevents the page from opening with usable content or a visible catalog. The loader should select the earliest readable entry and keep the catalog available; an explicitly selected unreadable entry should surface its error. The same cause can occur independently in hosted or local loaders.",
+		"criteria": "A site exhibits this cause if its optional-selection path defaults to the first catalog item without validating readability, so an unreadable manifest or file breaks the default view; qualifying cases may occur in hosted or local loading paths independently. Explicit selection of an unreadable item should produce an error, while no selection should fall through to the earliest readable item and preserve the catalog.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "??",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "findIndex(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "selectedIndex ?? 0",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "entries[0]",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "manifest.json",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "readFile(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "readFile",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"manifest",
+			"catalog",
+			"selectedindex",
+			"readfile",
+			"designs",
+			"onmount"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "specification/designs/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -1
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10796,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "d6a9b0c6e0fc97d41f23",
+			"path": "src/services/verification-evidence/evidence-attach-service/EvidenceAttachService.ts",
+			"line": 87,
+			"lastLine": 95,
+			"score": 25,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "manifest.json",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 87–95 build and write an evidence record manifest after reading the stored record JSON; there is no catalog iteration, optional selection, or default-entry readability choice. The manifest read here is part of persistence, not the triggering default-view path."
+		},
+		{
+			"id": "28a3305477210c073a42",
+			"path": "src/services/development-tooling/ModelDependencyService.ts",
+			"line": 11,
+			"lastLine": 19,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 11–19 read and update a project's package.json, returning when it is absent or already configured. This is dependency maintenance, with no catalog default selection or unreadable-entry trigger."
+		},
+		{
+			"id": "2edafb05c1bfd8d5e6bc",
+			"path": "src/services/module-system/ModulePackageService.ts",
+			"line": 15,
+			"lastLine": 16,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 3–16 validate a requested package name and read the project's package.json to plan a dependency change. The package is explicitly supplied, and there is no catalog selection path."
+		},
+		{
+			"id": "861fba7952d9382cbc89",
+			"path": "src/services/module-system/modulePlan.ts",
+			"line": 13,
+			"lastLine": 17,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`modulePlan.ts` lines 13–17 reads the project `package.json` to produce a planned dependency update. This is a fixed manifest read, not a catalog default selection; no unreadable catalog entry fallback is shown."
+		},
+		{
+			"id": "8282a7c487a3680d1490",
+			"path": "src/repositories/agents-providers/module-task-repository/taskOwner.ts",
+			"line": 18,
+			"lastLine": 21,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "find",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 6–21 create or read one local task-owner identity file and validate its UUID format. The file is selected by a fixed path; there is no catalog or default-entry fallback."
+		},
+		{
+			"id": "1de0355865527eff9753",
+			"path": "src/services/networking-security/PermissionCatalogService.ts",
+			"line": 42,
+			"lastLine": 44,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`PermissionCatalogService.ts` lines 42–44 iterates permission profile paths and reads/parses each profile; no optional selection or first-entry default is shown. The excerpt does not establish the reported default-view failure mechanism."
+		},
+		{
+			"id": "899a9b5541c7e6b1b8d9",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/startBundledTracker.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`startBundledTracker.ts` line 50 reads the packaged app’s `package.json` during app startup. It does not choose an entry from a catalog, and the excerpt shows no optional-selection path."
+		},
+		{
+			"id": "282e579f332c5ea3f801",
+			"path": "packages/reports/src/services/verification-evidence/EvidenceStorageService.ts",
+			"line": 25,
+			"lastLine": 27,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`EvidenceStorageService.ts` lines 25–27 reads a registered report asset for upload after checking pending evidence and retention. This is an asset upload path, not a default catalog selection; the shown guard handles expired reports."
+		},
+		{
+			"id": "95f149557146380a1a9d",
+			"path": "src/repositories/projects-sessions/ProjectWorkRepository.ts",
+			"line": 114,
+			"lastLine": 121,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`ProjectWorkRepository.ts` lines 114–121 reads loop files in parallel and catches read failures as `undefined` before parsing the results. This is a repository aggregation path with unreadable-file tolerance, not a default selection path."
+		},
+		{
+			"id": "9f33a9b23e06861afbb4",
+			"path": "src/services/git-source-history/commit-message-service/CommitMessageService.ts",
+			"line": 32,
+			"lastLine": 37,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`CommitMessageService.ts` lines 32–37 reads the commit message file supplied to a Git hook and validates its content. It does not load or default-select catalog entries."
+		},
+		{
+			"id": "11aea00c0ff196ab7a79",
+			"path": "src/services/module-system/moduleTree.ts",
+			"line": 8,
+			"lastLine": 16,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`moduleTree.ts` lines 8–16 enumerates module directories and probes each `module.json`; missing files are filtered out on `ENOENT`. This is metadata enumeration with a visible missing-file guard, not a first-entry default selection."
+		},
+		{
+			"id": "03f25a1c95fc810fd831",
+			"path": "src/services/projects-sessions/ConsoleChangeService.ts",
+			"line": 91,
+			"lastLine": 91,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`ConsoleChangeService.ts` lines 91–92 reads an individual host file and converts read failures to `undefined`; `entryFor` then hashes empty bytes. This is file-state bookkeeping, not a catalog default-selection path."
+		},
+		{
+			"id": "084104b23d8c4fcd0a84",
+			"path": "src/services/projects-sessions/project-activity-service/ProjectActivityService.ts",
+			"line": 107,
+			"lastLine": 107,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`ProjectActivityService.ts` lines 103–117 reads unit registry manifests, but catches any parse/read failure and returns no owned sources for that manifest. It aggregates unit metadata; no default catalog entry is selected."
+		},
+		{
+			"id": "83e6a6e4cb24a56d7226",
+			"path": "src/services/verification-evidence/BuildIdentityService.ts",
+			"line": 81,
+			"lastLine": 87,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`BuildIdentityService.ts` lines 81–87 scans files and reads each to calculate build hashes. It does not select a default catalog item; unreadable files would reject the scan rather than break a default content view."
+		},
+		{
+			"id": "178dc94c78da13f5dd97",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/stageTrackerRelease.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`stageTrackerRelease.ts` lines 13–19 reads optional release metadata and returns `null` on read failure. This is release staging logic, with no catalog or default selection."
+		},
+		{
+			"id": "3413cf76ab18942be456",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/trackerBundleRecord.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`trackerBundleRecord.ts` lines 9–18 reads a persisted release record; a missing or damaged record falls back to an empty record. It does not load or choose a catalog entry."
+		},
+		{
+			"id": "a2162d585ded6b8efa29",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/trackerLaunchAgent.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`trackerLaunchAgent.ts` lines 49–58 reads Tracker configuration to obtain a role and returns `null` on failure. This configuration lookup does not select catalog content."
+		},
+		{
+			"id": "ffe187a58c58bca46f14",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/trackerRevisionFloor.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`trackerRevisionFloor.ts` lines 13–23 reads `SOURCE_COMMIT` for a resolved executable and handles missing files explicitly. The lookup supports revision checks and has no catalog default-selection path."
+		},
+		{
+			"id": "39143cae872e93797dc7",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/trackerSessionLinks.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`trackerSessionLinks.ts` lines 10–20 reads launch configuration and returns `null` if it is unavailable or invalid. It resolves a tool directory; no catalog items or default selection are involved."
+		},
+		{
+			"id": "ab9d7f59c6af3fd00b59",
+			"path": "packages/reports/src/services/reports-media/ReplayStorageService.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "ReplayStorageService.store reads a registered asset for a specific report and file, after retention and receipt checks (lines 23–31). This is not a default catalog selection path."
+		},
+		{
+			"id": "a99ed9cc1a70f7983657",
+			"path": "packages/reports/src/services/reports-media/report-command-service/MiraReportAdapter.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "MiraReportAdapter.ingest reads an explicitly supplied import file and processes its assets (lines 6–18); no catalog or default-entry selection is present."
+		},
+		{
+			"id": "e1c0af0c4993029e7da4",
+			"path": "packages/reports/src/services/reports-media/report-command-service/PlaywrightReportAdapter.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "PlaywrightReportAdapter.ingest reads an explicitly supplied report file, then collects suites and specs (lines 10–18). It does not choose a default catalog entry."
+		},
+		{
+			"id": "76a084b97a1ba17fc65d",
+			"path": "packages/reports/src/services/reports-media/report-command-service/report-retention-service/reportCleanupLog.ts",
+			"line": 9,
+			"lastLine": 9,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "reportCleanupLog reads a history log and catches only ENOENT, using an empty string in that case (lines 6–15). This is retention-log handling, not catalog selection."
+		},
+		{
+			"id": "85a15ae73ba811812024",
+			"path": "packages/reports/src/services/reports-media/report-command-service/reportCli.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "inputData reads a file only when the caller provides --file; otherwise it uses supplied --data and errors if neither is provided (lines 37–42). No default catalog entry is selected."
+		},
+		{
+			"id": "db83d2e32abe9dd4c892",
+			"path": "packages/reports/src/services/reports-media/report-command-service/ReportImportService.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "ReportImportService.ingest dispatches by the requested format and reads an explicitly supplied file for the fallback import path (lines 10–24). It has no default catalog selection."
+		},
+		{
+			"id": "7d591d06b892be99789c",
+			"path": "packages/reports/src/services/reports-media/report-command-service/VitestReportAdapter.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "VitestReportAdapter.ingest reads the specified report file and iterates its test results (lines 6–17); it does not select a catalog entry."
+		},
+		{
+			"id": "79b8234f9ae5b207d0c2",
+			"path": "src/adapters/agents-providers/ProviderCatalogAdapter.ts",
+			"line": 29,
+			"lastLine": 33,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "ProviderCatalogAdapter.list reads two configured provider catalogs. Each read catches parse/read failures and returns an empty list, while the other provider's models remain available (lines 20–39). There is no first-entry default selection or unreadable backing-entry failure."
+		},
+		{
+			"id": "6d15989ab7ee9b26775c",
+			"path": "src/repositories/agents-providers/QaLedgerRepository.ts",
+			"line": 42,
+			"lastLine": 48,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 42–48 show `unresolved()` collecting posted IDs and reserved issues from a ledger; `read()` defaults a missing ledger to empty text and parses its lines. There is no catalog or default-selection path, and the empty-file fallback preserves an empty result."
+		},
+		{
+			"id": "8cfc5fefb0127e63e36d",
+			"path": "src/services/agents-providers/agent-activity-service/AgentRegistryRepository.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 19–19 show a helper directly parsing an agent state file with `readFile`. The trigger is reading a named registration, heartbeat, or finished file; there is no catalog or optional default selection."
+		},
+		{
+			"id": "c1b5e606218ff1c9765e",
+			"path": "src/services/agents-providers/module-task-worker-service/providerCooldown.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 22–22 show cooldown state loaded from a fixed cache path, with any read or parse failure caught and treated as no cooldowns. This is not a catalog loader or first-entry default path."
+		},
+		{
+			"id": "1561d646235f27193735",
+			"path": "src/services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 45–45 read Linux `/proc/meminfo` after checking the platform; macOS and Windows use other mechanisms. The trigger is host resource inspection, with no catalog or default selection."
+		},
+		{
+			"id": "9cdc3004a22a5e898b3d",
+			"path": "src/services/module-system/moduleWrites.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 73–73 read an existing module output file, treating only `ENOENT` as absence and rethrowing other errors. This is a fixed-path write/rollback helper, not a catalog loader or default-selection path."
+		},
+		{
+			"id": "15ad5d315d5592c12ee3",
+			"path": "src/services/networking-security/harness-api-service/ApiSessionRepository.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 34–34 show a local API session read whose failures become an explicit unreadable-session error. The trigger is loading the fixed session path; no catalog or first-entry default is involved."
+		},
+		{
+			"id": "68e1cb4e807679470ef7",
+			"path": "src/services/projects-sessions/tracker-ask-attachments/collectTrackerAttachments.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 48–48 read a user-specified local Markdown or text attachment; read failure produces an explicit error. The trigger is an explicit path argument, not an optional selection from a catalog."
+		},
+		{
+			"id": "2e1524728647ecbd4a75",
+			"path": "src/services/verification-evidence/frame-flag-service/flagMedia.ts",
+			"line": 126,
+			"lastLine": 126,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 126–126 read back a specifically materialized PNG and verify its hash against retained frame metadata, raising an error on mismatch. The path is derived from an explicit flag ID; no catalog default selection occurs."
+		},
+		{
+			"id": "26f521f13aeb218c2909",
+			"path": "src/services/projects-sessions/trackerDispatchObservations.ts",
+			"line": 22,
+			"lastLine": 24,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "entries[0]",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 10–18 slice scheduler wait records and report the first wait reason; they do not load catalog entries or test file readability. The null fallback only handles an empty wait list."
+		},
+		{
+			"id": "2349f98d68b1d38d6dec",
+			"path": "packages/reports/tests/e2e/harness-site-scope.spec.ts",
+			"line": 150,
+			"lastLine": 150,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "manifest.json",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 138–150 read a known test fixture's manifest and directory before exercising report scope checks. This is test setup for an explicitly identified run, not a catalog loader defaulting to its first entry."
+		},
+		{
+			"id": "2baab834f46e80693b16",
+			"path": "packages/game/src/repositories/game-authoring/CheckpointImageRepository.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 41–48 read a caller-supplied checkpoint image after checking that it is a regular, non-symlink file and at most 12 MB; this is neither default catalog selection nor an unchecked first entry."
+		},
+		{
+			"id": "55cc3fd65cf79caf0fd1",
+			"path": "packages/game/src/repositories/game-authoring/GameDocumentRepository.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 44–51 read game.json as part of a repository operation after checking it is a regular, non-symlink file and within documentBytes; no optional selection or catalog default is shown."
+		},
+		{
+			"id": "700faed56a2283ff42b2",
+			"path": "packages/reports/src/repositories/reports-media/report-repository/reportAssets.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 7–17 read a caller-provided evidence source after validating it is a regular, non-symlink file under 50 MB; this is media ingestion, not default catalog selection."
+		},
+		{
+			"id": "430964f749ae790ba92a",
+			"path": "packages/reports/tests/e2e/report-liveness.spec.ts",
+			"line": 19,
+			"lastLine": 26,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "manifest.json",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 7–26 are an E2E test that writes and reads a report manifest, then checks report API behavior; they do not show a production catalog loader defaulting to an unreadable entry."
+		},
+		{
+			"id": "d6fd2de0cff832e14275",
+			"path": "src/adapters/development-tooling/planned-files/writeGeneratedFiles.ts",
+			"line": 37,
+			"lastLine": 45,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 25–45 attempt to read an optional .prettierrc and catch failures, falling back to template text; no catalog selection is involved, and the read error has an explicit fallback."
+		},
+		{
+			"id": "bb42d5beebd8ea770406",
+			"path": "src/adapters/development-tooling/planned-files/writePlannedFiles.ts",
+			"line": 35,
+			"lastLine": 43,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 31–43 read an existing planned output file and treat a missing file as undefined; this is write-planning logic, not selection of a default catalog entry."
+		},
+		{
+			"id": "6dbbe439db4af1b73e35",
+			"path": "src/adapters/git-source-history/WorkingTreeAdapter.ts",
+			"line": 43,
+			"lastLine": 49,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 33–49 read a requested working-tree path; failure to read a tracked entry is caught and returned as undefined. No optional catalog selection or first-entry default is shown."
+		},
+		{
+			"id": "0376934e471c89fbb058",
+			"path": "src/cli/program/console-install-service/installableHost.ts",
+			"line": 55,
+			"lastLine": 59,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "find",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 48–59 find an existing host policy module from explicit candidate paths, then read it; the trigger is policy validation and missing paths produce an error, not default catalog selection."
+		},
+		{
+			"id": "728a58f43ff2cd44b13d",
+			"path": "src/services/development-tooling/source-index-service/ComponentPropsResolver.ts",
+			"line": 120,
+			"lastLine": 121,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "findIndex(",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 108–121 resolve a component import by matching its specifier in scanned references. The index is used to locate a corresponding reference, not to choose a default catalog entry; no unreadable-entry fallback is involved."
+		},
+		{
+			"id": "35bd513384479bc423e4",
+			"path": "packages/desktop/src/components/development-tooling/DeploymentActivity.svelte",
+			"line": 37,
+			"lastLine": 40,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "find",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "onMount",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 25–40 derive the currently chosen deployment from live activity items, defaulting to null when no matching chosen ID exists. This leaves the deployment list available and does not select or load the first entry, nor read entry files."
+		},
+		{
+			"id": "6cccb0809ba05f86f515",
+			"path": "packages/desktop/src/components/git-source-history/ThreadHistory.svelte",
+			"line": 31,
+			"lastLine": 38,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "findIndex(",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "{#each",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`ThreadHistory.svelte` lines 25–27 uses `findIndex` only to label an approved option, defaulting a missing match to `-1`; lines 31–38 render history and versions. No catalog loader or default unreadable-entry selection is shown."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/unreadable-default-entry.json",
+	"unreviewedCandidateCount": 9996
+}
