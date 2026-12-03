@@ -2805,7 +2805,8 @@
         ],
         "module": "hub.component.shared-primitives-section-heading",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
-        "checkpoint": "10e2bdadbcc9f87aa7ddf92e4db825a6d7eb8c66"
+        "checkpoint": "10e2bdadbcc9f87aa7ddf92e4db825a6d7eb8c66",
+        "landed": "517853abc1f3daa0b992b53117da0856d1f90ce6"
       },
       {
         "name": "Attention chip",
@@ -2847,7 +2848,8 @@
         ],
         "module": "hub.component.shared-primitives-attention-chip",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
-        "checkpoint": "d9fb5c6e4f378bbf56b913a840425f87ac24e80a"
+        "checkpoint": "d9fb5c6e4f378bbf56b913a840425f87ac24e80a",
+        "landed": "517853abc1f3daa0b992b53117da0856d1f90ce6"
       },
       {
         "name": "New reminder button",
@@ -2889,7 +2891,8 @@
         ],
         "module": "hub.component.shared-primitives-new-reminder-button",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
-        "checkpoint": "7dcafdf4cd4b9254364963cce8188093f4694b13"
+        "checkpoint": "7dcafdf4cd4b9254364963cce8188093f4694b13",
+        "landed": "517853abc1f3daa0b992b53117da0856d1f90ce6"
       },
       {
         "name": "Card frame",
@@ -2931,7 +2934,8 @@
         ],
         "module": "hub.component.shared-primitives-card-frame",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
-        "checkpoint": "d3710035587323a86eedf7e17cc440312a9bf533"
+        "checkpoint": "d3710035587323a86eedf7e17cc440312a9bf533",
+        "landed": "517853abc1f3daa0b992b53117da0856d1f90ce6"
       },
       {
         "name": "Reminder group card",
@@ -2991,7 +2995,8 @@
         ],
         "module": "hub.component.shared-primitives-reminder-meta-tag",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
-        "checkpoint": "38881139087426325276ee5088751acc9ce3ea44"
+        "checkpoint": "38881139087426325276ee5088751acc9ce3ea44",
+        "landed": "517853abc1f3daa0b992b53117da0856d1f90ce6"
       },
       {
         "name": "Icon action",
@@ -3033,7 +3038,8 @@
         ],
         "module": "hub.component.shared-primitives-icon-action",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
-        "checkpoint": "f230c9027cfc52b3bbf411bf95b108a9152db256"
+        "checkpoint": "f230c9027cfc52b3bbf411bf95b108a9152db256",
+        "landed": "517853abc1f3daa0b992b53117da0856d1f90ce6"
       },
       {
         "name": "Reminder row",
@@ -3200,7 +3206,8 @@
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-helper-text",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
-        "checkpoint": "7aa4c61f2bb192a505f4f6d0f1bce4e0b0a4b254"
+        "checkpoint": "7aa4c61f2bb192a505f4f6d0f1bce4e0b0a4b254",
+        "landed": "517853abc1f3daa0b992b53117da0856d1f90ce6"
       },
       {
         "name": "HubRemindersPage",
