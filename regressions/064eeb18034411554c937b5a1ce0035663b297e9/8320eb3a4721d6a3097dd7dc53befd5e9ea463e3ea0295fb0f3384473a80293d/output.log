@@ -1,0 +1,141 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/75ae02b0c2871eaa68185c9bebcdeea4f61b50dbe08f4c932942df02f73ee16c/tmp/harness-snapshot-Es9M84/source
+
+ ❯ test/design-review-gate.test.ts (3 tests | 3 failed) 23390ms
+   × harness design page puts design-patterns rules in drawing prompts and redraws when Haiku and Sonnet fail review 7101ms
+     → expected [ 'content haiku passed', …(2) ] to deeply equal [ 'content haiku passed', …(2) ]
+   × harness design page lets Sonnet overrule a Haiku false alarm and blocks when review never passes 9225ms
+     → Cannot read properties of undefined (reading 'map')
+   × harness design page omits sidebar review on dialogs and forbids angle-bracket placeholders in source inventories 7061ms
+     → ENOENT: no such file or directory, open '/home/harness/.local/state/tracker/managed/75ae02b0c2871eaa68185c9bebcdeea4f61b50dbe08f4c932942df02f73ee16c/tmp/harness-repo-iwrRcm/output/design-pages/ForcedQuotaDialog/run-FKf0c2/step-review-desktop-1.json'
+ ❯ test/design-example-values.test.ts (4 tests | 3 failed) 26ms
+   × placeholders reads every way source writes a template slot, each once 13ms
+     → expected [] to deeply equal [ '<broker name>', '<count>' ]
+   ✓ checkExamples refuses an inventory that lists slots and names each held item 2ms
+   × readableText keeps what a person reads or hears and drops style, script and comments 2ms
+     → expected [ '{tip}', '{name}', '[search]' ] to deeply equal [ '<broker name>', '{tip}', …(2) ]
+   × checkNoPlaceholders refuses a slot the drawing shows unless the inventory holds that text 6ms
+     → expected [Function] to throw error including 'desktop artboard: the drawing shows 3…' but got 'desktop artboard: the drawing shows 2…'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-example-values.test.ts > placeholders reads every way source writes a template slot, each once
+AssertionError: expected [] to deeply equal [ '<broker name>', '<count>' ]
+
+- Expected
++ Received
+
+- [
+-   "<broker name>",
+-   "<count>",
+- ]
++ []
+
+ ❯ test/design-example-values.test.ts:15:56
+     13|  expect(placeholders('CPU {cpu}% / {cpu target}% · {cpu}%')).toEqual([…
+     14|  expect(placeholders('Steps · [done] of [total] complete')).toEqual(['…
+     15|  expect(placeholders('<broker name> · <count> saved')).toEqual(['<brok…
+       |                                                        ^
+     16|  expect(placeholders('Hello ${user.name}, {{ count }} left')).toEqual([
+     17|   '${user.name}',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/design-example-values.test.ts > readableText keeps what a person reads or hears and drops style, script and comments
+AssertionError: expected [ '{tip}', '{name}', '[search]' ] to deeply equal [ '<broker name>', '{tip}', …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "<broker name>",
+    "{tip}",
+    "{name}",
+    "[search]",
+  ]
+
+ ❯ test/design-example-values.test.ts:50:29
+     48|  const text = readableText(html);
+     49|  expect(text).toContain('Mac Studio');
+     50|  expect(placeholders(text)).toEqual(['<broker name>', '{tip}', '{name}…
+       |                             ^
+     51| });
+     52| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/design-example-values.test.ts > checkNoPlaceholders refuses a slot the drawing shows unless the inventory holds that text
+AssertionError: expected [Function] to throw error including 'desktop artboard: the drawing shows 3…' but got 'desktop artboard: the drawing shows 2…'
+
+Expected: "desktop artboard: the drawing shows 3 placeholders: "{a}"; "[b]"; "<broker name>"."
+Received: "desktop artboard: the drawing shows 2 placeholders: "{a}"; "[b]". Show only the texts of the content inventory, each as written; no text in braces or square brackets."
+
+ ❯ test/design-example-values.test.ts:68:4
+     66|    texts
+     67|   )
+     68|  ).toThrow('desktop artboard: the drawing shows 3 placeholders: "{a}";…
+       |    ^
+     69| });
+     70| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/design-review-gate.test.ts > harness design page puts design-patterns rules in drawing prompts and redraws when Haiku and Sonnet fail review
+AssertionError: expected [ 'content haiku passed', …(2) ] to deeply equal [ 'content haiku passed', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "content haiku passed",
+-   "desktop haiku check failed, passed",
++   "desktop haiku passed",
+    "phone haiku passed",
+  ]
+
+ ❯ test/design-review-gate.test.ts:33:26
+     31|    // Haiku desktop try 1 fails review (Haiku -> Sonnet confirms), red…
+     32|    // review failure in its prompt, and passes review on Haiku without…
+     33|    expect(tried(result)).toEqual([
+       |                          ^
+     34|     'content haiku passed',
+     35|     'desktop haiku check failed, passed',
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/design-review-gate.test.ts > harness design page lets Sonnet overrule a Haiku false alarm and blocks when review never passes
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ test/design-review-gate.test.ts:100:25
+     98|    ]);
+     99|    expect(
+    100|     over.result.reviews.map((r: { layout: string; model: string; verdi…
+       |                         ^
+    101|      r.layout,
+    102|      r.model.split('-')[1],
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/design-review-gate.test.ts > harness design page omits sidebar review on dialogs and forbids angle-bracket placeholders in source inventories
+Error: ENOENT: no such file or directory, open '/home/harness/.local/state/tracker/managed/75ae02b0c2871eaa68185c9bebcdeea4f61b50dbe08f4c932942df02f73ee16c/tmp/harness-repo-iwrRcm/output/design-pages/ForcedQuotaDialog/run-FKf0c2/step-review-desktop-1.json'
+ ❯ readStep test/design-review-gate.test.ts:17:13
+     15| 
+     16| const readStep = async (root: string, run: string, file: string) =>
+     17|  JSON.parse(await readFile(join(root, run, file), 'utf8'));
+       |             ^
+     18| 
+     19| test(
+ ❯ test/design-review-gate.test.ts:151:20
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 1 passed (7)
+   Start at  18:39:51
+   Duration  32.90s (transform 373ms, setup 472ms, collect 195ms, tests 23.42s, environment 0ms, prepare 147ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
