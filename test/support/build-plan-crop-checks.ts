@@ -61,13 +61,24 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	// A label picked without its icon is cut as the whole pill it lies in, loose text and element alike.
 	expect.soft(await cropSize(file, visual, 'Draft tag')).toEqual([58, 14]);
 	expect.soft(await cropSize(file, visual, 'Draft chip')).toEqual([60, 16]);
+}
+
+async function checkSectionWrappers(file: (name: string) => string) {
+	const read = async (name: string) => JSON.parse(await readFile(file(name), 'utf8'));
+	const selection = await read('step-elements-0-1.json');
+	const inventory: string[] = selection.inputs.prompt.split('\n');
+	const { visual } = await read('check.json');
 	// A frame picked as the bare wrapper around two page sections is refused: the frame is one panel.
 	expect
 		.soft(selection.validation)
 		.toContain('Panel frame holds whole sections: First panel, Second panel');
 	expect.soft(await cropSize(file, visual, 'Panel frame')).toEqual([60, 12]);
+	// A bare block holding only pieces that lie inside one larger section is no wrapper: it is cut as picked.
+	expect.soft(selection.validation).not.toContain('Drafts block holds');
+	const block = inventory.find((line) => line.includes('|section|'))!.split('|')[0];
+	const drafts = visual.find((v: Row) => v.name === 'Drafts block');
+	expect.soft(drafts).toMatchObject({ verdict: 'OK', elementIds: [block] });
 }
-
 export async function checkRejectedCrop(
 	root: string,
 	env: Record<string, string>,
@@ -159,4 +170,5 @@ export async function checkSeparatePieces(file: (name: string) => string) {
 		elementIds: [id('|Send progress|')],
 		priorFailures: []
 	});
+	await checkSectionWrappers(file);
 }

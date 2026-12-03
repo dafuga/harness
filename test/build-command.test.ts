@@ -108,7 +108,7 @@ test(
 			await checkAutomaticRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 14,
+				pictures: 17,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
@@ -146,7 +146,8 @@ const sharedParts = [
 	'Draft card',
 	'Draft tag',
 	'Draft chip',
-	'Panel frame'
+	'Panel frame',
+	'Drafts block'
 ];
 // Names, users and library fields the first model got slightly wrong are settled by code.
 function checkSharedBookkeeping(
@@ -159,7 +160,7 @@ function checkSharedBookkeeping(
 	// A user that names no listed part falls back to the page itself.
 	const page = 'ExamplePage';
 	const users = ['Message actions', 'Message actions', page, 'Message actions'];
-	users.push(...Array<string>(5).fill(page), 'First panel');
+	users.push(...Array<string>(5).fill(page), 'First panel', page);
 	expect(shared.map((s) => s.usedBy.join())).toEqual(users);
 }
 
@@ -217,7 +218,8 @@ async function checkStale(root: string, env: Record<string, string>) {
 
 async function checkVisualReview(file: (name: string) => string) {
 	const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
-	const names = ['ExamplePage', 'Message actions', 'First panel', 'Second panel', ...sharedParts];
+	const sections = ['First panel', 'Second panel', 'Drafts heading', 'Draft field'];
+	const names = ['ExamplePage', 'Message actions', ...sections, ...sharedParts];
 	expect(check.visual?.map((r: { name: string }) => r.name)).toEqual(names);
 	expect(check.visual.find((r: { name: string }) => r.name === 'Send button')).toMatchObject({
 		// The first model fixes its own rejected pick on its second try, before a costlier model is asked.
