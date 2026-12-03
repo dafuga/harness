@@ -126,7 +126,7 @@ function assertPlainSetupImports() {
 
 test('capture readiness runs under the server-free shell config', async () => {
 	const root = 'packages/reports/tests/e2e';
-	const specs = readdirSync(root, { recursive: true }).filter((path) =>
+	const specs = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((path) =>
 		/(^|\/)explorer-shell[^/]*\.spec\.ts$/.test(path)
 	);
 	expect(specs).toContain('explorer-shell-component-catalog.spec.ts');
