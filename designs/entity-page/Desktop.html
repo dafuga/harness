@@ -1,0 +1,110 @@
+<!DOCTYPE html><html><head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style><meta charset="utf-8"><meta name="artboard-size" content="1440x1120"><title>EntityPage</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:1120px;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:13px;display:flex;overflow:hidden}
+svg{flex:none}
+.side{width:200px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:16px 8px;display:flex;flex-direction:column;gap:6px}
+.brand{font-weight:700;font-size:13px;padding:4px 10px 18px;display:flex;gap:10px;align-items:center}
+.sq{width:10px;height:10px;border-radius:3px;background:var(--hx-color-primary)}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--hx-color-text)}
+.nav.on{background:var(--hx-color-selected)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.head{padding:16px 24px 0;border-bottom:1px solid var(--hx-color-border)}
+.back{color:var(--hx-color-text-supporting);text-decoration:none;font-size:12px}
+.ttl{display:flex;align-items:center;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+h1{font-size:20px}
+.chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);font-size:11px;color:var(--hx-color-text-supporting)}
+.chip.p{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-ink)}
+.muted{color:var(--hx-color-text-muted)}
+.tabs{display:flex;gap:4px;margin-top:12px}
+.tab{padding:8px 14px;font-size:13px;color:var(--hx-color-text-supporting);border-bottom:2px solid transparent}
+.tab.on{color:var(--hx-color-text);font-weight:700;border-color:var(--hx-color-primary)}
+.body{flex:1;display:flex;gap:20px;padding:20px 24px;min-height:0}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:10px}
+.des{flex:1;min-width:0;padding:18px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2{font-size:16px}
+.sel{border:1px solid var(--hx-color-border-strong);border-radius:8px;padding:5px 10px;display:inline-flex;gap:8px;align-items:center;background:var(--hx-color-surface)}
+.seg{display:inline-flex;gap:6px}
+.o{padding:6px 14px;border-radius:8px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);font-size:12px}
+.o.on{background:var(--hx-color-selected);border-color:var(--hx-color-border-strong);font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);font-size:12px;color:var(--hx-color-text)}
+.img{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--hx-color-border)}
+.img svg{display:block;width:100%;height:auto}
+.pin{position:absolute;left:58%;top:34%;width:28px;height:28px;border-radius:50%;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--hx-color-surface)}
+.panel{width:400px;padding:18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ic{width:30px;height:30px;border-radius:8px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);display:flex;align-items:center;justify-content:center;color:var(--hx-color-text)}
+.vs{display:flex;gap:8px}
+.vc{flex:1;padding:10px;border-radius:8px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface)}
+.vc.on{border-color:var(--hx-color-primary-line);background:var(--hx-color-primary-soft)}
+.ta{border:1px solid var(--hx-color-border-strong);border-radius:8px;padding:10px;height:84px;color:var(--hx-color-text-muted);background:var(--hx-color-surface)}
+.pri{display:flex;justify-content:center;padding:11px;border-radius:8px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-weight:700;border:1px solid var(--hx-color-primary-line)}
+.lbl{font-size:11px;color:var(--hx-color-text-muted);font-weight:700}
+</style></head><body>
+<aside class="side">
+<div class="brand"><span class="sq"></span>Harness Hub</div>
+<div class="nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v10H3z"/></svg>Home</div>
+<div class="nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H4zM8 20h8"/></svg>Tasks</div>
+<div class="nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/></svg>Reminders</div>
+<div class="nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="11" rx="3"/></svg>Agents</div>
+<div class="nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h7l2 2h9v11H3z"/></svg>Projects</div>
+<div class="nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg>Scheduled</div>
+<div class="nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/></svg>Plans</div>
+<div style="flex:1"></div>
+<div class="nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h16M4 16h16"/></svg>Settings</div>
+</aside>
+<div class="main">
+<div class="head">
+<a class="back" href="https://example.com/pages">‹ Pages</a>
+<div class="ttl"><h1>Alpha activity</h1><span class="chip">page</span><span class="chip p">Plan</span><span class="chip">Not verified</span></div>
+<div class="muted">The activity page of Alpha.</div>
+<div class="tabs"><span class="tab">Overview</span><span class="tab">APIs</span><span class="tab on">Designs</span><span class="tab">Used In</span><span class="tab">Uses</span><span class="tab">States</span><span class="tab">History</span><span class="tab">Source</span></div>
+</div>
+<div class="body">
+<section class="card des">
+<div class="row"><h2>Proposed page</h2><span class="chip">GPT image</span><span class="sel">v003<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 9l7 7 7-7"/></svg></span></div>
+<div class="muted">Committed design · v003</div>
+<div class="row"><div class="seg"><span class="o">Option 1</span><span class="o on">Option 2</span><span class="o">Option 3</span></div><span class="muted">Direction 2</span></div>
+<div class="row"><div class="seg"><span class="o on">Desktop</span></div><div class="seg"><span class="o on">Default</span></div></div>
+<div class="row">
+<span class="btn">Open full size ↗</span>
+<span class="btn" aria-label="Comment on image"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H9l-5 4z"/></svg></span>
+<span class="btn" aria-label="Select region with keyboard"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"><rect x="4" y="4" width="16" height="16"/></svg></span>
+</div>
+<div class="img">
+<svg viewBox="0 0 800 440" role="img" aria-label="Preview"><rect width="800" height="440" fill="var(--hx-color-success)"/>
+<rect x="0" y="0" width="800" height="44" fill="var(--hx-color-surface)" fill-opacity=".22"/>
+<rect x="20" y="16" width="90" height="12" rx="6" fill="var(--hx-color-surface)" fill-opacity=".6"/>
+<rect x="560" y="16" width="50" height="12" rx="6" fill="var(--hx-color-surface)" fill-opacity=".4"/><rect x="630" y="16" width="50" height="12" rx="6" fill="var(--hx-color-surface)" fill-opacity=".4"/><rect x="700" y="16" width="70" height="12" rx="6" fill="var(--hx-color-surface)" fill-opacity=".4"/>
+<rect x="0" y="44" width="130" height="396" fill="var(--hx-color-text)" fill-opacity=".15"/>
+<rect x="18" y="66" width="94" height="12" rx="6" fill="var(--hx-color-surface)" fill-opacity=".5"/><rect x="18" y="94" width="76" height="12" rx="6" fill="var(--hx-color-surface)" fill-opacity=".35"/><rect x="18" y="122" width="86" height="12" rx="6" fill="var(--hx-color-surface)" fill-opacity=".35"/><rect x="18" y="150" width="70" height="12" rx="6" fill="var(--hx-color-surface)" fill-opacity=".35"/>
+<rect x="156" y="68" width="150" height="80" rx="8" fill="var(--hx-color-surface)" fill-opacity=".22"/><rect x="322" y="68" width="150" height="80" rx="8" fill="var(--hx-color-surface)" fill-opacity=".22"/>
+<rect x="156" y="170" width="316" height="130" rx="8" fill="var(--hx-color-surface)" fill-opacity=".18"/>
+<rect x="156" y="322" width="316" height="96" rx="8" fill="var(--hx-color-surface)" fill-opacity=".18"/>
+<rect x="500" y="68" width="276" height="350" rx="8" fill="var(--hx-color-text)" fill-opacity=".14"/>
+<rect x="172" y="84" width="70" height="10" rx="5" fill="var(--hx-color-surface)" fill-opacity=".6"/><rect x="172" y="186" width="120" height="10" rx="5" fill="var(--hx-color-surface)" fill-opacity=".6"/><rect x="516" y="84" width="100" height="10" rx="5" fill="var(--hx-color-surface)" fill-opacity=".6"/>
+<rect x="640" y="44" width="14" height="396" fill="var(--hx-color-surface)"/>
+</svg>
+<span class="pin" aria-label="Comment pin">3</span></div>
+</section>
+<aside class="card panel">
+<div class="ph"><h2>Alpha activity · New conversation</h2><span class="ic" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 5l14 14M19 5L5 19"/></svg></span></div>
+<div class="muted">desktop · v003</div>
+<div class="row" style="gap:6px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg><span>page history</span></div>
+<div class="vs"><div class="vc"><b>v002</b><div class="muted">Design</div></div><div class="vc on"><b>v003</b><div class="muted">Design</div></div></div>
+<h2>Conversation</h2>
+<div class="lbl">Threads on this image</div><div class="row"><span class="chip">Thread 3 · v003</span></div>
+<div class="lbl">Other threads</div><div class="row"><span class="chip">Thread 1 · v002</span></div>
+<div class="ta">Leave a comment...</div>
+<div class="row" style="justify-content:space-between"><div class="seg"><span class="o on">Comment</span><span class="o">Plan</span><span class="o">Change</span></div><span class="ic" aria-label="Send"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+<div class="muted" style="font-size:12px">For people. A comment never starts an agent.</div>
+<div style="flex:1"></div>
+<div class="pri">Approve v003</div>
+<div class="muted" style="font-size:12px">Approval saves the exact design. Code starts with a Change request.</div>
+</aside>
+</div></div>
+</body></html>
