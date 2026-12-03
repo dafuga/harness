@@ -53,6 +53,7 @@ export function inventoryPrompt(
 		'The look of the screen is being replaced. Report no colour, font, size, spacing or position: only what a person reads and uses.',
 		goal && 'What the person asking wants of the screen: ' + goal,
 		'Give its purpose in one or two sentences. Then list everything on it in reading order: headings, texts, actions (buttons and links), fields by their labels, options, statuses and data values (for a chart: its title, its axis labels and each value it names). Copy each text exactly as it is shown; for a control without text give its accessible name. Name the section an item sits in as its group. Where the text alone does not say what to draw, add a short note: a progress bar and how full it is, a chart with its kind and each value, a switch and its state.',
+		"One item holds one text, exactly as shown. Never join two texts in one item: a name and the value beside it are two items. A description (the kind of chart, how full a bar is) goes only in the note; a chart's title, each axis label and each value it names are items of their own.",
 		'From source, list the screen in its usual filled state, with the values a person would see; leave out loading, empty and error variants and anything never shown.',
 		'List only what belongs to ' +
 			target +
@@ -127,8 +128,20 @@ export function itemTexts(items: ContentItem[]): string[] {
 		.filter((text) => !seen.has(plainText(text)) && seen.add(plainText(text)));
 }
 
-/** The texts a drawing does not show anywhere in its text or its labels. @pure */
+/** Where an inventory joined two shown texts into one item: a spaced em or en dash. */
+const joint = /\s+[—–]\s+/;
+
+/**
+ * The texts a drawing does not show anywhere in its text or its labels. A text joined with a
+ * spaced dash is also shown when each of its parts is, apart.
+ * @pure
+ */
 export function missingTexts(shown: string, texts: string[]): string[] {
 	const have = plainText(shown);
-	return texts.filter((text) => !have.includes(plainText(text)));
+	const has = (text: string) => have.includes(plainText(text));
+	const apart = (text: string) => {
+		const parts = text.split(joint);
+		return parts.length > 1 && parts.every((part) => plainText(part) !== '' && has(part));
+	};
+	return texts.filter((text) => !has(text) && !apart(text));
 }
