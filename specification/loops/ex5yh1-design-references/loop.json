@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-references",
 	"goal": "harness design page <Name> --reference <png...> draws desktop and phone artboards cheapest model first, saves and renders them",
 	"createdAt": "2026-12-02T21:50:52.718Z",
-	"updatedAt": "2026-12-02T21:50:52.718Z",
+	"updatedAt": "2026-12-03T09:52:50.517Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -12,17 +12,23 @@
 		{
 			"id": "spec",
 			"title": "Confirm scope, success criteria, constraints, and proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:51:00.664Z",
+			"evidence": "harness design page <Name> --reference <png> (repeatable) draws desktop and phone artboards with a model, cheapest first, checks them and opens one approval review; no hand-written approvals."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:52:16.729Z",
+			"evidence": "e94044865 draws artboards from reference pictures; a377020f8 gives each layout its own call; 478dce852 sets Sonnet for desktop and Haiku for phone."
 		},
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:52:50.517Z",
+			"evidence": "9b35e9a2c adds test/design-references.test.ts with a fake model; on 46b50b439 it passes with build-command tests 10/10."
 		},
 		{
 			"id": "verify",
