@@ -2,6 +2,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { ExpectedCliError } from '../../../../core/errors';
 
 /** The global the in-page functions live under once the script has run in a page. */
 export const partSightGlobal = 'partTester';
@@ -19,6 +20,6 @@ export async function partSightScript(): Promise<string> {
 		}
 	});
 	const [bundle] = Array.isArray(built) ? built : [built];
-	if (!('output' in bundle)) throw new Error('The in-page tester script was not built.');
+	if (!('output' in bundle)) throw new ExpectedCliError('The in-page tester script was not built.');
 	return bundle.output[0].code;
 }

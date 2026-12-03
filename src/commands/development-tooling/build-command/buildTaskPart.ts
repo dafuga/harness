@@ -107,12 +107,30 @@ async function code(run: TaskRun, part: BuildPart, cause: BuildCause) {
 	const ok = wrote && outcome.checkPassed;
 	// A worker that cannot resume ends its turn failed on a failed check: compat is read either way.
 	if (!ok && brokeUser(change)) return compatStop(run, part, change);
-	if (!wrote) return false;
+	if (!wrote) {
+		await failedVerdict(run, part, cause, change);
+		return false;
+	}
 	const row = { stage: 'tester' as const, ...(await testerWords(run, part, ok)), costUsd: 0 };
 	if (ok) return run.record(part, { ...row, result: 'pass' }, ports.now());
 	row.detail += changeWords(change);
 	await run.record(part, { ...row, result: 'fail', cause }, ports.now());
 	return cause === 'code' ? ('retry' as const) : false;
+}
+
+/** When a worker fails after running the shared tester, keep its last verdict in the receipt. */
+async function failedVerdict(
+	run: TaskRun,
+	part: BuildPart,
+	cause: BuildCause,
+	change: Awaited<ReturnType<typeof changeReport>>
+) {
+	if (!run.build.judge) return;
+	const said = await run.ports.verdict(run.build.judge, part).catch(() => undefined);
+	if (!said) return;
+	const detail = `judge ${run.build.judge.hash}: ${said}${changeWords(change)}`;
+	const row = { stage: 'tester' as const, actor: 'harness part tester', result: 'fail' as const };
+	await run.record(part, { ...row, detail, costUsd: 0, cause }, run.ports.now());
 }
 
 /** Who judged the part and what they said: the shared tester when the build fixed rows. */

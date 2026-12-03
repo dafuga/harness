@@ -79,7 +79,9 @@ describe('what a worker is told of the look the shared tester judges', () => {
 		expect(brief({ rows: older })).not.toContain('Look, read from the approved design');
 		expect(brief({ rows: older })).toContain('- e68 link "Edit list"');
 	});
+});
 
+describe('unread look elements in the worker brief', () => {
 	test('unread look elements are named in the brief so the worker matches the crop directly', () => {
 		const plain = [row('text', 'e77', 'To do')];
 		const moved = brief({

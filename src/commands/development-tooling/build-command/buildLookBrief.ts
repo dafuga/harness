@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { ContractRow, PartRows, PartSurface } from './buildPartRows.types';
+import type { ContractRow, PartLookGap, PartRows, PartSurface } from './buildPartRows.types';
 import { shapeBrief } from './buildShapeBrief';
 import { hueName } from './part-tester/lookHue';
 import type { PartIcon } from './part-tester/partIcon.types';
@@ -46,9 +46,20 @@ const rule =
 const drawn =
 	'Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.';
 
+/** Elements whose look was not read by script because their plan box moved on the artboard. */
+function unreadNote(unread: PartLookGap | undefined): string[] {
+	if (!unread?.ids.length) return [];
+	const scope = unread.crop
+		? "this part's crop moved, so its look was not read by script"
+		: `look was not read by script for ${unread.ids.join(', ')}`;
+	return [
+		`Look not read by script: ${scope} (${unread.why}). Match the design crop image directly for those elements.`
+	];
+}
+
 /**
  * Pure: what a part is told of the look the shared tester judges against the approved artboard,
- * in plain words. Nothing when the design gives it nothing struck, dashed, painted or boxed.
+ * in plain words. Nothing when the design gives it nothing struck, dashed, painted, boxed or unread.
  */
 export function lookBrief(rows: PartRows): string[] {
 	const filled = rows.rows.filter((row) => typeof row.look?.fill === 'object');
@@ -67,8 +78,10 @@ export function lookBrief(rows: PartRows): string[] {
 		...iconLines(rows.icons ?? []),
 		...shapeBrief(rows.rows)
 	];
-	if (!lines.length) return [];
 	const head = 'Look, read from the approved design by script and judged by the shared tester:';
 	const marked = Boolean(rows.icons?.length) || rows.rows.some((row) => row.look?.paint?.length);
-	return [`${head}\n${lines.join('\n')}\n${rule}${marked ? ` ${drawn}` : ''}`];
+	const read = lines.length
+		? [`${head}\n${lines.join('\n')}\n${rule}${marked ? ` ${drawn}` : ''}`]
+		: [];
+	return [...read, ...unreadNote(rows.unread)];
 }
