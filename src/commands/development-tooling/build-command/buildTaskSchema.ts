@@ -30,6 +30,7 @@ const part = z.object({
 	reused: z.boolean(),
 	module: z.string().optional(),
 	registered: z.string().optional(),
+	scaffold: z.enum(['atomic', 'plain']).optional(),
 	checkpoint: z.string().optional(),
 	landed: z.string().optional(),
 	action: z.enum(['keep', 'edit', 'new', 'replace']).optional(),
@@ -48,6 +49,15 @@ const part = z.object({
 	reason: z.string().optional(),
 	refusal: z.string().optional(),
 	stages: z.array(stage)
+});
+
+const reuseUnit = z.object({
+	name: z.string(),
+	import: z.string(),
+	source: z.string(),
+	kit: z.boolean(),
+	purpose: z.string(),
+	props: z.string()
 });
 
 /** The receipt's record of a page built bottom-up through the Harness task queue. */
@@ -71,5 +81,6 @@ export const taskBuildSchema = z.object({
 			libs: z.string().optional()
 		})
 		.optional(),
+	reuse: z.object({ file: z.string(), units: z.array(reuseUnit) }).optional(),
 	parts: z.array(part)
 });

@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { ModuleTaskService } from '../../../services/agents-providers/ModuleTaskService';
@@ -9,6 +9,7 @@ import { ModuleTaskWorkerService } from '../../../services/agents-providers/Modu
 import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
 import { changeVerdict } from './buildChangeLookup';
 import { fixBuildJudge, judgeVerdict } from './buildJudge';
+import { atomsLookup, listReuse, seedTarget } from './buildTargetSeed';
 import { commitPaths, indexBuiltUnits, landBuiltParts } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
 import { trackerBuildCall } from './buildTracker';
@@ -35,6 +36,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 	const service = new ModuleTaskService(root);
 	return {
 		registerTargets: (targets) => registerTargets(root, targets),
+		reuse: (input) => listReuse(root, input),
 		land: (parts) => landAndIndex(root, parts),
 		// The MOCK worker writes no part, so a rehearsal keeps each part's own test as its check.
 		judge: async (plan) => (mockTaskRunner([]) ? undefined : fixBuildJudge(root, plan)),
@@ -82,15 +84,12 @@ async function landAndIndex(root: string, parts: BuiltPartInput[]) {
 	return indexBuiltUnits(root, files).catch(() => landed);
 }
 
-/** Create missing targets and commit their registry manifests in one index pass and one commit. */
+/** Write missing targets from their scaffold templates and commit them with their registry manifests in one index pass and one commit. */
 async function registerTargets(root: string, targets: BuildTargetInput[]) {
 	const git = new GitAdapter(root);
-	for (const { target, title } of targets) {
-		const file = join(root, target);
-		if (existsSync(file)) continue;
-		await mkdir(dirname(file), { recursive: true });
-		await writeFile(file, `<h1>${title}</h1>\n`);
-	}
+	const atoms = atomsLookup(root);
+	const seeded: Awaited<ReturnType<typeof seedTarget>>[] = [];
+	for (const target of targets) seeded.push(await seedTarget(root, target, atoms));
 	const loaded = await loadUnits(root);
 	const units = targets.map(({ target }) => {
 		const unit = loaded.fresh.manifests.find((row) => row.owns.source.includes(target));
@@ -102,7 +101,14 @@ async function registerTargets(root: string, targets: BuildTargetInput[]) {
 		targets.length === 1
 			? `chore: register the ${targets[0].title} build target`
 			: `chore: register ${targets.length} build targets`;
-	const paths = [...targets.map((row) => row.target), ...written];
+	const paths = [
+		...targets.map((row) => row.target),
+		...seeded.flatMap((row) => row.paths),
+		...written
+	];
 	const commit = await commitPaths(git, subject, paths);
-	return units.map((unit) => ({ module: unit.id, commit }));
+	return units.map((unit, index) => ({
+		...{ module: unit.id, commit },
+		...(seeded[index].scaffold ? { scaffold: seeded[index].scaffold } : {})
+	}));
 }

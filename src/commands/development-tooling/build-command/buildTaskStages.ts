@@ -76,6 +76,7 @@ async function prepare(run: TaskRun) {
 		if (pending.length) await register(run, pending, started);
 		// Rows and tester are fixed here, before any worker starts; a resumed build keeps them.
 		build.judge ??= await ports.judge(plan);
+		build.reuse ??= await reusable(run);
 		await land(run, build.parts.filter(built));
 	} catch (error) {
 		const first = pending[0] ?? build.parts.find((part) => !built(part)) ?? build.parts[0];
@@ -87,11 +88,15 @@ async function prepare(run: TaskRun) {
 
 async function register(run: TaskRun, pending: BuildPart[], started: number) {
 	const { receipt, ports } = run;
-	const targets = pending.map((part) => ({ target: part.target, title: part.component }));
+	// A new part's files are written from its kind's scaffold template; an edited file is kept.
+	const targets = pending.map(({ target, component: title, kind, test }) => ({
+		...{ target, title, kind, test }
+	}));
 	const registered = await ports.registerTargets(targets);
 	pending.forEach((part, index) => {
 		part.module = registered[index].module;
 		part.registered = registered[index].commit;
+		if (registered[index].scaffold) part.scaffold = registered[index].scaffold;
 	});
 	await run.save();
 	const minutes = ((ports.now() - started) / 60_000).toFixed(2);
@@ -100,6 +105,13 @@ async function register(run: TaskRun, pending: BuildPart[], started: number) {
 		run,
 		`[build:${receipt.item}] registered ${count} in one commit ${registered[0].commit} | ${minutes} min | USD 0`
 	);
+}
+
+/** The registered components the page's package can import, listed and committed once. */
+function reusable({ receipt, build, plan, ports }: TaskRun) {
+	const components = receipt.inventory?.components ?? [];
+	const skip = build.parts.map((part) => part.target);
+	return ports.reuse?.({ plan, target: build.target, components, skip });
 }
 
 /** Queue the wave, run its parts at once up to the limit, land what passed. False stops the build. */

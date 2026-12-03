@@ -6,7 +6,9 @@ import type {
 	PlanChange,
 	PlanChangeRow
 } from './buildChange.types';
+import type { PartScaffoldShape } from './buildPartScaffold.types';
 import type { JudgedPartRows } from './buildPartUses.types';
+import type { BuildReuse, ReuseCandidate } from './buildReuse.types';
 export interface PlanPart extends PlanChange {
 	name: string;
 	description: string;
@@ -72,6 +74,8 @@ export interface BuildPart extends PartChange {
 	reused: boolean;
 	module?: string;
 	registered?: string;
+	/** The scaffold the build wrote into the part's files before its task; absent for a file that existed. */
+	scaffold?: PartScaffoldShape;
 	checkpoint?: string;
 	/** The build-branch commit that carries this part's passed code, so its parents compose it. */
 	landed?: string;
@@ -119,6 +123,8 @@ export interface TaskBuild {
 	reserveUsd?: number;
 	/** Absent when the plan has no design tree: then a part's own test is its only check. */
 	judge?: BuildJudge;
+	/** The registered components a part may import, listed once before the first wave. */
+	reuse?: BuildReuse;
 	parts: BuildPart[];
 }
 
@@ -141,6 +147,16 @@ export interface WorkerOutcome {
 export interface BuildTargetInput {
 	target: string;
 	title: string;
+	/** Given with the test path, a missing target is written from its kind's scaffold template. */
+	kind?: BuildPartKind;
+	test?: string;
+}
+
+/** A registered target: its unit, the commit, and the scaffold written when the file was new. */
+export interface RegisteredTarget {
+	module: string;
+	commit: string;
+	scaffold?: PartScaffoldShape;
 }
 
 /** A passed part's checkpoint and the only files it may bring onto the build branch. */
@@ -150,10 +166,21 @@ export interface BuiltPartInput {
 	files: string[];
 }
 
+/** What the reuse list is made from: the plan's folder, the page target and the registry's components. */
+export interface ReuseListInput {
+	plan: PublishedPlan;
+	target: string;
+	components: ReuseCandidate[];
+	/** The build's own part files: a part is told of those as the parts it composes. */
+	skip: string[];
+}
+
 /** Effects of the task build; the live build uses Harness services and tests use fakes. */
 export interface TaskBuildPorts {
 	/** Register every target in one index pass and one commit, in the order given. */
-	registerTargets(targets: BuildTargetInput[]): Promise<{ module: string; commit: string }[]>;
+	registerTargets(targets: BuildTargetInput[]): Promise<RegisteredTarget[]>;
+	/** List and commit the registered components the page's package can import; undefined when none. */
+	reuse?(input: ReuseListInput): Promise<BuildReuse | undefined>;
 	feature(input: { id: string; goal: string; tldr: string }): Promise<void>;
 	add(input: Record<string, unknown>): Promise<void>;
 	/** The source of a part's file on the build branch, once its wave has landed. */

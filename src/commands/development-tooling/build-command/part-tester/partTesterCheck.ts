@@ -8,6 +8,7 @@ import type { BuildPartKind } from '../buildTask.types';
 import { judgePart } from './judgePart';
 import { openPartPage } from './partPage';
 import { partReportLines } from './partReport';
+import { scaffoldFailures } from './partScaffold';
 import { partSightScript } from './partSightScript';
 import { partTesterHash } from './partTesterHash';
 import { partTesterProject } from './partTesterProject';
@@ -19,7 +20,7 @@ import { workerTestArgv } from './workerTestArgv';
 const text = { type: 'string' } as const;
 const options = {
 	...{ part: text, kind: text, target: text, rows: text, hash: text, test: text },
-	...{ props: text, out: text, stem: text, libs: text },
+	...{ props: text, out: text, stem: text, libs: text, scaffold: text },
 	selftest: { type: 'boolean' },
 	uses: { type: 'string', multiple: true }
 } as const;
@@ -63,6 +64,8 @@ async function verdict(
 	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
 	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
 	report.failures.push(...composeFailures(source, target, usedFiles(values.uses)));
+	// A part that began as the project's scaffold keeps it: the registry's own rule, before landing.
+	report.failures.push(...scaffoldFailures(source, target, values.scaffold));
 	if (report.failures.length) report.verdict = 'fail';
 	await writeFile(file, JSON.stringify(report, null, '\t') + '\n');
 	console.log(partReportLines(report, file).join('\n'));

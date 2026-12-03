@@ -32,7 +32,8 @@ export interface RowFailure {
 		| 'phone'
 		| 'slot'
 		| 'render'
-		| 'compose';
+		| 'compose'
+		| 'scaffold';
 	viewport: string;
 	expected: string;
 	seen: string;
@@ -138,7 +139,17 @@ export interface PropLeaf {
 /** The flags of the part task check. */
 export type CheckFlags = Partial<
 	Record<
-		'part' | 'kind' | 'target' | 'rows' | 'hash' | 'test' | 'props' | 'out' | 'stem' | 'libs',
+		| 'part'
+		| 'kind'
+		| 'target'
+		| 'rows'
+		| 'hash'
+		| 'test'
+		| 'props'
+		| 'out'
+		| 'stem'
+		| 'libs'
+		| 'scaffold',
 		string
 	>
 > & { selftest?: boolean; uses?: string[] };

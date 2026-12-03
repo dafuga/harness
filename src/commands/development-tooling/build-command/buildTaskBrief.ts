@@ -3,6 +3,7 @@ import { posix } from 'node:path';
 import { editIntro, editRules, variantRules } from './buildChangeBrief';
 import { briefFactsLimit, partFacts, partFactsPath } from './buildPartFacts';
 import type { PartRows } from './buildPartRows.types';
+import { reuseBrief, scaffoldBrief, sourcesRule } from './buildScaffoldBrief';
 import { slotBrief } from './buildSlotBrief';
 import { showsNoText } from './part-tester/partOwnText';
 import { declaredProps } from './partProps';
@@ -19,9 +20,6 @@ const cropRule =
 
 const noTextRule =
 	'The crop shows no text: draw none. A label, count or caption near it belongs to the part that composes this one; an accessible name (aria-label) is not visible text. The shared tester fails this part if it shows any text of its own.';
-
-const fromScratchRule =
-	'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.';
 
 /**
  * What the build fixed for a part and how its shared tester judges it. The facts stand in the
@@ -43,6 +41,14 @@ function rowsBrief(plan: PublishedPlan, part: BuildPart, rows: PartRows, filed: 
 	];
 }
 
+/** Pure: how a new part starts: its scaffold, what it may read, and the components to import. */
+const newRules = (build: TaskBuild, part: BuildPart, listed: boolean) => [
+	...scaffoldBrief(part),
+	sourcesRule(Boolean(part.scaffold), Boolean(build.reuse?.units.length)),
+	...variantRules(part),
+	...reuseBrief(build.reuse, part, !listed)
+];
+
 /** Pure: the import line of a page's route test: the page under its own name, by relative path. */
 const pageImport = (part: BuildPart) =>
 	`import ${part.component} from '${posix.relative(posix.dirname(part.test), part.target)}';`;
@@ -56,7 +62,7 @@ export function buildTaskBrief(
 ) {
 	const page = part.kind === 'page';
 	const edit = part.action === 'edit';
-	const brief = (filed: boolean) =>
+	const brief = (filed: boolean, listed: boolean) =>
 		[
 			edit
 				? editIntro(plan, part)
@@ -68,7 +74,7 @@ export function buildTaskBrief(
 			`Composes: ${composes(build, part, landed)}`,
 			...(rows ? slotBrief(build, rows) : []),
 			page ? `Data it shows:\n${list(plan.data)}` : propsRule,
-			...(edit ? editRules(plan, part) : [fromScratchRule, ...variantRules(part)]),
+			...(edit ? editRules(plan, part) : newRules(build, part, listed)),
 			...(rows ? rowsBrief(plan, part, rows, filed) : []),
 			page
 				? `Write ${part.test}: import the page with the line ${pageImport(part)} (a later plan finds the built page through it), render it with svelte/server and assert its visible text.`
@@ -76,9 +82,17 @@ export function buildTaskBrief(
 			'Use the shared --hx-* tokens; no literal colours.',
 			`Write only ${part.target} and ${part.test}; the task refuses any other file.`
 		].join('\n\n');
-	const whole = brief(false);
-	// The task queue refuses a longer brief: the facts then stand in the part's committed file.
-	return rows && whole.length > briefFactsLimit ? brief(true) : whole;
+	return fitted(brief, Boolean(rows));
+}
+
+/**
+ * Pure: the first brief the task queue accepts. A longer one first names the reusable components
+ * by their committed list, then leaves the facts to the part's committed file too.
+ */
+function fitted(brief: (filed: boolean, listed: boolean) => string, facts: boolean) {
+	const inline = [brief(false, true), brief(false, false)];
+	const fits = inline.find((text) => text.length <= briefFactsLimit);
+	return fits ?? (facts ? brief(true, false) : inline[1]);
 }
 
 function composes(build: TaskBuild, part: BuildPart, landed: Record<string, string | undefined>) {

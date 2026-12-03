@@ -41,6 +41,7 @@ function judgeArgv(build: TaskBuild, part: BuildPart, judge: BuildJudge) {
 		...['--rows', judge.rows, '--hash', judge.hash],
 		...['--out', judge.out, '--stem', partStem(part)],
 		...(judge.libs ? ['--libs', judge.libs] : []),
+		...(part.scaffold ? ['--scaffold', part.scaffold] : []),
 		// One argument for them all: the task queue takes at most 32, and a page composes many parts.
 		...(used.length ? ['--uses', used.map((child) => child.target).join(',')] : [])
 	];
