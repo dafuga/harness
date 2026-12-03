@@ -21,12 +21,13 @@ import { chromium } from 'playwright';
 const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.setContent(
-	'<span id="s" style="font:16px Inter,sans-serif">The quick brown fox 0123456789</span>'
+	'<span id="s" style="font:16px Inter,sans-serif">The quick brown fox 0123456789</span>' +
+		'<br><span id="f" style="font:16px sans-serif">The quick brown fox 0123456789</span>'
 );
-const seen = await page.evaluate(() => ({
-	inter: document.fonts.check('16px Inter'),
-	width: document.getElementById('s').getBoundingClientRect().width
-}));
+const seen = await page.evaluate(() => {
+	const width = (id) => document.getElementById(id).getBoundingClientRect().width;
+	return { inter: width('s') !== width('f'), width: width('s'), fallbackWidth: width('f') };
+});
 console.log(JSON.stringify({ chromium: browser.version(), ...seen }));
 await browser.close();
 JS
@@ -38,6 +39,7 @@ LOAD=$(uptime | sed 's/.*load average[s]*: *//')
 START=$(date +%s)
 set +e
 PATH="$OUT/bin:$PATH" HARNESS_ANALYTICS_DISABLED=1 bun run src/cli/index.ts build page HubRemindersPage \
+	--target 'packages/hub/src/routes/reminders/+page.svelte' \
 	--from 3ftqh5bz1w --budget-usd "$BUDGET" --model claude-haiku-5-5 --intelligence medium \
 	--concurrency "$PARTS" >"$OUT/build.log" 2>&1
 CODE=$?
