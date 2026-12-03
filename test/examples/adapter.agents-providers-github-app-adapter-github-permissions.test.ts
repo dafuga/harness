@@ -16,7 +16,8 @@ test('Grants only read permissions to the read scope', () => {
 		issues: 'read',
 		contents: 'read',
 		pull_requests: 'read',
-		actions: 'read'
+		actions: 'read',
+		checks: 'read'
 	});
 	expect(githubPermissions.issues).toEqual({ metadata: 'read', issues: 'write' });
 	expect(Object.values(githubPermissions).some((scope) => scope.contents === 'write')).toBe(false);
