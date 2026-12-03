@@ -89,10 +89,10 @@ export function formatChanged(receipt: ChangedDesign): string {
 			].join(' | ')
 		),
 		'',
-		'Layout | Model | Result | USD | Minutes',
-		'--- | --- | --- | --- | ---',
+		'Layout | Model | Try | Result | USD | Minutes',
+		'--- | --- | --- | --- | --- | ---',
 		...receipt.attempts.map((a) =>
-			[a.stage, a.model, a.outcome, a.costUsd.toFixed(3), a.minutes.toFixed(1)].join(' | ')
+			[a.stage, a.model, a.try, a.outcome, a.costUsd.toFixed(3), a.minutes.toFixed(1)].join(' | ')
 		),
 		'',
 		'Look at the old and new pictures, commit designs/' +

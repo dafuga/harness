@@ -30,6 +30,10 @@ export const contentInventory = z.object({
 /** The declared artboard height a styled drawing may choose. */
 export const styledHeights = { least: 600, most: 2400 };
 
+/** What the reader of a screen known from source alone is told about texts filled from data. */
+const exampleRule =
+	'No picture of the screen is given. Where the source fills a text from data (a name in braces, a template expression, a loop over records), write one realistic example value a person would see there: a real-looking name, title, number, date or status, the same value wherever the same data shows. Never write a placeholder: no text in braces or square brackets stands in for a value.';
+
 const paragraphs = (lines: (string | false | undefined)[]) => lines.filter(Boolean).join('\n\n');
 
 /** The inventory request: the old screen is read for what it holds, never for how it looks. */
@@ -54,6 +58,7 @@ export function inventoryPrompt(
 		goal && 'What the person asking wants of the screen: ' + goal,
 		'Give its purpose in one or two sentences. Then list everything on it in reading order: headings, texts, actions (buttons and links), fields by their labels, options, statuses and data values (for a chart: its title, its axis labels and each value it names). Copy each text exactly as it is shown; for a control without text give its accessible name. Name the section an item sits in as its group. Where the text alone does not say what to draw, add a short note: a progress bar and how full it is, a chart with its kind and each value, a switch and its state.',
 		'From source, list the screen in its usual filled state, with the values a person would see; leave out loading, empty and error variants and anything never shown.',
+		pictures.length === 0 && exampleRule,
 		'List only what belongs to ' +
 			target +
 			': leave out the app navigation and, for a dialog, drawer or sheet, the page dimmed behind it.',

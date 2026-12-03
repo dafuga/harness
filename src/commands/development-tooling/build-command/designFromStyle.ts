@@ -17,6 +17,7 @@ import {
 	referenceLayouts
 } from './designReferenceArtboards';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
+import { checkExamples, checkNoPlaceholders } from './designExampleValues';
 import { climb, drawArtboard } from './designReferenceDrawing';
 import { tokenBlock } from './designArtboardTokens';
 import type { TokenBlock } from './designArtboardTokens.types';
@@ -78,6 +79,7 @@ export async function drawStyled(
 		const artboard = await drawArtboard(session, step, async (answer, n) => {
 			// The tool writes the shared tokens into the answer before anything is laid or measured.
 			const checked = tokenChecked(layout, answer, tokens);
+			checkNoPlaceholders(layout, checked.html, texts);
 			const made = behind.compose(layout, checked);
 			own = checked.html;
 			const size = declaredSize(layout, width, made.html);
@@ -104,7 +106,10 @@ export async function drawStyled(
 	};
 }
 
-/** Read the old screen once, pictures and source, into the text inventory of what it holds. */
+/**
+ * Read the old screen once, pictures and source, into the text inventory of what it holds. A
+ * screen known from source alone has its template slots turned into example values here, once.
+ */
 async function readInventory(
 	target: string,
 	sources: StyleSources,
@@ -120,7 +125,7 @@ async function readInventory(
 			images: old.length ? await shrunkPictures(browser, old, prefix) : [],
 			schema: contentInventory
 		},
-		() => undefined
+		(made) => (old.length ? undefined : checkExamples(made.items))
 	);
 }
 
