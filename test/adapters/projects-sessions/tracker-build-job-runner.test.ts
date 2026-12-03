@@ -31,12 +31,12 @@ async function publisherFixture(base: string) {
 	await Promise.all([view, comparison].map((file) => writeFile(join(cwd, file), 'MOCK')));
 	const git = vi
 		.spyOn(BoundedCommandAdapter.prototype, 'run')
-		.mockImplementation(async (exe, argv) => {
+		.mockImplementation(async (exe, argv = []) => {
 			if (exe !== 'git') throw new Error('MOCK publication does not run provider commands');
 			return {
 				code: 0,
 				stdout: Buffer.from(argv[0] === 'rev-parse' ? published : ''),
-				stderr: Buffer.alloc(0)
+				stderr: ''
 			};
 		});
 	onTestFinished(() => git.mockRestore());
