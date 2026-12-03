@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { generateKeyPair, SignJWT, type CryptoKey } from 'jose';
 import { afterAll, expect, test } from 'vitest';
@@ -11,6 +10,7 @@ import { compileNativePhone, nativePhone } from './support/credential-vault/nati
 import { postPhone, signInExecutor } from './support/credential-vault/signInExecutor';
 import type { VaultProof } from '../src/validators/accounts-access/VaultWireValidator.types';
 import type { Phone, TokenCall } from './credential-vault-ios-phone-sign-in.e2e.test.types';
+import { createTempDirectorySync } from './support/temporary';
 
 // The compiled iPhone sources run their own Google sign-in against the real protected broker.
 // Google is synthetic: the test reads the browser address and signs the ID token itself.
@@ -18,7 +18,7 @@ const origin = 'https://pb-mb2.novaylo.com';
 const deviceId = 'harness-iphone';
 const subject = 'synthetic-google-subject';
 const redirect = `com.googleusercontent.apps.${harnessIphoneClientId.split('.')[0]}:/oauth2redirect`;
-const root = mkdtempSync(join(tmpdir(), 'cb-sign-in-'));
+const root = createTempDirectorySync('cb-sign-in-');
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('base64url');

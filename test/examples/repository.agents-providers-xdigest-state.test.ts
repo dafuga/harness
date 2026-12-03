@@ -1,13 +1,13 @@
 import type { XDigestState } from '../../src/core/agents-providers/xDigest.types';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { rm, writeFile } from 'node:fs/promises';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { ExpectedCliError } from '../../src/core/development-tooling/errors';
 import { XDigestStateRepository } from '../../src/repositories/agents-providers/XDigestStateRepository';
+import { createTempDirectory } from '../support/temporary';
 
 const meta = (state: string) => ({
 	unitId: 'repository.agents-providers-xdigest-state',
@@ -18,7 +18,7 @@ const meta = (state: string) => ({
 });
 
 async function withStateDir(run: (dir: string) => Promise<void>): Promise<void> {
-	const dir = await mkdtemp(join(tmpdir(), 'xdigest-state-'));
+	const dir = await createTempDirectory('xdigest-state-');
 	try {
 		await run(dir);
 	} finally {

@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { selectFromPlacement } from '../src/workflows/agents-providers/task-pipeline/capacityGuard';
@@ -24,6 +23,7 @@ import {
 	parseTrackerQuotaStatus
 } from '../src/workflows/agents-providers/task-pipeline/quotaGuard';
 import { parseTrackerPoll } from '../src/workflows/agents-providers/task-pipeline/trackerModuleRunner';
+import { createTempDirectorySync } from './support/temporary';
 
 const tempDirs: string[] = [];
 
@@ -58,7 +58,7 @@ describe('task pipeline capacity and production mock guards', () => {
 				['dcnuc3']
 			).fits
 		).toBe(false);
-		const dir = mkdtempSync(join(tmpdir(), 'harness-pipeline-cap-'));
+		const dir = createTempDirectorySync('harness-pipeline-cap-');
 		tempDirs.push(dir);
 		const planPath = join(dir, 'contracts.json');
 		const dbPath = join(dir, 'pipeline.sqlite');
@@ -124,7 +124,7 @@ describe('task pipeline Tracker receipts', () => {
 
 describe('task pipeline live adapter boundaries', () => {
 	it('uses the worker commit for verification and holds when weekly telemetry is missing', async () => {
-		const root = mkdtempSync(join(tmpdir(), 'harness-pipeline-proof-'));
+		const root = createTempDirectorySync('harness-pipeline-proof-');
 		tempDirs.push(root);
 		const git = (...args: string[]) =>
 			execFileSync('git', args, {

@@ -1,12 +1,12 @@
 import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { generateKeyPair, SignJWT, type CryptoKey } from 'jose';
 import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { VaultPhoneBindingRepository } from '../../../src/repositories/accounts-access/VaultPhoneBindingRepository';
 import { PrivateBrowserPhoneBindingService } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneBindingService';
 import type { Claims, Phone } from './private-browser-phone-binding.test.types';
+import { createTempDirectorySync } from '../../support/temporary';
 
 const origin = 'https://browser.example.test';
 const clientId = 'ios-client.apps.googleusercontent.com';
@@ -18,7 +18,7 @@ beforeAll(async () => {
 	google = await generateKeyPair('RS256');
 });
 beforeEach(() => {
-	directory = mkdtempSync(join(tmpdir(), 'phone-bind-service-'));
+	directory = createTempDirectorySync('phone-bind-service-');
 });
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
 

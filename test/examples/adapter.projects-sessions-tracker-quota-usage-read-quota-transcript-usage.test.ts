@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import { truncateSync, utimesSync } from 'node:fs';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { afterEach, test } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { readQuotaTranscriptUsage } from '../../src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
+import { createTempDirectory } from '../support/temporary';
 
 const UNIT = 'adapter.projects-sessions-tracker-quota-usage-read-quota-transcript-usage';
 const SYMBOL = 'readQuotaTranscriptUsage';
@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 async function tempRoot() {
-	const dir = await mkdtemp(join(tmpdir(), 'harness-quota-read-'));
+	const dir = await createTempDirectory('harness-quota-read-');
 	tempDirs.push(dir);
 	return dir;
 }

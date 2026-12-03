@@ -1,13 +1,4 @@
-import {
-	existsSync,
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	statSync,
-	writeFileSync
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
@@ -15,6 +6,7 @@ import { recordExampleCases } from '../support/recordExampleCases';
 import { cosHostCommand } from '../../src/adapters/projects-sessions/tracker-cos-supervisor/cosHostCommand';
 import { installCosLaunchAgent } from '../../src/services/projects-sessions/tracker-cos-supervisor/installCosLaunchAgent';
 import type { CosSupervisorOptions } from '../../src/services/projects-sessions/TrackerCosSupervisorService.types';
+import { createTempDirectorySync } from '../support/temporary';
 
 vi.mock('../../src/adapters/projects-sessions/tracker-cos-supervisor/cosHostCommand', () => ({
 	cosHostCommand: vi.fn()
@@ -59,7 +51,7 @@ function record(state: string, cases: Parameters<typeof recordExampleCases>[1]):
 }
 
 beforeEach(() => {
-	home = mkdtempSync(join(tmpdir(), 'cos-launch-agent-'));
+	home = createTempDirectorySync('cos-launch-agent-');
 	agent = join(home, 'Library', 'LaunchAgents', `${label}.plist`);
 	const directory = join(home, 'work');
 	mkdirSync(directory, { recursive: true });

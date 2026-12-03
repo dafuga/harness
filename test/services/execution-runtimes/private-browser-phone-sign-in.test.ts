@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { request } from 'node:http';
 import { generateKeyPair, type CryptoKey } from 'jose';
 import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
@@ -14,6 +14,7 @@ import {
 	postPhone as post,
 	signInExecutor
 } from '../../support/credential-vault/signInExecutor';
+import { createTempDirectorySync } from '../../support/temporary';
 
 const origin = 'https://browser.example.test';
 const subject = 'google-subject-1';
@@ -25,7 +26,7 @@ beforeAll(async () => {
 	google = await generateKeyPair('RS256');
 });
 beforeEach(() => {
-	state = mkdtempSync('/tmp/pb-signin-');
+	state = createTempDirectorySync('pb-signin-', '/tmp');
 	new VaultExecutorKeyRepository(state).create();
 });
 afterEach(() => rmSync(state, { recursive: true, force: true }));

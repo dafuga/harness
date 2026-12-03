@@ -1,10 +1,10 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { iosAppBuildCommand, iosAppStandIns } from '../scripts/check-ios-app-build';
 import { iosListingOnly, iosProject } from '../scripts/shared-checks/checkIosProject';
+import { createTempDirectorySync } from './support/temporary';
 
 const folders: string[] = [];
 
@@ -59,7 +59,7 @@ describe('the unsigned app build', () => {
 	});
 
 	test('stands in only for missing generated files, and removes only what the build made', () => {
-		const project = mkdtempSync(join(tmpdir(), 'harness-ios-app-build-'));
+		const project = createTempDirectorySync('harness-ios-app-build-');
 		folders.push(project);
 		const folder = join(project, 'App');
 		mkdirSync(folder);

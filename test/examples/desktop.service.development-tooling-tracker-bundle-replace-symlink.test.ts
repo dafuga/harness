@@ -1,7 +1,6 @@
 import { test } from 'vitest';
 import { readdirSync } from 'node:fs';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
@@ -9,6 +8,7 @@ import {
 	inspectLink,
 	replaceSymlink
 } from '../../packages/desktop/src/services/development-tooling/tracker-bundle/replaceSymlink';
+import { createTempDirectory } from '../support/temporary';
 
 const unitId = 'desktop.service.development-tooling-tracker-bundle-replace-symlink';
 const symbol = 'replaceSymlink';
@@ -20,7 +20,7 @@ function returnedNothing(value: unknown): { returnedUndefined: boolean } {
 }
 
 test('Creates the link and its parent folders', async () => {
-	const dir = await mkdtemp(join(tmpdir(), 'replace-symlink-'));
+	const dir = await createTempDirectory('replace-symlink-');
 	try {
 		const path = join(dir, 'nested', 'current');
 		const returned = await replaceSymlink(path, '/target/one');
@@ -54,7 +54,7 @@ test('Creates the link and its parent folders', async () => {
 });
 
 test('Replaces an existing link with the new target', async () => {
-	const dir = await mkdtemp(join(tmpdir(), 'replace-symlink-'));
+	const dir = await createTempDirectory('replace-symlink-');
 	try {
 		const path = join(dir, 'nested', 'current');
 		await replaceSymlink(path, '/target/one');
@@ -96,7 +96,7 @@ test('Replaces an existing link with the new target', async () => {
 });
 
 test('inspectLink reports a missing path as absent and a regular file as other', async () => {
-	const dir = await mkdtemp(join(tmpdir(), 'replace-symlink-'));
+	const dir = await createTempDirectory('replace-symlink-');
 	try {
 		await writeFile(join(dir, 'plain.txt'), 'text');
 		const missing = await inspectLink(join(dir, 'missing'));

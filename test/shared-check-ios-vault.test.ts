@@ -1,9 +1,9 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { checkPlan } from '../scripts/shared-checks/checkPlanning';
+import { createTempDirectorySync } from './support/temporary';
 
 const app = 'packages/desktop/ios/App/App';
 const typeScript = 'scripts/check-ios-vault-types.ts';
@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 function temporary(): string {
-	const folder = mkdtempSync(join(tmpdir(), 'harness-ios-vault-check-'));
+	const folder = createTempDirectorySync('harness-ios-vault-check-');
 	folders.push(folder);
 	return folder;
 }

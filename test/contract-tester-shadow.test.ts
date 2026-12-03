@@ -1,5 +1,4 @@
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
@@ -24,6 +23,7 @@ import {
 	selectSsrRow,
 	typeOnlyTaskDoc
 } from './support/contractBrowserSelectFixtures';
+import { createTempDirectorySync } from './support/temporary';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -99,7 +99,7 @@ test('laneFaults ignores prose keywords and only flags structural lane contradic
 });
 
 test('shadow router checks exact locked values for type-only modules and leaves prose-only rows not-expressible', async () => {
-	const dir = mkdtempSync(join(tmpdir(), 'efbk7s-shadow-'));
+	const dir = createTempDirectorySync('efbk7s-shadow-');
 	try {
 		writeFileSync(join(dir, 'run-context.json'), JSON.stringify(typeOnlyTaskDoc()));
 		const summaries = await runShadowRouter(
@@ -127,7 +127,7 @@ test('shadow router checks exact locked values for type-only modules and leaves 
 }, 20_000);
 
 test('browser host enforces exact locked values, rejects empty/incomplete checks, and checks throws', async () => {
-	const shotsDir = mkdtempSync(join(tmpdir(), 'efbk7s-shots-'));
+	const shotsDir = createTempDirectorySync('efbk7s-shots-');
 	const host = createBrowserRowHost(root, shotsDir);
 	try {
 		const unit = 'reports.component.select';

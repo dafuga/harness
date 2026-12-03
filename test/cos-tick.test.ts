@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
@@ -26,9 +25,10 @@ read = runpy.run_path(sys.argv[1])['phone_poll_line']
 read.__globals__.update(PHONE_POLLS_PATH=Path(sys.argv[2]), datetime=Clock, run_cmd=tracker)
 print(json.dumps([read(), alerts]))
 `;
+import { createTempDirectorySync } from './support/temporary';
 
 test('the CoS phone monitor alerts once per stale authenticated queue poll episode', () => {
-	const directory = mkdtempSync(join(tmpdir(), 'cos-phone-monitor-'));
+	const directory = createTempDirectorySync('cos-phone-monitor-');
 	const path = join(directory, 'phone-polls.jsonl');
 	const now = '2026-12-02T10:00:00+00:00';
 	const poll = (time: string, extra = {}) =>

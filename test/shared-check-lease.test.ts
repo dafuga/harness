@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { checkGit } from '../scripts/shared-checks/checkGit';
 import { attemptLeaseRenewal } from '../scripts/shared-checks/checkLease';
 import type { HeldCheckLease } from '../scripts/shared-checks/checkLease.types';
+import { createTempDirectorySync } from './support/temporary';
 
 test('attemptLeaseRenewal logs git push error and retries transient failures before expiry', () => {
 	const logs: string[] = [];
@@ -95,7 +95,7 @@ test('attemptLeaseRenewal aborts when renewal still fails at or after lease expi
 });
 
 test('checkGit includes stderr detail when git push fails', () => {
-	const folder = mkdtempSync(join(tmpdir(), 'harness-check-git-err-'));
+	const folder = createTempDirectorySync('harness-check-git-err-');
 	try {
 		const repo = join(folder, 'repo');
 		mkdirSync(repo);

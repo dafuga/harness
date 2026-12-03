@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { observeCosSession } from '../../src/adapters/projects-sessions/tracker-cos-supervisor/observeCosSession';
 import { cosHostCommand } from '../../src/adapters/projects-sessions/tracker-cos-supervisor/cosHostCommand';
@@ -10,6 +9,7 @@ import type {
 	Case,
 	Reply
 } from './adapter.projects-sessions-tracker-cos-supervisor-observe-cos-session.test.types';
+import { createTempDirectorySync } from '../support/temporary';
 
 vi.mock('../../src/adapters/projects-sessions/tracker-cos-supervisor/cosHostCommand', () => ({
 	cosHostCommand: vi.fn()
@@ -42,7 +42,7 @@ function answer(tmuxReply: Reply, psReply: Reply = ok()): void {
 }
 
 function fixture(): { home: string; options: never } {
-	const home = realpathSync(mkdtempSync(join(tmpdir(), 'cos-observe-')));
+	const home = realpathSync(createTempDirectorySync('cos-observe-'));
 	dirs.push(home);
 	mkdirSync(join(home, 'work'));
 	const options = {

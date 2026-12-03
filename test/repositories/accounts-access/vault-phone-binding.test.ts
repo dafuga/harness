@@ -1,8 +1,8 @@
-import { mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { VaultPhoneBindingRepository } from '../../../src/repositories/accounts-access/VaultPhoneBindingRepository';
+import { createTempDirectorySync } from '../../support/temporary';
 
 let directory = '';
 let file = '';
@@ -10,7 +10,7 @@ const first = { id: 'phone-one', role: 'approver', signingKey: 'A'.repeat(87) } 
 const second = { id: 'phone-two', role: 'approver', signingKey: 'B'.repeat(87) } as const;
 
 beforeEach(() => {
-	directory = mkdtempSync(join(tmpdir(), 'phone-binding-'));
+	directory = createTempDirectorySync('phone-binding-');
 	file = join(directory, 'phone.json');
 });
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
