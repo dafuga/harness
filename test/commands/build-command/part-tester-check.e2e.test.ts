@@ -25,14 +25,13 @@ const check = (...more: string[]) =>
 const report = (stem: string) =>
 	JSON.parse(readFileSync(join(out, `${stem}.json`), 'utf8')) as PartReport;
 
-/** The fixture To do list, judged on the real rows of the part whose crop surrounds the add field. */
-async function toDoList(stem: string, wrong: Record<string, boolean> = {}) {
-	const list = 'packages/hub/src/components/planning-collaboration/SlotToDoList.svelte';
-	const example = JSON.parse(readFileSync(fixtureFile('to-do-list-props.json'), 'utf8'));
+/** A fixture part judged on the real rows of its plan part, with the props given. */
+async function judged([part, file, kind]: string[], stem: string, example: object) {
 	const props = join(out, `${stem}.props.json`);
 	mkdirSync(out, { recursive: true });
-	writeFileSync(props, JSON.stringify({ ...example, ...wrong }));
-	const argv = ['--part', 'To do list', '--kind', 'section', '--target', list, '--rows', rows];
+	writeFileSync(props, JSON.stringify(example));
+	const target = `packages/hub/src/components/${file}`;
+	const argv = ['--part', part, '--kind', kind, '--target', target, '--rows', rows];
 	const exit = await partTesterCheck(
 		[...argv, '--out', out, '--stem', stem, '--props', props],
 		workspace.root
@@ -40,6 +39,17 @@ async function toDoList(stem: string, wrong: Record<string, boolean> = {}) {
 	const { failures, screenshots } = report(stem);
 	return { exit, failures, shots: screenshots.map((path) => path.split('/').at(-1)) };
 }
+
+/** The fixture To do list, on the rows of the part whose crop surrounds the add field. */
+const toDoList = (stem: string, wrong: Record<string, boolean> = {}) =>
+	judged(['To do list', 'planning-collaboration/SlotToDoList.svelte', 'section'], stem, {
+		...JSON.parse(readFileSync(fixtureFile('to-do-list-props.json'), 'utf8')),
+		...wrong
+	});
+
+/** The fixture Card frame, on the real frame part: no rows, cropped at the whole Progress card. */
+const cardFrame = (stem: string, wrong: Record<string, boolean> = {}) =>
+	judged(['Card frame', 'shared-primitives/CardFrame.svelte', 'component'], stem, wrong);
 
 beforeAll(() => {
 	workspace = partTesterWorkspace();
@@ -130,4 +140,36 @@ describe('a part the design draws inside a part that does not compose it', () =>
 			expected: '"addItemEntry slot marker" above checkbox "Oat milk", as the design has them'
 		});
 	}, 120_000);
+});
+
+describe('a frame several parts are built on', () => {
+	const own = {
+		row: 'slot:children',
+		check: 'slot',
+		expected: 'a frame shows only what it is passed'
+	};
+
+	test('a frame that paints the crop it was cut from and drops what it is passed cannot pass', async () => {
+		// Run 112: the whole Progress card was painted into Card frame; with no rows it passed.
+		const painted = await cardFrame('frame-painted', { painted: true });
+		expect(painted.exit).toBe(1);
+		expect(painted.failures).toMatchObject([
+			{
+				row: 'slot:children',
+				check: 'slot',
+				expected:
+					'the part passed as `children` (Progress card, Tracking card, Agents card) is visible to a person'
+			},
+			{ ...own, seen: 'its own text "Progress", "5 of 12"' }
+		]);
+	}, 120_000);
+
+	test('a frame shows what it is passed and no text of its own', async () => {
+		const kept = await cardFrame('frame-kept');
+		expect(kept).toMatchObject({ exit: 0, failures: [] });
+		expect(kept.shots).toContain('frame-kept.slot-1440x900.png');
+		const titled = await cardFrame('frame-titled', { titled: true });
+		expect(titled.exit).toBe(1);
+		expect(titled.failures).toMatchObject([{ ...own, seen: 'its own text "Progress"' }]);
+	}, 180_000);
 });

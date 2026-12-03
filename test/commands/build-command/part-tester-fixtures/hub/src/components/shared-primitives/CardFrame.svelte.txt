@@ -1,0 +1,33 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+
+	let {
+		children,
+		painted = false,
+		titled = false
+	}: {
+		children?: Snippet;
+		/** The two wrong builds the tester must refuse: the crop painted in, or a title of its own. */
+		painted?: boolean;
+		titled?: boolean;
+	} = $props();
+</script>
+
+<section class="card-frame">
+	{#if painted}
+		<h3>Progress</h3>
+		<p>5 of 12</p>
+	{:else}
+		{#if titled}<h3>Progress</h3>{/if}
+		{@render children?.()}
+	{/if}
+</section>
+
+<style>
+	.card-frame {
+		padding: var(--hx-space-16);
+		border: 1px solid var(--hx-color-border);
+		border-radius: var(--hx-radius-card);
+		color: var(--hx-color-text);
+	}
+</style>

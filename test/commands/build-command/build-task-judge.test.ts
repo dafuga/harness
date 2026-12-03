@@ -26,7 +26,14 @@ const slots: Record<string, object> = {
 		],
 		slots: [{ part: 'Header', prop: 'header', box: at(40) }]
 	},
-	HubListsPage: { passes: [{ into: 'Lists table', part: 'Header', prop: 'header' }] }
+	// The Header's crop is the whole of a part built on it: it is that part's frame.
+	Header: { slots: [{ part: 'HubListsPage, Lists table', prop: 'children', box, frame: true }] },
+	HubListsPage: {
+		passes: [
+			{ into: 'Lists table', part: 'Header', prop: 'header' },
+			{ into: 'Header', part: 'HubListsPage', prop: 'children', frame: true }
+		]
+	}
 };
 
 /** A build whose plan holds a design tree: the judge port fixes rows, the source port reads them. */
@@ -141,6 +148,33 @@ describe('a part the design draws inside another part that does not compose it',
 			'{#snippet header()}<HubListsHeader ... />{/snippet} between the <HubListsListsTable> tags'
 		);
 		expect(brief).toContain('not before or after it');
+	});
+});
+
+describe('a frame several parts are built on', () => {
+	test('the frame is told to draw the frame alone and take its content as children', async () => {
+		const { task, run } = judged(everyPart);
+		await run();
+		const input = task('-header');
+		expect(input.instructions).toContain(
+			'Frame: this part is the frame around HubListsPage, Lists table. Its crop shows one of them whole, but draw only the frame itself'
+		);
+		expect(input.instructions).toContain('`children?: Snippet`');
+		expect(input.instructions).toContain('{@render children?.()}');
+		expect(input.instructions).toContain('Draw none of the text or controls the crop shows');
+		expect(input.instructions).not.toContain('Slot:');
+		expect(input.wantedContract.inputs.at(-1)).toMatchObject({
+			name: 'slot children',
+			description: expect.stringContaining('What HubListsPage, Lists table show')
+		});
+	});
+
+	test('a part built on the frame is told to render everything it shows inside it', async () => {
+		const { task, run } = judged(everyPart);
+		await run();
+		expect(task('-hub-lists-page').instructions).toContain(
+			"Frame: HubListsHeader is this part's frame and draws only the surface. Render everything this part shows between the <HubListsHeader> and </HubListsHeader> tags"
+		);
 	});
 });
 
