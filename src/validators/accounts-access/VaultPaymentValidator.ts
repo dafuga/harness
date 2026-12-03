@@ -1,7 +1,7 @@
 // @harness-uid u_uuanriimeu
 import { z } from 'zod';
 import { binary, vaultProof, VaultWireValidator } from './VaultWireValidator';
-import type { VaultPaymentScope } from './VaultPaymentValidator.types';
+import type { VaultPaymentScope, VaultWireInput } from './VaultPaymentValidator.types';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/u);
 const opaqueId = z.string().regex(/^[a-f0-9]{32}$/u);
@@ -47,11 +47,11 @@ export const vaultPurchaseRoutes = {
 } as const;
 
 export class VaultPaymentValidator extends VaultWireValidator {
-	scope(input: unknown): VaultPaymentScope {
+	scope(input: VaultWireInput): VaultPaymentScope {
 		return this.parse(vaultPaymentScope, input, 'purchase scope');
 	}
 
-	proof(input: unknown) {
+	proof(input: VaultWireInput) {
 		return this.parse(vaultPurchaseProof, input, 'purchase device proof');
 	}
 

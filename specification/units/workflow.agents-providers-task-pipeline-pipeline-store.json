@@ -106,7 +106,7 @@
 			},
 			{
 				"name": "PipelineStore.recordEvent.payload",
-				"type": "unknown",
+				"type": "UntrustedValue",
 				"required": true
 			},
 			{
@@ -355,7 +355,7 @@
 					},
 					{
 						"name": "PipelineStore.recordEvent.payload",
-						"type": "unknown",
+						"type": "UntrustedValue",
 						"required": true
 					}
 				],
@@ -415,12 +415,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.agents-providers-project-assistant-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.sqlite-types",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "workflow.agents-providers-task-pipeline-pipeline-store-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-adapters-types",
 			"via": "import",
 			"origin": "derived"
 		},

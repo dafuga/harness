@@ -10,6 +10,7 @@ import type {
 	DesignFlagPayload,
 	ExecContext
 } from './deliverDesign.types';
+import { DeliverDesignError } from './DeliverDesignError';
 
 const defaultRunner: DeliverCommandRunner = (command, args, cwd) => {
 	const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
@@ -24,7 +25,9 @@ function readFlagFile(root: string, flagFile: string): DesignFlagPayload {
 	const raw = readFileSync(resolve(root, flagFile), 'utf8');
 	const parsed = JSON.parse(raw) as Partial<DesignFlagPayload>;
 	if (!parsed.question || !Array.isArray(parsed.options) || parsed.options.length < 2) {
-		throw new Error('flag-file must contain JSON with "question" and at least 2 "options".');
+		throw new DeliverDesignError(
+			'flag-file must contain JSON with "question" and at least 2 "options".'
+		);
 	}
 	return {
 		question: parsed.question,
@@ -38,7 +41,7 @@ function runChecked(ctx: ExecContext, command: string, args: string[]): string {
 	ctx.log.push([command, ...args].join(' '));
 	const res = ctx.run(command, args, ctx.cwd);
 	if (res.status !== 0) {
-		throw new Error(`${command} ${args[0] ?? ''} failed: ${res.stderr || res.stdout}`);
+		throw new DeliverDesignError(`${command} ${args[0] ?? ''} failed: ${res.stderr || res.stdout}`);
 	}
 	return res.stdout;
 }

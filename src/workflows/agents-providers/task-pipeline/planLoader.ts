@@ -1,6 +1,7 @@
 // @harness-uid u_4fwudeq3lf
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
+import type { UntrustedValue } from '../../../core/agents-providers/projectAssistant.types';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import type { PipelineModuleContract, PipelinePlan } from './taskPipeline.types';
 
@@ -30,7 +31,7 @@ export async function loadPipelinePlan(planPath: string): Promise<PipelinePlan> 
 	return parsePipelinePlan(JSON.parse(raw));
 }
 
-export function parsePipelinePlan(input: unknown): PipelinePlan {
+export function parsePipelinePlan(input: UntrustedValue): PipelinePlan {
 	const parsed = rawPlanSchema.parse(input);
 	const idByNumber = new Map<number, string>();
 	const baseModules = parsed.contracts.map((item) => {

@@ -4,6 +4,7 @@ import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { siteMatchesHost } from '../../../utils/accounts-access/vaultPasswordPolicy';
 import type { CdpTargetDescriptor } from '../VaultCdpPasswordFillAdapter.types';
 import type { PendingCall } from './cdpClient.types';
+import { CdpClientError } from './CdpClientError';
 
 const debuggerProtocols = new Set(['http:', 'https:', 'ws:', 'wss:']);
 
@@ -125,9 +126,9 @@ async function discoverTargets(endpoint: URL): Promise<CdpTargetDescriptor[]> {
 			redirect: 'error',
 			signal: AbortSignal.timeout(5_000)
 		});
-		if (!response.ok) throw new Error();
+		if (!response.ok) throw new CdpClientError();
 		const targets: unknown = await response.json();
-		if (!Array.isArray(targets)) throw new Error();
+		if (!Array.isArray(targets)) throw new CdpClientError();
 		return targets as CdpTargetDescriptor[];
 	} catch {
 		throw new ExpectedCliError('Could not list tabs from CDP browser endpoint.');

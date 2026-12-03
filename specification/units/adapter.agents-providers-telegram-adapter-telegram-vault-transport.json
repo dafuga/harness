@@ -28,7 +28,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "TelegramAdapterError",
 				"type": "thrown"
 			}
 		],
@@ -58,6 +58,11 @@
 	"dependencies": [
 		{
 			"unit": "adapter.agents-providers-telegram",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-telegram-adapter-telegram-adapter-error",
 			"via": "import",
 			"origin": "derived"
 		},

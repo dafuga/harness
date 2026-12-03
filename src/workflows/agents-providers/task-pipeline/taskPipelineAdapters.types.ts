@@ -1,4 +1,5 @@
 // @harness-uid u_4q5vmvamjy
+import type { UntrustedValue } from '../../../core/agents-providers/projectAssistant.types';
 import type {
 	PipelineModuleStatus,
 	PipelinePlan,
@@ -117,3 +118,6 @@ export interface TrackerShowPayload {
 		readonly duration_ms?: number | null;
 	}[];
 }
+
+/** A raw SQLite row as read from the pipeline store. */
+export type PipelineRow = Record<string, UntrustedValue>;

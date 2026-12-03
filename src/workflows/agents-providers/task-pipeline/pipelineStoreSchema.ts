@@ -9,6 +9,7 @@ import type {
 	PipelineRunStatus,
 	RecordAttemptInput
 } from './taskPipeline.types';
+import type { PipelineRow } from './taskPipelineAdapters.types';
 
 const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS pipeline_runs (
@@ -91,7 +92,7 @@ export function insertPipelineAttempt(db: SqliteDatabase, input: RecordAttemptIn
 	);
 }
 
-export function mapRunRow(row: Record<string, unknown>): PipelineRunRecord {
+export function mapRunRow(row: PipelineRow): PipelineRunRecord {
 	return {
 		id: String(row.id),
 		feature: String(row.feature),
@@ -109,7 +110,7 @@ export function mapRunRow(row: Record<string, unknown>): PipelineRunRecord {
 	};
 }
 
-export function mapModuleRow(row: Record<string, unknown>): PipelineModuleRecord {
+export function mapModuleRow(row: PipelineRow): PipelineModuleRecord {
 	return {
 		runId: String(row.run_id),
 		moduleId: String(row.module_id),
@@ -125,7 +126,7 @@ export function mapModuleRow(row: Record<string, unknown>): PipelineModuleRecord
 	};
 }
 
-export function mapAttemptRow(row: Record<string, unknown>): PipelineAttemptRecord {
+export function mapAttemptRow(row: PipelineRow): PipelineAttemptRecord {
 	return {
 		id: Number(row.id),
 		runId: String(row.run_id),

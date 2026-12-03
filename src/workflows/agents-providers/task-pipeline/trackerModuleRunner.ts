@@ -2,6 +2,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { buildModulePrompt, capText } from './escalationPolicy';
+import { PipelineError } from './PipelineError';
 import type {
 	ModuleExecutionInput,
 	ModuleExecutionResult,
@@ -72,7 +73,7 @@ async function createAndLaunchChild(
 	const { stdout } = await execFileAsync('tracker', addArgs, { cwd: root, timeout: 30_000 });
 	const created = JSON.parse(stdout) as { id?: string; item?: { id?: string } };
 	const childId = created.id ?? created.item?.id;
-	if (!childId) throw new Error('tracker add did not return a child item id');
+	if (!childId) throw new PipelineError('tracker add did not return a child item id');
 	await execFileAsync(
 		'tracker',
 		[
