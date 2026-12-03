@@ -2753,7 +2753,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.64655045,
   "inventoryMinutes": 0.019082567366666664,
   "taskBuild": {
