@@ -2,7 +2,7 @@
 	"name": "build-plan-small-crop-view",
 	"goal": "A small crop is shown to the plan reviewer enlarged, and the reviewer is told so",
 	"createdAt": "2026-12-03T09:31:49.493Z",
-	"updatedAt": "2026-12-03T09:34:38.021Z",
+	"updatedAt": "2026-12-03T09:55:40.538Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:51:00.679Z",
+			"evidence": "f9caeac6f: bun x vitest run test/build-command.test.ts fails: expected { size: [ 60, 8 ], …(2) } to deeply equal { Object (size, enlarged, ...) } (the reviewer's jpg of the Send progress bar is the crop's own 60 by 8 px, its row has no enlarged mark)"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:55:08.714Z",
+			"evidence": "56944d69f: designPlanPictures.ts enlarges the reviewer's copy of a crop under 128 px on its short side by a whole number (at most 8 times and 800 px on the long side) with unsmoothed pixels, stepping down one factor at a time under the byte limit; reviewDesignCrops.ts marks the row enlarged N and adds one prompt sentence. Saved crops are unchanged."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:55:40.538Z",
+			"evidence": "56944d69f: bun x vitest run test/build-command.test.ts passes, 3 of 3 (loop record green: passed). The reviewer's jpg of the 60 by 8 Send progress bar is 480 by 64, its row says enlarged 8, the saved crop is still 60 by 8."
 		},
 		{
 			"id": "siblings",
