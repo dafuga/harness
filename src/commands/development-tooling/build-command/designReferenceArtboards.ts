@@ -110,20 +110,25 @@ export async function referencePrompt(
 		.join('\n\n');
 }
 
-/** What every drawn artboard must be, whatever it is drawn from, with the project's tokens. */
+/**
+ * What every drawn artboard must be, whatever it is drawn from. Its colours are tokens it
+ * defines after the project's, unless `written` tells of tokens the tool writes into it.
+ */
 export async function artboardRules(
 	root: string,
 	layout: ReferenceLayout,
-	box: string
+	box: string,
+	written?: string
 ): Promise<string[]> {
-	const tokens = await projectTokens(root);
+	const tokens = written ? '' : await projectTokens(root);
 	return [
 		'Draw every icon as an inline SVG shape, never as an empty box. Leave at least 6px between a chip or badge and the text beside it. Lay rows out in normal flow or flex, never at fixed top offsets or heights, so no text is drawn over another or cut off.',
 		'The artboard is one complete HTML document with <meta name="artboard-size" content="' +
 			box +
 			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',
 		'Forbidden: script, link, frame, iframe, object, embed, form, meta refresh, on* handler attributes and any external URL. Keep it under 200 KB.',
-		'Define colour tokens on :root, override them under :root[data-theme="dark"], and use var(--token) for every colour.',
+		written ??
+			'Define colour tokens on :root, override them under :root[data-theme="dark"], and use var(--token) for every colour.',
 		...(tokens
 			? [
 					'Project design tokens; reuse these names and values (dark is the default theme):\n' +

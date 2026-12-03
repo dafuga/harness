@@ -23,6 +23,11 @@ export interface StyledSources {
 	content: { path: string; sha256: string }[];
 	inventory: ContentInventory;
 	scores: Partial<Record<ReferenceLayout, StyleScores>>;
+	/**
+	 * Where the colour tokens both layouts share came from, and how many there are: the saved
+	 * style designs, or the desktop drawing when only pictures set the style.
+	 */
+	tokens?: { from: 'style designs' | 'desktop drawing'; names: number };
 }
 
 /** The artboards of a styled drawing with what they were made from. */

@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-token-colours",
 	"goal": "harness design page gives desktop and phone of one page the same colours: one token block from the style designs, written by the tool, and no colour written outside it",
 	"createdAt": "2026-12-03T12:20:16.175Z",
-	"updatedAt": "2026-12-03T12:20:16.175Z",
+	"updatedAt": "2026-12-03T12:50:22.828Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,17 +13,23 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:49:05.161Z",
+			"evidence": "Pilot run 124: HubProjectsPage Desktop.html defines --hx-color-primary #755200 (brown button) and Phone.html #f3c33b (yellow button): each model wrote its own :root tokens, picking between the project's values and the style designs' (the ten saved Hub artboards themselves hold three primary values). Expected: both layouts of one page carry one token block taken from the style designs and written by the tool, and a drawing that redefines a token or writes a colour out fails its check."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:49:39.192Z",
+			"evidence": "test/design-references.test.ts missed it: the saved fixture design held one --paper token and a literal card colour, the fake provider wrote the same literals for both layouts, and the styled cases compared only flat fills per layout (style score), never one layout's colours with the other's nor where a colour was written. Reusable change: the saved fixture design and the fake drawings hold colours as :root tokens, the fake logs whether it was told the tool writes the tokens, and a TokensPage case has Sonnet redefine the primary token on desktop and write the button colour out on phone; both cases assert the token block written into the artboards."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:50:22.828Z",
+			"evidence": "At df7117dbe: harness resources run --priority agent-test --cpus 2 --memory-mib 4096 -- bunx vitest run test/design-references.test.ts -t \"colour tokens|look from style pictures\" fails 2 of 2: expected [ 'content sonnet passed', …(2) ] to deeply equal [ 'content sonnet passed', …(4) ] (both Sonnet slips passed), and the phone was never given the desktop's tokens."
 		},
 		{
 			"id": "implement",

@@ -1,8 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
 import { artboardRules, pictureOrder } from './designReferenceArtboards';
-import type { ReferenceLayout, ReferencePicture } from './designReferenceArtboards.types';
-import type { ContentInventory, ContentItem } from './designContentInventory.types';
+import type { ReferencePicture } from './designReferenceArtboards.types';
+import type { ContentItem, StyleRequest } from './designContentInventory.types';
+import { tokenRule } from './designTokenColours';
 import type { ContentFile } from './designStyleInputs.types';
 
 export const contentInventory = z.object({
@@ -54,9 +55,9 @@ export async function stylePrompt(
 	root: string,
 	target: string,
 	pictures: ReferencePicture[],
-	asked: { layout: ReferenceLayout; width: number; inventory: ContentInventory; fills: string[] }
+	asked: StyleRequest
 ): Promise<string> {
-	const { layout, width, inventory, fills } = asked;
+	const { layout, width, inventory, fills, tokens } = asked;
 	const item = ({ kind, text, group, note }: ContentItem, i: number) =>
 		[i + 1 + '. [' + kind + '] ' + text, note && '— ' + note, group && '(in: ' + group + ')']
 			.filter(Boolean)
@@ -80,7 +81,9 @@ export async function stylePrompt(
 			'Measured on the style pictures, their largest flat colours by share of area: ' +
 				fills.join('; ') +
 				'. Use these colours for the same surfaces; every large surface, the backdrop behind a dialog included, takes one of them.',
-		...(await artboardRules(root, layout, width + 'xHEIGHT'))
+		...(await artboardRules(root, layout, width + 'xHEIGHT', tokens && tokenRule(tokens))),
+		!tokens &&
+			'Write colour values only in those :root token rules: the other layout is given the same tokens.'
 	]);
 }
 
