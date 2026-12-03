@@ -1,0 +1,67 @@
+{
+	"name": "ex5yh1-design-change-stale",
+	"goal": "A change record whose artboards were drawn again reaches neither the design review nor the approval lineage",
+	"createdAt": "2026-12-03T14:04:00.819Z",
+	"updatedAt": "2026-12-03T14:56:06.847Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T14:53:14.023Z",
+			"evidence": "A change record (designs/<canvas>/change.json) outlives its drawing: once the artboards are drawn again, design attach still links its old | new pictures and the approval still records its change."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T14:53:50.666Z",
+			"evidence": "test/design-change.test.ts never replaced the artboards after a change run: keepsLineage approves only the change run's own commit. Case forgetsReplacedChange added in test/support/design-change-edge-cases.ts."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T14:54:26.341Z",
+			"evidence": "ff0e5adce, test/design-change.test.ts: expected [ …(3) ] to deeply equal [] (three stale old | new links)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T14:55:02.575Z",
+			"evidence": "32fb9214c: change.json names each drawn artboard with its SHA-256; attach and the approval lineage use the record only while all match. 0388d0af6: no change key without a change."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T14:56:06.847Z",
+			"evidence": "0388d0af6: the unchanged test/design-change.test.ts passes, 6 of 6."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
