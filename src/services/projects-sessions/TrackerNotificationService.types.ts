@@ -7,10 +7,10 @@ export interface TrackerDestination {
 	id: string;
 }
 
-export interface TrackerItemCallback extends TrackerDestination {
-	node: string;
-	legacyTarget?: string;
-}
+export type TrackerItemCallback = { node: string } & (
+	| (TrackerDestination & { legacyTarget?: string })
+	| { kind: 'unlisted-url' }
+);
 
 export interface TrackerNotificationItem {
 	id: string;
@@ -149,6 +149,7 @@ export interface TrackerNotificationOptions {
 	destinations: TrackerNotificationDestinations;
 	now: () => number;
 	role: 'hub' | 'spoke';
+	onCallbackSkipped?(row: { itemId: string; key: string; reason: string }, now: number): void;
 	chiefOfStaff?: TrackerDestination;
 	scheduledReminders?: TrackerDestination;
 	scheduledOnly?: boolean;

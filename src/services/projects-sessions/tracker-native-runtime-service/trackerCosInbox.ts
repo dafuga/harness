@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 export const missingTrackedGithubItemKind = 'missing-tracked-github-item';
+export const trackerCallbackSkipKind = 'callback-skipped';
 
 /** What a script or session sent to Chief of Staff itself, as opposed to a session-health check. */
 export const trackerCosInboxKinds: ReadonlySet<string> = new Set([
@@ -7,7 +8,8 @@ export const trackerCosInboxKinds: ReadonlySet<string> = new Set([
 	'urgent-alert',
 	'flag-refused',
 	'cos-message',
-	missingTrackedGithubItemKind
+	missingTrackedGithubItemKind,
+	trackerCallbackSkipKind
 ]);
 
 /** How long a message stays in the inbox when its item is finished or unknown. */

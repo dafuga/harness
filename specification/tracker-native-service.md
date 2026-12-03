@@ -128,6 +128,11 @@ operator verifies the stopped database and chooses a rollback.
   The foreground
   supervisor runs the durable notification tick and transmits a stable
   `Idempotency-Key`. The receiver must honor that key across retries.
+  When the callback's owning node sees a completion or resolution for an
+  item URL outside its `itemCallbacks` allowlist, it sends no request. It
+  records the skipped delivery and adds a note and `tracker needs-attention`
+  entry without exposing the URL in the diagnostic. The item keeps its
+  current status. Adding the URL later applies to future callback events.
   The target owner must reconcile migrated callback mappings and pending
   delivery receipts before enabling sending. A `{ "script": "/absolute/path" }`
   target runs that fixed file with no arguments, the delivery JSON on stdin

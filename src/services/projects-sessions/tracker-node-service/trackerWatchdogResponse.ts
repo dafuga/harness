@@ -1,6 +1,7 @@
 // @harness-uid u_gvqtr5mdwv
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import { cosReceiptReference } from '../tracker-native-runtime-service/trackerHostCos';
+import { trackerCallbackSkipAlerts } from '../tracker-native-runtime-service/trackerHostWatchdogState';
 
 export function trackerWatchdogResponse(
 	request: Request,
@@ -14,7 +15,8 @@ export function trackerWatchdogResponse(
 			? Response.json({ receipt, acknowledged: true })
 			: Response.json({ error: 'unknown watchdog receipt' }, { status: 404 });
 	}
-	const alerts = runtime.watchdog?.alerts() ?? [];
+	const alerts =
+		runtime.watchdog?.alerts() ?? trackerCallbackSkipAlerts(runtime.store, runtime.now());
 	return Response.json(
 		path === '/needs-attention'
 			? alerts
