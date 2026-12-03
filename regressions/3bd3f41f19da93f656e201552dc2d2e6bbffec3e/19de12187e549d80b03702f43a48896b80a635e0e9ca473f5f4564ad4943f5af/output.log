@@ -1,0 +1,12 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/44385bd3764b6c9415f5eeb0bc69357ec4f517fd52d8853cc19ff7ba494b57be/tmp-icons/harness-snapshot-txQqOm/source
+
+ ✓ test/adapters/agents-providers/task-process-start.test.ts (3 tests) 212ms
+ ✓ test/commands/build-command/build-part-start.test.ts (2 tests) 124ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  17:10:29
+   Duration  12.97s (transform 2.45s, setup 556ms, collect 4.04s, tests 336ms, environment 1ms, prepare 150ms)
+
