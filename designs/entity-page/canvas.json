@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "EntityPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "EntityPage: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Alpha activity entity page: phone"
+		}
+	]
+}
