@@ -18,6 +18,18 @@ const works = (calls: string[]) =>
 	calls.filter((call) => call.startsWith('work')).map((call) => call.split(' ')[2]);
 
 describe('bottom-up task build', () => {
+	test('a parent task is queued with the props its landed children declare', async () => {
+		const fake = fakePorts();
+		await run(receiptFixture(), fake);
+		const brief = (id: string) =>
+			String(fake.added.find((input) => String(input.id).endsWith(id))?.instructions);
+		// Pill lands in the first wave, so the List row brief of the next wave can quote it.
+		expect(brief('-list-row')).toContain(
+			'$props(); // packages/hub/src/components/shared-primitives/Pill.svelte'
+		);
+		expect(brief('-pill')).toContain('Composes: none');
+	});
+
 	test('every part gets its own contract, Haiku code turn and tester, leaves first', async () => {
 		const fake = fakePorts();
 		const { result, saved, stages } = await run(receiptFixture(), fake);
