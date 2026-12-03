@@ -4,6 +4,7 @@ import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { runCommand } from '../../support/cli';
+import { syntheticPng } from '../../support/syntheticPng';
 import { createTempDirectory } from '../../support/temporary';
 import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
 
@@ -34,6 +35,7 @@ async function planRepo() {
 		mkdirSync(join(root, folder), { recursive: true });
 	writeFileSync(join(root, 'designs/pages/HubListsPage.json'), JSON.stringify(approved));
 	writeFileSync(join(root, plan.folder, 'run.json'), JSON.stringify({ result }));
+	writeFileSync(join(root, plan.folder, 'shared-1.png'), syntheticPng(31, 29));
 	writeFileSync(join(root, 'bin/tracker'), tracker, { mode: 0o755 });
 	git('init', '-q', '-b', 'main');
 	git('config', 'user.name', 'Harness Fixture');
@@ -112,6 +114,12 @@ describe('harness build continue on a build of selected parts', () => {
 			taskBuild: { selected: ['Pill'], concurrency: 3 }
 		});
 		expect(stored()).toEqual(resumed);
+		// The MOCK build ends with its sheet too: the PNG beside the tester's folder, or the reason
+		// a computer without the browser gave. Either is in the receipt; neither changed the verdict.
+		const sheet = /\.cache\/harness\/part-tester\/HubListsPage\/run-test\/sheet\.png$/;
+		expect([{ path: expect.stringMatching(sheet) }, { reason: expect.any(String) }]).toContainEqual(
+			resumed.taskBuild.sheet
+		);
 		// Nothing was registered or landed for the parts left out: the source branch did not move.
 		expect(git('rev-parse', 'HEAD')).toBe(head);
 		const rest = resumed.taskBuild.parts.slice(1) as { module?: string; stages: unknown[] }[];
