@@ -82,7 +82,7 @@ function renderNativeTrackerItemOrReport(
 		return;
 	}
 	const rendered =
-		formatNativeTrackerInspection(command, data as NativeTrackerInspection) ??
+		formatNativeTrackerInspection(command, data as NativeTrackerInspection, first) ??
 		formatNativeTrackerRunRead(command, data as NativeTrackerRunRead);
 	const item = data as NativeTrackerItem;
 	console.log(

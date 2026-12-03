@@ -66,6 +66,16 @@ export class TrackerOutgoingDraftRepository {
 		return row ? readDraft(row as TrackerOutgoingDraftRow) : undefined;
 	}
 
+	findByPrefix(prefix: string, by?: string): TrackerOutgoingDraft[] {
+		const rows = this.database
+			.prepare(
+				`SELECT ${fields} FROM outgoing_drafts WHERE id LIKE ? AND (? IS NULL OR by = ?)
+				ORDER BY at DESC, id DESC LIMIT 2`
+			)
+			.all(`${prefix}%`, by ?? null, by ?? null) as TrackerOutgoingDraftRow[];
+		return rows.map(readDraft);
+	}
+
 	list(conversationId: string, limit = 100, by?: string): TrackerOutgoingDraft[] {
 		const rows = this.database
 			.prepare(

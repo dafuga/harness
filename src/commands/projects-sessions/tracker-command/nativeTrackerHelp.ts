@@ -12,7 +12,7 @@ export function wantsNativeTrackerHelp(args: string[]): boolean {
 export function printNativeTrackerHelp(): number {
 	console.log(
 		`Usage: tracker <command> [arguments] [--json]\nNative commands: ${nativeTrackerCommands}\n` +
-			'Drafts: draft create <json-file> | draft list\n' +
+			'Drafts: draft create <json-file> | draft list | draft show <id> | draft discard <id>\n' +
 			'Local: claim <item> <path...>, land <item> <PR> [--reconcile], instructions [--check] [file...]\n' +
 			'Launch: launch <id> [--force] [--context-limit <tokens|default>], unlaunch <id> [--never], launch on <id>\n' +
 			'Update: update <id> [--context-limit <tokens|default>] (maximum 200000)\n' +

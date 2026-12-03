@@ -2,6 +2,7 @@
 import type { TrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream.types';
 import type { TrackerItemMatch } from '../../../utils/projects-sessions/checkTrackerItem.types';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
+import type { TrackerOutgoingDraft } from '../../../repositories/projects-sessions/TrackerOutgoingDraftRepository.types';
 import type { TrackerAdapterPollResult } from '../../../services/projects-sessions/TrackerAdapterPollService.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import type {
@@ -179,3 +180,17 @@ export type NativeTrackerRunRead =
 	| NativeTrackerListedRun[]
 	| NativeTrackerRunReport
 	| NativeTrackerPick;
+
+export interface NativeTrackerDraftSummary {
+	id: string;
+	itemId: string;
+	channel: string;
+	status: string;
+	delivery: string;
+	revision: number;
+}
+
+export type NativeTrackerDraftResponse =
+	| TrackerOutgoingDraft
+	| NativeTrackerDraftSummary
+	| NativeTrackerDraftSummary[];
