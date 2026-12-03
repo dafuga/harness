@@ -5,9 +5,9 @@ import type { TaskRun } from './buildTaskRun.types';
 /** How the failed row of an existing component that is not the design's starts. */
 export const differsSeen = 'existing component differs from the design';
 
-/** The existing component in words: its unit when the plan named one, and its file. */
+/** The existing component in words: its file, and the earlier page's layout the plan matched. */
 const named = (part: BuildPart) =>
-	part.existing?.unit ? `unit ${part.existing.unit} (${part.target})` : part.target;
+	part.existing?.match ? `${part.target} (the ${part.existing.match} layout)` : part.target;
 
 /**
  * An existing component is not built: no task is queued and no worker is paid. The build wires

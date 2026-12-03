@@ -35,7 +35,7 @@ const ran = z.object({
 const part = z.object({
 	name: z.string(),
 	kind: z.enum(['layout', 'component', 'section', 'page']),
-	existing: z.object({ unit: z.string().optional(), unchanged: z.boolean() }).optional(),
+	existing: z.object({ match: z.string().optional() }).optional(),
 	component: z.string(),
 	description: z.string(),
 	image: z.string().nullable().optional(),

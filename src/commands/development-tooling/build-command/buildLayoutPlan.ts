@@ -1,54 +1,110 @@
 // @harness-uid u_kw7hf3onif
+import { posix } from 'node:path';
 import { z } from 'zod';
-import type { PartExisting, PlanLayout, PlanReuse } from './buildLayout.types';
-import type { BuildPart, BuildPartKind, PlanPart } from './buildTask.types';
+import type { BuildPart, PlanPart, PublishedPlan } from './buildTask.types';
 
 /**
- * The one reader of what a plan says of layout parts and of reuse. ASSUMED shape, to be aligned
- * with the plan side (peer item bwstjg): a plan part carries `kind: 'layout'` when it is a
- * shared layout part, and `reuse: { unit, source, unchanged }` when its crop is mapped to an
- * existing component. To rename a field or the word, change `planLayoutFields`, `layoutWord`
- * and the two readers below; `PlanLayout` and `PlanReuse` in `buildLayout.types.ts` follow.
+ * The one reader of what a plan says of shared layout parts: the rows of its `result.layout`
+ * (plan side: peer item bwstjg, PR #829). Each row names the layout component every page shares
+ * (`id`), what to do with it (`decision`: reuse, adapt or new), where an existing one is
+ * (`source`, or `designMatch` as `Page/Id` for one an earlier page's plan has), and whether it
+ * is only drawn behind this page (`backdrop`).
  */
 export const layoutWord = 'layout';
 
-/** The fields a published plan's part is parsed with, beside those the plan always had. */
-export const planLayoutFields = {
-	kind: z.string().optional(),
-	reuse: z
-		.object({ unit: z.string().min(1), source: z.string().min(1), unchanged: z.boolean() })
-		.nullish()
-};
+const gone = (value: string | null | undefined) => value ?? undefined;
 
-/** Pure: the plan calls the part a shared layout part. */
-export const isLayoutPart = (part: PlanLayout) => part.kind === layoutWord;
-
-/** Pure: the existing component the plan maps the part's crop to, when it names one. */
-export const planReuse = (part: PlanLayout): PlanReuse | undefined => part.reuse ?? undefined;
+/** One row of a plan run's `result.layout`, as the plan publishes it. */
+export const layoutPlanPart = z.object({
+	id: z.string().min(1),
+	layoutRole: z.string(),
+	kind: z.literal(layoutWord),
+	name: z.string().min(1),
+	description: z.string(),
+	usedBy: z.array(z.string()),
+	decision: z.string(),
+	designMatch: z.string().nullish().transform(gone),
+	source: z.string().nullish().transform(gone),
+	elementId: z.string().optional(),
+	backdrop: z.boolean().optional(),
+	image: z.string().nullish()
+});
 
 /**
  * The folder of a project's shared layout components. The taxonomy in `harness.groups.json` has
  * no group for an app's shell; until one is decided they stand in the closest existing shared
- * folder, where the Hub's own frame (HubFrame.svelte) already is.
+ * folder, where the Hub's own frame (HubFrame.svelte) already is. A layout part's file is named
+ * by its id, so every page's plan reaches the same one.
  */
 export const layoutFolder = 'shared-primitives';
 
-/** Pure: the build kind of a plan part listed as shared or as a section. */
-export const sharedKind = (part: PlanLayout, listed: BuildPartKind): BuildPartKind =>
-	isLayoutPart(part) ? 'layout' : listed;
+/** Pure: the plan calls the part a shared layout part. */
+export const isLayoutPart = (part: Pick<PlanPart, 'kind'>) => part.kind === layoutWord;
 
 /**
- * Pure: a part the build does not build. A part with a reuse record stands where the existing
- * component is and takes its unit; a layout part whose file is already in the tree, built for an
- * earlier page, is that component. Either is judged against its crop as it is. Any other part is
+ * Pure: the plan with its layout rows among its shared parts, first, so every reader of the
+ * plan's parts (order, rows, crops, briefs, the sheet) meets them as parts of the layout kind.
+ * A part drawn behind this page only is no child of the page: nothing here uses it. A plan
+ * without layout rows, or one already read, is returned as it is.
+ */
+export function withLayoutParts(plan: PublishedPlan): PublishedPlan {
+	if (!plan.layout?.length) return plan;
+	const parts = plan.layout.map(
+		(row): PlanPart => ({ ...row, kind: layoutWord, usedBy: row.backdrop ? [] : row.usedBy })
+	);
+	return { ...plan, layout: undefined, shared: [...parts, ...plan.shared] };
+}
+
+/**
+ * Pure: the plan as the judge fixes rows from it: with its layout parts, less those drawn
+ * behind this page only. Their crop shows them under the page's scrim, so they are judged
+ * where a page draws them as its own.
+ */
+export function judgedPlan(plan: PublishedPlan): PublishedPlan {
+	const read = withLayoutParts(plan);
+	return { ...read, shared: read.shared.filter((part) => !part.backdrop) };
+}
+
+const first = (row: PlanPart, target: string) => {
+	const [page] = (row.designMatch ?? '').split('/');
+	const whose = page ? `of ${page} (${row.designMatch})` : 'an earlier page built';
+	const cure = page
+		? `build ${page} layout first (harness build page ${page})`
+		: 'build the page that shows it first, or plan this page again (harness plan page)';
+	return `The plan uses the shared ${row.name} layout ${whose}, but ${target} is not in this checkout: ${cure}. This build makes no second copy of it.`;
+};
+
+const adapts = (row: PlanPart, target: string) =>
+	`The plan adapts the shared ${row.name} layout at ${target}; a layout every page uses changes only with a change plan of its own. Plan it as reuse or new (harness plan page).`;
+
+/** Where a layout part is: the plan's `source`, or under the id an earlier page's plan gave it. */
+function layoutTarget(part: BuildPart, row: PlanPart): string {
+	const match = row.designMatch?.split('/').at(-1);
+	const named = match ? posix.join(posix.dirname(part.target), `${match}.svelte`) : part.target;
+	return row.source ?? named;
+}
+
+/**
+ * Pure: what the build does with a layout part. One that is already in the tree (at the plan's
+ * `source`, or under its id where an earlier page's build put it) is never built again: it is
+ * judged against this page's crop as it is, or, drawn behind this page only, taken as it is. One
+ * the plan reuses that is not there stops as a contract defect naming the page to build first;
+ * so does one drawn only behind this page, and one the plan adapts: a shared layout changes
+ * with a change plan of its own. Only a new one that is nowhere is built. Other parts are
  * returned unchanged.
  */
-export function existingPart(part: BuildPart, plan: PlanPart, exists: boolean): BuildPart {
-	const reuse = planReuse(plan);
-	const found: PartExisting | undefined =
-		part.kind === 'layout' && exists ? { unchanged: true } : undefined;
-	const existing = reuse ? { unit: reuse.unit, unchanged: reuse.unchanged } : found;
-	if (!existing) return part;
-	const where = reuse ? { target: reuse.source, module: reuse.unit } : {};
-	return { ...part, ...where, existing, reused: false };
+export function layoutPart(
+	part: BuildPart,
+	row: PlanPart,
+	exists: (path: string) => boolean
+): BuildPart {
+	if (part.kind !== 'layout') return part;
+	const placed = { ...part, target: layoutTarget(part, row), reused: false };
+	if (row.decision === 'adapt') return { ...placed, refusal: adapts(row, placed.target) };
+	if (exists(placed.target)) {
+		const existing = row.designMatch ? { match: row.designMatch } : {};
+		return row.backdrop ? { ...placed, reused: true } : { ...placed, existing };
+	}
+	const waits = row.decision === 'reuse' || row.backdrop;
+	return waits ? { ...placed, refusal: first(row, placed.target) } : part;
 }

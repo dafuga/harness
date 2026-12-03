@@ -10,6 +10,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import { contractBlock } from './buildLookGate';
 import { partFactFiles } from './buildPartFacts';
 import { withCrops } from './buildPartCrops';
+import { judgedPlan } from './buildLayoutPlan';
 import { withDesignLooks } from './buildPartLooks';
 import { buildPartRows } from './buildPartRows';
 import { withUnshownUses } from './buildPartUses';
@@ -61,12 +62,14 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
  */
 export async function fixBuildJudge(
 	root: string,
-	plan: PublishedPlan,
+	saved: PublishedPlan,
 	env = process.env,
 	target?: string
 ): Promise<BuildJudge | undefined> {
 	// The tester's files live in the built project; a project without them keeps its own tests.
 	if (!existsSync(join(root, partTesterFolder))) return undefined;
+	// The shared layout parts are judged with the rest, less those drawn behind this page only.
+	const plan = judgedPlan(saved);
 	const crops = await planJson(root, plan, 'check.json', check);
 	const tree = await planJson(root, plan, 'elements.json', elements);
 	if (!crops || !tree) return undefined;

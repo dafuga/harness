@@ -7,7 +7,7 @@ import type {
 	PlanChangeRow
 } from './buildChange.types';
 import type { PartScaffoldShape } from './buildPartScaffold.types';
-import type { LayoutPort, PartLayout, PlanLayout } from './buildLayout.types';
+import type { LayoutPort, PartLayout, PlanLayout, PlanLayouts } from './buildLayout.types';
 import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
 import type { BuildCause, BuildPartKind } from './buildPartKind.types';
 import type { JudgedPartRows } from './buildPartUses.types';
@@ -24,7 +24,7 @@ export interface PlanPart extends PlanChange, PlanLayout {
 }
 
 /** The newest published `harness plan` run for one approved design. */
-export interface PublishedPlan {
+export interface PublishedPlan extends PlanLayouts {
 	name: string;
 	folder: string;
 	designRevision: string;

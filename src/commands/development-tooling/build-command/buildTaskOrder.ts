@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { changedParts } from './buildChangeParts';
 import { rowsOnParts } from './buildChangeRows';
-import { existingPart, layoutFolder, sharedKind } from './buildLayoutPlan';
+import { isLayoutPart, layoutFolder, layoutPart, withLayoutParts } from './buildLayoutPlan';
 import { selectedParts } from './buildTaskSelect';
 import type {
 	BuildCoder,
@@ -32,7 +32,7 @@ export function newTaskBuild(
 	coder: BuildCoder
 ): TaskBuild {
 	const { exists, blob, testsOf, parts: selection, ...model } = coder;
-	const plan = rowsOnParts(saved);
+	const plan = rowsOnParts(withLayoutParts(saved));
 	const own = plan.main.find((part) => part.name === plan.name);
 	const page: PlanPart = own ?? {
 		name: plan.name,
@@ -41,8 +41,8 @@ export function newTaskBuild(
 	};
 	const sections = plan.main.filter((part) => part !== own);
 	const kinds = new Map<PlanPart, BuildPartKind>([
-		...plan.shared.map((part) => [part, sharedKind(part, 'component')] as const),
-		...sections.map((part) => [part, sharedKind(part, 'section')] as const),
+		...plan.shared.map((part) => [part, isLayoutPart(part) ? 'layout' : 'component'] as const),
+		...sections.map((part) => [part, 'section'] as const),
 		[page, 'page']
 	]);
 	const all = [...kinds.keys()];
@@ -70,14 +70,16 @@ export function newTaskBuild(
 function componentName(plan: PublishedPlan, part: PlanPart, kind: BuildPartKind) {
 	if (kind === 'page') return plan.name;
 	// A variant of a shared unit is built under its own name, beside the unit it leaves alone.
-	if (kind === 'component' || kind === 'layout') return pascal(part.variant ?? part.name);
+	// A layout part is the one component of its id, whatever a page's plan calls it.
+	if (kind === 'layout') return part.id ?? pascal(part.name);
+	if (kind === 'component') return pascal(part.variant ?? part.name);
 	return plan.name.replace(/Page$/, '') + pascal(part.name);
 }
 
 /**
  * Shared components go to shared-primitives, layout parts to the shared layout folder, sections
- * beside the feature, the page to its route. A part the plan maps to an existing component, or
- * a layout part an earlier page built, stands where that component is and is not built again.
+ * beside the feature, the page to its route. A layout part that is already in the tree stands
+ * where it is and is not built again.
  */
 function buildPart(place: Place, part: PlanPart, kind: BuildPartKind, uses: PlanPart[]): BuildPart {
 	const { item, plan, target } = place;
@@ -106,7 +108,7 @@ function buildPart(place: Place, part: PlanPart, kind: BuildPartKind, uses: Plan
 		reused: kind === 'component' && place.exists(file.target),
 		stages: []
 	};
-	return existingPart(built, part, place.exists(file.target));
+	return layoutPart(built, part, place.exists);
 }
 
 /** Depth-first post-order: a part follows everything it composes; a cycle is cut where it closes. */

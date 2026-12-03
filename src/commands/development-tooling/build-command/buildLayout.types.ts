@@ -1,35 +1,38 @@
 // @harness-uid u_kw7hf3onif
-import type { BuildPart, TaskBuild } from './buildTask.types';
+import type { BuildPart, PlanPart, TaskBuild } from './buildTask.types';
 
 /**
- * ASSUMED plan shape (the plan side, peer item bwstjg, has not fixed the names): the existing
- * component a plan part's crop is mapped to, in place of a new one. Read only in
+ * What a plan says of one shared layout part, beside what every plan part has: a row of the
+ * plan run's `result.layout` (plan side: peer item bwstjg, PR #829). Read only in
  * `buildLayoutPlan.ts`.
  */
-export interface PlanReuse {
-	/** The registered unit id of the existing component. */
-	unit: string;
-	/** Its source file, relative to the repository. */
-	source: string;
-	/** The plan expects the component to match the design as it is. */
-	unchanged: boolean;
-}
-
-/** ASSUMED plan shape: what a plan part may say beside its name: its kind, and what it reuses. */
 export interface PlanLayout {
-	/** `layout` for a shared layout part (sidebar, top bar, page header, dialog frame, tab bar). */
+	/** The layout component every page shares: Sidebar, TopBar, PageHeader, DialogFrame, AppShell or PhoneTabBar. */
+	id?: string;
+	/** Its role in the app's shell, such as `sidebar` or `dialog-frame`. */
+	layoutRole?: string;
+	/** `layout` on a layout part. */
 	kind?: string;
-	reuse?: PlanReuse | null;
+	/** The same layout component in an earlier page's plan, as `Page/Id`. */
+	designMatch?: string;
+	/** The design element the part is cropped at. */
+	elementId?: string;
+	/** Drawn behind this page only, as the app behind a dialog: a landmark of another page. */
+	backdrop?: boolean;
 }
 
-/** An existing component the build uses as it is: no task writes it, the tester judges it. */
+/** A plan's own list of shared layout parts; absent in a plan from before layout parts. */
+export interface PlanLayouts {
+	layout?: PlanPart[];
+}
+
+/** An existing layout component the build uses as it is: no task writes it, the tester judges it. */
 export interface PartExisting {
-	/** Its registered unit; absent when only its file was found in the tree. */
-	unit?: string;
-	unchanged: boolean;
+	/** The earlier page's layout the plan matched it to, as `Page/Id`. */
+	match?: string;
 }
 
-/** What a part of the layout kind or with a reuse record adds to a build's part. */
+/** What a part of the layout kind adds to a build's part. */
 export interface PartLayout {
 	existing?: PartExisting;
 }

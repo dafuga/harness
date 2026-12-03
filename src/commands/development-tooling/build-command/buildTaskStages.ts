@@ -100,8 +100,9 @@ function newRun(
 /** Before the first wave: the feature, every unregistered target in one commit, unlanded parts. */
 async function prepare(run: TaskRun, scope: BuildPart[]) {
 	const { receipt, build, plan, ports } = run;
-	// An existing component is no target of this build: nothing is registered or written for it.
-	const pending = scope.filter((part) => !part.reused && !part.module && !part.existing);
+	// An existing layout component, or one this build may not make, is no target: nothing is written.
+	const held = (part: BuildPart) => part.existing ?? (part.kind === 'layout' && part.refusal);
+	const pending = scope.filter((part) => !part.reused && !part.module && !held(part));
 	const started = ports.now();
 	receipt.status = 'registering-target';
 	try {
