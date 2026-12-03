@@ -78,9 +78,7 @@ export class TrackerSupervisorService {
 		const chiefMessages = chiefMessageWorker(this.runtime);
 		const ticks = {
 			...ignoreExpiryWorker(this.runtime),
-			...(role === 'hub' && {
-				'dependency-release': async () => releaseTrackerDependencies(store)
-			}),
+			...dependencyReleaseWorker(this.runtime),
 			...chiefReviewWorker(this.runtime),
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
