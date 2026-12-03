@@ -38,6 +38,12 @@ export const installCheckDependencies = {
 	timeoutMs: 600_000
 };
 
+export const installCheckChromium = {
+	id: 'setup:chromium',
+	command: ['node', 'node_modules/@playwright/test/cli.js', 'install', 'chromium'],
+	timeoutMs: 600_000
+};
+
 export async function checkPlan(candidate: CandidateTree, release: boolean): Promise<CheckPlan> {
 	if (release) return broadPlan('release');
 	try {
