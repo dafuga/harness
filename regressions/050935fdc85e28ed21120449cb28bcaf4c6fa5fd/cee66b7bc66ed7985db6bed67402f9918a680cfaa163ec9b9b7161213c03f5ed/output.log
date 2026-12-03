@@ -1,0 +1,39 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp-abort/harness-snapshot-EYtZa9/source
+
+ ❯ test/design-references.test.ts (10 tests | 1 failed) 96378ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first  7574ms
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  7150ms
+   ✓ harness design page climbs when a region of the drawing differs from its reference  6611ms
+   ✓ harness design page climbs when text runs out of its box  5194ms
+   ✓ harness design page takes the look from style pictures and only the content from the old screen  7332ms
+   ✓ harness design page takes its style from the approved designs saved in designs/pages  6393ms
+   ✓ harness design page refuses a wrong reference, style, content or model before any model call  26894ms
+   ✓ harness design page counts a call limit from when the model starts, not while the call is queued  20241ms
+   ✓ harness design page tries no dearer model when a call never starts  4283ms
+   × harness design page prints a blocked receipt as JSON when no drawing is made 4701ms
+     → Unexpected end of JSON input
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page prints a blocked receipt as JSON when no drawing is made
+SyntaxError: Unexpected end of JSON input
+ ❯ blockedReceipt test/support/design-call-cases.ts:99:23
+     97| async function blockedReceipt({ root }: TemporaryRepo) {
+     98|  const run = await dropped(root, ['--json']);
+     99|  const receipt = JSON.parse(run.stdout);
+       |                       ^
+    100|  expect(receipt).toMatchObject({ mode: 'design', status: 'blocked', pa…
+    101|  expect(receipt.reason).toContain('desktop artboard: the model call ne…
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  16:41:22
+   Duration  105.79s (transform 502ms, setup 413ms, collect 355ms, tests 96.38s, environment 0ms, prepare 71ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
