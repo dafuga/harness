@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-P0N9sy/source
+
+ ✓ test/tracker-node.e2e.test.ts (7 tests | 6 skipped) 6391ms
+   ✓ a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt  6387ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+   Start at  19:38:51
+   Duration  12.50s (transform 1.43s, setup 148ms, collect 2.00s, tests 6.39s, environment 0ms, prepare 35ms)
+
