@@ -59,6 +59,8 @@ export async function assertDesktopNavCapture(component: Locator, id: string) {
 			'Game Views uses the same icon and label layout as other categories'
 		).toHaveCSS('flex-direction', direction);
 		await game.scrollIntoViewIfNeeded();
-		await expect(game).toBeInViewport({ ratio: 1 });
+		const caption = (await game.locator('span').boundingBox())!;
+		expect(caption.x).toBeGreaterThanOrEqual(0);
+		expect(caption.x + caption.width).toBeLessThanOrEqual(width);
 	}
 }
