@@ -64,7 +64,26 @@ test('historical cards keep their screenshot and a commit without evidence stays
 	const card = page
 		.locator('article.entity-card')
 		.filter({ has: page.getByRole('heading', { name: pageTitle, exact: true }) });
-	await expect(card.getByRole('img', { name: `Screenshot of ${pageTitle}` })).toBeVisible();
+	try {
+		await expect(card.getByRole('img', { name: `Screenshot of ${pageTitle}` })).toBeVisible();
+	} catch (error) {
+		const observed = await page.evaluate(() => ({
+			path: location.pathname,
+			readiness: document.readyState,
+			heading: document.querySelector('h1')?.textContent,
+			cards: Array.from(document.querySelectorAll('article.entity-card')).map((item) => ({
+				name: item.querySelector('h2')?.textContent,
+				status: item.querySelector('figure [role="status"]')?.textContent,
+				reason: item.querySelector('figure')?.getAttribute('title'),
+				image: Boolean(item.querySelector('figure img'))
+			}))
+		}));
+		const fixture = await evidenceState(page).catch(() => undefined);
+		console.log('Catalog fixture checkpoint', JSON.stringify({
+			...observed, calls: fixture?.calls, objectUrlsCreated: fixture?.urls.made.length
+		}));
+		throw error;
+	}
 	await expect(card.locator('figure')).toHaveAttribute(
 		'title',
 		expect.stringContaining(commits.middle.slice(0, 7))
