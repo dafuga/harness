@@ -6,7 +6,8 @@ import {
 	composer,
 	protectedPanes,
 	trackerSlotFixture,
-	verifyManualLaunchWithBlockedPane
+	verifyManualLaunchWithBlockedPane,
+	verifyResumeAfterWait
 } from '../../support/trackerSlotFixture';
 import type { TrackerSlotFixture } from '../../support/trackerSlotFixture.types';
 const noon = Date.parse('2026-11-25T12:00:00Z');
@@ -215,4 +216,5 @@ test('a session that goes quiet again after the check-in is finished and stays d
 		for (let poll = 0; poll < 10; poll++) await hub.advance(2 * minute);
 		expect(hub.runs('quiet00001')).toEqual([finished('abandoned')]);
 		expect(hub.panes()).toEqual([]);
+		await verifyResumeAfterWait(hub);
 	}));

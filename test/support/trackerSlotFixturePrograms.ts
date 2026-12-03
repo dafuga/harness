@@ -22,11 +22,11 @@ else if (command === 'if-shell' && args.join(' ').includes('kill-session')) {
 	fs.writeFileSync(state, JSON.stringify(panes));
 	process.stdout.write('tracker-session-closed\\n');
 } else if (command === 'if-shell' &&
-	(panes[byId(target)]?.x === 3 || args.at(-1).includes('Tracker answer for item '))) {
+	(panes[byId(target)]?.x === 3 || args.at(-1).match(/Tracker answer for item |Tracker unblocked item |Shared check finished for Tracker item /))) {
 	const pane = panes[byId(target)];
 	const keys = args.at(-1);
 	fs.appendFileSync(path.join(__dirname, 'input.log'), keys + '\\n');
-	if (keys.includes('Tracker answer for item ')) {
+	if (keys.match(/Tracker answer for item |Tracker unblocked item |Shared check finished for Tracker item /)) {
 		const draft = keys.split(' -l ')[1].split("' ;")[0].slice(1);
 		if (!keys.includes(' Enter')) {
 			pane.screen = pane.screen.replace('❯ ', '❯ ' + draft);
