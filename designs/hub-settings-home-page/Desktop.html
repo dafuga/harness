@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x720">
+<title>HubSettingsHomePage: desktop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:720px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);-webkit-font-smoothing:antialiased}
+.app{display:flex;width:1440px;height:720px;overflow:hidden}
+.side{width:240px;flex:0 0 240px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;align-items:center;height:32px;padding:0 8px}
+.main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.top{height:64px;flex:0 0 64px;background:var(--hx-color-background);border-bottom:1px solid var(--hx-color-border)}
+.content{flex:1 1 auto;padding:32px;display:flex;flex-direction:column;align-items:stretch}
+.status-card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-left:4px solid var(--hx-color-warning);border-radius:10px;padding:20px 24px;max-width:960px;width:100%}
+.row{display:flex;gap:16px;align-items:flex-start}
+.icon{flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink);display:flex;align-items:center;justify-content:center}
+.icon svg{display:block;width:16px;height:16px}
+.text{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.55;color:var(--hx-color-text-supporting)}
+.title{font-weight:600;color:var(--hx-color-text)}
+.loc{display:block;margin-top:8px;font-size:13px;color:var(--hx-color-text-muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="0" y="0" width="12" height="12" rx="3" fill="var(--hx-color-primary)"/></svg>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top"></header>
+    <main class="content">
+      <section class="status-card">
+        <div class="row">
+          <div class="icon">
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M8 4.5v4.2M8 11.2v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <p class="text"><span class="title">HubSettingsHomePage source not provided</span> — No HubSettingsHomePage file was included. Send its source to get the content inventory. <span class="loc">(in: Missing source)</span></p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>
