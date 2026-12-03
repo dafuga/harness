@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-color-primary:#f3c33b;--hx-color-secondary:#b2b8bf;--hx-color-tertiary:#73b7ff;--hx-color-success:#228065;--hx-color-warning:#f3ad41;--hx-color-error:#ad434b;--hx-color-info:#4875a4;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-border:#d2d6dc;--hx-color-primary-soft:#f3c33b38;--hx-color-primary-tint:#f3c33b57;--hx-color-primary-wash:#f3c33b24;--hx-color-primary-line:#6e612f73;--hx-color-direct:#f2e0a8;--hx-color-primary-light:#ba9936;--hx-color-primary-contrast:#0d1a26;--hx-color-success-soft:#34d3992e;--hx-color-success-line:#22806566;--hx-color-added:#a9c8b7;--hx-color-warning-soft:#f3ad4124;--hx-color-warning-line:#f3ad4166;--hx-color-error-soft:#f2545b1f;--hx-color-error-line:#ad434b66;--hx-color-removed:#dab3ae;--hx-color-info-soft:#73b7ff29;--hx-color-info-line:#4875a466;--hx-color-indirect:#b7c4cd;--hx-color-scrim:#f2efe3db;--hx-color-scrim-strong:#f2efe3db;--hx-color-shadow:#0d1a2629;--hx-color-surface-raised:#e4e8ed;--hx-color-hover:#0d1a260d;--hx-color-selected:#0d1a2614;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;--hx-color-border-strong:#b2b8bf;--hx-color-accent:#6e612f;--hx-shadow-popover:0 8px 24px #0d1a2629;--hx-shadow-overlay:0 16px 40px #0d1a2629;--hx-shadow-dialog:0 24px 80px #0d1a2629;--hx-shadow-sheet:0 -24px 64px #0d1a2629;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-primary-ink:#6b4a00;--hx-color-warning-ink:#6e4c12;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success-ink:#0c6645;--hx-color-info-ink:#1b5a99;--hx-color-on-accent:#ffffff}
+:root[data-theme="dark"]{--hx-color-secondary:#2c4259;--hx-color-success:#34d399;--hx-color-error:#f2545b;--hx-color-info:#73b7ff;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-border:#1f3144;--hx-color-primary-soft:#f3c33b1f;--hx-color-primary-tint:#f3c33b38;--hx-color-primary-wash:#f3c33b0f;--hx-color-primary-line:#f3c33b73;--hx-color-direct:#5e552d;--hx-color-primary-light:#f3d06b;--hx-color-success-soft:#34d39924;--hx-color-success-line:#34d39966;--hx-color-added:#1b5b4e;--hx-color-error-soft:#f2545b24;--hx-color-error-line:#f2545b66;--hx-color-removed:#5d2e39;--hx-color-info-soft:#73b7ff24;--hx-color-info-line:#73b7ff66;--hx-color-indirect:#315172;--hx-color-scrim:#0d1a26cc;--hx-color-scrim-strong:#0d1a26eb;--hx-color-shadow:#0d1a26e6;--hx-color-surface-raised:#14273a;--hx-color-hover:#f2f5fa0d;--hx-color-selected:#f2f5fa14;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border-strong:#2c4259;--hx-color-accent:#f3c33b;--hx-shadow-popover:0 8px 24px #0d1a26e6;--hx-shadow-overlay:0 16px 40px #0d1a26e6;--hx-shadow-dialog:0 24px 80px #0d1a26e6;--hx-shadow-sheet:0 -24px 64px #0d1a26e6;--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success-ink:var(--hx-color-success);--hx-color-info-ink:var(--hx-color-info);--hx-color-on-accent:#0d1a26}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x1420">
+<title>Reminders: phone</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:390px;background:var(--hx-color-background)}
+body{font-family:var(--hx-font-family-body);color:var(--hx-color-text);-webkit-font-smoothing:antialiased}
+.screen{width:390px;height:1420px;display:flex;flex-direction:column;background:var(--hx-color-background)}
+.content{flex:1 0 auto;display:flex;flex-direction:column;gap:16px;padding:16px}
+.section{display:flex;flex-direction:column}
+.section-title{margin:0 4px 8px;font-size:17px;font-weight:700;line-height:1.3;color:var(--hx-color-text)}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:16px}
+.block+.block{border-top:1px solid var(--hx-color-border)}
+.project{margin:0;padding:12px 14px 0;font-size:13px;font-weight:600;line-height:1.3;color:var(--hx-color-text-muted)}
+.row{padding:6px 14px 12px}
+.row+.row{border-top:1px solid var(--hx-color-border)}
+.title,.title-text{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;font:inherit;font-size:16px;font-weight:600;line-height:1.3;color:var(--hx-color-text);text-align:left}
+.title{background:none;border:0;padding:0;cursor:pointer}
+.label{flex:1;min-width:0;overflow-wrap:anywhere}
+.title .ic{color:var(--hx-color-text-muted)}
+.link{color:var(--hx-color-info-ink);text-decoration:underline;text-underline-offset:2px}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;min-height:28px;padding:4px 10px;border-radius:999px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface-raised);color:var(--hx-color-text-supporting);font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap}
+.chip-overdue{background:var(--hx-color-error-soft);border-color:var(--hx-color-error-line);color:var(--hx-color-error-ink)}
+.chip-today{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-ink)}
+.chip-deadline{background:var(--hx-color-warning-soft);border-color:var(--hx-color-warning-line);color:var(--hx-color-warning-ink)}
+.chip-repeat{background:var(--hx-color-info-soft);border-color:var(--hx-color-info-line);color:var(--hx-color-info-ink)}
+.due-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--hx-color-primary-line);background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.actions{display:flex;gap:8px;margin-top:8px}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-background);color:var(--hx-color-text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.btn .ic{width:16px;height:16px}
+.btn-done{background:var(--hx-color-success-soft);border-color:var(--hx-color-success-line);color:var(--hx-color-success-ink)}
+.btn-snooze{background:var(--hx-color-surface);color:var(--hx-color-text-supporting)}
+.nav{height:76px;flex:none;display:flex;padding:6px 8px 14px;background:var(--hx-color-surface);border-top:1px solid var(--hx-color-border)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;font-size:11px;font-weight:600;color:var(--hx-color-text-muted)}
+.tab .ic{width:22px;height:22px}
+.tab.on{color:var(--hx-color-text)}
+.tab.on .ic{color:var(--hx-color-primary-ink)}
+</style>
+</head>
+<body>
+<div class="screen">
+  <main class="content">
+
+    <section class="section" aria-labelledby="s-overdue">
+      <h2 id="s-overdue" class="section-title">Overdue</h2>
+      <div class="card">
+        <div class="block">
+          <h3 class="project">Harbour Mobile</h3>
+          <div class="row">
+            <button class="title" type="button"><span class="label">Renew Apple developer certificate</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <div class="meta">
+              <span class="chip chip-overdue">Overdue by 2 days</span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-done" type="button" aria-label="Done: Renew Apple developer certificate"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</button>
+              <button class="btn btn-snooze" type="button" aria-label="Snooze: Renew Apple developer certificate"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.8M9 2.8l-3 2.4M15 2.8l3 2.4"/></svg>Snooze</button>
+            </div>
+          </div>
+        </div>
+        <div class="block">
+          <div class="row">
+            <button class="title" type="button"><span class="label">Pay council tax instalment</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <div class="meta">
+              <span class="chip chip-overdue">Overdue by 3 days</span>
+              <span class="chip chip-deadline">Deadline 30 Nov</span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-done" type="button" aria-label="Done: Pay council tax instalment"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</button>
+              <button class="btn btn-snooze" type="button" aria-label="Snooze: Pay council tax instalment"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.8M9 2.8l-3 2.4M15 2.8l3 2.4"/></svg>Snooze</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="s-today">
+      <h2 id="s-today" class="section-title">Today</h2>
+      <div class="card">
+        <div class="block">
+          <h3 class="project">Northwind Billing</h3>
+          <div class="row">
+            <button class="title" type="button"><span class="label">Send October usage report to finance</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <div class="meta">
+              <span class="chip chip-today">Today, 17:30</span>
+              <span class="chip chip-repeat">Repeats monthly</span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-done" type="button" aria-label="Done: Send October usage report to finance"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</button>
+              <button class="btn btn-snooze" type="button" aria-label="Snooze: Send October usage report to finance"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.8M9 2.8l-3 2.4M15 2.8l3 2.4"/></svg>Snooze</button>
+            </div>
+          </div>
+          <div class="row">
+            <p class="title-text"><span class="label">Check status page at <span class="link">status.northwind.dev</span></span></p>
+            <div class="meta">
+              <button class="due-btn" type="button">Today, 09:00</button>
+            </div>
+            <div class="actions">
+              <button class="btn btn-done" type="button" aria-label="Done: Check status page at status.northwind.dev"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</button>
+              <button class="btn btn-snooze" type="button" aria-label="Snooze: Check status page at status.northwind.dev"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.8M9 2.8l-3 2.4M15 2.8l3 2.4"/></svg>Snooze</button>
+            </div>
+          </div>
+        </div>
+        <div class="block">
+          <div class="row">
+            <button class="title" type="button"><span class="label">Book dentist check-up</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <div class="meta">
+              <span class="chip chip-today">Today, 12:00</span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-done" type="button" aria-label="Done: Book dentist check-up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</button>
+              <button class="btn btn-snooze" type="button" aria-label="Snooze: Book dentist check-up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.8M9 2.8l-3 2.4M15 2.8l3 2.4"/></svg>Snooze</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="s-upcoming">
+      <h2 id="s-upcoming" class="section-title">Upcoming</h2>
+      <div class="card">
+        <div class="block">
+          <h3 class="project">Payroll Export</h3>
+          <div class="row">
+            <button class="title" type="button"><span class="label">Review reconciliation sheet</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <div class="meta">
+              <span class="chip chip-today">Tomorrow, 10:00</span>
+              <span class="chip chip-deadline">Deadline 5 Dec</span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-done" type="button" aria-label="Done: Review reconciliation sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</button>
+              <button class="btn btn-snooze" type="button" aria-label="Snooze: Review reconciliation sheet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.8M9 2.8l-3 2.4M15 2.8l3 2.4"/></svg>Snooze</button>
+            </div>
+          </div>
+        </div>
+        <div class="block">
+          <div class="row">
+            <button class="title" type="button"><span class="label">Renew domain for harbourapp.io</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <div class="meta">
+              <span class="chip">Mon 7 Dec, 09:00</span>
+              <span class="chip chip-repeat">Repeats yearly</span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-done" type="button" aria-label="Done: Renew domain for harbourapp.io"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</button>
+              <button class="btn btn-snooze" type="button" aria-label="Snooze: Renew domain for harbourapp.io"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.8M9 2.8l-3 2.4M15 2.8l3 2.4"/></svg>Snooze</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="nav">
+    <div class="tab">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>
+      <span>Home</span>
+    </div>
+    <div class="tab">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+      <span>Tasks</span>
+    </div>
+    <div class="tab on">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/></svg>
+      <span>Reminders</span>
+    </div>
+    <div class="tab">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4.5V8M9.5 13h.01M14.5 13h.01"/></svg>
+      <span>Agents</span>
+    </div>
+    <div class="tab">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+      <span>More</span>
+    </div>
+  </nav>
+</div>
+</body>
+</html>
