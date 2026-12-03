@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/75ae02b0c2871eaa68185c9bebcdeea4f61b50dbe08f4c932942df02f73ee16c/tmp/harness-snapshot-PlPfWI/source
+
+ ✓ test/design-review-gate.test.ts (3 tests) 39047ms
+   ✓ harness design page puts design-patterns rules in drawing prompts and redraws when Haiku and Sonnet fail review  8215ms
+   ✓ harness design page lets Sonnet overrule a Haiku false alarm and blocks when review never passes  14934ms
+   ✓ harness design page omits sidebar review on dialogs and forbids angle-bracket placeholders in source inventories  15895ms
+ ✓ test/design-example-values.test.ts (4 tests) 18ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  18:48:06
+   Duration  47.97s (transform 380ms, setup 484ms, collect 226ms, tests 39.07s, environment 0ms, prepare 152ms)
+
