@@ -9308,6 +9308,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-compose-tracker-worktree-reclaim",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-local-tracker-quota-usage",
 			"via": "import",
 			"origin": "derived"
