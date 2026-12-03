@@ -83,6 +83,7 @@ test('poll uses the start watermark and receives each linked human comment once'
 		});
 		const comment = {
 			id: 101,
+			body: 'Staging verification failed.',
 			issue_url: 'https://api.github.com/repos/example/widgets/issues/17',
 			created_at: new Date(20_000).toISOString(),
 			user: { type: 'User', login: 'fixture-human' }
@@ -102,7 +103,7 @@ test('poll uses the start watermark and receives each linked human comment once'
 		});
 		const alert = database.prepare("SELECT v FROM meta WHERE k = 'watchdog_alerts'").get();
 		expect(alert).toEqual({
-			v: expect.stringContaining('New human reply on an item without a live run')
+			v: expect.stringContaining('Failed retest on an item without a live run')
 		});
 		expect(database.prepare('SELECT event_id FROM adapter_events').all()).toEqual([
 			{ event_id: 'comment:101' }
@@ -113,7 +114,7 @@ test('poll uses the start watermark and receives each linked human comment once'
 				fields: {
 					adapter_notice: 'comment:101',
 					'note+':
-						'GitHub comment by @fixture-human: https://github.com/example/widgets/issues/17#issuecomment-101'
+						'GitHub comment by @fixture-human: https://github.com/example/widgets/issues/17#issuecomment-101\nFailed retest reported on GitHub.'
 				}
 			}
 		]);
