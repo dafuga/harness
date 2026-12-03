@@ -24,7 +24,7 @@ const late = ' gave no answer within 2 s of starting';
 export async function checkCallTimeout(root: string, env: Record<string, string>) {
 	const bin = join(root, 'fixture-bin');
 	const dir = join(root, 'output/build-plans/ExamplePage');
-	const previous = await readdir(dir).catch(() => []);
+	const previous = await readdir(dir).catch(() => [] as string[]);
 	await writeFile(join(bin, 'stall.js'), stall);
 	// The first step stalls once and passes when tried again; the second stalls both times.
 	await writeFile(join(bin, 'stalls.json'), JSON.stringify({ 'Step 1.': 1, 'Step 2.': 2 }));

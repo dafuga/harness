@@ -52,6 +52,15 @@ const unjudged = {
 	problem: 'unchecked' as const,
 	reason: 'The picture check returned no verdict for this crop.'
 };
+/** Settles a crop verdict: code checks override a pass, and failures feed back into the next pick. */
+async function settleFinding(
+	c: Context,
+	row: Row,
+	item: { problem: CropProblem; reason: string } | undefined
+) {
+	const seen = (await codeFinding(c, row)) ?? item ?? unjudged;
+	return (seen.problem === 'none' ? placeFinding(c, row) : undefined) ?? seen;
+}
 async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 	const stage = 'vision-check-' + pass.index + '-' + offset;
 	const pictures = rows.map((r) => r.picture);
@@ -77,14 +86,14 @@ async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 			if (!last) allNames(r.items, rows);
 		}
 	);
+	const model = c.session.attempts.filter((a) => a.stage === stage).at(-1)!.model;
 	for (const [i, item] of named(response.items, rows).entries()) {
-		const row = rows[i],
-			seen = (await codeFinding(c, row)) ?? item ?? unjudged,
-			finding = (seen.problem === 'none' ? placeFinding(c, row) : undefined) ?? seen;
+		const row = rows[i];
+		const finding = await settleFinding(c, row, item);
 		row.problem = finding.problem;
 		row.ok = row.problem === 'none';
 		row.reason = finding.reason;
-		row.model = c.session.attempts.filter((a) => a.stage === stage).at(-1)!.model;
+		row.model = model;
 		if (!row.ok) row.priorFailures.push(row.problem + ': ' + row.reason);
 		if (row.problem === 'extra') row.crowded.push(box(row.picture));
 	}
