@@ -42,7 +42,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "WorkerExecutableError",
 				"type": "thrown"
 			}
 		],
@@ -88,7 +88,13 @@
 			}
 		]
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-worker-executable-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "scripts/contract-tester/workerProcess.ts",

@@ -26,7 +26,7 @@
 			},
 			{
 				"name": "record.value",
-				"type": "unknown",
+				"type": "UntrustedValue",
 				"required": true
 			},
 			{
@@ -41,7 +41,7 @@
 			},
 			{
 				"name": "str.value",
-				"type": "unknown",
+				"type": "UntrustedValue",
 				"required": true
 			},
 			{
@@ -57,7 +57,7 @@
 			},
 			{
 				"name": "mapAction.raw",
-				"type": "unknown",
+				"type": "UntrustedValue",
 				"required": true
 			},
 			{
@@ -67,7 +67,7 @@
 			},
 			{
 				"name": "mapCheck.raw",
-				"type": "unknown",
+				"type": "UntrustedValue",
 				"required": true
 			},
 			{
@@ -107,7 +107,7 @@
 				"inputs": [
 					{
 						"name": "record.value",
-						"type": "unknown",
+						"type": "UntrustedValue",
 						"required": true
 					},
 					{
@@ -140,7 +140,7 @@
 				"inputs": [
 					{
 						"name": "str.value",
-						"type": "unknown",
+						"type": "UntrustedValue",
 						"required": true
 					},
 					{
@@ -174,7 +174,7 @@
 				"inputs": [
 					{
 						"name": "mapAction.raw",
-						"type": "unknown",
+						"type": "UntrustedValue",
 						"required": true
 					},
 					{
@@ -202,7 +202,7 @@
 				"inputs": [
 					{
 						"name": "mapCheck.raw",
-						"type": "unknown",
+						"type": "UntrustedValue",
 						"required": true
 					},
 					{
@@ -260,6 +260,11 @@
 		},
 		{
 			"unit": "script.contract-tester-pipeline-fixture",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-untrusted-value-types",
 			"via": "import",
 			"origin": "derived"
 		}

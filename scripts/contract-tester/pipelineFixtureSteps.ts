@@ -1,6 +1,7 @@
 // @harness-uid u_xs3glt2ttj
 import type { BrowserAction, BrowserCheck, BrowserTarget } from './browserRowTypes';
 import type { CheckMaker, Rec } from './pipelineFixture.types';
+import type { UntrustedValue } from './untrustedValue.types';
 
 /** A fixture field the browser lane cannot map exactly; the row becomes not-expressible. */
 export class FixtureGap extends Error {
@@ -13,7 +14,7 @@ export class FixtureGap extends Error {
 	}
 }
 
-export function record(value: unknown, field: string, keys: string[]): Rec {
+export function record(value: UntrustedValue, field: string, keys: string[]): Rec {
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
 		throw new FixtureGap(field, 'must be an object.');
 	}
@@ -22,7 +23,7 @@ export function record(value: unknown, field: string, keys: string[]): Rec {
 	return value as Rec;
 }
 
-export function str(value: unknown, field: string, nullable = false): string | null {
+export function str(value: UntrustedValue, field: string, nullable = false): string | null {
 	if (typeof value === 'string') return value;
 	if (nullable && (value === null || value === undefined)) return null;
 	throw new FixtureGap(field, `must be a string${nullable ? ' or null' : ''}.`);
@@ -69,7 +70,7 @@ const ACTIONS: Record<string, (s: Rec, f: string) => BrowserAction> = {
 	}
 };
 
-export function mapAction(raw: unknown, field: string): BrowserAction {
+export function mapAction(raw: UntrustedValue, field: string): BrowserAction {
 	const step = record(raw, field, ACTION_KEYS);
 	const make = ACTIONS[String(step.do)];
 	if (!make) throw new FixtureGap(`${field}.do`, `unsupported action ${JSON.stringify(step.do)}.`);
@@ -146,7 +147,7 @@ const STATE_READS: Record<string, CheckMaker> = {
 
 const CHECK_KEYS = ['read', 'role', 'name', 'selector', 'of', 'expect'];
 
-export function mapCheck(raw: unknown, field: string): BrowserCheck {
+export function mapCheck(raw: UntrustedValue, field: string): BrowserCheck {
 	const step = record(raw, field, CHECK_KEYS);
 	const read = String(step.read);
 	if (!('expect' in step)) throw new FixtureGap(`${field}.expect`, 'is required.');

@@ -23,7 +23,8 @@
 			"extractStatesFromSpec",
 			"loadContractTargets",
 			"ContractInput",
-			"RegisterState"
+			"RegisterState",
+			"ContractSpec"
 		]
 	},
 	"contract": {
@@ -66,7 +67,7 @@
 			},
 			{
 				"name": "extractStatesFromSpec.spec",
-				"type": "Record<string, unknown>",
+				"type": "ContractSpec",
 				"required": true
 			},
 			{
@@ -109,7 +110,7 @@
 			},
 			{
 				"name": "loadContractTargets",
-				"type": "Array<{ unitId: string; spec: Record<string, unknown> }>"
+				"type": "Array<{ unitId: string; spec: ContractSpec }>"
 			}
 		],
 		"errors": [],
@@ -194,7 +195,7 @@
 				"inputs": [
 					{
 						"name": "extractStatesFromSpec.spec",
-						"type": "Record<string, unknown>",
+						"type": "ContractSpec",
 						"required": true
 					},
 					{
@@ -234,7 +235,7 @@
 				"outputs": [
 					{
 						"name": "loadContractTargets",
-						"type": "Array<{ unitId: string; spec: Record<string, unknown> }>"
+						"type": "Array<{ unitId: string; spec: ContractSpec }>"
 					}
 				],
 				"errors": [],
@@ -256,6 +257,11 @@
 		},
 		{
 			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-untrusted-value-types",
 			"via": "import",
 			"origin": "derived"
 		}

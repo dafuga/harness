@@ -1,5 +1,6 @@
 // @harness-uid u_a5tsnahw2t
 import type { BrowserRowSpec } from './browserRowTypes';
+import type { UntrustedValue } from './untrustedValue.types';
 import { FixtureGap, mapAction, mapCheck, record, str } from './pipelineFixtureSteps';
 import type { Answers, FixtureMapping } from './pipelineFixture.types';
 export type { FixtureMapping } from './pipelineFixture.types';
@@ -104,7 +105,7 @@ function buildSpec(raw: unknown): BrowserRowSpec {
  * Anything that cannot be mapped exactly is a FixtureGap naming the field, never a guess.
  * Ownership of `file` is enforced by the browser host (a file the unit does not own is a defect).
  */
-export function fixtureToBrowserSpec(raw: unknown): FixtureMapping {
+export function fixtureToBrowserSpec(raw: UntrustedValue): FixtureMapping {
 	try {
 		return { ok: true, spec: buildSpec(raw) };
 	} catch (err) {

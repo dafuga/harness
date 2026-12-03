@@ -6,6 +6,7 @@ import {
 	captureExitCode,
 	type ThemeMode
 } from './contract-tester/captureStates';
+import { CaptureStatesUsageError } from './CaptureStatesUsageError';
 import { parseUnitFilter } from './contract-tester/shadowRouter';
 
 function parseThemes(raw?: string): ThemeMode[] | undefined {
@@ -29,7 +30,7 @@ export async function runCaptureStatesCli(args: string[]): Promise<number> {
 		}
 	});
 	if (positionals.length !== 1 || !values.out) {
-		throw new Error(
+		throw new CaptureStatesUsageError(
 			'Usage: bun scripts/contract-capture-states.ts <contractOrTasksDir> --out <dir> [--units <file|csv>] [--themes light,dark] [--allow-skipped]'
 		);
 	}

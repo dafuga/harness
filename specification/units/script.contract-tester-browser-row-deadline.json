@@ -57,7 +57,7 @@
 			},
 			{
 				"name": "isTimeoutError.err",
-				"type": "unknown",
+				"type": "UntrustedValue",
 				"required": true
 			},
 			{
@@ -121,7 +121,7 @@
 				"inputs": [
 					{
 						"name": "isTimeoutError.err",
-						"type": "unknown",
+						"type": "UntrustedValue",
 						"required": true
 					}
 				],
@@ -187,6 +187,11 @@
 	"dependencies": [
 		{
 			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-untrusted-value-types",
 			"via": "import",
 			"origin": "derived"
 		}

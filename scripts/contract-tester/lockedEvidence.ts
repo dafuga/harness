@@ -1,6 +1,7 @@
 // @harness-uid u_2ablsfz6w7
 import { isDeepStrictEqual } from 'node:util';
 import type { LockedEvidence } from './shadowTypes';
+import type { UntrustedValue } from './untrustedValue.types';
 import type {
 	EvidenceCheckOutcome,
 	CheckedErrorShape,
@@ -19,14 +20,14 @@ const BUILTIN_ERRORS: Record<string, unknown> = {
 	AggregateError
 };
 
-export function isCheckedError(err: unknown): err is CheckedErrorShape {
+export function isCheckedError(err: UntrustedValue): err is CheckedErrorShape {
 	return (
 		typeof err === 'object' && err !== null && (err as CheckedErrorShape).checkedError === true
 	);
 }
 
 /** The class name a locked `throws` value names, or null when it names none. */
-export function expectedThrowName(expected: unknown): string | null {
+export function expectedThrowName(expected: UntrustedValue): string | null {
 	if (typeof expected === 'string') {
 		const idx = expected.indexOf(': ');
 		return idx > 0 ? expected.slice(0, idx) : null;
@@ -86,8 +87,8 @@ function matchesExpectedThrow(err: unknown, expected: unknown, options?: Evidenc
 }
 
 export function verifyLockedEvidence(
-	observedValues: unknown[],
-	observedError: unknown,
+	observedValues: UntrustedValue[],
+	observedError: UntrustedValue,
 	evidence?: LockedEvidence,
 	options?: EvidenceOptions
 ): EvidenceCheckOutcome {

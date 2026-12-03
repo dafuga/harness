@@ -2,6 +2,8 @@
 import { existsSync } from 'node:fs';
 import { join, normalize } from 'node:path';
 import { z } from 'zod';
+import type { JsonPathRead } from './typeCheckSpec.types';
+import type { UntrustedValue } from './untrustedValue.types';
 
 const IDENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 const file = z
@@ -47,7 +49,7 @@ export function pathSegments(path: string): string[] {
 }
 
 /** Reads a dot path from plain JSON; `found` is false when any segment is not an own property. */
-export function readJsonPath(value: unknown, path: string): { found: boolean; value?: unknown } {
+export function readJsonPath(value: UntrustedValue, path: string): JsonPathRead {
 	let current = value;
 	for (const seg of pathSegments(path)) {
 		if (typeof current !== 'object' || current === null || !Object.hasOwn(current, seg)) {
@@ -59,7 +61,11 @@ export function readJsonPath(value: unknown, path: string): { found: boolean; va
 }
 
 /** Replaces the value at a dot path (which must exist) and returns a deep copy. */
-export function replaceJsonPath(value: unknown, path: string, replacement: unknown): unknown {
+export function replaceJsonPath(
+	value: UntrustedValue,
+	path: string,
+	replacement: UntrustedValue
+): unknown {
 	const copy = structuredClone(value);
 	const segs = pathSegments(path);
 	let current = copy as Record<string, unknown>;

@@ -2,10 +2,16 @@
 import { isDeepStrictEqual } from 'node:util';
 import type { Locator, Page } from 'playwright';
 import type { BrowserTarget } from './browserRowTypes';
+import type { UntrustedValue } from './untrustedValue.types';
+import { BrowserTargetError } from './BrowserTargetError';
 import type { AriaRole, BrowserCheckResult } from './browserRowLane.types';
 export type { BrowserCheckResult } from './browserRowLane.types';
 
-export function eq(actual: unknown, expected: unknown, label: string): BrowserCheckResult {
+export function eq(
+	actual: UntrustedValue,
+	expected: UntrustedValue,
+	label: string
+): BrowserCheckResult {
 	return isDeepStrictEqual(actual, expected)
 		? { status: 'pass', observed: actual }
 		: {
@@ -32,6 +38,6 @@ export function locateTarget(page: Page, target: BrowserTarget): Locator {
 	if (target.role) loc = byRole(scope, target.role, target.name);
 	else if (target.selector) loc = scope.locator(target.selector);
 	else if (target.text !== undefined) loc = scope.getByText(target.text, { exact: true });
-	else throw new Error('BrowserTarget requires role, selector, or text.');
+	else throw new BrowserTargetError('BrowserTarget requires role, selector, or text.');
 	return target.nth !== undefined ? loc.nth(target.nth) : loc;
 }

@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import type { WorkerRequest, WorkerExit } from './workerProcess.types';
+import { WorkerExecutableError } from './WorkerExecutableError';
 
 export class WorkerTimeoutError extends Error {
 	constructor(ms: number) {
@@ -20,7 +21,7 @@ function bunExecutable(): string {
 		.split(delimiter)
 		.map((directory) => join(directory, 'bun'))
 		.find((candidate) => existsSync(candidate));
-	if (!bunPath) throw new Error('Cannot find the bun executable on PATH.');
+	if (!bunPath) throw new WorkerExecutableError('Cannot find the bun executable on PATH.');
 	return bunPath;
 }
 
