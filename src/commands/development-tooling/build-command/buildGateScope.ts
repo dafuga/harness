@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { hex } from './buildColourTokens';
-import { contractBlock } from './buildLookGate';
+import { contractBlock, unreadLookBlock } from './buildLookGate';
 import type { JudgeNotes } from './buildLookGate.types';
 import type { BuildRows, PartRows } from './buildPartRows.types';
 import type { PlanPart } from './buildTask.types';
@@ -63,4 +63,20 @@ export function contractGate(
 	const rest = rows.parts.filter((part) => !scope.has(part.part));
 	const notes = outsideNotes(rest);
 	return { block, said: notes.length ? { notes } : {} };
+}
+
+/**
+ * Pure: why no task may be queued from rows fixed earlier: a look that was not read in a part
+ * the build is gated on. The same scope as the contract stage's gates: an unread part that is
+ * neither selected nor used by a selected part waits, and does not refuse the others' tasks.
+ */
+export function storedRowsBlock(
+	rows: Pick<BuildRows, 'parts' | 'look' | 'moved'>,
+	plan: { name: string; main: PlanPart[]; shared: PlanPart[] },
+	selected?: string[]
+): string | undefined {
+	if (!selected) return unreadLookBlock(rows, plan.name);
+	const scope = gatedParts([...plan.main, ...plan.shared], selected);
+	const parts = rows.parts.filter((part) => scope.has(part.part));
+	return unreadLookBlock({ ...rows, parts, moved: undefined }, plan.name);
 }

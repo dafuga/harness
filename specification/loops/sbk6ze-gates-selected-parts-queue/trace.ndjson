@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T22:58:52.918Z","name":"sbk6ze-gates-selected-parts-queue","goal":"Stored rows with an unread look refuse a part's task only when the unread part is selected or used by a selected part.","template":"bug-fix","templateLineage":["bug-fix"]}
