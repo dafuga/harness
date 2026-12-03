@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T21:32:00.955Z","name":"sbk6ze-colour-tokens","goal":"The contract stage maps each design colour to the app theme token of that value, stops the build when no token has it, and the tester compares resolved colours, never hue families.","template":"bug-fix","templateLineage":["bug-fix"]}

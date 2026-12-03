@@ -11,9 +11,10 @@
 		/**
 		 * The wrong builds the tester must refuse, as build #1 built its badges and its Schedule
 		 * button: a dark fill for a light one ('dark'), no border ('bare'), square corners for a
-		 * pill ('square'), regular text for bold ('regular').
+		 * pill ('square'), regular text for bold ('regular'). 'soft' and 'primary' are the pair of
+		 * that build: the #f6e7b4 its design fills the button with, and the #755200 it was built in.
 		 */
-		wrong?: '' | 'dark' | 'bare' | 'square' | 'regular';
+		wrong?: '' | 'dark' | 'bare' | 'square' | 'regular' | 'soft' | 'primary';
 	} = $props();
 </script>
 
@@ -40,6 +41,14 @@
 
 	.style-badge[data-wrong='dark'] {
 		background: #6b460b;
+	}
+
+	.style-badge[data-wrong='soft'] {
+		background: #f6e7b4;
+	}
+
+	.style-badge[data-wrong='primary'] {
+		background: #755200;
 	}
 
 	.style-badge[data-wrong='bare'] {
