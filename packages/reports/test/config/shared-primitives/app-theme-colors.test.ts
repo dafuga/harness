@@ -84,7 +84,9 @@ const design = {
 	'primary-line': '#e2c262',
 	'primary-ink': '#6b4a00',
 	'chip-grey': '#e3e6eb',
-	'chip-grey-text': '#33414f'
+	'chip-grey-text': '#33414f',
+	'text-dialog': '#1a2330',
+	'text-paused': '#444d58'
 };
 test('the light theme paints the values of the approved designs', () => {
 	const light = Object.keys(design).map((name) => [name, painted(themes.light, name)]);
@@ -99,6 +101,8 @@ test('names the designs added keep the dark palette', () => {
 	expect(dark('surface-card-line')).toBe(dark('border-strong'));
 	expect(dark('chip-grey')).toBe(dark('border'));
 	expect(dark('chip-grey-text')).toBe(dark('text-supporting'));
+	expect(dark('text-dialog')).toBe(dark('text'));
+	expect(dark('text-paused')).toBe(dark('text-supporting'));
 });
 
 test.each(Object.entries(themes))(
@@ -107,10 +111,19 @@ test.each(Object.entries(themes))(
 		const pairs = [
 			['chip-grey-text', 'chip-grey'],
 			['text', 'surface-card'],
-			['text-muted', 'surface-card']
+			['text-muted', 'surface-card'],
+			['text-dialog', 'surface'],
+			['text-dialog', 'surface-card'],
+			['text-paused', 'surface-card'],
+			['text-paused', 'chip-grey']
 		];
 		/* The dark soft fill is a translucent mix of primary, read on whatever lies under it. */
-		if (theme === themes.light) pairs.push(['primary-ink', 'primary-soft'], ['text', 'selected']);
+		if (theme === themes.light)
+			pairs.push(
+				['primary-ink', 'primary-soft'],
+				['text', 'selected'],
+				['text-dialog', 'selected']
+			);
 		const weak = pairs
 			.map(([ink, fill]) => ({
 				ink,
