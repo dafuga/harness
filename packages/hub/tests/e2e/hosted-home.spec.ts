@@ -56,7 +56,7 @@ test('a signed-in person can navigate Home, Tasks, and the workspace pages', asy
 	const quota = page.getByRole('region', { name: 'Quota', exact: true });
 	await expect(quota.getByRole('region', { name: 'Codex', exact: true })).toBeVisible();
 	await openTasks(page);
-	for (const name of ['Needs you', 'To do', 'In progress', 'Waiting', 'Done'])
+	for (const name of ['For you', 'To do', 'In progress', 'Waiting', 'Done'])
 		await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
 	const pages = page.getByRole('navigation', { name: 'Pages' });
 	for (const name of ['Projects', 'Scheduled', 'Plans']) {

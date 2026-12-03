@@ -33,7 +33,7 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	});
 	await page.route(homeRoute, (route) => route.fulfill({ status: 503, json: {} }), { times: 1 });
 	await page.reload({ waitUntil: 'domcontentloaded' });
-	await showColumn(page, 'Needs you');
+	await showColumn(page, 'For you');
 	await expect(marker).toHaveText(/^As of /);
 	await expect(rowOf(page, 'harbor')).toContainText('Ship harbor?');
 	await page.route(
@@ -49,18 +49,18 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 		{ times: 1 }
 	);
 	await page.reload({ waitUntil: 'domcontentloaded' });
-	await showColumn(page, 'Needs you');
+	await showColumn(page, 'For you');
 	await captureNeedsYou(page, 'hub-home-after-incomplete');
 	await expect(rowOf(page, 'harbor')).toContainText('Ship harbor?');
 	await expect(marker).toHaveText(/^As of /);
 	const release = await holdHome(page);
 	await page.reload({ waitUntil: 'domcontentloaded' });
-	await showColumn(page, 'Needs you');
+	await showColumn(page, 'For you');
 	await expect(marker).toHaveText('Updating…');
 	await captureNeedsYou(page, 'hub-home-cached');
 	const viewport = page.viewportSize()!;
 	await page.setViewportSize({ width: 390, height: 844 });
-	await showColumn(page, 'Needs you');
+	await showColumn(page, 'For you');
 	await expect(rowOf(page, 'harbor')).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 	const navigation = page.getByRole('navigation', { name: 'Main tabs', exact: true });

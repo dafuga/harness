@@ -8,19 +8,18 @@ import {
 	rowLabelsScript
 } from '../../../../scripts/needs-you-canary/hubRowScripts';
 
-/** The Needs you and Waiting columns, drawn from made-up records a synthetic linked Mac answers with. */
+/** The For you and Waiting columns, drawn from made-up records a synthetic linked Mac answers with. */
 test.setTimeout(60000);
 
-const titles = (page: Page, name: 'Needs you' | 'Waiting') =>
-	column(page, name).locator('.hb-open');
+const titles = (page: Page, name: 'For you' | 'Waiting') => column(page, name).locator('.hb-open');
 
 for (const size of ['desktop', 'phone'] as const)
-	test(`Waiting says what it waits on, and only Needs you says Urgent (${size})`, async ({
+	test(`Waiting says what it waits on, and only For you says Urgent (${size})`, async ({
 		page
 	}) => {
 		const chats = await boardHome(page, size);
-		await showColumn(page, 'Needs you');
-		await expect(column(page, 'Needs you').locator('.hb-urgent')).toHaveText(['Urgent']);
+		await showColumn(page, 'For you');
+		await expect(column(page, 'For you').locator('.hb-urgent')).toHaveText(['Urgent']);
 		await showColumn(page, 'Waiting');
 		await expect(titles(page, 'Waiting')).toHaveText(['Connect the sample payment sandbox']);
 		await expect(column(page, 'Waiting').locator('.hb-reason')).toHaveText(
@@ -54,7 +53,7 @@ for (const size of ['desktop', 'phone'] as const)
 	});
 
 for (const size of ['desktop', 'phone'] as const)
-	test(`Needs you is first and never cut short (${size})`, async ({ page }) => {
+	test(`For you is first and never cut short (${size})`, async ({ page }) => {
 		const recentCanary = canaryAsk({
 			surface: 'web',
 			release: 'sample',
@@ -63,10 +62,10 @@ for (const size of ['desktop', 'phone'] as const)
 			byHand: false
 		});
 		const chats = await boardHome(page, size, 'dark', { questions: 30, recentCanary });
-		await showColumn(page, 'Needs you');
+		await showColumn(page, 'For you');
 		await expect(needCards(page).first()).toBeVisible();
 		await expect(needCards(page).filter({ hasText: recentCanary.marker })).toHaveCount(0);
-		await expect(column(page, 'Needs you').getByRole('button', { name: /more$/ })).toHaveCount(0);
+		await expect(column(page, 'For you').getByRole('button', { name: /more$/ })).toHaveCount(0);
 		await expect(page.locator('.hb-column').first()).toHaveAttribute('data-column', 'needs');
 		try {
 			await expect

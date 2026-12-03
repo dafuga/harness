@@ -29,7 +29,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		if (size === 'phone')
 			await expect(
 				page.getByRole('group', { name: 'Show one column' }).getByRole('button').first()
-			).toHaveText(/^\s*2\s*Needs you\s*$/);
+			).toHaveText(/^\s*2\s*For you\s*$/);
 		else await expect(needsYou(page).locator('.hb-column-head .hb-count')).toHaveText('2');
 		await expect(rowOf(page, 'harbor')).toContainText(/waiting \d+[mhd].*Ship harbor\?/s);
 		await expect(needsYou(page).getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
@@ -49,7 +49,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			ask.agentId === 'harbor' ? { ...ask, ask_command: command, ask_host: 'primary-mac' } : ask
 		);
 		await page.reload();
-		await showColumn(page, 'Needs you');
+		await showColumn(page, 'For you');
 		await verifyCommandCopy(page, rowOf(page, 'harbor'), command);
 		await captureNeedsYou(page, `hub-command-card-${size}`);
 		await openBrowserViewer(page, size);
@@ -71,7 +71,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		await captureNeedsYou(page, `hub-needs-you-page-${size}`);
 		await page.getByRole('link', { name: 'Home', exact: true }).click();
 		await openTasks(page);
-		await showColumn(page, 'Needs you');
+		await showColumn(page, 'For you');
 		await expect(rows).toHaveCount(2);
 
 		await talk(page, 'harbor');
@@ -190,8 +190,8 @@ test('a choice tapped in a card panel answers that ask without opening the chat'
 	await expect(widget(page)).toHaveCount(0);
 	await page.keyboard.press('Escape');
 	await expect(cardPanel(page)).toHaveCount(0);
-	// The answered card has no Answer button left, so focus lands on the Needs you number.
-	await expect(page.getByRole('button', { name: /Need you/ })).toBeFocused();
+	// The answered card has no Answer button left, so focus lands on the For you number.
+	await expect(page.getByRole('button', { name: /^For you · / })).toBeFocused();
 	const reflagged = fixture.snapshot.agents.find((agent) => agent.id === 'harbor')!;
 	reflagged.since = new Date(Date.parse(reflagged.since) + 1000).toISOString();
 	// The question asked again comes back with the next reading, ready to answer.

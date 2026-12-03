@@ -2,7 +2,7 @@
 import { SvelteMap } from 'svelte/reactivity';
 import { readOutgoingDraft, readOutgoingQueue } from './hubHomeOutgoingDraft';
 import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import { getContext, setContext, tick } from 'svelte';
+import { getContext, setContext, tick, untrack } from 'svelte';
 import type {
 	HomeCosChatTarget,
 	OpenHomeCosAsk,
@@ -38,11 +38,21 @@ export function provideHomeCosChat(
 		{ ask: HomeOpenAsk; status: string; selection?: number; dismissed: boolean }
 	>();
 	const outgoing = outgoingSource && followOutgoing(outgoingSource, () => target !== null);
+	/** Mounted Home views that draw the chat; a fallback draws it only while none is mounted. */
+	let renderers = $state(0);
 	const chat = {
 		answers,
 		outgoing,
 		get target() {
 			return target;
+		},
+		get rendered() {
+			return renderers > 0;
+		},
+		/** Call from an effect: marks the chat drawn until the returned cleanup runs. */
+		render() {
+			untrack(() => renderers++);
+			return () => void renderers--;
 		},
 		open,
 		openAsk,
