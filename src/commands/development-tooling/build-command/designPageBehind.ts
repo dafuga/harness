@@ -13,7 +13,6 @@ import type {
 	SavedBehind
 } from './designPageBehind.types';
 
-const replaces = ' This replaces what was said above about the backdrop of a dialog.';
 const quoted = (texts: string[]) => texts.map((text) => '"' + text + '"').join('; ');
 const box = (board: NonNullable<PageBehindPlan['board']>) =>
 	board.size.width + 'x' + board.size.height;
@@ -24,22 +23,19 @@ function behindPrompt(layout: ReferenceLayout, { page, items, board }: PageBehin
 	if (layout === 'phone')
 		return (
 			dialog +
-			'On the phone it is a sheet that fills the artboard: draw no page behind it, no dimmed area and no scrim.' +
-			replaces
+			'On the phone it is a sheet that fills the artboard: draw no page behind it, no dimmed area and no scrim.'
 		);
 	if (board)
 		return (
 			dialog +
 			'The approved design of that page is laid behind your drawing, under a scrim, by the tool. Draw only the dialog, placed where a dialog of this app sits: no page content, and no backdrop, overlay or scrim of your own, so everything outside the dialog stays transparent. The artboard is exactly ' +
-			(box(board) + ', the size of that page; write that height in place of HEIGHT.') +
-			replaces
+			(box(board) + ', the size of that page; write that height in place of HEIGHT.')
 		);
 	return (
 		dialog +
 		'Draw that page behind it in the same look, inside one element marked data-behind that fills the artboard: the app frame and the page' +
 		(items.length ? ' with these texts of it: ' + quoted(items) : ' with the content it holds') +
-		'. Real content, never bars or blank boxes in its place. Over it put one element marked data-scrim that dims the whole page, then the dialog. The colours are measured with the scrim taken off.' +
-		replaces
+		'. Real content, never bars or blank boxes in its place. Over it put one element marked data-scrim that dims the whole page, then the dialog. The colours are measured with the scrim taken off.'
 	);
 }
 

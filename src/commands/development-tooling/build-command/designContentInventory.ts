@@ -99,7 +99,7 @@ export async function stylePrompt(
 		fills.length > 0 &&
 			'Measured on the style pictures, their largest flat colours by share of area: ' +
 				fills.join('; ') +
-				'. Use these colours for the same surfaces; every large surface, the backdrop behind a dialog included, takes one of them.',
+				'. Use these colours for the same surfaces; every large surface takes one of them.',
 		...(await artboardRules(root, layout, width + 'xHEIGHT'))
 	]);
 }
