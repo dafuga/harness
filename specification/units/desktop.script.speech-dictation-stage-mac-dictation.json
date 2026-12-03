@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.script.speech-dictation-stage-mac-dictation",
+	"uid": "u_7wvkbs7w5o",
+	"kind": "script",
+	"title": "stageMacDictation",
+	"responsibility": "Compiles the Mac speech helper into the app bundle and installs the Apple privacy descriptions.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/scripts/speech-dictation/stageMacDictation.ts"],
+		"symbols": ["macDictationEntitlements", "macDictationBundleId", "stageMacDictation"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "stageMacDictation.app",
+				"type": "string",
+				"required": true,
+				"description": "Absolute path of the staged Harness app bundle."
+			}
+		],
+		"outputs": [
+			{
+				"name": "macDictationEntitlements",
+				"type": "string",
+				"description": "The source entitlement plist used when signing the staged speech executable."
+			},
+			{
+				"name": "macDictationBundleId",
+				"type": "string",
+				"description": "The speech executable identifier shared by staging and release signature verification."
+			},
+			{
+				"name": "stageMacDictation",
+				"type": "void",
+				"description": "Returns no value after writing the app permission keys and compiling the helper."
+			}
+		],
+		"errors": [
+			{
+				"name": "System command error",
+				"type": "thrown",
+				"description": "An invalid plist, unavailable Swift compiler, or unsuccessful write or compilation stops packaging."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "macDictationBundleId",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "macDictationBundleId",
+						"type": "string",
+						"description": "The speech executable identifier shared by staging and release signature verification."
+					}
+				],
+				"errors": [
+					{
+						"name": "System command error",
+						"type": "thrown",
+						"description": "An invalid plist, unavailable Swift compiler, or unsuccessful write or compilation stops packaging."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "stageMacDictation",
+				"inputs": [
+					{
+						"name": "stageMacDictation.app",
+						"type": "string",
+						"required": true,
+						"description": "Absolute path of the staged Harness app bundle."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stageMacDictation",
+						"type": "void",
+						"description": "Returns no value after writing the app permission keys and compiling the helper."
+					}
+				],
+				"errors": [
+					{
+						"name": "System command error",
+						"type": "thrown",
+						"description": "An invalid plist, unavailable Swift compiler, or unsuccessful write or compilation stops packaging."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.module.development-tooling-speech-dictation-dictation-channels",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/scripts/speech-dictation/stageMacDictation.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/scripts/speech-dictation/stageMacDictation.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

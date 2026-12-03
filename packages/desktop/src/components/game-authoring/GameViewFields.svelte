@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_dhurrtwh3i -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import Select from '$shared/Select.svelte';
 	import Modal from '$shared/Modal.svelte';
 	import { LevelValidator } from '../../../../game/src/index';
@@ -83,10 +84,12 @@
 	>
 		<hx-div class="settings" data-harness-component="game-view-settings">
 			{#if readonly}<hx-small class="readonly-note">Read-only view settings</hx-small>{/if}
-			<hx-label class="field">
-				<hx-small>View title</hx-small>
-				<hx-input value={view.title} {readonly} disabled={readonly} oninput={retitle} />
-			</hx-label>
+			<DictationField disabled={readonly}
+				><hx-label class="field">
+					<hx-small>View title</hx-small>
+					<hx-input value={view.title} {readonly} disabled={readonly} oninput={retitle} />
+				</hx-label></DictationField
+			>
 			<hx-div class="field">
 				<hx-small aria-hidden="true">Dimension</hx-small>
 				<Select label="Dimension" bind:value={() => view.dimension, reshape} disabled={readonly}>
@@ -94,11 +97,20 @@
 					<hx-option value="3d">3D</hx-option>
 				</Select>
 			</hx-div>
-			<hx-label class="field style">
-				<hx-small>Art direction</hx-small>
-				<hx-textarea rows="4" value={view.style} {readonly} disabled={readonly} oninput={restyle}
-				></hx-textarea>
-			</hx-label>
+			<hx-div class="style">
+				<DictationField disabled={readonly}>
+					<hx-label class="field">
+						<hx-small>Art direction</hx-small>
+						<hx-textarea
+							rows="4"
+							value={view.style}
+							{readonly}
+							disabled={readonly}
+							oninput={restyle}
+						></hx-textarea>
+					</hx-label>
+				</DictationField>
+			</hx-div>
 		</hx-div>
 	</Modal>
 </hx-div>

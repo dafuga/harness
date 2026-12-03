@@ -68,6 +68,18 @@
 	],
 	"references": [
 		{
+			"from": "packages/desktop/src/components/shared-primitives/Composer.svelte",
+			"specifier": "$shared/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "The desktop composer uses the shared microphone control through the renderer alias."
+		},
+		{
+			"from": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxDetail.svelte",
+			"specifier": "$shared/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "The Tracker draft editor uses the shared microphone control through the renderer alias."
+		},
+		{
 			"from": "packages/desktop/src/lib/styles/workspace-0.css",
 			"specifier": "$reports/lib/styles/app-theme-light.css",
 			"to": "packages/reports/src/lib/styles/app-theme-light.css",
