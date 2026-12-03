@@ -2,7 +2,7 @@
 	"name": "build-plan-lost-child",
 	"goal": "A page plan never stalls on a child command whose exit Bun lost after the plan's in-process browser launch",
 	"createdAt": "2026-12-03T14:39:36.352Z",
-	"updatedAt": "2026-12-03T15:43:55.587Z",
+	"updatedAt": "2026-12-03T16:25:51.216Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,22 +27,30 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T16:07:46.449Z",
+			"evidence": "Test-only commit 05395c13e. loop record --phase red ran 'harness resources run --priority agent-test --cpus 2 --memory-mib 2048 -- bunx vitest run test/build-command.test.ts' in a clean snapshot and failed with: expected [ 'true', 'ps' ] to deeply equal [ 'true' ] (checkNoSynchronousCommands, test/support/build-plan-run-checks.ts). An earlier record attempt hit the stall itself and was refused as a timeout."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T16:13:09.108Z",
+			"evidence": "Fix commit c21b28e91 (source and contracts only): ProcessIdentityAdapter.read asks ps asynchronously; inheritedLeaseContext, ResourceQueueService.enqueue and resourceContext.track use it, so a plan starts no synchronous command. The strengthened tests are unchanged since 05395c13e. Fixture plan loop under Bun: 8 of 40 stalled before, 0 of 40 with the repair."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T16:13:43.533Z",
+			"evidence": "loop record --phase green passed at c21b28e91 with the command, tests and environment of red: harness resources run --priority agent-test --cpus 2 --memory-mib 2048 -- bunx vitest run test/build-command.test.ts."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T16:25:51.216Z",
+			"evidence": "siblings-7a4e4257-1b62-424c-ba4f-ace88adeb60f.json"
 		},
 		{
 			"id": "verify",
