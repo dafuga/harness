@@ -1,0 +1,163 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-calendar-phone",
+	"uid": "u_5s7bhdle6c",
+	"kind": "component",
+	"title": "HubCalendarPhone",
+	"responsibility": "Renders the mobile week-strip calendar view with week navigation, day selection dots, and the selected day's reminder list.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-calendar-item-row",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-h3",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-small",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubCalendarPhone.svelte"
+		],
+		"symbols": ["HubCalendarPhone"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubCalendarPhone.title",
+				"type": "string",
+				"required": true,
+				"description": "Visible month and year heading text (e.g. 'December 2026')."
+			},
+			{
+				"name": "HubCalendarPhone.week",
+				"type": "HubCalendarWeekModel",
+				"required": true,
+				"description": "Week model containing the seven day cells, selected heading, and selected day's items."
+			},
+			{
+				"name": "HubCalendarPhone.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Active hub scope passed through to each calendar item row."
+			},
+			{
+				"name": "HubCalendarPhone.onPick",
+				"type": "(iso: string) => void",
+				"required": true,
+				"description": "Callback invoked with an ISO date string when the user taps a day in the week strip."
+			},
+			{
+				"name": "HubCalendarPhone.onShift",
+				"type": "(weeks: number) => void",
+				"required": true,
+				"description": "Callback invoked with -1 or 1 to shift the selected day backward or forward by one week."
+			},
+			{
+				"name": "HubCalendarPhone.onNewReminder",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked when clicking New reminder for the selected day."
+			},
+			{
+				"name": "HubCalendarPhone.onComplete",
+				"type": "(id: string) => Promise<void>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional async callback forwarded to HubCalendarItemRow for marking an item done. Defaults to undefined."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubCalendarPhone",
+				"type": "markup",
+				"description": "Mobile calendar markup with week header navigation, 7-day selector strip, and selected-day items list."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-calendar-item-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-small",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarPhone.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarPhone.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

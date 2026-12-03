@@ -1,3 +1,5 @@
+// @harness-uid u_jrlzjr2ao6
+import type { Edge } from './compare.types';
 import type { Page, Rect, Row } from './inputs';
 
 export function cropOverlap(a: Rect, b: Rect) {
@@ -69,7 +71,6 @@ function aliases(page: Page, mapping: Map<string, string>) {
 	};
 }
 
-type Edge = { caller: string; used: string };
 function edges(rows: Row[], consumer: (id: string) => string, mapping: Map<string, string>) {
 	const result = new Map<string, Edge>();
 	for (const row of rows) {
@@ -93,7 +94,8 @@ function compareEdges(reference: Map<string, Edge>, generated: Map<string, Edge>
 }
 
 export function comparePlans(reference: Page, generated: Page) {
-	if (reference.target !== generated.target) throw new Error('Cannot score different target pages');
+	if (reference.target !== generated.target)
+		throw new TypeError('Cannot score different target pages');
 	const mapping = identities(reference.parts, generated.parts);
 	const sameBoard =
 		reference.artboard === generated.artboard && reference.artboardBlob === generated.artboardBlob;

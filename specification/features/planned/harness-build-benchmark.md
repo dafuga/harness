@@ -14,10 +14,10 @@ Tracker `p8ad25hax8`. Compare the same three requests under the offline adapters
 
 The planner received a page name, located the approved artboards and design-library sheets, and generated plain-language data needs, main sections and shared components. The evaluator used the handwritten reference and a separately frozen design rubric. The references were committed at `e8a27f515` before reviewing the generated descriptions. The two full reports retain every match, its reason, direct uses, component placement, library decision, crop overlap and model receipt.
 
-| Page | Visual concepts found / expected | Extra parts | Data needs found / expected | Main sections found / expected | Shared parts found / expected | Named library reuse found / expected | Mean matched crop IoU | Model spend |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [List detail](../../evidence/build-plans/scores/design-detail.md) | 13/16 | 23 | 7/7 | 3/4 | 9/11 | 0/1 | 0.497 | $0.159272 |
-| [Lists index](../../evidence/build-plans/scores/design-index.md) | 5/10 | 4 | 6/6 | 2/2 | 2/7 | 1/1 | 0.911 | $0.049878 |
+| Page                                                              | Visual concepts found / expected | Extra parts | Data needs found / expected | Main sections found / expected | Shared parts found / expected | Named library reuse found / expected | Mean matched crop IoU | Model spend |
+| ----------------------------------------------------------------- | -------------------------------: | ----------: | --------------------------: | -----------------------------: | ----------------------------: | -----------------------------------: | --------------------: | ----------: |
+| [List detail](../../evidence/build-plans/scores/design-detail.md) |                            13/16 |          23 |                         7/7 |                            3/4 |                          9/11 |                                  0/1 |                 0.497 |   $0.159272 |
+| [Lists index](../../evidence/build-plans/scores/design-index.md)  |                             5/10 |           4 |                         6/6 |                            2/2 |                           2/7 |                                  1/1 |                 0.911 |   $0.049878 |
 
 The detail plan located the item row and omitted its match to the **List items** library sheet. The index plan reused **List card** and described its internal progress, status and area without declaring them as separate parts. The desktop reference covers the main content. Each generation also saw Mac and phone artboards, so an extra denotes a difference from that reference. Mean crop IoU includes only matched parts.
 
@@ -25,7 +25,7 @@ Run this offline in the scorer checkout. Set `page` to `detail` or `index`. The 
 
 ```sh
 page=detail
-dir=test/fixtures/build-plan-scores
+dir=test/support/build-plan-scores
 bun scripts/score-design-plan.ts --reference "$dir/design-reference/$page.json" --generated "$dir/design-runs/$page.json" --review "$dir/design-review/$page.json"
 ```
 
@@ -33,10 +33,10 @@ bun scripts/score-design-plan.ts --reference "$dir/design-reference/$page.json" 
 
 Two independent `dcnuc3` checkouts at `a9bfca5956baba47f24862be6654f37684fab862` contained the saved page-design manifests, approved artboards and library. Neither contained a unit catalog, handwritten plan, reference fixture or previous generator output. Each command received only the page name. The evaluator used the same frozen design rubric after both commands exited.
 
-| Command | Visual parts found / missed / extra | Main and shared parts found | Data needs found | Named library reuse | Direct uses found | Mean matched crop IoU | Model spend |
-| --- | --- | --- | --- | --- | --- | ---: | ---: |
-| [`harness plan page HubListDetailPage`](../../evidence/build-plans/scores/canonical-detail.md) | 13 / 3 / 21 | 3/4 main, 9/11 shared | 7/7 | 1/1 | 6/21 | 0.540 | $0.168446 |
-| [`harness plan page HubListsPage`](../../evidence/build-plans/scores/canonical-index.md) | 6 / 4 / 9 | 2/2 main, 3/7 shared | 6/6 | 1/1 | 4/9 | 0.597 | $0.103802 |
+| Command                                                                                        | Visual parts found / missed / extra | Main and shared parts found | Data needs found | Named library reuse | Direct uses found | Mean matched crop IoU | Model spend |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------- | --------------------------- | ---------------- | ------------------- | ----------------- | --------------------: | ----------: |
+| [`harness plan page HubListDetailPage`](../../evidence/build-plans/scores/canonical-detail.md) | 13 / 3 / 21                         | 3/4 main, 9/11 shared       | 7/7              | 1/1                 | 6/21              |                 0.540 |   $0.168446 |
+| [`harness plan page HubListsPage`](../../evidence/build-plans/scores/canonical-index.md)       | 6 / 4 / 9                           | 2/2 main, 3/7 shared        | 6/6              | 1/1                 | 4/9               |                 0.597 |   $0.103802 |
 
 Both runs matched the named library sheet. The detail plan separated the item row variants and omitted the sidebar as a distinct parent. The index plan declared the progress bar and status badge. Its footer combined the area tag and activity text. For replay, use the command above with `canonical-runs` and `canonical-review` in place of `design-runs` and `design-review`.
 
@@ -108,18 +108,18 @@ Paths are relative to the task input checkout. The `pr703` directory contains th
 - 11:57:31 UTC · `harness contracts search EmptyState -i --limit 3` — Look up benchmark component with stable public identity. Exit 0, 0.0443 min.
 - 11:58:04 UTC · `harness build --help` — Check installed Lists build entry and support for approved design input. Exit 0, 0.0098 min.
 - 11:58:33 UTC · `harness build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5` — Probe installed real Lists build with the approved-design requirement. Exit 1, 0.0122 min.
-- 12:07:52 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build component EmptyState --from p8ad25-m0-1 --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5 --mock` — EmptyState fixture start. Exit 0, 0.0058 min.
-- 12:07:53 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-1 --mock --mock-review p8ad25-m0-1` — EmptyState fixture review and completion. Exit 0, 0.0057 min.
-- 12:07:53 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page BenchmarkReadingQueue --from p8ad25-m0-2 --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5 --mock` — BenchmarkReadingQueue fixture start. Exit 0, 0.0057 min.
-- 12:07:54 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-2 --mock --mock-review p8ad25-m0-2` — BenchmarkReadingQueue fixture review and completion. Exit 0, 0.0057 min.
-- 12:07:55 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build feature BenchmarkSavedReading --from p8ad25-m0-3 --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12 --mock` — BenchmarkSavedReading fixture start. Exit 0, 0.0058 min.
-- 12:07:56 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-3 --mock --mock-review p8ad25-m0-3` — BenchmarkSavedReading fixture review and completion. Exit 0, 0.0057 min.
-- 12:07:57 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page HubListDetailPage --from p8ad25-m0-4 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --mock` — HubListDetailPage fixture start. Exit 0, 0.0060 min.
-- 12:07:58 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build continue p8ad25-m0-4 --mock --mock-review p8ad25-m0-4` — HubListDetailPage fixture review and completion. Exit 0, 0.0057 min.
-- 12:08:31 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build component EmptyState --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5` — EmptyState real model dispatch. Exit 1, 0.0060 min.
-- 12:08:32 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — BenchmarkReadingQueue real model dispatch. Exit 1, 0.0058 min.
-- 12:08:33 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — BenchmarkSavedReading real model dispatch. Exit 1, 0.0056 min.
-- 12:08:34 UTC · `bun ../p8ad25-evidence/cli/src/cli/index.ts build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5` — HubListDetailPage real model dispatch. Exit 1, 0.0059 min.
+- 12:07:52 UTC · `harness build component EmptyState --from p8ad25-m0-1 --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5 --mock` — EmptyState fixture start. Exit 0, 0.0058 min.
+- 12:07:53 UTC · `harness build continue p8ad25-m0-1 --mock --mock-review p8ad25-m0-1` — EmptyState fixture review and completion. Exit 0, 0.0057 min.
+- 12:07:53 UTC · `harness build page BenchmarkReadingQueue --from p8ad25-m0-2 --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5 --mock` — BenchmarkReadingQueue fixture start. Exit 0, 0.0057 min.
+- 12:07:54 UTC · `harness build continue p8ad25-m0-2 --mock --mock-review p8ad25-m0-2` — BenchmarkReadingQueue fixture review and completion. Exit 0, 0.0057 min.
+- 12:07:55 UTC · `harness build feature BenchmarkSavedReading --from p8ad25-m0-3 --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12 --mock` — BenchmarkSavedReading fixture start. Exit 0, 0.0058 min.
+- 12:07:56 UTC · `harness build continue p8ad25-m0-3 --mock --mock-review p8ad25-m0-3` — BenchmarkSavedReading fixture review and completion. Exit 0, 0.0057 min.
+- 12:07:57 UTC · `harness build page HubListDetailPage --from p8ad25-m0-4 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --mock` — HubListDetailPage fixture start. Exit 0, 0.0060 min.
+- 12:07:58 UTC · `harness build continue p8ad25-m0-4 --mock --mock-review p8ad25-m0-4` — HubListDetailPage fixture review and completion. Exit 0, 0.0057 min.
+- 12:08:31 UTC · `harness build component EmptyState --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5` — EmptyState real model dispatch. Exit 1, 0.0060 min.
+- 12:08:32 UTC · `harness build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — BenchmarkReadingQueue real model dispatch. Exit 1, 0.0058 min.
+- 12:08:33 UTC · `harness build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — BenchmarkSavedReading real model dispatch. Exit 1, 0.0056 min.
+- 12:08:34 UTC · `harness build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5` — HubListDetailPage real model dispatch. Exit 1, 0.0059 min.
 
 ## Approved-design reader and live inventory
 
@@ -130,7 +130,7 @@ On CLI milestone 1, `03f3994b12e647077621efbb400ff17e020075e6`, the Lists dry ru
 - 12:26:46 UTC · `harness contracts map src/commands/development-tooling/build-design-input` — Check ownership of the new private design reader. Exit 1, 0.0219 min.
 - 12:26:46 UTC · `harness contracts show service.planning-collaboration-design-canvas-service-committed-canvas` — Inspect Git-backed design source contract for reuse. Exit 0, 0.0345 min.
 - 12:26:46 UTC · `harness loop search feature` — Find the reusable workflow for this new CLI input capability. Exit 0, 0.6150 min.
-- 12:31:41 UTC · `bun ../cli/src/cli/index.ts build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --dry-run` — M1 Lists inventory on PR 703 with the approved goal. Exit 0, 0.0289 min.
+- 12:31:41 UTC · `harness build page HubListDetailPage --from p8ad25hax8 --goal 'Use the approved rkvben Lists design and the single-list build input in specification/features/planned/harness-build-lists-input.md. Skip design generation.' --budget-usd 5 --dry-run` — M1 Lists inventory on PR 703 with the approved goal. Exit 0, 0.0289 min.
 
 ## Resumable live inventory on merged main
 
@@ -144,19 +144,19 @@ On dcnuc3 the merged CLI at `a886eeeaff79372c89a5acf2fe5794c71d191169` started a
 
 The component continuation stopped with “Inventory is complete. This revision requires the design runner before it can advance.” The existing Lists checkout now includes the merged CLI and approved input at `207d1bcee`. Its page lookup remains open as recorded above.
 
-- 12:42:53 UTC · `bun ../cli/src/cli/index.ts build component EmptyState --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5` — M1 real EmptyState inventory and resumable receipt. Exit 0, 0.0775 min.
-- 12:43:19 UTC · `bun ../cli/src/cli/index.ts build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — M1 real reading queue inventory and resumable receipt. Exit 0, 0.0635 min.
-- 12:43:23 UTC · `bun ../cli/src/cli/index.ts build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — M1 real saved reading inventory and resumable receipt. Exit 0, 0.0634 min.
-- 12:43:27 UTC · `bun ../cli/src/cli/index.ts build continue vzabsw75vs` — Resume saved EmptyState receipt through merged command. Exit 1, 0.0062 min.
+- 12:42:53 UTC · `harness build component EmptyState --goal 'Add an optional hint to EmptyState after its existing content. Preserve the rendered element and omit the hint when empty.' --budget-usd 5` — M1 real EmptyState inventory and resumable receipt. Exit 0, 0.0775 min.
+- 12:43:19 UTC · `harness build page BenchmarkReadingQueue --goal 'Build a read-only reading queue with title and author rows. Show an empty state when there are no books.' --budget-usd 5` — M1 real reading queue inventory and resumable receipt. Exit 0, 0.0635 min.
+- 12:43:23 UTC · `harness build feature BenchmarkSavedReading --goal 'Let a reader save a book, reopen the saved list and remove it. Keep saved books across reloads.' --budget-usd 12` — M1 real saved reading inventory and resumable receipt. Exit 0, 0.0634 min.
+- 12:43:27 UTC · `harness build continue vzabsw75vs` — Resume saved EmptyState receipt through merged command. Exit 1, 0.0062 min.
 
 ## Generated Lists plans, 2 December
 
 The two 14:29 UTC single-call runs used Claude Sonnet 5.5 at medium effort. The detail run cost $0.056970 and the index run cost $0.103396. The generator ran from the page name and matching design in a clean checkout at `ac6a666118b486f3afd1b7a450f1fcefe2316b1c`. Scoring used the final CLI output, including registry-derived data dependencies. The tables break down the earlier single call by scope. They provide a baseline for the three-step generator.
 
-| Page | Found / reference visual parts | Extra visual parts | Found / reference uses | Extra uses | Found / reference data modules | Extra data modules |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [List detail comparison](../../evidence/build-plans/scores/baseline/hub-list-detail-page.md) | 4 / 16 | 14 | 1 / 21 | 21 | 17 / 17 | 4 |
-| [Lists index comparison](../../evidence/build-plans/scores/baseline/hub-lists-page.md) | 3 / 10 | 7 | 1 / 9 | 8 | 15 / 15 | 6 |
+| Page                                                                                         | Found / reference visual parts | Extra visual parts | Found / reference uses | Extra uses | Found / reference data modules | Extra data modules |
+| -------------------------------------------------------------------------------------------- | -----------------------------: | -----------------: | ---------------------: | ---------: | -----------------------------: | -----------------: |
+| [List detail comparison](../../evidence/build-plans/scores/baseline/hub-list-detail-page.md) |                         4 / 16 |                 14 |                 1 / 21 |         21 |                        17 / 17 |                  4 |
+| [Lists index comparison](../../evidence/build-plans/scores/baseline/hub-lists-page.md)       |                         3 / 10 |                  7 |                  1 / 9 |          8 |                        15 / 15 |                  6 |
 
 The detail plan found the progress bar's exact rectangle under the new identity “Progress meter”. The index plan located the existing area tag within 0.994 crop IoU, called it “Scope label” and proposed building it. Both spatial correspondences appear alongside the strict unit matches.
 
@@ -164,14 +164,14 @@ The detail plan found the progress bar's exact rectangle under the new identity 
 
 The rerun found one extra data module per page, the mock fixture source. Both pages still missed direct visual uses, including seven of nine on the index. A generated identity can differ even when a human recognizes the same design element. For example, the model proposed a new progress meter at the reference bar's exact coordinates. [Peer review and source receipts](https://github.com/dafuga/harness/tree/fddba9252db75e187235f2fc4166a09c6ee072e2/specification/evidence/build-plans/generated)
 
-| Page | Scope | Found | Missed | Extra | Reuse agreement |
-| --- | --- | ---: | ---: | ---: | ---: |
-| [List detail](../../evidence/build-plans/scores/hub-list-detail-page.md) | Data | 17 | 0 | 1 | 17/17 |
-| List detail | Main | 2 | 3 | 7 | 2/2 |
-| List detail | Shared | 4 | 7 | 9 | 2/4 |
-| [Lists index](../../evidence/build-plans/scores/hub-lists-page.md) | Data | 15 | 0 | 1 | 15/15 |
-| Lists index | Main | 1 | 2 | 2 | 1/1 |
-| Lists index | Shared | 3 | 4 | 4 | 2/3 |
+| Page                                                                     | Scope  | Found | Missed | Extra | Reuse agreement |
+| ------------------------------------------------------------------------ | ------ | ----: | -----: | ----: | --------------: |
+| [List detail](../../evidence/build-plans/scores/hub-list-detail-page.md) | Data   |    17 |      0 |     1 |           17/17 |
+| List detail                                                              | Main   |     2 |      3 |     7 |             2/2 |
+| List detail                                                              | Shared |     4 |      7 |     9 |             2/4 |
+| [Lists index](../../evidence/build-plans/scores/hub-lists-page.md)       | Data   |    15 |      0 |     1 |           15/15 |
+| Lists index                                                              | Main   |     1 |      2 |     2 |             1/1 |
+| Lists index                                                              | Shared |     3 |      4 |     4 |             2/3 |
 
 The detail run cost $0.056350 and the index run cost $0.049676. Both used Claude Sonnet 5.5 at medium effort. Each had one model call.
 
@@ -187,7 +187,7 @@ harness build page HubListsPage --plan --json > /tmp/handwritten-lists-index.jso
 In the scorer checkout, set `REFERENCE_ROOT` to the absolute path of that historical checkout and run the following commands. The saved generator receipts carry their model, cost, revision and per-image geometry. Each report includes a SHA-256 digest of all three inputs.
 
 ```sh
-scores=test/fixtures/build-plan-scores
+scores=test/support/build-plan-scores
 crops="$REFERENCE_ROOT/specification/evidence/build-plans"
 bun scripts/score-build-plan.ts --reference /tmp/handwritten-list-detail.json --reference-crops "$crops/list-detail/crops.json" --generated "$scores/baseline/hub-list-detail-page.run.json"
 bun scripts/score-build-plan.ts --reference /tmp/handwritten-lists-index.json --reference-crops "$crops/lists-index/crops.json" --generated "$scores/baseline/hub-lists-page.run.json"

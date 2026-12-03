@@ -18,7 +18,6 @@ import {
 } from './support/trackerOverviewPublisherFixture';
 import type { HubSpy } from './support/trackerOverviewPublisherFixture';
 import { readProjectOverview } from '../../../reports/src/lib/projects-sessions/project-overview/readProjectOverview';
-
 /** The built desktop app: package.json main is dist/main.cjs, produced by `bun run build`. */
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const electronBinary = createRequire(import.meta.url)('electron') as string;
@@ -42,7 +41,6 @@ const excludedTitles = [
 	'Synthetic ignored item',
 	'Synthetic unnamed item'
 ];
-
 test.setTimeout(120_000);
 
 /** Launches the built app with an isolated, disposable profile; no developer profile is touched. */

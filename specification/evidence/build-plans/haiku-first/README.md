@@ -1,9 +1,9 @@
 # Page-name-only plan runs
 
-| Plan | Main components including page | Shared components | Design-implied behaviors | USD |
-| --- | --- | --- | --- | --- |
-| [HubListDetailPage](detail/plan.md) | 7 | 12 | 17 | 0.049208 |
-| [HubListsPage](index/plan.md) | 6 | 8 | 13 | 0.011713 |
+| Plan                                | Main components including page | Shared components | Design-implied behaviors | USD      |
+| ----------------------------------- | ------------------------------ | ----------------- | ------------------------ | -------- |
+| [HubListDetailPage](detail/plan.md) | 7                              | 12                | 17                       | 0.049208 |
+| [HubListsPage](index/plan.md)       | 6                              | 8                 | 13                       | 0.011713 |
 
 The two clean checkouts contained the approved page manifests emitted by the design command. Both omitted all unit manifests, historical plan outputs, crop reference fixtures and per-page build specifications. Every model input is recorded in the linked step receipts with the SHA-256 of its actual JPEG attachments. Each PNG in the plan is an exact crop from the original primary artboard.
 

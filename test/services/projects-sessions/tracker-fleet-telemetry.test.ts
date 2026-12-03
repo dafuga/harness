@@ -78,13 +78,7 @@ test('raises one Chief of Staff alert for a sustained overload and closes it whe
 			await nodes.tick();
 		}
 	};
-	const items = async () =>
-		(await call(nodes.hub, ['list', '--status', 'all'])).data as {
-			title: string;
-			status: string;
-			needs_daniel: boolean;
-			auto: string | null;
-		}[];
+	const items = async () => (await call(nodes.hub, ['list', '--status', 'all'])).data;
 	try {
 		nodes.readings[peerNode] = {
 			load: [30, 30, 30],

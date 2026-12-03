@@ -1,14 +1,15 @@
+// @harness-uid u_sxw7bwjvsf
+import type { Rect, Page } from './inputs.types';
 import { z } from 'zod';
-import { modelStep, recordedSteps, type ModelStep } from './callReport';
+import { modelStep, recordedSteps } from './callReport';
 
 const text = z.string().min(1);
-const rect = z.object({
+export const rect = z.object({
 	x: z.number().finite(),
 	y: z.number().finite(),
 	width: z.number().finite().positive(),
 	height: z.number().finite().positive()
 });
-export type Rect = z.infer<typeof rect>;
 
 const visual = z.object({
 	id: text,
@@ -54,28 +55,9 @@ const receipt = z.object({
 	}),
 	crops: z.array(z.object({ id: text, image: text, element: rect }))
 });
-export interface Row {
-	id: string;
-	name: string;
-	status: string;
-	ownership?: string;
-	usedBy: string[];
-	rect?: Rect;
-}
-export interface Page {
-	name: string;
-	target: string;
-	sourceRevision: string;
-	buildRevision: string;
-	artboard: string;
-	artboardBlob: string;
-	steps?: ModelStep[];
-	parts: Row[];
-	data: Row[];
-}
 
 function unique(ids: string[], kind: string) {
-	if (new Set(ids).size !== ids.length) throw new Error('Duplicate ' + kind + ' identity');
+	if (new Set(ids).size !== ids.length) throw new TypeError('Duplicate ' + kind + ' identity');
 }
 
 function normalize(
@@ -124,7 +106,7 @@ export function readReference(output: unknown, pictures: unknown) {
 	const input = plan.extend({ generation: z.never().optional() }).parse(output);
 	const manifest = referenceCrops.parse(pictures);
 	if (manifest.artboard !== input.artboard)
-		throw new Error('Reference crop manifest belongs to another artboard');
+		throw new TypeError('Reference crop manifest belongs to another artboard');
 	return normalize(input, manifest.artboardBlob, (_id, image) =>
 		image ? manifest.crops[image]?.rect : undefined
 	);
@@ -135,7 +117,7 @@ export function readGenerated(output: unknown) {
 	const run = receipt.parse(output);
 	const { generation } = run.result;
 	if (generation.artboard !== run.result.artboard)
-		throw new Error('Generated plan and crop artboards differ');
+		throw new TypeError('Generated plan and crop artboards differ');
 	unique(
 		run.crops.map((c) => c.id),
 		'generated crop'
@@ -152,3 +134,5 @@ export function readGenerated(output: unknown) {
 			: undefined
 	};
 }
+
+export type { Rect, Row, Page } from './inputs.types';

@@ -1,3 +1,4 @@
+// @harness-uid u_rykulxb5b3
 import { z } from 'zod';
 import { modelStep, type ModelStep } from './callReport';
 import type { Page } from './inputs';
@@ -16,14 +17,18 @@ const finalProposal = z.object({
 });
 const rejected = z.object({ measurement: modelStep, output: z.unknown(), validation: z.string() });
 
+function checkRetryMeasurement(detail: z.infer<typeof rejected>, step: ModelStep) {
+	for (const key of ['stage', 'attempt', 'model', 'effort', 'minutes', 'costUsd'] as const)
+		if (detail.measurement[key] !== step[key])
+			throw new TypeError('Retry receipt differs from generator run: ' + key);
+	if (detail.validation === 'passed')
+		throw new TypeError('Unexpected passing receipt for retried step');
+}
+
 /** Resolve an earlier call against the same run's final bindings. Catalog indices are local to a run. */
 export function withRetry(step: ModelStep, raw: unknown, run: unknown, page: Page): ModelStep {
 	const detail = rejected.parse(raw);
-	for (const key of ['stage', 'attempt', 'model', 'effort', 'minutes', 'costUsd'] as const)
-		if (detail.measurement[key] !== step[key])
-			throw new Error('Retry receipt differs from generator run: ' + key);
-	if (detail.validation === 'passed')
-		throw new Error('Unexpected passing receipt for retried step');
+	checkRetryMeasurement(detail, step);
 	const kind = step.stage === 'data' ? 'data' : 'parts';
 	const binding = step.stage === 'data' ? 'unit' : 'existing';
 	const final = finalProposal.parse(run).proposal[kind];

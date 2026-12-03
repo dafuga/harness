@@ -36,7 +36,7 @@
 }
 .pa-agent-hit:focus-visible {
 	outline: var(--hx-border-medium) solid var(--hx-color-primary);
-	outline-offset: 2px;
+	outline-offset: var(--hx-space-2);
 }
 .pa-avatar {
 	display: grid;
@@ -195,7 +195,7 @@
 .pa-switch:focus-visible,
 .pa-chip-remove:focus-visible {
 	outline: var(--hx-border-medium) solid var(--hx-color-primary);
-	outline-offset: 2px;
+	outline-offset: var(--hx-space-2);
 }
 .pa-btn:disabled,
 .pa-group-row:disabled {

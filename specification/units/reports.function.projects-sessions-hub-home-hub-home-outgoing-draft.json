@@ -4,8 +4,8 @@
 	"uid": "u_apuvwehhpw",
 	"kind": "function",
 	"title": "hubHomeOutgoingDraft",
-	"responsibility": "Owns the hubHomeOutgoingDraft shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Defines outgoing draft metadata, safe receipt URL sanitization, API path, and Zod parsers for outgoing drafts.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -33,41 +33,49 @@
 			{
 				"name": "outgoingHref.value",
 				"type": "string",
-				"required": false
+				"required": false,
+				"description": "Optional URL string to validate as an http or https link."
 			},
 			{
 				"name": "readOutgoingDraft.value",
 				"type": "unknown",
 				"required": true,
+				"description": "Untrusted JSON value expected to conform to a single HomeOutgoingDraft record.",
 				"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 			},
 			{
 				"name": "readOutgoingQueue.value",
 				"type": "unknown",
 				"required": true,
+				"description": "Untrusted JSON value expected to be an array of HomeOutgoingDraft records.",
 				"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 			}
 		],
 		"outputs": [
 			{
 				"name": "outgoingChannels",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Mapping from each supported outgoing channel key to its display label and icon name."
 			},
 			{
 				"name": "outgoingHref",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Normalized http or https URL string, or undefined when missing, invalid, or another protocol."
 			},
 			{
 				"name": "homeOutgoingPath",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "API endpoint path ('/api/outgoing-drafts') for outgoing draft operations."
 			},
 			{
 				"name": "readOutgoingDraft",
-				"type": "HomeOutgoingDraft"
+				"type": "HomeOutgoingDraft",
+				"description": "Validated HomeOutgoingDraft object parsed by Zod."
 			},
 			{
 				"name": "readOutgoingQueue",
-				"type": "HomeOutgoingDraft[]"
+				"type": "HomeOutgoingDraft[]",
+				"description": "Validated array of HomeOutgoingDraft objects parsed by Zod."
 			}
 		],
 		"errors": [],
@@ -79,13 +87,15 @@
 					{
 						"name": "outgoingHref.value",
 						"type": "string",
-						"required": false
+						"required": false,
+						"description": "Optional URL string to validate as an http or https link."
 					}
 				],
 				"outputs": [
 					{
 						"name": "outgoingHref",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Normalized http or https URL string, or undefined when missing, invalid, or another protocol."
 					}
 				],
 				"errors": [],
@@ -98,13 +108,15 @@
 						"name": "readOutgoingDraft.value",
 						"type": "unknown",
 						"required": true,
+						"description": "Untrusted JSON value expected to conform to a single HomeOutgoingDraft record.",
 						"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readOutgoingDraft",
-						"type": "HomeOutgoingDraft"
+						"type": "HomeOutgoingDraft",
+						"description": "Validated HomeOutgoingDraft object parsed by Zod."
 					}
 				],
 				"errors": [],
@@ -117,13 +129,15 @@
 						"name": "readOutgoingQueue.value",
 						"type": "unknown",
 						"required": true,
+						"description": "Untrusted JSON value expected to be an array of HomeOutgoingDraft records.",
 						"unknownReason": "The browser receives untrusted JSON from an API. Verify the complete data needed to render an outgoing draft before passing it to a component."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readOutgoingQueue",
-						"type": "HomeOutgoingDraft[]"
+						"type": "HomeOutgoingDraft[]",
+						"description": "Validated array of HomeOutgoingDraft objects parsed by Zod."
 					}
 				],
 				"errors": [],

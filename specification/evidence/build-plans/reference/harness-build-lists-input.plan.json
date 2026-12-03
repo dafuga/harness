@@ -78,9 +78,7 @@
 			"name": "Settings row",
 			"pattern": "row",
 			"image": "settings-row.png",
-			"uses": [
-				"reports.component.shared-primitives-detail-list"
-			],
+			"uses": ["reports.component.shared-primitives-detail-list"],
 			"change": "Render a title and optional subtitle beside a value or control."
 		},
 		"reports.component.shared-primitives-agent-chip": {
@@ -97,27 +95,21 @@
 			"name": "Add agent button",
 			"pattern": "button",
 			"image": "add-agent.png",
-			"uses": [
-				"reports.component.shared-primitives-atoms-html-button"
-			],
+			"uses": ["reports.component.shared-primitives-atoms-html-button"],
 			"change": "Open the agent picker from the dashed add control."
 		},
 		"reports.component.shared-primitives-setting-toggle": {
 			"name": "Setting toggle",
 			"pattern": "toggle",
 			"image": "tracking-toggle.png",
-			"uses": [
-				"reports.component.shared-primitives-atoms-html-button"
-			],
+			"uses": ["reports.component.shared-primitives-atoms-html-button"],
 			"change": "Expose an accessible on/off switch and disabled state."
 		},
 		"reports.component.shared-primitives-progress-bar": {
 			"name": "Progress bar",
 			"pattern": "meter",
 			"image": "progress-bar.png",
-			"uses": [
-				"reports.component.shared-primitives-atoms-html-div"
-			],
+			"uses": ["reports.component.shared-primitives-atoms-html-div"],
 			"change": "Expose completion and render the measured fraction."
 		},
 		"reports.component.shared-primitives-add-item-input": {
@@ -171,85 +163,57 @@
 		"hub.function.projects-sessions-hub-lists-client": {
 			"name": "Lists client",
 			"description": "Loads the current list snapshot, caches offline reads and sends edits.",
-			"usedBy": [
-				"Lists section"
-			]
+			"usedBy": ["Lists section"]
 		},
 		"hub.function.projects-sessions-hub-lists-client-types": {
 			"name": "Lists client types",
 			"description": "Defines the snapshot, connection state and mutation callbacks.",
-			"usedBy": [
-				"Lists client"
-			]
+			"usedBy": ["Lists client"]
 		},
 		"reports.module.projects-sessions-hub-home-hub-lists-actions": {
 			"name": "List actions",
 			"description": "Turns create, update and undo requests into list mutations.",
-			"usedBy": [
-				"Lists client"
-			]
+			"usedBy": ["Lists client"]
 		},
 		"hub.endpoint.api-hub-lists": {
 			"name": "Lists API",
 			"description": "Reads the signed-in owner’s snapshot and sends writes to the selected store.",
-			"usedBy": [
-				"Lists client"
-			]
+			"usedBy": ["Lists client"]
 		},
 		"hub.module.projects-sessions-hub-lists-r2-store": {
 			"name": "Saved lists store",
 			"description": "Reads and saves versioned snapshots in R2 on the live path.",
-			"usedBy": [
-				"Lists API"
-			]
+			"usedBy": ["Lists API"]
 		},
 		"hub.module.projects-sessions-hub-lists-mock-store": {
 			"name": "Mock lists store",
 			"description": "Serves the same snapshot and actions in mock mode.",
-			"usedBy": [
-				"Lists API"
-			]
+			"usedBy": ["Lists API"]
 		},
 		"hub.module.projects-sessions-hub-lists-store-types": {
 			"name": "Lists store types",
 			"description": "Defines the read and write interface shared by both stores.",
-			"usedBy": [
-				"Lists API",
-				"Saved lists store",
-				"Mock lists store"
-			]
+			"usedBy": ["Lists API", "Saved lists store", "Mock lists store"]
 		},
 		"hub.module.projects-sessions-hub-lists-store-error": {
 			"name": "Lists storage errors",
 			"description": "Reports conflicting revisions, rejected changes and storage failures.",
-			"usedBy": [
-				"Lists API",
-				"Saved lists store",
-				"Mock lists store"
-			]
+			"usedBy": ["Lists API", "Saved lists store", "Mock lists store"]
 		},
 		"reports.module.projects-sessions-hub-home-hub-lists-reducer": {
 			"name": "List changes",
 			"description": "Applies list creation, edits, tracking and undo to a snapshot.",
-			"usedBy": [
-				"Saved lists store",
-				"Mock lists store"
-			]
+			"usedBy": ["Saved lists store", "Mock lists store"]
 		},
 		"reports.module.projects-sessions-hub-home-hub-lists-item-reducer": {
 			"name": "List item changes",
 			"description": "Updates items and calculates the next list snapshot.",
-			"usedBy": [
-				"List changes"
-			]
+			"usedBy": ["List changes"]
 		},
 		"reports.module.projects-sessions-hub-home-hub-list-permission-error": {
 			"name": "List permission errors",
 			"description": "Describes rejected list edits when the actor lacks permission.",
-			"usedBy": [
-				"List changes",
-				"List item changes"
-			]
+			"usedBy": ["List changes", "List item changes"]
 		},
 		"reports.function.projects-sessions-hub-home-hub-list-detail-helpers": {
 			"name": "List detail helpers",

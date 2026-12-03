@@ -1,20 +1,10 @@
 // @harness-uid u_kw7hf3onif
+import type { Box, DesignPicture } from './designPlanPictures.types';
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../core/errors';
-export type Box = { left: number; top: number; right: number; bottom: number };
-export type DesignPicture = {
-	name: string;
-	file: string;
-	sha256: string;
-	bytes: Buffer;
-	width: number;
-	height: number;
-	x: number;
-	y: number;
-};
 export const fullBox = { left: 0, top: 0, right: 1000, bottom: 1000 };
 export function assertBox(box: Box) {
 	if (box.left >= box.right || box.top >= box.bottom)
@@ -106,3 +96,5 @@ async function imageTransform(
 	);
 	return Buffer.from(encoded, 'base64');
 }
+
+export type { Box, DesignPicture } from './designPlanPictures.types';

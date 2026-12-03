@@ -1,0 +1,104 @@
+{
+	"schemaVersion": 1,
+	"id": "script.score-build-plan-design-report",
+	"uid": "u_ezclybsfl6",
+	"kind": "script",
+	"title": "designReport",
+	"responsibility": "Owns the designReport build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/score-build-plan/designReport.ts",
+			"scripts/score-build-plan/designReport.types.ts"
+		],
+		"symbols": ["designReport", "Score"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "designReport.ref",
+				"type": "Design",
+				"required": true
+			},
+			{
+				"name": "designReport.gen",
+				"type": "Design",
+				"required": true
+			},
+			{
+				"name": "designReport.review",
+				"type": "Review",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "designReport",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "designReport",
+				"inputs": [
+					{
+						"name": "designReport.ref",
+						"type": "Design",
+						"required": true
+					},
+					{
+						"name": "designReport.gen",
+						"type": "Design",
+						"required": true
+					},
+					{
+						"name": "designReport.review",
+						"type": "Review",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "designReport",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.score-build-plan-design-comparison",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.score-build-plan-design-inputs",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/score-build-plan/designReport.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/score-build-plan/designReport.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

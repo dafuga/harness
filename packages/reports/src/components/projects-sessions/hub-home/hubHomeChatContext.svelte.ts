@@ -65,16 +65,15 @@ function followOutgoing(source: () => HomeOutgoingSource | undefined, opened: ()
 	let active = $state.raw<HomeOutgoingActions>();
 	let unavailable = $state(false);
 	$effect(() => {
-		const owner = source();
+		const gateway = source();
 		active = undefined;
 		unavailable = false;
-		if (!owner || !opened()) return;
-		const gateway = owner;
+		if (!gateway || !opened()) return;
 		let disposed = false;
 		let reading = false;
 		let generation = 0;
-		const current = () => !disposed && source() === owner;
-		async function read() {
+		const current = () => !disposed && source() === gateway;
+		const read = async () => {
 			if (reading) return;
 			reading = true;
 			const requested = generation;
@@ -92,8 +91,8 @@ function followOutgoing(source: () => HomeOutgoingSource | undefined, opened: ()
 			} finally {
 				reading = false;
 			}
-		}
-		async function write(action: HomeOutgoingAction) {
+		};
+		const write = async (action: HomeOutgoingAction) => {
 			if (!current() || !active) throw new Error('Draft review is unavailable.');
 			generation++;
 			try {
@@ -103,15 +102,10 @@ function followOutgoing(source: () => HomeOutgoingSource | undefined, opened: ()
 				generation++;
 				if (current()) void read();
 			}
-		}
-		void read();
-		const timer = setInterval(() => {
-			if (!document.hidden) void read();
-		}, 5000);
-		return () => {
-			disposed = true;
-			clearInterval(timer);
 		};
+		return pollOutgoing(read, () => {
+			disposed = true;
+		});
 	});
 	return {
 		get actions() {
@@ -120,6 +114,17 @@ function followOutgoing(source: () => HomeOutgoingSource | undefined, opened: ()
 		get unavailable() {
 			return unavailable;
 		}
+	};
+}
+
+function pollOutgoing(read: () => Promise<void>, dispose: () => void) {
+	void read();
+	const timer = setInterval(() => {
+		if (!document.hidden) void read();
+	}, 5000);
+	return () => {
+		dispose();
+		clearInterval(timer);
 	};
 }
 

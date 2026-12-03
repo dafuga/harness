@@ -41,7 +41,7 @@ Commit `harness.completion.json` at the project root to override defaults or add
 
 ## Module verification
 
-For an examples-only task, set `verificationOnly` to `true` in the `task add` input. Supply the exact `verificationFiles` and a declared `check`. Harness limits writes to those files. Once the declared check passes, the default byte reduction records why it was disabled. Reducing both byte totals would require a writable source file. Custom prompts, configured module verification commands and independent completion checks still run. Acceptance still requires verification evidence.
+For an examples-only task, set `verificationOnly` to `true` in the `harness task add` input. Supply the exact `verificationFiles` and a declared `check`. Harness limits writes to those files. Once the declared check passes, the default byte reduction records why it was disabled. Reducing both byte totals would require a writable source file. Custom prompts, configured module verification commands and independent completion checks still run. Acceptance still requires verification evidence.
 
 Include test files in the task's `verificationFiles`. The built-in verification runs those files with `bun test` and collects LCOV. To use another test runner, set `moduleVerification` to an executable and its arguments. An argument equal to `{tests}` expands to the admitted test file paths. The command must return a failing exit status when tests fail and write fresh LCOV to the file named by `HARNESS_COMPLETION_LCOV`. It runs inside the candidate worktree. Supply any dependency setup the command needs.
 

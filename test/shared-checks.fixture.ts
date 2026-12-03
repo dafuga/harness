@@ -177,6 +177,7 @@ export function runCheckCommand(
 			HARNESS_PROOF_CHECK_QUEUE: join(home, 'checks'),
 			PATH: `${resolve('node_modules/.bin')}:${process.env.PATH}`,
 			HARNESS_RESOURCES_HOME: join(home, 'resources'),
+			HARNESS_RESOURCE_LEASE: '',
 			TRACKER_ITEM_ID: ''
 		},
 		stdio: ['ignore', 'pipe', 'pipe']

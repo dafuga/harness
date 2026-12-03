@@ -160,7 +160,7 @@
 		color: var(--hx-color-primary-contrast);
 	}
 	.outgoing-save:disabled {
-		opacity: 0.56;
+		opacity: var(--hx-opacity-outgoing-muted);
 		cursor: default;
 	}
 	:global(.hh-home dialog.hh-dialog:has(.outgoing-editor)) {

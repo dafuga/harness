@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import type { Session, Main, Data, Inputs } from './designPlanStages.types';
 import type { Page } from '@playwright/test';
-import type { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import {
 	proposeDesignPlan,
@@ -11,10 +11,6 @@ import {
 	type ProposalInput
 } from './designPlanProposal';
 import { assertBox, designCrop, modelPictures, type DesignPicture } from './designPlanPictures';
-type Session = ReturnType<typeof stageSession>;
-type Main = z.infer<typeof mainStage>;
-type Data = z.infer<typeof dataStage>;
-type Inputs = Awaited<ReturnType<typeof modelPictures>>;
 const guidance =
 	'Use plain names from the design. Describe only what the pictures support. Exclude global navigation, hidden dialogs and other screens. The implementation will be considered separately.';
 const rectangle =
