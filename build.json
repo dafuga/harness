@@ -3070,7 +3070,16 @@
         "task": "build-3ftqh5bz1w-hub-reminders-helper-text",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-3ftqh5bz1w-hub-reminders-helper-text for hub.component.planning-collaboration-hub-reminders-helper-text at 88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.013113393750000008
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-reminders-helper-text",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb"
       },
