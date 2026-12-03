@@ -57,7 +57,8 @@
 				"name": "HubHomeAgents.channelSetup",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "When true, the selected agent's header shows the 'Add to channel' setup. Defaults to false."
 			},
 			{
 				"name": "HubHomeAgents.changeSession",

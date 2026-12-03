@@ -90,13 +90,15 @@
 				"name": "HubPersonalWorkspace.header",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional snippet passed through to HubPagesShell and rendered above its alerts bar. Defaults to undefined."
 			},
 			{
 				"name": "HubPersonalWorkspace.status",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional snippet passed through to HubPagesShell and rendered at the end of its top bar. Defaults to undefined."
 			},
 			{
 				"name": "HubPersonalWorkspace.accountPanel",

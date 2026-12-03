@@ -69,7 +69,8 @@
 				"name": "HubDock.channelSetup",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "When true, an open agent chat shows the 'Add to channel' setup in its footer. Defaults to false."
 			}
 		],
 		"outputs": [

@@ -4,30 +4,33 @@
 	"uid": "u_a6uvmpbi3v",
 	"kind": "function",
 	"title": "agentChatAuth",
-	"responsibility": "Owns the agentChatAuth shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Admits an agent chat request only from a signed-in session whose device holds an enrolled, active chat key for the scope and signs the exact request, and supplies the SQL guard that keeps each write bound to the current sealed chain.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatAuth.ts"],
 		"symbols": ["agentChatCall", "currentChatChain"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "agentChatCall.call",
 				"type": "SyncCall",
-				"required": true
+				"required": true,
+				"description": "Signed-in sync call whose second path part is the chat scope and whose X-Harness-Chat-Proof header proves the device key over the account, device, method, path and body."
 			}
 		],
 		"outputs": [
 			{
 				"name": "agentChatCall",
-				"type": "Promise<AgentChatCall | Response>"
+				"type": "Promise<AgentChatCall | Response>",
+				"description": "Promise of the call extended with its scope, verified sealed chain and parsed JSON body, or a problem response: 400 invalid-scope or invalid-input, 403 device-proof-required, chat-device-denied or invalid-device-proof, or 413 body-too-large."
 			},
 			{
 				"name": "currentChatChain",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "SQL EXISTS clause, bound with ?1 account and ?2 chain head, that is true only while that head is still the account's newest sealed chain entry, so a revocation wins the race with each mutation."
 			}
 		],
 		"errors": [],
@@ -39,13 +42,15 @@
 					{
 						"name": "agentChatCall.call",
 						"type": "SyncCall",
-						"required": true
+						"required": true,
+						"description": "Signed-in sync call whose second path part is the chat scope and whose X-Harness-Chat-Proof header proves the device key over the account, device, method, path and body."
 					}
 				],
 				"outputs": [
 					{
 						"name": "agentChatCall",
-						"type": "Promise<AgentChatCall | Response>"
+						"type": "Promise<AgentChatCall | Response>",
+						"description": "Promise of the call extended with its scope, verified sealed chain and parsed JSON body, or a problem response: 400 invalid-scope or invalid-input, 403 device-proof-required, chat-device-denied or invalid-device-proof, or 413 body-too-large."
 					}
 				],
 				"errors": [],
