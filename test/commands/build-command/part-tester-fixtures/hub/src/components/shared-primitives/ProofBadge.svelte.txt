@@ -1,0 +1,57 @@
+<script lang="ts">
+	let {
+		count,
+		wrong = ''
+	}: {
+		count: string;
+		/** The wrong build the tester must refuse: dark, bare (no border), square or big. */
+		wrong?: string;
+	} = $props();
+</script>
+
+<span
+	class="proof-badge"
+	class:proof-dark={wrong === 'dark'}
+	class:proof-bare={wrong === 'bare'}
+	class:proof-square={wrong === 'square'}
+	class:proof-big={wrong === 'big'}>{count}</span
+>
+
+<style>
+	/* The design's own values: the tester holds the picture, not the tokens, against the crop. */
+	.proof-badge {
+		box-sizing: border-box;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 28px;
+		height: 22px;
+		padding: 0 8px;
+		border: 1px solid #e2c262;
+		border-radius: 11px;
+		background: #f6e7b4;
+		color: #6b4a00;
+		font: 600 12px/1 sans-serif;
+		letter-spacing: 0;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	.proof-dark {
+		border-color: #755200;
+		background: #755200;
+		color: #f2f5fa;
+	}
+
+	.proof-bare {
+		border-color: #f6e7b4;
+	}
+
+	.proof-square {
+		border-radius: 0;
+	}
+
+	.proof-big {
+		min-width: 36px;
+		height: 30px;
+	}
+</style>

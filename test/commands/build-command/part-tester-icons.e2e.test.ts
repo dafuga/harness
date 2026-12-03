@@ -30,7 +30,8 @@ async function judged(stem: string, wrong = '') {
 	const told = report.failures.map(({ row, check, viewport }) => [row, check, viewport]);
 	return { exit, told, failures: report.failures };
 }
-const desk = '1440x900';
+// The size the approved artboard declares, not the 1440x900 of a plan that fixed none.
+const desk = '800x600';
 const small = '390x844';
 
 /*
