@@ -1,0 +1,120 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/45b7d6503eab823b00261efcaf79339531f1ef1057a534609409fdb0d8f0d86a/tmp/harness-snapshot-zgrSAM/source
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > rows or a tester that differ from the fixed hash judge nothing
+PART TESTER PASS: Item row (5 rows)
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > rows or a tester that differ from the fixed hash judge nothing
+PART TESTER FAIL: The rows or the tester differ from the ones the build fixed.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a section is pictured at both sizes; the phone is looked at, not judged
+PART TESTER PASS: Item row (5 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a part without example props cannot pass: its rows would be unproven
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- packages/hub/src/components/shared-primitives/NewBadge.svelte [example 1440x900] expected: example props exported from packages/hub/src/components/shared-primitives/NewBadge.svelte (<script module> export const example); seen: no `example` export
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a part that draws its planned parts again inline cannot pass
+PART TESTER PASS: Item row (5 rows)
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a part that draws its planned parts again inline cannot pass
+PART TESTER FAIL: Item row (3 failed checks on 5 rows)
+- packages/hub/src/components/shared-primitives/TickCheckbox.svelte [compose source] expected: TickCheckbox.svelte is imported and rendered: the plan builds this part from it; seen: no import of it: drawn again inline or left out
+- packages/hub/src/components/shared-primitives/DragHandleButton.svelte [compose source] expected: DragHandleButton.svelte is imported and rendered: the plan builds this part from it; seen: no import of it: drawn again inline or left out
+- packages/hub/src/components/shared-primitives/NewBadge.svelte [compose source] expected: NewBadge.svelte is imported and rendered: the plan builds this part from it; seen: no import of it: drawn again inline or left out
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a part that draws its planned parts again inline cannot pass
+PART TESTER FAIL: Item row (3 failed checks on 5 rows)
+- e84 [example 1440x900] expected: button "Drag to reorder" reachable by role and name; seen: no control with that name; controls here: button "Oat milk"
+- e87 [example 1440x900] expected: checkbox "Oat milk" reachable by role and name; seen: "Oat milk" is a button, not a checkbox
+- e92 [example 1440x900] expected: text "Oat milk" visible to a person; seen: in the markup but hidden: clipped to 0x0 px
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part the design draws inside a part that does not compose it > a part whose crop surrounds another part shows what it is passed, at the design place
+PART TESTER PASS: To do list (29 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part the design draws inside a part that does not compose it > a part whose crop surrounds another part shows what it is passed, at the design place
+PART TESTER FAIL: To do list (1 failed check on 29 rows)
+- slot:addItemEntry [slot 1440x900] expected: the part passed as `addItemEntry` (Add item entry) is visible to a person; seen: not in the page
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part the design draws inside a part that does not compose it > what it is passed must sit where the design draws it, not after the rest
+PART TESTER FAIL: To do list (12 failed checks on 29 rows)
+- slot:addItemEntry>e87 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Oat milk", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Oat milk" at y 102
+- slot:addItemEntry>e92 [slot 1440x900] expected: "addItemEntry slot marker" above "Oat milk", as the design has them; seen: "addItemEntry slot marker" at y 518, "Oat milk" at y 94
+- slot:addItemEntry>e100 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Candles for Saturday", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Candles for Saturday" at y 163
+- slot:addItemEntry>e105 [slot 1440x900] expected: "addItemEntry slot marker" above "Candles for Saturday", as the design has them; seen: "addItemEntry slot marker" at y 518, "Candles for Saturday" at y 155
+- slot:addItemEntry>e113 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Lemons", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Lemons" at y 224
+- slot:addItemEntry>e118 [slot 1440x900] expected: "addItemEntry slot marker" above "Lemons", as the design has them; seen: "addItemEntry slot marker" at y 518, "Lemons" at y 224
+- slot:addItemEntry>e124 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Olive oil", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Olive oil" at y 285
+- slot:addItemEntry>e129 [slot 1440x900] expected: "addItemEntry slot marker" above "Olive oil", as the design has them; seen: "addItemEntry slot marker" at y 518, "Olive oil" at y 285
+- slot:addItemEntry>e131 [slot 1440x900] expected: "addItemEntry slot marker" above button "Delete Olive oil", as the design has them; seen: "addItemEntry slot marker" at y 518, button "Delete Olive oil" at y 285
+- slot:addItemEntry>e138 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Coffee beans", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Coffee beans" at y 346
+- slot:addItemEntry>e143 [slot 1440x900] expected: "addItemEntry slot marker" above "Coffee beans", as the design has them; seen: "addItemEntry slot marker" at y 518, "Coffee beans" at y 346
+- slot:addItemEntry>e149 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Dishwasher tablets", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Dishwasher tablets" at y 407
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a frame several parts are built on > a frame that paints the crop it was cut from and drops what it is passed cannot pass
+PART TESTER FAIL: Card frame (2 failed checks on 0 rows)
+- slot:children [slot 1440x900] expected: the part passed as `children` (Progress card, Tracking card, Agents card) is visible to a person; seen: not in the page
+- slot:children [slot 1440x900] expected: a frame shows only what it is passed; seen: its own text "Progress", "5 of 12"
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a frame several parts are built on > a frame shows what it is passed and no text of its own
+PART TESTER PASS: Card frame (0 rows)
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a frame several parts are built on > a frame shows what it is passed and no text of its own
+PART TESTER FAIL: Card frame (1 failed check on 0 rows)
+- slot:children [slot 1440x900] expected: a frame shows only what it is passed; seen: its own text "Progress"
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part whose crop shows no text > a bar that draws a caption of its own cannot pass
+PART TESTER FAIL: Progress bar (1 failed check on 0 rows)
+- Progress bar [example 1440x900] expected: no text: the crop shows none, so a label belongs to the part that composes this one; seen: its own text "5 of 12 done"
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part whose crop shows no text > a bar named only for assistive technology shows no text and passes
+PART TESTER PASS: Progress bar (0 rows)
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > rows the design draws side by side, or at the right end of the part > a switch drawn under its label cannot pass: the design has them on one line
+PART TESTER FAIL: Settings list (2 failed checks on 6 rows)
+- e214|e216 [beside 1440x900] expected: "Show on Home" left of switch "Show on Home", on one line as the design has them; seen: "Show on Home" spans x 16 to 137 at y 14, switch "Show on Home" spans x 16 to 60 at y 54
+- e215|e216 [beside 1440x900] expected: "Progress in the Lists card on Home" left of switch "Show on Home", on one line as the design has them; seen: "Progress in the Lists card on Home" spans x 16 to 225 at y 38, switch "Show on Home" spans x 16 to 60 at y 54
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > rows the design draws side by side, or at the right end of the part > a switch drawn under its label cannot pass: the design has them on one line
+PART TESTER PASS: Settings list (6 rows)
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > rows the design draws side by side, or at the right end of the part > a value that follows its label, short of the right end, cannot pass
+PART TESTER FAIL: Label and value pair (1 failed check on 3 rows)
+- e221 [beside 1440x900] expected: "Sat 5 Dec, 10:00" at the right end, as the design has it; seen: it ends at x 292, 74px before the right edge of what was built (x 366)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > rows the design draws side by side, or at the right end of the part > a value that follows its label, short of the right end, cannot pass
+PART TESTER PASS: Label and value pair (3 rows)
+
+ ✓ test/commands/build-command/part-tester-check.e2e.test.ts (12 tests) 12155ms
+   ✓ the shared tester run as a part task check > rows or a tester that differ from the fixed hash judge nothing  989ms
+   ✓ the shared tester run as a part task check > a section is pictured at both sizes; the phone is looked at, not judged  673ms
+   ✓ the shared tester run as a part task check > a part without example props cannot pass: its rows would be unproven  360ms
+   ✓ the shared tester run as a part task check > a part that draws its planned parts again inline cannot pass  1925ms
+   ✓ a part the design draws inside a part that does not compose it > a part whose crop surrounds another part shows what it is passed, at the design place  1758ms
+   ✓ a part the design draws inside a part that does not compose it > what it is passed must sit where the design draws it, not after the rest  900ms
+   ✓ a frame several parts are built on > a frame that paints the crop it was cut from and drops what it is passed cannot pass  754ms
+   ✓ a frame several parts are built on > a frame shows what it is passed and no text of its own  1454ms
+   ✓ a part whose crop shows no text > a bar that draws a caption of its own cannot pass  512ms
+   ✓ a part whose crop shows no text > a bar named only for assistive technology shows no text and passes  514ms
+   ✓ rows the design draws side by side, or at the right end of the part > a switch drawn under its label cannot pass: the design has them on one line  1149ms
+   ✓ rows the design draws side by side, or at the right end of the part > a value that follows its label, short of the right end, cannot pass  1121ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  07:56:14
+   Duration  18.59s (transform 248ms, setup 272ms, collect 621ms, tests 12.16s, environment 0ms, prepare 51ms)
+
