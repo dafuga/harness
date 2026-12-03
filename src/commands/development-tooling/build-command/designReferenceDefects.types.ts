@@ -16,3 +16,13 @@ export interface ChipNeighbours extends TextBox {
 	before?: ChipLabel;
 	after?: ChipLabel;
 }
+
+/** A painted box with nothing drawn in it, in artboard pixels. */
+export interface EmptyBox {
+	width: number;
+	height: number;
+	/** Where its bottom edge is; a ::before or ::after box has no place of its own. */
+	bottom?: number;
+	/** Whether its corners round it into a dot or a pill. */
+	round: boolean;
+}

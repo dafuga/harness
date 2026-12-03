@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempRepo } from './support/temporary';
-import { designCallCases } from './support/design-call-cases';
+import { designPageCases } from './support/design-check-cases';
 import { seedReferences } from './support/design-reference-fixture';
 import {
 	checkCanvas,
@@ -151,4 +151,4 @@ test(
 	60000
 );
 
-test.each(designCallCases)('harness design page %s', (_, run) => withTempRepo(run), 90000);
+test.each(designPageCases)('harness design page %s', (_, run) => withTempRepo(run), 90000);

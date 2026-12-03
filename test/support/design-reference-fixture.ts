@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
+import { chartProvider } from './design-chart-fixture';
 import { dialogProvider } from './design-dialog-fixture';
 import { exampleProvider } from './design-example-fixture';
 
@@ -74,6 +75,9 @@ const oldLook = [
 	[250, 140, 20]
 ];
 
+/** What the fake `claude` does for the pages that have a fixture file of their own. */
+const pages = dialogProvider + '\n' + chartProvider;
+
 /**
  * A fake `claude` that draws one artboard per call and logs each call for the test. It fails the
  * way real calls do: Haiku breaks a canvas rule on desktop (a script) and draws the phone wider
@@ -118,7 +122,7 @@ appendFileSync(import.meta.dir+'/calls.log',JSON.stringify({model,layout:listing
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
 if(partial)console.log(JSON.stringify({type:'stream_event',event:{type:'message_start',message:{id:'m1',usage:{input_tokens:9000,output_tokens:1}}}}));
 const on=(l,m)=>layout===l&&model.includes(m);
-${dialogProvider}${exampleProvider}
+${dialogProvider}${exampleProvider}${chartProvider}
 if(prompt.includes('SlowSpillPage')&&on('phone','haiku')){writeFileSync(import.meta.dir+'/slow.pids',process.pid+' '+spawn('sleep',['600'],{stdio:'ignore'}).pid);await Bun.sleep(600000)}
 if(listing){answer({purpose:'Shows how much of the weekly quota is used.',items:items.map((text,i)=>({kind:i===3?'action':i?'text':'heading',text}))});process.exit(0)}
 if(wide){

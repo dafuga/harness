@@ -257,6 +257,7 @@
 			"TextBox",
 			"ChipLabel",
 			"ChipNeighbours",
+			"EmptyBox",
 			"referenceRungs",
 			"referenceStartRung",
 			"rungTries",
@@ -3999,7 +4000,7 @@
 					{
 						"name": "inventoryPrompt",
 						"type": "string",
-						"description": "The inventory request: list the screen's purpose and everything a person reads or uses, with exact texts, groups and drawing notes, and report nothing about its look. With no picture among the content it also asks for one realistic example value wherever the source fills a text from data, and forbids braces and square brackets in place of a value."
+						"description": "The inventory request: list the screen's purpose and everything a person reads or uses, with exact texts, groups and drawing notes, and report nothing about its look. It asks for one text an item, never two joined, with a description (the kind of chart, how full a bar is) only in the note and a chart's title, axis labels and named values as items of their own. With no picture among the content it also asks for one realistic example value wherever the source fills a text from data, and forbids braces and square brackets in place of a value."
 					}
 				],
 				"errors": [],
@@ -4103,7 +4104,7 @@
 					{
 						"name": "missingTexts",
 						"type": "string[]",
-						"description": "The texts not found anywhere in what is shown, compared as plainText. Empty when every text is shown."
+						"description": "The texts not found anywhere in what is shown, compared as plainText. A text that joins parts with a spaced em or en dash ('Name — 31% of this week') also counts as found when every part is found on its own; nothing else is taken apart. Empty when every text is shown."
 					}
 				],
 				"errors": [],
@@ -5031,7 +5032,7 @@
 					{
 						"name": "emptyIconBoxes",
 						"type": "Promise<number>",
-						"description": "Count of boxes 10 to 32px, roughly square and not round, that have a fill or border and nothing in them, as elements or as empty ::before/::after. Hidden elements and anything inside an SVG are skipped."
+						"description": "Count of boxes 10 to 32px, roughly square and not round, that have a fill or border and nothing in them, as elements or as empty ::before/::after. The bars of a chart are not counted: three or more empty elements of one width standing on one baseline, within 1px, and not all of one height. Hidden elements and anything inside an SVG are skipped."
 					}
 				],
 				"errors": [],
