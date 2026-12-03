@@ -2,7 +2,7 @@
 	"name": "sbk6ze-part-props-instance",
 	"goal": "A landed part with a script module example block is briefed with its real props, not 'takes no props'",
 	"createdAt": "2026-12-03T04:16:00.264Z",
-	"updatedAt": "2026-12-03T04:17:41.533Z",
+	"updatedAt": "2026-12-03T04:21:56.525Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T04:19:30.094Z",
+			"evidence": "At 36a8597d0: 3 of 8 failed by assertion, expected 'none; it takes no props' to contain 'its script as built:'"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T04:21:18.365Z",
+			"evidence": "215e3815d: declaredProps picks the script block that calls $props"
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T04:21:56.525Z",
+			"evidence": "At 215e3815d: same command, 8 of 8 passed"
 		},
 		{
 			"id": "siblings",
