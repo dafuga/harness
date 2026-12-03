@@ -1,0 +1,163 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/01ee884a399bbf51813d0028d96842ce4ae8b7fc004429b62f9e7a7255f7f013/tmp/harness-snapshot-YxNqlC/source
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > rows or a tester that differ from the fixed hash judge nothing
+PART TESTER PASS: Item row (5 rows)
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > rows or a tester that differ from the fixed hash judge nothing
+PART TESTER FAIL: The rows or the tester differ from the ones the build fixed.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a section is pictured at both sizes; the phone is looked at, not judged
+PART TESTER PASS: Item row (5 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a part without example props cannot pass: its rows would be unproven
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- packages/hub/src/components/shared-primitives/NewBadge.svelte [example 1440x900] expected: example props exported from packages/hub/src/components/shared-primitives/NewBadge.svelte (<script module> export const example); seen: no `example` export
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a part that draws its planned parts again inline cannot pass
+PART TESTER PASS: Item row (5 rows)
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a part that draws its planned parts again inline cannot pass
+PART TESTER FAIL: Item row (1 failed check on 5 rows)
+- packages/hub/src/components/shared-primitives/TickCheckbox.svelte,packages/hub/src/components/shared-primitives/DragHandleButton.svelte,packages/hub/src/components/shared-primitives/NewBadge.svelte [compose source] expected: NewBadge.svelte is imported and rendered: the plan builds this part from it; seen: no import of it: ...
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part the design draws inside a part that does not compose it > a part whose crop surrounds another part shows what it is passed, at the design place
+PART TESTER PASS: To do list (29 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part the design draws inside a part that does not compose it > a part whose crop surrounds another part shows what it is passed, at the design place
+PART TESTER FAIL: To do list (1 failed check on 29 rows)
+- slot:addItemEntry [slot 1440x900] expected: the part passed as `addItemEntry` (Add item entry) is visible to a person; seen: not in the page
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part the design draws inside a part that does not compose it > what it is passed must sit where the design draws it, not after the rest
+PART TESTER FAIL: To do list (12 failed checks on 29 rows)
+- slot:addItemEntry>e87 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Oat milk", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Oat milk" at y 93
+- slot:addItemEntry>e92 [slot 1440x900] expected: "addItemEntry slot marker" above "Oat milk", as the design has them; seen: "addItemEntry slot marker" at y 518, "Oat milk" at y 94
+- slot:addItemEntry>e100 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Candles for Saturday", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Candles for Saturday" at y 154
+- slot:addItemEntry>e105 [slot 1440x900] expected: "addItemEntry slot marker" above "Candles for Saturday", as the design has them; seen: "addItemEntry slot marker" at y 518, "Candles for Saturday" at y 155
+- slot:addItemEntry>e113 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Lemons", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Lemons" at y 223
+- slot:addItemEntry>e118 [slot 1440x900] expected: "addItemEntry slot marker" above "Lemons", as the design has them; seen: "addItemEntry slot marker" at y 518, "Lemons" at y 224
+- slot:addItemEntry>e124 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Olive oil", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Olive oil" at y 284
+- slot:addItemEntry>e129 [slot 1440x900] expected: "addItemEntry slot marker" above "Olive oil", as the design has them; seen: "addItemEntry slot marker" at y 518, "Olive oil" at y 285
+- slot:addItemEntry>e131 [slot 1440x900] expected: "addItemEntry slot marker" above button "Delete Olive oil", as the design has them; seen: "addItemEntry slot marker" at y 518, button "Delete Olive oil" at y 285
+- slot:addItemEntry>e138 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Coffee beans", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Coffee beans" at y 345
+- slot:addItemEntry>e143 [slot 1440x900] expected: "addItemEntry slot marker" above "Coffee beans", as the design has them; seen: "addItemEntry slot marker" at y 518, "Coffee beans" at y 346
+- slot:addItemEntry>e149 [slot 1440x900] expected: "addItemEntry slot marker" above checkbox "Dishwasher tablets", as the design has them; seen: "addItemEntry slot marker" at y 518, checkbox "Dishwasher tablets" at y 398
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a frame several parts are built on > a frame that paints the crop it was cut from and drops what it is passed cannot pass
+PART TESTER FAIL: Card frame (2 failed checks on 0 rows)
+- slot:children [slot 1440x900] expected: the part passed as `children` (Progress card, Tracking card, Agents card) is visible to a person; seen: not in the page
+- slot:children [slot 1440x900] expected: a frame shows only what it is passed; seen: its own text "Progress", "5 of 12"
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a frame several parts are built on > a frame shows what it is passed and no text of its own
+PART TESTER PASS: Card frame (0 rows)
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a frame several parts are built on > a frame shows what it is passed and no text of its own
+PART TESTER FAIL: Card frame (1 failed check on 0 rows)
+- slot:children [slot 1440x900] expected: a frame shows only what it is passed; seen: its own text "Progress"
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part whose crop shows no text > a bar that draws a caption of its own cannot pass
+PART TESTER FAIL: Progress bar (1 failed check on 0 rows)
+- Progress bar [example 1440x900] expected: no text: the crop shows none, so a label belongs to the part that composes this one; seen: its own text "5 of 12 done"
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-check.e2e.test.ts > a part whose crop shows no text > a bar named only for assistive technology shows no text and passes
+PART TESTER PASS: Progress bar (0 rows)
+
+ ❯ test/commands/build-command/part-tester-check.e2e.test.ts (10 tests | 1 failed) 9352ms
+   ✓ the shared tester run as a part task check > rows or a tester that differ from the fixed hash judge nothing  1000ms
+   ✓ the shared tester run as a part task check > a section is pictured at both sizes; the phone is looked at, not judged  679ms
+   ✓ the shared tester run as a part task check > a part without example props cannot pass: its rows would be unproven  367ms
+   × the shared tester run as a part task check > a part that draws its planned parts again inline cannot pass 1240ms
+     → expected [ Array(1) ] to deeply equal [ …(3) ]
+   ✓ a part the design draws inside a part that does not compose it > a part whose crop surrounds another part shows what it is passed, at the design place  1804ms
+   ✓ a part the design draws inside a part that does not compose it > what it is passed must sit where the design draws it, not after the rest  888ms
+   ✓ a frame several parts are built on > a frame that paints the crop it was cut from and drops what it is passed cannot pass  767ms
+   ✓ a frame several parts are built on > a frame shows what it is passed and no text of its own  1433ms
+   ✓ a part whose crop shows no text > a bar that draws a caption of its own cannot pass  548ms
+   ✓ a part whose crop shows no text > a bar named only for assistive technology shows no text and passes  581ms
+ ❯ test/commands/build-command/build-task-judge.test.ts (11 tests | 1 failed) 34ms
+   ✓ a build with a design tree has one judge, fixed before any worker starts > the rows are fixed once, recorded with their hash, and kept when the build continues 9ms
+   ✓ a build with a design tree has one judge, fixed before any worker starts > a part task carries its rows in the brief and the contract, and is checked by the tester 6ms
+   ✓ a build with a design tree has one judge, fixed before any worker starts > the tester is told which built parts a part must be made from 2ms
+   × a part built from many parts > a page built from nine sections still gets a check the task queue accepts 7ms
+     → [
+  {
+    "code": "custom",
+    "path": [
+      "check",
+      "argv"
+    ],
+    "message": "Use at most 32 command arguments."
+  }
+]
+   ✓ a part the design draws inside another part that does not compose it > the surrounding part is told to take it as a snippet prop and where to render it 2ms
+   ✓ a part the design draws inside another part that does not compose it > the part that composes both is told to put one inside the other, not beside it 1ms
+   ✓ a frame several parts are built on > the frame is told to draw the frame alone and take its content as children 1ms
+   ✓ a frame several parts are built on > a part built on the frame is told to render everything it shows inside it 1ms
+   ✓ what the judge tells the worker and the receipt > the crop is named as a path inside the task folder, and searching the disk is forbidden 1ms
+   ✓ what the judge tells the worker and the receipt > the tester row is the shared tester speaking, with the hash it judged by 1ms
+   ✓ what the judge tells the worker and the receipt > a part the fixed rows do not name is not queued: no worker runs without its rows 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-task-judge.test.ts > a part built from many parts > a page built from nine sections still gets a check the task queue accepts
+ZodError: [
+  {
+    "code": "custom",
+    "path": [
+      "check",
+      "argv"
+    ],
+    "message": "Use at most 32 command arguments."
+  }
+]
+ ❯ task test/commands/build-command/build-task-judge.test.ts:53:19
+     51|  // The fake registers modules by component name; the queue wants a lo…
+     52|  const task = (id: string) =>
+     53|   taskInputSchema.parse({
+       |                   ^
+     54|    ...fake.added.find((input) => String(input.id).endsWith(id)),
+     55|    module: 'hub.part'
+ ❯ test/commands/build-command/build-task-judge.test.ts:134:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/commands/build-command/part-tester-check.e2e.test.ts > the shared tester run as a part task check > a part that draws its planned parts again inline cannot pass
+AssertionError: expected [ Array(1) ] to deeply equal [ …(3) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "packages/hub/src/components/shared-primitives/TickCheckbox.svelte",[39m
+[32m-   "packages/hub/src/components/shared-primitives/DragHandleButton.svelte",[39m
+[32m-   "packages/hub/src/components/shared-primitives/NewBadge.svelte",[39m
+[31m+   "packages/hub/src/components/shared-primitives/TickCheckbox.svelte,packages/hub/src/components/shared-primitives/DragHandleButton.svelte,packages/hub/src/components/shared-primitives/NewBadge.svelte",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/part-tester-check.e2e.test.ts:110:61
+    108|   expect(await check('--stem', 'inline', ...uses)).toBe(1);
+    109|   expect(report('inline').verdict).toBe('fail');
+    110|   expect(composing('inline').map((failure) => failure.row)).toEqual(pl…
+       |                                                             ^
+    111|   // The fixture row that imports and renders all three has nothing to…
+    112|   const row = ['--part', 'Item row', '--target', `${folder}/ItemRow.sv…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 19 passed (21)
+   Start at  06:35:29
+   Duration  16.30s (transform 308ms, setup 332ms, collect 744ms, tests 9.39s, environment 0ms, prepare 106ms)
+
