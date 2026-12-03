@@ -5,6 +5,7 @@ import type { CropRect, Edges, Elements, Measured } from './designCropCandidates
 /** Runs inside the page: raw boxes of every element and of each run of text lying directly inside it. */
 function measureRendered() {
 	const doc = globalThis.document;
+	const bodyIndex = new Map(Array.from(doc.body.querySelectorAll('*')).map((el, i) => [el, i]));
 	// A dialog open over the page is the screen's subject: what it covers cannot be cut clean and is left out.
 	const dialogs = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"]';
 	const open = Array.from(doc.body.querySelectorAll(dialogs)).filter((el) => el.checkVisibility());
@@ -29,6 +30,7 @@ function measureRendered() {
 		globalThis.getComputedStyle(el).overflowY === 'visible' &&
 		Array.from(el.children).every((c) => globalThis.getComputedStyle(c).display === 'inline');
 	const items = all.map((el) => ({
+		docIndex: bodyIndex.get(el) ?? -1,
 		shown:
 			!el.parentElement?.closest('svg') &&
 			el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
@@ -157,7 +159,7 @@ export async function renderedCropBoxes(page: Page) {
 		const cut = items[cutFrom(items, i)];
 		const rect = clip(cut.box);
 		if (!shown || !rect) continue;
-		const id = 'e' + (i + 1);
+		const id = 'e' + ((item.docIndex >= 0 ? item.docIndex : i) + 1);
 		ids.set(i, id);
 		let up = item.parent;
 		while (up >= 0 && !ids.has(up)) up = items[up].parent;

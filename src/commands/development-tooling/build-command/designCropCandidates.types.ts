@@ -19,6 +19,7 @@ export type RenderedItem = {
 export type Elements = RenderedItem[];
 
 export type MeasuredItem = {
+	docIndex: number;
 	shown: boolean;
 	parent: number;
 	tag: string;

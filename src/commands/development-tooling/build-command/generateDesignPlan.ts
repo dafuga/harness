@@ -6,7 +6,7 @@ import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/Evi
 import { ExpectedCliError } from '../../../core/errors';
 import { tmpdir } from 'node:os';
 import type { Page } from '@playwright/test';
-import { inspectPlanBoard, showArtboard } from './designPlanArtboard';
+import { inspectPlanBoard, saveRenderedArtboard, showArtboard } from './designPlanArtboard';
 import { savePicture } from './designPlanPictures';
 import { runDesignStages } from './designPlanStages';
 import type { BuildKind } from './buildStages.types';
@@ -22,9 +22,12 @@ import type { ChangePlan } from './planChange.types';
 async function capture(page: Page, design: Design, kind: 'artboards' | 'library', run: string) {
 	const pictures = [];
 	for (const [i, item] of design[kind].entries()) {
-		await showArtboard(page, await design.tree.read(item.path));
+		const html = await design.tree.read(item.path);
+		const viewport = await showArtboard(page, html);
 		const image = await page.screenshot({ animations: 'disabled' });
 		pictures.push({
+			html,
+			viewport,
 			elements: await renderedCropBoxes(page),
 			picture: await savePicture(
 				run,
@@ -57,7 +60,7 @@ export async function generateDesignPlan(
 			const input = { name, cwd, budget, verbose };
 			const stages = await runDesignStages(input, run, boards, library);
 			const primary = boards[0];
-			await writeFile(join(run, 'elements.json'), JSON.stringify(primary.elements, null, 2) + '\n');
+			await saveRenderedArtboard(run, design.artboards[0], primary);
 			const review = await reviewDesignCrops(
 				{
 					page,
