@@ -1,0 +1,111 @@
+// @harness-uid u_kw7hf3onif
+import { z } from 'zod';
+import { artboardRules, pictureOrder } from './designReferenceArtboards';
+import type { ReferenceLayout, ReferencePicture } from './designReferenceArtboards.types';
+import type { ContentInventory, ContentItem } from './designContentInventory.types';
+import type { ContentFile } from './designStyleInputs.types';
+
+export const contentInventory = z.object({
+	purpose: z.string().trim().min(1).max(600),
+	items: z
+		.array(
+			z.object({
+				kind: z.enum(['heading', 'text', 'action', 'field', 'option', 'status', 'data']),
+				text: z.string().trim().min(1).max(300),
+				group: z.string().trim().max(80).optional(),
+				note: z.string().trim().max(240).optional()
+			})
+		)
+		.min(1)
+		.max(150)
+});
+/** The declared artboard height a styled drawing may choose. */
+export const styledHeights = { least: 600, most: 2400 };
+
+const paragraphs = (lines: (string | false | undefined)[]) => lines.filter(Boolean).join('\n\n');
+
+/** The inventory request: the old screen is read for what it holds, never for how it looks. */
+export function inventoryPrompt(target: string, content: ContentFile[], goal?: string) {
+	const pictures = content.flatMap((file) => (file.picture ? [file.picture] : []));
+	const sources = content.filter((file) => file.text !== undefined);
+	return paragraphs([
+		'List what ' +
+			target +
+			' holds, as a content inventory for a designer who will never see these files.',
+		pictures.length > 0 &&
+			'The attached pictures show the screen as it is today, in this order: ' +
+				pictureOrder(pictures) +
+				'.',
+		sources.length > 0 && 'Its source as it is today follows at the end.',
+		'The look of the screen is being replaced. Report no colour, font, size, spacing or position: only what a person reads and uses.',
+		goal && 'What the person asking wants of the screen: ' + goal,
+		'Give its purpose in one or two sentences. Then list everything on it in reading order: headings, texts, actions (buttons and links), fields by their labels, options, statuses and data values (for a chart: its title, its axis labels and each value it names). Copy each text exactly as it is shown; for a control without text give its accessible name. Name the section an item sits in as its group. Where the text alone does not say what to draw, add a short note: a progress bar and how full it is, a chart with its kind and each value, a switch and its state.',
+		'From source, list the screen in its usual filled state, with the values a person would see; leave out loading, empty and error variants and anything never shown.',
+		'List only what belongs to ' +
+			target +
+			': leave out the app navigation and, for a dialog, drawer or sheet, the page dimmed behind it.',
+		'Return {"purpose","items":[{"kind","text","group","note"}]}.',
+		...sources.map((file) => '--- ' + file.path + ' ---\n' + file.text)
+	]);
+}
+
+/** The drawing request: the pictures give the look only, the inventory gives the content only. */
+export async function stylePrompt(
+	root: string,
+	target: string,
+	pictures: ReferencePicture[],
+	asked: { layout: ReferenceLayout; width: number; inventory: ContentInventory; fills: string[] }
+) {
+	const { layout, width, inventory, fills } = asked;
+	const item = ({ kind, text, group, note }: ContentItem, i: number) =>
+		[i + 1 + '. [' + kind + '] ' + text, note && '— ' + note, group && '(in: ' + group + ')']
+			.filter(Boolean)
+			.join(' ');
+	return paragraphs([
+		'Draw the ' + layout + ' layout of ' + target + ' as one design artboard ' + width + 'px wide.',
+		'The attached pictures are approved designs of other screens of the same app, in this order: ' +
+			pictureOrder(pictures) +
+			'. They set the look only: colours, type, spacing, cards, chips, rows, buttons, the app frame around a page, and how a dialog, drawer or sheet sits over a page. Do not copy their headings, texts, data or sections.',
+		'What the screen holds comes only from the content inventory below, taken from the screen as it is today. Its old look is not shown and not wanted: do not guess it. Show every item with its text exactly as written, as often as it is listed, keep the items of a group together, and add no other content. A control drawn as an icon keeps its text as an aria-label.',
+		'Purpose of the screen: ' + inventory.purpose,
+		'Content inventory:\n' + inventory.items.map(item).join('\n'),
+		layout === 'phone' &&
+			'On the phone use one column and touch targets of at least 44px; a dialog or drawer becomes a sheet.',
+		'Choose the artboard height that holds everything without scrolling, from ' +
+			(styledHeights.least + ' to ' + styledHeights.most) +
+			'px, and write it in place of HEIGHT. Nothing may be wider than ' +
+			width +
+			'px or need horizontal scrolling.',
+		fills.length > 0 &&
+			'Measured on the style pictures, their largest flat colours by share of area: ' +
+				fills.join('; ') +
+				'. Use these colours for the same surfaces; every large surface, the backdrop behind a dialog included, takes one of them.',
+		...(await artboardRules(root, layout, width + 'xHEIGHT'))
+	]);
+}
+
+/** Text as it is compared: case, spacing and typographic quotes or dots do not count. @pure */
+export function plainText(text: string) {
+	return text
+		.normalize('NFKC')
+		.replace(/[‘’]/g, "'")
+		.replace(/[“”]/g, '"')
+		.replace(/…/g, '...')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.toLowerCase();
+}
+
+/** The distinct texts of an inventory, in their first order: what a drawing must show. @pure */
+export function itemTexts(items: ContentItem[]) {
+	const seen = new Set<string>();
+	return items
+		.map((item) => item.text)
+		.filter((text) => !seen.has(plainText(text)) && seen.add(plainText(text)));
+}
+
+/** The texts a drawing does not show anywhere in its text or its labels. @pure */
+export function missingTexts(shown: string, texts: string[]) {
+	const have = plainText(shown);
+	return texts.filter((text) => !have.includes(plainText(text)));
+}

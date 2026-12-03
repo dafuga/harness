@@ -1,15 +1,14 @@
 // @harness-uid u_kw7hf3onif
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, join, relative } from 'node:path';
+import { join, relative } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { renderDesign } from '../../planning-collaboration/design-command/renderDesign';
-import type { Browser } from '@playwright/test';
 import { drawArtboard, rungsFrom } from './designReferenceDrawing';
 import { largestFills, pictureFills } from './designReferenceFills';
-import { renderedCheck } from './designReferenceRender';
-import { modelPictures } from './designPlanPictures';
+import { referenceFailure, renderedCheck, shrunkPictures } from './designReferenceRender';
+import { drawStyled } from './designFromStyle';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import {
 	checkArtboard,
@@ -21,9 +20,10 @@ import {
 	referencePrompt
 } from './designReferenceArtboards';
 import type { BuildKind, BuildOptions } from './buildStages.types';
-import type { Drawn, DrawnDesign } from './designFromReferences.types';
+import type { Drawn, DrawnDesign, DrawTools } from './designFromReferences.types';
 import type { ReferencePicture } from './designReferenceArtboards.types';
 import type { DrawSession } from './designReferenceDrawing.types';
+import { checkSources, isStyled, styleSources } from './designStyleInputs';
 
 const canvasName = (name: string) =>
 	name
@@ -32,25 +32,41 @@ const canvasName = (name: string) =>
 		.replace(/^-|-$/g, '')
 		.toLowerCase();
 
-/** Draw desktop and phone artboards from approved pictures for review, climbing on a failure. */
+/** Whether a design is drawn from pictures: redrawn from its own, or styled after others. */
+export const drawsDesign = (options: BuildOptions) =>
+	Boolean(options.reference?.length) || isStyled(options);
+
+/** A folder that keeps the run's evidence, and an empty one the model calls work in. */
+async function runFolders(root: string, name: string) {
+	const folder = join(root, 'output/design-pages', encodeURIComponent(name));
+	await mkdir(folder, { recursive: true });
+	return {
+		run: await mkdtemp(join(folder, 'run-')),
+		cwd: await mkdtemp(join(tmpdir(), 'harness-design-model-'))
+	};
+}
+
+/**
+ * Draw desktop and phone artboards for review, climbing a model rung on a failure: redrawn from
+ * the page's own approved pictures, or in the look of style pictures with the old screen's content.
+ */
 export async function designFromReferences(kind: BuildKind, name: string, options: BuildOptions) {
 	const budget = referenceBudget(options);
 	const root = process.cwd(),
 		started = performance.now();
 	const pictures = await readReferences(root, options.reference ?? []);
-	const folder = join(root, 'output/design-pages', encodeURIComponent(name));
-	await mkdir(folder, { recursive: true });
-	const run = await mkdtemp(join(folder, 'run-'));
-	const cwd = await mkdtemp(join(tmpdir(), 'harness-design-model-'));
+	const sources = isStyled(options) ? await styleSources(root, options) : undefined;
+	const { run, cwd } = await runFolders(root, name);
 	// One browser stays open until the last model call ends: a provider request made after a
 	// browser closed in this process never reaches the provider.
 	const browser = await (await loadChromium(root)).launch();
 	try {
 		const session: DrawSession = { cwd, run, budget, model: options.model, attempts: [] };
-		const drawn = await drawLayouts(root, 'the ' + kind + ' ' + name, pictures, {
-			session,
-			browser
-		});
+		const tools = { session, browser };
+		const target = 'the ' + kind + ' ' + name;
+		const { drawn, ...made } = sources
+			? await drawStyled(root, target, sources, tools)
+			: { drawn: await drawLayouts(root, target, pictures, tools) };
 		const canvas = canvasName(name);
 		const saved = await saveArtboards(root, canvas, name, drawn);
 		const receipt: DrawnDesign = {
@@ -60,6 +76,7 @@ export async function designFromReferences(kind: BuildKind, name: string, option
 			canvas,
 			...saved,
 			references: pictures.map(({ path, sha256 }) => ({ path, sha256 })),
+			...made,
 			attempts: session.attempts,
 			costUsd: session.attempts.reduce((sum, a) => sum + a.costUsd, 0),
 			minutes: (performance.now() - started) / 60000,
@@ -78,7 +95,7 @@ async function drawLayouts(
 	root: string,
 	target: string,
 	pictures: ReferencePicture[],
-	{ session, browser }: { session: DrawSession; browser: Browser }
+	{ session, browser }: DrawTools
 ) {
 	const drawn: Drawn = {};
 	const { run } = session;
@@ -91,10 +108,14 @@ async function drawLayouts(
 		const asked = { layout, size, fills: fills && largestFills(fills) };
 		const prompt = await referencePrompt(root, target, shown, asked);
 		const images = await shrunkPictures(browser, shown, { run, prefix: 'reference-' + layout });
-		const artboard = await drawArtboard(session, { layout, prompt, images }, async (made, n) => {
+		const compare = reference
+			? (_: unknown, picture: Buffer) => referenceFailure(browser, picture, size, reference)
+			: undefined;
+		const step = { stage: layout, prompt, images };
+		const artboard = await drawArtboard(session, step, async (made, n) => {
 			checkArtboard(layout, size)(made);
 			const file = 'step-' + layout + '-' + n + '.png';
-			await renderedCheck(browser, made, { size, run, file, reference });
+			await renderedCheck(browser, made, { size, run, file, compare });
 		});
 		drawn[layout] = { ...artboard, size };
 	}
@@ -104,28 +125,12 @@ async function drawLayouts(
 function referenceBudget(options: BuildOptions) {
 	if (options.mock || process.env.HARNESS_BUILD_MOCK === '1')
 		throw new ExpectedCliError('Drawing from references needs a live model. Mock mode made none.');
-	if (options.goal || options.from)
-		throw new ExpectedCliError('--reference takes only the target name and its pictures.');
+	checkSources(options);
 	const budget = Number(options.budgetUsd ?? 3);
 	if (!Number.isFinite(budget) || budget <= 0)
 		throw new ExpectedCliError('Design budget must be positive.');
 	rungsFrom(options.model, 'desktop');
 	return budget;
-}
-
-/** The provider gate counts picture bytes as text, so send small JPEG copies of the pictures. */
-async function shrunkPictures(
-	browser: Browser,
-	pictures: ReferencePicture[],
-	{ run, prefix }: { run: string; prefix: string }
-) {
-	const page = await browser.newPage();
-	try {
-		const inputs = pictures.map((p) => ({ ...p, name: basename(p.path), file: '', x: 0, y: 0 }));
-		return (await modelPictures(page, inputs, run, prefix)).map((p) => p.bytes);
-	} finally {
-		await page.close();
-	}
 }
 
 async function saveArtboards(root: string, canvas: string, name: string, drawn: Drawn) {
