@@ -43,7 +43,7 @@ export type ExistingUnit = {
 	source: string;
 	contract: string;
 	tests: string[];
-	/** True for a library component or a unit some other page also uses. */
+	/** True when some other page or unit outside this page also uses it. */
 	shared: boolean;
 	/** True for a component only this page uses directly. */
 	owned: boolean;
@@ -132,6 +132,8 @@ export type UnitRegistry = {
 	files: Set<string>;
 	active: ComponentManifest[];
 	target: ComponentManifest | undefined;
+	/** The page's standard route test, when the planned revision has one. */
+	routeTest: string | undefined;
 	/** Units the page reaches through its dependencies. */
 	below: Set<string>;
 	/** Library components of the whole repository. */

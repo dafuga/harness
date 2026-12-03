@@ -1,11 +1,12 @@
 // @harness-uid u_kw7hf3onif
 import { readFile } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import { basename, dirname, extname, join, posix } from 'node:path';
 import { z } from 'zod';
 import { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
 import { scenariosDirectory, unitsDirectory } from '../../../core/development-tooling/unitsConfig';
 import type { ComponentManifest } from '../../../core/development-tooling/unitTypes';
 import { UnitRegistryRepository } from '../../../repositories/verification-evidence/UnitRegistryRepository';
+import { toKebabCase } from '../../../core/case';
 import { buildInventory } from './buildInventory';
 import type { BuildKind } from './buildStages.types';
 import type {
@@ -69,24 +70,51 @@ async function changedSheets(root: string, previous: string | null, library: Des
 	return library.filter((s) => old.has(s.path) && old.get(s.path) !== s.blob).map((s) => s.name);
 }
 const sourceOf = (unit: ComponentManifest) => unit.owns.source[0] ?? unit.runtime.entry;
+/**
+ * A built page is a route file whose unit carries the route, not the page name. Its standard route
+ * test names it: the unit owning the file that test imports under the page's name.
+ */
+async function routeTestUnit(
+	tree: CommitTreeAdapter,
+	test: string | undefined,
+	name: string,
+	active: ComponentManifest[]
+) {
+	if (!test || !/^[A-Za-z_]\w*$/.test(name)) return undefined;
+	const imported = new RegExp('import\\s+' + name + "\\s+from\\s+'([^']+)'");
+	const file = imported.exec(await tree.read(test))?.[1];
+	const source = file && posix.join(dirname(test), file);
+	return active.find((unit) => source && unit.owns.source.includes(source));
+}
 async function readRegistry(
 	root: string,
-	inventory: Awaited<ReturnType<typeof buildInventory>>
+	inventory: Awaited<ReturnType<typeof buildInventory>>,
+	name: string
 ): Promise<UnitRegistry> {
 	const tree = await CommitTreeAdapter.open(root, inventory.baseCommit);
 	const files = new Set((await tree.list()).map((e) => e.path));
 	const registry = await new UnitRegistryRepository(root).read(tree);
 	const active = registry.manifests.filter((u) => u.status === 'active');
 	const byId = new Map(active.map((u) => [u.id, u]));
-	const target = inventory.target ? byId.get(inventory.target.id) : undefined;
+	const named = inventory.target ? byId.get(inventory.target.id) : undefined;
+	const test = '/test/routes/' + toKebabCase(name) + '.test.ts';
+	const routeTest = [...files].find((path) => ('/' + path).endsWith(test));
+	const target = named ?? (await routeTestUnit(tree, routeTest, name, active));
 	const library = new Set(inventory.components.map((c) => c.id));
-	return { tree, files, active, target, below: reachable(target, byId), library };
+	return { tree, files, active, target, routeTest, below: reachable(target, byId), library };
+}
+/** A unit's existing tests: those of its scenarios, and for the page itself its route test. */
+async function testsOf({ tree, files, target, routeTest }: UnitRegistry, unit: ComponentManifest) {
+	const own = unit.id === target?.id && routeTest ? [routeTest] : [];
+	return [...new Set([...(await scenarioTests(tree, files, unit)), ...own])].sort();
 }
 async function describe(registry: UnitRegistry, unit: ComponentManifest): Promise<ExistingUnit> {
-	const { tree, files, active, target, below, library } = registry;
-	const users = active.filter((u) => u.dependencies.some((d) => d.unit === unit.id));
-	const elsewhere = users.some((u) => u.id !== target?.id && !below.has(u.id));
-	const shared = library.has(unit.id) || elsewhere;
+	const { active, target, below } = registry;
+	const users = active
+		.filter((u) => u.dependencies.some((d) => d.unit === unit.id))
+		.sort((a, b) => a.id.localeCompare(b.id));
+	// Shared means some other page or unit also uses it; a library unit with this page alone is not.
+	const shared = users.some((u) => u.id !== target?.id && !below.has(u.id));
 	const source = sourceOf(unit);
 	return {
 		id: unit.id,
@@ -95,14 +123,14 @@ async function describe(registry: UnitRegistry, unit: ComponentManifest): Promis
 		responsibility: unit.responsibility,
 		source,
 		contract: unitsDirectory + '/' + unit.id + '.json',
-		tests: await scenarioTests(tree, files, unit),
+		tests: await testsOf(registry, unit),
 		shared,
 		owned: !shared && Boolean(target?.dependencies.some((d) => d.unit === unit.id)),
 		users: await Promise.all(
 			users.map(async (u) => ({
 				unit: u.id,
 				source: sourceOf(u),
-				tests: await scenarioTests(tree, files, u)
+				tests: await testsOf(registry, u)
 			}))
 		),
 		sides: sides(unit)
@@ -137,8 +165,10 @@ export async function readChangeContext(
 ): Promise<ChangeContext | undefined> {
 	const saved = lineage.parse(JSON.parse(await readFile(join(root, design.manifest), 'utf8')));
 	const inventory = await buildInventory(kind, name, root);
-	if (!saved.previous?.length && inventory.operation !== 'change') return undefined;
-	const registry = await readRegistry(root, inventory);
+	const registry = await readRegistry(root, inventory, name);
+	const existing = inventory.operation === 'change' || Boolean(registry.target);
+	const changed = Boolean(saved.previous?.length) || existing;
+	if (!changed) return undefined;
 	const basis = basisOf(saved, registry.target);
 	return {
 		basis,

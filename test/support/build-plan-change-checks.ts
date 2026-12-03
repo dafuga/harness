@@ -71,15 +71,19 @@ export async function checkChangeDecisions(
 	});
 	checkSharedAdapt(rows['Send button']);
 	expect(plan.rows.every((r) => r.reason.length > 0 && !r.reason.includes('\n'))).toBe(true);
-	const table = await readFile(join(root, result.imageFolder, 'plan.txt'), 'utf8');
+	await checkSavedPlan(join(root, result.imageFolder));
+	await checkRefusals(plan);
+	return plan;
+}
+/** The plan folder shows the decisions as tables and counts them in its check record. */
+async function checkSavedPlan(folder: string) {
+	const table = await readFile(join(folder, 'plan.txt'), 'utf8');
 	expect(table).toMatch(/Changes\n[^\n]*Decision[\s\S]*\| Second panel \| adapt \|/);
 	expect(table).toMatch(
 		/Shared unit changes[\s\S]*OtherPage \(test\/routes\/other-page\.test\.ts\)/
 	);
-	const saved = JSON.parse(await readFile(join(root, result.imageFolder, 'check.json'), 'utf8'));
+	const saved = JSON.parse(await readFile(join(folder, 'check.json'), 'utf8'));
 	expect(saved.change).toEqual({ keep: 3, adapt: 3, new: 13, replace: 2, sharedAdapt: 1 });
-	await checkRefusals(plan);
-	return plan;
 }
 /** A shared unit whose library sheet changed is adapted only in an additive way, with every user listed. */
 function checkSharedAdapt(row: ChangeRow) {
@@ -89,17 +93,14 @@ function checkSharedAdapt(row: ChangeRow) {
 		shared: true,
 		...unitFields('action-button', 'src/components/ActionButton.svelte')
 	});
+	// Users are listed in unit id order, each with the tests that must still pass.
 	expect(row.users).toEqual([
-		{
-			unit: page,
-			source: pageSource,
-			tests: ['test/routes/example-page.test.ts']
-		},
 		{
 			unit: 'component.other-page',
 			source: 'src/routes/OtherPage.svelte',
 			tests: ['test/routes/other-page.test.ts']
-		}
+		},
+		{ unit: page, source: pageSource, tests: ['test/routes/example-page.test.ts'] }
 	]);
 	expect(row.compatibility).toMatchObject({
 		form: 'optional-prop',
