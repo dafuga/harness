@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from cloudflare_api import ACCOUNT, HEX_ID, cloudflare, resource_id, revoke
-from cloudflare_runner import ACCESS_RECORD, BUCKET, R2_POLICY, R2_RECORD, run_lane
+from cloudflare_runner import ACCESS_RECORD, BUCKET, R2_POLICY, R2_RECORD, RUNNER_FAILURES, run_lane
 from provider_runner_io import matches, open_store, private_packet, request, require, require_new_record, write_record
 
 ACCOUNT_SCOPE = 'com.cloudflare.api.account'
@@ -40,7 +40,8 @@ def policy_identity(policies):
                    sorted(resource_id(group) for group in policy['permission_groups'])) for policy in policies)
 
 
-def issue_with_issuer(lane, bootstrap, destination, use, now):
+def issue_with_issuer(issuer, bootstrap, destination, use):
+    lane, now = issuer
     call, listed = bootstrap
     fd, bootstrap_id = destination
     identity = call('GET', '/tokens/verify')
@@ -75,8 +76,10 @@ def store_in_vault(command, authorization):
     # The writer seals the login to the paired phone and requires its stored receipt.
     packet = json.dumps({'authorization': authorization}).encode()
     allowed_env = ('HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'TMPDIR')
-    result = subprocess.run(command, input=packet, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            env={key: os.environ[key] for key in allowed_env if key in os.environ}, timeout=305)
+    env = {key: os.environ[key] for key in allowed_env if key in os.environ}
+    result = subprocess.run(
+        command, input=packet, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=305,
+    )
     require(result.returncode == 0)
 
 
@@ -98,7 +101,7 @@ def main(args):
         record = R2_RECORD if lane == 'r2' else ACCESS_RECORD
         require_new_record(fd, record)
         require_new_record(fd, record + '.pending')
-        issue_with_issuer(lane, bootstrap, (fd, bootstrap_id), use, datetime.now(timezone.utc))
+        issue_with_issuer((lane, datetime.now(timezone.utc)), bootstrap, (fd, bootstrap_id), use)
     finally:
         os.close(fd)
 
@@ -113,5 +116,5 @@ if __name__ == '__main__':
     signal.signal(signal.SIGINT, terminate)
     try:
         main(sys.argv[1:])
-    except Exception:
+    except RUNNER_FAILURES + (subprocess.SubprocessError,):
         sys.exit(1)

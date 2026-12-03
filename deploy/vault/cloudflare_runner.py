@@ -22,6 +22,10 @@ ACCESS_NAME = 'harness-hub-outgoing-drafts'
 ACCESS_RECORD = 'harness-outgoing-drafts-access.json'
 
 
+# Every failure the provider, store and sink can raise; the CLI turns them into a bare exit status.
+RUNNER_FAILURES = FAILURES + (LookupError, RuntimeError)
+
+
 class RolledBack(ValueError):
     """The provider confirmed deletion of every resource created by this attempt."""
 
@@ -198,7 +202,7 @@ def cli(args, transport=request):
         else:
             run_lane(lane, mode, directory, provider)
         return 0
-    except Exception:
+    except RUNNER_FAILURES:
         # Provider and sink errors may include credentials. Exit status is the receipt.
         return 1
 
