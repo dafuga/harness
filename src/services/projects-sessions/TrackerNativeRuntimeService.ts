@@ -146,11 +146,9 @@ function composeItemApi(
 ) {
 	const { store, now: runtimeNow } = runtime;
 	const items = new TrackerItemReadRepository(store.database, runtimeNow);
+	const retroLaunch = runtime.watchdog?.chiefOfStaff ? planLaunch : undefined;
 	if (role === 'hub' && !runtime.hostEffectsHeld)
-		watchTrackerStalls(store, {
-			planLaunch: runtime.watchdog?.chiefOfStaff ? planLaunch : undefined,
-			validateModel
-		});
+		watchTrackerStalls(store, { planLaunch: retroLaunch, validateModel });
 	return new TrackerLocalApiService(store, items, {
 		now,
 		phoneReplica:

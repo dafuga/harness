@@ -28,7 +28,6 @@ const slotCase = (name: string, prove: (fixture: TrackerSlotFixture) => Promise<
 			}
 		})
 	);
-
 test('a finished run frees its slot, the queued run starts and the pane closes within a minute', () =>
 	slotCase('finished-run-frees-slot', async (hub) => {
 		hub.queue('first00001');

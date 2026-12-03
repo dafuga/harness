@@ -24,6 +24,20 @@ export function stallRetroRuntime(db: DatabaseSync, now: () => number) {
 	});
 }
 
+export async function verifyNamedStallWait(
+	mark: (verb: string, body?: object) => Promise<Response>,
+	children: () => Promise<Response>
+) {
+	const reason = 'Waiting for Andriy to provide the fixture';
+	expect((await mark('unblock')).status).toBe(409);
+	expect(await (await mark('block', { reason })).json()).toMatchObject({
+		status: 'blocked',
+		needs_daniel: false
+	});
+	expect(await (await children()).json()).toEqual([]);
+	return reason;
+}
+
 export function verifyStallRetros(
 	runtime: TrackerNativeRuntimeService,
 	id: string,

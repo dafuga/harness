@@ -20,14 +20,13 @@ export async function verifyLaunchWatchdogBoundary(
 	advance: (milliseconds: number) => void
 ) {
 	const requestId = 'waiting123';
-	const minute = 60_000;
 	seedTask(runtime, requestId, {
 		title: 'Remote launch without a run',
 		launch_target: 'harbor-mbp-2',
 		auto: 'fixture-request',
 		'note+': 'auto-launch requested on harbor-mbp-2'
 	});
-	advance(minute - 1);
+	advance(60_000 - 1);
 	await runtime.watchdog!.tick(signal);
 	expect(runtime.watchdog!.alerts()).toEqual([]);
 	advance(1);
@@ -43,24 +42,19 @@ export async function verifyIdleWatchdogAlert(
 	itemId: string,
 	node: string
 ) {
+	const base = 'http://tracker-fixture.invalid';
 	const response = await trackerNodeApi(
-		new Request('http://tracker-fixture.invalid/watchdog/alerts'),
+		new Request(`${base}/watchdog/alerts`),
 		runtime,
 		new TrackerSupervisorService(runtime),
 		'synthetic-fence'
 	);
+	const identity = { item_id: itemId, host: node };
 	expect(await response.json()).toMatchObject([
-		{ item_id: itemId, host: node, kind: 'idle' },
-		{
-			item_id: itemId,
-			host: node,
-			kind: 'session-stall',
-			reason: expect.stringContaining('Retro ')
-		}
+		{ ...identity, kind: 'idle' },
+		{ ...identity, kind: 'session-stall', reason: expect.stringContaining('Retro ') }
 	]);
-	const item = await runtime.items.handle(
-		new Request('http://tracker-fixture.invalid/items/' + itemId)
-	);
+	const item = await runtime.items.handle(new Request(`${base}/items/${itemId}`));
 	expect(await item.json()).toMatchObject({
 		needs_daniel: false,
 		question: null,

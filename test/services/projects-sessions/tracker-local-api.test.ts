@@ -5,7 +5,11 @@ import { TrackerRecurringRepository } from '../../../src/repositories/projects-s
 import { TrackerRunReadRepository } from '../../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerLocalApiService } from '../../../src/services/projects-sessions/TrackerLocalApiService';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
-import { stallRetroRuntime, verifyStallRetros } from '../../support/trackerStallRetrosFixture';
+import {
+	stallRetroRuntime,
+	verifyNamedStallWait,
+	verifyStallRetros
+} from '../../support/trackerStallRetrosFixture';
 
 let database: DatabaseSync;
 let store: TrackerPersistenceService;
@@ -138,22 +142,12 @@ test('blocks, unblocks and reopens an item with durable notes', async () => {
 	).json();
 	const mark = (verb: string, body?: object) =>
 		request(`/items/${id}/${verb}`, 'POST', body, 'Chief of Staff');
-	expect((await mark('unblock')).status).toBe(409);
-	expect(
-		await (await mark('block', { reason: 'Waiting for Andriy to provide the fixture' })).json()
-	).toMatchObject({
-		status: 'blocked',
-		needs_daniel: false
-	});
-	expect(await (await request(`/items?status=all&parent=${id}`)).json()).toEqual([]);
+	const reason = await verifyNamedStallWait(mark, () => request(`/items?status=all&parent=${id}`));
 	await mark('flag', { question: 'Which fixture?' });
 	expect(await (await mark('unblock', { note: 'Available' })).json()).toMatchObject({
 		status: 'in_progress',
 		needs_daniel: true,
-		notes_log: [
-			{ text: 'blocked: Waiting for Andriy to provide the fixture' },
-			{ text: 'unblocked: Available' }
-		]
+		notes_log: [{ text: `blocked: ${reason}` }, { text: 'unblocked: Available' }]
 	});
 	expect((await mark('done')).status).toBe(409);
 	expect(await (await mark('done', { force: true })).json()).toMatchObject({
@@ -163,18 +157,12 @@ test('blocks, unblocks and reopens an item with durable notes', async () => {
 	expect(await (await mark('unflag')).json()).toMatchObject({ needs_daniel: false });
 	expect(await (await mark('reopen')).json()).toMatchObject({ status: 'open' });
 	await verifyProjectFollowUp();
-	await verifyStallRetros(runtime, id, (elapsed) => {
-		now += elapsed;
-	});
+	await verifyStallRetros(runtime, id, (elapsed) => (now += elapsed));
 }, 20_000);
 
-const proposal = {
-	title: 'Elan proposal ready for review',
-	project: 'elan',
-	next_step: 'Choose the pilot scope'
-};
-
 async function verifyProjectFollowUp() {
+	const title = 'Elan proposal ready for review';
+	const proposal = { title, project: 'elan', next_step: 'Choose the pilot scope' };
 	const project = await request('/items', 'POST', proposal, 'Daniel');
 	expect(project.status).toBe(201);
 	const idea = await project.json();

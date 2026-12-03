@@ -32,13 +32,8 @@ export async function verifyResumeAfterWait(hub: TrackerSlotFixture) {
 	await hub.advance(60_000);
 	expect(hub.tmuxInput().match(/Tracker unblocked item/g)).toHaveLength(1);
 	await hub.advance(15 * 60_000);
-	expect(hub.runtime.watchdog!.alerts()).toEqual(
-		expect.arrayContaining([
-			expect.objectContaining({
-				item_id: item,
-				reason: expect.stringContaining('after unblocking')
-			})
-		])
+	expect(hub.runtime.watchdog!.alerts()).toContainEqual(
+		expect.objectContaining({ item_id: item, reason: expect.stringContaining('after unblocking') })
 	);
 	hub.screen(pane, composer());
 	await hub.request(`/items/${item}/note`, {
