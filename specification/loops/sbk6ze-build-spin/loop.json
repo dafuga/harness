@@ -2,7 +2,7 @@
 	"name": "sbk6ze-build-spin",
 	"goal": "A child command the build starts after it read a design in its own process is still watched: its exit is reported and the build goes on.",
 	"createdAt": "2026-12-03T12:35:59.087Z",
-	"updatedAt": "2026-12-03T12:35:59.087Z",
+	"updatedAt": "2026-12-03T12:47:40.437Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:40:07.311Z",
+			"evidence": "A child command the build starts after its contract stage read a design in the build's own process must report its exit. Runs 114 and 122: the git child after the artboard renders was lost ('EBADF: bad file descriptor, epoll_ctl'), the error left the build and the process never ended. Reproduced at USD 0 under Bun 1.2.18: after a Chromium launch and close in the process, the first child started before the next garbage collection never reports its exit (5 of 5), and none is lost when the process collects right after the close (10 of 10) or renders nothing (12 of 12)."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:40:48.168Z",
+			"evidence": "Missed because every build-command test runs its stage code under vitest on Node, while the build's CLI is a Bun process: nothing ran a stage under Bun and started a child after it. bounded-command.test.ts only simulates a lost child by emitting an error. Missing coverage category: build stages under the CLI's own runtime. Added the reusable build-runtime.e2e.test.ts, which runs a test-owned script under Bun; its first case reads a design through inspectPlanBoard and starts git children while the runtime collects."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:41:29.397Z",
+			"evidence": "9e67a0a8d (test-only): loop record red failed as required: '1 heading read: no exit reported, exit 0' in each of the three rounds where the test expects '1 heading read: exit 0, exit 0'."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:42:07.261Z",
+			"evidence": "6c602e280 (src only): inspectPlanBoard, the one in-process browser of the contract and plan stages, collects garbage right after it closes its browser, before any child command can start. Not changed: the cause inside Bun (not established), the adapter's wait for a child whose exit is never reported, and the path by which the error left the build uncaught."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:47:40.437Z",
+			"evidence": "6c602e280: loop record green passed the same unchanged command, 1 of 1 (bun x vitest run test/commands/build-command/build-runtime.e2e.test.ts): three rounds of '1 heading read: exit 0, exit 0'."
 		},
 		{
 			"id": "siblings",
