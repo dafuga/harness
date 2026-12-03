@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp/harness-snapshot-EFoOKI/source
+
+ ✓ test/design-references.test.ts (7 tests | 6 skipped) 22064ms
+   ✓ harness design page climbs when a drawing uses a property it never defines or text runs out of its box  22061ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+   Start at  12:15:47
+   Duration  31.06s (transform 228ms, setup 300ms, collect 50ms, tests 22.06s, environment 0ms, prepare 72ms)
+
