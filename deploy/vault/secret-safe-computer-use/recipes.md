@@ -96,6 +96,38 @@ the Vault; if the CLI needs model-visible interaction or cannot return machine-r
 output for that version, use the reviewed browser route. Verify metadata and target
 access privately before revoking an old token. [npm token](https://docs.npmjs.com/cli/v11/commands/npm-token/)
 
+## GitHub fine-grained token for BuildFlexity QA
+
+The QA subscriber needs a dedicated token named `buildflexity-slack-qa-github-issues`
+for owner `dafuga`, repository `dafuga/buildflexity` only, Issues read/write,
+Metadata read, and a 90-day expiration. The already authorized automation Chrome session
+may require another GitHub confirmation before opening the token form.
+
+The candidate browser producer opens a task-owned background tab in automation Chrome,
+installs the privacy mask before navigation, verifies the repository and permission rows,
+and pipes one value directly to the reviewed Python sink. The sink verifies the GitHub
+identity and Issues endpoint before writing to
+`buildflexity-app/buildflexity-slack-qa-github-issues-token`. Output is limited to
+fixed status messages.
+
+First run the dummy browser canary on `harbor-mbp-2` with
+`node --test deploy/vault/github_issues_token_capture.test.mjs`. It uses isolated
+headless Chrome, a loopback fixture, and a Python sink with both providers stubbed.
+The canary exercises a delayed submission, result masking, and rejection of scope drift.
+Refresh the fixture when the GitHub form changes, using nonsecret form metadata.
+
+On the primary Mac, `node deploy/vault/github_issues_token_capture.mjs --scope-only`
+prepares and verifies the exact live form without submitting. Use the protected-action
+phone flow if GitHub requests it. Keep `--issue-once` gated on a successful live dry
+run, review of the exact capture revision, a passing dummy canary, and confirmed
+writer access. After issuance, check the enabled Secret Manager version without
+reading its value. If issuance or storage is unconfirmed, reconcile GitHub and Secret
+Manager state before any retry.
+
+Run the offline sink tests with
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s deploy/vault -p github_issues_token_store_test.py`.
+[GitHub fine-grained token form and expiration options](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+
 ## Slack bot token (BuildFlexity Alerts)
 
 Pinned binding `harness/slack-smoke/buildflexity-alerts/bot@1`: app `A0CM4RZ3508`, workspace
