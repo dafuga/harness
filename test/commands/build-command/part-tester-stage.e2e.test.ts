@@ -5,11 +5,10 @@ import {
 	newTaskBuild,
 	runTaskBuild
 } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
-import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
 import type { TaskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import type { LiveReceipt } from '../../../src/commands/development-tooling/build-command/liveReceipt.types';
 import { approveRealReplica } from './partReplicaFixture';
-import { dropPictures, itemRowPlan, partTesterWorkspace } from './partTesterFixture';
+import { itemRowPlan, partTesterWorkspace } from './partTesterFixture';
 
 const target = 'packages/hub/src/routes/lists/[listId]/+page.svelte';
 let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
@@ -26,16 +25,8 @@ let built: LiveReceipt;
 function fixturePorts(root: string): TaskBuildPorts {
 	const checks = new Map<string, string[]>();
 	const ran = new Map<string, boolean>();
-	const live = taskBuildPorts(root, 'fixture');
 	return {
-		...live,
-		// The stand-in design is empty boxes: no crop of it proves a part, so the rows the contract
-		// stage fixed are judged here without their pictures, hashed again as the build hashes them.
-		judge: async (plan, target) => {
-			const judge = await live.judge(plan, target);
-			if (judge) dropPictures(root);
-			return judge && { ...judge, hash: await partTesterHash(root, judge.rows) };
-		},
+		...taskBuildPorts(root, 'fixture'),
 		feature: async () => undefined,
 		registerTargets: async (targets) =>
 			targets.map((row) => ({ module: `hub.${row.title}`, commit: 'c0ffee' })),
@@ -111,9 +102,15 @@ describe('the tester stage of a part, on the real Item row of build 9b01f29ba', 
 		expect(output.get('hub.ItemRow')).not.toContain('text "New" visible');
 	});
 
-	test('passes a row that shows the same rows and takes them from its props', () => {
-		expect(output.get('hub.ShownItemRow')).toContain('PART TESTER PASS: Shown item row (5 rows)');
-		expect(tester('Shown item row')).toEqual(['pass']);
+	test('refuses the row that shows the same rows on its picture alone: a dot proves no part', () => {
+		// The stand-in design holds a dot for each crop. Every row and every prop of this row is
+		// right, and still it cannot pass: its picture matches no design, and that is all it is told.
+		const said = output.get('hub.ShownItemRow')!;
+		expect(said).toContain('PART TESTER FAIL: Shown item row (');
+		const checks = [...said.matchAll(/^- \S+ \[(\w+) /gm)].map(([, check]) => check);
+		expect(checks.length).toBeGreaterThan(0);
+		expect(new Set(checks)).toEqual(new Set(['picture']));
+		expect(tester('Shown item row')).toEqual(['fail', 'fail']);
 	});
 
 	test('the receipt names the fixed rows and the hash of rows and tester', () => {

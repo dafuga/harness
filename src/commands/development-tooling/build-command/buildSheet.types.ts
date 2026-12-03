@@ -22,11 +22,13 @@ export interface SheetVerdict {
 	/** Absent when the file gives neither pass nor fail. */
 	verdict?: 'pass' | 'fail';
 	kind?: string;
-	/** Failed checks first, then each "look not judged" note: all shown as failures. */
+	/** Picture failures, look failures, each "look not judged" note, then the rest: all failures. */
 	lines: string[];
 	/** True when a note says the part's look was not judged. */
 	unjudged: boolean;
 	screenshots: string[];
+	/** The picture proof's own picture: the built part alone, with the room its crop shows. */
+	built?: string;
 }
 
 /** One band of the sheet: a part's design crop beside its built picture. */

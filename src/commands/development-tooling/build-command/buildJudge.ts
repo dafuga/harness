@@ -16,6 +16,7 @@ import { withUnshownUses } from './buildPartUses';
 import { partStem } from './buildTaskInput';
 import { readDesignLooks } from './designLook';
 import { readPhoneDesign, withPhone } from './designPhone';
+import { artboardPicture } from './designRender';
 import { readDesignViewport } from './designViewport';
 import { commitPaths } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
@@ -53,8 +54,10 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
  * the same place, then keeps each part's own test as its check, for its worker writes no part.
  * So does a colour the design draws that no token of the app's theme has (`target` names the
  * project whose theme it is): a worker cannot match it without a literal colour. And so does a
- * part without its design picture: nothing could prove it. The rows carry the record of what
- * was read; the tester passes no part of rows without it.
+ * part without its design picture: nothing could prove it. The gates run in the order of what
+ * each needs: the look first (nothing else is known without it), then the colours (named from
+ * the styles that were read), then the pictures (a file each). The rows carry the record of
+ * what was read; the tester passes no part of rows without it.
  */
 export async function fixBuildJudge(
 	root: string,
@@ -75,16 +78,17 @@ export async function fixBuildJudge(
 	// Each colour is named as the app theme's token of that value: a worker writes no literal.
 	const tokens = 'tokens' in design ? design.tokens : undefined;
 	const named = await withThemeColours(withDesignLooks(base, read, design), root, target, tokens);
-	// And held against its design crop: the picture the plan folder holds for it.
+	// The page has no crop of its own: it is held against the whole artboard where its rows lie.
+	const cropped = new Set(crops.visual.filter((crop) => crop.elementIds.length).map((c) => c.name));
+	const pages = main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
+	// Each part is held against its design picture, or marked with why it has none.
 	const held = (image: string) => existsSync(join(root, plan.folder, image));
-	const looked = withCrops(named, [...main, ...shared], held);
+	const looked = withCrops(named, await picturedParts(root, plan, pages), held, tree);
 	const block = contractBlock(looked, plan.name);
 	if (block) throw new ExpectedCliError(block);
 	if (mockTaskRunner([], env)) return undefined;
-	// The page has no crop: at the phone size it is the phone artboard, read whole; each
-	// section is its share of that artboard and is judged on it before the page.
-	const cropped = new Set(crops.visual.filter((crop) => crop.elementIds.length).map((c) => c.name));
-	const pages = main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
+	// At the phone size the page is the phone artboard, read whole; each section is its share
+	// of that artboard and is judged on it before the page.
 	const phoned = withPhone(
 		looked,
 		pages.map((part) => part.name),
@@ -106,6 +110,14 @@ export async function fixBuildJudge(
 	const libs = env.LD_LIBRARY_PATH;
 	await testerStarts(root, env, libs);
 	return { rows, hash: await partTesterHash(root, rows), out, ...(libs ? { libs } : {}) };
+}
+
+/** The planned parts with the picture each is held against: a page without one, the whole artboard's. */
+async function picturedParts(root: string, plan: PublishedPlan, pages: PublishedPlan['main']) {
+	const whole = await artboardPicture(root, plan.folder);
+	return [...plan.main, ...plan.shared].map((part) =>
+		pages.includes(part) && !part.image ? { ...part, image: whole } : part
+	);
 }
 
 /**

@@ -109,6 +109,18 @@ export interface CropCut {
 	y: number;
 }
 
+/** The render the plan measured, as `artboard-render.json` in its run folder records it. */
+export interface RenderRecord {
+	html: string;
+	viewport: { width: number; height: number };
+}
+
+/** A region of a static design to picture: the artboard as this computer renders it now. */
+export interface BoardShot extends RenderRecord {
+	clip: DesignBox;
+	shot: string;
+}
+
 /** What a picture check expected and what the built picture shows. */
 export type PictureSaid = [expected: string, seen: string];
 
@@ -121,6 +133,8 @@ export interface DesignProof {
 	room: [number, number, number, number];
 	/** The colour the crop shows around the part: the built part is pictured on it too. */
 	backdrop?: Rgb;
+	/** Where the plan cut the crop from its artboard, when its run folder records it. */
+	place?: { x: number; y: number };
 	/** Where the built picture is saved. */
 	shot: string;
 	/** The part has no box of its own, as the page: its picture is the viewport. */

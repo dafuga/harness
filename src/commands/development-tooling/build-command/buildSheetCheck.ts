@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -7,7 +8,10 @@ import type { SheetPartName } from './buildSheet.types';
 import type { BuildPartKind } from './buildTask.types';
 
 const text = { type: 'string' } as const;
-const options = { plan: text, tested: text, out: text, libs: text } as const;
+const options = {
+	...{ plan: text, tested: text, out: text, libs: text },
+	'only-tested': { type: 'boolean' }
+} as const;
 const stemOf = (file: string) => basename(file).replace(/\.[^.]+$/, '');
 
 async function json(file: string): Promise<unknown> {
@@ -36,7 +40,11 @@ async function testedParts(tested: string) {
  * The parts of a finished build, read from what it left: the plan run names them with their
  * crops; a part the plan shows no crop of is found by the name its verdict file gives.
  */
-export async function planSheetParts(plan: string, tested: string): Promise<SheetPartName[]> {
+export async function planSheetParts(
+	plan: string,
+	tested: string,
+	onlyTested = false
+): Promise<SheetPartName[]> {
 	const run = (await json(join(plan, 'run.json'))) as { result?: Record<string, unknown> };
 	const tests = await testedParts(tested);
 	const rows = (list: unknown, kind: (used: boolean) => BuildPartKind) =>
@@ -57,12 +65,15 @@ export async function planSheetParts(plan: string, tested: string): Promise<Shee
 	const extra = [...tests]
 		.filter(([name]) => !planned.some((part) => part.name === name))
 		.map(([name, stem]) => ({ name, kind: 'component' as const, stem }));
-	return [...planned, ...extra];
+	// A tester folder may hold some parts only: --only-tested leaves the others off the sheet.
+	const judged = (part: SheetPartName) => existsSync(join(tested, `${part.stem}.json`));
+	return [...planned, ...extra].filter((part) => !onlyTested || judged(part));
 }
 
 /**
  * The design | built sheet of a build that already ran, from its plan run folder and its tester
- * output folder: nothing is built, tested or rendered again but the sheet itself.
+ * output folder: nothing is built, tested or rendered again but the sheet itself. With
+ * --only-tested the sheet holds only the parts the tester folder has a verdict for.
  */
 export async function buildSheetCheck(argv: string[], root = process.cwd()): Promise<number> {
 	const { values } = parseArgs({ args: argv, options });
@@ -71,7 +82,7 @@ export async function buildSheetCheck(argv: string[], root = process.cwd()): Pro
 		return 1;
 	}
 	const [plan, tested] = [resolve(root, values.plan), resolve(root, values.tested)];
-	const parts = await planSheetParts(plan, tested);
+	const parts = await planSheetParts(plan, tested, values['only-tested']);
 	if (!parts.length) {
 		console.log(`BUILD SHEET FAIL: ${plan} and ${tested} name no part.`);
 		return 1;

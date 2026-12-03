@@ -38,25 +38,33 @@ async function verdict(tested: string, stem: string): Promise<SheetVerdict | und
 }
 
 /**
- * The built part alone: the first example picture the verdict names, looked for in the tester
- * folder as it is now. A verdict that names none falls back to the part's pictures left there.
+ * The built part alone, looked for in the tester folder as it is now. The picture proof's own
+ * picture comes first: the part on its crop's backdrop with the crop's room, so it compares with
+ * the crop pixel for pixel. An older verdict has only the example; one that names no picture
+ * falls back to the part's pictures left in the folder.
  */
-async function builtPicture(tested: string, stem: string, screenshots: string[]) {
-	const left = screenshots.length
+async function builtPicture(tested: string, stem: string, report: SheetVerdict) {
+	const left = report.screenshots.length
 		? []
 		: (await readdir(tested).catch(() => [] as string[]))
 				.filter((name) => name.startsWith(`${stem}.`) && name.endsWith('.png'))
 				.sort();
-	const named = [...screenshots.map((path) => basename(path)), ...left];
-	const first = named.find((name) => name.includes('.example-')) ?? named[0];
-	return first ? picture(join(tested, first)) : undefined;
+	const named = [report.built ?? '', ...report.screenshots, ...left]
+		.filter(Boolean)
+		.map((path) => basename(path));
+	const kinds = ['.built-', '.example-', ''];
+	for (const name of kinds.flatMap((kind) => named.filter((file) => file.includes(kind)))) {
+		const shown = await picture(join(tested, name));
+		if (shown) return shown;
+	}
+	return undefined;
 }
 
 async function band(source: SheetSource, part: SheetPartName): Promise<SheetBand> {
 	const report = await verdict(source.tested, part.stem);
 	const design = part.image ? await picture(join(source.plan, part.image)) : undefined;
 	// A picture without a verdict is an earlier round's: it is not this build's part.
-	const built = report && (await builtPicture(source.tested, part.stem, report.screenshots));
+	const built = report && (await builtPicture(source.tested, part.stem, report));
 	const { kind, verdict: said, unjudged, lines } = report ?? sheetVerdict(undefined);
 	const shown = Object.fromEntries(
 		Object.entries({ verdict: said, design, built }).filter(([, value]) => value)
@@ -82,6 +90,8 @@ export async function writeBuildSheet(request: SheetRequest): Promise<string> {
 		const height = Math.ceil((await page.locator('body').boundingBox())?.height ?? 0);
 		if (height > tallest)
 			throw new Error(`The sheet is ${height}px tall; one picture holds at most ${tallest}px.`);
+		// The picture is as tall as the sheet: a short sheet does not end in an empty page.
+		await page.setViewportSize({ width: sheetWidth, height: Math.max(1, height) });
 		await page.screenshot({ path: request.out, fullPage: true });
 	});
 	return request.out;

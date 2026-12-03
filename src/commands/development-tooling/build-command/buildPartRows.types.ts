@@ -4,31 +4,9 @@ import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
+import type { DesignBox, DesignElement, PartRoots } from './designElement.types';
 
-export interface DesignBox {
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-}
-
-/** One element of the plan's design tree (`elements.json`), read from the desktop artboard. */
-export interface DesignElement {
-	id: string;
-	parent: string;
-	tag: string;
-	role: string;
-	label: string;
-	text: string;
-	rect: DesignBox;
-}
-
-/** The design element(s) at the root of one part's crop, as `check.json` names them. */
-export interface PartRoots {
-	name: string;
-	image?: string | null;
-	elementIds: string[];
-}
+export type { DesignBox, DesignElement, PartRoots };
 
 /** One thing a person must find in the built part: a visible text, or a control by role and name. */
 export interface ContractRow {
@@ -186,6 +164,10 @@ export interface PartRows extends PartFields, PartLookFacts {
 	style?: RootStyle;
 	/** Each colour the part draws with the theme token of its value; none named when no token has it. */
 	colours?: ColourToken[];
+	/** Why the build fixed no design picture for the part: unproven, it never passes. */
+	unpictured?: string;
+	/** A part without a box, the page: the box of the design element that holds all its rows. */
+	region?: DesignBox;
 	rows: ContractRow[];
 }
 

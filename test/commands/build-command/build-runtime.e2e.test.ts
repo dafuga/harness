@@ -31,8 +31,16 @@ describe('the build under the Bun runtime its CLI runs in', () => {
 		expect(seen).toEqual({
 			// A MOCK build has no judge and no built part: its crops are still drawn.
 			mock: { sheet, width: 1920, child: 'exit 0' },
-			// A build that already ran, by the script entry: the failed part adds its lines and picture.
-			script: { exit: 0, said: 'again.png', width: 1920, taller: true, child: 'exit 0' }
+			// A build that ran one part, by the script entry with --only-tested: one band of real-size
+			// pictures, and a picture no taller than what it shows.
+			script: {
+				exit: 0,
+				said: 'again.png',
+				width: 1920,
+				shorter: true,
+				fitted: true,
+				child: 'exit 0'
+			}
 		});
 	}, 120_000);
 });

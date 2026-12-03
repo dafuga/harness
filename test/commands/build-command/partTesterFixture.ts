@@ -117,20 +117,6 @@ export function holdCrops(root: string, parts: { image?: string | null }[]) {
 		if (image) writeFileSync(join(root, realPlanFolder, image), Buffer.from(dot, 'base64'));
 }
 
-/**
- * Rows the contract stage fixed, without their pictures, and the plan folder without those dots:
- * for a tester that is given no real crop, and so must find none to judge a built part by.
- */
-export function dropPictures(root: string) {
-	const folder = join(root, realPlanFolder);
-	const path = join(folder, 'part-rows.json');
-	const fixed = JSON.parse(readFileSync(path, 'utf8')) as { parts: { picture?: string }[] };
-	for (const { picture } of fixed.parts)
-		if (picture) rmSync(join(folder, picture), { force: true });
-	const parts = fixed.parts.map((part) => ({ ...part, picture: undefined }));
-	writeFileSync(path, JSON.stringify({ ...fixed, parts }));
-}
-
 /** Write a fixture part's props and give the arguments of its check on its plan part's real rows. */
 export function fixtureCheckArgv(
 	out: string,

@@ -16,13 +16,13 @@ const fixedRows = () =>
 		viewport?: object;
 		moved?: object[];
 		read?: object;
-		parts: {
+		parts: (Record<'picture' | 'unpictured', string | undefined> & {
 			part: string;
-			picture?: string;
+			region?: object;
 			box?: { x: number };
 			style?: object;
 			rows: { id: string; kind: string; look?: { style?: object } }[];
-		}[];
+		})[];
 	};
 const named = (fixed: ReturnType<typeof fixedRows>, name: string) =>
 	fixed.parts.find((part) => part.part === name)!;
@@ -106,10 +106,11 @@ describe('the guard of the design pictures', () => {
 			...plan,
 			main: plan.main.map((part, at) => (at ? { ...part, image: null } : part))
 		};
+		// Each part is marked with why it has no picture; the refusal says the same words.
 		await expect(
 			fixBuildJudge(workspace.root, bare, { ...env(), LD_LIBRARY_PATH: libs })
 		).rejects.toThrow(
-			'The plan holds no design picture for 2 of 3 parts of HubListDetailPage (Done card, Done ends): its rows name no crop, or the plan folder does not hold the file. A part without its design picture can never be proven, so no part work was started. Re-plan the page (harness plan page HubListDetailPage) and build again.'
+			'There is no design picture to prove 2 of 3 parts of HubListDetailPage against (Done card, Done ends): the plan names no design crop for this part; the plan folder does not hold done-ends.png. These parts can never pass the shared tester, so no part work was started. Re-plan the page (harness plan page HubListDetailPage) and build again.'
 		);
 		expect(existsSync(join(workspace.root, rows))).toBe(false);
 	}, 120_000);
@@ -179,12 +180,22 @@ describe('the picture facts of a build, fixed with the rows', () => {
 		Object.assign(ends, { image: 'shared-0.png' });
 		writeFileSync(join(workspace.root, realPlanFolder, 'main-0.png'), 'the crop of the card');
 		writeFileSync(join(workspace.root, realPlanFolder, 'shared-0.png'), 'the crop of the ends');
+		Object.assign(plan.main[0], { image: null });
+		writeFileSync(join(workspace.root, realPlanFolder, 'artboard-0.png'), 'the whole artboard');
 		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
 		const fixed = fixedRows();
 		// The fixture artboard declares 800x600.
 		expect(fixed.viewport).toEqual({ width: 800, height: 600 });
 		expect(named(fixed, card.name).picture).toBe('main-0.png');
-		// A crop the plan names but its folder does not hold stops the build: see the guard above.
 		expect(named(fixed, ends.name).picture).toBe('shared-0.png');
+		// The page has no box of its own: it is held against the artboard where its rows lie, and
+		// against the picture of the whole artboard when the plan gives it no image of its own.
+		const tree = JSON.parse(
+			readFileSync(join(workspace.root, realPlanFolder, 'elements.json'), 'utf8')
+		);
+		expect(named(fixed, plan.main[0].name)).toMatchObject({
+			picture: 'artboard-0.png',
+			region: tree[0].rect
+		});
 	}, 120_000);
 });

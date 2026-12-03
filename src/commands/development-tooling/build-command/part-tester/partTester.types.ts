@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
-import type { PictureMeasure, ProofShot } from './partPicture.types';
+import type { BoardShot, PictureMeasure, ProofShot } from './partPicture.types';
 import type { Edges, PageSight, WantedRow } from './partVisibility.types';
 
 /** What the tester must know about the project a part is built in. */
@@ -82,8 +82,11 @@ export interface PartJudgeInput {
 	look?: string;
 	/** The size the plan measured the design at: the part is rendered in a page of that size. */
 	viewport?: Viewport;
-	/** The design crop to hold the built picture against; `must` when the fixed rows name it. */
-	picture?: { crop: string; must: boolean };
+	/**
+	 * The design crop to hold the built picture against; `must` when the fixed rows name it,
+	 * `none` the reason the build fixed no picture for the part.
+	 */
+	picture?: { crop: string; must: boolean; none?: string };
 }
 
 export type PartProps = Record<string, unknown>;
@@ -128,6 +131,8 @@ export interface PartLook {
 
 export interface PartPage {
 	look(input: PartLook): Promise<PageSight>;
+	/** Picture a region of a static design page, scripts off, as the plan pictures its artboard. */
+	board?(input: BoardShot): Promise<void>;
 	close(): Promise<void>;
 }
 
