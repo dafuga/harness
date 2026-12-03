@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { PartRows } from './buildPartRows.types';
+import type { JudgedPartRows } from './buildPartUses.types';
 export interface PlanPart {
 	name: string;
 	description: string;
@@ -79,7 +79,7 @@ export interface TaskInputOptions {
 	/** The source of each composed part's file on the build branch, by path. */
 	landed?: Record<string, string | undefined>;
 	/** The part's fixed rows and the judge that holds them, when the plan has a design tree. */
-	rows?: PartRows;
+	rows?: JudgedPartRows;
 	judge?: BuildJudge;
 }
 
