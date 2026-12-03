@@ -100,18 +100,20 @@ test('CLI reports edge errors cleanly', async () => {
 	expect(unknownInfo.exitCode).toBe(1);
 	expect(unknownInfo.stderr).toContain('Unknown info topic');
 	expect(unknownInfo.stderr.match(/controller/g) ?? []).toHaveLength(1);
-
 	const invalidProfile = await runHarness(['audit', '.', '--profile', 'mobile'], project, false);
 	expect(invalidProfile.exitCode).toBe(1);
 	expect(invalidProfile.stderr).toContain('Unsupported audit profile');
-
+	const file = await runHarness(['audit', 'README.md'], project, false);
+	expect(file.exitCode).toBe(1);
+	expect(file.stderr.trim()).toBe(
+		'Error: Audit expects a project directory. Received "README.md".'
+	);
 	const scaffoldInfo = await runHarness(['info', 'scaffold'], project);
 	expect(scaffoldInfo.stdout).toContain('# scaffolds');
 	const namingInfo = await runHarness(['info', 'naming', '--json'], project);
 	expect(JSON.parse(namingInfo.stdout).rules.join('\n')).toContain('<PascalName>Service.ts');
 	const controllerInfo = await runHarness(['info', 'controllers'], project);
 	expect(controllerInfo.stdout).toContain('# controller');
-
 	const invalidName = await runHarness(['generate', 'service', '../bad'], project, false);
 	expect(invalidName.exitCode).toBe(1);
 	expect(invalidName.stderr).toContain('path traversal');
