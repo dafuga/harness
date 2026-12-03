@@ -48,6 +48,10 @@ test('a signed challenge start is short-lived, single-use and scoped to its rout
 		const requestPath = '/v1/private-browser/challenge';
 		const scope = { requestPath, responsePath: queuePath, expiresAt: 1_020_000 };
 		const proof = phone.prove(origin, requestPath, randomNonce());
+		for (let outstanding = 0; outstanding < 64; outstanding += 1) {
+			devices.issue(phone.deviceId);
+		}
+		expect(() => devices.issue(phone.deviceId)).toThrow('Too many device challenges');
 		const { nonce } = devices.issueSigned(proof, scope);
 		expect(() => devices.issueSigned(proof, scope)).toThrow('invalid or expired');
 		const unrelated = '/v1/private-browser/submit';
