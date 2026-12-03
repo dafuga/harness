@@ -40,9 +40,7 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	// A count the design draws as a bare number passes alone, without its label.
 	expect.soft(count).toMatchObject({ verdict: 'OK', elementIds: [id('span')], priorFailures: [] });
 	const first = await read('content-check-0.json');
-	const kinds = first.failures.map(
-		(f: { name: string; problem: string }) => f.name + ': ' + f.problem
-	);
+	const kinds = first.failures.map((f: Row & { problem: string }) => f.name + ': ' + f.problem);
 	const early = [
 		'Note list: clipped',
 		'Send button: empty',
