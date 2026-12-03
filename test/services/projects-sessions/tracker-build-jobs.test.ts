@@ -31,6 +31,7 @@ async function buildFixture() {
 		resume: job.attempt > 1
 	}));
 	const signedIn = vi.fn<TrackerBuildJobRunner['signedIn']>(async () => true);
+	const available = vi.fn<NonNullable<TrackerBuildJobRunner['available']>>(async () => true);
 	const run = vi.fn<TrackerBuildJobRunner['run']>(async () => ({ status: 'MOCK' }));
 	const publish = vi.fn<TrackerBuildJobRunner['publish']>(async ({ kind }) =>
 		kind === 'design-change'
@@ -41,7 +42,7 @@ async function buildFixture() {
 					links: [{ kind: 'image', label: 'MOCK picture sheet', url: picture }]
 				}
 	);
-	const nodes = fleet({ buildJobRunner: { prepare, signedIn, run, publish } });
+	const nodes = fleet({ buildJobRunner: { prepare, signedIn, available, run, publish } });
 	onTestFinished(nodes.close);
 	await nodes.tick();
 	await exchangeFleetReport(nodes, fleetReport(nodes, peerNode, ['project']));
@@ -69,7 +70,7 @@ async function buildFixture() {
 		api('/answer', { by: 'Daniel via Hub', review_question: question, ...answer });
 	const claim = (node = peerNode) => requestJob(nodes, node, { action: 'claim' });
 	const tick = (node = nodes.peer) => node.buildJobs?.tick(new AbortController().signal);
-	return { ...nodes, api, first, vote, claim, tick, prepare, signedIn, run, publish };
+	return { ...nodes, api, first, vote, claim, tick, prepare, signedIn, available, run, publish };
 }
 
 async function requestJob(nodes: ReturnType<typeof fleet>, node: string, input: object) {
@@ -153,14 +154,30 @@ test('MOCK a dead host loses its build lease and the next host continues', async
 	expect(await f.claim()).toEqual({ job: null });
 });
 
-test('MOCK missing provider sign-in reports to the card with zero command calls', async () => {
-	const f = await buildFixture();
-	f.signedIn.mockResolvedValue(false);
-	await f.vote(f.first.question, { option: 1 });
-	await f.tick();
-	expect(f.run).not.toHaveBeenCalled();
-	expect(f.publish).not.toHaveBeenCalled();
-	const failed = (await f.api()).data;
-	expect(failed.needs_daniel).toBe(true);
-	expect(failed.notes_log.at(-1).text).toContain('provider sign-in');
-});
+test.each([
+	['signedIn', 'provider sign-in is required'],
+	['available', 'step not available on this CLI']
+] as const)(
+	'MOCK failed %s preflight reopens the card without running a command',
+	async (check, explanation) => {
+		const f = await buildFixture();
+		f[check].mockResolvedValue(false);
+		await f.vote(f.first.question, { option: 1 });
+		await f.tick();
+		expect(f.run).not.toHaveBeenCalled();
+		expect(f.publish).not.toHaveBeenCalled();
+		const failed = (await f.api()).data;
+		expect(failed.needs_daniel).toBe(true);
+		expect(failed.notes_log.at(-1).text).toContain(explanation);
+		expect(failed.attachments).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({ kind: 'design' }),
+				expect.objectContaining({ kind: 'doc', title: 'Tracker job status' })
+			])
+		);
+		const status = failed.attachments.find(
+			({ title }: { title: string }) => title === 'Tracker job status'
+		);
+		expect((await f.api('/attachments/' + status.id)).data.markdown).toContain(explanation);
+	}
+);
