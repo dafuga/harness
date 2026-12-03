@@ -206,6 +206,7 @@
 			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
 			"showArtboard",
+			"saveRenderedArtboard",
 			"planTarget",
 			"designTarget",
 			"reviewScale",
@@ -1106,6 +1107,21 @@
 				"type": "string",
 				"required": true,
 				"description": "The artboard document, with its size declared in a meta tag."
+			},
+			{
+				"name": "saveRenderedArtboard.run",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "saveRenderedArtboard.source",
+				"type": "{ path: string; blob: string }",
+				"required": true
+			},
+			{
+				"name": "saveRenderedArtboard.primary",
+				"type": "{ html: string; viewport: { width: number; height: number }; elements: unknown; picture: { file: string }; }",
+				"required": true
 			},
 			{
 				"name": "planTarget.kind",
@@ -3896,7 +3912,35 @@
 				"outputs": [
 					{
 						"name": "showArtboard",
-						"type": "Promise<void>"
+						"type": "Promise<{ width: number; height: number }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "saveRenderedArtboard",
+				"inputs": [
+					{
+						"name": "saveRenderedArtboard.run",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "saveRenderedArtboard.source",
+						"type": "{ path: string; blob: string }",
+						"required": true
+					},
+					{
+						"name": "saveRenderedArtboard.primary",
+						"type": "{ html: string; viewport: { width: number; height: number }; elements: unknown; picture: { file: string }; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "saveRenderedArtboard",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
