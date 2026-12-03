@@ -2,7 +2,7 @@
 	"name": "sbk6ze-build-sheet-built",
 	"goal": "The build sheet shows the tester's built-part picture (the part alone on the crop's backdrop) beside the crop at one scale, up to three failure lines with picture and look failures first, and the script entry can sheet only the parts a tester folder holds verdicts for.",
 	"createdAt": "2026-12-03T21:48:47.010Z",
-	"updatedAt": "2026-12-03T21:53:14.114Z",
+	"updatedAt": "2026-12-03T22:04:55.731Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,17 +25,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T21:56:23.214Z",
+			"evidence": "abdda37f0: loop record --phase red answered 'red: failed at abdda37f0' on build-sheet.test.ts, build-sheet-folders.test.ts and build-runtime.e2e.test.ts; its output holds the expected text '1 passed with look not judged' the sheet does not yet write."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:03:35.287Z",
+			"evidence": "1fbcdacd7: builtPicture prefers the verdict's picture.built and built-*.png over the example; sheetVerdict orders picture, look, unjudged, rest; three lines clipped at 420 letters; the header counts by verdict; planSheetParts filters on --only-tested; the viewport is set to the sheet's height before the screenshot."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:04:55.731Z",
+			"evidence": "1fbcdacd7: loop record --phase green answered 'green: passed at 1fbcdacd7' on the same unchanged command and tests as red."
 		},
 		{
 			"id": "siblings",
