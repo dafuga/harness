@@ -7,12 +7,20 @@ if (basename(process.argv[1]) === 'claude') {
 	const mode = join(process.env.HOME, '.claude-session-fixture');
 	if (!existsSync(mode)) process.exit(41);
 	if (process.env.USER !== require('node:os').userInfo().username) process.exit(42);
+	if (process.env.LOGNAME !== require('node:os').userInfo().username) process.exit(43);
 	const startup = readFileSync(mode, 'utf8');
 	if (argv[0] === 'auth' && argv[1] === 'status') {
 		if (startup === 'unverified') { process.stdout.write('synthetic private diagnostic'); process.exit(2); }
 		const loggedIn = startup !== 'signed-out';
 		process.stdout.write(JSON.stringify({ loggedIn, authMethod: loggedIn ? 'claude.ai' : 'none' }));
 		process.exit(loggedIn ? 0 : 1);
+	}
+	if (argv[0] === '-p' && argv[1] === 'warm-up') {
+		writeFileSync(join(process.env.HOME, '.claude-warmup-ran'), argv.join(' '));
+		if (startup === 'warmup-expired') { process.stderr.write('OAuth session expired and could not be refreshed\\n'); process.exit(1); }
+		if (startup === 'warmup-failed') { process.stderr.write('synthetic warmup transport failure\\n'); process.exit(2); }
+		process.stdout.write('ok\\n');
+		process.exit(0);
 	}
 	if (startup === 'onboarding' || startup === 'locked-keychain') process.exit(0);
 	if (startup === 'crash') process.exit(3);
@@ -49,7 +57,7 @@ if (basename(process.argv[1]) === 'codex') {
 const briefPath = argv.includes('--brief') ? argv[argv.indexOf('--brief') + 1] : argv.at(-1)?.match(/Read your brief at (.+?) and /)[1];
 appendFileSync(join(process.env.HOME, 'invoked.ndjson'), JSON.stringify({
 	argv, cwd: process.cwd(), image: process.env.HARNESS_TASK_DOCKER_IMAGE ?? null,
-	user: process.env.USER ?? null, harnessExecutable: process.env.HARNESS_EXECUTABLE ?? null, secret: Boolean(process.env.FIXTURE_SECRET),
+	user: process.env.USER ?? null, logname: process.env.LOGNAME ?? null, claudeConfigDir: process.env.CLAUDE_CONFIG_DIR ?? null, harnessExecutable: process.env.HARNESS_EXECUTABLE ?? null, secret: Boolean(process.env.FIXTURE_SECRET),
 	brief: briefPath && readFileSync(briefPath, 'utf8'),
 	client: JSON.parse(readFileSync(process.env.HARNESS_TRACKER_CONFIG, 'utf8')),
 	legacy: process.env.HARNESS_TRACKER_LEGACY_BIN,

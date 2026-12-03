@@ -58,17 +58,29 @@ export async function trackerManagedProviderCommand(
 ): Promise<TrackerManagedCommand | undefined> {
 	const { native, docker } = profiles;
 	const { platform, backend, itemId, selection, sessionName } = input;
-	if (backend === 'docker') return dockerTrackerCommand(docker, input, briefPath);
+	if (backend === 'docker') {
+		const command = dockerTrackerCommand(docker, input, briefPath);
+		return command ? { ...command, username: await trackerAccountName() } : undefined;
+	}
 	if (host !== (platform === 'macos' ? 'darwin' : 'linux') || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
-	if (selection.provider === 'gemini') return trackerGeminiCommand(native, input, prompt);
-	const claudeSession = trackerClaudeSessionId(trackerManagedToken(input.node, input.key));
-	return nativeTrackerProviderCommand(
-		native,
-		selection,
-		{ prompt, itemId, claudeSession, sessionName },
-		host
-	);
+	const command =
+		selection.provider === 'gemini'
+			? await trackerGeminiCommand(native, input, prompt)
+			: await nativeTrackerProviderCommand(
+					native,
+					selection,
+					{
+						prompt,
+						itemId,
+						claudeSession: trackerClaudeSessionId(trackerManagedToken(input.node, input.key)),
+						sessionName
+					},
+					host
+				);
+	return command
+		? { ...command, username: command.username ?? (await trackerAccountName()) }
+		: undefined;
 }
 
 function dockerTrackerCommand(
@@ -168,29 +180,51 @@ export function trackerManagedProviderEnvironment(
 	const { home, username } = command;
 	return {
 		HOME: home,
-		...(username && { USER: username }),
+		...(username && { USER: username, LOGNAME: username }),
 		TERM: 'xterm-256color',
 		PATH: `${trackerBin}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin`
 	};
 }
+
+const claudeSignInError =
+	/not logged in|please run \/login|oauth.*expired|session expired|authentication/i;
 
 export async function trackerClaudeAuthProblem(
 	trackerBin: string,
 	command: TrackerManagedCommand,
 	signal: AbortSignal
 ): Promise<ClaudeStartupFailure | undefined> {
+	const environment = trackerManagedProviderEnvironment(trackerBin, command);
 	try {
 		const { code, stdout } = await runTrackerHostCommand(
 			command.argv[0],
 			['auth', 'status'],
 			AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
-			{ environment: trackerManagedProviderEnvironment(trackerBin, command) }
+			{ environment }
 		);
 		const status = JSON.parse(stdout);
-		if (code === 0 && status?.loggedIn === true) return undefined;
 		if (code === 1 && status?.loggedIn === false) return 'claude-sign-in';
+		if (code !== 0 || status?.loggedIn !== true) return 'claude-auth-unverified';
+		return await trackerClaudeWarmupProblem(command.argv[0], environment, signal);
 	} catch {
 		signal.throwIfAborted();
 	}
 	return 'claude-auth-unverified';
+}
+
+async function trackerClaudeWarmupProblem(
+	executable: string,
+	environment: Record<string, string>,
+	signal: AbortSignal
+): Promise<ClaudeStartupFailure | undefined> {
+	const { code, stdout, stderr } = await runTrackerHostCommand(
+		executable,
+		['-p', 'warm-up', '--no-session-persistence', '--tools', '', '--model', 'haiku'],
+		AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
+		{ environment }
+	);
+	if (code === 0) return undefined;
+	return claudeSignInError.test(`${stdout}\n${stderr}`)
+		? 'claude-sign-in'
+		: 'claude-auth-unverified';
 }

@@ -506,12 +506,15 @@ adapter. Mac-only projects use interactive native Codex or Claude in the
 retained tmux socket on a registered Mac. The launcher creates a detached
 task worktree and records the attempt key before opening the worker pane.
 Native Codex and the Docker launcher use separate private profile directories
-as their homes. Native Claude uses the service account's home and login name
-to find its existing Claude Code session. Point `native.claude` at the
-installed Claude Code executable when using the default account configuration.
-A wrapper that overrides `CLAUDE_CONFIG_DIR` can hide the saved sign-in.
-Tracker runs `claude auth status` in the worker's account environment before
-creating the attempt worktree. It refuses a signed-out or unverifiable CLI.
+as their homes, while every launched worker shell sets `USER` and `LOGNAME` to
+the service account's login name so keychain lookups work. Native Claude uses
+the service account's home and login name to find its existing Claude Code
+session. Point `native.claude` at the installed Claude Code executable when
+using the default account configuration. A wrapper that overrides
+`CLAUDE_CONFIG_DIR` can hide the saved sign-in. Tracker runs `claude auth
+status` and a non-persistent `claude -p warm-up` preflight in the worker's
+account environment before creating the attempt worktree. It refuses a
+signed-out, expired, or unverifiable CLI.
 New Claude attempts stay queued until the tmux pane reaches its composer.
 A sign-in screen, first-run theme chooser, or two minutes without a composer
 counts as a startup failure and follows Tracker's retry and flag policy.
