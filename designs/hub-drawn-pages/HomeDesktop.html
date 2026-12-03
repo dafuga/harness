@@ -3,695 +3,662 @@
 <head>
 <meta charset="utf-8">
 <meta name="artboard-size" content="1440x960">
-<title>Harness Hub: Home desktop</title>
+<title>Harness Hub - Home (desktop)</title>
 <style>
-/* Tokens. Light values are the reference picture's surfaces and inks (picture wins over project token values).
-   Dark project tokens are supplied under :root[data-theme="dark"]. */
+/* Tokens: picture values on :root (the approved surfaces), project dark values under data-theme="dark". */
 :root {
-  --hx-color-background: #f2efe3;
-  --hx-color-surface: #f2f5fa;
-  --hx-color-surface-raised: #f2f5fa;
-  --hx-color-text: #0d1a26;
-  --hx-color-text-supporting: #33414f;
-  --hx-color-text-muted: #505c69;
-  --hx-color-border: #d5d9de;
-  --hx-color-border-strong: #a9b1bb;
-  --hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
-  --hx-color-primary: #755200;
-  --hx-color-logo: #f3c33b;
-  --hx-color-ink: #0d1a26;
-  --hx-color-on-accent: #ffffff;
-  --hx-color-error: #d23c46;
-  --hx-color-warning: #d88a1a;
-  --hx-color-success: #1f8f5f;
-  --hx-color-info: #2b6cb0;
-  --hx-chip-warn-bg: #f4e6b5;
-  --hx-chip-warn-line: #e3c776;
-  --hx-chip-warn-text: #5c4300;
-  --hx-chip-error-bg: #f6d6d6;
-  --hx-chip-error-line: #e8a5a9;
-  --hx-chip-error-text: #8a1c24;
-  --hx-chip-info-bg: #d7e6f6;
-  --hx-chip-info-line: #9fc2e6;
-  --hx-chip-info-text: #184a7a;
-  --hx-chip-success-bg: #d3efe1;
-  --hx-chip-success-line: #9bd5b9;
-  --hx-chip-success-text: #0c6645;
-  --hx-chip-tan-bg: #eee4c8;
-  --hx-chip-tan-text: #4d4120;
-  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-selected: #e0e6ef;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-supporting: #33414f;
+	--hx-color-text-muted: #5a6674;
+	--hx-color-border: #d4dae3;
+	--hx-color-border-strong: #b7c1cf;
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-primary-soft: #f6e7b4;
+	--hx-color-primary-line: #e2c262;
+	--hx-color-primary-ink: #6b4a00;
+	--hx-color-warning: #e89a2c;
+	--hx-color-warning-soft: #f3e4c0;
+	--hx-color-warning-ink: #6e4c12;
+	--hx-color-error: #d9373f;
+	--hx-color-error-soft: #f8d6d7;
+	--hx-color-error-line: #e8a0a3;
+	--hx-color-error-ink: #a1181f;
+	--hx-color-on-error: #ffffff;
+	--hx-color-success: #1fa06e;
+	--hx-color-success-soft: #d2efe1;
+	--hx-color-success-ink: #0c6645;
+	--hx-color-info: #3a7fc0;
+	--hx-color-info-soft: #d7e7f8;
+	--hx-color-info-line: #9cc2e8;
+	--hx-color-info-ink: #1b5a99;
 }
 
 :root[data-theme="dark"] {
-  --hx-color-background: #0d1a26;
-  --hx-color-surface: #101f2d;
-  --hx-color-surface-raised: #14273a;
-  --hx-color-text: #f2f5fa;
-  --hx-color-text-supporting: #cbd5e1;
-  --hx-color-text-muted: #8fa1b8;
-  --hx-color-border: #1f3144;
-  --hx-color-border-strong: #2c4259;
-  --hx-color-primary: #f3c33b;
-  --hx-color-logo: #f3c33b;
-  --hx-color-ink: #0d1a26;
-  --hx-color-on-accent: #0d1a26;
-  --hx-color-error: #f2545b;
-  --hx-color-warning: #f3ad41;
-  --hx-color-success: #34d399;
-  --hx-color-info: #73b7ff;
-  --hx-chip-warn-bg: #3a2f12;
-  --hx-chip-warn-line: #6b5520;
-  --hx-chip-warn-text: #f3d77a;
-  --hx-chip-error-bg: #3b1a1f;
-  --hx-chip-error-line: #6e2b33;
-  --hx-chip-error-text: #ffb3b6;
-  --hx-chip-info-bg: #14283d;
-  --hx-chip-info-line: #2a4e72;
-  --hx-chip-info-text: #9fd0ff;
-  --hx-chip-success-bg: #0f3327;
-  --hx-chip-success-line: #1f6049;
-  --hx-chip-success-text: #7ce5b8;
-  --hx-chip-tan-bg: #2c2a22;
-  --hx-chip-tan-text: #d9d2bd;
+	color-scheme: dark;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+	--hx-color-text: #f2f5fa;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-border: #1f3144;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 14%, transparent);
+	--hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 40%, transparent);
+	--hx-color-primary-ink: var(--hx-color-primary);
+	--hx-color-warning: #f3ad41;
+	--hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
+	--hx-color-warning-ink: var(--hx-color-warning);
+	--hx-color-error: #f2545b;
+	--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
+	--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
+	--hx-color-error-ink: var(--hx-color-error);
+	--hx-color-on-error: #0d1a26;
+	--hx-color-success: #34d399;
+	--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+	--hx-color-success-ink: var(--hx-color-success);
+	--hx-color-info: #73b7ff;
+	--hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);
+	--hx-color-info-line: color-mix(in srgb, var(--hx-color-info) 40%, transparent);
+	--hx-color-info-ink: var(--hx-color-info);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; }
 
 html, body {
-  width: 1440px;
-  height: 960px;
-  overflow: hidden;
-  background: var(--hx-color-background);
+	margin: 0;
+	padding: 0;
+	width: 1440px;
+	height: 960px;
+	overflow: hidden;
 }
 
 body {
-  font-family: var(--hx-font-family-body);
-  font-size: 13px;
-  color: var(--hx-color-text);
-  -webkit-font-smoothing: antialiased;
+	background: var(--hx-color-background);
+	color: var(--hx-color-text);
+	font-family: var(--hx-font-family-body);
+	font-size: 13px;
+	line-height: 1.4;
+	-webkit-font-smoothing: antialiased;
 }
 
-.artboard {
-  position: relative;
-  width: 1440px;
-  height: 960px;
-  overflow: hidden;
-  background: var(--hx-color-background);
+.app {
+	display: flex;
+	width: 1440px;
+	height: 898px;
+	overflow: hidden;
 }
+
+/* Icons */
+.ico {
+	width: 16px;
+	height: 16px;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.ico-sm {
+	width: 13px;
+	height: 13px;
+}
+.knob {
+	fill: var(--hx-color-surface);
+	stroke: none;
+}
+.logo {
+	width: 14px;
+	height: 14px;
+	flex: none;
+	fill: var(--hx-color-primary);
+}
+.dot {
+	width: 8px;
+	height: 8px;
+	flex: none;
+	display: block;
+}
+.dot circle {
+	fill: currentColor;
+}
+.dot--primary { color: var(--hx-color-primary); }
+.dot--warning { color: var(--hx-color-warning); }
+.dot--success { color: var(--hx-color-success); }
+.dot--error { color: var(--hx-color-error); }
 
 /* Sidebar */
 .sidebar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 219px;
-  height: 898px;
-  background: var(--hx-color-surface);
-  border-right: 1px solid var(--hx-color-border);
+	width: 220px;
+	flex: 0 0 220px;
+	background: var(--hx-color-surface);
+	border-right: 1px solid var(--hx-color-border);
+	display: flex;
+	flex-direction: column;
+	padding: 18px 12px 20px 12px;
 }
-
 .brand {
-  position: absolute;
-  left: 23px;
-  top: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	height: 24px;
+	padding: 0 12px;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--hx-color-text);
+	white-space: nowrap;
 }
-
-.mark {
-  width: 17px;
-  height: 17px;
-  border-radius: 5px;
-  background: var(--hx-color-logo);
-}
-
-.brand-name {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--hx-color-text);
-  line-height: 20px;
-}
-
 .nav {
-  position: absolute;
-  left: 12px;
-  top: 61px;
-  width: 196px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 11px;
+	margin-top: 20px;
+}
+.nav-item {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	height: 37px;
+	padding: 0 12px 0 13px;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--hx-color-text);
+	white-space: nowrap;
+}
+.nav-item.is-active {
+	background: var(--hx-color-selected);
+}
+.nav-count {
+	margin-left: auto;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 6px;
+	border-radius: 999px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+.nav-count--error {
+	background: var(--hx-color-error);
+	color: var(--hx-color-on-error);
+}
+.nav-count--primary {
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+}
+.sidebar-foot {
+	margin-top: auto;
 }
 
-.item {
-  position: relative;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  padding-left: 13px;
-  gap: 15px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--hx-color-text-supporting);
-}
-
-.item.active {
-  background: var(--hx-color-selected);
-  color: var(--hx-color-text);
-}
-
-.item.settings {
-  position: absolute;
-  left: 12px;
-  top: 841px;
-  width: 196px;
-}
-
-.badge {
-  position: absolute;
-  right: 14px;
-  top: 11px;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.badge-red {
-  background: var(--hx-color-error);
-  color: var(--hx-color-on-accent);
-}
-
-.badge-yellow {
-  background: var(--hx-color-logo);
-  color: var(--hx-color-ink);
-}
-
-.ico {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.knob {
-  fill: var(--hx-color-surface);
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-/* Top bar */
-.top {
-  position: absolute;
-  left: 219px;
-  top: 0;
-  width: 1221px;
-  height: 64px;
-}
-
-.page-title {
-  position: absolute;
-  left: 32px;
-  top: 19px;
-  font-size: 18px;
-  line-height: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--hx-color-text);
-}
-
-.chips {
-  position: absolute;
-  right: 33px;
-  top: 12px;
-  display: flex;
-  gap: 9px;
-}
-
-.chip {
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.chip .ico {
-  width: 14px;
-  height: 14px;
-  stroke-width: 1.4;
-}
-
-.chip-warn {
-  background: var(--hx-chip-warn-bg);
-  border-color: var(--hx-chip-warn-line);
-  color: var(--hx-chip-warn-text);
-}
-
-.chip-error {
-  background: var(--hx-chip-error-bg);
-  border-color: var(--hx-chip-error-line);
-  color: var(--hx-chip-error-text);
-}
-
-.chip-info {
-  background: var(--hx-chip-info-bg);
-  border-color: var(--hx-chip-info-line);
-  color: var(--hx-chip-info-text);
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.dot-error { background: var(--hx-color-error); }
-.dot-warn { background: var(--hx-color-warning); }
-.dot-ok { background: var(--hx-color-success); }
-
-/* Main column */
+/* Main */
 .main {
-  position: absolute;
-  left: 253px;
-  top: 87px;
-  width: 1154px;
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.topbar {
+	height: 58px;
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 0 33px;
+	border-bottom: 1px solid var(--hx-color-border);
+}
+.topbar h1 {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+.chips {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+}
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	height: 30px;
+	padding: 0 12px;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.chip--warning {
+	background: var(--hx-color-primary-soft);
+	border-color: var(--hx-color-primary-line);
+	color: var(--hx-color-primary-ink);
+}
+.chip--error {
+	background: var(--hx-color-error-soft);
+	border-color: var(--hx-color-error-line);
+	color: var(--hx-color-error-ink);
+}
+.chip--info {
+	background: var(--hx-color-info-soft);
+	border-color: var(--hx-color-info-line);
+	color: var(--hx-color-info-ink);
 }
 
+.content {
+	display: flex;
+	flex-direction: column;
+	padding: 28px 33px 0 33px;
+	min-width: 0;
+}
+
+/* Stat tiles */
 .stats {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 14px;
-  height: 108px;
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 12px;
 }
-
 .stat {
-  background: var(--hx-color-surface);
-  border: 1px solid var(--hx-color-border);
-  border-radius: 10px;
-  padding: 17px 16px 0;
-  min-width: 0;
+	background: var(--hx-color-surface);
+	border: 1px solid var(--hx-color-border);
+	border-radius: 10px;
+	padding: 16px 16px 16px 16px;
+	min-width: 0;
 }
-
-.stat.alert {
-  border-color: var(--hx-chip-error-line);
+.stat--alert {
+	border-color: var(--hx-color-error-line);
 }
-
 .stat-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 14px;
-  font-size: 11px;
-  line-height: 14px;
-  font-weight: 500;
-  color: var(--hx-color-text-supporting);
-  white-space: nowrap;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 18px;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--hx-color-text-supporting);
+	white-space: nowrap;
 }
-
-.stat-num {
-  margin-top: 7px;
-  font-size: 28px;
-  line-height: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--hx-color-text);
+.stat-value {
+	margin-top: 6px;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 32px;
+	color: var(--hx-color-text);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
-
 .stat-sub {
-  margin-top: 6px;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--hx-color-text-muted);
-  white-space: nowrap;
+	margin-top: 4px;
+	font-size: 11px;
+	line-height: 16px;
+	color: var(--hx-color-text-muted);
+	white-space: nowrap;
 }
 
+/* Panels */
 .panels {
-  display: grid;
-  grid-template-columns: 570px 570px;
-  gap: 14px;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px 12px;
+	margin-top: 24px;
 }
-
-.panels.row-1 {
-  margin-top: 24px;
-  height: 236px;
-}
-
-.panels.row-2 {
-  margin-top: 28px;
-  height: 235px;
-}
-
 .panel {
-  background: var(--hx-color-surface);
-  border: 1px solid var(--hx-color-border);
-  border-radius: 10px;
-  overflow: hidden;
-  min-width: 0;
+	background: var(--hx-color-surface);
+	border: 1px solid var(--hx-color-border);
+	border-radius: 10px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
 }
-
-.ph {
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--hx-color-border);
+.panel-head {
+	flex: none;
+	height: 41px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 0 16px;
+	border-bottom: 1px solid var(--hx-color-border);
 }
-
-.ph-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--hx-color-text);
+.panel-title {
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
 }
-
-.ph-count {
-  margin-left: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--hx-color-text-muted);
+.panel-count {
+	margin-left: 6px;
+	font-weight: 400;
+	color: var(--hx-color-text-muted);
+	font-variant-numeric: tabular-nums;
 }
-
-.ph-link {
-  font-size: 11px;
-  color: var(--hx-color-text-supporting);
-  text-decoration: underline;
-  white-space: nowrap;
+.panel-link {
+	font-size: 11px;
+	color: var(--hx-color-text-muted);
+	text-decoration: underline;
+	white-space: nowrap;
 }
-
 .row {
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--hx-color-border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	min-height: 64px;
+	padding: 10px 16px;
 }
-
-.row:last-child {
-  border-bottom: none;
+.row + .row {
+	border-top: 1px solid var(--hx-color-border);
 }
-
-.row-text {
-  min-width: 0;
-  padding-right: 12px;
+.row-main {
+	min-width: 0;
 }
-
 .row-title {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 17px;
-  color: var(--hx-color-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--hx-color-text);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
-
-.row-sub {
-  margin-top: 2px;
-  font-size: 11px;
-  line-height: 15px;
-  color: var(--hx-color-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.row-meta {
+	margin-top: 3px;
+	font-size: 11px;
+	line-height: 16px;
+	color: var(--hx-color-text-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
-
 .pill {
-  flex-shrink: 0;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
+	flex: none;
+	padding: 3px 8px;
+	border-radius: 4px;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 14px;
+	white-space: nowrap;
+}
+.pill--error {
+	background: var(--hx-color-error-soft);
+	color: var(--hx-color-error-ink);
+}
+.pill--warning {
+	background: var(--hx-color-warning-soft);
+	color: var(--hx-color-warning-ink);
+}
+.pill--primary {
+	background: var(--hx-color-primary-soft);
+	color: var(--hx-color-primary-ink);
+}
+.pill--success {
+	background: var(--hx-color-success-soft);
+	color: var(--hx-color-success-ink);
 }
 
-.pill-error { background: var(--hx-chip-error-bg); color: var(--hx-chip-error-text); }
-.pill-tan { background: var(--hx-chip-tan-bg); color: var(--hx-chip-tan-text); }
-.pill-warn { background: var(--hx-chip-warn-bg); color: var(--hx-chip-warn-text); }
-.pill-ok { background: var(--hx-chip-success-bg); color: var(--hx-chip-success-text); }
-
+/* Footnote */
 .note {
-  margin-top: 24px;
-  height: 16px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--hx-color-text-supporting);
-  white-space: nowrap;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 24px;
+	font-size: 11px;
+	line-height: 16px;
+	color: var(--hx-color-text-supporting);
+	white-space: nowrap;
 }
-
 .note-bar {
-  width: 2px;
-  height: 14px;
-  background: var(--hx-color-primary);
-  flex-shrink: 0;
+	width: 3px;
+	height: 16px;
+	flex: none;
+	border-radius: 2px;
+	background: var(--hx-color-primary);
 }
 </style>
 </head>
 <body>
-<div class="artboard">
+<div class="app">
 
-  <aside class="sidebar">
-    <div class="brand">
-      <span class="mark"></span>
-      <span class="brand-name">Harness Hub</span>
-    </div>
+	<aside class="sidebar">
+		<div class="brand">
+			<svg class="logo" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="4"/></svg>
+			<span>Harness Hub</span>
+		</div>
 
-    <div class="nav">
-      <div class="item active">
-        <svg class="ico" viewBox="0 0 16 16"><path d="M2.5 7.3 8 3l5.5 4.3V13a.5.5 0 0 1-.5.5H9.5V9.8h-3v3.7H3a.5.5 0 0 1-.5-.5z"/></svg>
-        <span>Home</span>
-      </div>
-      <div class="item">
-        <svg class="ico" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="3" height="11" rx=".5"/><rect x="6.5" y="2.5" width="3" height="8" rx=".5"/><rect x="10.5" y="2.5" width="3" height="5" rx=".5"/></svg>
-        <span>Tasks</span>
-        <span class="badge badge-red">3</span>
-      </div>
-      <div class="item">
-        <svg class="ico" viewBox="0 0 16 16"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.3H3z"/><path d="M6.6 14.2a1.5 1.5 0 0 0 2.8 0"/></svg>
-        <span>Reminders</span>
-        <span class="badge badge-yellow">2</span>
-      </div>
-      <div class="item">
-        <svg class="ico" viewBox="0 0 16 16"><rect x="3" y="4.5" width="10" height="8" rx="2"/><path d="M8 2.5v2M6 8.3v.2M10 8.3v.2M1.8 8v2.5M14.2 8v2.5"/></svg>
-        <span>Agents</span>
-      </div>
-      <div class="item">
-        <svg class="ico" viewBox="0 0 16 16"><path d="M2.5 4.2a1 1 0 0 1 1-1h2.8l1.4 1.6h4.8a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
-        <span>Projects</span>
-      </div>
-      <div class="item">
-        <svg class="ico" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.8h11M5.5 2v2.5M10.5 2v2.5"/></svg>
-        <span>Scheduled</span>
-      </div>
-      <div class="item">
-        <svg class="ico" viewBox="0 0 16 16"><path d="M4 2.5h5l3.5 3.5v7.5a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"/><path d="M6 8.5h4M6 11h4"/></svg>
-        <span>Plans</span>
-      </div>
-    </div>
+		<nav class="nav">
+			<div class="nav-item is-active">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z"/></svg>
+				<span>Home</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="3" height="10" rx=".6"/><rect x="6.5" y="3" width="3" height="6.5" rx=".6"/><rect x="10.5" y="3" width="3" height="8" rx=".6"/></svg>
+				<span>Tasks</span>
+				<span class="nav-count nav-count--error">3</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z"/><path d="M6.5 14h3"/></svg>
+				<span>Reminders</span>
+				<span class="nav-count nav-count--primary">2</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01"/></svg>
+				<span>Agents</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+				<span>Projects</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>
+				<span>Scheduled</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5.2L12.5 5.8v7.7H4z"/><path d="M6.5 8.5h3.5M6.5 11h3.5"/></svg>
+				<span>Plans</span>
+			</div>
+		</nav>
 
-    <div class="item settings">
-      <svg class="ico" viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 11.5h11"/><circle class="knob" cx="6" cy="4.5" r="1.6"/><circle class="knob" cx="10.5" cy="11.5" r="1.6"/></svg>
-      <span>Settings</span>
-    </div>
-  </aside>
+		<div class="sidebar-foot">
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5h11M2.5 11h11"/><circle class="knob" cx="6" cy="5" r="1.6"/><circle class="knob" cx="10.5" cy="11" r="1.6"/></svg>
+				<span>Settings</span>
+			</div>
+		</div>
+	</aside>
 
-  <header class="top">
-    <h1 class="page-title">Home</h1>
-    <div class="chips">
-      <div class="chip chip-warn" style="width:164px">
-        <svg class="ico" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 13.5h4M8 11v2.5"/></svg>
-        <span>Laptop overloaded</span>
-      </div>
-      <div class="chip chip-error" style="width:111px">
-        <span class="dot dot-error"></span>
-        <span>3 need you</span>
-      </div>
-      <div class="chip chip-warn" style="width:150px">
-        <svg class="ico" viewBox="0 0 16 16"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.3H3z"/><path d="M6.6 14.2a1.5 1.5 0 0 0 2.8 0"/></svg>
-        <span>2 reminders due</span>
-      </div>
-      <div class="chip chip-info" style="width:139px">
-        <svg class="ico" viewBox="0 0 16 16"><path d="M9 3h3.5a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9"/><path d="M2.5 8h7M7 5.5 9.5 8 7 10.5"/></svg>
-        <span>1 login needed</span>
-      </div>
-    </div>
-  </header>
+	<main class="main">
+		<header class="topbar">
+			<h1>Home</h1>
+			<div class="chips">
+				<div class="chip chip--warning">
+					<svg class="ico ico-sm" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 14h4M8 11v3"/></svg>
+					<span>Laptop overloaded</span>
+				</div>
+				<div class="chip chip--error">
+					<svg class="dot" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/></svg>
+					<span>3 need you</span>
+				</div>
+				<div class="chip chip--warning">
+					<svg class="ico ico-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z"/><path d="M6.5 14h3"/></svg>
+					<span>2 reminders due</span>
+				</div>
+				<div class="chip chip--info">
+					<svg class="ico ico-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3H3.5v10H7"/><path d="M6.5 8h7M11 5.5 13.5 8 11 10.5"/></svg>
+					<span>1 login needed</span>
+				</div>
+			</div>
+		</header>
 
-  <main class="main">
-    <section class="stats">
-      <div class="stat alert">
-        <div class="stat-label"><span>Needs you</span></div>
-        <div class="stat-num">3</div>
-        <div class="stat-sub">Oldest waiting 40 min</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label"><span class="dot dot-warn"></span><span>Blocked</span></div>
-        <div class="stat-num">4</div>
-        <div class="stat-sub">2 waiting on you</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label"><span class="dot dot-ok"></span><span>In progress</span></div>
-        <div class="stat-num">7</div>
-        <div class="stat-sub">5 projects</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label"><span>Running sessions</span></div>
-        <div class="stat-num">9</div>
-        <div class="stat-sub">On 3 computers</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label"><span class="dot dot-warn"></span><span>Computers</span></div>
-        <div class="stat-num">3</div>
-        <div class="stat-sub">1 overloaded</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label"><span>Quota</span></div>
-        <div class="stat-num">95%</div>
-        <div class="stat-sub">Resets 21:00</div>
-      </div>
-    </section>
+		<section class="content">
+			<div class="stats">
+				<div class="stat stat--alert">
+					<div class="stat-label">Needs you</div>
+					<div class="stat-value">3</div>
+					<div class="stat-sub">Oldest waiting 40 min</div>
+				</div>
+				<div class="stat">
+					<div class="stat-label">
+						<svg class="dot dot--warning" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/></svg>
+						<span>Blocked</span>
+					</div>
+					<div class="stat-value">4</div>
+					<div class="stat-sub">2 waiting on you</div>
+				</div>
+				<div class="stat">
+					<div class="stat-label">
+						<svg class="dot dot--success" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/></svg>
+						<span>In progress</span>
+					</div>
+					<div class="stat-value">7</div>
+					<div class="stat-sub">5 projects</div>
+				</div>
+				<div class="stat">
+					<div class="stat-label">Running sessions</div>
+					<div class="stat-value">9</div>
+					<div class="stat-sub">On 3 computers</div>
+				</div>
+				<div class="stat">
+					<div class="stat-label">
+						<svg class="dot dot--primary" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/></svg>
+						<span>Computers</span>
+					</div>
+					<div class="stat-value">3</div>
+					<div class="stat-sub">1 overloaded</div>
+				</div>
+				<div class="stat">
+					<div class="stat-label">Quota</div>
+					<div class="stat-value">95%</div>
+					<div class="stat-sub">Resets 21:00</div>
+				</div>
+			</div>
 
-    <section class="panels row-1">
-      <div class="panel">
-        <div class="ph">
-          <div><span class="ph-title">Needs you</span><span class="ph-count">3</span></div>
-          <span class="ph-link">Open Tasks</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Approve the Atlas release candidate</div>
-            <div class="row-sub">Atlas · asked 40 min ago</div>
-          </div>
-          <span class="pill pill-error">Needs you</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Pick a name for the Birch beta</div>
-            <div class="row-sub">Birch · asked 12 min ago</div>
-          </div>
-          <span class="pill pill-error">Needs you</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Sign in to the Cedar store account</div>
-            <div class="row-sub">Cedar · asked 5 min ago</div>
-          </div>
-          <span class="pill pill-error">Needs you</span>
-        </div>
-      </div>
+			<div class="panels">
+				<div class="panel">
+					<div class="panel-head">
+						<div class="panel-title">Needs you <span class="panel-count">3</span></div>
+						<div class="panel-link">Open Tasks</div>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Approve the Atlas release candidate</div>
+							<div class="row-meta">Atlas · asked 40 min ago</div>
+						</div>
+						<span class="pill pill--error">Needs you</span>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Pick a name for the Birch beta</div>
+							<div class="row-meta">Birch · asked 12 min ago</div>
+						</div>
+						<span class="pill pill--error">Needs you</span>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Sign in to the Cedar store account</div>
+							<div class="row-meta">Cedar · asked 5 min ago</div>
+						</div>
+						<span class="pill pill--error">Needs you</span>
+					</div>
+				</div>
 
-      <div class="panel">
-        <div class="ph">
-          <div><span class="ph-title">Blocked</span><span class="ph-count">4</span></div>
-          <span class="ph-link">Open Tasks</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Ship the Delta importer</div>
-            <div class="row-sub">Delta · waiting on your answer above</div>
-          </div>
-          <span class="pill pill-tan">Blocked</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Publish the Birch beta</div>
-            <div class="row-sub">Birch · waiting on a name</div>
-          </div>
-          <span class="pill pill-tan">Blocked</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Renew the Cedar certificate</div>
-            <div class="row-sub">Cedar · waiting on the store login</div>
-          </div>
-          <span class="pill pill-tan">Blocked</span>
-        </div>
-      </div>
-    </section>
+				<div class="panel">
+					<div class="panel-head">
+						<div class="panel-title">Blocked <span class="panel-count">4</span></div>
+						<div class="panel-link">Open Tasks</div>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Ship the Delta importer</div>
+							<div class="row-meta">Delta · waiting on your answer above</div>
+						</div>
+						<span class="pill pill--warning">Blocked</span>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Publish the Birch beta</div>
+							<div class="row-meta">Birch · waiting on a name</div>
+						</div>
+						<span class="pill pill--warning">Blocked</span>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Renew the Cedar certificate</div>
+							<div class="row-meta">Cedar · waiting on the store login</div>
+						</div>
+						<span class="pill pill--warning">Blocked</span>
+					</div>
+				</div>
 
-    <section class="panels row-2">
-      <div class="panel">
-        <div class="ph">
-          <div><span class="ph-title">Reminders due</span><span class="ph-count">2</span></div>
-          <span class="ph-link">Open Reminders</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Run the weekly approvals</div>
-            <div class="row-sub">Work · Atlas · Weekly</div>
-          </div>
-          <span class="pill pill-warn">Due now</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Check the Birch payment balance</div>
-            <div class="row-sub">Work · Birch · Daily</div>
-          </div>
-          <span class="pill pill-warn">Due now</span>
-        </div>
-      </div>
+				<div class="panel">
+					<div class="panel-head">
+						<div class="panel-title">Reminders due <span class="panel-count">2</span></div>
+						<div class="panel-link">Open Reminders</div>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Run the weekly approvals</div>
+							<div class="row-meta">Work · Atlas · Weekly</div>
+						</div>
+						<span class="pill pill--primary">Due now</span>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Check the Birch payment balance</div>
+							<div class="row-meta">Work · Birch · Daily</div>
+						</div>
+						<span class="pill pill--primary">Due now</span>
+					</div>
+				</div>
 
-      <div class="panel">
-        <div class="ph">
-          <div><span class="ph-title">Computers</span><span class="ph-count">3</span></div>
-          <span class="ph-link">Open Computers</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Laptop</div>
-            <div class="row-sub">4 sessions · memory almost full</div>
-          </div>
-          <span class="pill pill-warn">Overloaded</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Studio Mac</div>
-            <div class="row-sub">3 sessions</div>
-          </div>
-          <span class="pill pill-ok">Fine</span>
-        </div>
-        <div class="row">
-          <div class="row-text">
-            <div class="row-title">Server</div>
-            <div class="row-sub">2 sessions</div>
-          </div>
-          <span class="pill pill-ok">Fine</span>
-        </div>
-      </div>
-    </section>
+				<div class="panel">
+					<div class="panel-head">
+						<div class="panel-title">Computers <span class="panel-count">3</span></div>
+						<div class="panel-link">Open Computers</div>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Laptop</div>
+							<div class="row-meta">4 sessions · memory almost full</div>
+						</div>
+						<span class="pill pill--primary">Overloaded</span>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Studio Mac</div>
+							<div class="row-meta">3 sessions</div>
+						</div>
+						<span class="pill pill--success">Fine</span>
+					</div>
+					<div class="row">
+						<div class="row-main">
+							<div class="row-title">Server</div>
+							<div class="row-meta">2 sessions</div>
+						</div>
+						<span class="pill pill--success">Fine</span>
+					</div>
+				</div>
+			</div>
 
-    <p class="note">
-      <span class="note-bar"></span>
-      <span>Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents.</span>
-    </p>
-  </main>
+			<div class="note">
+				<span class="note-bar" aria-hidden="true"></span>
+				<span>Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents.</span>
+			</div>
+		</section>
+	</main>
 
 </div>
 </body>
