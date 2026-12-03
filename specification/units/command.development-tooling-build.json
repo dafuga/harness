@@ -40,10 +40,14 @@
 			"src/commands/development-tooling/build-command/designChangeRequest.ts",
 			"src/commands/development-tooling/build-command/designContentInventory.ts",
 			"src/commands/development-tooling/build-command/designContentInventory.types.ts",
+			"src/commands/development-tooling/build-command/designDrawingReview.ts",
+			"src/commands/development-tooling/build-command/designDrawingReview.types.ts",
 			"src/commands/development-tooling/build-command/designExampleValues.ts",
 			"src/commands/development-tooling/build-command/designFromReferences.ts",
 			"src/commands/development-tooling/build-command/designFromReferences.types.ts",
 			"src/commands/development-tooling/build-command/designFromStyle.ts",
+			"src/commands/development-tooling/build-command/designMeasuredCall.ts",
+			"src/commands/development-tooling/build-command/designMeasuredCall.types.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
 			"src/commands/development-tooling/build-command/designPageBehind.ts",
 			"src/commands/development-tooling/build-command/designPageBehind.types.ts",
@@ -65,6 +69,7 @@
 			"src/commands/development-tooling/build-command/designReferenceFills.types.ts",
 			"src/commands/development-tooling/build-command/designReferenceOverlaps.ts",
 			"src/commands/development-tooling/build-command/designReferenceRender.ts",
+			"src/commands/development-tooling/build-command/designReviewChecklist.ts",
 			"src/commands/development-tooling/build-command/designStyleInputs.ts",
 			"src/commands/development-tooling/build-command/designStyleInputs.types.ts",
 			"src/commands/development-tooling/build-command/designStyleScore.ts",
@@ -187,6 +192,19 @@
 			"ContentInventory",
 			"ContentItem",
 			"StyleRequest",
+			"reviewRungs",
+			"reviewAnswer",
+			"reviewDrawing",
+			"drawingReviewer",
+			"reviewRows",
+			"ReviewItemId",
+			"ReviewItem",
+			"RenderedShot",
+			"ReviewSubject",
+			"ReviewAsked",
+			"ReviewFailure",
+			"DrawingReview",
+			"ReviewStep",
 			"placeholders",
 			"checkExamples",
 			"readableText",
@@ -201,6 +219,10 @@
 			"BlockedDesign",
 			"DrawnDesign",
 			"drawStyled",
+			"spentUsd",
+			"measuredCall",
+			"CallRequest",
+			"MeasuredCall",
 			"formatDesignOnlyPlan",
 			"pageBehind",
 			"ReportedBehind",
@@ -267,6 +289,8 @@
 			"ReferenceStage",
 			"ReferenceRung",
 			"DrawnArtboard",
+			"DrawHalt",
+			"Checked",
 			"DrawCheck",
 			"PictureCheck",
 			"DrawAttempt",
@@ -291,6 +315,9 @@
 			"referenceFailure",
 			"colourLikeness",
 			"shrunkPictures",
+			"reviewChecklist",
+			"reviewItems",
+			"reviewPrompt",
 			"isStyled",
 			"checkSources",
 			"styleSources",
@@ -1109,6 +1136,36 @@
 				"description": "Distinct inventory texts the drawing must show."
 			},
 			{
+				"name": "reviewDrawing.tools",
+				"type": "DrawTools",
+				"required": true,
+				"description": "The run session (budget, receipts, reviews, run folder) and the open browser used to shrink the artboard pictures."
+			},
+			{
+				"name": "reviewDrawing.asked",
+				"type": "ReviewAsked",
+				"required": true,
+				"description": "The rendered drawing to review: layout, draw attempt number, PNG bytes, visible text, target name, optional style/desktop reference picture and dialog flag."
+			},
+			{
+				"name": "drawingReviewer.tools",
+				"type": "DrawTools",
+				"required": true,
+				"description": "The run session and open browser shared across every layout review of the run."
+			},
+			{
+				"name": "drawingReviewer.subject",
+				"type": "ReviewSubject",
+				"required": true,
+				"description": "Screen-level context shared by desktop and phone reviews: target description, optional desktop style picture and whether the screen is a dialog."
+			},
+			{
+				"name": "reviewRows.reviews",
+				"type": "DrawingReview[]",
+				"required": true,
+				"description": "Every review call recorded during the run, in call order."
+			},
+			{
 				"name": "placeholders.text",
 				"type": "string",
 				"required": true,
@@ -1191,6 +1248,30 @@
 				"type": "DrawTools",
 				"required": true,
 				"description": "The run session (budget, first model, receipts) and the open browser every call and check shares."
+			},
+			{
+				"name": "spentUsd.session",
+				"type": "Pick<DrawSession, 'attempts' | 'reviews'>",
+				"required": true,
+				"description": "Run receipts holding draw attempts and optional review calls whose reported costs are summed."
+			},
+			{
+				"name": "measuredCall.session",
+				"type": "DrawSession",
+				"required": true,
+				"description": "Run session supplying cwd, budget, existing costs and optional test call hook."
+			},
+			{
+				"name": "measuredCall.rung",
+				"type": "ReferenceRung",
+				"required": true,
+				"description": "Model rung to invoke (haiku, sonnet or opus), resolved through parseTrackerModelSpec."
+			},
+			{
+				"name": "measuredCall.request",
+				"type": "CallRequest",
+				"required": true,
+				"description": "Progress label, prompt text, attached PNG/JPEG buffers and Zod schema expected from the model."
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
@@ -1601,7 +1682,7 @@
 			},
 			{
 				"name": "climb.check",
-				"type": "(made: T, attempt: number) => void | Promise<void>",
+				"type": "(made: T, attempt: number) => Checked | Promise<Checked>",
 				"required": true,
 				"description": "Measured check called with each parsed answer and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next try as the correction: the same model's second try, then the next model."
 			},
@@ -1797,6 +1878,24 @@
 				"type": "string",
 				"required": true,
 				"description": "File name prefix of the copies: <prefix>-<n>.jpg."
+			},
+			{
+				"name": "reviewItems.asked",
+				"type": "Omit<ReviewAsked, 'picture' | 'text'>",
+				"required": true,
+				"description": "Layout, dialog flag and presence of style/desktop comparison pictures that determine which checklist rules apply."
+			},
+			{
+				"name": "reviewPrompt.asked",
+				"type": "ReviewAsked",
+				"required": true,
+				"description": "The drawing under review, including its target name, layout, dialog flag and rendered visible text."
+			},
+			{
+				"name": "reviewPrompt.items",
+				"type": "ReviewItem[]",
+				"required": true,
+				"description": "Applicable checklist rules returned by reviewItems for this layout."
 			},
 			{
 				"name": "isStyled.options",
@@ -4000,7 +4099,7 @@
 					{
 						"name": "inventoryPrompt",
 						"type": "string",
-						"description": "The inventory request: list the screen's purpose and everything a person reads or uses, with exact texts, groups and drawing notes, and report nothing about its look. It asks for one text an item, never two joined, with a description (the kind of chart, how full a bar is) only in the note and a chart's title, axis labels and named values as items of their own. With no picture among the content it also asks for one realistic example value wherever the source fills a text from data, and forbids braces and square brackets in place of a value."
+						"description": "The inventory request: list the screen's purpose and everything a person reads or uses, with exact texts, groups and drawing notes, and report nothing about its look. It asks for one text an item, never two joined, with descriptions only in notes and chart elements as separate items. With no picture among the content it asks for one realistic example value wherever source fills text from data, and forbids braces, square brackets and angle brackets in place of a value."
 					}
 				],
 				"errors": [],
@@ -4038,7 +4137,7 @@
 					{
 						"name": "stylePrompt",
 						"type": "Promise<string>",
-						"description": "The drawing request: the pictures give the look only, the numbered inventory gives the content only, the old look is not shown, and the model declares a height from 600 to 2400px. With tokens it lists them and forbids literal colours; without, it asks for colour values only in the :root token rules."
+						"description": "Drawing prompt pairing the style pictures (look and app navigation only) with the content inventory, layout height bounds, measured flat colours, token rules, and Daniel's design-patterns rules (compact list cards without forms or multi-line option descriptions, 2 to 4 column desktop option grids, phone stacking, desktop app sidebar navigation for pages, real links and no placeholder/source-missing banners)."
 					}
 				],
 				"errors": [],
@@ -4111,6 +4210,84 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "reviewDrawing",
+				"inputs": [
+					{
+						"name": "reviewDrawing.tools",
+						"type": "DrawTools",
+						"required": true,
+						"description": "The run session (budget, receipts, reviews, run folder) and the open browser used to shrink the artboard pictures."
+					},
+					{
+						"name": "reviewDrawing.asked",
+						"type": "ReviewAsked",
+						"required": true,
+						"description": "The rendered drawing to review: layout, draw attempt number, PNG bytes, visible text, target name, optional style/desktop reference picture and dialog flag."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewDrawing",
+						"type": "Promise<Checked>",
+						"description": "Resolves to undefined when Haiku passes or Sonnet overrules a Haiku failure; returns a DrawHalt when the budget is exhausted, a review call never started, or neither reviewer returned a readable verdict."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown with \"review failed: <id>: <reason>; ...\" when both Haiku and Sonnet fail the drawing so drawArtboard feeds the defects back to the next try."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "drawingReviewer",
+				"inputs": [
+					{
+						"name": "drawingReviewer.tools",
+						"type": "DrawTools",
+						"required": true,
+						"description": "The run session and open browser shared across every layout review of the run."
+					},
+					{
+						"name": "drawingReviewer.subject",
+						"type": "ReviewSubject",
+						"required": true,
+						"description": "Screen-level context shared by desktop and phone reviews: target description, optional desktop style picture and whether the screen is a dialog."
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawingReviewer",
+						"type": "(layout: ReferenceLayout, attempt: number, shot: RenderedShot)",
+						"description": "Stateful per-run review callback that runs reviewDrawing on each layout and remembers the accepted desktop screenshot so phone reviews can check matches-desktop."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reviewRows",
+				"inputs": [
+					{
+						"name": "reviewRows.reviews",
+						"type": "DrawingReview[]",
+						"required": true,
+						"description": "Every review call recorded during the run, in call order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewRows",
+						"type": "string[]",
+						"description": "Markdown table lines summarizing each review call (layout, drawing attempt, model, verdict, USD, minutes and failed checklist ids or error reason), or an empty array when no reviews ran."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "placeholders",
 				"inputs": [
 					{
@@ -4124,7 +4301,7 @@
 					{
 						"name": "placeholders",
 						"type": "string[]",
-						"description": "Each distinct template slot in the text: {name}, ${name} or {{name}} of 1 to 80 characters, or [name] that starts with a letter. Empty when there is none."
+						"description": "Distinct template slots found in text — {name}, ${name}, {{name}}, [name] or <name> — in first-seen order; empty when none appear."
 					}
 				],
 				"errors": [],
@@ -4170,7 +4347,7 @@
 					{
 						"name": "readableText",
 						"type": "string",
-						"description": "The text of the markup without comments, tags and style, script and template elements, then the values of its aria-label, title, alt, placeholder and value attributes."
+						"description": "Plain visible and accessible text extracted from an artboard after stripping comments, style, script, template and HTML tags and decoding &lt;/&gt; entities so escaped angle-bracket slots are caught."
 					}
 				],
 				"errors": [],
@@ -4202,7 +4379,7 @@
 					{
 						"name": "checkNoPlaceholders",
 						"type": "void",
-						"description": "Nothing, when the readable text shows no template slot or only slots an inventory text holds."
+						"description": "Resolves silently when the drawing shows no brace, square-bracket or angle-bracket template slot outside the inventory texts."
 					}
 				],
 				"errors": [
@@ -4314,6 +4491,58 @@
 						"description": "A measured failure ends the inventory (checkExamples) or a layout when no try of any rung passes: a token redefined or a literal colour written (tokenChecked), a template slot shown (checkNoPlaceholders), a dialog drawn at another size than its saved page, a backdrop behindFailure refuses, a declared size other than '<width>xHEIGHT' with HEIGHT from 600 to 2400, or a failure of checkArtboard, renderedCheck or styleCheck. Budget and model errors of climb pass through."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "spentUsd",
+				"inputs": [
+					{
+						"name": "spentUsd.session",
+						"type": "Pick<DrawSession, 'attempts' | 'reviews'>",
+						"required": true,
+						"description": "Run receipts holding draw attempts and optional review calls whose reported costs are summed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "spentUsd",
+						"type": "number",
+						"description": "Total USD reported across all draw attempts and review calls recorded in the session so far."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "measuredCall",
+				"inputs": [
+					{
+						"name": "measuredCall.session",
+						"type": "DrawSession",
+						"required": true,
+						"description": "Run session supplying cwd, budget, existing costs and optional test call hook."
+					},
+					{
+						"name": "measuredCall.rung",
+						"type": "ReferenceRung",
+						"required": true,
+						"description": "Model rung to invoke (haiku, sonnet or opus), resolved through parseTrackerModelSpec."
+					},
+					{
+						"name": "measuredCall.request",
+						"type": "CallRequest",
+						"required": true,
+						"description": "Progress label, prompt text, attached PNG/JPEG buffers and Zod schema expected from the model."
+					}
+				],
+				"outputs": [
+					{
+						"name": "measuredCall",
+						"type": "Promise<{ call: MeasuredCall; data: unknown }>",
+						"description": "Structured call outcome and timing/cost measurement (passed, call failed, or not started with queuedMinutes when admitted) paired with the raw structured output."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -5185,7 +5414,7 @@
 					},
 					{
 						"name": "climb.check",
-						"type": "(made: T, attempt: number) => void | Promise<void>",
+						"type": "(made: T, attempt: number) => Checked | Promise<Checked>",
 						"required": true,
 						"description": "Measured check called with each parsed answer and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next try as the correction: the same model's second try, then the next model."
 					}
@@ -5466,8 +5695,8 @@
 				"outputs": [
 					{
 						"name": "renderedCheck",
-						"type": "Promise<void>",
-						"description": "Resolves when the saved screenshot passes: not wider than the artboard, at least 40 characters of text, no failure from compare when one is given, and no markup defect."
+						"type": "Promise<RenderedShot>",
+						"description": "Resolves with RenderedShot (PNG bytes and rendered document body innerText) when the saved screenshot passes width, text length, compare and markup defect checks."
 					}
 				],
 				"errors": [
@@ -5582,6 +5811,52 @@
 						"name": "shrunkPictures",
 						"type": "Promise<Buffer[]>",
 						"description": "JPEG copies in the same order, scaled down until all together stay within 52 KB."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reviewItems",
+				"inputs": [
+					{
+						"name": "reviewItems.asked",
+						"type": "Omit<ReviewAsked, 'picture' | 'text'>",
+						"required": true,
+						"description": "Layout, dialog flag and presence of style/desktop comparison pictures that determine which checklist rules apply."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewItems",
+						"type": "ReviewItem[]",
+						"description": "Subset of reviewChecklist applicable to this drawing: navigation-present only for non-dialog desktop with a style picture, options-grid only for desktop, matches-desktop only for phone with an accepted desktop shot."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reviewPrompt",
+				"inputs": [
+					{
+						"name": "reviewPrompt.asked",
+						"type": "ReviewAsked",
+						"required": true,
+						"description": "The drawing under review, including its target name, layout, dialog flag and rendered visible text."
+					},
+					{
+						"name": "reviewPrompt.items",
+						"type": "ReviewItem[]",
+						"required": true,
+						"description": "Applicable checklist rules returned by reviewItems for this layout."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewPrompt",
+						"type": "string",
+						"description": "Review prompt naming the target, attached pictures, applicable checklist rules and visible text (truncated at 6000 characters), asking for one pass/fail verdict and short defect reason per checklist id."
 					}
 				],
 				"errors": [],

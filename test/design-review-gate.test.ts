@@ -16,6 +16,25 @@ import { withTempRepo } from './support/temporary';
 const readStep = async (root: string, run: string, file: string) =>
 	JSON.parse(await readFile(join(root, run, file), 'utf8'));
 
+async function checkReviewSteps(root: string, run: string) {
+	const desk1 = await readStep(root, run, 'step-desktop-1.json');
+	expect(desk1.inputs.prompt).toContain('compact summary');
+	expect(desk1.inputs.prompt).toContain('2 to 4 column');
+	expect(desk1.inputs.prompt).toContain('app navigation');
+	const desk2 = await readStep(root, run, 'step-desktop-2.json');
+	expect(desk2.inputs.prompt).toContain('review failed: no-banner:');
+	const revDesk = await readStep(root, run, 'step-review-desktop-1.json');
+	expect(revDesk.inputs.images).toHaveLength(2);
+	expect(revDesk.inputs.prompt).toContain('- navigation-present:');
+	expect(revDesk.inputs.prompt).toContain('- options-grid:');
+	expect(revDesk.inputs.prompt).not.toContain('- matches-desktop:');
+	const revPhone = await readStep(root, run, 'step-review-phone-1.json');
+	expect(revPhone.inputs.images).toHaveLength(2);
+	expect(revPhone.inputs.prompt).toContain('- matches-desktop:');
+	expect(revPhone.inputs.prompt).not.toContain('- options-grid:');
+	expect(revPhone.inputs.prompt).not.toContain('- navigation-present:');
+}
+
 test(
 	'harness design page puts design-patterns rules in drawing prompts and redraws when Haiku and Sonnet fail review',
 	() =>
@@ -37,13 +56,7 @@ test(
 			]);
 			expect(result.attempts[1].reason).toContain('review failed: no-banner:');
 			expect(result.attempts[1].reason).toContain('no-empty-region:');
-			const desk1 = await readStep(root, result.run, 'step-desktop-1.json');
-			expect(desk1.inputs.prompt).toContain('compact summary');
-			expect(desk1.inputs.prompt).toContain('2 to 4 column');
-			expect(desk1.inputs.prompt).toContain('app navigation');
-			const desk2 = await readStep(root, result.run, 'step-desktop-2.json');
-			expect(desk2.inputs.prompt).toContain('review failed: no-banner:');
-			// Reviews: desktop try 1 failed by Haiku + confirmed by Sonnet; try 2 passed by Haiku; phone passed by Haiku.
+			await checkReviewSteps(root, result.run);
 			expect(
 				result.reviews.map((r: { layout: string; model: string; verdict: string }) => [
 					r.layout,
@@ -60,17 +73,6 @@ test(
 				'no-banner',
 				'no-empty-region'
 			]);
-			// Desktop review sends artboard + style picture (navigation-present, options-grid); phone sends artboard + desktop (matches-desktop).
-			const revDesk = await readStep(root, result.run, 'step-review-desktop-1.json');
-			expect(revDesk.inputs.images).toHaveLength(2);
-			expect(revDesk.inputs.prompt).toContain('- navigation-present:');
-			expect(revDesk.inputs.prompt).toContain('- options-grid:');
-			expect(revDesk.inputs.prompt).not.toContain('- matches-desktop:');
-			const revPhone = await readStep(root, result.run, 'step-review-phone-1.json');
-			expect(revPhone.inputs.images).toHaveLength(2);
-			expect(revPhone.inputs.prompt).toContain('- matches-desktop:');
-			expect(revPhone.inputs.prompt).not.toContain('- options-grid:');
-			expect(revPhone.inputs.prompt).not.toContain('- navigation-present:');
 			// Total cost includes drawing (0.04) + reviews (0.01 + 0.05 + 0.01 + 0.01 = 0.08).
 			expect(result.costUsd).toBeCloseTo(0.12);
 		}),

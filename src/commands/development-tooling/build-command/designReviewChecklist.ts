@@ -59,6 +59,14 @@ export function reviewItems(asked: Omit<ReviewAsked, 'picture' | 'text'>): Revie
 /** The most of an artboard's text a review is sent; a longer text is cut and said to be. */
 const shownText = 6000;
 
+const secondPictureNote = (has: (id: ReviewItem['id']) => boolean) => {
+	if (has('matches-desktop'))
+		return ' The second picture is the accepted desktop drawing of the same screen.';
+	if (has('navigation-present'))
+		return ' The second picture is an approved design of the same app, given for its navigation only.';
+	return '';
+};
+
 /** The review request: the picture, what stands beside it, the checklist and the visible text. @pure */
 export function reviewPrompt(asked: ReviewAsked, items: ReviewItem[]): string {
 	const { layout, target } = asked;
@@ -66,12 +74,7 @@ export function reviewPrompt(asked: ReviewAsked, items: ReviewItem[]): string {
 	const text = asked.text.replace(/\n{3,}/g, '\n\n').trim();
 	return [
 		'Review the rendered ' + layout + ' artboard of ' + target + ' before a person sees it.',
-		'The first attached picture is the artboard as drawn.' +
-			(has('matches-desktop')
-				? ' The second picture is the accepted desktop drawing of the same screen.'
-				: has('navigation-present')
-					? ' The second picture is an approved design of the same app, given for its navigation only.'
-					: ''),
+		'The first attached picture is the artboard as drawn.' + secondPictureNote(has),
 		asked.dialog &&
 			'The screen is a dialog, drawer or sheet over a page. Judge the dialog; the dimmed page behind it is not under review.',
 		'Answer every checklist item. Set "pass" to false only when you can point at the defect in the picture or the text, and give the reason in one short sentence that names the text or element, so the drawing can be corrected. A passed item has an empty reason. Do not judge taste, and judge nothing that is not on the checklist.',

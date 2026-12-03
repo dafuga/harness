@@ -49,6 +49,16 @@ const designPatternRules = (layout: StyleRequest['layout'], dialog: boolean) =>
 
 const paragraphs = (lines: (string | false | undefined)[]) => lines.filter(Boolean).join('\n\n');
 
+const overDialogRule = (target: string, saved: string[]) =>
+	'When ' +
+	target +
+	' is a dialog, drawer or sheet shown over a page, report that page apart as "over": {"page": its name as shown, "items": up to 12 of its headings and main texts in reading order, copied exactly' +
+	(saved.length
+		? ', "saved": the one of these pages with an approved design that it is, if it is one: ' +
+			saved.join(', ')
+		: '') +
+	'}. Leave "over" out when it is a page of its own.';
+
 /** The inventory request: the old screen is read for what it holds, never for how it looks. */
 export function inventoryPrompt(
 	target: string,
@@ -76,14 +86,7 @@ export function inventoryPrompt(
 		'List only what belongs to ' +
 			target +
 			': leave out the app navigation and, for a dialog, drawer or sheet, the page dimmed behind it.',
-		'When ' +
-			target +
-			' is a dialog, drawer or sheet shown over a page, report that page apart as "over": {"page": its name as shown, "items": up to 12 of its headings and main texts in reading order, copied exactly' +
-			(saved.length
-				? ', "saved": the one of these pages with an approved design that it is, if it is one: ' +
-					saved.join(', ')
-				: '') +
-			'}. Leave "over" out when it is a page of its own.',
+		overDialogRule(target, saved),
 		'Return {"purpose","over","items":[{"kind","text","group","note"}]}.',
 		...sources.map((file) => '--- ' + file.path + ' ---\n' + file.text)
 	]);

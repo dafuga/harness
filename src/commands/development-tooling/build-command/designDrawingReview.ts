@@ -98,30 +98,40 @@ const pictured = (bytes: Buffer, path: string) => ({
 	height: bytes.readUInt32BE(20)
 });
 
-/**
- * Review one drawing that passed its measured checks: a second model looks at its picture and
- * answers the checklist. A pass of Haiku is accepted; anything else goes to Sonnet, whose verdict
- * decides. A confirmed fail throws what the next try must correct. A review that the budget
- * refuses, or that no reviewer could make, returns why the run must stop: it never passes.
- */
-export async function reviewDrawing(tools: DrawTools, asked: ReviewAsked) {
-	const { session, browser } = tools;
-	const { layout, attempt } = asked;
-	const exhausted = { blocked: 'Design budget exhausted before the ' + layout + ' review.' };
-	if (session.budget - spentUsd(session) <= 0) return exhausted;
-	const items = reviewItems(asked);
-	const ids = items.map((item) => item.id);
-	// Each picture is shrunk on its own, so the artboard keeps the whole size a call may send.
-	const beside = ids.includes('matches-desktop') ? asked.desktop : asked.style;
-	const second = ids.includes('matches-desktop') || ids.includes('navigation-present');
-	const prefix = 'review-' + layout + '-' + attempt;
+/** Shrink the drawing and its comparison picture on their own so the drawing keeps full size. */
+async function reviewPictures(
+	{ session, browser }: DrawTools,
+	asked: ReviewAsked,
+	ids: ReviewItemId[]
+) {
+	const prefix = 'review-' + asked.layout + '-' + asked.attempt;
 	const shrink = (bytes: Buffer, name: string) =>
 		shrunkPictures(browser, [pictured(bytes, 'artboard' + name + '.png')], {
 			run: session.run,
 			prefix: prefix + name
 		});
 	const images = await shrink(asked.picture, '');
-	if (second && beside) images.push(...(await shrink(beside, '-beside')));
+	let beside: Buffer | undefined;
+	if (ids.includes('matches-desktop')) beside = asked.desktop;
+	else if (ids.includes('navigation-present')) beside = asked.style;
+	if (beside) images.push(...(await shrink(beside, '-beside')));
+	return images;
+}
+
+/**
+ * Review one drawing that passed its measured checks: a second model looks at its picture and
+ * answers the checklist. A pass of Haiku is accepted; anything else goes to Sonnet, whose verdict
+ * decides. A confirmed fail throws what the next try must correct. A review that the budget
+ * refuses, or that no reviewer could make, returns why the run must stop: it never passes.
+ */
+export async function reviewDrawing(tools: DrawTools, asked: ReviewAsked): Promise<Checked> {
+	const { session } = tools;
+	const { layout, attempt } = asked;
+	const exhausted = { blocked: 'Design budget exhausted before the ' + layout + ' review.' };
+	if (session.budget - spentUsd(session) <= 0) return exhausted;
+	const items = reviewItems(asked);
+	const ids = items.map((item) => item.id);
+	const images = await reviewPictures(tools, asked, ids);
 	const step = { layout, attempt, prompt: reviewPrompt(asked, items), images, ids };
 	let last: DrawingReview | undefined;
 	for (const rung of reviewRungs) {
@@ -142,7 +152,10 @@ export async function reviewDrawing(tools: DrawTools, asked: ReviewAsked) {
  * The reviews of one run: each drawing is judged beside what it is held against, and the picture
  * of the desktop drawing that passed is kept for the review of the phone.
  */
-export function drawingReviewer(tools: DrawTools, subject: ReviewSubject) {
+export function drawingReviewer(
+	tools: DrawTools,
+	subject: ReviewSubject
+): (layout: ReferenceLayout, attempt: number, shot: RenderedShot) => Promise<Checked> {
 	let desktop: Buffer | undefined;
 	return async (layout: ReferenceLayout, attempt: number, shot: RenderedShot): Promise<Checked> => {
 		const halt = await reviewDrawing(tools, { ...subject, ...shot, layout, attempt, desktop });
@@ -154,8 +167,10 @@ export function drawingReviewer(tools: DrawTools, subject: ReviewSubject) {
 /** The review calls of a run as the rows of its receipt table. @pure */
 export function reviewRows(reviews: DrawingReview[]): string[] {
 	if (reviews.length === 0) return [];
-	const failed = (review: DrawingReview) =>
-		review.failed.map((item) => item.id).join(', ') || review.reason || '';
+	const failed = (review: DrawingReview) => {
+		const names = review.failed.map((item) => item.id).join(', ');
+		return names || (review.reason ?? '');
+	};
 	return [
 		'',
 		'Review | Drawing | Model | Verdict | USD | Minutes | Failed',

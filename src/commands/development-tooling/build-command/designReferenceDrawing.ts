@@ -73,6 +73,16 @@ export async function climb<T>(
 	throw new ExpectedCliError(named(step.stage) + ': no model passed. ' + failures.join(' | '));
 }
 
+/** Update the receipt with any validation or review outcome. */
+function recordOutcome<T>(
+	receipt: DrawAttempt,
+	made: { answer: T } | { failure: string } | DrawHalt | undefined
+) {
+	if (!made || 'answer' in made) return;
+	receipt.outcome = 'failure' in made ? 'check failed' : 'not reviewed';
+	receipt.reason = 'failure' in made ? made.failure : made.blocked;
+}
+
 /**
  * One call and its check, kept as a receipt and a step file whatever the outcome. A call that
  * never started, or a drawing whose review could not be made, ends the run after its receipt.
@@ -88,14 +98,7 @@ async function oneTry<T>(
 		receipt.outcome === 'passed'
 			? await checked(asked.schema, data, (answer) => check(answer, at.attempt))
 			: undefined;
-	if (made && 'failure' in made) {
-		receipt.outcome = 'check failed';
-		receipt.reason = made.failure;
-	}
-	if (made && 'blocked' in made) {
-		receipt.outcome = 'not reviewed';
-		receipt.reason = made.blocked;
-	}
+	recordOutcome(receipt, made);
 	session.attempts.push(receipt);
 	console.error('Design model receipt: ' + JSON.stringify(receipt));
 	await writeFile(
@@ -124,7 +127,7 @@ async function checked<T>(
 	try {
 		const answer = schema.parse(data);
 		const halt = await check(answer);
-		return halt ? halt : { answer };
+		return halt ?? { answer };
 	} catch (error) {
 		if (!(error instanceof z.ZodError || error instanceof ExpectedCliError)) throw error;
 		return { failure: error.message };

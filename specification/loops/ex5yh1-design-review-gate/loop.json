@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-review-gate",
 	"goal": "Gate every drawn design artboard with a second-model vision review (Haiku first, Sonnet to confirm failures), refuse angle-bracket placeholders, and put Daniel's list-card, desktop options-grid and app sidebar navigation rules into the drawing prompt.",
 	"createdAt": "2026-12-03T18:36:26.923Z",
-	"updatedAt": "2026-12-03T18:36:27.889Z",
+	"updatedAt": "2026-12-03T18:55:46.454Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T18:52:39.923Z",
+			"evidence": "497c00fb9 (test only): 'harness resources run --priority agent-test --cpus 2 --memory-mib 4096 -- bunx vitest run test/design-example-values.test.ts test/design-review-gate.test.ts' fails 6 of 7: placeholders('<broker name>') returns [], readableText/checkNoPlaceholders miss &lt;broker name&gt;, ReviewGatePage passes desktop try 1 without review, ReviewOverridePage has undefined reviews, and ForcedQuotaDialog has no step-review-desktop-1.json (loop record red: failed at 497c00fb9)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T18:52:40.586Z",
+			"evidence": "8c490a2e7: added second-model review gate (designDrawingReview.ts, designReviewChecklist.ts, designMeasuredCall.ts) wired into drawStyled and drawLayouts (Haiku reviews first, Sonnet confirms failures, confirmed fail triggers redraw within 2 tries with review reasons fed back; not started stops without climbing; status 'review' only when review passes), refused <angle bracket> placeholders in designExampleValues.ts, and added Daniel's list-card compact, desktop 2-4 col options-grid and desktop app sidebar nav rules to stylePrompt in designContentInventory.ts."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T18:55:46.454Z",
+			"evidence": "8c490a2e7: the same unchanged regression command passes 7/7 (loop record red at 497c00fb9, green at 8c490a2e7)."
 		},
 		{
 			"id": "siblings",
