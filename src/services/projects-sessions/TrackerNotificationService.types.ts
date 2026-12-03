@@ -139,7 +139,7 @@ export interface TrackerWebhookOptions {
 	urgent?: readonly string[];
 	coalesceMinutes?: number;
 	reminderTimes?: readonly string[];
-	/** For Daniel: rotated one per delivered digest, only between 08:00 and 22:00 Lisbon. */
+	/** Exact item IDs. Open items rotate one per delivered digest from 08:00 to 22:00 Lisbon. */
 	suggestions?: readonly string[];
 }
 

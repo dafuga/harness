@@ -83,11 +83,11 @@ test('bot routes and per-event unrouted rules reach the webhook', async () => {
 	expect(f.queue.read().outbox.get(`changed|changed|${clock()}`)?.status).toBe('dropped');
 });
 
-test('without routes or unrouted rules the webhook keeps its defaults', () => {
+test('without routes or unrouted rules the webhook adds no routing or invented suggestions', () => {
 	const webhook = compose({ webhook: 'cos' })?.webhook;
 	expect(webhook?.routes).toBeUndefined();
 	expect(webhook?.unrouted).toBeUndefined();
-	expect(webhook?.suggestions?.length).toBeGreaterThan(1);
+	expect(webhook?.suggestions).toBeUndefined();
 });
 
 test('routes and unrouted rules need a webhook', () => {
