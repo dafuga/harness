@@ -11,7 +11,7 @@ export async function seedArtboard(root: string) {
 	);
 	await writeFile(
 		join(dir, 'ButtonStates.html'),
-		'<meta name="artboard-size" content="100x80"><button>Send</button>'
+		'<meta name="artboard-size" content="100x80"><p>Covered note</p><div role="dialog" aria-label="Send dialog" style="position:absolute;left:0;top:0;width:100px;height:80px;background:white"><button>Send</button></div>'
 	);
 	await writeFile(
 		join(dir, 'canvas.json'),
