@@ -4,6 +4,7 @@ export const missingTrackedGithubItemKind = 'missing-tracked-github-item';
 /** What a script or session sent to Chief of Staff itself, as opposed to a session-health check. */
 export const trackerCosInboxKinds: ReadonlySet<string> = new Set([
 	'alert',
+	'urgent-alert',
 	'flag-refused',
 	'cos-message',
 	missingTrackedGithubItemKind

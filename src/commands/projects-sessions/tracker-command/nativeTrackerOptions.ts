@@ -98,7 +98,7 @@ export const nativeTrackerCommandOptions = new Map<
 		}
 	],
 	['note', {}],
-	['alert', { peer: flag }],
+	['alert', { peer: flag, urgent: flag }],
 	['progress', {}],
 	['flag', decisionOptions],
 	['release', decisionOptions],

@@ -6,6 +6,17 @@ import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 
 export const staleDispatchHeartbeatKind = 'stale-dispatch-heartbeat';
+export const urgentAlertKind = 'urgent-alert';
+
+const timeCriticalPattern =
+	/\b(?:approval (?:is )?live|live (?:on iphone|approval|phone approval)|face id approval|expires in \d+\s*(?:s|sec|second|m|min|minute)s?|time[- ]critical)\b/i;
+
+/** @pure Time-critical alerts (live phone approvals or --urgent) bypass batched watchdog delays. */
+export function isTimeCriticalAlert({ kind, reason }: TrackerWatchdogAlert): boolean {
+	return (
+		kind === urgentAlertKind || (trackerCosInboxKinds.has(kind) && timeCriticalPattern.test(reason))
+	);
+}
 
 /** @pure A held ask waiting for Chief of Staff to answer or release it. */
 export function isChiefReviewAlert(kind: string): boolean {
