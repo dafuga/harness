@@ -1,0 +1,118 @@
+HubProjectsDialog — approved design plan
+output/build-plans/HubProjectsDialog/run-blkGZb
+
+Step   | Model                   | Routing row                                   | Minutes | USD
+-------+-------------------------+-----------------------------------------------+---------+---------
+data   | claude-haiku-5-5 (high) | model-status.md PLAN STEPS / claude-haiku-5-5 | 1.27    | 0.002598
+main   | claude-haiku-5-5 (high) | model-status.md PLAN STEPS / claude-haiku-5-5 | 1.97    | 0.002508
+shared | claude-haiku-5-5 (high) | model-status.md PLAN STEPS / claude-haiku-5-5 | 2.15    | 0.004429
+Planning cost $0.009534
+
+Main page components
+Part                   | What it does                                           | Used by           | Image
+-----------------------+--------------------------------------------------------+-------------------+-----------------------------------------------------------------------
+HubProjectsDialog      | The complete approved page.                            | —                 | [View](output/build-plans/HubProjectsDialog/run-blkGZb/artboard-0.png)
+Projects list          | Left sidebar with the Projects heading, the count line | HubProjectsDialog | [View](output/build-plans/HubProjectsDialog/run-blkGZb/main-0.png)
+                       | (6 projects · 10 apps), and a vertical list of project |                   |
+                       | rows. Each row shows name, app and page/component      |                   |
+                       | counts, and short commit reference with relative time. |                   |
+                       | The first row, Harness, is highlighted as selected.    |                   |
+Project detail heading | Heading row of the selected project: the name Harness, | HubProjectsDialog | [View](output/build-plans/HubProjectsDialog/run-blkGZb/main-1.png)
+                       | its totals line (3 apps · 48 pages · 212 components),  |                   |
+                       | and the Open project button aligned to the right.      |                   |
+Apps                   | Apps heading above three app cards: Hub (Web hosted,   | HubProjectsDialog | [View](output/build-plans/HubProjectsDialog/run-blkGZb/main-2.png)
+                       | 21 pages, 74 components), Desktop (macOS Electron, 18  |                   |
+                       | pages, 96 components), and iOS (Capacitor, 9 pages, 42 |                   |
+                       | components).                                           |                   |
+Pages                  | Pages heading with the total count (48), a row of page | HubProjectsDialog | [View](output/build-plans/HubProjectsDialog/run-blkGZb/main-3.png)
+                       | name chips (Home, Projects, Project overview, Members, |                   |
+                       | Invitations, Downloads), and a +42 more chip.          |                   |
+Components             | Components heading with the total count (212), a       | HubProjectsDialog | [View](output/build-plans/HubProjectsDialog/run-blkGZb/main-4.png)
+                       | wrapped row of component name chips                    |                   |
+                       | (ProjectOverviewCard, StatusBadge, Modal, Navbar,      |                   |
+                       | LoginPanel, AccountMenu, DetailList, PII), and a +204  |                   |
+                       | more chip.                                             |                   |
+Change history         | Change history heading above a list of recent entries. | HubProjectsDialog | [View](output/build-plans/HubProjectsDialog/run-blkGZb/main-5.png)
+                       | Each entry shows a short commit reference, a commit    |                   |
+                       | message, an author label (for example Harness builder  |                   |
+                       | or Codex reviewer), and a relative time.               |                   |
+
+Shared components
+Part                  | What it does                                     | Used by                            | Decision | Design library match | Image
+----------------------+--------------------------------------------------+------------------------------------+----------+----------------------+---------------------------------------------------------------------
+Project row           | Vertical list row for one project showing its    | Projects list                      | new      | —                    | [View](output/build-plans/HubProjectsDialog/run-blkGZb/shared-0.png)
+                      | name, app, page and component counts, and a      |                                    |          |                      |
+                      | short commit reference with relative time. The   |                                    |          |                      |
+                      | Harness row is in the selected state with a      |                                    |          |                      |
+                      | highlighted background.                          |                                    |          |                      |
+Relative time label   | Short relative recency value (for example 1h,    | Projects list, Change history      | new      | —                    | [View](output/build-plans/HubProjectsDialog/run-blkGZb/shared-1.png)
+                      | 3h, yesterday, Thu, Wed) shown beside a commit   |                                    |          |                      |
+                      | reference.                                       |                                    |          |                      |
+Count line            | Single-line muted summary of totals separated by | Project detail heading, Projects   | new      | —                    | [View](output/build-plans/HubProjectsDialog/run-blkGZb/shared-2.png)
+                      | middle dots, such as 3 apps · 48 pages · 212     | list, Apps                         |          |                      |
+                      | components or 6 projects · 10 apps.              |                                    |          |                      |
+Primary action button | Filled dark-amber button with an external-link   | Project detail heading             | new      | —                    | [View](output/build-plans/HubProjectsDialog/run-blkGZb/shared-3.png)
+                      | icon and bold label, used as the single          |                                    |          |                      |
+                      | prominent action in the detail area.             |                                    |          |                      |
+Section heading       | Bold dark label that introduces a group of       | Apps, Pages, Components, Change    | new      | —                    | [View](output/build-plans/HubProjectsDialog/run-blkGZb/shared-4.png)
+                      | content, with an optional count value following  | history                            |          |                      |
+                      | the title.                                       |                                    |          |                      |
+App card              | Bordered rounded card with a bold app name, a    | Apps                               | new      | —                    | [View](output/build-plans/HubProjectsDialog/run-blkGZb/shared-5.png)
+                      | muted platform or runtime line and a footer line |                                    |          |                      |
+                      | of page and component counts.                    |                                    |          |                      |
+Name chip             | Small rounded light-grey pill containing a page  | Pages                              | new      | —                    | [View](output/build-plans/HubProjectsDialog/run-blkGZb/shared-6.png)
+                      | or component name, displayed in a wrapped row.   |                                    |          |                      |
+Commit row            | Change history entry with a short monospaced     | Change history                     | new      | —                    | [View](output/build-plans/HubProjectsDialog/run-blkGZb/shared-7.png)
+                      | commit reference, a bold commit message, a muted |                                    |          |                      |
+                      | author label and a relative time, separated from |                                    |          |                      |
+                      | the next entry by a thin divider.                |                                    |          |                      |
+
+Non-visual modules
+Module                      | What it does                                            | Used by                          | Status
+----------------------------+---------------------------------------------------------+----------------------------------+------------------
+Projects list               | The projects the user can choose from, each with its    | Projects list rows (wide         | Implied by design
+                            | name, app count, page count, component count, latest    | layout), Projects list rows      |
+                            | change (short commit reference and relative time).      | (narrow layout)                  |
+                            | Needed so the user can compare projects and pick one.   |                                  |
+Projects summary            | Total number of projects and total number of apps       | Dialog header subtitle ("6       | Implied by design
+                            | across all projects, shown as a count line under the    | projects · 10 apps")             |
+                            | dialog title. Needed to give an overview before a       |                                  |
+                            | project is selected.                                    |                                  |
+Selected project            | Exactly one project is selected at a time and is        | Projects list selected row,      | Implied by design
+                            | highlighted in the list; its details fill the detail    | Project detail area (wide        |
+                            | area. The first project (Harness) is selected in the    | layout), Project detail block    |
+                            | shown state. In the narrow layout the same selection    | (narrow layout)                  |
+                            | drives the detail block placed beneath the list.        |                                  |
+Project detail summary      | The selected project's name and its totals of apps,     | Project detail heading           | Implied by design
+                            | pages and components. Needed to identify the project    |                                  |
+                            | and show its size at a glance.                          |                                  |
+Open project action         | A single primary action that opens the selected         | Open project button              | Implied by design
+                            | project. It is the most prominent control in the detail |                                  |
+                            | area and spans the full width in the narrow layout.     |                                  |
+Dialog dismissal            | A close control that dismisses the Projects dialog.     | Dialog close button              | Implied by design
+Apps of a project           | For each app of the selected project: its name, its     | Apps section                     | Implied by design
+                            | platform or runtime label (for example Web hosted,      |                                  |
+                            | macOS Electron, iOS Capacitor), and its own page count  |                                  |
+                            | and component count. Needed to show how the project is  |                                  |
+                            | split across delivery targets.                          |                                  |
+Pages of a project          | The project's page names and the total page count (48   | Pages section, Pages overflow    | Implied by design
+                            | for Harness). Only a subset of names is shown inline,   | indicator ("+42 more")           |
+                            | with the remainder summarized as a count ("+42 more").  |                                  |
+Components of a project     | The project's component names and the total component   | Components section, Components   | Implied by design
+                            | count (212 for Harness). Only a subset is shown inline, | overflow indicator ("+204 more") |
+                            | with the remainder summarized as a count ("+204 more"). |                                  |
+Hidden pages and components | The full lists of pages and components beyond the shown | Pages overflow indicator ("+42   | Implied by design
+                            | subset. The pictures show only the count and do not     | more"), Components overflow      |
+                            | show how the remainder is reached, so the way to view   | indicator ("+204 more")          |
+                            | it is implied but not visible.                          |                                  |
+Change history              | Recent changes for the selected project, each with a    | Change history section           | Implied by design
+                            | short commit reference, a commit message describing the |                                  |
+                            | change, the author or agent label, and a relative time. |                                  |
+                            | Needed to show what changed recently in the project.    |                                  |
+Change author label         | The agent or role that made each recent change (for     | Change history entries           | Implied by design
+                            | example Harness builder or Codex reviewer). Needed to   |                                  |
+                            | attribute each change.                                  |                                  |
+Relative time               | Times of last change shown as short relative values     | Projects list rows, Change       | Implied by design
+                            | (for example 1h, 3h, yesterday, Thu, Wed). Needed so    | history entries                  |
+                            | the user can judge recency in both the project list and |                                  |
+                            | the change history.                                     |                                  |

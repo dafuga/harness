@@ -1,0 +1,973 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Capture pictured parts",
+        "executor": "code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check final plan",
+        "executor": "code"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubProjectsDialog",
+    "designRevision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+    "approvalItem": "aw4vq8jer1",
+    "imageFolder": "output/build-plans/HubProjectsDialog/run-blkGZb",
+    "pictures": [
+      {
+        "name": "HubProjectsDialog",
+        "file": "artboard-0.png",
+        "sha256": "26f4e350d1b5d41e5dca157f9ada013a434ab000793d5c3bff0cd94ba1a48b55",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Projects list",
+        "file": "main-0.png",
+        "sha256": "09a95d13b0a0d1f3434876fa508a94dda5e9ea021fb1b674b110a4acbac0e164",
+        "width": 298,
+        "height": 577,
+        "x": 211,
+        "y": 93
+      },
+      {
+        "name": "Project detail heading",
+        "file": "main-1.png",
+        "sha256": "4e1a0486d8d3269c7f9db8cba736c601cc159dd5f3ee93bf076e2298a9534cb8",
+        "width": 680,
+        "height": 41,
+        "x": 540,
+        "y": 157
+      },
+      {
+        "name": "Apps",
+        "file": "main-2.png",
+        "sha256": "19357b7c36ebc95fe182523e036beb84668d2c7c3e0511063699b56447732c95",
+        "width": 680,
+        "height": 72,
+        "x": 540,
+        "y": 205
+      },
+      {
+        "name": "Pages",
+        "file": "main-3.png",
+        "sha256": "d9f67f19642fd128db0520d6c4497a00ff105dd8e4a04263d6bb07e7e594dea4",
+        "width": 653,
+        "height": 52,
+        "x": 540,
+        "y": 278
+      },
+      {
+        "name": "Components",
+        "file": "main-4.png",
+        "sha256": "e6f0db425a48b6675b5d59140f32f9072e593d016871253c2cb90a4d1dd44ee0",
+        "width": 137,
+        "height": 62,
+        "x": 540,
+        "y": 346
+      },
+      {
+        "name": "Change history",
+        "file": "main-5.png",
+        "sha256": "6c2579b0e517db8a1bbc0ff0654af0e6d6928f4ff8eeb1598234290cef6bf6a5",
+        "width": 680,
+        "height": 226,
+        "x": 540,
+        "y": 461
+      },
+      {
+        "name": "Project row",
+        "file": "shared-0.png",
+        "sha256": "9cd5c3cc239dc5502cb13aa9a0cc278c45f0a4686fec6ddc4692985efce987a7",
+        "width": 288,
+        "height": 87,
+        "x": 216,
+        "y": 168
+      },
+      {
+        "name": "Relative time label",
+        "file": "shared-1.png",
+        "sha256": "37e0b0d1726b233824af71b0f1f0f685488a1f98ff314ce1e76b542238a67bbd",
+        "width": 28,
+        "height": 29,
+        "x": 279,
+        "y": 240
+      },
+      {
+        "name": "Count line",
+        "file": "shared-2.png",
+        "sha256": "561d6318c777e6e0c2a1bf1c1972c96310f990e0ddab47fd8ddcffabcd207b5f",
+        "width": 239,
+        "height": 10,
+        "x": 655,
+        "y": 172
+      },
+      {
+        "name": "Primary action button",
+        "file": "shared-3.png",
+        "sha256": "4fbc67c6a044fd1a5ac1d08cd9eb458b47ec754ed3ddc28a89db23033df4e58e",
+        "width": 145,
+        "height": 33,
+        "x": 1073,
+        "y": 161
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-4.png",
+        "sha256": "e5cc9ef276e15e3292148b3639275ca646677c4e3b97a09b347b9c9328e27975",
+        "width": 68,
+        "height": 29,
+        "x": 540,
+        "y": 210
+      },
+      {
+        "name": "App card",
+        "file": "shared-5.png",
+        "sha256": "a61260f1efdbedb25ec6f2899c28b60b4b9e0705d8a12cf85dd9d11e03ebe144",
+        "width": 229,
+        "height": 50,
+        "x": 543,
+        "y": 226
+      },
+      {
+        "name": "Name chip",
+        "file": "shared-6.png",
+        "sha256": "b28e1bc0a9610a67b2ed2a31fedc733f667553e1c1b253ecd503413283f6b3a8",
+        "width": 301,
+        "height": 24,
+        "x": 566,
+        "y": 284
+      },
+      {
+        "name": "Commit row",
+        "file": "shared-7.png",
+        "sha256": "924411205c2925890a13f6fbca3085292c8325e8c5e100b1ce1be7646761cfef",
+        "width": 680,
+        "height": 39,
+        "x": 540,
+        "y": 522
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0025978,
+          "minutes": 1.2745034803666666,
+          "usage": {
+            "input_tokens": 1913,
+            "output_tokens": 4813,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0025075,
+          "minutes": 1.9687317641,
+          "usage": {
+            "input_tokens": 3265,
+            "output_tokens": 4362,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0044288999999999995,
+          "minutes": 2.1457600028333332,
+          "usage": {
+            "input_tokens": 3909,
+            "output_tokens": 8076,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 5.3889952473000005,
+      "costUsd": 0.0095342,
+      "artboard": "designs/hub-projects-dialog/Desktop.html",
+      "artboardBlob": "88fd4c310f136c85b6afcb6ff4257d69d9f02d33"
+    },
+    "main": [
+      {
+        "name": "HubProjectsDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Projects list",
+        "description": "Left sidebar with the Projects heading, the count line (6 projects · 10 apps), and a vertical list of project rows. Each row shows name, app and page/component counts, and short commit reference with relative time. The first row, Harness, is highlighted as selected.",
+        "usedBy": [
+          "HubProjectsDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Project detail heading",
+        "description": "Heading row of the selected project: the name Harness, its totals line (3 apps · 48 pages · 212 components), and the Open project button aligned to the right.",
+        "usedBy": [
+          "HubProjectsDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Apps",
+        "description": "Apps heading above three app cards: Hub (Web hosted, 21 pages, 74 components), Desktop (macOS Electron, 18 pages, 96 components), and iOS (Capacitor, 9 pages, 42 components).",
+        "usedBy": [
+          "HubProjectsDialog"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Pages",
+        "description": "Pages heading with the total count (48), a row of page name chips (Home, Projects, Project overview, Members, Invitations, Downloads), and a +42 more chip.",
+        "usedBy": [
+          "HubProjectsDialog"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Components",
+        "description": "Components heading with the total count (212), a wrapped row of component name chips (ProjectOverviewCard, StatusBadge, Modal, Navbar, LoginPanel, AccountMenu, DetailList, PII), and a +204 more chip.",
+        "usedBy": [
+          "HubProjectsDialog"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Change history",
+        "description": "Change history heading above a list of recent entries. Each entry shows a short commit reference, a commit message, an author label (for example Harness builder or Codex reviewer), and a relative time.",
+        "usedBy": [
+          "HubProjectsDialog"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Project row",
+        "description": "Vertical list row for one project showing its name, app, page and component counts, and a short commit reference with relative time. The Harness row is in the selected state with a highlighted background.",
+        "usedBy": [
+          "Projects list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Relative time label",
+        "description": "Short relative recency value (for example 1h, 3h, yesterday, Thu, Wed) shown beside a commit reference.",
+        "usedBy": [
+          "Projects list",
+          "Change history"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Count line",
+        "description": "Single-line muted summary of totals separated by middle dots, such as 3 apps · 48 pages · 212 components or 6 projects · 10 apps.",
+        "usedBy": [
+          "Project detail heading",
+          "Projects list",
+          "Apps"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Primary action button",
+        "description": "Filled dark-amber button with an external-link icon and bold label, used as the single prominent action in the detail area.",
+        "usedBy": [
+          "Project detail heading"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Bold dark label that introduces a group of content, with an optional count value following the title.",
+        "usedBy": [
+          "Apps",
+          "Pages",
+          "Components",
+          "Change history"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "App card",
+        "description": "Bordered rounded card with a bold app name, a muted platform or runtime line and a footer line of page and component counts.",
+        "usedBy": [
+          "Apps"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Name chip",
+        "description": "Small rounded light-grey pill containing a page or component name, displayed in a wrapped row.",
+        "usedBy": [
+          "Pages"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Commit row",
+        "description": "Change history entry with a short monospaced commit reference, a bold commit message, a muted author label and a relative time, separated from the next entry by a thin divider.",
+        "usedBy": [
+          "Change history"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Projects list",
+        "description": "The projects the user can choose from, each with its name, app count, page count, component count, latest change (short commit reference and relative time). Needed so the user can compare projects and pick one.",
+        "usedBy": [
+          "Projects list rows (wide layout)",
+          "Projects list rows (narrow layout)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Projects summary",
+        "description": "Total number of projects and total number of apps across all projects, shown as a count line under the dialog title. Needed to give an overview before a project is selected.",
+        "usedBy": [
+          "Dialog header subtitle (\"6 projects · 10 apps\")"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Selected project",
+        "description": "Exactly one project is selected at a time and is highlighted in the list; its details fill the detail area. The first project (Harness) is selected in the shown state. In the narrow layout the same selection drives the detail block placed beneath the list.",
+        "usedBy": [
+          "Projects list selected row",
+          "Project detail area (wide layout)",
+          "Project detail block (narrow layout)"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Project detail summary",
+        "description": "The selected project's name and its totals of apps, pages and components. Needed to identify the project and show its size at a glance.",
+        "usedBy": [
+          "Project detail heading"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Open project action",
+        "description": "A single primary action that opens the selected project. It is the most prominent control in the detail area and spans the full width in the narrow layout.",
+        "usedBy": [
+          "Open project button"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Dialog dismissal",
+        "description": "A close control that dismisses the Projects dialog.",
+        "usedBy": [
+          "Dialog close button"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Apps of a project",
+        "description": "For each app of the selected project: its name, its platform or runtime label (for example Web hosted, macOS Electron, iOS Capacitor), and its own page count and component count. Needed to show how the project is split across delivery targets.",
+        "usedBy": [
+          "Apps section"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Pages of a project",
+        "description": "The project's page names and the total page count (48 for Harness). Only a subset of names is shown inline, with the remainder summarized as a count (\"+42 more\").",
+        "usedBy": [
+          "Pages section",
+          "Pages overflow indicator (\"+42 more\")"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Components of a project",
+        "description": "The project's component names and the total component count (212 for Harness). Only a subset is shown inline, with the remainder summarized as a count (\"+204 more\").",
+        "usedBy": [
+          "Components section",
+          "Components overflow indicator (\"+204 more\")"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Hidden pages and components",
+        "description": "The full lists of pages and components beyond the shown subset. The pictures show only the count and do not show how the remainder is reached, so the way to view it is implied but not visible.",
+        "usedBy": [
+          "Pages overflow indicator (\"+42 more\")",
+          "Components overflow indicator (\"+204 more\")"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Change history",
+        "description": "Recent changes for the selected project, each with a short commit reference, a commit message describing the change, the author or agent label, and a relative time. Needed to show what changed recently in the project.",
+        "usedBy": [
+          "Change history section"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Change author label",
+        "description": "The agent or role that made each recent change (for example Harness builder or Codex reviewer). Needed to attribute each change.",
+        "usedBy": [
+          "Change history entries"
+        ],
+        "status": "Implied by design"
+      },
+      {
+        "name": "Relative time",
+        "description": "Times of last change shown as short relative values (for example 1h, 3h, yesterday, Thu, Wed). Needed so the user can judge recency in both the project list and the change history.",
+        "usedBy": [
+          "Projects list rows",
+          "Change history entries"
+        ],
+        "status": "Implied by design"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "pictures": 15,
+    "main": 7,
+    "shared": 8,
+    "behaviors": 13,
+    "chargedAttempts": 3
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubProjectsDialog.json",
+    "artboards": [
+      {
+        "name": "HubProjectsDialog: desktop",
+        "path": "designs/hub-projects-dialog/Desktop.html",
+        "blob": "88fd4c310f136c85b6afcb6ff4257d69d9f02d33"
+      },
+      {
+        "name": "Projects: phone",
+        "path": "designs/hub-projects-dialog/Phone.html",
+        "blob": "5c6b69b74e78c7af0ef4bcc63a4de8bf59e8b2d8"
+      }
+    ],
+    "library": []
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Projects list",
+          "description": "The projects the user can choose from, each with its name, app count, page count, component count, latest change (short commit reference and relative time). Needed so the user can compare projects and pick one.",
+          "usedBy": [
+            "Projects list rows (wide layout)",
+            "Projects list rows (narrow layout)"
+          ]
+        },
+        {
+          "name": "Projects summary",
+          "description": "Total number of projects and total number of apps across all projects, shown as a count line under the dialog title. Needed to give an overview before a project is selected.",
+          "usedBy": [
+            "Dialog header subtitle (\"6 projects · 10 apps\")"
+          ]
+        },
+        {
+          "name": "Selected project",
+          "description": "Exactly one project is selected at a time and is highlighted in the list; its details fill the detail area. The first project (Harness) is selected in the shown state. In the narrow layout the same selection drives the detail block placed beneath the list.",
+          "usedBy": [
+            "Projects list selected row",
+            "Project detail area (wide layout)",
+            "Project detail block (narrow layout)"
+          ]
+        },
+        {
+          "name": "Project detail summary",
+          "description": "The selected project's name and its totals of apps, pages and components. Needed to identify the project and show its size at a glance.",
+          "usedBy": [
+            "Project detail heading"
+          ]
+        },
+        {
+          "name": "Open project action",
+          "description": "A single primary action that opens the selected project. It is the most prominent control in the detail area and spans the full width in the narrow layout.",
+          "usedBy": [
+            "Open project button"
+          ]
+        },
+        {
+          "name": "Dialog dismissal",
+          "description": "A close control that dismisses the Projects dialog.",
+          "usedBy": [
+            "Dialog close button"
+          ]
+        },
+        {
+          "name": "Apps of a project",
+          "description": "For each app of the selected project: its name, its platform or runtime label (for example Web hosted, macOS Electron, iOS Capacitor), and its own page count and component count. Needed to show how the project is split across delivery targets.",
+          "usedBy": [
+            "Apps section"
+          ]
+        },
+        {
+          "name": "Pages of a project",
+          "description": "The project's page names and the total page count (48 for Harness). Only a subset of names is shown inline, with the remainder summarized as a count (\"+42 more\").",
+          "usedBy": [
+            "Pages section",
+            "Pages overflow indicator (\"+42 more\")"
+          ]
+        },
+        {
+          "name": "Components of a project",
+          "description": "The project's component names and the total component count (212 for Harness). Only a subset is shown inline, with the remainder summarized as a count (\"+204 more\").",
+          "usedBy": [
+            "Components section",
+            "Components overflow indicator (\"+204 more\")"
+          ]
+        },
+        {
+          "name": "Hidden pages and components",
+          "description": "The full lists of pages and components beyond the shown subset. The pictures show only the count and do not show how the remainder is reached, so the way to view it is implied but not visible.",
+          "usedBy": [
+            "Pages overflow indicator (\"+42 more\")",
+            "Components overflow indicator (\"+204 more\")"
+          ]
+        },
+        {
+          "name": "Change history",
+          "description": "Recent changes for the selected project, each with a short commit reference, a commit message describing the change, the author or agent label, and a relative time. Needed to show what changed recently in the project.",
+          "usedBy": [
+            "Change history section"
+          ]
+        },
+        {
+          "name": "Change author label",
+          "description": "The agent or role that made each recent change (for example Harness builder or Codex reviewer). Needed to attribute each change.",
+          "usedBy": [
+            "Change history entries"
+          ]
+        },
+        {
+          "name": "Relative time",
+          "description": "Times of last change shown as short relative values (for example 1h, 3h, yesterday, Thu, Wed). Needed so the user can judge recency in both the project list and the change history.",
+          "usedBy": [
+            "Projects list rows",
+            "Change history entries"
+          ]
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Projects list",
+          "description": "Left sidebar with the Projects heading, the count line (6 projects · 10 apps), and a vertical list of project rows. Each row shows name, app and page/component counts, and short commit reference with relative time. The first row, Harness, is highlighted as selected.",
+          "box": {
+            "left": 147,
+            "top": 97,
+            "right": 353,
+            "bottom": 697
+          }
+        },
+        {
+          "name": "Project detail heading",
+          "description": "Heading row of the selected project: the name Harness, its totals line (3 apps · 48 pages · 212 components), and the Open project button aligned to the right.",
+          "box": {
+            "left": 375,
+            "top": 164,
+            "right": 847,
+            "bottom": 206
+          }
+        },
+        {
+          "name": "Apps",
+          "description": "Apps heading above three app cards: Hub (Web hosted, 21 pages, 74 components), Desktop (macOS Electron, 18 pages, 96 components), and iOS (Capacitor, 9 pages, 42 components).",
+          "box": {
+            "left": 375,
+            "top": 214,
+            "right": 847,
+            "bottom": 288
+          }
+        },
+        {
+          "name": "Pages",
+          "description": "Pages heading with the total count (48), a row of page name chips (Home, Projects, Project overview, Members, Invitations, Downloads), and a +42 more chip.",
+          "box": {
+            "left": 375,
+            "top": 290,
+            "right": 828,
+            "bottom": 343
+          }
+        },
+        {
+          "name": "Components",
+          "description": "Components heading with the total count (212), a wrapped row of component name chips (ProjectOverviewCard, StatusBadge, Modal, Navbar, LoginPanel, AccountMenu, DetailList, PII), and a +204 more chip.",
+          "box": {
+            "left": 375,
+            "top": 361,
+            "right": 470,
+            "bottom": 425
+          }
+        },
+        {
+          "name": "Change history",
+          "description": "Change history heading above a list of recent entries. Each entry shows a short commit reference, a commit message, an author label (for example Harness builder or Codex reviewer), and a relative time.",
+          "box": {
+            "left": 375,
+            "top": 481,
+            "right": 847,
+            "bottom": 715
+          }
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Project row",
+          "description": "Vertical list row for one project showing its name, app, page and component counts, and a short commit reference with relative time. The Harness row is in the selected state with a highlighted background.",
+          "box": {
+            "left": 20,
+            "top": 130,
+            "right": 980,
+            "bottom": 280
+          },
+          "cropOf": "Projects list",
+          "usedBy": [
+            "Projects list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Relative time label",
+          "description": "Short relative recency value (for example 1h, 3h, yesterday, Thu, Wed) shown beside a commit reference.",
+          "box": {
+            "left": 230,
+            "top": 255,
+            "right": 320,
+            "bottom": 305
+          },
+          "cropOf": "Projects list",
+          "usedBy": [
+            "Projects list",
+            "Change history"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Count line",
+          "description": "Single-line muted summary of totals separated by middle dots, such as 3 apps · 48 pages · 212 components or 6 projects · 10 apps.",
+          "box": {
+            "left": 170,
+            "top": 370,
+            "right": 520,
+            "bottom": 600
+          },
+          "cropOf": "Project detail heading",
+          "usedBy": [
+            "Project detail heading",
+            "Projects list",
+            "Apps"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Primary action button",
+          "description": "Filled dark-amber button with an external-link icon and bold label, used as the single prominent action in the detail area.",
+          "box": {
+            "left": 785,
+            "top": 120,
+            "right": 997,
+            "bottom": 880
+          },
+          "cropOf": "Project detail heading",
+          "usedBy": [
+            "Project detail heading"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Bold dark label that introduces a group of content, with an optional count value following the title.",
+          "box": {
+            "left": 0,
+            "top": 80,
+            "right": 100,
+            "bottom": 460
+          },
+          "cropOf": "Apps",
+          "usedBy": [
+            "Apps",
+            "Pages",
+            "Components",
+            "Change history"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "App card",
+          "description": "Bordered rounded card with a bold app name, a muted platform or runtime line and a footer line of page and component counts.",
+          "box": {
+            "left": 5,
+            "top": 300,
+            "right": 340,
+            "bottom": 980
+          },
+          "cropOf": "Apps",
+          "usedBy": [
+            "Apps"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Name chip",
+          "description": "Small rounded light-grey pill containing a page or component name, displayed in a wrapped row.",
+          "box": {
+            "left": 40,
+            "top": 120,
+            "right": 500,
+            "bottom": 560
+          },
+          "cropOf": "Pages",
+          "usedBy": [
+            "Pages"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Commit row",
+          "description": "Change history entry with a short monospaced commit reference, a bold commit message, a muted author label and a relative time, separated from the next entry by a thin divider.",
+          "box": {
+            "left": 0,
+            "top": 270,
+            "right": 1000,
+            "bottom": 440
+          },
+          "cropOf": "Change history",
+          "usedBy": [
+            "Change history"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubProjectsDialog",
+      "file": "artboard-0.png",
+      "sha256": "26f4e350d1b5d41e5dca157f9ada013a434ab000793d5c3bff0cd94ba1a48b55",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Projects list",
+      "file": "main-0.png",
+      "sha256": "09a95d13b0a0d1f3434876fa508a94dda5e9ea021fb1b674b110a4acbac0e164",
+      "width": 298,
+      "height": 577,
+      "x": 211,
+      "y": 93
+    },
+    {
+      "name": "Project detail heading",
+      "file": "main-1.png",
+      "sha256": "4e1a0486d8d3269c7f9db8cba736c601cc159dd5f3ee93bf076e2298a9534cb8",
+      "width": 680,
+      "height": 41,
+      "x": 540,
+      "y": 157
+    },
+    {
+      "name": "Apps",
+      "file": "main-2.png",
+      "sha256": "19357b7c36ebc95fe182523e036beb84668d2c7c3e0511063699b56447732c95",
+      "width": 680,
+      "height": 72,
+      "x": 540,
+      "y": 205
+    },
+    {
+      "name": "Pages",
+      "file": "main-3.png",
+      "sha256": "d9f67f19642fd128db0520d6c4497a00ff105dd8e4a04263d6bb07e7e594dea4",
+      "width": 653,
+      "height": 52,
+      "x": 540,
+      "y": 278
+    },
+    {
+      "name": "Components",
+      "file": "main-4.png",
+      "sha256": "e6f0db425a48b6675b5d59140f32f9072e593d016871253c2cb90a4d1dd44ee0",
+      "width": 137,
+      "height": 62,
+      "x": 540,
+      "y": 346
+    },
+    {
+      "name": "Change history",
+      "file": "main-5.png",
+      "sha256": "6c2579b0e517db8a1bbc0ff0654af0e6d6928f4ff8eeb1598234290cef6bf6a5",
+      "width": 680,
+      "height": 226,
+      "x": 540,
+      "y": 461
+    },
+    {
+      "name": "Project row",
+      "file": "shared-0.png",
+      "sha256": "9cd5c3cc239dc5502cb13aa9a0cc278c45f0a4686fec6ddc4692985efce987a7",
+      "width": 288,
+      "height": 87,
+      "x": 216,
+      "y": 168
+    },
+    {
+      "name": "Relative time label",
+      "file": "shared-1.png",
+      "sha256": "37e0b0d1726b233824af71b0f1f0f685488a1f98ff314ce1e76b542238a67bbd",
+      "width": 28,
+      "height": 29,
+      "x": 279,
+      "y": 240
+    },
+    {
+      "name": "Count line",
+      "file": "shared-2.png",
+      "sha256": "561d6318c777e6e0c2a1bf1c1972c96310f990e0ddab47fd8ddcffabcd207b5f",
+      "width": 239,
+      "height": 10,
+      "x": 655,
+      "y": 172
+    },
+    {
+      "name": "Primary action button",
+      "file": "shared-3.png",
+      "sha256": "4fbc67c6a044fd1a5ac1d08cd9eb458b47ec754ed3ddc28a89db23033df4e58e",
+      "width": 145,
+      "height": 33,
+      "x": 1073,
+      "y": 161
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-4.png",
+      "sha256": "e5cc9ef276e15e3292148b3639275ca646677c4e3b97a09b347b9c9328e27975",
+      "width": 68,
+      "height": 29,
+      "x": 540,
+      "y": 210
+    },
+    {
+      "name": "App card",
+      "file": "shared-5.png",
+      "sha256": "a61260f1efdbedb25ec6f2899c28b60b4b9e0705d8a12cf85dd9d11e03ebe144",
+      "width": 229,
+      "height": 50,
+      "x": 543,
+      "y": 226
+    },
+    {
+      "name": "Name chip",
+      "file": "shared-6.png",
+      "sha256": "b28e1bc0a9610a67b2ed2a31fedc733f667553e1c1b253ecd503413283f6b3a8",
+      "width": 301,
+      "height": 24,
+      "x": 566,
+      "y": 284
+    },
+    {
+      "name": "Commit row",
+      "file": "shared-7.png",
+      "sha256": "924411205c2925890a13f6fbca3085292c8325e8c5e100b1ce1be7646761cfef",
+      "width": 680,
+      "height": 39,
+      "x": 540,
+      "y": 522
+    }
+  ]
+}
