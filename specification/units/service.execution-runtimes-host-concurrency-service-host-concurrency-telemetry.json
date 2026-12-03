@@ -25,7 +25,7 @@
 		"outputs": [
 			{
 				"name": "hostConcurrencyTelemetry",
-				"type": "HostConcurrency | undefined"
+				"type": "Promise<HostConcurrency | undefined>"
 			}
 		],
 		"errors": [],
@@ -43,7 +43,7 @@
 				"outputs": [
 					{
 						"name": "hostConcurrencyTelemetry",
-						"type": "HostConcurrency | undefined"
+						"type": "Promise<HostConcurrency | undefined>"
 					}
 				],
 				"errors": [],
@@ -85,11 +85,6 @@
 		},
 		{
 			"unit": "service.execution-runtimes-host-concurrency",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "service.execution-runtimes-host-concurrency-service-sample-host-admission",
 			"via": "import",
 			"origin": "derived"
 		}
