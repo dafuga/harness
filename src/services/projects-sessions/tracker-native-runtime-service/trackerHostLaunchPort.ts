@@ -7,6 +7,7 @@ import type {
 } from './nativeTrackerHostEffects.types';
 import type {
 	ClaudeStartupFailure,
+	TrackerGeneralWorkspace,
 	TrackerHostLaunchPort,
 	TrackerHostSession,
 	TrackerHostStartRequest,
@@ -132,6 +133,18 @@ export async function startTrackerHost(
 	)
 		return trackerHostStartupEvent(result.session);
 	return undefined;
+}
+
+/** Select an installed runner for a private workspace on this host. */
+export function trackerGeneralWorkspace(
+	config: TrackerHostLaunchConfig
+): TrackerGeneralWorkspace | undefined {
+	if (!('managed' in config)) return undefined;
+	const { native, docker, stateDirectory: workdir } = config.managed;
+	const workspace = { workdir, generalWorkspace: true } as const;
+	if (process.platform === 'darwin' && native) return { ...workspace, platform: 'macos' };
+	if (process.platform !== 'linux' || (!native && !docker)) return undefined;
+	return { ...workspace, platform: 'linux', ...(native && { nativeBackend: true }) };
 }
 
 export function trackerRouteBackend(route: TrackerHostTarget): 'native' | 'docker' {

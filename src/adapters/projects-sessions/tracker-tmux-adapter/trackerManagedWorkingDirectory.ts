@@ -1,5 +1,5 @@
 // @harness-uid u_uaeavhckin
-import { realpathSync, statSync } from 'node:fs';
+import { mkdirSync, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
 import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
@@ -13,6 +13,8 @@ export async function prepareTrackerWorkingDirectory(
 	input: TrackerHostStartRequest,
 	signal: AbortSignal
 ): Promise<string | { failure: string }> {
+	if ('generalWorkspace' in input)
+		return prepareResearchWorkspace(directory, input.backend === 'docker', signal);
 	const source = realpathSync('workdir' in input ? input.workdir : input.repo);
 	if (!statSync(source).isDirectory()) return { failure: `${source} is not a directory` };
 	if ('workdir' in input) return source;
@@ -28,6 +30,14 @@ export async function prepareTrackerWorkingDirectory(
 	return git.code === 0
 		? worktree
 		: { failure: `could not create a worktree of ${source}: ${git.stderr}` };
+}
+
+async function prepareResearchWorkspace(directory: string, needsGit: boolean, signal: AbortSignal) {
+	const workspace = join(directory, 'workspace');
+	mkdirSync(workspace, { mode: 0o700 });
+	if (!needsGit) return workspace;
+	const git = await trackerGit(workspace, ['init', '--quiet', '--template='], signal);
+	return git.code === 0 ? workspace : { failure: 'could not initialize the research workspace' };
 }
 
 // Only git's own "not a git repository" answer counts, for a directory with no .git of its own.

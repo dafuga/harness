@@ -2,7 +2,12 @@
 import { statfsSync, statSync } from 'node:fs';
 import { freeHostSessionSlots, trackerHostAdmission } from './trackerHostAdmission';
 import { TrackerHostResourceAdapter } from '../../../adapters/projects-sessions/TrackerHostResourceAdapter';
-import { trackerHostLaunchPort, trackerRouteBackend } from './trackerHostLaunchPort';
+import {
+	trackerGeneralWorkspace,
+	trackerHostLaunchPort,
+	trackerRouteBackend
+} from './trackerHostLaunchPort';
+import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
@@ -52,8 +57,11 @@ export function trackerHostLaunch(
 	const opsWorkdir = 'managed' in config ? config.managed.opsWorkdir : undefined;
 	const hostResources =
 		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
+	const general = trackerGeneralWorkspace(config);
 	const routeFor = (item: TrackerHostRouteItem) =>
-		approvedRoute(item, repositories, node, opsWorkdir);
+		!item.repo && !item.project && !item.agent && trackerTaskType(item) === 'research'
+			? general
+			: approvedRoute(item, repositories, node, opsWorkdir);
 	const tmux = trackerLaunchTmux(config, node, effects.tmuxExecutable);
 	const host = trackerHostRunner(store, driver, routeFor, {
 		tmux,
@@ -114,7 +122,8 @@ function trackerCapacityRunner(
 		},
 		capacity: () => ({
 			freeSlots: freeHostSessionSlots(store, config, hostResources),
-			projects: adapterProjectCapacity(config, repositories)
+			projects: adapterProjectCapacity(config, repositories),
+			generalWorkspace: trackerGeneralWorkspace(config)?.generalWorkspace
 		})
 	};
 }

@@ -1,6 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { z } from 'zod';
+import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type {
 	TrackerLadderConfig,
 	TrackerProviderSelection
@@ -25,13 +26,21 @@ export interface TrackerHostDispatchSettings {
 	ladderConfig?: TrackerLadderConfig;
 }
 
-export interface TrackerHostRouteItem {
-	project?: string | null;
-	agent?: string | null;
+export interface TrackerHostRouteItem extends TrackerModelItem {
 	repo?: string | null;
 }
 
-export type TrackerHostTarget = TrackerHostRepository | { workdir: string; platform: 'macos' };
+export type TrackerGeneralWorkspace = {
+	workdir: string;
+	platform: 'macos' | 'linux';
+	generalWorkspace: true;
+	nativeBackend?: true;
+};
+
+export type TrackerHostTarget =
+	| TrackerHostRepository
+	| { workdir: string; platform: 'macos' }
+	| TrackerGeneralWorkspace;
 
 export type TrackerHostRoute = (item: TrackerHostRouteItem) => TrackerHostTarget | undefined;
 
