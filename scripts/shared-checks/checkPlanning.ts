@@ -9,7 +9,6 @@ import { SourceIndexService } from '../../src/services/development-tooling/sourc
 import { UnitRuntimeService } from '../../src/services/execution-runtimes/UnitRuntimeService';
 import { ImpactService } from '../../src/services/reports-media/impact-service/ImpactService';
 import type { ImpactReport } from '../../src/core/development-tooling/impactTypes';
-import { classifyPath } from '../../src/utils/accounts-access/classify-path/classifyPath';
 import { loadSide, type RevisionSide } from '../../src/workflows/development-tooling/loadRevisions';
 import {
 	neededBuilds,
@@ -20,7 +19,11 @@ import {
 	verifyPlan
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
 import { planCheck } from '../run-checks';
+import { iosPlan } from './checkIosSwift';
+import { iosProject } from './checkIosProject';
+import { treeChanges } from '../../src/services/reports-media/impact-service/treeChanges';
 import { unitTestCommand } from './checkUnitWorkers';
+import { changedStaticFiles } from './checkStaticFiles';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 
 const unitSmoke = 'test/resource-scripts.test.ts';
@@ -44,11 +47,15 @@ export const installCheckChromium = {
 	timeoutMs: 600_000
 };
 
-export async function checkPlan(candidate: CandidateTree, release: boolean): Promise<CheckPlan> {
+export async function checkPlan(
+	candidate: CandidateTree,
+	release: boolean,
+	platform: NodeJS.Platform = process.platform
+): Promise<CheckPlan> {
 	if (release) return broadPlan('release');
 	try {
 		if (candidate.base === candidate.commit) return await smokePlan(candidate);
-		return await focusedPlan(candidate);
+		return await focusedPlan(candidate, platform);
 	} catch (error) {
 		const reason = error instanceof Error ? error.name : 'unknown error';
 		return broadPlan(
@@ -92,7 +99,10 @@ function broadPlan(mode: 'release' | 'unknown', reason?: string): CheckPlan {
 	};
 }
 
-async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
+async function focusedPlan(
+	candidate: CandidateTree,
+	platform: NodeJS.Platform
+): Promise<CheckPlan> {
 	const { repo, base: baseId, commit } = candidate;
 	const indexer = new SourceIndexService();
 	const base = await loadSide(repo, await CommitTreeAdapter.open(repo, baseId), indexer);
@@ -103,14 +113,31 @@ async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
 	if (missing.length) {
 		return { mode: 'invalid', checks: [], reason: `Unresolved imports: ${missing.join(', ')}` };
 	}
+	const native = await nativePlan(base, head, platform);
+	if (native && !native.mac) {
+		return broadPlan('unknown', 'iPhone Swift can only be checked on macOS.');
+	}
 	const runtime = new UnitRuntimeService(repo).kernel('module');
 	const impact = await new ImpactService(runtime)
-		.compute(base, head)
+		.compute(base, head, native?.covers)
 		.finally(() => runtime.close());
 	if (impact.expanded) {
 		return broadPlan('unknown', expansionReason(impact));
 	}
-	return selectedPlan(candidate, head, impact);
+	return selectedPlan(candidate, head, { impact, native });
+}
+
+async function nativePlan(base: RevisionSide, head: RevisionSide, platform: NodeJS.Platform) {
+	const read = async (side: RevisionSide) =>
+		side.entries.some(({ path }) => path === iosProject) ? side.tree!.read(iosProject) : '';
+	return iosPlan(
+		{
+			changed: treeChanges(base.entries, head.entries).map(({ path }) => path),
+			tree: head.entries.map(({ path }) => path),
+			project: { before: await read(base), after: await read(head) }
+		},
+		platform
+	);
 }
 
 function unresolvedImports(side: RevisionSide): string[] {
@@ -139,7 +166,7 @@ function expansionReason(impact: ImpactReport): string {
 async function selectedPlan(
 	candidate: CandidateTree,
 	head: RevisionSide,
-	impact: ImpactReport
+	{ impact, native }: { impact: ImpactReport; native: ReturnType<typeof iosPlan> }
 ): Promise<CheckPlan> {
 	const config = head.entries.some(({ path }) => path === verifyConfigFile)
 		? verifyConfigSchema.parse(JSON.parse(await head.tree!.read(verifyConfigFile)))
@@ -149,6 +176,8 @@ async function selectedPlan(
 	const selectedTests = new Set(impact.tests.selected);
 	const smoke = head.entries.some(({ path }) => path === unitSmoke);
 	if (smoke) selectedTests.add(unitSmoke);
+	// The Vault check runs these itself: they open no browser, so any Mac may run them.
+	for (const path of native?.tests ?? []) selectedTests.delete(path);
 	const planned = verifyPlan({
 		selectedTests: [...selectedTests],
 		scenarios,
@@ -178,7 +207,8 @@ async function selectedPlan(
 				command: ['/bin/sh', '-c', check.command],
 				timeoutMs: check.timeoutMs,
 				browser: deferredLiteCheck(check)
-			}))
+			})),
+			...(native?.checks ?? [])
 		]
 	};
 }
@@ -189,25 +219,5 @@ function checkSetup(steps: typeof defaultVerifyConfig.setup) {
 		return [
 			{ id: `setup:${index}`, command: ['/bin/sh', '-c', command], timeoutMs, browser: fullOnly }
 		];
-	});
-}
-
-function changedStaticFiles(paths: string[], config: Parameters<typeof classifyPath>[1]) {
-	const byWorkspace = new Map<string, string[]>();
-	for (const path of paths.filter((path) => /\.[cm]?[jt]sx?$/.test(path))) {
-		const { workspaceRoot, relative } = classifyPath(path, config);
-		const files = byWorkspace.get(workspaceRoot) ?? [];
-		files.push(relative);
-		byWorkspace.set(workspaceRoot, files);
-	}
-	return [...byWorkspace].flatMap(([cwd, files]) => {
-		const lint = {
-			id: `static:lint:${cwd}`,
-			cwd,
-			command: ['bun', 'x', '--no-install', 'eslint', '--no-warn-ignored', '--', ...files]
-		};
-		const typed = files.filter((path) => /\.[cm]?tsx?$/.test(path));
-		const types = { id: `static:types:${cwd}`, cwd, command: ['tsc-files', ...typed] };
-		return typed.length ? [lint, types] : [lint];
 	});
 }

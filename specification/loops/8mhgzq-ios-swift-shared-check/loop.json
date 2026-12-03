@@ -1,0 +1,65 @@
+{
+	"name": "8mhgzq-ios-swift-shared-check",
+	"goal": "A change to iPhone Swift outside the Vault folder gets real Mac checks from the shared check instead of status blocked with unclassified-change.",
+	"createdAt": "2026-12-01T18:47:52.377Z",
+	"updatedAt": "2026-12-01T19:23:12.938Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-01T19:22:53.831Z",
+			"evidence": "Swift change outside Vault/ planned unknown (blocked, unclassified-change); expected Mac checks. Repro: shared-check-ios-swift.test.ts"
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-01T19:22:54.884Z",
+			"evidence": "Vault-only fixtures in shared-check-ios-vault tests never planned a non-Vault Swift file, pbxproj change or reader tests; added shared-check-ios-swift*.test.ts"
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-01T19:23:07.564Z",
+			"evidence": "Red at 4971a626ad: expected 'unknown' to be 'focused'"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-01T19:23:09.623Z",
+			"evidence": "checkIosSwift, checkIosProject, check-ios-app-build; impactSeeds reselects only for used files"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-01T19:23:12.938Z",
+			"evidence": "Green at 7bc0cbab54 with unchanged tests"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
