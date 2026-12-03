@@ -6,12 +6,15 @@ import { lookFailures } from './partLookChecks';
 import { orderFailures } from './partOrder';
 import { noTextFailures } from './partOwnText';
 import { judgePhone } from './partPhone';
+import { judgePicture, proofShot, readDesignProof } from './partPicture';
+import type { DesignProof } from './partPicture.types';
 import { lookGapNote } from './partReport';
 import { slotLook } from './partSlots';
 import { surfaceFailures } from './partSurface';
 import type {
 	LookAt,
 	PartJudgeInput,
+	PartHtml,
 	PartProps,
 	PartReport,
 	PartTools,
@@ -21,7 +24,9 @@ import type {
 import type { Edges, PageSight } from './partVisibility.types';
 import { propLeaves, swapProps } from './swapProps';
 
-const desktop: Viewport = { width: 1440, height: 900 };
+/** The size a part is rendered at when the build fixed none: plans older than the design size. */
+const wide: Viewport = { width: 1440, height: 900 };
+const desk = (input: PartJudgeInput) => input.viewport ?? wide;
 const size = (view: Viewport) => `${view.width}x${view.height}`;
 const label = (row: ContractRow) =>
 	row.kind === 'text' ? `text "${row.value}"` : `${row.role} "${row.value}"`;
@@ -40,7 +45,9 @@ const unreadNotes = ({ look, rows }: PartJudgeInput) => [
 ];
 
 /**
- * Judge one built part against its fixed rows, as a person sees it in Chromium. Example render:
+ * Judge one built part against its fixed rows, as a person sees it in Chromium, in a page of the
+ * size the design was measured at. Its picture, taken alone with the room its design crop shows
+ * around it, must match that crop: size, colours, border, corners and content. Example render:
  * every row is visible at the desktop size, a part whose crop shows no text shows none, rows the
  * design has side by side or at the right end stay so, struck text, dashed borders, fills and
  * boxes match what the contract stage read from the approved artboard, and sections and the page
@@ -52,6 +59,7 @@ const unreadNotes = ({ look, rows }: PartJudgeInput) => [
  */
 export async function judgePart(input: PartJudgeInput, tools: PartTools): Promise<PartReport> {
 	const { kind, target, rows: wanted } = input;
+	const desktop = desk(input);
 	const report: PartReport = {
 		...{ part: wanted.part, kind, target, verdict: 'pass', rows: wanted.rows.length },
 		...{ failures: [], notes: unreadNotes(input), screenshots: [] }
@@ -59,12 +67,16 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 	try {
 		const part = await tools.renderer.part(target);
 		const example = input.props ?? part.example;
-		if (!example && kind !== 'page' && wanted.rows.length) report.failures.push(noExample(target));
+		if (!example && kind !== 'page' && wanted.rows.length)
+			report.failures.push(noExample(target, desktop));
 		else {
-			const look = (rows = wanted) => looker({ ...input, rows }, tools, part.html, report);
+			const proof = await readDesignProof(input, report, size(desktop));
+			const draw = { html: part.html, proof, desktop };
+			const look = (rows = wanted) => looker({ ...input, rows }, tools, draw, report);
 			await judgeRenders(input, report, example, look);
 			const slot = { look, snippet: tools.renderer.snippet };
 			report.failures.push(...(await slotLook(wanted, example ?? {}, desktop, slot)));
+			report.failures.push(...(await judgePicture(proof, report, size(desktop))));
 		}
 	} catch (error) {
 		const seen = error instanceof Error ? error.message.split('\n')[0] : String(error);
@@ -82,6 +94,7 @@ async function judgeRenders(
 	at: (rows?: PartRows) => LookAt
 ) {
 	const { kind, rows: wanted } = input;
+	const desktop = desk(input);
 	const look = at();
 	const rows = wanted.rows;
 	const values = propLeaves(example).map((leaf) => leaf.value);
@@ -95,9 +108,10 @@ async function judgeRenders(
 	if (wanted.box) report.advisory = { design: wanted.box, built: box(shown.built) };
 	if (kind !== 'component') {
 		report.failures.push(...orderFailures(rows, shown.rows, size(desktop)));
-		await judgePhone(input, report, { example: example ?? {}, at, desk: shown });
+		await judgePhone(input, report, { example: example ?? {}, at, desk: shown, wide: desktop });
 	}
-	if (example) report.failures.push(...(await swapFailures(rows, example, shown, look)));
+	const again = { look, desktop };
+	if (example) report.failures.push(...(await swapFailures(rows, example, shown, again)));
 	else report.notes.push('No example props: the swap render was not run.');
 }
 
@@ -106,7 +120,7 @@ async function swapFailures(
 	rows: ContractRow[],
 	example: PartProps,
 	shown: PageSight,
-	look: LookAt
+	{ look, desktop }: { look: LookAt; desktop: Viewport }
 ) {
 	const leaves = propLeaves(example).filter((_, index) => shown.values[index]);
 	const swap = swapProps(example, new Set(leaves.map((leaf) => leaf.path)));
@@ -138,7 +152,7 @@ async function swapFailures(
 	return [...unseen, ...kept];
 }
 
-const noExample = (target: string): RowFailure => ({
+const noExample = (target: string, desktop: Viewport): RowFailure => ({
 	...{ row: target, check: 'example', viewport: size(desktop) },
 	expected: `example props exported from ${target} (<script module> export const example)`,
 	seen: 'no `example` export'
@@ -157,22 +171,31 @@ const missing = (rows: ContractRow[], sight: PageSight, viewport: string): RowFa
 				]
 	);
 
-/** One render in the browser: the part's markup inside the project's page, pictured. */
+/**
+ * One render in the browser: the part's markup inside the project's page, pictured. A part the
+ * design crops is as wide as its crop there, except at the phone size; its example render at
+ * the design's size is also pictured alone, for the proof against that crop.
+ */
 function looker(
 	{ kind, rows, out, stem }: PartJudgeInput,
 	{ renderer, page }: PartTools,
-	html: (props: PartProps) => { head: string; body: string },
+	draw: { html: PartHtml; proof?: DesignProof; desktop: Viewport },
 	report: PartReport
 ): LookAt {
-	const width = kind === 'component' && rows.box ? `width:${rows.box.width}px` : '';
 	const project = renderer.project;
 	return async (props, viewport, name, values) => {
-		const { head, body } = html(props);
+		const { head, body } = draw.html(props);
+		const full = size(viewport) === size(draw.desktop);
+		const width = rows.box && (kind === 'component' || full) ? `width:${rows.box.width}px` : '';
 		const shot = join(out, `${stem}.${name}-${size(viewport)}.png`);
 		const document = `<!doctype html><html ${project.html}><head><meta charset="utf-8"><style>${await renderer.styles()}</style>${head}</head><body><div id="part" style="${width}">${body}</div></body></html>`;
 		report.screenshots.push(shot);
 		const whole = kind !== 'component';
 		const loose = (rows.struck ?? []).map((text) => text.value);
-		return page.look({ html: document, viewport, rows: rows.rows, values, shot, whole, loose });
+		const proof = draw.proof && full && name === 'example' ? proofShot(draw.proof) : undefined;
+		const look = { html: document, viewport, rows: rows.rows, values, shot, whole, loose, proof };
+		const sight = await page.look(look);
+		if (draw.proof && proof) draw.proof.seen = sight.pictured;
+		return sight;
 	};
 }
