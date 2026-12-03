@@ -1,0 +1,71 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp-abort/harness-snapshot-4jNyqN/source
+
+ ❯ test/design-references.test.ts (9 tests | 2 failed) 101106ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first  6835ms
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  9726ms
+   ✓ harness design page climbs when a region of the drawing differs from its reference  7812ms
+   ✓ harness design page climbs when text runs out of its box  5465ms
+   ✓ harness design page takes the look from style pictures and only the content from the old screen  6480ms
+   ✓ harness design page takes its style from the approved designs saved in designs/pages  6584ms
+   ✓ harness design page refuses a wrong reference, style, content or model before any model call  26571ms
+   × harness design page counts a call limit from when the model starts, not while the call is queued 20687ms
+     → expected 'The operation was aborted.' to be undefined
+   × harness design page tries no dearer model when a call never starts 10941ms
+     → expected 'Design model: desktop claude-sonnet-5…' to contain 'desktop artboard: the model call neve…'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page counts a call limit from when the model starts, not while the call is queued
+AssertionError: expected 'The operation was aborted.' to be undefined
+
+[32m- Expected:[39m 
+undefined
+
+[31m+ Received:[39m 
+"The operation was aborted."
+
+ ❯ queuedCall test/support/design-call-cases.ts:65:23
+     63|  );
+     64|  const [first, slow] = result.attempts;
+     65|  expect(first.reason).toBeUndefined();
+       |                       ^
+     66|  expect(first.queuedMinutes * 60000).toBeGreaterThan(limitMs);
+     67|  expect(tried(result)).toEqual([
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/design-references.test.ts > harness design page tries no dearer model when a call never starts
+AssertionError: expected 'Design model: desktop claude-sonnet-5…' to contain 'desktop artboard: the model call neve…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- desktop artboard: the model call never started[39m
+[31m+ Design model: desktop claude-sonnet-5-5 (medium)[39m
+[31m+ Design model receipt: {"stage":"desktop","attempt":1,"model":"claude-sonnet-5-5","effort":"medium","minutes":0.005044821816666657,"costUsd":0,"outcome":"call failed","reason":"Resource request disappeared"}[39m
+[31m+ Design model: desktop claude-opus-5-5 (high)[39m
+[31m+ Design model receipt: {"stage":"desktop","attempt":2,"model":"claude-opus-5-5","effort":"high","minutes":0.10016012325000001,"costUsd":0,"outcome":"call failed","reason":"The operation was aborted."}[39m
+[31m+ Error: desktop artboard: no model passed. claude-sonnet-5-5: Resource request disappeared | claude-opus-5-5: The operation was aborted.[39m
+[31m+[39m
+
+ ❯ neverStarted test/support/design-call-cases.ts:89:21
+     87| async function neverStarted({ root }: TemporaryRepo) {
+     88|  const run = await dropped(root);
+     89|  expect(run.stderr).toContain('desktop artboard: the model call never …
+       |                     ^
+     90|  expect(run.stderr).toContain('Resource request disappeared');
+     91|  expect(run.stderr.match(/^Design model: /gm)).toHaveLength(1);
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  16:20:15
+   Duration  108.59s (transform 390ms, setup 281ms, collect 296ms, tests 101.11s, environment 0ms, prepare 61ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
