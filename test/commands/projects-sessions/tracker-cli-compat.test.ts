@@ -151,7 +151,7 @@ test('show keeps a long note history bounded and pages through every note', asyn
 	for (const mark of marks) await run('note', 'taskfi', mark + 'x'.repeat(1500));
 
 	const shown = (await run('show', 'taskfi')).out;
-	expect(shown.length).toBeLessThan(16_000);
+	expect(shown.length).toBeLessThan(8_000);
 	expect(shown).toContain(marks.at(-1));
 	expect(shown).toContain(handoff);
 	expect(shown).not.toContain(marks[0]);
@@ -162,7 +162,7 @@ test('show keeps a long note history bounded and pages through every note', asyn
 	for (let page = 1; page <= pages; page++) {
 		const result = await run('show', 'taskfi', '--notes-page', String(page));
 		expect(result).toMatchObject({ code: 0, err: '' });
-		expect(result.out.length).toBeLessThan(13_000);
+		expect(result.out.length).toBeLessThan(6_500);
 		all += result.out + '\n';
 	}
 	for (const text of ['short first note', handoff, ...marks.map((mark) => mark + 'x'.repeat(1500))])

@@ -143,7 +143,7 @@ test('a brief for a long-running item stays small and never sends a session to t
 		recovery: true
 	});
 	const recent = brief.split('## Recent notes')[1].split('## Last handoff')[0];
-	expect(recent.length).toBeLessThan(6_500);
+	expect(recent.length).toBeLessThan(3_500);
 	expect(recent).toContain('newest-requirement');
 	expect(recent).toContain('milestone-129');
 	expect(recent).toContain('x…');

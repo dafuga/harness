@@ -22,8 +22,11 @@ test('reads local and remote runs by legacy queue order without conflating run i
 				state: 'running'
 			}
 		]);
-		expect(reads.list({ itemId: 'fixture-item', limit: 1 })).toMatchObject([
+		expect(reads.list({ itemId: 'fixture-item' })).toMatchObject([
 			{ id: 1, node: 'fixture-alpha' },
+			{ id: 1, node: 'fixture-beta' }
+		]);
+		expect(reads.list({ itemId: 'fixture-item', limit: 1 })).toMatchObject([
 			{ id: 1, node: 'fixture-beta' }
 		]);
 		expect(reads.finished()).toMatchObject([

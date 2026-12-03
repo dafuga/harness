@@ -20,6 +20,17 @@ import { trackerManagedToken } from './trackerManagedLaunchReceipt';
 import { trackerClaudeSessionId } from '../../../utils/projects-sessions/trackerClaudeSessionId';
 import { trackerGeminiCommand } from './trackerManagedGeminiCommand';
 
+// Leave room for a tool batch before Tracker's 150k watchdog requests a handoff.
+const codexContextArguments = [
+	'-c',
+	'tool_output_token_limit=2000',
+	'-c',
+	'model_auto_compact_token_limit=110000',
+	// Managed runs start from their item brief and can look up prior context as needed.
+	'--disable',
+	'memories'
+];
+
 export function validateManagedProfiles(profiles: TrackerManagedProfiles): TrackerManagedProfiles {
 	const { native, docker } = profiles;
 	const validated = {
@@ -127,7 +138,8 @@ async function nativeTrackerProviderCommand(
 			'-m',
 			model,
 			...(intelligence ? ['-c', `model_reasoning_effort=${JSON.stringify(intelligence)}`] : []),
-			prompt
+			...codexContextArguments,
+			`${prompt} Read the brief in small sections so the tool result does not cut it off.`
 		]
 	};
 }

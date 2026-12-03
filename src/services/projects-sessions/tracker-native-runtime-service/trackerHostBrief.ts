@@ -34,7 +34,7 @@ const launchRules = [
 	'',
 	'## Keep context small',
 	`Target <=${trackerContextLimit.toLocaleString('en-US')} active context tokens (120,000 hard stop for non-interactive Gemini). Start from this brief; use \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
-	'Use grep/tail/head instead of cat; read files in small ranges; never paste full logs, diffs, or pane dumps (aim <8,000 chars per tool result).',
+	'Use grep/tail/head instead of cat; read files in small ranges; never paste full logs, diffs, or pane dumps (aim <8,000 chars per tool result). Read one Tracker notes page at a time.',
 	'Coordinators: read `.codex/skills/harness-coordinator/SKILL.md` (not the full UI `SKILL.md`), delegate reading/builds/tests to module jobs, keep state in concise tracker notes rather than chat, stay on Neon medium for coordination, and use Hydrogen/low effort for mechanical steps where quality holds.'
 ].join('\n');
 
@@ -146,12 +146,12 @@ export function trackerLaunchContext(
 		lines.push(
 			'## Earlier attempts',
 			...earlier
-				.slice(-10)
+				.slice(-5)
 				.map(
 					(entry) =>
 						`- run ${entry.id} on ${entry.node} (${entry.rung}): ${entry.outcome ?? 'finished'}${entry.failure_reason ? ' (' + sanitizeTrackerText(entry.failure_reason).slice(0, 240) + ')' : ''}`
 				),
-			`Check earlier attempts for branches, uncommitted changes and open PRs. Continue sound work. List the full run history with \`tracker runs --item ${item.id}\`.`
+			`Check earlier attempts for branches, uncommitted changes and open PRs. Continue sound work. Read recent run details with \`tracker runs --item ${item.id} --limit 5\`.`
 		);
 	}
 	if (parent) lines.push(parent);
