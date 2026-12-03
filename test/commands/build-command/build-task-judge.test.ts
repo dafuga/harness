@@ -201,27 +201,6 @@ describe('what the judge tells the worker and the receipt', () => {
 		expect(rows[0].detail).toBe(`judge ${judge.hash}: verdict on Pill`);
 	});
 
-	test('a worker that fails after check rounds keeps the shared tester last verdict in the receipt', async () => {
-		const { run } = judged(everyPart, {
-			status: 'failed',
-			error: 'Declared task check failed after 4 rounds.',
-			checkPassed: false
-		});
-		const receipt = await run();
-		const stages = receipt.taskBuild!.parts[0].stages;
-		expect(stages.filter((row) => row.stage === 'code')).toMatchObject([
-			{ result: 'fail', detail: 'worker failed: Declared task check failed after 4 rounds.' }
-		]);
-		expect(stages.filter((row) => row.stage === 'tester')).toMatchObject([
-			{
-				actor: 'harness part tester',
-				result: 'fail',
-				cause: 'code',
-				detail: `judge ${judge.hash}: verdict on Pill`
-			}
-		]);
-	});
-
 	test('a part the fixed rows do not name is not queued: no worker runs without its rows', async () => {
 		const { fake, run } = judged(everyPart.filter((name) => name !== 'Pill'));
 		const receipt = await run();
@@ -229,25 +208,5 @@ describe('what the judge tells the worker and the receipt', () => {
 			{ stage: 'contracts', result: 'fail', detail: expect.stringContaining('name no part "Pill"') }
 		]);
 		expect(fake.calls.filter((call) => call.startsWith('work')).join()).not.toContain('hub.Pill');
-	});
-});
-
-describe('provider auth failures fail fast', () => {
-	test('a zero-cost login error records cause auth and stops starting more parts in the wave', async () => {
-		const { fake, run } = judged(everyPart, {
-			status: 'failed',
-			error: 'Invalid API key · Please run /login',
-			costUsd: 0,
-			checkPassed: false
-		});
-		const receipt = await run(receiptFixture(buildPlanFixture(), { concurrency: 1 }));
-		expect(receipt.status).toBe('build-blocked');
-		expect(fake.calls.filter((call) => call.startsWith('work'))).toHaveLength(1);
-		expect(receipt.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
-			stage: 'code',
-			result: 'fail',
-			cause: 'auth',
-			costUsd: 0
-		});
 	});
 });

@@ -134,7 +134,16 @@ export class BuildCommand {
 		if (typeof result === 'string') console.log(result);
 		else {
 			console.log(JSON.stringify(result, null, 2));
-			if ('status' in result && result.status === 'blocked') process.exitCode = 1;
+			if (shouldFailExit(result)) process.exitCode = 1;
 		}
 	}
+}
+
+function shouldFailExit(result: object) {
+	if (!('status' in result)) return false;
+	if (result.status === 'blocked') return true;
+	if (result.status !== 'build-blocked' || !('taskBuild' in result)) return false;
+	const parts = (result.taskBuild as { parts?: { stages: { cause?: string }[] }[] } | undefined)
+		?.parts;
+	return Boolean(parts?.some((part) => part.stages.at(-1)?.cause === 'auth'));
 }

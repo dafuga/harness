@@ -62,8 +62,10 @@ async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
 
 /** Code and tester for one part. Each attempt reserves its spend before the worker is called. */
 export async function codePart(run: TaskRun, part: BuildPart) {
+	if (run.stopped) return false;
 	// Haiku gets one automatic retry per run; a second failed tester points at the contract or test.
 	for (let attempt = 1; attempt <= 2; attempt++) {
+		if (run.stopped) return false;
 		if (!(await run.budget.reserve())) return refuse(run, part);
 		try {
 			const result = await code(run, part, attempt === 2 ? 'contract' : 'code');
@@ -103,7 +105,12 @@ async function code(run: TaskRun, part: BuildPart, cause: BuildCause) {
 	}
 	part.checkpoint = outcome.checkpoint;
 	const change = await changeReport(run, part);
-	const wrote = await run.record(part, codeRow(build.codeModel, outcome), started);
+	const row = codeRow(build.codeModel, outcome);
+	const wrote = await run.record(part, row, started);
+	if (row.cause === 'auth') {
+		run.stopped = true;
+		return false;
+	}
 	const ok = wrote && outcome.checkPassed;
 	// A worker that cannot resume ends its turn failed on a failed check: compat is read either way.
 	if (!ok && brokeUser(change)) return compatStop(run, part, change);
@@ -111,10 +118,10 @@ async function code(run: TaskRun, part: BuildPart, cause: BuildCause) {
 		await failedVerdict(run, part, cause, change);
 		return false;
 	}
-	const row = { stage: 'tester' as const, ...(await testerWords(run, part, ok)), costUsd: 0 };
-	if (ok) return run.record(part, { ...row, result: 'pass' }, ports.now());
-	row.detail += changeWords(change);
-	await run.record(part, { ...row, result: 'fail', cause }, ports.now());
+	const tested = { stage: 'tester' as const, ...(await testerWords(run, part, ok)), costUsd: 0 };
+	if (ok) return run.record(part, { ...tested, result: 'pass' }, ports.now());
+	tested.detail += changeWords(change);
+	await run.record(part, { ...tested, result: 'fail', cause }, ports.now());
 	return cause === 'code' ? ('retry' as const) : false;
 }
 
@@ -145,13 +152,19 @@ async function testerWords({ build, ports }: TaskRun, part: BuildPart, ok: boole
 	};
 }
 
+const authError = (text: string | undefined) =>
+	Boolean(
+		text &&
+		/not logged in|authentication|oauth token|please run \/login|invalid api key/i.test(text)
+	);
+
 function codeRow(model: string, outcome: WorkerOutcome): TaskBuildRow {
 	const wrote = outcome.status === 'review' && !outcome.error;
 	const detail = wrote
 		? `worker committed ${outcome.checkpoint ?? '(no checkpoint)'}`
 		: `worker ${outcome.status}: ${outcome.error ?? 'no result'}`;
 	const row = { stage: 'code' as const, actor: outcome.model ?? model, detail };
-	return wrote
-		? { ...row, result: 'pass', costUsd: outcome.costUsd }
-		: { ...row, result: 'fail', costUsd: outcome.costUsd, cause: 'code' };
+	if (wrote) return { ...row, result: 'pass', costUsd: outcome.costUsd };
+	const cause: BuildCause = outcome.costUsd === 0 && authError(outcome.error) ? 'auth' : 'code';
+	return { ...row, result: 'fail', costUsd: outcome.costUsd, cause };
 }
