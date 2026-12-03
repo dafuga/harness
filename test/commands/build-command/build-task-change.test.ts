@@ -1,18 +1,24 @@
 import { describe, expect, test } from 'vitest';
 import { taskInputSchema } from '../../../src/repositories/agents-providers/module-task-repository/taskSchemas';
 import { buildTaskInput } from '../../../src/commands/development-tooling/build-command/buildTaskInput';
-import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import {
+	newTaskBuild,
+	runTaskBuild
+} from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import type { BuiltPartInput } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import {
 	changeBuild,
+	changeCoder,
 	changePlanFixture,
 	changePorts,
 	changeReceipt,
 	changeTarget,
 	pageTest,
 	pillTest,
-	pillUserTests
+	pillUserTests,
+	savedChangePlanFixture
 } from './buildChangeFixture';
+import { buildPlanFixture } from './buildTaskFixture';
 
 const pillSource = 'packages/hub/src/components/shared-primitives/Pill.svelte';
 const pillChange = 'packages/hub/test/components/shared-primitives/pill.change.test.ts';
@@ -69,6 +75,34 @@ describe('an edit task of a change build', () => {
 		const pageBrief = buildTaskInput(plan, build, page, { module: 'hub.page.lists' }).instructions;
 		expect(pageBrief).toContain(`Old design crop: ${plan.folder}/previous/artboard-0.png`);
 		expect(pageBrief).toContain(`Write only ${changeTarget} and ${pageChange}`);
+	});
+});
+
+describe('what a change build tells its workers beyond an edit', () => {
+	test('briefs a variant beside its shared unit, and a page test to import the page by its name', () => {
+		const variant = {
+			part: 'Pill',
+			action: 'new',
+			variantOf: 'hub.component.pill',
+			variant: 'Count pill',
+			reason: 'A renamed prop breaks List row.'
+		};
+		const plan = savedChangePlanFixture([variant]);
+		const build = changeBuild(plan);
+		const pill = build.parts.find((part) => part.component === 'CountPill')!;
+		const brief = buildTaskInput(plan, build, pill, { module: 'hub.component.count' }).instructions;
+		expect(brief).toContain('This is a new variant beside the shared unit hub.component.pill');
+		expect(brief).toContain('Why a variant: A renamed prop breaks List row.');
+		// A later change plan finds a built page through the import line of its route test.
+		const fresh = buildPlanFixture();
+		const built = newTaskBuild('zv81my49pj', fresh, changeTarget, {
+			...changeCoder,
+			exists: () => false
+		});
+		const page = buildTaskInput(fresh, built, built.parts.at(-1)!, { module: 'hub.page.lists' });
+		expect(page.instructions).toContain(
+			`Write ${pageTest}: import the page with the line import HubListsPage from '../../src/routes/lists/+page.svelte';`
+		);
 	});
 });
 

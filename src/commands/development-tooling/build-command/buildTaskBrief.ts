@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { posix } from 'node:path';
 import { editIntro, editRules, variantRules } from './buildChangeBrief';
 import { lookBrief } from './buildLookBrief';
 import { phoneBrief } from './buildPhoneBrief';
@@ -39,6 +40,10 @@ function rowsBrief(part: BuildPart, rows: PartRows) {
 	];
 }
 
+/** Pure: the import line of a page's route test: the page under its own name, by relative path. */
+const pageImport = (part: BuildPart) =>
+	`import ${part.component} from '${posix.relative(posix.dirname(part.test), part.target)}';`;
+
 /** Pure: the worker's brief for one planned part. */
 export function buildTaskBrief(
 	plan: PublishedPlan,
@@ -62,7 +67,7 @@ export function buildTaskBrief(
 		...(edit ? editRules(plan, part) : [fromScratchRule, ...variantRules(part)]),
 		...(rows ? [...rowsBrief(part, rows), ...lookBrief(rows), ...phoneBrief(part.kind, rows)] : []),
 		page
-			? `Write ${part.test}: render it with svelte/server and assert its visible text.`
+			? `Write ${part.test}: import the page with the line ${pageImport(part)} (a later plan finds the built page through it), render it with svelte/server and assert its visible text.`
 			: `Write ${part.test}: render it with svelte/server with two different sets of props and assert the visible text of each.`,
 		'Use the shared --hx-* tokens; no literal colours.',
 		`Write only ${part.target} and ${part.test}; the task refuses any other file.`

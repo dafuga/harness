@@ -2,7 +2,7 @@
 	"name": "sbk6ze-change-plan-rows",
 	"goal": "A change plan saved by harness plan page (rows in result.change) is built as edits, not from scratch; a variant row is built under its variant name.",
 	"createdAt": "2026-12-03T13:38:36.813Z",
-	"updatedAt": "2026-12-03T13:43:01.427Z",
+	"updatedAt": "2026-12-03T13:51:21.892Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T13:50:08.420Z",
+			"evidence": "Red 3807ef7ce (test only): bunx vitest run test/commands/build-command/build-task-order.test.ts, 3 of 8 fail: expected [ 'Pill undefined', …(5) ] to include 'Pill edit'; the saved rows give tasks built from scratch and the variant is not named."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T13:50:46.559Z",
+			"evidence": "Fix c7045e611: buildChangeRows.rowsOnParts folds each row of result.change.rows onto the part it names (action as decision, unit, source, contract, reason, tests, users, compatibility statement, variant); the plan reader keeps the block; a variant is built under its variant name with variantOf recorded and a brief line."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T13:51:21.892Z",
+			"evidence": "Green c7045e611: the same command and unchanged test file, 8 of 8 pass."
 		},
 		{
 			"id": "siblings",
