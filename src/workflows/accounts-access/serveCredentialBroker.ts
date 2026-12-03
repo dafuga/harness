@@ -12,28 +12,47 @@ import { VaultBrokerService } from '../../services/accounts-access/VaultBrokerSe
 import { VaultLeaseKeeperService } from '../../services/accounts-access/VaultLeaseKeeperService';
 import { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
+import { createOfferSigner } from './serve-credential-broker/createOfferSigner';
+import { createPhoneSignIn } from './serve-credential-broker/createPhoneSignIn';
 import { createPrivateViewer } from './serve-credential-broker/createPrivateViewer';
 import type {
 	CredentialBrokerOptions,
 	PrivateBrowserExecutorOptions,
-	PrivateBrowserRuntime
+	PrivateBrowserRuntime,
+	PrivateBrowserTrust
 } from './serveCredentialBroker.types';
 
 /** Starts the broker on its Unix socket and sweeps leases every second until closed. */
 export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 	const trust = JSON.parse(readFileSync(options.trust, 'utf8')) as { devices: VaultDevice[] };
-	const devices = new VaultDeviceRepository(trust.devices, options.origin);
+	const executor = options.privateBrowserExecutor;
+	const trusted = fileTrust(trust.devices, executor);
+	const devices = new VaultDeviceRepository(trusted, options.origin);
+	const phoneSignIn =
+		executor?.phoneSignIn &&
+		createPhoneSignIn({
+			signIn: executor.phoneSignIn,
+			devices,
+			origin: options.origin,
+			state: options.state,
+			deviceId: executor.agent.deviceId
+		});
 	const audit = new VaultAuditRepository(join(options.state, 'audit'));
 	const broker = new VaultBrokerService(devices, audit);
 	const keeper = new VaultLeaseKeeperService(broker, audit, join(options.state, 'run'));
-	const privateBrowser = options.privateBrowserExecutor
-		? await preparePrivateBrowser(options.privateBrowserExecutor, devices, trust.devices)
+	const privateBrowser = executor
+		? await preparePrivateBrowser(executor, {
+				devices,
+				trusted,
+				signOffer: createOfferSigner(options.state, options.origin)
+			})
 		: undefined;
 	const server = new VaultBrokerServerAdapter({
 		broker,
 		keeper,
 		devices,
 		privateBrowser: privateBrowser?.delivery,
+		phoneSignIn,
 		socketPath: options.socket
 	});
 	const ports = await listen(server, privateBrowser, options.privateBrowserExecutor?.phonePort);
@@ -53,12 +72,20 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 	};
 }
 
+/** With sign-in trust on, the file may not supply the private entry phone. */
+function fileTrust(devices: VaultDevice[], executor?: PrivateBrowserExecutorOptions) {
+	if (!executor?.phoneSignIn) return devices;
+	return devices.filter(({ id }) => id !== executor.agent.deviceId);
+}
+
 async function preparePrivateBrowser(
 	options: PrivateBrowserExecutorOptions,
-	devices: VaultDeviceRepository,
-	trusted: VaultDevice[]
+	{ devices, trusted, signOffer }: PrivateBrowserTrust
 ): Promise<PrivateBrowserRuntime> {
-	if (!trusted.some(({ id, role }) => id === options.agent.deviceId && role === 'approver')) {
+	const pinned = trusted.some(
+		({ id, role }) => id === options.agent.deviceId && role === 'approver'
+	);
+	if (!options.phoneSignIn && !pinned) {
 		throw new ExpectedCliError('The private browser executor requires an enrolled approver.');
 	}
 	const gate: PrivateBrowserGateService = new PrivateBrowserGateService({
@@ -75,6 +102,7 @@ async function preparePrivateBrowser(
 	}
 	const delivery = new PrivateBrowserPhoneService({
 		devices,
+		signOffer,
 		gate,
 		viewerGrant: viewer?.grant,
 		submitField: options.submitField

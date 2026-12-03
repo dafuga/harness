@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect } from 'vitest';
 import { VaultBrokerClientAdapter } from '../../../src/adapters/accounts-access/VaultBrokerClientAdapter';
 import { ViewerDeviceRepository } from '../../../src/repositories/execution-runtimes/ViewerDeviceRepository';
+import { VaultExecutorKeyRepository } from '../../../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
 import { agentRequest } from './broker';
 import { FakePhone, randomNonce } from './phone';
@@ -28,6 +29,7 @@ export async function brokerWithViewer(root: string, now: () => number) {
 	);
 	const agentSocket = join(root, 'agent.sock');
 	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
+	new VaultExecutorKeyRepository(root).create();
 	const broker = await serveCredentialBroker({
 		socket: join(root, 'vault', 'broker.sock'),
 		state: root,

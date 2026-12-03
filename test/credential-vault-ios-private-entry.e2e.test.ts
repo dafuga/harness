@@ -1,10 +1,11 @@
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { VaultExecutorKeyRepository } from '../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { privateBrowserPhonePaths } from '../src/services/execution-runtimes/PrivateBrowserPhoneService';
-import type { PrivateBrowserPhoneOffer } from '../src/services/execution-runtimes/PrivateBrowserPhoneService.types';
 import type { VaultProof } from '../src/validators/accounts-access/VaultWireValidator.types';
 import { privateBrowserExecutorFixture, vaultBroker } from './support/credential-vault/broker';
+import type { SignedOffer } from './support/credential-vault/signedOffer.types';
 import { compileNativePhone, nativePhone } from './support/credential-vault/nativePhone';
 import { randomNonce } from './support/credential-vault/phone';
 
@@ -33,6 +34,7 @@ async function enterPrivately(
 	phone: ReturnType<typeof nativePhone>,
 	device: { id: string; signingKey: string }
 ) {
+	const executorKey = new VaultExecutorKeyRepository(state).create();
 	const executor = await privateBrowserExecutorFixture(state, device, undefined, {
 		origin,
 		phonePort: 0
@@ -47,15 +49,25 @@ async function enterPrivately(
 		expect((await executor.agent('/private-entry'))[0]).toBe(202);
 		expect((await call('/v1/device/pair/submit', {})).status).toBe(404);
 		const polling = await sign(phone, offer, undefined, (await issue(offer)).nonce);
-		const offered = await call<{ offer: PrivateBrowserPhoneOffer }>(offer, polling);
+		const offered = await call<SignedOffer>(offer, polling);
 		expect(offered.status).toBe(200);
 		expect(await executor.agent('/read')).toEqual([409, { error: 'Read unavailable' }]);
-		const sealed = await phone.write<VaultProof>({
-			origin,
-			deviceId,
-			...(await issue(submit)),
-			privateOffer: offered.body.offer
-		});
+		const open = async (reply: object, pin?: string) =>
+			phone.write<VaultProof | { error: string }>({
+				origin,
+				deviceId,
+				...(await issue(submit)),
+				offerReply: reply,
+				executorKey: pin
+			});
+		const refused = { error: 'Native Vault refused the request.' };
+		const { offer: honest, signature } = offered.body;
+		const redirected = { offer: { ...honest, action: 'pay-someone-else' }, signature };
+		expect(await open(redirected, executorKey)).toEqual(refused);
+		expect(await open({ offer: honest }, executorKey)).toEqual(refused);
+		expect(await open(offered.body)).toEqual(refused);
+		expect(await open(offered.body, device.signingKey)).toEqual(refused);
+		const sealed = (await open(offered.body, executorKey)) as VaultProof;
 		expect((await call(submit, sealed)).body).toEqual({ status: 'completed' });
 		expect(await executor.agent('/read')).toEqual([200, { result: 'ordinary result' }]);
 	} finally {

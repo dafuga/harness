@@ -66,8 +66,12 @@ extension BrokerClient {
         let reply: PrivateOfferReply = try await authenticated(
             .privateBrowserOffer, payload: Data("{}".utf8), sign: sign
         )
-        _ = try reply.offer?.recipient(now: Int64(Date().timeIntervalSince1970 * 1_000))
-        return reply.offer
+        let offer = try reply.verified(
+            origin: origin, deviceID: deviceID,
+            executorKey: PrivateBrowserExecutorPins.keys[origin]
+        )
+        _ = try offer?.recipient(now: Int64(Date().timeIntervalSince1970 * 1_000))
+        return offer
     }
 
     public func approveBrowserViewer(code: String, sign: Sign) async throws -> Bool {

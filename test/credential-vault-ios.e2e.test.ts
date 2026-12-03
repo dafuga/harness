@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { beforeAll, expect, test } from 'vitest';
 import { VaultDeviceRepository } from '../src/repositories/accounts-access/VaultDeviceRepository';
+import { VaultExecutorKeyRepository } from '../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { VaultBrokerService } from '../src/services/accounts-access/VaultBrokerService';
 import { privateBrowserPhonePaths } from '../src/services/execution-runtimes/PrivateBrowserPhoneService';
-import type { PrivateBrowserPhoneOffer } from '../src/services/execution-runtimes/PrivateBrowserPhoneService.types';
 import type { VaultQueueEntry } from '../src/services/accounts-access/VaultBrokerService.types';
 import type {
 	VaultApproval,
@@ -17,6 +17,7 @@ import {
 	sessionRequest,
 	vaultBroker
 } from './support/credential-vault/broker';
+import type { SignedOffer } from './support/credential-vault/signedOffer.types';
 import { compileNativePhone, nativePhone } from './support/credential-vault/nativePhone';
 import { randomNonce } from './support/credential-vault/phone';
 import type { NativeVaultTestRun } from './credential-vault-ios.e2e.test.types';
@@ -125,6 +126,7 @@ async function verifyPrivateField(run: NativeVaultTestRun, signingKey: string, f
 		{ id: deviceId, signingKey },
 		fields
 	);
+	const executorKey = new VaultExecutorKeyRepository(run.fixture.state).create();
 	const { challenge, offer, submit } = privateBrowserPhonePaths;
 	const proof = (path: string, nonce: string, payload: object) =>
 		run.phone.write<VaultProof>({
@@ -143,18 +145,18 @@ async function verifyPrivateField(run: NativeVaultTestRun, signingKey: string, f
 		expect(status).toBe(202);
 		expect(await executor.agent('/read')).toEqual([409, { error: 'Read unavailable' }]);
 		const polling = await proof(offer, (await issue(offer)).nonce, {});
-		const { offer: privateOffer } = await executor.client.call<{ offer: PrivateBrowserPhoneOffer }>(
-			offer,
-			polling
-		);
+		const signed = await executor.client.call<SignedOffer>(offer, polling);
+		const privateOffer = signed.offer;
 		expect(privateOffer).toMatchObject({
 			...receipt,
 			field: fields ? 'fixture-form' : 'fixture-code'
 		});
 		const submission = { origin, deviceId, ...(await issue(submit)) };
+		const answer = (offerReply: SignedOffer) =>
+			run.phone.write<VaultProof>({ ...submission, executorKey, offerReply });
 		const bad = { ...privateOffer, runnerFingerprint: 'a'.repeat(64) };
-		expect(await run.phone.write({ ...submission, privateOffer: bad })).toEqual(refused);
-		const sealed = await run.phone.write<VaultProof>({ ...submission, privateOffer });
+		expect(await answer({ ...signed, offer: bad })).toEqual(refused);
+		const sealed = await answer(signed);
 		const payload = JSON.parse(Buffer.from(sealed.payload, 'base64url').toString('utf8'));
 		expect(payload).not.toHaveProperty('runnerPublicKey');
 		expect(payload).not.toHaveProperty('plaintext');

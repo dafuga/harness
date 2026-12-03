@@ -130,6 +130,12 @@
 		866DAD28018699199E068CBE /* BrokerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BEDB1E98EDBC48F6BDEE68A /* BrokerClient.swift */; };
 		58DBA4C7C573BB11D9DF5B76 /* BrokerClient+Transport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3013215764F59FA0AB0E263D /* BrokerClient+Transport.swift */; };
 		8A68F5DD1B05CA08D4D93BC9 /* BrokerClient+Responses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7892BE725082DF7EE0051407 /* BrokerClient+Responses.swift */; };
+		D3F165D74612815D9CC659B4 /* PrivateBrowserOfferSignature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AEBFBE939E7B6685CD06538 /* PrivateBrowserOfferSignature.swift */; };
+		A10ECEBC7928ED30A864B5C9 /* ProtectedBrowserSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC62DEB1BC75F0403F7B6EBB /* ProtectedBrowserSection.swift */; };
+		307C3000F8790C789E660583 /* PhoneSignInBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B45F692FED5631CDBF9E87 /* PhoneSignInBrowser.swift */; };
+		314C92908BCECC7238D8A1EE /* VaultModel+PhoneSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF5D8B86C0CC19BF72F8E8DB /* VaultModel+PhoneSignIn.swift */; };
+		703D5C0A4ECE4C3F04BF2C98 /* BrokerClient+PhoneBind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE4C540E344E649CE40B761 /* BrokerClient+PhoneBind.swift */; };
+		927046D6501F2ECAE39639A3 /* PhoneSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B390DACC409E2B55F6D06F /* PhoneSignIn.swift */; };
 		0FB3188F1C37C238C3BF44FA /* BrokerClient+Operations.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA0DB14D9AB2BB01E970C2F0 /* BrokerClient+Operations.swift */; };
 		5592A44EAC89BDE904F5BA10 /* BrokerClient+Decision.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B3E66823EDD8F521E3BB21E /* BrokerClient+Decision.swift */; };
 		3A2347ABE73231A7E040F997 /* BrokerClient+Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5AA6A31D63B999D7755186 /* BrokerClient+Backup.swift */; };
@@ -296,6 +302,12 @@
 		8BEDB1E98EDBC48F6BDEE68A /* BrokerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/BrokerClient.swift"; sourceTree = "<group>"; };
 		3013215764F59FA0AB0E263D /* BrokerClient+Transport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/BrokerClient+Transport.swift"; sourceTree = "<group>"; };
 		7892BE725082DF7EE0051407 /* BrokerClient+Responses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/BrokerClient+Responses.swift"; sourceTree = "<group>"; };
+		1AEBFBE939E7B6685CD06538 /* PrivateBrowserOfferSignature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault/Core/PrivateBrowserOfferSignature.swift; sourceTree = "<group>"; };
+		CC62DEB1BC75F0403F7B6EBB /* ProtectedBrowserSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault/Screens/ProtectedBrowserSection.swift; sourceTree = "<group>"; };
+		D8B45F692FED5631CDBF9E87 /* PhoneSignInBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault/App/PhoneSignInBrowser.swift; sourceTree = "<group>"; };
+		BF5D8B86C0CC19BF72F8E8DB /* VaultModel+PhoneSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Model/VaultModel+PhoneSignIn.swift"; sourceTree = "<group>"; };
+		4EE4C540E344E649CE40B761 /* BrokerClient+PhoneBind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/BrokerClient+PhoneBind.swift"; sourceTree = "<group>"; };
+		14B390DACC409E2B55F6D06F /* PhoneSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault/Core/PhoneSignIn.swift; sourceTree = "<group>"; };
 		EA0DB14D9AB2BB01E970C2F0 /* BrokerClient+Operations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/BrokerClient+Operations.swift"; sourceTree = "<group>"; };
 		1B3E66823EDD8F521E3BB21E /* BrokerClient+Decision.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/BrokerClient+Decision.swift"; sourceTree = "<group>"; };
 		FF5AA6A31D63B999D7755186 /* BrokerClient+Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/BrokerClient+Backup.swift"; sourceTree = "<group>"; };
@@ -507,6 +519,12 @@
 				8BEDB1E98EDBC48F6BDEE68A /* BrokerClient.swift */,
 				3013215764F59FA0AB0E263D /* BrokerClient+Transport.swift */,
 				7892BE725082DF7EE0051407 /* BrokerClient+Responses.swift */,
+				1AEBFBE939E7B6685CD06538 /* PrivateBrowserOfferSignature.swift */,
+				CC62DEB1BC75F0403F7B6EBB /* ProtectedBrowserSection.swift */,
+				D8B45F692FED5631CDBF9E87 /* PhoneSignInBrowser.swift */,
+				BF5D8B86C0CC19BF72F8E8DB /* VaultModel+PhoneSignIn.swift */,
+				4EE4C540E344E649CE40B761 /* BrokerClient+PhoneBind.swift */,
+				14B390DACC409E2B55F6D06F /* PhoneSignIn.swift */,
 				EA0DB14D9AB2BB01E970C2F0 /* BrokerClient+Operations.swift */,
 				1B3E66823EDD8F521E3BB21E /* BrokerClient+Decision.swift */,
 				FF5AA6A31D63B999D7755186 /* BrokerClient+Backup.swift */,
@@ -787,6 +805,12 @@
 				866DAD28018699199E068CBE /* BrokerClient.swift in Sources */,
 				58DBA4C7C573BB11D9DF5B76 /* BrokerClient+Transport.swift in Sources */,
 				8A68F5DD1B05CA08D4D93BC9 /* BrokerClient+Responses.swift in Sources */,
+				D3F165D74612815D9CC659B4 /* PrivateBrowserOfferSignature.swift in Sources */,
+				A10ECEBC7928ED30A864B5C9 /* ProtectedBrowserSection.swift in Sources */,
+				307C3000F8790C789E660583 /* PhoneSignInBrowser.swift in Sources */,
+				314C92908BCECC7238D8A1EE /* VaultModel+PhoneSignIn.swift in Sources */,
+				703D5C0A4ECE4C3F04BF2C98 /* BrokerClient+PhoneBind.swift in Sources */,
+				927046D6501F2ECAE39639A3 /* PhoneSignIn.swift in Sources */,
 				0FB3188F1C37C238C3BF44FA /* BrokerClient+Operations.swift in Sources */,
 				5592A44EAC89BDE904F5BA10 /* BrokerClient+Decision.swift in Sources */,
 				3A2347ABE73231A7E040F997 /* BrokerClient+Backup.swift in Sources */,

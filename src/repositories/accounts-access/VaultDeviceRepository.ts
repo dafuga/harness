@@ -30,9 +30,12 @@ export class VaultDeviceRepository {
 		private readonly seal = new VaultSealAdapter(),
 		private readonly now: () => number = Date.now
 	) {
-		for (const device of devices) {
-			this.pins.set(device.id, { device, key: seal.signingKey(device.signingKey) });
-		}
+		for (const device of devices) this.enroll(device);
+	}
+
+	/** Pins a phone the executor has verified, replacing any pin held under the same id. */
+	enroll(device: VaultDevice): void {
+		this.pins.set(device.id, { device, key: this.seal.signingKey(device.signingKey) });
 	}
 
 	issue(deviceId: string): VaultChallenge {
