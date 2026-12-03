@@ -1,0 +1,81 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-6GH08p/source
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts (5 tests | 1 failed) 11988ms
+   ✓ the guard of the look facts > a plan element the artboard draws elsewhere stops the build before any part work  3007ms
+   × the guard of the look facts > a plan that saved its own render is read from that file at that size 2736ms
+     → expected { …(3) } to deeply equal { …(4) }
+   ✓ the guard of the design pictures > a part without its design picture stops the build before any part work  1132ms
+   ✓ the style facts of a build, read from the approved artboard > the style each element draws is fixed with the rows and told to the worker  2490ms
+   ✓ the picture facts of a build, fixed with the rows > the size the design was measured at and the crop of each part are fixed with the rows  2617ms
+ ❯ test/commands/build-command/build-judge-measure.e2e.test.ts (2 tests | 2 failed) 3260ms
+   × the drift check measures the artboard as the plan did > a pill label stored with the box of its pill has not moved 1812ms
+     → The design's look could not be read for 3 of 3 parts of HubListDetailPage (HubListDetailPage, Nav item, Paused badge): t1 is at 20,20 87x25 in the plan and at 49,25 41x15 in the approved artboard as it renders now, and 1 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubListDetailPage) and build again.
+   × the drift check measures the artboard as the plan did > a plan numbered by a scheme this build does not know is refused, not called moved 1443ms
+     → expected [Function] to throw error including 'The plan numbers and measures its ele…' but got 'The design\'s look could not be read …'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-look.e2e.test.ts > the guard of the look facts > a plan that saved its own render is read from that file at that size
+AssertionError: expected { …(3) } to deeply equal { …(4) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "blob": "a7b26798100e76834a6cd98e3c71dbe5b8ed2e7f",[22m
+[2m    "elements": 9,[22m
+[32m-   "scheme": "body-document-order",[39m
+[2m    "viewport": {[22m
+[2m      "height": 700,[22m
+[2m      "width": 1000,[22m
+[2m    },[22m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts:84:22
+     82|   const blob = String(execFileSync('git', show, { cwd: workspace.root …
+     83|   const viewport = { width: 1000, height: 700 };
+     84|   expect(fixed.read).toEqual({ blob, viewport, elements: 9, scheme: 'b…
+       |                      ^
+     85|   // A render saved from another version of the design proves nothing …
+     86|   const record = join(workspace.root, realPlanFolder, 'artboard-render…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/commands/build-command/build-judge-measure.e2e.test.ts > the drift check measures the artboard as the plan did > a pill label stored with the box of its pill has not moved
+ExpectedCliError: The design's look could not be read for 3 of 3 parts of HubListDetailPage (HubListDetailPage, Nav item, Paused badge): t1 is at 20,20 87x25 in the plan and at 49,25 41x15 in the approved artboard as it renders now, and 1 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubListDetailPage) and build again.
+ ❯ fixBuildJudge src/commands/development-tooling/build-command/buildJudge.ts:101:19
+     99|  if (block) throw new ExpectedCliError(block);
+    100|  if (mockTaskRunner([], env)) return undefined;
+    101|  // At the phone size the page is the phone artboard, read whole; each…
+       |                   ^
+    102|  // of that artboard and is judged on it before the page.
+    103|  const phoned = withPhone(
+ ❯ PerformanceProfileService.observeAsync src/services/verification-evidence/PerformanceProfileService.ts:70:18
+ ❯ test/commands/build-command/build-judge-measure.e2e.test.ts:37:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/commands/build-command/build-judge-measure.e2e.test.ts > the drift check measures the artboard as the plan did > a plan numbered by a scheme this build does not know is refused, not called moved
+AssertionError: expected [Function] to throw error including 'The plan numbers and measures its ele…' but got 'The design\'s look could not be read …'
+
+Expected: [32m"The [7mplan numbers and measures its elements by a scheme this build does not know (dialog-order, not body-document-order)[27m"[39m
+Received: [31m"The [7mdesign's look could not be read for 3 of 3 parts of HubListDetailPage (HubListDetailPage, Nav item, Paused badge): t1 is at 20,20 87x25 in the plan and at 49,25 41x15 in the approved artboard as it renders now, and 1 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubListDetailPage) and build again.[27m"[39m
+
+ ❯ test/commands/build-command/build-judge-measure.e2e.test.ts:57:3
+     55|   const saved = JSON.parse(readFileSync(record, 'utf8')) as object;
+     56|   writeFileSync(record, JSON.stringify({ ...saved, elementIdScheme: 'd…
+     57|   await expect(fixBuildJudge(workspace.root, plan, env)).rejects.toThr…
+       |   ^
+     58|    'The plan numbers and measures its elements by a scheme this build …
+     59|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 4 passed (7)
+   Start at  23:55:51
+   Duration  24.88s (transform 1.13s, setup 370ms, collect 2.58s, tests 15.25s, environment 0ms, prepare 113ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
