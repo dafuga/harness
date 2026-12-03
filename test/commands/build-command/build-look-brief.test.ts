@@ -82,7 +82,7 @@ describe('what a worker is told of the look the shared tester judges', () => {
 });
 
 describe('unread look elements in the worker brief', () => {
-	test('unread look elements are named in the brief so the worker matches the crop directly', () => {
+	test('unread look elements are named in the brief as a plan defect the worker cannot fix', () => {
 		const plain = [row('text', 'e77', 'To do')];
 		const moved = brief({
 			rows: plain,
@@ -92,7 +92,7 @@ describe('unread look elements in the worker brief', () => {
 			}
 		});
 		expect(moved).toContain(
-			'Look not read by script: look was not read by script for e50, e51 (e50 is at 10,20 107x21 in the plan and at 10,20 89x18 in the approved artboard as it renders now). Match the design crop image directly for those elements.'
+			'Look not read by script: look was not read by script for e50, e51 (e50 is at 10,20 107x21 in the plan and at 10,20 89x18 in the approved artboard as it renders now). The shared tester fails this part until the page is planned again: a plan defect, not something you can fix in the part.'
 		);
 		const cropMoved = brief({
 			rows: plain,

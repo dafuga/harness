@@ -6,6 +6,7 @@ import { fixBuildJudge } from '../../../src/commands/development-tooling/build-c
 import type { BuildRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
 import { planLookArtboard } from './partLookFixture';
+import { approveRealReplica } from './partReplicaFixture';
 import {
 	itemRowPlan,
 	partTesterWorkspace,
@@ -24,7 +25,14 @@ describe('fixing the judge of a build', () => {
 	test('rows are written by script, committed, hashed with the tester, and Chromium is started once', async () => {
 		workspace = await partTesterWorkspace();
 		const { root } = workspace;
-		const judge = await fixBuildJudge(root, itemRowPlan(), { ...env(), LD_LIBRARY_PATH: libs });
+		const real = { ...env(), LD_LIBRARY_PATH: libs };
+		// This workspace records no approved design yet: no look can be read, so no rows are fixed.
+		await expect(fixBuildJudge(root, itemRowPlan(), real)).rejects.toThrow(
+			/^The design's look could not be read for any part of HubListDetailPage: No approved design is available for HubListDetailPage\..* no part work was started\. Re-plan the page \(harness plan page HubListDetailPage\) and build again\.$/
+		);
+		expect(existsSync(join(root, rows))).toBe(false);
+		approveRealReplica(root);
+		const judge = await fixBuildJudge(root, itemRowPlan(), real);
 		expect(judge).toEqual({
 			rows,
 			hash: await partTesterHash(root, rows),
@@ -33,9 +41,8 @@ describe('fixing the judge of a build', () => {
 		});
 		const fixed = JSON.parse(readFileSync(join(root, rows), 'utf8')) as BuildRows;
 		expect(fixed.parts.find((part) => part.part === 'Item row')?.rows).toHaveLength(5);
-		// This workspace records no approved design: the rows are fixed, the look is not judged.
-		expect(fixedRows().look).toContain('No approved design is available for HubListDetailPage');
-		expect(JSON.stringify(fixed.parts)).not.toMatch(/"(look|paints|surfaces|struck)"/);
+		expect(fixed.look).toBeUndefined();
+		expect(JSON.stringify(fixed)).not.toContain('"unread"');
 		const log = execFileSync('git', ['log', '-1', '--format=%s', '--', rows], { cwd: root });
 		expect(String(log).trim()).toBe('chore: fix the part rows of HubListDetailPage');
 		expect(existsSync(judge!.out)).toBe(true);
@@ -43,6 +50,7 @@ describe('fixing the judge of a build', () => {
 
 	test('a "used by" the design does not bear out is fixed with the rows as not required', async () => {
 		workspace = await partTesterWorkspace();
+		approveRealReplica(workspace.root);
 		const { run } = realPlanFiles();
 		const main = run.main.map((part) => ({ ...part, image: null }));
 		const plan = { ...itemRowPlan(), main, shared: run.shared };
@@ -54,6 +62,10 @@ describe('fixing the judge of a build', () => {
 		// The plan names To do list for Text action button; every link of that kind is drawn elsewhere.
 		expect(unshown).toEqual([['To do list', ['Text action button']]]);
 	}, 120_000);
+});
+
+describe('a build that gets no judge', () => {
+	afterEach(() => workspace?.remove());
 
 	test('a plan without a design tree, or a project without the tester, gets no judge', async () => {
 		workspace = await partTesterWorkspace();
@@ -69,6 +81,7 @@ describe('fixing the judge of a build', () => {
 
 	test('a computer that cannot start Chromium stops the build before any paid turn', async () => {
 		workspace = await partTesterWorkspace();
+		approveRealReplica(workspace.root);
 		const broken = { ...env(), HOME: join(workspace.root, 'no-browsers-here') };
 		await expect(fixBuildJudge(workspace.root, itemRowPlan(), broken)).rejects.toThrow(
 			'The shared part tester cannot run on this computer.'

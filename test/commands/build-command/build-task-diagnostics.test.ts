@@ -13,9 +13,10 @@ const everyPart = [...buildPlanFixture().main, ...buildPlanFixture().shared].map
 	(part) => part.name
 );
 
-function judged(outcome: object) {
+function judged(outcome: object, pill: Partial<BuildRows['parts'][number]> = {}) {
 	const plan = buildPlanFixture();
-	const fixed: BuildRows = { parts: everyPart.map((part) => ({ part, rows: [] })), page: [] };
+	const parts = everyPart.map((part) => ({ part, rows: [], ...(part === 'Pill' ? pill : {}) }));
+	const fixed: BuildRows = { parts, page: [] };
 	const fake = fakePorts(outcome);
 	const landed = fake.ports.source;
 	fake.ports.judge = async () => judge;
@@ -64,6 +65,29 @@ describe('build failure diagnostics', () => {
 			cause: 'auth',
 			costUsd: 0
 		});
+	});
+});
+
+describe('rows fixed with a look that was not read', () => {
+	test('queue no part task: no worker is paid for a plan defect', async () => {
+		// Build #1 (HubScheduledDialog, plan run-Gg8bGp): every part's look was unread, every
+		// worker was paid, and 12 of 14 parts passed on a note.
+		const why =
+			'e4 is at 945,22 164x26 in the plan and at 12,18 195x24 in the approved artboard as it renders now';
+		const { fake, run } = judged({}, { unread: { ids: ['e4'], crop: true, why } });
+		const receipt = await run();
+		expect(receipt.status).toBe('build-blocked');
+		expect(fake.calls.filter((call) => /^(add|work) /.test(call))).toEqual([]);
+		// Pill's look is the unread one; no other part of the plan is started beside it either.
+		const first = receipt.taskBuild!.parts.filter((part) => part.stages.length);
+		expect(first.length).toBeGreaterThan(1);
+		for (const part of first)
+			expect(part.stages).toMatchObject([
+				{
+					...{ stage: 'contracts', result: 'fail', cause: 'contract' },
+					detail: `The design's look could not be read for 1 of 5 parts of HubListsPage (Pill): ${why}. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubListsPage) and build again.`
+				}
+			]);
 	});
 });
 

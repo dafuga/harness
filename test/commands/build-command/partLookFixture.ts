@@ -105,3 +105,24 @@ export async function planLookArtboard(
 		shared: sheet.shared.map(([name, usedBy]) => part(name, [usedBy]))
 	};
 }
+
+/**
+ * Save the render a plan measured, as the plan does: the exact markup and viewport in its run
+ * folder, and the element tree read from them on this computer.
+ */
+export async function savePlanRender(
+	root: string,
+	html: string,
+	viewport: { width: number; height: number }
+) {
+	const folder = join(root, realPlanFolder);
+	const elements = await inspectPlanBoard(root, html, async (board) => {
+		await board.setViewportSize(viewport);
+		return renderedCropBoxes(board);
+	});
+	const blob = String(execFileSync('git', ['rev-parse', `HEAD:${artboard}`], { cwd: root })).trim();
+	const render = { html: 'artboard-0.html', blob, viewport };
+	writeFileSync(join(folder, 'artboard-0.html'), html);
+	writeFileSync(join(folder, 'artboard-render.json'), JSON.stringify(render));
+	writeFileSync(join(folder, 'elements.json'), JSON.stringify(elements));
+}
