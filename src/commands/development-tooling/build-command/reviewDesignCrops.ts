@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import { proposeDesignPlan } from './designPlanProposal';
-import { modelPictures } from './designPlanPictures';
+import { enlargedNote, modelPictures } from './designPlanPictures';
 import { hasVisibleDetail } from './designCropSheet';
 import { cropContents, cropCuts, cropProblem, reviewPrompt } from './designCropFacts';
 import { allNames, named, selectElements } from './selectDesignCrops';
@@ -40,11 +40,14 @@ async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 	const stage = 'vision-check-' + pass.index + '-' + offset;
 	const pictures = rows.map((r) => r.picture);
 	const images = await modelPictures(c.page, pictures, c.session.run, stage);
-	const labels = rows.map(({ name, description, boxes }) => ({
+	const labels = rows.map(({ name, description, boxes }, i) => ({
 		name,
 		description,
-		contains: cropContents(c.elements, boxes)
+		contains: cropContents(c.elements, boxes),
+		enlarged: images[i].enlarged
 	}));
+	const enlarged = labels.find((label) => label.enlarged)?.enlarged;
+	const notes = enlarged ? [enlargedNote(enlarged)] : [];
 	const response = await proposeDesignPlan(
 		c.session,
 		{
@@ -52,7 +55,7 @@ async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 			rung: pass.rung,
 			schema: findings,
 			images: images.map((i) => i.bytes),
-			prompt: [reviewPrompt, 'Rows: ' + JSON.stringify(labels)].join('\n')
+			prompt: [reviewPrompt, ...notes, 'Rows: ' + JSON.stringify(labels)].join('\n')
 		},
 		(r, last) => {
 			if (!last) allNames(r.items, rows);
