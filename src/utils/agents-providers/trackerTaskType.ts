@@ -8,7 +8,11 @@ import {
 	sizeOf,
 	trackerTaskRoute
 } from './classifyTrackerTask';
-import type { TrackerModelItem, TrackerTaskType } from './classifyTrackerTask.types';
+import type {
+	TrackerCoordinatorItem,
+	TrackerModelItem,
+	TrackerTaskType
+} from './classifyTrackerTask.types';
 
 export const trackerTaskTypes = [
 	'coordinator',
@@ -53,9 +57,7 @@ export function isTrackerTaskType(value: unknown): value is TrackerTaskType {
 }
 
 /** True when an item is explicitly or implicitly a retired coordinator/orchestrator session. */
-export function isCoordinatorTask(
-	item: Omit<TrackerModelItem, 'sensitive'> & { sensitive?: unknown }
-): boolean {
+export function isCoordinatorTask(item: TrackerCoordinatorItem): boolean {
 	return trackerTaskType({ ...item, sensitive: Boolean(item.sensitive) }) === 'coordinator';
 }
 

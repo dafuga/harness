@@ -30,7 +30,11 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "ConfiguredAgentError",
+				"type": "thrown"
+			},
+			{
+				"name": "SlackVaultBindingUnavailableError",
 				"type": "thrown"
 			},
 			{
@@ -99,6 +103,16 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-agent-channel-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-configured-agent-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-slack-vault-binding-unavailable-error",
 			"via": "import",
 			"origin": "derived"
 		}

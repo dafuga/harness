@@ -8,7 +8,7 @@ import {
 } from '../../../../../../src/utils/projects-sessions/personalMockGuard';
 import { hubHttpFailure } from '../[...path]/hub-api-controller/hubHttp';
 import { readOverviewText } from '../tracker-overview/trackerOverviewBody';
-import type { PersonalApiDeps } from './personalApiHandlers.types';
+import type { PersonalApiDeps, PersonalPrivateEnv } from './personalApiHandlers.types';
 
 export type { PersonalApiDeps };
 
@@ -76,7 +76,7 @@ export function sharedPersonalMockStore(): PersonalMockStore {
  * A refused production request gets null, so the live path or a 503 handles it.
  */
 export function personalStoreFor(
-	privateEnv: Record<string, unknown>,
+	privateEnv: PersonalPrivateEnv,
 	host: string
 ): PersonalMockStore | null {
 	const env = Object.fromEntries(

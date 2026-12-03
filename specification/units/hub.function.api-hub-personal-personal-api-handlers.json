@@ -18,7 +18,8 @@
 			"personalStoreFor",
 			"servePersonal",
 			"serveMockOutgoingDrafts",
-			"PersonalApiDeps"
+			"PersonalApiDeps",
+			"PersonalPrivateEnv"
 		]
 	},
 	"contract": {
@@ -26,7 +27,7 @@
 		"inputs": [
 			{
 				"name": "personalStoreFor.privateEnv",
-				"type": "Record<string, unknown>",
+				"type": "PersonalPrivateEnv",
 				"required": true
 			},
 			{
@@ -118,7 +119,7 @@
 				"inputs": [
 					{
 						"name": "personalStoreFor.privateEnv",
-						"type": "Record<string, unknown>",
+						"type": "PersonalPrivateEnv",
 						"required": true
 					},
 					{

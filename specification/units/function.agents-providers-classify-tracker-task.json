@@ -29,6 +29,8 @@
 			"TrackerTaskSize",
 			"TrackerTaskRoute",
 			"TrackerTaskType",
+			"TrackerSensitiveFlag",
+			"TrackerCoordinatorItem",
 			"trackerTaskTypes",
 			"coordinatorRetiredReason",
 			"isTrackerTaskType",
@@ -125,7 +127,7 @@
 			},
 			{
 				"name": "isCoordinatorTask.item",
-				"type": "Omit<TrackerModelItem, 'sensitive'> & { sensitive?: unknown }",
+				"type": "TrackerCoordinatorItem",
 				"required": true
 			},
 			{
@@ -432,7 +434,7 @@
 				"inputs": [
 					{
 						"name": "isCoordinatorTask.item",
-						"type": "Omit<TrackerModelItem, 'sensitive'> & { sensitive?: unknown }",
+						"type": "TrackerCoordinatorItem",
 						"required": true
 					}
 				],

@@ -73,7 +73,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "AgentChannelLeaseExpiredError",
 				"type": "thrown"
 			},
 			{
@@ -219,6 +219,11 @@
 		},
 		{
 			"unit": "service.agents-providers-agent-channel-host-service-tracker-agent-channel-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel-lease-expired-error",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -1,4 +1,6 @@
 // @harness-uid u_xzyns7vjd2
+import { AgentChannelRoomChangedError } from './AgentChannelRoomChangedError';
+import { AgentChannelSetupUnavailableError } from './AgentChannelSetupUnavailableError';
 import type { AgentChannelChoice, AgentChannelChoices } from './agentChannelSetup.types';
 
 export async function readAgentChannels(agentId: string, signal: AbortSignal) {
@@ -25,7 +27,9 @@ async function requestAgentChannels(
 		signal
 	});
 	if (response.status === 409)
-		throw new Error('The room assignment changed. Close and reopen to refresh.');
-	if (!response.ok) throw new Error('Channel setup is unavailable.');
+		throw new AgentChannelRoomChangedError(
+			'The room assignment changed. Close and reopen to refresh.'
+		);
+	if (!response.ok) throw new AgentChannelSetupUnavailableError('Channel setup is unavailable.');
 	return (await response.json()) as AgentChannelChoices;
 }

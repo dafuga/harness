@@ -63,7 +63,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "TrackerChildItemMissingError",
 				"type": "thrown"
 			}
 		],
@@ -142,6 +142,11 @@
 		},
 		{
 			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-tracker-child-item-missing-error",
 			"via": "import",
 			"origin": "derived"
 		}

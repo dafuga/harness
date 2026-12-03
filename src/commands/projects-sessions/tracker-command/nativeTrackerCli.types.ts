@@ -11,7 +11,7 @@ import type {
 	TrackerPlanning,
 	TrackerStage
 } from '../../../utils/projects-sessions/trackerPlanning.types';
-import type { trackerRunReport } from '../../../utils/agents-providers/trackerRunReport';
+import type { TrackerRunReportRow } from '../../../utils/agents-providers/trackerRunReport.types';
 
 /** The error body of a refused native request. */
 export interface NativeTrackerRefusal {
@@ -167,7 +167,7 @@ export interface NativeTrackerListedRun extends TrackerListedRun {
 
 export interface NativeTrackerRunReport {
 	ladder: string[];
-	rows: ReturnType<typeof trackerRunReport>;
+	rows: TrackerRunReportRow[];
 }
 
 export interface NativeTrackerPick {

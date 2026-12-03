@@ -270,13 +270,8 @@
 				"required": true
 			},
 			{
-				"name": "writeTrackerForYou.store",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "writeTrackerForYou.items",
-				"type": "unknown",
+				"name": "writeTrackerForYou.ports",
+				"type": "TrackerLocalApiDependencies",
 				"required": true
 			},
 			{
@@ -1036,13 +1031,8 @@
 						"required": true
 					},
 					{
-						"name": "writeTrackerForYou.store",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "writeTrackerForYou.items",
-						"type": "unknown",
+						"name": "writeTrackerForYou.ports",
+						"type": "TrackerLocalApiDependencies",
 						"required": true
 					}
 				],

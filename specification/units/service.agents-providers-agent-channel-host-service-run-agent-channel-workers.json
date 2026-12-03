@@ -9,9 +9,10 @@
 	"status": "active",
 	"owns": {
 		"source": [
-			"src/services/agents-providers/agent-channel-host-service/runAgentChannelWorkers.ts"
+			"src/services/agents-providers/agent-channel-host-service/runAgentChannelWorkers.ts",
+			"src/services/agents-providers/agent-channel-host-service/runAgentChannelWorkers.types.ts"
 		],
-		"symbols": ["runAgentChannelWorkers"]
+		"symbols": ["runAgentChannelWorkers", "AgentChannelWorker"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -28,7 +29,7 @@
 			},
 			{
 				"name": "runAgentChannelWorkers.workers",
-				"type": "readonly ((signal: AbortSignal) => Promise<unknown>)[]",
+				"type": "readonly AgentChannelWorker[]",
 				"required": true
 			}
 		],
@@ -56,7 +57,7 @@
 					},
 					{
 						"name": "runAgentChannelWorkers.workers",
-						"type": "readonly ((signal: AbortSignal) => Promise<unknown>)[]",
+						"type": "readonly AgentChannelWorker[]",
 						"required": true
 					}
 				],

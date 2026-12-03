@@ -291,13 +291,8 @@
 				"required": true
 			},
 			{
-				"name": "formatRunReport.ladder",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "formatRunReport.rows",
-				"type": "unknown",
+				"name": "formatRunReport.report",
+				"type": "NativeTrackerRunReport",
 				"required": true
 			},
 			{
@@ -1435,13 +1430,8 @@
 				"name": "formatRunReport",
 				"inputs": [
 					{
-						"name": "formatRunReport.ladder",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "formatRunReport.rows",
-						"type": "unknown",
+						"name": "formatRunReport.report",
+						"type": "NativeTrackerRunReport",
 						"required": true
 					}
 				],

@@ -6,6 +6,7 @@ import { slotAlertKinds } from './trackerSlotInvariants';
 import { withSlotSummary } from './trackerSlotAlerts';
 import { trackerCosInboxKinds, trackerCosInboxRetention } from './trackerCosInbox';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
+import type { TrackerWatchdogLocalAlertOptions } from './trackerWatchdogLocalAlerts.types';
 
 const slotAlerts = new Set(['orphan', 'finished', ...slotAlertKinds]);
 const recoveryFailures = new Set(['recovery-failed', 'handoff-failed']);
@@ -13,19 +14,10 @@ const sessionAlerts = new Set(['idle', 'context', 'overdue', 'startup']);
 
 /** The watchdog's own open alerts that still apply, then the hub's stale dispatch alerts. */
 export function watchdogLocalAlerts(
-	{
-		store,
-		items,
-		now,
-		dispatchAlerts
-	}: {
-		store: TrackerPersistenceService;
-		items: TrackerItemReadRepository;
-		now: () => number;
-		dispatchAlerts?(): readonly TrackerWatchdogAlert[];
-	},
+	options: TrackerWatchdogLocalAlertOptions,
 	liveSessions: () => ReadonlySet<string>
 ) {
+	const { store, items, now, dispatchAlerts } = options;
 	return () => [...localAlerts(store, items, now(), liveSessions()), ...(dispatchAlerts?.() ?? [])];
 }
 

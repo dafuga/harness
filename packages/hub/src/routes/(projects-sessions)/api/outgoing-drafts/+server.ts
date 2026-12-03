@@ -1,4 +1,5 @@
 // @harness-uid u_n6dmwj3gpk
+import type { PersonalPrivateEnv } from '../../../api/hub-personal/personalApiHandlers.types';
 import { env } from '$env/dynamic/private';
 import type { RequestHandler } from './$types';
 import { hubEnvConfig } from '../../../../configs/development-tooling/hubEnvConfig';
@@ -15,7 +16,7 @@ const handler: RequestHandler = ({ request, platform, url }) => {
 	const config = hubEnvConfig(privateEnv);
 	const ownerId = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID;
 	const sessions = overviewSessions(config);
-	const store = personalStoreFor(privateEnv, url.hostname);
+	const store = personalStoreFor(privateEnv as PersonalPrivateEnv, url.hostname);
 	if (store) return serveMockOutgoingDrafts(request, { ownerId, sessions, store });
 	return serveOutgoingDrafts(request, {
 		ownerId,

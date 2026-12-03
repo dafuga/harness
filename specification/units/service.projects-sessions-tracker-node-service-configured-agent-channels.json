@@ -8,8 +8,11 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["src/services/projects-sessions/tracker-node-service/configuredAgentChannels.ts"],
-		"symbols": ["configuredAgentChannels", "parseAgentChannelSettings"]
+		"source": [
+			"src/services/projects-sessions/tracker-node-service/configuredAgentChannels.ts",
+			"src/services/projects-sessions/tracker-node-service/configuredAgentChannels.types.ts"
+		],
+		"symbols": ["configuredAgentChannels", "parseAgentChannelSettings", "AgentChannelSettingsInput"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -26,7 +29,7 @@
 			},
 			{
 				"name": "parseAgentChannelSettings.value",
-				"type": "unknown",
+				"type": "AgentChannelSettingsInput",
 				"required": true
 			},
 			{
@@ -47,7 +50,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "TrackerTaskBindingUnavailableError",
 				"type": "thrown"
 			},
 			{
@@ -85,7 +88,7 @@
 				"inputs": [
 					{
 						"name": "parseAgentChannelSettings.value",
-						"type": "unknown",
+						"type": "AgentChannelSettingsInput",
 						"required": true
 					},
 					{
@@ -139,6 +142,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-live-agent-channel-ports",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-tracker-task-binding-unavailable-error",
 			"via": "import",
 			"origin": "derived"
 		}

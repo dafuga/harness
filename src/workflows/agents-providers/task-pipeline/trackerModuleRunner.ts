@@ -7,6 +7,7 @@ import type {
 	ModuleExecutionResult,
 	TrackerShowPayload
 } from './taskPipeline.types';
+import { TrackerChildItemMissingError } from './TrackerChildItemMissingError';
 
 const execFileAsync = promisify(execFile);
 
@@ -72,7 +73,8 @@ async function createAndLaunchChild(
 	const { stdout } = await execFileAsync('tracker', addArgs, { cwd: root, timeout: 30_000 });
 	const created = JSON.parse(stdout) as { id?: string; item?: { id?: string } };
 	const childId = created.id ?? created.item?.id;
-	if (!childId) throw new Error('tracker add did not return a child item id');
+	if (!childId)
+		throw new TrackerChildItemMissingError('tracker add did not return a child item id');
 	await execFileAsync(
 		'tracker',
 		[

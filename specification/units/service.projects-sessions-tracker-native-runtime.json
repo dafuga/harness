@@ -166,6 +166,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogLocalAlerts.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogLocalAlerts.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPeer.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.types.ts",
@@ -331,6 +332,7 @@
 			"occupiedHostSlots",
 			"occupiedHostRuns",
 			"TrackerOccupiedRun",
+			"TrackerNucPermit",
 			"formatTrackerHostBrief",
 			"trackerHostRules",
 			"trackerLaunchContext",
@@ -550,6 +552,8 @@
 			"TrackerHandoffAttempt",
 			"TrackerHardStopHost",
 			"watchdogLocalAlerts",
+			"TrackerDispatchAlerts",
+			"TrackerWatchdogLocalAlertOptions",
 			"readTrackerWatchdogPeer",
 			"trackerWatchdogPort",
 			"TrackerWatchdogPort",
@@ -1179,13 +1183,8 @@
 				"required": true
 			},
 			{
-				"name": "isTimeCriticalAlert.kind",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "isTimeCriticalAlert.reason",
-				"type": "unknown",
+				"name": "isTimeCriticalAlert.alert",
+				"type": "TrackerWatchdogAlert",
 				"required": true
 			},
 			{
@@ -1592,7 +1591,7 @@
 			},
 			{
 				"name": "trackerHostAdmission.nucPermit",
-				"type": "unknown",
+				"type": "TrackerNucPermit",
 				"required": false
 			},
 			{
@@ -3555,23 +3554,8 @@
 				"required": true
 			},
 			{
-				"name": "watchdogLocalAlerts.store",
-				"type": "TrackerPersistenceService",
-				"required": true
-			},
-			{
-				"name": "watchdogLocalAlerts.items",
-				"type": "TrackerItemReadRepository",
-				"required": true
-			},
-			{
-				"name": "watchdogLocalAlerts.now",
-				"type": "() => number",
-				"required": true
-			},
-			{
-				"name": "watchdogLocalAlerts.dispatchAlerts",
-				"type": "unknown",
+				"name": "watchdogLocalAlerts.options",
+				"type": "TrackerWatchdogLocalAlertOptions",
 				"required": true
 			},
 			{
@@ -5181,13 +5165,8 @@
 				"name": "isTimeCriticalAlert",
 				"inputs": [
 					{
-						"name": "isTimeCriticalAlert.kind",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "isTimeCriticalAlert.reason",
-						"type": "unknown",
+						"name": "isTimeCriticalAlert.alert",
+						"type": "TrackerWatchdogAlert",
 						"required": true
 					}
 				],
@@ -6038,7 +6017,7 @@
 					},
 					{
 						"name": "trackerHostAdmission.nucPermit",
-						"type": "unknown",
+						"type": "TrackerNucPermit",
 						"required": false
 					},
 					{
@@ -9899,23 +9878,8 @@
 				"name": "watchdogLocalAlerts",
 				"inputs": [
 					{
-						"name": "watchdogLocalAlerts.store",
-						"type": "TrackerPersistenceService",
-						"required": true
-					},
-					{
-						"name": "watchdogLocalAlerts.items",
-						"type": "TrackerItemReadRepository",
-						"required": true
-					},
-					{
-						"name": "watchdogLocalAlerts.now",
-						"type": "() => number",
-						"required": true
-					},
-					{
-						"name": "watchdogLocalAlerts.dispatchAlerts",
-						"type": "unknown",
+						"name": "watchdogLocalAlerts.options",
+						"type": "TrackerWatchdogLocalAlertOptions",
 						"required": true
 					},
 					{
