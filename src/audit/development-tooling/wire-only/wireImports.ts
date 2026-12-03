@@ -6,20 +6,21 @@ import type { WireTarget } from './auditWireOnly.types';
 /** Read static bindings for composition and reject alternate ways of loading a dependency. */
 export function wireImports(target: WireTarget, script: AST.Script | null) {
 	const names = new Set<string>();
-	const rejected = dependencyLoads(script?.content);
+	if (!script) return { names, rejected: [] };
+	const rejected = dependencyLoads(script.content);
 	const origin = posix.dirname(target.target);
 	const allowed = new Set(
 		target.catalog.map((unit) => unit.import || relativeSpecifier(origin, unit.source))
 	);
-	for (const node of script?.content.body ?? []) {
+	for (const node of script.content.body) {
 		if (node.type === 'ImportDeclaration') {
 			const specifier = String(node.source.value);
 			const binding = node.specifiers.find((entry) => entry.type === 'ImportDefaultSpecifier');
 			if (allowed.has(specifier) && binding) names.add(binding.local.name);
 			else rejected.push(specifier);
-		}
-		if ('source' in node && node.type !== 'ImportDeclaration' && node.source)
+		} else if ('source' in node && node.source) {
 			rejected.push(String(node.source.value));
+		}
 	}
 	return { names, rejected };
 }
