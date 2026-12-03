@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/d945e84f5cd7341b263cb7573b47e6da9e7ece33d5b72c310e843c210774d3e6/tmp-m3/harness-snapshot-j1zCq2/source
+
+ ✓ test/commands/build-command/build-task-change.test.ts (5 tests) 43ms
+ ✓ test/commands/build-command/build-task-order.test.ts (5 tests) 18ms
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  12:23:54
+   Duration  10.15s (transform 467ms, setup 596ms, collect 318ms, tests 61ms, environment 0ms, prepare 163ms)
+
