@@ -13,7 +13,11 @@ const fixedRows = () =>
 	JSON.parse(readFileSync(join(workspace.root, rows), 'utf8')) as {
 		look?: string;
 		viewport?: object;
-		parts: { part: string; picture?: string; rows: { id: string; look?: object }[] }[];
+		parts: (Record<'picture' | 'unpictured', string | undefined> & {
+			part: string;
+			region?: object;
+			rows: { id: string; look?: object }[];
+		})[];
 	};
 const named = (fixed: ReturnType<typeof fixedRows>, name: string) =>
 	fixed.parts.find((part) => part.part === name)!;
@@ -69,7 +73,18 @@ describe('the guard of the look facts', () => {
 		// The fixture artboard declares 800x600.
 		expect(fixed.viewport).toEqual({ width: 800, height: 600 });
 		expect(named(fixed, card.name).picture).toBe('main-0.png');
-		// A crop the plan names but its folder does not hold is not fixed: nothing to hold against.
+		// A part without a held picture is marked: unproven, it can never pass.
+		expect(named(fixed, ends.name)).toMatchObject({
+			unpictured: 'the plan folder does not hold shared-0.png'
+		});
 		expect(named(fixed, ends.name).picture).toBeUndefined();
+		// The page has no box of its own: it is held against the artboard where its rows lie.
+		const tree = JSON.parse(
+			readFileSync(join(workspace.root, realPlanFolder, 'elements.json'), 'utf8')
+		);
+		expect(named(fixed, plan.main[0].name)).toMatchObject({
+			unpictured: 'the plan names no design crop for this part',
+			region: tree[0].rect
+		});
 	}, 120_000);
 });

@@ -1,0 +1,59 @@
+{
+	"name": "sbk6ze-proof-pixel-gaps",
+	"goal": "A part without a design picture never passes, the page is held against the artboard inside the region it draws, a changed crop changes the tester hash, and a crop this computer renders otherwise fails as the plan's defect.",
+	"createdAt": "2026-12-03T21:55:06.134Z",
+	"updatedAt": "2026-12-03T22:00:31.921Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T21:59:53.572Z",
+			"evidence": "After fb9592f4d a part whose plan names no crop is not picture-judged and passes; the page is held against the whole artboard, which also draws the app behind a dialog; a crop changed after the build fixed it keeps the tester hash; a crop cut on a computer with other fonts blames the built part. Expected: such a part fails as a plan defect, the page is judged in its own region, the hash covers crop bytes, and a crop this computer renders otherwise fails as the plan's defect."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:00:31.921Z",
+			"evidence": "part-tester-picture.e2e.test.ts judges one component badge with a crop beside its rows: no fixture part is marked as having no picture, no page kind is judged, no crop is changed under a fixed hash and the plan folder holds no saved artboard to render again. Reusable change: partPictureFixture.ts plans a dialog page over an app with the badge, saves artboard-0.html and artboard-render.json, and part-tester-picture-page.e2e.test.ts judges each case through partTesterCheck."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

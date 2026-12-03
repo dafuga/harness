@@ -8,8 +8,9 @@ import { realPlanFolder } from './partTesterFixture';
 export const proofView = { width: 800, height: 600 };
 
 /**
- * A small approved artboard: a count badge inside a selected tab, as run 153's Filter count
- * badge is. The badge is light yellow with a darker yellow border, a pill, 28x22 pixels.
+ * A small approved artboard, as run 153's HubScheduledDialog is: the app with a count badge
+ * inside a selected tab, and a dialog page drawn over its right side. The badge is light yellow
+ * with a darker yellow border, a pill, 28x22 pixels; the dialog is white, 300x600.
  */
 export const proofArtboard = `<!doctype html><html><head><meta name="artboard-size" content="800x600" />
 <style>
@@ -20,39 +21,64 @@ body { background: #f2f5fa; }
 	min-width: 28px; height: 22px; padding: 0 8px; border: 1px solid #e2c262; border-radius: 11px;
 	background: #f6e7b4; color: #6b4a00; font: 600 12px/1 sans-serif; letter-spacing: 0;
 	-webkit-font-smoothing: antialiased; }
-</style></head><body><div class="tab"><span class="count">6</span></div></body></html>`;
+.dialog { position: absolute; top: 0; right: 0; box-sizing: border-box; width: 300px; height: 600px;
+	padding: 24px; border-left: 1px solid #cfd6e0; background: #fafcfe; color: #1a2330;
+	letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+.dialog h2 { margin: 0 0 8px; padding: 0; font: 600 18px/24px sans-serif; }
+.dialog p { margin: 0; padding: 0; font: 400 14px/20px sans-serif; color: #6f7683; }
+</style></head><body><div class="tab"><span class="count">6</span></div>
+<section class="dialog"><h2>Scheduled tasks</h2><p>6 upcoming</p></section></body></html>`;
 
-/** The fixture part built for that badge: plan part, file and kind. */
+/** The fixture parts built for that artboard: plan part, file and kind. */
 export const proofBadge = ['Proof badge', 'shared-primitives/ProofBadge.svelte', 'component'];
+export const proofPage = ['Proof page', 'shared-primitives/ProofPage.svelte', 'page'];
 
 /** The stem the badge's crop, report and pictures share. */
 export const proofStem = 'proof-badge';
 
+/** The plan's record of the exact render it measured, and that render: its saved artboard. */
+export function saveProofRender(root: string, html = proofArtboard) {
+	const plan = join(root, realPlanFolder);
+	const render = { html: 'artboard-0.html', image: 'artboard-0.png', viewport: proofView };
+	writeFileSync(join(plan, render.html), html);
+	writeFileSync(join(plan, 'artboard-render.json'), JSON.stringify(render));
+}
+
 /**
- * Plan the badge as the plan does on this computer: render the artboard at its declared size,
- * read the badge's box, cut its crop with four pixels of room and record where it was cut, then
- * fix the rows with the size the design was measured at. The same browser draws the design and
- * the built part, so the same fonts are in both pictures.
+ * Plan the artboard as the plan does on this computer: render it at its declared size, picture
+ * it whole, read the badge's box, cut its crop with four pixels of room and record where it was
+ * cut, then fix the rows with the size the design was measured at. The page is the dialog: its
+ * rows lie in that element, and its picture is the whole artboard. The same browser draws the
+ * design and the built parts, so the same fonts are in both pictures.
  */
 export async function planProofBadge(root: string) {
 	const room = 4;
-	const { box, id, crop } = await inspectPlanBoard(root, proofArtboard, async (board) => {
+	const seen = await inspectPlanBoard(root, proofArtboard, async (board) => {
 		await board.setViewportSize(proofView);
-		const badge = (await renderedCropBoxes(board)).find((element) => element.text === '6')!;
-		const { x, y, width, height } = badge.rect;
+		const elements = await renderedCropBoxes(board);
+		const find = (text: string) => elements.find((element) => element.text === text)!;
+		const { x, y, width, height } = find('6').rect;
 		const clip = { x: x - room, y: y - room, width: width + 2 * room, height: height + 2 * room };
-		return { box: badge.rect, id: badge.id, crop: await board.screenshot({ clip }) };
+		const dialog = elements.find((element) => element.tag === 'section')!;
+		const texts = [find('Scheduled tasks'), find('6 upcoming')];
+		const pictures = [await board.screenshot(), await board.screenshot({ clip })];
+		return { badge: find('6'), dialog, texts, pictures };
 	});
 	const plan = join(root, realPlanFolder);
+	const box = seen.badge.rect;
 	const cut = { file: `${proofStem}.png`, x: box.x - room, y: box.y - room };
-	writeFileSync(join(plan, cut.file), crop);
-	writeFileSync(join(plan, 'run.json'), JSON.stringify({ crops: [cut] }));
-	const row = { id, kind: 'text', value: '6', box };
-	const fixed = {
-		parts: [{ part: proofBadge[0], box, rows: [row] }],
-		page: [],
-		viewport: proofView
-	};
-	writeFileSync(join(plan, 'part-rows.json'), JSON.stringify(fixed));
+	writeFileSync(join(plan, 'artboard-0.png'), seen.pictures[0]);
+	writeFileSync(join(plan, cut.file), seen.pictures[1]);
+	const crops = [{ file: 'artboard-0.png', x: 0, y: 0 }, cut];
+	writeFileSync(join(plan, 'run.json'), JSON.stringify({ crops }));
+	const text = ({ id, text: value, rect }: (typeof seen.texts)[number]) =>
+		({ id, kind: 'text', value, box: rect }) as const;
+	const badge = { part: proofBadge[0], box, rows: [text(seen.badge)] };
+	const page = { part: proofPage[0], rows: seen.texts.map(text), region: seen.dialog.rect };
+	const parts = [badge, { ...page, picture: 'artboard-0.png' }];
+	writeFileSync(
+		join(plan, 'part-rows.json'),
+		JSON.stringify({ parts, page: [], viewport: proofView })
+	);
 	return box;
 }
