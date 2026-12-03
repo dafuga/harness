@@ -1,7 +1,7 @@
 // @harness-uid u_fy55qn2j57
 import type { TrackerStage } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
-import { isBlockedOnDaniel } from '../../../../../../src/utils/projects-sessions/trackerBlockedState';
-import type { TrackerBlockedState } from '../../../../../../src/utils/projects-sessions/trackerBlockedState.types';
+import { isBlockedOnDaniel } from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel';
+import type { TrackerBlockedState } from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel.types';
 
 import type {
 	ConfirmedWrite,

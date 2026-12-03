@@ -11,7 +11,7 @@ import type {
 import { trackerIsoTime } from './normalizeTrackerDue';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemInput } from './trackerItemInput';
-import { isBlockedOnWorkReason } from './trackerBlockedState';
+import { isBlockedOnWorkReason } from './isBlockedOnDaniel';
 import { trackerItemTransitions } from './trackerItemTransitions';
 
 export type {

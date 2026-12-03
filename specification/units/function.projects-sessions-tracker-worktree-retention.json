@@ -9,8 +9,8 @@
 	"status": "active",
 	"owns": {
 		"source": [
-			"src/utils/projects-sessions/trackerWorktreeRetention.ts",
-			"src/utils/projects-sessions/trackerWorktreeRetention.types.ts"
+			"src/utils/projects-sessions/trackerWorktreeHold.ts",
+			"src/utils/projects-sessions/trackerWorktreeHold.types.ts"
 		],
 		"symbols": [
 			"recreatableIgnoredPath",
@@ -138,11 +138,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "src/utils/projects-sessions/trackerWorktreeRetention.ts",
+		"entry": "src/utils/projects-sessions/trackerWorktreeHold.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "src/utils/projects-sessions/trackerWorktreeRetention.ts"
+				"entry": "src/utils/projects-sessions/trackerWorktreeHold.ts"
 			}
 		]
 	},
