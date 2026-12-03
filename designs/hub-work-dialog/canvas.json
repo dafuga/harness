@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubWorkDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Work in progress: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Work in progress: phone"
+		}
+	]
+}
