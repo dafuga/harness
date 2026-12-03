@@ -623,9 +623,7 @@
 				"name": "trackerBuildCall.answers",
 				"type": "number[]",
 				"required": false,
-				"default": [
-					0
-				],
+				"default": [0],
 				"description": "Exit codes accepted as an answer instead of a failure. Defaults to 0 only; a `tracker check` caller adds 5, which lists similar items."
 			},
 			{
@@ -3032,9 +3030,7 @@
 						"name": "trackerBuildCall.answers",
 						"type": "number[]",
 						"required": false,
-						"default": [
-							0
-						],
+						"default": [0],
 						"description": "Exit codes accepted as an answer instead of a failure. Defaults to 0 only; a `tracker check` caller adds 5, which lists similar items."
 					}
 				],
