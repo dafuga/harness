@@ -5,8 +5,6 @@ import { checkDesignPlan } from '../../src/commands/development-tooling/build-co
 import type { Saved } from './build-plan-instance-checks.types';
 import { createTempDirectory } from './temporary';
 
-type SharedRow = Saved['plan']['shared'][number] & { name?: string; usedBy?: string[] };
-
 /** Copies one part's picture box, image bytes, and element pick onto another part in a plan copy. */
 async function clonePicture(
 	run: string,
@@ -39,7 +37,7 @@ const restore = async (
 };
 const withUsedBy = (plan: Saved['plan'], part: string, usedBy: string[]): Saved['plan'] => ({
 	...plan,
-	shared: (plan.shared as SharedRow[]).map((s) => (s.name === part ? { ...s, usedBy } : s))
+	shared: plan.shared.map((s) => (s.name === part ? { ...s, usedBy } : s))
 });
 /**
  * The scripted plan check refuses duplicate pictures between two main sections, between two peer
