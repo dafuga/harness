@@ -60,7 +60,11 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "AgentChannelRoomChangedError",
+				"type": "thrown"
+			},
+			{
+				"name": "AgentChannelSetupUnavailableError",
 				"type": "thrown"
 			}
 		],
@@ -120,7 +124,18 @@
 		],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-agent-channel-room-changed-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-agent-channel-setup-unavailable-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "packages/reports/src/components/projects-sessions/hub-home/agentChannelSetup.ts",

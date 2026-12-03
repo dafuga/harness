@@ -1,7 +1,8 @@
 // @harness-uid u_r7qgepnoax
 import type { NativeTrackerRunReport } from './nativeTrackerCli.types';
 
-export function formatRunReport({ ladder, rows }: NativeTrackerRunReport): string {
+export function formatRunReport(report: NativeTrackerRunReport): string {
+	const { ladder, rows } = report;
 	if (!rows.length) return '(no finished runs yet)';
 	const order = (rung: string) => (ladder.includes(rung) ? ladder.indexOf(rung) : 99);
 	const sorted = [...rows].sort(

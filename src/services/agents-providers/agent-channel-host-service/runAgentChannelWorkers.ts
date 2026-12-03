@@ -1,16 +1,17 @@
 // @harness-uid u_artw43r5uj
 import { setTimeout as wait } from 'node:timers/promises';
+import type { AgentChannelWorker } from './runAgentChannelWorkers.types';
 
 export async function runAgentChannelWorkers(
 	signal: AbortSignal,
 	log: (message: string) => void,
-	workers: readonly ((signal: AbortSignal) => Promise<unknown>)[]
+	workers: readonly AgentChannelWorker[]
 ): Promise<void> {
 	await Promise.all(workers.map((worker) => restartChannelWorker(worker, signal, log)));
 }
 
 async function restartChannelWorker(
-	worker: (signal: AbortSignal) => Promise<unknown>,
+	worker: AgentChannelWorker,
 	signal: AbortSignal,
 	log: (message: string) => void
 ): Promise<void> {

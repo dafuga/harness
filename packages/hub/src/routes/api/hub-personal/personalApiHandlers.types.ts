@@ -10,3 +10,9 @@ export interface PersonalApiDeps {
 	/** When true on live Hub, returns a 200 live empty personal shell instead of 503. */
 	allowLiveFallback?: boolean;
 }
+
+/** Private environment values as the Hub reads them; only string values are used. */
+export type PersonalPrivateEnv = Record<
+	string,
+	string | number | boolean | object | null | undefined
+>;

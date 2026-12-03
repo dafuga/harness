@@ -10,6 +10,8 @@ import { PlatformAuditLogRepository } from '../../../../repositories/agents-prov
 import { PlatformAdapterRegistryService } from '../../../agents-providers/PlatformAdapterRegistryService';
 import type { AgentChannelHostPorts } from '../../../agents-providers/AgentChannelHostService.types';
 import type { AgentChannelConfig, SlackInstallation } from './agentChannelConfig.types';
+import { ConfiguredAgentError } from './ConfiguredAgentError';
+import { SlackVaultBindingUnavailableError } from './SlackVaultBindingUnavailableError';
 
 export function liveAgentChannelPorts(
 	config: AgentChannelConfig
@@ -47,13 +49,13 @@ export function liveAgentChannelPorts(
 		adapter: ({ platform, installationId }) => registry.resolve(platform, installationId),
 		answer: async (turn, signal) => {
 			const executable = drivers.get(turn.agentId);
-			if (!executable) throw new Error('Configured agent unavailable');
+			if (!executable) throw new ConfiguredAgentError('Configured agent unavailable');
 			const { id, conversationId, event } = turn;
 			const result = await runTrackerHostCommand(executable, [], signal, {
 				input: JSON.stringify({ id, conversationId, text: event.text }),
 				maxBuffer: 32768
 			});
-			if (result.code !== 0) throw new Error('Configured agent turn failed');
+			if (result.code !== 0) throw new ConfiguredAgentError('Configured agent turn failed');
 			return parseAgentAnswer(result.stdout);
 		}
 	};
@@ -89,7 +91,8 @@ function slackChannelAdapter(
 				const result = await runTrackerHostCommand(driver, [], AbortSignal.timeout(5000), {
 					maxBuffer: 8192
 				});
-				if (result.code !== 0) throw new Error('Slack Vault binding unavailable');
+				if (result.code !== 0)
+					throw new SlackVaultBindingUnavailableError('Slack Vault binding unavailable');
 				return use(result.stdout.trim());
 			}
 		}
@@ -104,7 +107,7 @@ function parseAgentAnswer(stdout: string): string {
 	} catch {
 		// The driver output is private and never included in the failure.
 	}
-	throw new Error('Configured agent returned an invalid answer');
+	throw new ConfiguredAgentError('Configured agent returned an invalid answer');
 }
 
 function required(value: string | undefined): string {

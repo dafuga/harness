@@ -7,17 +7,19 @@ import { agentChannelConfig } from './agent-channel-bindings/agentChannelConfig'
 import type { AgentChannelSource } from '../../agents-providers/AgentChannelService.types';
 import { fixtureAgentChannelPorts } from './agent-channel-bindings/fixtureAgentChannelPorts';
 import { liveAgentChannelPorts } from './agent-channel-bindings/liveAgentChannelPorts';
+import type { AgentChannelSettingsInput } from './configuredAgentChannels.types';
+import { TrackerTaskBindingUnavailableError } from './TrackerTaskBindingUnavailableError';
 
 export function configuredAgentChannels(
 	node: Pick<TrackerNodeConfig, 'role' | 'hostEffects'>,
 	path: string | undefined
 ): NativeAgentChannelOptions | undefined {
 	if (!path || node.role !== 'hub' || node.hostEffects?.mode === 'held') return undefined;
-	return parseAgentChannelSettings(readPrivateJson(path));
+	return parseAgentChannelSettings(readPrivateJson(path) as AgentChannelSettingsInput);
 }
 
 export function parseAgentChannelSettings(
-	value: unknown,
+	value: AgentChannelSettingsInput,
 	log: (message: string) => void = console.log
 ): NativeAgentChannelOptions {
 	const config = agentChannelConfig.parse(value);
@@ -35,7 +37,7 @@ export function parseAgentChannelSettings(
 		findBinding: async (query) => bindings.get(room(query)),
 		itemForAgent: async (agentId) => {
 			const agent = agents.get(agentId);
-			if (!agent) throw new Error('Tracker task binding unavailable');
+			if (!agent) throw new TrackerTaskBindingUnavailableError('Tracker task binding unavailable');
 			return agent.itemId;
 		},
 		log,

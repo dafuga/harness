@@ -12,9 +12,10 @@ const timeCriticalPattern =
 	/\b(?:approval (?:is )?live|live (?:on iphone|approval|phone approval)|face id approval|expires in \d+\s*(?:s|sec|second|m|min|minute)s?|time[- ]critical)\b/i;
 
 /** @pure Time-critical alerts (live phone approvals or --urgent) bypass batched watchdog delays. */
-export function isTimeCriticalAlert({ kind, reason }: TrackerWatchdogAlert): boolean {
+export function isTimeCriticalAlert(alert: TrackerWatchdogAlert): boolean {
 	return (
-		kind === urgentAlertKind || (trackerCosInboxKinds.has(kind) && timeCriticalPattern.test(reason))
+		alert.kind === urgentAlertKind ||
+		(trackerCosInboxKinds.has(alert.kind) && timeCriticalPattern.test(alert.reason))
 	);
 }
 

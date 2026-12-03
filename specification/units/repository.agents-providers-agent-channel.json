@@ -56,13 +56,8 @@
 				"required": true
 			},
 			{
-				"name": "AgentChannelRepository.saveAnswer.turn",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "AgentChannelRepository.saveAnswer.lease",
-				"type": "unknown",
+				"name": "AgentChannelRepository.saveAnswer.claimed",
+				"type": "ClaimedAgentChannelTurn",
 				"required": true
 			},
 			{
@@ -71,13 +66,8 @@
 				"required": true
 			},
 			{
-				"name": "AgentChannelRepository.wait.turn",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "AgentChannelRepository.wait.lease",
-				"type": "unknown",
+				"name": "AgentChannelRepository.wait.claimed",
+				"type": "ClaimedAgentChannelTurn",
 				"required": true
 			},
 			{
@@ -86,13 +76,8 @@
 				"required": true
 			},
 			{
-				"name": "AgentChannelRepository.finish.turn",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "AgentChannelRepository.finish.lease",
-				"type": "unknown",
+				"name": "AgentChannelRepository.finish.claimed",
+				"type": "ClaimedAgentChannelTurn",
 				"required": true
 			},
 			{
@@ -101,23 +86,13 @@
 				"required": true
 			},
 			{
-				"name": "AgentChannelRepository.reserveAuto.turn",
-				"type": "unknown",
+				"name": "AgentChannelRepository.reserveAuto.claimed",
+				"type": "ClaimedAgentChannelTurn",
 				"required": true
 			},
 			{
-				"name": "AgentChannelRepository.reserveAuto.lease",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "AgentChannelRepository.finishAuto.turn",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "AgentChannelRepository.finishAuto.lease",
-				"type": "unknown",
+				"name": "AgentChannelRepository.finishAuto.claimed",
+				"type": "ClaimedAgentChannelTurn",
 				"required": true
 			},
 			{
@@ -218,13 +193,8 @@
 				"name": "AgentChannelRepository.saveAnswer",
 				"inputs": [
 					{
-						"name": "AgentChannelRepository.saveAnswer.turn",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "AgentChannelRepository.saveAnswer.lease",
-						"type": "unknown",
+						"name": "AgentChannelRepository.saveAnswer.claimed",
+						"type": "ClaimedAgentChannelTurn",
 						"required": true
 					},
 					{
@@ -246,13 +216,8 @@
 				"name": "AgentChannelRepository.wait",
 				"inputs": [
 					{
-						"name": "AgentChannelRepository.wait.turn",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "AgentChannelRepository.wait.lease",
-						"type": "unknown",
+						"name": "AgentChannelRepository.wait.claimed",
+						"type": "ClaimedAgentChannelTurn",
 						"required": true
 					},
 					{
@@ -274,13 +239,8 @@
 				"name": "AgentChannelRepository.finish",
 				"inputs": [
 					{
-						"name": "AgentChannelRepository.finish.turn",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "AgentChannelRepository.finish.lease",
-						"type": "unknown",
+						"name": "AgentChannelRepository.finish.claimed",
+						"type": "ClaimedAgentChannelTurn",
 						"required": true
 					},
 					{
@@ -302,13 +262,8 @@
 				"name": "AgentChannelRepository.reserveAuto",
 				"inputs": [
 					{
-						"name": "AgentChannelRepository.reserveAuto.turn",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "AgentChannelRepository.reserveAuto.lease",
-						"type": "unknown",
+						"name": "AgentChannelRepository.reserveAuto.claimed",
+						"type": "ClaimedAgentChannelTurn",
 						"required": true
 					}
 				],
@@ -325,13 +280,8 @@
 				"name": "AgentChannelRepository.finishAuto",
 				"inputs": [
 					{
-						"name": "AgentChannelRepository.finishAuto.turn",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "AgentChannelRepository.finishAuto.lease",
-						"type": "unknown",
+						"name": "AgentChannelRepository.finishAuto.claimed",
+						"type": "ClaimedAgentChannelTurn",
 						"required": true
 					},
 					{

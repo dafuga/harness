@@ -9,16 +9,17 @@
 	"status": "active",
 	"owns": {
 		"source": [
-			"src/services/projects-sessions/tracker-native-runtime-service/agent-channel-management/agentChannelOwnerRequest.ts"
+			"src/services/projects-sessions/tracker-native-runtime-service/agent-channel-management/agentChannelOwnerRequest.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/agent-channel-management/agentChannelOwnerRequest.types.ts"
 		],
-		"symbols": ["agentChannelOwnerRequest"]
+		"symbols": ["agentChannelOwnerRequest", "AgentChannelOwnerInput"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
 				"name": "agentChannelOwnerRequest.input",
-				"type": "unknown",
+				"type": "AgentChannelOwnerInput",
 				"required": true
 			},
 			{
@@ -41,7 +42,7 @@
 				"inputs": [
 					{
 						"name": "agentChannelOwnerRequest.input",
-						"type": "unknown",
+						"type": "AgentChannelOwnerInput",
 						"required": true
 					},
 					{

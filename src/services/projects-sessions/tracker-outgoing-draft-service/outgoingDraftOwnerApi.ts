@@ -1,4 +1,5 @@
 import type { AgentChannelManagement } from '../tracker-native-runtime-service/agent-channel-management/agentChannelManagement.types';
+import type { AgentChannelOwnerInput } from '../tracker-native-runtime-service/agent-channel-management/agentChannelOwnerRequest.types';
 import { agentChannelOwnerRequest } from '../tracker-native-runtime-service/agent-channel-management/agentChannelOwnerRequest';
 // @harness-uid u_4usb4rrlje
 import { z } from 'zod';
@@ -79,9 +80,9 @@ function applyOwnerAction(service: TrackerOutgoingDraftService, input: z.infer<t
 	}
 }
 
-function parseJson(body: string): unknown {
+function parseJson(body: string): AgentChannelOwnerInput {
 	try {
-		return JSON.parse(body) as unknown;
+		return JSON.parse(body) as AgentChannelOwnerInput;
 	} catch {
 		// Report malformed JSON without including draft text.
 	}
