@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x960">
+<title>HubTrackerOverviewPage</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:1440px;height:960px}
+body{font-family:var(--hx-font-family-body);color:var(--hx-color-text);background:var(--hx-color-background);font-size:14px;line-height:1.4}
+.artboard{width:1440px;height:960px;display:flex;background:var(--hx-color-background);overflow:hidden}
+
+/* sidebar */
+.side{width:220px;flex:none;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);display:flex;flex-direction:column;padding:22px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 24px;font-size:15px;font-weight:700}
+.mark{width:10px;height:10px;border-radius:3px;background:var(--hx-color-primary);flex:none}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:var(--hx-color-text-supporting);font-size:14px}
+.nav-item svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.on{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.nav-foot{margin-top:auto}
+
+/* main */
+.main{flex:1;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:22px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hx-color-text-muted)}
+.title{margin:6px 0 4px;font-size:26px;line-height:1.2;font-weight:700}
+.sub{margin:0;font-size:14px;color:var(--hx-color-text-muted)}
+.sessions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.session{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);font-size:13px;font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--hx-color-success)}
+.dot.w{background:var(--hx-color-warning)}
+
+/* filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.opt{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 12px;border-radius:8px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);color:var(--hx-color-text-supporting);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.opt.on{background:var(--hx-color-selected);border-color:var(--hx-color-border-strong);color:var(--hx-color-text);font-weight:700}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--hx-color-background);color:var(--hx-color-text-muted);font-size:12px;font-weight:600}
+
+/* pills, tags */
+.pill{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--hx-color-selected);color:var(--hx-color-text-supporting)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.04em;white-space:nowrap;background:var(--hx-color-selected);color:var(--hx-color-text-supporting)}
+.c-ok{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
+.c-warn{background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink)}
+.c-err{background:var(--hx-color-error-soft);color:var(--hx-color-error-ink)}
+.c-info{background:var(--hx-color-info-soft);color:var(--hx-color-info-ink)}
+.c-neu{background:var(--hx-color-selected);color:var(--hx-color-text-supporting)}
+
+/* groups and cards */
+.ghead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ghead h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hx-color-text-supporting)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.attn{border-color:var(--hx-color-error-line)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card h3{margin:0;font-size:16px;font-weight:700}
+.muted{margin:0;font-size:12px;color:var(--hx-color-text-muted)}
+.work{border-top:1px solid var(--hx-color-border);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.work-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.work-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.q{margin:2px 0 0;font-size:14px;font-weight:600}
+.ref{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--hx-color-text-muted)}
+.data{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn{flex:none;height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface-raised);color:var(--hx-color-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="artboard">
+
+  <aside class="side">
+    <div class="brand"><span class="mark"></span><span>Harness Hub</span></div>
+    <div class="nav">
+      <div class="nav-item"><svg viewBox="0 0 16 16"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg><span>Home</span></div>
+      <div class="nav-item"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 8l2 2 3-3.5"/></svg><span>Tasks</span></div>
+      <div class="nav-item"><svg viewBox="0 0 16 16"><path d="M4 11.5V7.5a4 4 0 0 1 8 0v4l1 1H3z"/><path d="M6.5 14h3"/></svg><span>Reminders</span></div>
+      <div class="nav-item"><svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5V5M6 9h.01M10 9h.01"/></svg><span>Agents</span></div>
+      <div class="nav-item on"><svg viewBox="0 0 16 16"><path d="M2.5 4.5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1z"/></svg><span>Projects</span></div>
+      <div class="nav-item"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg><span>Scheduled</span></div>
+      <div class="nav-item"><svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z"/><path d="M6 8.5h4M6 11h4"/></svg><span>Plans</span></div>
+    </div>
+    <div class="nav-foot">
+      <div class="nav-item"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M3 11.5h10"/><circle cx="6" cy="4.5" r="1.5"/><circle cx="10" cy="11.5" r="1.5"/></svg><span>Settings</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <div class="eyebrow">PROJECTS</div>
+        <h1 class="title">1 project is waiting on you</h1>
+        <p class="sub">5 projects · 1 live session</p>
+      </div>
+      <div class="sessions">
+        <span class="session"><i class="dot"></i><span>synthetic-computer</span><span class="pill c-ok">ok</span></span>
+        <span class="session"><i class="dot w"></i><span>synthetic-laptop</span><span class="pill c-warn">busy</span></span>
+      </div>
+    </header>
+
+    <div class="filters">
+      <button class="opt on" type="button"><span>All</span><span class="count">5</span></button>
+      <button class="opt" type="button"><span>Needs you</span><span class="count">1</span></button>
+      <button class="opt" type="button"><span>Blocked</span><span class="count">1</span></button>
+      <button class="opt" type="button"><span>Active</span><span class="count">1</span></button>
+      <button class="opt" type="button"><span>Quiet</span><span class="count">1</span></button>
+      <button class="opt" type="button"><span>Done</span><span class="count">1</span></button>
+    </div>
+
+    <section>
+      <div class="ghead"><h2>NEEDS ATTENTION</h2><span class="count">2</span></div>
+      <div class="grid2">
+        <article class="card attn">
+          <div class="card-head"><h3>synthetic-sync</h3><span class="pill c-err">Needs you</span></div>
+          <p class="muted">No live session</p>
+          <div class="work">
+            <div class="work-top"><span class="tag c-err">NEEDS YOU</span><span class="muted">updated 20 Nov, 10:00</span></div>
+            <div class="work-row">
+              <div><span class="ref">SYN-1</span><p class="q">Approve the cutover window?</p></div>
+              <button class="btn" type="button">Open item</button>
+            </div>
+          </div>
+          <div class="work">
+            <div class="work-top"><span class="tag c-info">IN PROGRESS</span></div>
+            <p class="q">Confirm the cutover window</p>
+            <div class="meta"><span class="pill c-neu">No ETA</span><span class="muted">In progress · updated 20 Nov, 10:00</span></div>
+          </div>
+        </article>
+
+        <article class="card attn">
+          <div class="card-head"><h3>synthetic-relay</h3><span class="pill c-warn">Blocked</span></div>
+          <p class="muted">No live session</p>
+          <div class="work">
+            <div class="work-top"><span class="tag c-warn">BLOCKED</span><span class="muted">updated 20 Nov, 10:00</span></div>
+            <div class="work-row">
+              <div><span class="ref">SYN-2</span><p class="q">Waiting on the audit key rotation</p></div>
+              <button class="btn" type="button">Open item</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="grid3">
+      <section>
+        <div class="ghead"><h2>ACTIVE</h2><span class="count">1</span></div>
+        <article class="card">
+          <div class="card-head"><h3>synthetic-docs</h3><span class="pill c-info">Active</span></div>
+          <p class="muted">1 live session</p>
+          <div class="work">
+            <div class="work-top"><span class="tag c-info">IN PROGRESS</span></div>
+            <p class="q">Draft the release notes</p>
+            <div class="meta"><span class="pill c-neu">No ETA</span><span class="muted">In progress · Live · updated 20 Nov, 10:00</span></div>
+          </div>
+          <div class="work">
+            <div class="work-top"><span class="tag c-neu">LAST MILESTONE</span></div>
+            <div class="work-row">
+              <span class="data">20 Nov, 10:00</span>
+              <span class="muted">Drafted the outline</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section>
+        <div class="ghead"><h2>QUIET</h2><span class="count">1</span></div>
+        <article class="card">
+          <div class="card-head"><h3>synthetic-notes</h3><span class="pill c-neu">Quiet</span></div>
+          <p class="muted">No live session</p>
+          <p class="muted">1 open</p>
+        </article>
+      </section>
+
+      <section>
+        <div class="ghead"><h2>DONE</h2><span class="count">1</span></div>
+        <article class="card">
+          <div class="card-head"><h3>synthetic-release</h3><span class="pill c-ok">Done</span></div>
+          <p class="muted">No live session</p>
+          <p class="muted">1 done</p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+</div>
+</body>
+</html>
