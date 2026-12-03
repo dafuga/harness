@@ -1,0 +1,259 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-OJj8Dy/source
+
+ ✓ test/commands/build-command/build-judge.e2e.test.ts (8 tests) 13862ms
+   ✓ fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once  2020ms
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  1567ms
+   ✓ a build that gets no judge > a computer that cannot start Chromium stops the build before any paid turn  1592ms
+   ✓ the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written  2738ms
+   ✓ the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out  2124ms
+   ✓ the phone facts of a build, read from the approved phone artboard > a design without a phone artboard fixes no phone rows and says why  1653ms
+   ✓ the fact files of a build > the facts of each part are committed with the rows as a file a long brief names  2063ms
+ ✓ test/commands/build-command/build-judge-look.e2e.test.ts (3 tests) 5757ms
+   ✓ the guard of the look facts > a plan element the artboard draws elsewhere stops the build before any part work  1355ms
+   ✓ the guard of the look facts > a plan that saved its own render is read from that file at that size  2373ms
+   ✓ the style facts of a build, read from the approved artboard > the style each element draws is fixed with the rows and told to the worker  2023ms
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > the same icons from another set, on the same tokens, pass
+PART TESTER PASS: Reminder card (4 rows)
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > the tick built as a clock cannot pass
+PART TESTER FAIL: Reminder card (2 failed checks on 4 rows)
+- e13 [look 1440x900] expected: the icon beside "Run the weekly approvals Due now Today 18:00" (e13) drawn as the design has it: <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>; seen: another icon: <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="3.5" height="14" rx="1"/><rect x="10" y="5" width="3.5"...
+- pi2 [phone 390x844] expected: the icon beside "Run the weekly approvals Due now Today 18:00" (pi2) drawn as the design has it: <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>; seen: another icon: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > a chip without its icon and a tab without its icon and badge cannot pass
+PART TESTER FAIL: Reminder card (4 failed checks on 4 rows)
+- e3 [look 1440x900] expected: the icon beside "Laptop overloaded" (e3) drawn as the design has it: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>; seen: no icon: the part draws 2 icons where the design draws 3
+- p1 [phone 390x844] expected: "3" shown 2 times at the phone size, as the phone design has it; seen: shown once
+- pi1 [phone 390x844] expected: the icon beside "Laptop overloaded" (pi1) drawn as the design has it: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>; seen: no icon: the part draws 2 icons where the design draws 4
+- pi4 [phone 390x844] expected: the icon beside "3Tasks" (pi4) drawn as the design has it: <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="3.5" height="14" rx="1"/><rect x="10" y="5" width="3.5" height="9" rx="1"/><rect x="16.5" y="5" width="3.5" height="11" rx="1"/></svg>; seen: no icon: the part draws 2 icons where the ...
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-icons.e2e.test.ts > a built part against the icons and tokens of its design > the due tag painted with the warning token cannot pass
+PART TESTER FAIL: Reminder card (2 failed checks on 4 rows)
+- e10 [look 1440x900] expected: "Due now" on a background of --hx-color-primary-tint, as the design has it; seen: its background is color(srgb 0.560784 0.262745 0 / 0.14)
+- e10 [style 1440x900] expected: background rgb(225,217,199), as the design draws "Due now"; seen: background rgb(239,228,219)
+note: At 390x844 the 6 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ✓ test/commands/build-command/part-tester-icons.e2e.test.ts (5 tests) 6791ms
+   ✓ a built part against the icons and tokens of its design > the same icons from another set, on the same tokens, pass  1435ms
+   ✓ a built part against the icons and tokens of its design > the tick built as a clock cannot pass  1016ms
+   ✓ a built part against the icons and tokens of its design > a chip without its icon and a tab without its icon and badge cannot pass  882ms
+   ✓ a built part against the icons and tokens of its design > the due tag painted with the warning token cannot pass  968ms
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER PASS: New badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [style 1440x900] expected: background rgb(254,243,199), as the design draws this part (e95); seen: background rgb(107,70,11)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [style 1440x900] expected: border 1px solid rgb(253,230,138), as the design draws this part (e95); seen: no border
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [style 1440x900] expected: radius pill, as the design draws this part (e95); seen: radius 4px
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [style 1440x900] expected: bold text (700), as the design draws this part (e95); seen: regular text (400)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row
+PART TESTER PASS: New badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row
+PART TESTER FAIL: New badge (1 failed check on 1 rows)
+- e95 [style 1440x900] expected: background rgb(254,243,199), as the design draws "New"; seen: background rgb(107,70,11)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a fill of the same hue in another shade cannot pass
+PART TESTER PASS: New badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a fill of the same hue in another shade cannot pass
+PART TESTER PASS: New badge (1 rows)
+
+ ❯ test/commands/build-command/part-tester-style.e2e.test.ts (3 tests | 1 failed) 7218ms
+   ✓ the style of a part against the approved artboard > a part whose text and roles match cannot pass in another fill, border, corner or weight  4287ms
+   ✓ the style of a part against the approved artboard > the same facts on a row are judged on the element that shows the row  1348ms
+   × the style of a part against the approved artboard > a fill of the same hue in another shade cannot pass 1530ms
+     → expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+ ❯ test/commands/build-command/build-judge-tokens.e2e.test.ts (2 tests | 2 failed) 4284ms
+   × the theme token of each colour a part draws > a colour the theme has a token for is told to the worker as that token 2380ms
+     → expected undefined to deeply equal [ { use: 'background', …(2) }, …(2) ]
+   × the theme token of each colour a part draws > a colour no theme token has stops the build before any part work 1886ms
+     → promise resolved "{ …(4) }" instead of rejecting
+ ❯ test/commands/build-command/build-look-brief.test.ts (7 tests | 1 failed) 29ms
+   × what a worker is told of the look the shared tester judges > struck texts, dashed and filled controls, painted colours and boxes, in plain words 9ms
+     → expected 'Build the component Pill ("Pill") in …' not to match /(green|yellow|red|blue): --hx-color/
+   ✓ what a worker is told of the look the shared tester judges > a part with nothing struck, dashed, painted or boxed, or an older plan, is told nothing 2ms
+   ✓ unread look elements in the worker brief > unread look elements are named in the brief as a plan defect the worker cannot fix 1ms
+   ✓ what a worker is told of the phone size > the page is told the rows of the phone artboard and what it leaves out 2ms
+   ✓ what a section is told of the phone size > a section is told its share of the phone artboard, or that the phone shows none of it 0ms
+   ✓ the brief of a page of the real size > the page of the 36-part plan, with its look and phone facts, is a task the queue accepts 11ms
+   ✓ the brief of a page of the real size > a part whose brief fits keeps its rows in the brief and names no file 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-tokens.e2e.test.ts > the theme token of each colour a part draws > a colour the theme has a token for is told to the worker as that token
+AssertionError: expected undefined to deeply equal [ { use: 'background', …(2) }, …(2) ]
+
+[32m- Expected:[39m 
+[
+  {
+    "colour": "rgb(246,231,180)",
+    "token": "--hx-color-primary-soft",
+    "use": "background",
+  },
+  {
+    "colour": "rgb(226,194,98)",
+    "token": "--hx-color-primary-line",
+    "use": "border",
+  },
+  {
+    "colour": "rgb(107,74,0)",
+    "token": "--hx-color-primary-ink",
+    "use": "text",
+  },
+]
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-judge-tokens.e2e.test.ts:34:24
+     32|   const chip = fixed.parts.find((part) => part.part === 'Schedule chip…
+     33|   // Among tokens of one value the role in the name decides: a fill is…
+     34|   expect(chip.colours).toEqual([
+       |                        ^
+     35|    { use: 'background', colour: 'rgb(246,231,180)', token: '--hx-color…
+     36|    { use: 'border', colour: 'rgb(226,194,98)', token: '--hx-color-prim…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/commands/build-command/build-judge-tokens.e2e.test.ts > the theme token of each colour a part draws > a colour no theme token has stops the build before any part work
+AssertionError: promise resolved "{ …(4) }" instead of rejecting
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "hash": "99c43856dd0172fcbb6137ec673bd735d40ae3590fe6586d5b062d7fa042c85a",[39m
+[31m+   "libs": "/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/chromium-libs/usr/lib/x86_64-linux-gnu",[39m
+[31m+   "out": "/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/part-tester-jByoCk/.cache/harness/part-tester/HubListDetailPage/run-fixture",[39m
+[31m+   "rows": "output/build-plans/HubListDetailPage/run-fixture/part-rows.json",[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-judge-tokens.e2e.test.ts:74:33
+     72|     'Give theme tokens these values, or draw the design in theme value…
+     73|   );
+     74|   await expect(fix(themeWithout)).rejects.toThrow(refusal);
+       |                                 ^
+     75|   expect(existsSync(join(workspace.root, rows))).toBe(false);
+     76|  }, 120_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/commands/build-command/build-look-brief.test.ts > what a worker is told of the look the shared tester judges > struck texts, dashed and filled controls, painted colours and boxes, in plain words
+AssertionError: expected 'Build the component Pill ("Pill") in …' not to match /(green|yellow|red|blue): --hx-color/
+
+[32m- Expected:[39m 
+/(green|yellow|red|blue): --hx-color/
+
+[31m+ Received:[39m 
+"Build the component Pill (\"Pill\") in packages/hub/src/components/shared-primitives/Pill.svelte for the approved HubListsPage design.
+
+What it shows: Status chip
+
+Design crop: output/build-plans/HubListsPage/run-test/shared-1.png
+This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).
+
+Composes: none
+
+Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.
+
+Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.
+
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e77 text \"To do\"
+- e181 text \"Bread\"
+- e237 link \"Add an agent\"
+- e216 switch \"Show on Home\"
+- e68 link \"Edit list\"
+
+After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.
+
+Example props: export the props that reproduce the design crop from packages/hub/src/components/shared-primitives/Pill.svelte itself, as plain data: <script module lang=\"ts\">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.
+
+Look, read from the approved design by script and judged by the shared tester:
+- text \"Bread\" (e181): struck through
+- link \"Add an agent\" (e237): a dashed border, no colour fill
+- switch \"Show on Home\" (e216): filled green (hue 163)
+- text \"Eggs\" (e192): struck through
+- e205, about 154x8px: painted green (hue 163)
+- one box (e75) around the 3 rows from text \"To do\" (e77) to link \"Add an agent\" (e237)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the --hx-* token of its role (green: --hx-color-success, red: --hx-color-error, yellow: --hx-color-primary or --hx-color-warning, blue: --hx-color-info).
+
+Write packages/hub/test/components/shared-primitives/pill.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.
+
+Use the shared --hx-* tokens; no literal colours.
+
+Write only packages/hub/src/components/shared-primitives/Pill.svelte and packages/hub/test/components/shared-primitives/pill.test.ts; the task refuses any other file."
+
+ ❯ test/commands/build-command/build-look-brief.test.ts:68:20
+     66|   );
+     67|   // Build #1: "yellow: --hx-color-primary" was built dark brown. No c…
+     68|   expect(told).not.toMatch(/(green|yellow|red|blue): --hx-color/);
+       |                    ^
+     69|   expect(told).toContain('the theme token the Colours list of this par…
+     70|   expect(told).toContain('Rows of one box sit inside one border, shado…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/commands/build-command/part-tester-style.e2e.test.ts > the style of a part against the approved artboard > a fill of the same hue in another shade cannot pass
+AssertionError: expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "failures": [[39m
+[32m-     [[39m
+[32m-       "e95",[39m
+[32m-       "look",[39m
+[32m-       "something painted rgb(246,231,180), as the design paints this element",[39m
+[32m-       "painted here: rgb(117,82,0)",[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[31m+   "exit": 0,[39m
+[31m+   "failures": [],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-style.e2e.test.ts:102:51
+    100|   expect(await judged('pair-soft', 'soft')).toEqual({ exit: 0, failure…
+    101|   const painted = 'something painted rgb(246,231,180), as the design p…
+    102|   expect(await judged('pair-primary', 'primary')).toEqual({
+       |                                                   ^
+    103|    exit: 1,
+    104|    failures: [['e95', 'look', painted, 'painted here: rgb(117,82,0)']]
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 3 passed (6)
+      Tests  4 failed | 24 passed (28)
+   Start at  21:38:33
+   Duration  51.68s (transform 1.19s, setup 803ms, collect 5.45s, tests 37.94s, environment 1ms, prepare 336ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
