@@ -1,0 +1,66 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f2521dde9502c64434b1cfcd2d40173799b320ed4bf574b6e9f4fb5c66816fbd/tmp/harness-snapshot-cxHE2j/source
+
+ ❯ test/adapters/agents-providers/provider-session.test.ts (5 tests | 1 failed) 1368ms
+   ✓ an emergency context reading stops the run instead of rotating again 2ms
+   ✓ a malformed completed stream fails while retaining available token usage 5ms
+   ✓ Codex reads only its own appended rollout and distinguishes peak context from total usage 5ms
+   ✓ Claude measures cache-inclusive context at message start and counts a streamed message once 1ms
+   × pre-request refusal sends no upstream call and preserves scoped authentication 1350ms
+     → expected [ { provider: 'codex', …(8) }, …(1) ] to deeply equal [ { provider: 'codex', …(8) }, …(1) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/agents-providers/provider-session.test.ts > pre-request refusal sends no upstream call and preserves scoped authentication
+AssertionError: expected [ { provider: 'codex', …(8) }, …(1) ] to deeply equal [ { provider: 'codex', …(8) }, …(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[2m      "admitted": 200,[22m
+[32m-     "forwarded": 2,[39m
+[31m+     "forwarded": 1,[39m
+[2m      "otherRoute": 404,[22m
+[32m-     "pictures": 200,[39m
+[31m+     "pictures": 400,[39m
+[2m      "provider": "codex",[22m
+[2m      "refused": 400,[22m
+[2m      "scoped": true,[22m
+[2m      "unreadablePicture": 400,[22m
+[32m-     "vastPicture": 400,[39m
+[31m+     "vastPicture": 200,[39m
+[2m    },[22m
+[2m    {[22m
+[2m      "admitted": 200,[22m
+[32m-     "forwarded": 2,[39m
+[31m+     "forwarded": 1,[39m
+[2m      "otherRoute": 404,[22m
+[32m-     "pictures": 200,[39m
+[31m+     "pictures": 400,[39m
+[2m      "provider": "claude",[22m
+[2m      "refused": 400,[22m
+[2m      "scoped": true,[22m
+[2m      "unreadablePicture": 400,[22m
+[32m-     "vastPicture": 400,[39m
+[31m+     "vastPicture": 200,[39m
+[2m    },[22m
+[2m  ][22m
+
+ ❯ test/adapters/agents-providers/provider-session.test.ts:107:46
+    105| test('pre-request refusal sends no upstream call and preserves scoped …
+    106|  const operation = await runCommand(['bun', '-e', relayProbe], process…
+    107|  expect(JSON.parse(operation.stdout.trim())).toEqual([
+       |                                              ^
+    108|   { provider: 'codex', ...relayed, ...pictures },
+    109|   { provider: 'claude', ...relayed, ...pictures }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  00:08:09
+   Duration  8.20s (transform 531ms, setup 261ms, collect 501ms, tests 1.37s, environment 0ms, prepare 54ms)
+
