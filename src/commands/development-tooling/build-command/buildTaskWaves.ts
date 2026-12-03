@@ -46,6 +46,12 @@ export function readyParts(wave: BuildPart[], earlier: BuildPart[]) {
 const sum = (rows: TaskBuildStage[], key: 'minutes' | 'costUsd') =>
 	rows.reduce((total, row) => total + row[key], 0);
 
+/** Words of a row's detail that stand beside the part in its wave line, or nothing. */
+const said = (words: RegExp, row?: TaskBuildStage) => {
+	const found = words.exec(row?.detail ?? '')?.[0];
+	return found ? ` | ${found}` : '';
+};
+
 /** Pure: one tracker note for a finished wave: a summary line, then one line per part. */
 export function waveNote({ item, label, limit, minutes, parts }: WaveNote) {
 	const count = parts.length;
@@ -60,9 +66,9 @@ export function waveNote({ item, label, limit, minutes, parts }: WaveNote) {
 		const result = last
 			? `${last.stage} ${last.result}${last.cause ? ` (${last.cause})` : ''}`
 			: 'not started';
-		// What the tester said it did not judge stands beside the part: a pass is never silent on it.
-		const unread = /look not judged.*$/.exec(last?.detail ?? '')?.[0];
-		return `${part.component} | ${coder?.actor ?? 'none'} | ${result} | ${sum(rows, 'minutes').toFixed(2)} min | USD ${sum(rows, 'costUsd').toFixed(3)}${unread ? ` | ${unread}` : ''}`;
+		// What the tester did not judge and a wait for a start stand beside the part, never silent.
+		const beside = said(/look not judged.*$/, last) + said(/waited [\d.]+ min for a start/, coder);
+		return `${part.component} | ${coder?.actor ?? 'none'} | ${result} | ${sum(rows, 'minutes').toFixed(2)} min | USD ${sum(rows, 'costUsd').toFixed(3)}${beside}`;
 	});
 	const head = `[build:${item}] ${label} | ${count} part${count === 1 ? '' : 's'}, up to ${limit} at once | ${minutes.toFixed(2)} min | USD ${cost.toFixed(3)} | ${done} passed, ${count - done} failed`;
 	return [head, ...lines].join('\n');

@@ -28,7 +28,8 @@ import type {
 	CheckedTask,
 	ModuleTaskWorkerOptions,
 	ProviderRejection,
-	TaskDispatch
+	TaskDispatch,
+	TaskLaunchHooks
 } from './module-task-worker-service/taskDispatch.types';
 import { TrackerProviderPreferenceAdapter } from '../../adapters/agents-providers/TrackerProviderPreferenceAdapter';
 /** Foreground workers claim atomically in a shared Git repository and preserve isolated review work. */
@@ -45,7 +46,8 @@ export class ModuleTaskWorkerService {
 	async once(
 		worker: string,
 		modules: string[] = [],
-		signal: AbortSignal = AbortSignal.timeout(900000)
+		signal: AbortSignal = AbortSignal.timeout(900000),
+		hooks: TaskLaunchHooks = {}
 	) {
 		if (!/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(worker))
 			throw new ExpectedCliError('Worker must be a lowercase dotted or dashed identifier.');
@@ -61,9 +63,10 @@ export class ModuleTaskWorkerService {
 				? { status: 'blocked' as const, problems: blocked }
 				: { status: 'idle' as const };
 		const quota = new QuotaFallback(this.root, preference, claudeOnlyUntil);
-		return this.execute(claim.value, claim.commit!, { signal, quota });
+		return this.execute(claim.value, claim.commit!, { signal, quota, ...hooks });
 	}
-	private async execute(task: ModuleTask, commit: string, { signal, quota }: TaskDispatch) {
+	private async execute(task: ModuleTask, commit: string, dispatch: TaskDispatch) {
+		const { signal, quota, onLaunch } = dispatch;
 		const service = new ModuleTaskService(this.root);
 		const { selection, prompt } = service.prepare(task, commit, quota.claudeOnly);
 		const result = await taskWorkspace(this.root, task, selection);
@@ -77,6 +80,7 @@ export class ModuleTaskWorkerService {
 				cwd: worktree,
 				...inputs,
 				signal,
+				onLaunch,
 				platform: task.platform,
 				onRotation: this.handoff(task, worktree)
 			};

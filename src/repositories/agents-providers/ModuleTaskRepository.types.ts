@@ -36,6 +36,18 @@ export interface TaskRunInput extends TaskSelection {
 	session?: { resume?: string };
 	supervision?: TaskSupervision;
 	onRotation?: (checkpoint: string, session: TaskSessionMetric) => Promise<void>;
+	/** Hears each launch wait for CPU and memory admission, start, or give up the wait. */
+	onLaunch?: (event: TaskLaunchEvent) => void;
+}
+/** One step of a worker launch: `stalled` is a launch the queue did not admit in its start wait. */
+export interface TaskLaunchEvent {
+	state: 'waiting' | 'started' | 'stalled';
+	/** 1 for the first launch of a turn, then one more for each relaunch. */
+	launch: number;
+	/** Time since the first launch was requested, backoff included. */
+	waitedMs: number;
+	/** What the queue said it waits for, once it has said so. */
+	reason?: string;
 }
 export interface TaskSupervision {
 	checkpoint: string;

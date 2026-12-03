@@ -19,19 +19,24 @@ import { ProviderRequestGate } from './ProviderRequestGate';
 import { guardedProviderCommand } from './provider-request-gate/providerDestination';
 import { ModuleTaskRunError } from './ModuleTaskRunError';
 import { collectTaskProcess } from './collectTaskProcess';
+import { admitTaskLaunch, defaultStartBackoffMs, defaultStartWaitMs } from './taskLaunch';
+import type { TaskAdmission } from './taskLaunch.types';
 import { hardContextTokens, providerCompactionTokens } from './sessionPolicy';
 
 /** Keep native subscription auth on this host. The Docker pilot runs offline. */
 export async function taskProcess(
 	command: string[],
-	input: TaskRunInput
+	input: TaskRunInput,
+	admit: TaskAdmission = resourceWork
 ): Promise<TaskProcessResult> {
 	const image = dockerTaskImage(
 		input.platform,
 		process.platform,
 		process.env.HARNESS_TASK_DOCKER_IMAGE
 	);
-	return resourceWork(
+	const { HARNESS_TASK_START_WAIT_MS: wait, HARNESS_TASK_START_BACKOFF_MS: backoff } = process.env;
+	return admitTaskLaunch(
+		input,
 		{
 			priority: 'coding',
 			label: 'Module task CLI',
@@ -48,8 +53,11 @@ export async function taskProcess(
 			image
 				? runDockerTaskProcess(command, input, resources, image)
 				: runNativeTaskProcess(command, input, resources),
-		process.env,
-		{ signal: input.signal }
+		{
+			admit,
+			startWaitMs: parsePositiveIntegerEnvironmentValue(wait, defaultStartWaitMs),
+			backoffMs: parsePositiveIntegerEnvironmentValue(backoff, defaultStartBackoffMs)
+		}
 	);
 }
 

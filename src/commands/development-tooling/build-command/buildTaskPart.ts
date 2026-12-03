@@ -127,13 +127,23 @@ async function testerWords({ build, ports }: TaskRun, part: BuildPart, ok: boole
 	};
 }
 
+/** A start wait shorter than this is ordinary queueing and stays out of the row. */
+const startWaitNoteMs = 30_000;
+
+/** The wave note repeats these words: a turn that waited is never told as a turn that worked. */
+function startWait({ startWaitMs = 0 }: WorkerOutcome) {
+	if (startWaitMs < startWaitNoteMs) return '';
+	return `; waited ${(startWaitMs / 60_000).toFixed(1)} min for a start`;
+}
+
 function codeRow(model: string, outcome: WorkerOutcome): TaskBuildRow {
 	const wrote = outcome.status === 'review' && !outcome.error;
-	const detail = wrote
+	const said = wrote
 		? `worker committed ${outcome.checkpoint ?? '(no checkpoint)'}`
 		: `worker ${outcome.status}: ${outcome.error ?? 'no result'}`;
+	const detail = said + startWait(outcome);
 	const row = { stage: 'code' as const, actor: outcome.model ?? model, detail };
-	return wrote
-		? { ...row, result: 'pass', costUsd: outcome.costUsd }
-		: { ...row, result: 'fail', costUsd: outcome.costUsd, cause: 'code' };
+	if (wrote) return { ...row, result: 'pass', costUsd: outcome.costUsd };
+	const cause = outcome.error?.startsWith('Worker never started') ? 'start' : 'code';
+	return { ...row, result: 'fail', costUsd: outcome.costUsd, cause };
 }

@@ -8,7 +8,7 @@ const stage = z.object({
 	detail: z.string(),
 	minutes: z.number().nonnegative(),
 	costUsd: z.number().nonnegative(),
-	cause: z.enum(['code', 'contract', 'budget', 'spawn', 'compat']).optional()
+	cause: z.enum(['code', 'contract', 'budget', 'spawn', 'compat', 'start']).optional()
 });
 
 const ran = z.object({

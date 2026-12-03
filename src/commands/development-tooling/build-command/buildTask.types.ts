@@ -32,7 +32,7 @@ export interface PublishedPlan {
 
 export type TaskBuildStageName = 'contracts' | 'code' | 'tester';
 
-export type BuildCause = 'code' | 'contract' | 'budget' | 'spawn' | 'compat';
+export type BuildCause = 'code' | 'contract' | 'budget' | 'spawn' | 'compat' | 'start';
 
 export interface TaskBuildStage {
 	stage: TaskBuildStageName;
@@ -41,7 +41,7 @@ export interface TaskBuildStage {
 	detail: string;
 	minutes: number;
 	costUsd: number;
-	/** Why a failed row failed: Haiku's code (retry it), the contract or test, the budget, or a broken user of a shared unit. */
+	/** Why a failed row failed: Haiku's code (retry it), the contract or test, the budget, a broken user of a shared unit, or a worker that was never started. */
 	cause?: BuildCause;
 }
 
@@ -136,6 +136,8 @@ export interface WorkerOutcome {
 	model?: string;
 	costUsd: number;
 	checkPassed: boolean;
+	/** How long the turn's launches waited for CPU and memory admission. */
+	startWaitMs?: number;
 }
 
 export interface BuildTargetInput {
