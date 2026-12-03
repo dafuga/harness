@@ -77,3 +77,14 @@ export function pictureFacts(picture: PartPicture): PictureFacts {
 		...pictureContent(picture, background, frame)
 	};
 }
+
+/** Pure: a part's own pixels as a picture of their own, with nothing around them. */
+export function ownPicture({ data, width, box }: PartPicture): PartPicture {
+	const own = new Uint8Array(box.width * box.height * 4);
+	for (let y = 0; y < box.height; y++) {
+		const from = ((box.y + y) * width + box.x) * 4;
+		own.set(data.subarray(from, from + box.width * 4), y * box.width * 4);
+	}
+	const whole = { x: 0, y: 0, width: box.width, height: box.height };
+	return { width: box.width, height: box.height, data: own, box: whole };
+}

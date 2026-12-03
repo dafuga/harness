@@ -176,6 +176,10 @@ export interface PartRows extends PartFields, PartLookFacts {
 	unread?: PartLookGap;
 	/** The picture of the part's design crop in the plan folder: its built picture must match it. */
 	picture?: string;
+	/** Why the build fixed no design picture for the part: unproven, it never passes. */
+	unpictured?: string;
+	/** A part without a box, the page: the box of the design element that holds all its rows. */
+	region?: DesignBox;
 	rows: ContractRow[];
 }
 

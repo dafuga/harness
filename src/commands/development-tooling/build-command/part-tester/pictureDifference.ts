@@ -1,8 +1,15 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox } from '../buildPartRows.types';
 import { gap, lab } from './pictureColour';
-import { contentGap } from './pictureFacts';
-import type { Lab, PartPicture, PictureGap, Rgb, Shades } from './partPicture.types';
+import { contentGap, pictureFacts } from './pictureFacts';
+import type {
+	Lab,
+	PartPicture,
+	PictureGap,
+	PictureMeasure,
+	Rgb,
+	Shades
+} from './partPicture.types';
 
 /** A pixel has a match when the other picture has a like colour within this many pixels. */
 export const matchReach = 2;
@@ -81,4 +88,14 @@ export function pictureDifference(
 	const share = drawn ? (missing.lost + extra.lost) / drawn : 0;
 	const where = missing.where ?? extra.where;
 	return { difference: Math.round(share * 1000) / 1000, ...(where ? { where } : {}) };
+}
+
+/** Pure: two pictures of a part measured, and how far they lie apart as a whole. */
+export function comparePictures(
+	wanted: PartPicture,
+	built: PartPicture
+): Omit<PictureMeasure, 'crop' | 'built'> {
+	const [design, seen] = [pictureFacts(wanted), pictureFacts(built)];
+	const grounds = { design: design.background, built: seen.background };
+	return { design, seen, ...pictureDifference(wanted, built, grounds) };
 }
