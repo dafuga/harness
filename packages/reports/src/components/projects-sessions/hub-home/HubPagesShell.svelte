@@ -6,7 +6,6 @@
 	import '$reports/lib/styles/hub-home/personal-shell.css';
 	import '$reports/lib/styles/hub-home/personal-shell-scope.css';
 	import '$reports/lib/styles/hub-home/personal-shell-responsive.css';
-	import '../../shared-primitives/status/status.css';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
 	import type { HarnessIconName } from '../../../utils/explorer-ui/harnessIcons.types';

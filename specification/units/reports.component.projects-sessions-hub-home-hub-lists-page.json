@@ -339,7 +339,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-hub-scope-types",
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
 			"via": "import",
 			"origin": "derived"
 		},

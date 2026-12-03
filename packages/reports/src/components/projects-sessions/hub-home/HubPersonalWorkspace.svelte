@@ -38,14 +38,14 @@
 		vaultError = ''
 	}: PersonalWorkspaceProps = $props();
 
-	const { state, changeScope, navigate: navigatePage, openAgentDetail } =
+	const { state: nav, changeScope, navigate: navigatePage, openAgentDetail } =
 		hubPersonalWorkspaceNavigation(
 			() => personal?.scope,
 			(next) => actions.setScope(next)
 		);
 	let openListId = $state<string | null>(null);
-	const activePage = $derived(state.chosenPage ?? initialPage);
-	const scope = $derived(state.scope);
+	const activePage = $derived(nav.chosenPage ?? initialPage);
+	const scope = $derived(nav.scope);
 	const listsSnapshot = $derived(lists?.snapshot ?? null);
 	const listsClock = $derived(listsNow(view, listsSnapshot));
 	const alerts = $derived(buildGlobalAlerts(view, personal, listsSnapshot));
@@ -53,15 +53,15 @@
 	const agents = $derived(mergedAgentSummaries(view, personal));
 	const calendarEntries = $derived(mergedCalendarEntries(view, personal, listsSnapshot));
 	const replyPairs = $derived(buildReplyPairs(personal));
-	const chatAgent = $derived(agents.find((agent) => agent.id === state.chatAgentId) ?? null);
+	const chatAgent = $derived(agents.find((agent) => agent.id === nav.chatAgentId) ?? null);
 	const chatDrafts = $derived(
-		(personal?.drafts ?? []).filter((draft) => draft.agentId === state.chatAgentId).map(toOutgoingDraft)
+		(personal?.drafts ?? []).filter((draft) => draft.agentId === nav.chatAgentId).map(toOutgoingDraft)
 	);
 	const chatMessages = $derived(
-		(personal?.messages ?? []).filter((msg) => msg.agentId === state.chatAgentId)
+		(personal?.messages ?? []).filter((msg) => msg.agentId === nav.chatAgentId)
 	);
 	const selectedDetail = $derived(
-		state.detailAgentId ? buildAgentDetail(state.detailAgentId, view, personal) : null
+		nav.detailAgentId ? buildAgentDetail(nav.detailAgentId, view, personal) : null
 	);
 	const otherSection = $derived(
 		activePage === 'scheduled' || activePage === 'plans' ? activePage : 'projects'
@@ -74,8 +74,8 @@
 
 	/** Opens one list (or the index for null); opening it clears the agent's New marks. */
 	function showList(listId: string | null): void {
-		state.chatAgentId = null;
-		state.chosenPage = 'lists';
+		nav.chatAgentId = null;
+		nav.chosenPage = 'lists';
 		openListId = listId;
 		if (listId) void lists?.actions.markSeen(listId);
 	}
@@ -87,7 +87,7 @@
 	}
 
 	export function showWorkTasks(): void {
-		if (scope === 'personal') state.scope = 'both';
+		if (scope === 'personal') nav.scope = 'both';
 		navigate('tasks');
 	}
 </script>
@@ -114,7 +114,7 @@
 		pairs: replyPairs,
 		actions,
 		onOpenTasks: () => navigate('tasks'),
-		onOpenChat: (id) => (state.chatAgentId = id)
+		onOpenChat: (id) => (nav.chatAgentId = id)
 	}}
 	{tiles}
 	onNavigate={navigate}
@@ -130,7 +130,7 @@
 			{open}
 			{send}
 			{receipt}
-			onOpenChat={(id) => (state.chatAgentId = id)}
+			onOpenChat={(id) => (nav.chatAgentId = id)}
 			{actions}
 		/>
 	{:else if activePage === 'reminders'}
@@ -156,9 +156,9 @@
 			{agents}
 			{scope}
 			{selectedDetail}
-			onOpenChat={(id) => (state.chatAgentId = id)}
-			onSelectDetail={(id) => (state.detailAgentId = id)}
-			onClearDetail={() => (state.detailAgentId = null)}
+			onOpenChat={(id) => (nav.chatAgentId = id)}
+			onSelectDetail={(id) => (nav.detailAgentId = id)}
+			onClearDetail={() => (nav.detailAgentId = null)}
 			{actions}
 		/>
 	{:else if activePage === 'settings'}
@@ -186,7 +186,7 @@
 		messages={chatMessages}
 		onSendMessage={(agentId, text) => actions.sendChat(agentId, text)}
 		onOpenDetail={openAgentDetail}
-		onClose={() => (state.chatAgentId = null)}
+		onClose={() => (nav.chatAgentId = null)}
 		draftActions={{
 			send: (version) => actions.sendDraft(version.id, version.revision),
 			discard: (version) => actions.discardDraft(version.id, version.revision),

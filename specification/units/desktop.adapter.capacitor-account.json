@@ -676,6 +676,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "desktop.service.capacitor-projects",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.browser-bridge",
 			"via": "import",
 			"origin": "derived"
@@ -687,6 +692,11 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
 			"via": "import",
 			"origin": "derived"
 		},

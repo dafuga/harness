@@ -49,7 +49,31 @@
 }
 
 .hs-nav-hint {
+	position: fixed;
+	z-index: var(--hx-layer-popover);
+	top: 0;
+	left: 0;
+	display: grid;
+	gap: var(--hx-space-4);
+	width: max-content;
+	max-width: min(320px, calc(100vw - 16px));
+	padding: var(--hx-space-10) var(--hx-space-12);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-small);
+	background: var(--hx-color-surface-raised);
+	box-shadow: var(--hx-shadow-popover);
+	color: var(--hx-color-text-supporting);
+	font-size: var(--hx-type-size-sm);
+	font-weight: var(--hx-style-weight-regular);
+	line-height: var(--hx-style-leading-snug);
+	text-align: left;
+	white-space: normal;
+	overflow-wrap: anywhere;
 	visibility: hidden;
+}
+
+.hs-nav-hint[hidden] {
+	display: none;
 }
 
 .hs-sidebar .hs-badge {

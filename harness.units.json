@@ -200,13 +200,13 @@
 			"reason": "Resolve the Lists code's shared hubLists.types.ts dependency through the app build alias."
 		},
 		{
-			"from": "packages/hub/test/lib/hub-lists-store.test.ts",
+			"from": "packages/hub/test/utils/hub-lists-store.test.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubLists",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubLists.ts",
 			"reason": "Resolve the Lists code's shared hubLists.ts dependency through the app build alias."
 		},
 		{
-			"from": "packages/hub/test/lib/hub-lists-store.test.ts",
+			"from": "packages/hub/test/utils/hub-lists-store.test.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubLists.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubLists.types.ts",
 			"reason": "Resolve the Lists code's shared hubLists.types.ts dependency through the app build alias."
@@ -488,31 +488,31 @@
 			"reason": "Resolve the Lists code's shared hubListItemRow.types.ts dependency through the app build alias."
 		},
 		{
-			"from": "packages/reports/test/lib/hub-lists-domain.test.ts",
+			"from": "packages/reports/test/utils/projects-sessions/hub-lists-domain.test.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/HubListPermissionError",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/HubListPermissionError.ts",
 			"reason": "Resolve the Lists code's shared HubListPermissionError.ts dependency through the app build alias."
 		},
 		{
-			"from": "packages/reports/test/lib/hub-lists-domain.test.ts",
+			"from": "packages/reports/test/utils/projects-sessions/hub-lists-domain.test.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubLists",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubLists.ts",
 			"reason": "Resolve the Lists code's shared hubLists.ts dependency through the app build alias."
 		},
 		{
-			"from": "packages/reports/test/lib/hub-lists-domain.test.ts",
+			"from": "packages/reports/test/utils/projects-sessions/hub-lists-domain.test.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubLists.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubLists.types.ts",
 			"reason": "Resolve the Lists code's shared hubLists.types.ts dependency through the app build alias."
 		},
 		{
-			"from": "packages/reports/test/lib/hub-lists-domain.test.ts",
+			"from": "packages/reports/test/utils/projects-sessions/hub-lists-domain.test.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubListsActions",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubListsActions.ts",
 			"reason": "Resolve the Lists code's shared hubListsActions.ts dependency through the app build alias."
 		},
 		{
-			"from": "packages/reports/test/lib/hub-lists-domain.test.ts",
+			"from": "packages/reports/test/utils/projects-sessions/hub-lists-domain.test.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubListsReducer",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubListsReducer.ts",
 			"reason": "Resolve the Lists code's shared hubListsReducer.ts dependency through the app build alias."

@@ -10,34 +10,23 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"hub.component.projects-sessions-hub-home-quota",
 			"reports.component.projects-sessions-hub-home-hub-calendar-page",
 			"reports.component.projects-sessions-hub-home-hub-home-agents-section",
-			"reports.component.projects-sessions-hub-home-hub-home-usage",
+			"reports.component.projects-sessions-hub-home-hub-home-lists-card",
+			"reports.component.projects-sessions-hub-home-hub-lists-section",
 			"reports.component.projects-sessions-hub-home-hub-pages-shell",
 			"reports.component.projects-sessions-hub-home-hub-personal-agents-view",
 			"reports.component.projects-sessions-hub-home-hub-personal-board-view",
 			"reports.component.projects-sessions-hub-home-hub-personal-chat-overlay",
-			"reports.component.projects-sessions-hub-home-hub-reply-detail",
-			"reports.component.projects-sessions-hub-home-hub-reply-list-card",
 			"reports.component.shared-primitives-atoms-html-button",
-			"reports.component.shared-primitives-atoms-html-div",
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-section",
-			"reports.component.shared-primitives-atoms-html-ul"
+			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte"
 		],
-		"symbols": [
-			"HubPersonalWorkspace",
-			"showWorkTasks",
-			"HubPersonalWorkspace.computers",
-			"HubPersonalWorkspace.quota"
-		]
+		"symbols": ["HubPersonalWorkspace", "showWorkTasks", "HubPersonalWorkspace.homeLists"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -54,6 +43,13 @@
 				"required": false,
 				"default": null,
 				"description": "Optional personal workspace snapshot supplying drafts, messages, agents, chess state, and scope. Defaults to null."
+			},
+			{
+				"name": "HubPersonalWorkspace.lists",
+				"type": "PersonalWorkspaceLists | null",
+				"required": false,
+				"default": null,
+				"description": "Optional Lists store handle supplying the current lists snapshot, offline state, and mutation actions across Home, Reminders, Lists, and Chat."
 			},
 			{
 				"name": "HubPersonalWorkspace.actions",
@@ -147,23 +143,11 @@
 		"initialization": [],
 		"snippets": [
 			{
-				"name": "HubPersonalWorkspace.computers",
+				"name": "HubPersonalWorkspace.homeLists",
 				"inputs": [],
 				"outputs": [
 					{
-						"name": "HubPersonalWorkspace.computers",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "HubPersonalWorkspace.quota",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "HubPersonalWorkspace.quota",
+						"name": "HubPersonalWorkspace.homeLists",
 						"type": "markup"
 					}
 				],
@@ -173,11 +157,6 @@
 		]
 	},
 	"dependencies": [
-		{
-			"unit": "hub.component.projects-sessions-hub-home-quota",
-			"via": "import",
-			"origin": "derived"
-		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-calendar-page",
 			"via": "import",
@@ -189,7 +168,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.projects-sessions-hub-home-hub-home-usage",
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-lists-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-lists-section",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -214,32 +198,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.projects-sessions-hub-home-hub-reply-detail",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.projects-sessions-hub-home-hub-reply-list-card",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.shared-primitives-atoms-html-button",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-div",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-p",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -249,7 +208,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"unit": "reports.function.projects-sessions-hub-home-hub-pages-shell-types",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -260,11 +219,6 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace-navigation",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
 			"via": "import",
 			"origin": "derived"
 		}
