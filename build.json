@@ -2754,7 +2754,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.08346396000000002,
+  "costUsd": 0.10012455000000002,
   "inventoryMinutes": 0.019082567366666664,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-WL11T6",
@@ -2869,10 +2869,19 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.013691220149999996
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 7dcafdf4cd4b9254364963cce8188093f4694b13",
+            "result": "pass",
+            "costUsd": 0.01666059,
+            "minutes": 2.6657866368
           }
         ],
         "module": "hub.component.shared-primitives-new-reminder-button",
-        "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb"
+        "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
+        "checkpoint": "7dcafdf4cd4b9254364963cce8188093f4694b13"
       },
       {
         "name": "Card frame",
