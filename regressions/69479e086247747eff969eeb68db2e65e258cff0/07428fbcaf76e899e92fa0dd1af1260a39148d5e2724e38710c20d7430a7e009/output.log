@@ -1,0 +1,32 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/harness-snapshot-fZtwiX/source[39m
+
+ [31m❯[39m test/services/projects-sessions/tracker-build-jobs.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 219[2mms[22m[39m
+   [32m✓[39m MOCK approval runs plan then build, publishes both and creates no session[32m 69[2mms[22m[39m
+   [32m✓[39m MOCK changes use the owner’s exact words and a plan refusal returns to design[32m 31[2mms[22m[39m
+   [32m✓[39m MOCK a dead host loses its build lease and the next host continues[32m 27[2mms[22m[39m
+[31m   [31m×[31m MOCK closes a checkout acquired as the worker shuts down[39m[32m 21[2mms[22m[39m
+[31m     → expected "spy" to be called once, but got 0 times[39m
+   [32m✓[39m MOCK failed signedIn preflight reopens the card without running a command[32m 21[2mms[22m[39m
+   [32m✓[39m MOCK failed available preflight reopens the card without running a command[32m 21[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-build-jobs.test.ts[2m > [22mMOCK closes a checkout acquired as the worker shuts down
+[31m[1mAssertionError[22m: expected "spy" to be called once, but got 0 times[39m
+[36m [2m❯[22m test/services/projects-sessions/tracker-build-jobs.test.ts:[2m190:16[22m[39m
+    [90m188| [39m [35mawait[39m f[33m.[39m[34mvote[39m(f[33m.[39mfirst[33m.[39mquestion[33m,[39m { option[33m:[39m [34m1[39m })[33m;[39m
+    [90m189| [39m [35mawait[39m [34mexpect[39m(f[33m.[39mpeer[33m.[39mbuildJobs[33m![39m[33m.[39m[34mtick[39m(stop[33m.[39msignal))[33m.[39mrejects[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m190| [39m [34mexpect[39m(close)[33m.[39m[34mtoHaveBeenCalledOnce[39m()[33m;[39m
+    [90m   | [39m               [31m^[39m
+    [90m191| [39m [34mexpect[39m(f[33m.[39mrun)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m192| [39m})[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 18:03:50
+[2m   Duration [22m 5.74s[2m (transform 1.30s, setup 144ms, collect 1.76s, tests 219ms, environment 0ms, prepare 31ms)[22m
+
