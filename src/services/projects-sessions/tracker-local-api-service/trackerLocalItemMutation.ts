@@ -40,11 +40,17 @@ export function trackerMutationBody(
 	actor: string | null,
 	canLaunch: boolean
 ): TrackerItemInput {
-	if ((action === 'park' || action === 'move-on') && !isDaniel(actor))
-		throw trackerItemError('only Daniel can park or close a next step', 403);
+	guardActorAction(action, actor);
 	if (action !== 'add' || !canLaunch || !isDanielOrChief(actor)) return body;
 	if (body.later || body.auto !== undefined || !launchableCreation(body)) return body;
 	return { ...body, auto: true };
+}
+
+function guardActorAction(action: TrackerItemAction | 'add' | undefined, actor: string | null) {
+	if (action === 'move-on' && !isDaniel(actor))
+		throw trackerItemError('only Daniel can park or close a next step', 403);
+	if (action === 'park' && !isDanielOrChief(actor))
+		throw trackerItemError('only Daniel or Chief of Staff can park an item', 403);
 }
 
 function isDanielOrChief(actor: string | null) {

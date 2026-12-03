@@ -23,6 +23,10 @@ import {
 	WEEK_MS
 } from './projectOverviewItems';
 import { isIncludedItem, sanitizeText } from './projectOverviewPrivacy';
+import {
+	isBlockedOnDaniel,
+	isTrackerParked
+} from '../../../../../../src/utils/projects-sessions/trackerBlockedState';
 import { trackerStructuredAsk } from '../../../../../../src/utils/projects-sessions/trackerStructuredAsk';
 
 const STATE_RANK: Record<ProjectState, number> = {
@@ -130,8 +134,8 @@ function pickState(
 	updatedAt: string,
 	now: number
 ): ProjectState | null {
-	if (rows.some(needsAnswer)) return 'needs-you';
-	if (liveSessions === 0 && rows.some((row) => row.status === 'blocked')) return 'blocked';
+	if (rows.some((row) => needsAnswer(row, now))) return 'needs-you';
+	if (liveSessions === 0 && rows.some((row) => blockedOnDaniel(row, now))) return 'blocked';
 	const changedToday = rows.some(
 		(row) => row.status === 'in_progress' && isWithin(row.updated_at, DAY_MS, now)
 	);
@@ -142,9 +146,26 @@ function pickState(
 	return 'quiet';
 }
 
-/** @pure An open structured ask. A flag without choices, such as a dependency block, is not Daniel's. */
-function needsAnswer(row: IncludedTrackerItem): boolean {
-	return trackerStructuredAsk(row);
+/** @pure An open structured ask that is not parked. */
+function needsAnswer(row: IncludedTrackerItem, now: number): boolean {
+	return !isTrackerParked(row.parkedUntil, now) && trackerStructuredAsk(row);
+}
+
+/** @pure A blocked item that actually waits on Daniel (not answered, not waiting on work, not parked). */
+function blockedOnDaniel(row: IncludedTrackerItem, now: number): boolean {
+	return isBlockedOnDaniel(
+		{
+			status: row.status,
+			needs_daniel: row.needs_daniel,
+			resolved: row.resolved,
+			blocked_reason: row.blocked_reason,
+			answered_at: row.answeredAt,
+			asked_at: row.askedAt,
+			parked_until: row.parkedUntil,
+			notes_log: row.notes_log
+		},
+		now
+	);
 }
 
 function attentionCallout(
@@ -152,16 +173,16 @@ function attentionCallout(
 	liveOf: (id: string) => boolean,
 	now: number
 ): OverviewCallout | null {
-	const row = newestRow(rows.filter(needsAnswer));
+	const row = newestRow(rows.filter((candidate) => needsAnswer(candidate, now)));
 	return row ? toCallout(row, row.question || row.blocked_reason, liveOf(row.id), now) : null;
 }
 
-function blockedCallout(
+export function blockedCallout(
 	rows: IncludedTrackerItem[],
 	liveOf: (id: string) => boolean,
 	now: number
 ): OverviewCallout | null {
-	const row = newestRow(rows.filter((candidate) => candidate.status === 'blocked'));
+	const row = newestRow(rows.filter((candidate) => blockedOnDaniel(candidate, now)));
 	return row ? toCallout(row, row.blocked_reason, liveOf(row.id), now) : null;
 }
 
