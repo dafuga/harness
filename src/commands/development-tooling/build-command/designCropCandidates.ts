@@ -24,6 +24,10 @@ function measureRendered() {
 		const edged = parseFloat(style.borderTopWidth) > 0 && !clear(style.borderTopColor);
 		return edged || !clear(style.backgroundColor) || style.backgroundImage !== 'none';
 	};
+	// Inline contents show where letters hang outside a tight line box; a box that clips them, or holds blocks, has none.
+	const flows = (el: Element) =>
+		globalThis.getComputedStyle(el).overflowY === 'visible' &&
+		Array.from(el.children).every((c) => globalThis.getComputedStyle(c).display === 'inline');
 	const items = all.map((el) => ({
 		shown:
 			!el.parentElement?.closest('svg') &&
@@ -40,12 +44,30 @@ function measureRendered() {
 		painted: painted(el),
 		wordless: !(el.textContent ?? '').trim(),
 		plain: !el.querySelector('svg,img,input,select,textarea,canvas,video'),
+		clips: globalThis.getComputedStyle(el).overflowY !== 'visible',
 		box: box(el.getBoundingClientRect()),
+		ink: (el.textContent ?? '').trim() && flows(el) ? run(el).box : box(el.getBoundingClientRect()),
 		loose: Array.from(el.childNodes)
 			.filter((n) => n.nodeType === 3)
 			.map(run)
 	}));
 	return { width: globalThis.innerWidth, height: globalThis.innerHeight, items };
+}
+/** Letters that a tight line height lets hang outside a box: it and the boxes around it grow to hold them. */
+function holdLetters(items: Measured) {
+	for (let i = items.length - 1; i >= 0; i--) {
+		const { box, ink, parent, shown } = items[i];
+		const top = Math.min(box.top, ink.top),
+			bottom = Math.max(box.bottom, ink.bottom);
+		const up = shown && parent >= 0 && !items[parent].clips ? items[parent] : undefined;
+		// Only an element lying inside its parent passes its letters on: a menu hung outside does not stretch it.
+		if (up && box.top >= up.box.top && box.bottom <= up.box.bottom)
+			Object.assign(up.ink, {
+				top: Math.min(up.ink.top, top),
+				bottom: Math.max(up.ink.bottom, bottom)
+			});
+		Object.assign(box, { top, bottom });
+	}
 }
 /** The whole-pixel part of a box lying inside the artboard, if any. */
 function clipped(b: Edges, width: number, height: number): CropRect | undefined {
@@ -96,6 +118,7 @@ function cutFrom(items: Measured, index: number): number {
 }
 export async function renderedCropBoxes(page: Page) {
 	const { width, height, items } = await page.evaluate(measureRendered);
+	holdLetters(items);
 	const rows: Elements = [];
 	const ids = new Map<number, string>();
 	const clip = (b: Edges) => clipped(b, width, height);
