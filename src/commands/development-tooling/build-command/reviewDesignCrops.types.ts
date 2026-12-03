@@ -15,7 +15,7 @@ export type Context = {
 };
 /** One select-and-check round: its running number and the first model it may use. */
 export type Pass = { index: number; rung: number };
-export type Label = { name: string; description: string; file: string };
+export type Label = { name: string; description: string; file: string; usedBy?: string[] };
 export type Row = Label & {
 	ids: string[];
 	/** True when the crop is cut from each element on its own instead of one rectangle around them. */

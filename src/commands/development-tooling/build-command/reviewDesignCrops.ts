@@ -9,6 +9,7 @@ import { hasVisibleDetail } from './designCropSheet';
 import { cropCuts, cropFacts, cropProblem, reviewPrompt } from './designCropFacts';
 import { allNames, named, selectElements } from './selectDesignCrops';
 import { partPictureFinding } from './partPictureFault';
+import { duplicatePictureFaults } from './duplicatePartPicture';
 import type { Context, Label, Pass, Row } from './reviewDesignCrops.types';
 import type { CropRect } from './designCropCandidates.types';
 import type { CropProblem } from './designCropFacts.types';
@@ -144,12 +145,29 @@ async function saveReview(run: string, rows: Row[]) {
 	await writeFile(join(run, 'crop-review.md'), crops + '\n\n' + retryTable(rows) + '\n');
 	return visual;
 }
+/** Re-opens any passed part whose picture duplicates another same-kind part so the picker separates them. */
+function flagDuplicateCrops(parts: Row[], boardFile: string) {
+	const okRows = parts.filter((r) => r.ok && r.file !== boardFile);
+	const faults = duplicatePictureFaults(
+		okRows.map((r) => ({ ...r.picture, name: r.name, file: r.file, usedBy: r.usedBy }))
+	);
+	const byName = new Map(okRows.map((r) => [r.name, r]));
+	for (const fault of faults) {
+		const row = byName.get(fault.part);
+		if (!row) continue;
+		row.ok = false;
+		row.problem = 'unrelated';
+		row.reason = fault.reason;
+		row.priorFailures.push('unrelated: ' + fault.reason);
+	}
+}
 /** Selects and checks the rows still open, once, starting at one model of the ladder. */
 async function runPass(c: Context, pending: Row[], pass: Pass) {
 	const cut = pending.filter((r) => r.file !== c.board.file);
 	await selectElements(c, cut, pass);
 	await verifyAll(c, pending, pass);
-	const failures = pending.filter((r) => !r.ok).map(receipt);
+	flagDuplicateCrops(c.parts ?? pending, c.board.file);
+	const failures = (c.parts ?? pending).filter((r) => !r.ok).map(receipt);
 	await writeFile(
 		join(c.session.run, 'content-check-' + pass.index + '.json'),
 		JSON.stringify({ passed: !failures.length, failures }, null, 2) + '\n'

@@ -156,6 +156,6 @@ export async function checkVariantInsteadOfRename(root: string, env: Record<stri
 	expect(row.users).toBeUndefined();
 	expect(result.change.rows.some((r: ChangeRow) => r.unit === button)).toBe(false);
 	expect(result.generation.steps.filter((s: { stage: string }) => s.stage === 'fit')).toHaveLength(
-		2
+		3
 	);
 }

@@ -1,0 +1,65 @@
+{
+	"name": "build-plan-two-tries-and-duplicates",
+	"goal": "Plan stages try each model rung twice with measured failure feedback before escalating, the vision reviewer allows a visible label reading the part name, and duplicate pictures between same-kind parts (including a list and its single row) are refused and re-picked.",
+	"createdAt": "2026-12-03T19:48:48.297Z",
+	"updatedAt": "2026-12-03T20:13:49.250Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:49:22.678Z",
+			"evidence": "1) designPlanProposal.ts:93 tries each model rung once and jumps straight from Haiku to Sonnet on the first measured failure (unlike ex5yh1 climb() in designReferenceDrawing.ts which tries each rung twice). 2) HubListFieldsPage run-hh1mCx climbed to Sonnet x7 / Opus x6 (bash.19) because Haiku vision reviewer rejected 'Row name' as extra for showing the 'Row name' label that placeFinding required. 3) HubScheduledDialog run-Gg8bGp passed check.json while 'Task list' (shared-6.png) and 'Scheduled task row' (shared-7.png) had the exact same single-row picture; 6 non-wrapper duplicate shared pairs also occurred across 95 saved plans."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:49:55.662Z",
+			"evidence": "test/support/build-plan-run-checks.ts (checkRetry) expected shared to jump directly from Haiku attempt 1 to Sonnet without a second Haiku try, and build-plan-fixture.ts never tested Haiku fixing a measured failure on try 2. test/build-command.test.ts and build-plan-clipped-checks.ts had no duplicate-picture cases refusing two main sections, two peer shared parts, or a list container duplicating its child row, while allowing main/shared overlap and frame-wrapper usedBy overlap. Reusable change: strengthen checkRetry in build-plan-run-checks.ts and add build-plan-duplicate-checks.ts called from test/build-command.test.ts."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T20:12:38.311Z",
+			"evidence": "Recorded failing at abb1f3a2d (test-only commit) with harness resources run --priority agent-test --cpus 2 --memory-mib 2048 -- bunx vitest run test/build-command.test.ts: checkRetry jumped straight from Haiku to Sonnet without try 2, step-elements-0-2 escalated to Sonnet instead of staying on Haiku try 2, checkVariantInsteadOfRename had 2 fit steps instead of 3 (assertion matched: to have a length of 3 but got 2), reviewPrompt lacked the own-name label clause, and checkDesignPlan accepted all three duplicate-picture cases."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T20:13:16.036Z",
+			"evidence": "3368e5cdf: designPlanProposal.ts tries each model rung twice (rungTries=2) passing measured validation failures into try 2 and recording try on Receipt; designCropFacts.ts tells reviewPrompt that a heading or label reading the part's own name belongs to the part and is never extra; duplicatePartPicture.ts + checkDesignPlan.ts refuse duplicate pictures between same-kind parts (two main sections, two peer shared parts, or a container duplicating its child row like Task list == Scheduled task row) while allowing frame/shell/surface/wrapper usedBy overlap and main/shared overlap; reviewDesignCrops.ts feeds duplicate crop faults back into the re-pick loop via flagDuplicateCrops."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T20:13:49.250Z",
+			"evidence": "loop record --phase green at 3368e5cdf paired with red abb1f3a2d (same unchanged test/build-command.test.ts command and clean env profile): green: passed (5/5). checkRetry proves Haiku gets 2 tries before Sonnet on shared and stays on Haiku try 2 on elements-0; checkVariantInsteadOfRename proves 2 Haiku tries before Sonnet on fit; checkDuplicateCrops proves duplicate main sections, duplicate peer shared parts, and list==row duplicates are refused while frame wrapper overlap passes."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
