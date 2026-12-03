@@ -1,5 +1,6 @@
 // @harness-uid u_r7qgepnoax
 import { nativeTrackerAdapterUsage } from './nativeTrackerAdapterRequest';
+import { nativeTrackerAgentUsage } from './nativeTrackerAgentRequest';
 import { nativeTrackerJobHelp } from './nativeTrackerJobRequest';
 import { nativeTrackerCommands } from './nativeTrackerRequest';
 
@@ -19,6 +20,7 @@ export function printNativeTrackerHelp(): number {
 			'Subcommands: autolaunch [status|dry-run|pause|resume|clear-quota <codex|claude|gemini>|' +
 			'prefer claude|gemini --until <ISO>|prefer default|pause codex --until <ISO>|resume codex], ' +
 			`${nativeTrackerAdapterUsage}, ` +
+			`${nativeTrackerAgentUsage}\n` +
 			'backup now|list|verify <file>|restore <file> --to <new path> [--without-local-state], ' +
 			'web-push setup --origin https://<hub> [--rotate]|status\n' +
 			'Watchdog: watchdog alerts | ack <receipt> | dry-run [--item ID]\n' +

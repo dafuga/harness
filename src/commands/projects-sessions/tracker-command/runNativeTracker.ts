@@ -7,40 +7,24 @@ import { loadTrackerNodeConfig } from '../../../services/projects-sessions/track
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import { renderTrackerBackup } from './runLocalTrackerBackup';
 import { runLocalTrackerCommand } from './runLocalTrackerCommand';
-import {
-	formatNativeTrackerItem,
-	formatNativeTrackerRunRead,
-	nativeItemPrefix,
-	nativeItemSuffix
-} from './formatNativeTrackerItem';
-import {
-	formatNativeTrackerAdapterReply,
-	formatNativeTrackerInspection,
-	nativeJsonCommands
-} from './formatNativeTrackerInspection';
+import { formatNativeTrackerItem } from './formatNativeTrackerItem';
+import { renderNativeTracker } from './renderNativeTracker';
 import { renderTrackerNotesPage } from './formatNativeTrackerNotes';
 import type {
-	NativeTrackerAdapterReply,
-	NativeTrackerInspection,
 	NativeTrackerItem,
 	NativeTrackerItemDetail,
 	NativeTrackerRefusal,
-	NativeTrackerRequest,
-	NativeTrackerRunRead
+	NativeTrackerRequest
 } from './nativeTrackerCli.types';
 import { nativeTrackerArgs } from './nativeTrackerRequest';
 import { printNativeTrackerHelp, wantsNativeTrackerHelp } from './nativeTrackerHelp';
 import { printNativeTrackerAddHint } from './printNativeTrackerAddHint';
 import { refuseNativeTrackerRequest } from './printNativeTrackerError';
 import { formatNativeTrackerCheck } from './formatNativeTrackerMatches';
-import { formatNativeTrackerHistory } from './formatNativeTrackerHistory';
 import { runTrackerInstructions } from './runTrackerInstructions';
-import { formatNativeTrackerJob } from './formatNativeTrackerJob';
 import { fetchNativeTracker } from './fetchNativeTracker';
 import { keepRefusedTrackerFlag } from './keepRefusedTrackerFlag';
-import type { NativeTrackerJobResponse } from './formatNativeTrackerJob.types';
 import type { TrackerItemMatches } from '../../../utils/projects-sessions/checkTrackerItem.types';
-import type { TrackerOccurrenceRow } from '../../../repositories/projects-sessions/TrackerRecurringRepository.types';
 import { withTrackerAttachments } from './withTrackerAttachments';
 
 export function selectedTrackerConfig(): string | undefined {
@@ -116,7 +100,7 @@ async function sendNativeTracker(
 	else if ('notes-page' in values)
 		return renderTrackerNotesPage(data as NativeTrackerItemDetail, String(values['notes-page']));
 	else {
-		renderNativeTracker(command, data, { quiet: Boolean(values.quiet), first: words[0] });
+		renderNativeTracker(command, data, words, Boolean(values.quiet));
 		if (!values.quiet) await printNativeTrackerAddHint(command, data as NativeTrackerItem, config);
 	}
 	return 0;
@@ -156,63 +140,4 @@ function renderCheck(matches: TrackerItemMatches, json: boolean) {
 	console.log(json ? JSON.stringify(matches, null, 2) : formatNativeTrackerCheck(matches));
 	if (matches.ignored.length) return 4;
 	return matches.open.length ? 5 : 0;
-}
-
-function renderNativeTracker(
-	command: string,
-	data: unknown,
-	options: { quiet: boolean; first?: string }
-) {
-	if (nativeJsonCommands.has(command)) {
-		console.log(JSON.stringify(data, null, 2));
-		return;
-	}
-	switch (command) {
-		case 'job':
-			console.log(formatNativeTrackerJob(options.first, data as NativeTrackerJobResponse));
-			return;
-		case 'ensure': {
-			const { pid, node } = data as { pid: number; node: string };
-			if (!options.quiet) console.log(`tracker running (pid ${pid}, node ${node})`);
-			return;
-		}
-		case 'sync':
-			console.log('sync triggered');
-			return;
-
-		case 'digest':
-			console.log(String(data).trimEnd());
-			return;
-		case 'list':
-			console.log(
-				(data as NativeTrackerItem[]).map(formatNativeTrackerItem).join('\n') || '(none)'
-			);
-			return;
-		case 'history':
-			console.log(formatNativeTrackerHistory(data as TrackerOccurrenceRow[]));
-			return;
-		default:
-			renderNativeTrackerItemOrReport(command, data, options.first);
-	}
-}
-
-function renderNativeTrackerItemOrReport(command: string, data: unknown, first?: string): void {
-	if (command === 'reply') {
-		console.log(`reply sent to Daniel in the Hub (${(data as { id?: string }).id ?? 'message'})`);
-		return;
-	}
-	if (command === 'adapter' && first !== 'list') {
-		console.log(formatNativeTrackerAdapterReply(data as NativeTrackerAdapterReply));
-		return;
-	}
-	const rendered =
-		formatNativeTrackerInspection(command, data as NativeTrackerInspection) ??
-		formatNativeTrackerRunRead(command, data as NativeTrackerRunRead);
-	const item = data as NativeTrackerItem;
-	console.log(
-		rendered ??
-			nativeItemPrefix(command, first, item) +
-				formatNativeTrackerItem(item) +
-				nativeItemSuffix(command, item)
-	);
 }

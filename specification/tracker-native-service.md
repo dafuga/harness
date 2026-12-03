@@ -136,6 +136,14 @@ operator verifies the stopped database and chooses a rollback.
   `--callback-cmd` name to a script target. Item text chooses only the name:
   it never supplies arguments or shell text. Unnamed commands are not run.
   Legacy custom webhook headers require separate integration.
+- **Notification bot registrations.** Run `tracker agent register <name> --url <configured URL>`
+  on the computer that should send the callback. Registering the same name updates its binding.
+  `tracker agent list` reports local names and webhook hosts, including retained registrations
+  whose bindings are currently unavailable. `tracker agent rm <name>` stops queuing new callbacks
+  for that registration. The item’s `agent` must match the registered name exactly. The local
+  notification queue sends `done` and `resolved` events. The CLI also accepts `--cmd` when the node
+  supplies a configured command binding. The registration API accepts only destinations already
+  bound on the node and reports only the target kind and webhook host.
 - **30-minute digest.** The hub's `webhook` target gets updates and new
   needs-Daniel asks as one batch, at most once every 30 minutes. Quiet
   hours apply only to what is meant for Daniel. Chief of Staff and agents
@@ -854,8 +862,8 @@ Change it in the configuration and restart the node.
 - [ ] Bind external backup receipts for last result and next run. Qualify
       `backup now` and `restore --yes` with the backup owner and an isolated
       restore rehearsal.
-- [ ] Qualify `agent register/list/rm`, `webhook status/pause/resume/test`,
-      `cos-test`.
+- [x] Wire `agent register/list/rm` through the local notification registry.
+- [ ] Qualify `webhook status/pause/resume/test` and `cos-test`.
 - [x] Wire local `instructions [--check] [file...]`. It needs no service or config. The
       canonical block ships with Harness and names only native commands.
 - [x] Print human `history`, `check` and refused-duplicate matches, and the model pick

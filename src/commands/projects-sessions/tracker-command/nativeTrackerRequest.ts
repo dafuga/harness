@@ -18,6 +18,7 @@ import {
 	launchAction
 } from './nativeTrackerOptions';
 import { nativeTrackerInspectionRequest } from './nativeTrackerInspectionRequest';
+import { nativeTrackerAgentRequest } from './nativeTrackerAgentRequest';
 import { nativeTrackerQuery as query, nativeTrackerRunRequest } from './nativeTrackerRunRequest';
 
 export const nativeTrackerCommands = [...nativeTrackerCommandOptions.keys()].join(', ');
@@ -32,6 +33,8 @@ export function nativeTrackerArgs(args: string[]) {
 		allowNegative: true,
 		options: { ...nativeTrackerCommonOptions, ...options }
 	});
+	if (command === 'agent')
+		return { command, values, words, request: nativeTrackerAgentRequest(words, values) };
 	const request = wordRequest(command, words) ?? nativeTrackerRequest(command, words, values);
 	return { command, values, words, request };
 }

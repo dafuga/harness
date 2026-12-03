@@ -10,6 +10,7 @@ import { trackerCommandOrItemResponse } from './trackerAutolaunchCommand';
 import { stopTrackerRun } from './confirmTrackerLaunch';
 import { extendTrackerSlowRequest } from './extendTrackerSlowRequest';
 import { trackerAdapterRoute } from './trackerAdapterRoutes';
+import { trackerAgentRoute } from './trackerAgentRoute';
 import { serveTrackerChanges } from '../tracker-change-feed/serveTrackerChanges';
 
 const host = '127.0.0.1';
@@ -151,7 +152,10 @@ function trackerOperationalApi(
 			runtime.kickLinks();
 			return Response.json({ ok: true });
 		default:
-			return trackerCommandOrItemResponse(request, path, runtime, supervisor);
+			return (
+				trackerAgentRoute(request, path, runtime) ??
+				trackerCommandOrItemResponse(request, path, runtime, supervisor)
+			);
 	}
 }
 

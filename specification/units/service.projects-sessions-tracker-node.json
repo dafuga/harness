@@ -27,6 +27,7 @@
 			"src/services/projects-sessions/tracker-node-service/readTrackerBackupList.ts",
 			"src/services/projects-sessions/tracker-node-service/readTrackerNodeInspection.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerAdapterRoutes.ts",
+			"src/services/projects-sessions/tracker-node-service/trackerAgentRoute.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerAutolaunchCommand.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerDigestSession.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerDigestSession.types.ts",
@@ -57,6 +58,7 @@
 			"readTrackerNodeInspection",
 			"trackerSlowAdapterPath",
 			"trackerAdapterRoute",
+			"trackerAgentRoute",
 			"trackerCommandOrItemResponse",
 			"trackerDigestSession",
 			"DigestSessionItem",
@@ -179,6 +181,21 @@
 			},
 			{
 				"name": "trackerAdapterRoute.runtime",
+				"type": "TrackerNativeRuntimeService",
+				"required": true
+			},
+			{
+				"name": "trackerAgentRoute.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "trackerAgentRoute.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerAgentRoute.runtime",
 				"type": "TrackerNativeRuntimeService",
 				"required": true
 			},
@@ -438,6 +455,10 @@
 			{
 				"name": "trackerAdapterRoute",
 				"type": "Promise<Response> | undefined"
+			},
+			{
+				"name": "trackerAgentRoute",
+				"type": "Response | Promise<Response> | undefined"
 			},
 			{
 				"name": "trackerCommandOrItemResponse",
@@ -741,6 +762,34 @@
 					{
 						"name": "trackerAdapterRoute",
 						"type": "Promise<Response> | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAgentRoute",
+				"inputs": [
+					{
+						"name": "trackerAgentRoute.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "trackerAgentRoute.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerAgentRoute.runtime",
+						"type": "TrackerNativeRuntimeService",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAgentRoute",
+						"type": "Response | Promise<Response> | undefined"
 					}
 				],
 				"errors": [],
@@ -1448,6 +1497,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-local-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api-service-tracker-local-response",
 			"via": "import",
 			"origin": "derived"
 		},
