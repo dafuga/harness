@@ -72,6 +72,9 @@ async function queuedCall({ root }: TemporaryRepo) {
 	]);
 	expect(slow.reason).toContain('ran past the call limit');
 	expect(slow.queuedMinutes * 60000).toBeLessThan(limitMs);
+	// The limit stops the model's whole process group: the model and the child it started.
+	const stopped = await readFile(join(root, 'fixture-bin/slow.pids'), 'utf8');
+	for (const pid of stopped.split(' ')) expect(() => process.kill(Number(pid), 0)).toThrow();
 }
 
 /** `harness design page ExamplePage` when its first model call is dropped from the queue. */
