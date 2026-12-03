@@ -18,7 +18,7 @@ import {
 	referenceLayouts
 } from './designReferenceArtboards';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
-import { checkExamples, checkNoPlaceholders } from './designExampleValues';
+import { checkExamples, checkNoFixtureItems, checkNoPlaceholders } from './designExampleValues';
 import { drawingReviewer } from './designDrawingReview';
 import { climb, drawArtboard } from './designReferenceDrawing';
 import { tokenBlock } from './designArtboardTokens';
@@ -170,7 +170,7 @@ async function readInventory(
 			images: old.length ? await shrunkPictures(browser, old, prefix) : [],
 			schema: contentInventory
 		},
-		(made) => (old.length ? undefined : checkExamples(made.items))
+		(made) => (old.length ? checkNoFixtureItems(made.items) : checkExamples(made.items))
 	);
 }
 

@@ -34,6 +34,10 @@ export const styledHeights = { least: 600, most: 2400 };
 const exampleRule =
 	'No picture of the screen is given. Where the source fills a text from data (a name in braces, a template expression, a loop over records), write one realistic example value a person would see there: a real-looking name, title, number, date or status, the same value wherever the same data shows. Never write a placeholder: no text in braces, square brackets or angle brackets stands in for a value.';
 
+/** What every inventory reader is told when an old screenshot or source contains test fixtures. */
+const fixtureRule =
+	'Replace any obvious test fixture content from the screenshot or source — names with prefixes like synthetic-, fixture-, mock-, sample-, dummy-, test- or example-, placeholder person names like "Ada Example" or "Test User", identical timestamps repeated across separate cards or rows (e.g. every item showing "20 Nov, 10:00"), and filler hashes like "aaaaaa", "000000" or "abcdef" — with varied, realistic human-readable names, varied timestamps and realistic short hashes (such as 8f3c21a).';
+
 /** Layout rules from Daniel's design-patterns skill that apply to every styled drawing. */
 const designPatternRules = (layout: StyleRequest['layout'], dialog: boolean) =>
 	paragraphs([
@@ -83,6 +87,7 @@ export function inventoryPrompt(
 		"One item holds one text, exactly as shown. Never join two texts in one item: a name and the value beside it are two items. A description (the kind of chart, how full a bar is) goes only in the note; a chart's title, each axis label and each value it names are items of their own.",
 		'From source, list the screen in its usual filled state, with the values a person would see; leave out loading, empty and error variants and anything never shown.',
 		pictures.length === 0 && exampleRule,
+		fixtureRule,
 		'List only what belongs to ' +
 			target +
 			': leave out the app navigation and, for a dialog, drawer or sheet, the page dimmed behind it.',
