@@ -1,0 +1,215 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-pixel/harness-snapshot-sm45F4/source
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component
+PART TESTER FAIL: Proof sidebar (2 failed checks on 6 rows)
+- proof-sidebar.png [picture 800x600] expected: the part 200x600 px, the size the design crop draws it (each side within 2px or 4%); seen: 200x108 px
+- proof-sidebar.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 87% without one, mostly within 185x600 px at 15,0 of the part: another shape, size, weight, colour or place
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 800x600, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > the same sidebar judged as a plain component is only as tall as its content
+PART TESTER FAIL: Proof sidebar (2 failed checks on 6 rows)
+- proof-sidebar.png [picture 800x600] expected: the part 200x600 px, the size the design crop draws it (each side within 2px or 4%); seen: 200x108 px
+- proof-sidebar.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 87% without one, mostly within 185x600 px at 15,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts (2 tests | 1 failed) 2772ms
+   × a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component 1622ms
+     → expected { exit: 1, report: { …(10) }, …(2) } to match object { exit: +0, failures: [] }
+(12 matching properties omitted from actual)
+   ✓ a shared layout part in the tester > the same sidebar judged as a plain component is only as tall as its content  844ms
+ ❯ test/commands/build-command/build-layout-order.test.ts (4 tests | 4 failed) 40ms
+   × shared layout parts in a build > a layout part is one shared part, ordered before components, sections and the page 12ms
+     → expected [ 'component Pill', …(6) ] to deeply equal [ 'layout Sidebar', …(6) ]
+   × shared layout parts in a build > layout parts are built once, in the first wave, before any other part starts 14ms
+     → expected [ …(11) ] to deeply equal [ …(11) ]
+   × a part the plan maps to an existing component > it is wired and judged as it is, not built 6ms
+     → expected { name: 'Top bar', …(15) } to match object { kind: 'layout', …(5) }
+(12 matching properties omitted from actual)
+   × a part the plan maps to an existing component > an existing component that differs from the design is its own outcome, never retried 3ms
+     → expected [ { stage: 'contracts', …(5) }, …(2) ] to match object [ { stage: 'tester', …(4) } ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > shared layout parts in a build > a layout part is one shared part, ordered before components, sections and the page
+AssertionError: expected [ 'component Pill', …(6) ] to deeply equal [ 'layout Sidebar', …(6) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "layout Sidebar",[39m
+[32m-   "layout TopBar",[39m
+[2m    "component Pill",[22m
+[2m    "component ListRow",[22m
+[31m+   "component Sidebar",[39m
+[31m+   "component TopBar",[39m
+[2m    "section HubListsHeader",[22m
+[2m    "section HubListsListsTable",[22m
+[2m    "page HubListsPage",[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-layout-order.test.ts:54:65
+     52|  test('a layout part is one shared part, ordered before components, se…
+     53|   const { parts } = receiptFixture(layoutPlan()).taskBuild!;
+     54|   expect(parts.map((part) => `${part.kind} ${part.component}`)).toEqua…
+       |                                                                 ^
+     55|    'layout Sidebar',
+     56|    'layout TopBar',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > shared layout parts in a build > layout parts are built once, in the first wave, before any other part starts
+AssertionError: expected [ …(11) ] to deeply equal [ …(11) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,10 +1,10 @@[39m
+[2m  [[22m
+[32m-   "work build-zv81my49pj hub.Sidebar",[39m
+[32m-   "land Sidebar",[39m
+[2m    "work build-zv81my49pj hub.Pill",[22m
+[32m-   "land Pill",[39m
+[31m+   "work build-zv81my49pj hub.Sidebar",[39m
+[31m+   "work build-zv81my49pj hub.TopBar",[39m
+[31m+   "land Pill,Sidebar,TopBar",[39m
+[2m    "work build-zv81my49pj hub.ListRow",[22m
+[2m    "work build-zv81my49pj hub.HubListsHeader",[22m
+[2m    "land ListRow,HubListsHeader",[22m
+[2m    "work build-zv81my49pj hub.HubListsListsTable",[22m
+[2m    "land HubListsListsTable",[22m
+
+ ❯ test/commands/build-command/build-layout-order.test.ts:75:16
+     73|   const { calls, result } = await built();
+     74|   const work = calls.filter((call) => call.startsWith('work') || call.…
+     75|   expect(work).toEqual([
+       |                ^
+     76|    'work build-zv81my49pj hub.Sidebar',
+     77|    'land Sidebar',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > a part the plan maps to an existing component > it is wired and judged as it is, not built
+AssertionError: expected { name: 'Top bar', …(15) } to match object { kind: 'layout', …(5) }
+(12 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "existing": {[39m
+[32m-     "unchanged": true,[39m
+[32m-     "unit": "hub.TopBar",[39m
+[32m-   },[39m
+[32m-   "kind": "layout",[39m
+[31m+   "kind": "component",[39m
+[2m    "module": "hub.TopBar",[22m
+[2m    "reused": false,[22m
+[2m    "target": "packages/hub/src/components/shared-primitives/TopBar.svelte",[22m
+[32m-   "way": "script-wire",[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-layout-order.test.ts:96:15
+     94|   const { calls, part, judged } = await built();
+     95|   const bar = part('Top bar');
+     96|   expect(bar).toMatchObject({
+       |               ^
+     97|    ...{ kind: 'layout', target: topBar.source, module: 'hub.TopBar', r…
+     98|    existing: { unit: 'hub.TopBar', unchanged: true },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/commands/build-command/build-layout-order.test.ts > a part the plan maps to an existing component > an existing component that differs from the design is its own outcome, never retried
+AssertionError: expected [ { stage: 'contracts', …(5) }, …(2) ] to match object [ { stage: 'tester', …(4) } ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "cause": "differs",[39m
+[31m+     "actor": "harness task add",[39m
+[31m+     "costUsd": 0,[39m
+[31m+     "detail": "task build-zv81my49pj-top-bar for hub.TopBar at c0ffee",[39m
+[31m+     "minutes": 1,[39m
+[31m+     "result": "pass",[39m
+[31m+     "stage": "contracts",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "actor": "claude-haiku-5-5",[39m
+[31m+     "costUsd": 0.5,[39m
+[31m+     "detail": "worker committed beef",[39m
+[31m+     "minutes": 7,[39m
+[31m+     "result": "pass",[39m
+[31m+     "stage": "code",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "actor": "harness part tester",[39m
+[2m      "costUsd": 0,[22m
+[32m-     "detail": "existing component differs from the design: unit hub.TopBar (packages/hub/src/components/shared-primitives/TopBar.svelte): shared-6.png [picture] expected: background rgb(250,252,254) (white) behind the content, as the design crop draws it; seen: background rgb(117,82,0) (dark brown)",[39m
+[32m-     "result": "fail",[39m
+[31m+     "detail": "judge ab12: packages/hub/test/components/shared-primitives/top-bar.test.ts passed",[39m
+[31m+     "minutes": 1,[39m
+[31m+     "result": "pass",[39m
+[2m      "stage": "tester",[22m
+[2m    },[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-layout-order.test.ts:118:34
+    116|    'shared-6.png [picture] expected: background rgb(250,252,254) (whit…
+    117|   const { result, part, calls, judged } = await built({ passed: false,…
+    118|   expect(part('Top bar').stages).toMatchObject([
+       |                                  ^
+    119|    {
+    120|     ...{ stage: 'tester', result: 'fail', cause: 'differs', costUsd: 0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component
+AssertionError: expected { exit: 1, report: { …(10) }, …(2) } to match object { exit: +0, failures: [] }
+(12 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 0,[39m
+[32m-   "failures": [],[39m
+[31m+   "exit": 1,[39m
+[31m+   "failures": [[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "the part 200x600 px, the size the design crop draws it (each side within 2px or 4%)",[39m
+[31m+       "row": "proof-sidebar.png",[39m
+[31m+       "seen": "200x108 px",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",[39m
+[31m+       "row": "proof-sidebar.png",[39m
+[31m+       "seen": "87% without one, mostly within 185x600 px at 15,0 of the part: another shape, size, weight, colour or place",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts:36:16
+     34|   // A sidebar takes its height from the app's shell: alone it is only…
+     35|   const side = await judged(proofSidebar, 'proof-sidebar', sidebarProp…
+     36|   expect(side).toMatchObject({ exit: 0, failures: [] });
+       |                ^
+     37|   expect(side.shots).toEqual([
+     38|    'proof-sidebar.example-800x600.png',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 1 passed (6)
+   Start at  23:00:22
+   Duration  11.73s (transform 693ms, setup 386ms, collect 1.89s, tests 2.81s, environment 0ms, prepare 114ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
