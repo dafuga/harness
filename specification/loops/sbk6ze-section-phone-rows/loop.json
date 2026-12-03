@@ -2,7 +2,7 @@
 	"name": "sbk6ze-section-phone-rows",
 	"goal": "A phone row or a left-out desktop element is judged on the section that owns it, before the page is built.",
 	"createdAt": "2026-12-03T12:54:05.790Z",
-	"updatedAt": "2026-12-03T13:00:14.969Z",
+	"updatedAt": "2026-12-03T13:49:12.987Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T13:47:12.640Z",
+			"evidence": "1d2c8f48b (test-only): loop record red failed as required, 7 of 39 failed in 3 of 4 files, among them \"expected [] to deeply equal [ 'text Groceries' ]\": no section held phone rows, the page brief named no shares and a section brief used the page's wording. Recorded again in run 132's environment (record 7e1e08d599) because green must share red's environment; run 122's record 728e49152e showed the same 7 failures."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T13:47:58.992Z",
+			"evidence": "ee6ddde5b (src only): withPhone shares the phone artboard's rows out to the sections (designPhoneShares.ts: a row belongs to the section whose desktop rows it shows word for word, is cut from, or is made of; a row two unrelated sections claim alike stays with the page only), gives each section its rows there and its desktop rows the phone leaves out, and gives the page the list of shares. phoneBrief tells a section its share, or that the phone shows nothing of it, and tells the page which rows its sections draw. No test file changed."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T13:49:12.987Z",
+			"evidence": "ee6ddde5b: loop record green passed the same unchanged command, 39 of 39 in 4 files (bun x vitest run build-judge.e2e, build-look-brief, build-part-rows, part-tester-phone under test/commands/build-command), record a5c84a3c40, same environment as red record 7e1e08d599. Also run outside the record: test/commands/build-command plus bounded-command 187 of 187."
 		},
 		{
 			"id": "siblings",
