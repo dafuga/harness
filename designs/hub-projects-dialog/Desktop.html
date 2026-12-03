@@ -1,0 +1,652 @@
+<!DOCTYPE html><html><head>
+<style data-design-tokens>
+:root{--bg:rgb(242,239,227);--side:rgb(242,240,231);--card:rgb(242,238,223);--drawer:rgb(242,245,250);--text:#1a2330;--muted:#6f7683;--border:#d9d5c4;--border2:#cfd6e0;--gold:#8a6a10;--ask:#f1e9cf;--askline:#d6c48a;--pink:#f6d9dc;--pinkt:#a3222e;--green:#cdeee0;--greent:#0c6645;--grey:#e3e6ea;--greyt:#444d58;--white:#fafcfe;--scrim:rgba(242,239,227,.0);--hx-color-background:#f2f5fa;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary:#755200;--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-selected:#e0e6ef;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+
+/* The approved design of HubHomePage, laid behind the dialog by harness design page. */
+[data-behind]{
+	--hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-selected: #e0e6ef;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-supporting: #33414f;
+	--hx-color-text-muted: #5a6674;
+	--hx-color-border: #d4dae3;
+	--hx-color-border-strong: #b7c1cf;
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-primary-soft: #f6e7b4;
+	--hx-color-primary-line: #e2c262;
+	--hx-color-primary-ink: #6b4a00;
+	--hx-color-warning: #e89a2c;
+	--hx-color-warning-soft: #f3e4c0;
+	--hx-color-warning-ink: #6e4c12;
+	--hx-color-error: #d9373f;
+	--hx-color-error-soft: #f8d6d7;
+	--hx-color-error-line: #e8a0a3;
+	--hx-color-error-ink: #a1181f;
+	--hx-color-on-error: #ffffff;
+	--hx-color-success: #1fa06e;
+	--hx-color-success-soft: #d2efe1;
+	--hx-color-success-ink: #0c6645;
+	--hx-color-info: #3a7fc0;
+	--hx-color-info-soft: #d7e7f8;
+	--hx-color-info-line: #9cc2e8;
+	--hx-color-info-ink: #1b5a99;
+}:root[data-theme="dark"] [data-behind]{
+	color-scheme: dark;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+	--hx-color-text: #f2f5fa;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-border: #1f3144;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 14%, transparent);
+	--hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 40%, transparent);
+	--hx-color-primary-ink: var(--hx-color-primary);
+	--hx-color-warning: #f3ad41;
+	--hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
+	--hx-color-warning-ink: var(--hx-color-warning);
+	--hx-color-error: #f2545b;
+	--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
+	--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
+	--hx-color-error-ink: var(--hx-color-error);
+	--hx-color-on-error: #0d1a26;
+	--hx-color-success: #34d399;
+	--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+	--hx-color-success-ink: var(--hx-color-success);
+	--hx-color-info: #73b7ff;
+	--hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);
+	--hx-color-info-line: color-mix(in srgb, var(--hx-color-info) 40%, transparent);
+	--hx-color-info-ink: var(--hx-color-info);
+}[data-behind] *{ box-sizing: border-box; }[data-behind],[data-behind]{
+	margin: 0;
+	padding: 0;
+	width: 1440px;
+	height: 960px;
+	overflow: hidden;
+}[data-behind]{
+	background: var(--hx-color-background);
+	color: var(--hx-color-text);
+	font-family: var(--hx-font-family-body);
+	font-size: 13px;
+	line-height: 1.4;
+	-webkit-font-smoothing: antialiased;
+}[data-behind] .bh-app{
+	display: flex;
+	width: 1440px;
+	height: 898px;
+	overflow: hidden;
+}[data-behind] .bh-ico{
+	width: 16px;
+	height: 16px;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}[data-behind] .bh-ico-sm{
+	width: 13px;
+	height: 13px;
+}[data-behind] .bh-knob{
+	fill: var(--hx-color-surface);
+	stroke: none;
+}[data-behind] .bh-logo{
+	width: 14px;
+	height: 14px;
+	flex: none;
+	fill: var(--hx-color-primary);
+}[data-behind] .bh-dot{
+	width: 8px;
+	height: 8px;
+	flex: none;
+	display: block;
+}[data-behind] .bh-dot circle{
+	fill: currentColor;
+}[data-behind] .bh-dot--primary{ color: var(--hx-color-primary); }[data-behind] .bh-dot--warning{ color: var(--hx-color-warning); }[data-behind] .bh-dot--success{ color: var(--hx-color-success); }[data-behind] .bh-dot--error{ color: var(--hx-color-error); }[data-behind] .bh-sidebar{
+	width: 220px;
+	flex: 0 0 220px;
+	background: var(--hx-color-surface);
+	border-right: 1px solid var(--hx-color-border);
+	display: flex;
+	flex-direction: column;
+	padding: 18px 12px 20px 12px;
+}[data-behind] .bh-brand{
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	height: 24px;
+	padding: 0 12px;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--hx-color-text);
+	white-space: nowrap;
+}[data-behind] .bh-nav{
+	display: flex;
+	flex-direction: column;
+	gap: 11px;
+	margin-top: 20px;
+}[data-behind] .bh-nav-item{
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	height: 37px;
+	padding: 0 12px 0 13px;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--hx-color-text);
+	white-space: nowrap;
+}[data-behind] .bh-nav-item.bh-is-active{
+	background: var(--hx-color-selected);
+}[data-behind] .bh-nav-count{
+	margin-left: auto;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 6px;
+	border-radius: 999px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}[data-behind] .bh-nav-count--error{
+	background: var(--hx-color-error);
+	color: var(--hx-color-on-error);
+}[data-behind] .bh-nav-count--primary{
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+}[data-behind] .bh-sidebar-foot{
+	margin-top: auto;
+}[data-behind] .bh-main{
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}[data-behind] .bh-topbar{
+	height: 58px;
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 0 33px;
+	border-bottom: 1px solid var(--hx-color-border);
+}[data-behind] .bh-topbar h1{
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
+}[data-behind] .bh-chips{
+	display: flex;
+	align-items: center;
+	gap: 9px;
+}[data-behind] .bh-chip{
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	height: 30px;
+	padding: 0 12px;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+}[data-behind] .bh-chip--warning{
+	background: var(--hx-color-primary-soft);
+	border-color: var(--hx-color-primary-line);
+	color: var(--hx-color-primary-ink);
+}[data-behind] .bh-chip--error{
+	background: var(--hx-color-error-soft);
+	border-color: var(--hx-color-error-line);
+	color: var(--hx-color-error-ink);
+}[data-behind] .bh-chip--info{
+	background: var(--hx-color-info-soft);
+	border-color: var(--hx-color-info-line);
+	color: var(--hx-color-info-ink);
+}[data-behind] .bh-content{
+	display: flex;
+	flex-direction: column;
+	padding: 28px 33px 0 33px;
+	min-width: 0;
+}[data-behind] .bh-stats{
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 12px;
+}[data-behind] .bh-stat{
+	background: var(--hx-color-surface);
+	border: 1px solid var(--hx-color-border);
+	border-radius: 10px;
+	padding: 16px 16px 16px 16px;
+	min-width: 0;
+}[data-behind] .bh-stat--alert{
+	border-color: var(--hx-color-error-line);
+}[data-behind] .bh-stat-label{
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 18px;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--hx-color-text-supporting);
+	white-space: nowrap;
+}[data-behind] .bh-stat-value{
+	margin-top: 6px;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 32px;
+	color: var(--hx-color-text);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}[data-behind] .bh-stat-sub{
+	margin-top: 4px;
+	font-size: 11px;
+	line-height: 16px;
+	color: var(--hx-color-text-muted);
+	white-space: nowrap;
+}[data-behind] .bh-panels{
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px 12px;
+	margin-top: 24px;
+}[data-behind] .bh-panel{
+	background: var(--hx-color-surface);
+	border: 1px solid var(--hx-color-border);
+	border-radius: 10px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}[data-behind] .bh-panel-head{
+	flex: none;
+	height: 41px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 0 16px;
+	border-bottom: 1px solid var(--hx-color-border);
+}[data-behind] .bh-panel-title{
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}[data-behind] .bh-panel-count{
+	margin-left: 6px;
+	font-weight: 400;
+	color: var(--hx-color-text-muted);
+	font-variant-numeric: tabular-nums;
+}[data-behind] .bh-panel-link{
+	font-size: 11px;
+	color: var(--hx-color-text-muted);
+	text-decoration: underline;
+	white-space: nowrap;
+}[data-behind] .bh-row{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	min-height: 64px;
+	padding: 10px 16px;
+}[data-behind] .bh-row + .bh-row{
+	border-top: 1px solid var(--hx-color-border);
+}[data-behind] .bh-row-main{
+	min-width: 0;
+}[data-behind] .bh-row-title{
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--hx-color-text);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}[data-behind] .bh-row-meta{
+	margin-top: 3px;
+	font-size: 11px;
+	line-height: 16px;
+	color: var(--hx-color-text-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}[data-behind] .bh-pill{
+	flex: none;
+	padding: 3px 8px;
+	border-radius: 4px;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 14px;
+	white-space: nowrap;
+}[data-behind] .bh-pill--error{
+	background: var(--hx-color-error-soft);
+	color: var(--hx-color-error-ink);
+}[data-behind] .bh-pill--warning{
+	background: var(--hx-color-warning-soft);
+	color: var(--hx-color-warning-ink);
+}[data-behind] .bh-pill--primary{
+	background: var(--hx-color-primary-soft);
+	color: var(--hx-color-primary-ink);
+}[data-behind] .bh-pill--success{
+	background: var(--hx-color-success-soft);
+	color: var(--hx-color-success-ink);
+}[data-behind] .bh-note{
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 24px;
+	font-size: 11px;
+	line-height: 16px;
+	color: var(--hx-color-text-supporting);
+	white-space: nowrap;
+}[data-behind] .bh-note-bar{
+	width: 3px;
+	height: 16px;
+	flex: none;
+	border-radius: 2px;
+	background: var(--hx-color-primary);
+}
+
+body{isolation:isolate}[data-behind]{position:fixed;inset:0;z-index:-2;overflow:hidden}[data-scrim]{position:fixed;inset:0;z-index:-1;--behind-scrim:rgb(0 0 0/0.45);background:var(--behind-scrim)}
+</style><meta charset="utf-8"><meta name="artboard-size" content="1440x960"><title>HubProjectsDialog</title><style>
+html,body{margin:0;padding:0;background:transparent}
+body{width:1440px;height:960px;display:flex;align-items:center;justify-content:center;font-family:var(--hx-font-family-body);color:var(--text);font-size:13px;overflow:hidden}
+.dlg{width:1040px;height:800px;background:var(--drawer);border:1px solid var(--border2);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px color-mix(in srgb, var(--text) 25%, transparent)}
+.hd{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--border2)}
+.hd h1{margin:0;font-size:18px}
+.hd .sub{color:var(--muted);flex:1}
+.x{width:32px;height:32px;border:1px solid var(--border2);background:var(--white);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text);padding:0}
+.body{display:flex;flex:1;min-height:0}
+.list{width:320px;border-right:1px solid var(--border2);padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;background:var(--side)}
+.opt{border:1px solid var(--border);background:var(--white);border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:5px}
+.opt.sel{background:var(--hx-color-selected);border-color:var(--gold)}
+.opt b{font-size:14px}
+.opt .m{color:var(--muted);font-size:12px}
+.opt .c{font-size:12px;color:var(--greyt);font-family:ui-monospace,Menlo,monospace}
+.det{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:14px;min-width:0;box-sizing:border-box}
+.top{display:flex;align-items:center;gap:12px}
+.top h2{margin:0;font-size:22px}
+.top .m{color:var(--muted);flex:1}
+.btn{display:flex;align-items:center;gap:7px;background:var(--gold);color:var(--white);border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600}
+h3{margin:0 0 8px;font-size:13px;color:var(--greyt)}
+.apps{display:flex;gap:10px}
+.app{flex:1;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.app h4{margin:0;font-size:14px}
+.app span{color:var(--muted);font-size:12px}
+.app em{font-style:normal;font-size:12px;color:var(--greyt)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--grey);color:var(--greyt);border-radius:6px;padding:4px 9px;font-size:12px}
+.chip.b{background:var(--ask);color:var(--gold);border:1px solid var(--askline);font:inherit;font-size:12px;padding:3px 9px}
+.hist{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:10px;background:var(--white)}
+.h{padding:8px 12px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:3px}
+.h:last-child{border:0}
+.h .l{display:flex;gap:10px;align-items:center}
+.h code{font-size:12px;color:var(--gold);font-weight:600}
+.h .t{font-size:13px}
+.h .a{color:var(--muted);font-size:12px}
+</style></head><body><div data-behind aria-hidden="true">
+<div class="bh-app">
+
+	<aside class="bh-sidebar">
+		<div class="bh-brand">
+			<svg class="bh-logo" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="4"/></svg>
+			<span>Harness Hub</span>
+		</div>
+
+		<nav class="bh-nav">
+			<div class="bh-nav-item bh-is-active">
+				<svg class="bh-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z"/></svg>
+				<span>Home</span>
+			</div>
+			<div class="bh-nav-item">
+				<svg class="bh-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="3" height="10" rx=".6"/><rect x="6.5" y="3" width="3" height="6.5" rx=".6"/><rect x="10.5" y="3" width="3" height="8" rx=".6"/></svg>
+				<span>Tasks</span>
+				<span class="bh-nav-count bh-nav-count--error">3</span>
+			</div>
+			<div class="bh-nav-item">
+				<svg class="bh-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z"/><path d="M6.5 14h3"/></svg>
+				<span>Reminders</span>
+				<span class="bh-nav-count bh-nav-count--primary">2</span>
+			</div>
+			<div class="bh-nav-item">
+				<svg class="bh-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01"/></svg>
+				<span>Agents</span>
+			</div>
+			<div class="bh-nav-item">
+				<svg class="bh-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+				<span>Projects</span>
+			</div>
+			<div class="bh-nav-item">
+				<svg class="bh-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>
+				<span>Scheduled</span>
+			</div>
+			<div class="bh-nav-item">
+				<svg class="bh-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5.2L12.5 5.8v7.7H4z"/><path d="M6.5 8.5h3.5M6.5 11h3.5"/></svg>
+				<span>Plans</span>
+			</div>
+		</nav>
+
+		<div class="bh-sidebar-foot">
+			<div class="bh-nav-item">
+				<svg class="bh-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5h11M2.5 11h11"/><circle class="bh-knob" cx="6" cy="5" r="1.6"/><circle class="bh-knob" cx="10.5" cy="11" r="1.6"/></svg>
+				<span>Settings</span>
+			</div>
+		</div>
+	</aside>
+
+	<main class="bh-main">
+		<header class="bh-topbar">
+			<h1>Home</h1>
+			<div class="bh-chips">
+				<div class="bh-chip bh-chip--warning">
+					<svg class="bh-ico bh-ico-sm" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 14h4M8 11v3"/></svg>
+					<span>Laptop overloaded</span>
+				</div>
+				<div class="bh-chip bh-chip--error">
+					<svg class="bh-dot" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/></svg>
+					<span>3 need you</span>
+				</div>
+				<div class="bh-chip bh-chip--warning">
+					<svg class="bh-ico bh-ico-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z"/><path d="M6.5 14h3"/></svg>
+					<span>2 reminders due</span>
+				</div>
+				<div class="bh-chip bh-chip--info">
+					<svg class="bh-ico bh-ico-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3H3.5v10H7"/><path d="M6.5 8h7M11 5.5 13.5 8 11 10.5"/></svg>
+					<span>1 login needed</span>
+				</div>
+			</div>
+		</header>
+
+		<section class="bh-content">
+			<div class="bh-stats">
+				<div class="bh-stat bh-stat--alert">
+					<div class="bh-stat-label">Needs you</div>
+					<div class="bh-stat-value">3</div>
+					<div class="bh-stat-sub">Oldest waiting 40 min</div>
+				</div>
+				<div class="bh-stat">
+					<div class="bh-stat-label">
+						<svg class="bh-dot bh-dot--warning" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/></svg>
+						<span>Blocked</span>
+					</div>
+					<div class="bh-stat-value">4</div>
+					<div class="bh-stat-sub">2 waiting on you</div>
+				</div>
+				<div class="bh-stat">
+					<div class="bh-stat-label">
+						<svg class="bh-dot bh-dot--success" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/></svg>
+						<span>In progress</span>
+					</div>
+					<div class="bh-stat-value">7</div>
+					<div class="bh-stat-sub">5 projects</div>
+				</div>
+				<div class="bh-stat">
+					<div class="bh-stat-label">Running sessions</div>
+					<div class="bh-stat-value">9</div>
+					<div class="bh-stat-sub">On 3 computers</div>
+				</div>
+				<div class="bh-stat">
+					<div class="bh-stat-label">
+						<svg class="bh-dot bh-dot--primary" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/></svg>
+						<span>Computers</span>
+					</div>
+					<div class="bh-stat-value">3</div>
+					<div class="bh-stat-sub">1 overloaded</div>
+				</div>
+				<div class="bh-stat">
+					<div class="bh-stat-label">Quota</div>
+					<div class="bh-stat-value">95%</div>
+					<div class="bh-stat-sub">Resets 21:00</div>
+				</div>
+			</div>
+
+			<div class="bh-panels">
+				<div class="bh-panel">
+					<div class="bh-panel-head">
+						<div class="bh-panel-title">Needs you <span class="bh-panel-count">3</span></div>
+						<div class="bh-panel-link">Open Tasks</div>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Approve the Atlas release candidate</div>
+							<div class="bh-row-meta">Atlas · asked 40 min ago</div>
+						</div>
+						<span class="bh-pill bh-pill--error">Needs you</span>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Pick a name for the Birch beta</div>
+							<div class="bh-row-meta">Birch · asked 12 min ago</div>
+						</div>
+						<span class="bh-pill bh-pill--error">Needs you</span>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Sign in to the Cedar store account</div>
+							<div class="bh-row-meta">Cedar · asked 5 min ago</div>
+						</div>
+						<span class="bh-pill bh-pill--error">Needs you</span>
+					</div>
+				</div>
+
+				<div class="bh-panel">
+					<div class="bh-panel-head">
+						<div class="bh-panel-title">Blocked <span class="bh-panel-count">4</span></div>
+						<div class="bh-panel-link">Open Tasks</div>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Ship the Delta importer</div>
+							<div class="bh-row-meta">Delta · waiting on your answer above</div>
+						</div>
+						<span class="bh-pill bh-pill--warning">Blocked</span>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Publish the Birch beta</div>
+							<div class="bh-row-meta">Birch · waiting on a name</div>
+						</div>
+						<span class="bh-pill bh-pill--warning">Blocked</span>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Renew the Cedar certificate</div>
+							<div class="bh-row-meta">Cedar · waiting on the store login</div>
+						</div>
+						<span class="bh-pill bh-pill--warning">Blocked</span>
+					</div>
+				</div>
+
+				<div class="bh-panel">
+					<div class="bh-panel-head">
+						<div class="bh-panel-title">Reminders due <span class="bh-panel-count">2</span></div>
+						<div class="bh-panel-link">Open Reminders</div>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Run the weekly approvals</div>
+							<div class="bh-row-meta">Work · Atlas · Weekly</div>
+						</div>
+						<span class="bh-pill bh-pill--primary">Due now</span>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Check the Birch payment balance</div>
+							<div class="bh-row-meta">Work · Birch · Daily</div>
+						</div>
+						<span class="bh-pill bh-pill--primary">Due now</span>
+					</div>
+				</div>
+
+				<div class="bh-panel">
+					<div class="bh-panel-head">
+						<div class="bh-panel-title">Computers <span class="bh-panel-count">3</span></div>
+						<div class="bh-panel-link">Open Computers</div>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Laptop</div>
+							<div class="bh-row-meta">4 sessions · memory almost full</div>
+						</div>
+						<span class="bh-pill bh-pill--primary">Overloaded</span>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Studio Mac</div>
+							<div class="bh-row-meta">3 sessions</div>
+						</div>
+						<span class="bh-pill bh-pill--success">Fine</span>
+					</div>
+					<div class="bh-row">
+						<div class="bh-row-main">
+							<div class="bh-row-title">Server</div>
+							<div class="bh-row-meta">2 sessions</div>
+						</div>
+						<span class="bh-pill bh-pill--success">Fine</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="bh-note">
+				<span class="bh-note-bar" aria-hidden="true"></span>
+				<span>Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents.</span>
+			</div>
+		</section>
+	</main>
+
+</div>
+</div><div data-scrim></div>
+<div class="dlg" role="dialog">
+<div class="hd"><h1>Projects</h1><span class="sub">6 projects · 10 apps</span>
+<button class="x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+<div class="body">
+<div class="list">
+<div class="opt sel"><b>Harness</b><span class="m">3 apps · 48 pages · 212 components</span><span class="c">dab8313 1h</span></div>
+<div class="opt"><b>Nudge</b><span class="m">2 apps · 14 pages · 63 components</span><span class="c">41c09e2 3h</span></div>
+<div class="opt"><b>Tracker</b><span class="m">2 apps · 3 pages · 9 components</span><span class="c">7f2a5b1 5h</span></div>
+<div class="opt"><b>Chief of Staff</b><span class="m">1 app · 2 pages · 11 components</span><span class="c">c3e9d40 yesterday</span></div>
+<div class="opt"><b>Grok box</b><span class="m">1 app · 0 pages · 4 components</span><span class="c">0b7718f Thu</span></div>
+<div class="opt"><b>Website</b><span class="m">1 app · 6 pages · 18 components</span><span class="c">9ad1e55 Wed</span></div>
+</div>
+<div class="det">
+<div class="top"><h2>Harness</h2><span class="m">3 apps · 48 pages · 212 components</span>
+<button class="btn"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7 9"/></svg>Open project</button></div>
+<div><h3>Apps</h3><div class="apps">
+<div class="app"><h4>Hub</h4><span>Web · hosted</span><em>21 pages · 74 components</em></div>
+<div class="app"><h4>Desktop</h4><span>macOS · Electron</span><em>18 pages · 96 components</em></div>
+<div class="app"><h4>iOS</h4><span>Capacitor</span><em>9 pages · 42 components</em></div></div></div>
+<div><h3>Pages 48</h3><div class="chips"><span class="chip">Home</span><span class="chip">Projects</span><span class="chip">Project overview</span><span class="chip">Members</span><span class="chip">Invitations</span><span class="chip">Downloads</span><button class="chip b">+42 more</button></div></div>
+<div><h3>Components 212</h3><div class="chips"><span class="chip">ProjectOverviewCard</span><span class="chip">StatusBadge</span><span class="chip">Modal</span><span class="chip">Navbar</span><span class="chip">LoginPanel</span><span class="chip">AccountMenu</span><span class="chip">DetailList</span><span class="chip">Pill</span><button class="chip b">+204 more</button></div></div>
+<div><h3>Change history</h3><div class="hist">
+<div class="h"><div class="l"><code>dab8313</code><span class="t">fix: pin the generated Rust project test toolchain</span></div><span class="a">Harness builder · 1h</span></div>
+<div class="h"><div class="l"><code>8d3eb10</code><span class="t">fix: let loop CLI fixtures finish under resource admission</span></div><span class="a">Codex reviewer · 3h</span></div>
+<div class="h"><div class="l"><code>8a6b0e4</code><span class="t">Persist native Tracker claims and supervise isolated workers (#160)</span></div><span class="a">Harness builder · 6h</span></div>
+<div class="h"><div class="l"><code>caea833</code><span class="t">feat: show the Tracker project overview across Harness</span></div><span class="a">Harness builder · Sat</span></div>
+</div></div>
+</div></div></div>
+</body></html>
