@@ -1,0 +1,61 @@
+{
+	"name": "sbk6ze-look-icons",
+	"goal": "The shared part tester refuses a part whose icon is another icon or missing, whose phone badge or tab icon is missing, or whose chip is painted with another token than the design's.",
+	"createdAt": "2026-12-03T13:59:58.741Z",
+	"updatedAt": "2026-12-03T14:03:28.800Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T14:02:51.622Z",
+			"evidence": "Run WL11T6 (71xe2n, HubRemindersPage, clone build-reminders b03263565): the shared tester passed 16 of 16 parts while the built page drew a clock where the design draws a tick (IconAction.svelte holds one fixed clock), no icon in the attention chips, a phone tab bar without icons or badges, and every due tag on --hx-color-warning-soft where the design paints --hx-color-primary-tint, --hx-color-info-soft and --hx-color-surface-raised. Expected: the contract stage fixes each icon of a crop (outline and markup), the token behind each chip, the icons of the phone artboard and how often it shows a text; the shared tester refuses another icon, a missing icon or badge, and another token."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T14:03:28.800Z",
+			"evidence": "test/commands/build-command/part-tester-look.test.ts and part-tester-look.e2e.test.ts judge struck text, dashed borders, strong fills, sizes and boxes; their shared fixture (partLookFixture.ts, look-rows.json) holds no svg, no design token and no repeated phone text, and the plan's rows are texts and named controls only: part-rows.json of run WL11T6 has 0 rows for the part Icon action, 35 svg elements in elements.json that no row cites, and no fact for a tint (fillOf leaves a 22% tint unread). Missing: an icon fixture, an outline assertion, a token assertion, a phone icon and repeat assertion. Reusable change: partLookFixture plans any sheet; partIconFixture.ts holds the real Reminders icons, tags and tab bar; part-tester-icons.test.ts (pure) and part-tester-icons.e2e.test.ts (contract stage and tester in Chromium) join the standard look suite, in files of their own because the look files are at the size limit."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

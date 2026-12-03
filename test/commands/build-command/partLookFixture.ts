@@ -53,6 +53,12 @@ const visual = [
 	{ name: 'Done ends', elementIds: ['e2', 'e8'] }
 ];
 
+/** One approved design to plan: its two artboards, its crop roots and its parts under the page. */
+const listSheet = {
+	...{ desktop: lookArtboard, phone: phoneArtboard, visual },
+	...{ main: ['Done card'], shared: [['Done ends', 'Done card']] as string[][] }
+};
+
 /**
  * Approve the small artboard in a fixture workspace and plan it there: the design is committed
  * and recorded in designs/pages, and the plan's element tree is read from it by the plan's own
@@ -60,12 +66,13 @@ const visual = [
  */
 export async function planLookArtboard(
 	root: string,
-	design = { phone: true }
+	design = { phone: true },
+	sheet = listSheet
 ): Promise<PublishedPlan> {
 	const git = (...args: string[]) => String(execFileSync('git', args, { cwd: root })).trim();
 	mkdirSync(join(root, dirname(artboard)), { recursive: true });
-	writeFileSync(join(root, artboard), lookArtboard);
-	writeFileSync(join(root, phone), phoneArtboard);
+	writeFileSync(join(root, artboard), sheet.desktop);
+	writeFileSync(join(root, phone), sheet.phone);
 	git('add', artboard, phone);
 	git('commit', '-q', '-m', 'feat: the approved list design');
 	const blob = (path: string) => git('rev-parse', `HEAD:${path}`);
@@ -81,12 +88,12 @@ export async function planLookArtboard(
 	};
 	mkdirSync(join(root, 'designs/pages'), { recursive: true });
 	writeFileSync(join(root, `designs/pages/${page}.json`), JSON.stringify(approved));
-	const elements = await inspectPlanBoard(root, lookArtboard, async (board) => {
+	const elements = await inspectPlanBoard(root, sheet.desktop, async (board) => {
 		await board.setViewportSize({ width: 800, height: 600 });
 		return renderedCropBoxes(board);
 	});
 	writeFileSync(join(root, realPlanFolder, 'elements.json'), JSON.stringify(elements));
-	writeFileSync(join(root, realPlanFolder, 'check.json'), JSON.stringify({ visual }));
+	writeFileSync(join(root, realPlanFolder, 'check.json'), JSON.stringify({ visual: sheet.visual }));
 	return {
 		...{ name: page, folder: realPlanFolder, designRevision: approved.revision },
 		...{
@@ -94,7 +101,7 @@ export async function planLookArtboard(
 			artboards: design.phone ? [artboard, phone] : [artboard],
 			data: []
 		},
-		main: [part(page, []), part('Done card', [page])],
-		shared: [part('Done ends', ['Done card'])]
+		main: [part(page, []), ...sheet.main.map((name) => part(name, [page]))],
+		shared: sheet.shared.map(([name, usedBy]) => part(name, [usedBy]))
 	};
 }
