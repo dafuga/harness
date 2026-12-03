@@ -3,7 +3,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { landBuiltParts } from '../../../src/commands/development-tooling/build-command/landBuiltParts';
+import {
+	indexBuiltUnits,
+	landBuiltParts
+} from '../../../src/commands/development-tooling/build-command/landBuiltParts';
 
 let root: string;
 const git = (...args: string[]) =>
@@ -59,5 +62,39 @@ describe('landing built parts', () => {
 		expect(git('log', '-1', '--format=%s')).toBe('feat: land the built Pill');
 		expect(await landBuiltParts(root, [part])).toBe(first);
 		expect(git('rev-list', '--count', 'HEAD')).toBe('2');
+	});
+});
+
+describe('indexing landed units', () => {
+	/** A registry whose fresh index holds one unit a file, written as `<id>.json`. */
+	const registry = (async () => ({
+		fresh: {
+			manifests: ['Pill.svelte', 'Row.svelte', 'other.txt'].map((file) => ({
+				id: file.split('.')[0],
+				owns: { source: [file] }
+			}))
+		},
+		repository: {
+			write: async (units: { id: string }[]) =>
+				units.map(({ id }) => {
+					writeFileSync(join(root, `${id}.json`), `{"id":"${id}","dependencies":["Pill"]}\n`);
+					return `${id}.json`;
+				})
+		}
+	})) as unknown as Parameters<typeof indexBuiltUnits>[2];
+
+	test('only the units that own a landed file are written, in one commit; again adds none', async () => {
+		const before = git('rev-parse', 'HEAD');
+		const head = await indexBuiltUnits(
+			root,
+			['Pill.svelte', 'Row.svelte', 'row.test.ts'],
+			registry
+		);
+		expect(head).toBe(git('rev-parse', 'HEAD'));
+		expect(git('log', '-1', '--format=%s')).toBe('chore: index 2 built units');
+		expect(git('diff', '--name-only', before, head).split('\n')).toEqual(['Pill.json', 'Row.json']);
+		expect(await indexBuiltUnits(root, ['Pill.svelte', 'Row.svelte'], registry)).toBe(head);
+		expect(await indexBuiltUnits(root, ['row.test.ts'], registry)).toBe(head);
+		expect(git('status', '--porcelain')).toBe('');
 	});
 });

@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { changeCheckArgv } from './buildChangeCheck';
 import type { ContractRow, PartRows } from './buildPartRows.types';
 import { requiredUses } from './buildPartUses';
 import { slotInput } from './buildSlotBrief';
@@ -74,6 +75,15 @@ const fixedInputs = (rows?: PartRows) => [
 	...(rows?.slots?.map(slotInput) ?? [])
 ];
 
+const taskTitle = (part: BuildPart) =>
+	`${part.action === 'edit' ? 'Edit' : 'Build'} ${part.kind} ${part.component}`;
+/** The build's check of one part: an edit is checked with every existing test before the tester. */
+function taskCheck(build: TaskBuild, part: BuildPart, judge?: BuildJudge) {
+	const judged = judge ? judgeArgv(build, part, judge) : undefined;
+	if (part.action === 'edit')
+		return { argv: changeCheckArgv(build, part, judged), timeoutMs: 600000 };
+	return { argv: judged ?? checkArgv(part.test), timeoutMs: 300000 };
+}
 /** Pure: the module task that asks the code worker to build one planned part from its contract. */
 export function buildTaskInput(
 	plan: PublishedPlan,
@@ -87,16 +97,13 @@ export function buildTaskInput(
 	const asked = { ...part, uses: requiredUses(part.uses, judged?.rows.unshown) };
 	return {
 		id: part.task,
-		title: `Build ${part.kind} ${part.component}`,
+		title: taskTitle(part),
 		feature: build.feature,
 		module,
 		moduleGoal: `Render the ${part.name} of the approved ${plan.name} design.`,
 		verificationFiles: [part.test],
 		instructions: buildTaskBrief(plan, build, asked, { landed, rows: judged?.rows }),
-		check: {
-			argv: judged ? judgeArgv(build, asked, judged.judge) : checkArgv(part.test),
-			timeoutMs: 300000
-		},
+		check: taskCheck(build, asked, judged?.judge),
 		wantedContract: {
 			responsibility: `${part.name}: ${part.description}`,
 			inputs: [...(page ? plan.data.map(field) : [propsInput]), ...fixedInputs(judged?.rows)],

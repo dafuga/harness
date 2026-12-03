@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { posix } from 'node:path';
+import { editIntro, editRules, variantRules } from './buildChangeBrief';
 import { briefFactsLimit, partFacts, partFactsPath } from './buildPartFacts';
 import type { PartRows } from './buildPartRows.types';
 import { slotBrief } from './buildSlotBrief';
@@ -17,6 +19,9 @@ const cropRule =
 
 const noTextRule =
 	'The crop shows no text: draw none. A label, count or caption near it belongs to the part that composes this one; an accessible name (aria-label) is not visible text. The shared tester fails this part if it shows any text of its own.';
+
+const fromScratchRule =
+	'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.';
 
 /**
  * What the build fixed for a part and how its shared tester judges it. The facts stand in the
@@ -38,6 +43,10 @@ function rowsBrief(plan: PublishedPlan, part: BuildPart, rows: PartRows, filed: 
 	];
 }
 
+/** Pure: the import line of a page's route test: the page under its own name, by relative path. */
+const pageImport = (part: BuildPart) =>
+	`import ${part.component} from '${posix.relative(posix.dirname(part.test), part.target)}';`;
+
 /** Pure: the worker's brief for one planned part. */
 export function buildTaskBrief(
 	plan: PublishedPlan,
@@ -46,9 +55,12 @@ export function buildTaskBrief(
 	{ landed, rows }: { landed: Record<string, string | undefined>; rows?: PartRows }
 ) {
 	const page = part.kind === 'page';
+	const edit = part.action === 'edit';
 	const brief = (filed: boolean) =>
 		[
-			`Build the ${part.kind} ${part.component} ("${part.name}") in ${part.target} for the approved ${plan.name} design.`,
+			edit
+				? editIntro(plan, part)
+				: `Build the ${part.kind} ${part.component} ("${part.name}") in ${part.target} for the approved ${plan.name} design.`,
 			`What it shows: ${part.description}`,
 			...(part.decision ? [`Plan decision: ${part.decision}`] : []),
 			...(part.image ? [`Design crop: ${plan.folder}/${part.image}\n${cropRule}`] : []),
@@ -56,10 +68,10 @@ export function buildTaskBrief(
 			`Composes: ${composes(build, part, landed)}`,
 			...(rows ? slotBrief(build, rows) : []),
 			page ? `Data it shows:\n${list(plan.data)}` : propsRule,
-			'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.',
+			...(edit ? editRules(plan, part) : [fromScratchRule, ...variantRules(part)]),
 			...(rows ? rowsBrief(plan, part, rows, filed) : []),
 			page
-				? `Write ${part.test}: render it with svelte/server and assert its visible text.`
+				? `Write ${part.test}: import the page with the line ${pageImport(part)} (a later plan finds the built page through it), render it with svelte/server and assert its visible text.`
 				: `Write ${part.test}: render it with svelte/server with two different sets of props and assert the visible text of each.`,
 			'Use the shared --hx-* tokens; no literal colours.',
 			`Write only ${part.target} and ${part.test}; the task refuses any other file.`

@@ -1,5 +1,18 @@
+import { rmSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { newTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import { publishedBuildPlan } from '../../../src/commands/development-tooling/build-command/publishedBuildPlan';
+import {
+	changeBuild,
+	changeCoder,
+	changePlanFixture,
+	changeTarget,
+	pageTest,
+	pillTest,
+	pillUserTests,
+	savedChangePlanFixture,
+	savedChangePlanRepo
+} from './buildChangeFixture';
 import { buildPlanFixture } from './buildTaskFixture';
 
 const target = 'packages/hub/src/routes/lists/+page.svelte';
@@ -61,5 +74,107 @@ describe('bottom-up build order', () => {
 		plan.main = plan.main.slice(1);
 		const build = newTaskBuild('zv81my49pj', plan, target, { ...coder, exists: () => false });
 		expect(build.parts.at(-1)).toMatchObject({ kind: 'page', uses: ['Header', 'Lists table'] });
+	});
+});
+
+describe('bottom-up build order of a change plan', () => {
+	test('a change plan edits existing units where they are, keeps the rest and overwrites no test', () => {
+		const shared = 'packages/hub/src/components/shared-primitives/';
+		const parts = changeBuild().parts;
+		expect(
+			parts.map((part) => `${part.component} ${part.action}${part.reused ? ' no task' : ''}`)
+		).toEqual([
+			'Pill edit',
+			'ListRow keep no task',
+			'DueChip new',
+			'HubListsHeader edit',
+			'HubListsListsTable keep no task',
+			'HubListsPage edit'
+		]);
+		// An adapted unit is found by its registry unit and source, and its new assertions get a new file.
+		expect(parts[0]).toMatchObject({
+			target: `${shared}Pill.svelte`,
+			module: 'hub.component.pill',
+			base: 'blob:Pill.svelte',
+			test: 'packages/hub/test/components/shared-primitives/pill.change.test.ts',
+			tests: { existing: [pillTest], users: pillUserTests }
+		});
+		expect(parts[2]).toMatchObject({ target: `${shared}DueChip.svelte`, reused: false });
+		// The page's check also runs the tests of every part the plan keeps.
+		const page = parts.at(-1)!;
+		expect(page).toMatchObject({
+			target: changeTarget,
+			test: 'packages/hub/test/routes/hub-lists-page.change.test.ts'
+		});
+		expect(page.tests!.existing).toEqual([
+			pageTest,
+			pillUserTests[0],
+			'packages/hub/test/components/planning-collaboration/hub-lists-lists-table.test.ts'
+		]);
+	});
+});
+
+describe('bottom-up build order of a saved change plan', () => {
+	test('the rows a saved change plan keeps in one block give the same tasks as rows on its parts', () => {
+		// A row for a unit the new design no longer shows names no part: it gets no task.
+		const gone = {
+			part: 'Old banner',
+			group: 'gone',
+			action: 'replace',
+			unit: 'hub.component.old'
+		};
+		const tasks = (plan = changePlanFixture()) =>
+			changeBuild(plan).parts.map((part) => ({ ...part, previousImage: undefined }));
+		expect(tasks(savedChangePlanFixture([gone]))).toEqual(tasks());
+	});
+
+	test('a variant row is built new under its variant name, beside the unit it leaves alone', () => {
+		const shared = 'packages/hub/src/components/shared-primitives/';
+		const variant = {
+			part: 'Pill',
+			group: 'shared',
+			action: 'new',
+			unit: null,
+			source: null,
+			tests: [],
+			reason: 'A renamed prop breaks List row.',
+			variantOf: 'hub.component.pill',
+			variant: 'Count pill'
+		};
+		const build = newTaskBuild('zv81my49pj', savedChangePlanFixture([variant]), changeTarget, {
+			...changeCoder,
+			exists: (path) => changeCoder.exists(path) && !path.endsWith('CountPill.svelte')
+		});
+		const pill = build.parts.find((part) => part.name === 'Pill')!;
+		expect(pill).toMatchObject({
+			action: 'new',
+			component: 'CountPill',
+			target: `${shared}CountPill.svelte`,
+			test: 'packages/hub/test/components/shared-primitives/count-pill.test.ts',
+			variantOf: 'hub.component.pill',
+			reused: false
+		});
+		expect(pill.refusal).toBeUndefined();
+		expect(pill.tests).toBeUndefined();
+	});
+});
+
+describe('a saved change plan read from its committed run', () => {
+	test('the plan reader keeps the rows of the newest committed run', async () => {
+		const root = savedChangePlanRepo();
+		const plan = (await publishedBuildPlan(root, 'HubListsPage'))!;
+		rmSync(root, { recursive: true, force: true });
+		// Every reader of the plan sees the decisions on its parts: the lookup of base blobs too.
+		const pill = plan.shared.find((part) => part.name === 'Pill');
+		expect(pill).toMatchObject({
+			decision: 'adapt',
+			source: expect.stringMatching(/Pill\.svelte$/)
+		});
+		const parts = changeBuild(plan).parts;
+		expect(parts.map((part) => `${part.component} ${part.action}`)).toContain('Pill edit');
+		expect(parts.filter((part) => part.reused).map((part) => part.component)).toEqual([
+			'ListRow',
+			'HubListsListsTable'
+		]);
 	});
 });

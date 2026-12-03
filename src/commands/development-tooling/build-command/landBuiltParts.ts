@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
+import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
 import type { BuiltPartInput } from './buildTask.types';
 
 /** Bring each passed checkpoint's own files onto the build branch in one commit. */
@@ -18,6 +19,23 @@ export async function landBuiltParts(root: string, parts: BuiltPartInput[]) {
 			? `feat: land the built ${parts[0].component}`
 			: `feat: land ${parts.length} built parts`;
 	return commitPaths(git, subject, paths);
+}
+
+/**
+ * After a landing, write the registry manifests of the units that own the landed files, so the
+ * registry says which parts a built page uses and a later change plan can read it. One commit,
+ * none when no manifest changed. Returns HEAD.
+ */
+export async function indexBuiltUnits(root: string, files: string[], load = loadUnits) {
+	const git = new GitAdapter(root);
+	const loaded = await load(root);
+	const units = loaded.fresh.manifests.filter((unit) =>
+		unit.owns.source.some((file) => files.includes(file))
+	);
+	const written = units.length ? await loaded.repository.write(units) : [];
+	const subject =
+		units.length === 1 ? 'chore: index the built unit' : `chore: index ${units.length} built units`;
+	return commitPaths(git, subject, written);
 }
 
 /** Commit only these paths when they differ from HEAD; returns HEAD either way. */

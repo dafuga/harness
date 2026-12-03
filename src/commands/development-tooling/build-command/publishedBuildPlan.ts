@@ -3,15 +3,42 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
+import { rowsOnParts } from './buildChangeRows';
 import type { PublishedPlan } from './buildTask.types';
 
+const users = z.array(
+	z.object({ unit: z.string(), source: z.string().optional(), tests: z.array(z.string()) })
+);
 const part = z.object({
 	name: z.string().min(1),
 	description: z.string(),
 	usedBy: z.array(z.string()),
 	image: z.string().nullable().optional(),
 	decision: z.string().optional(),
-	status: z.string().optional()
+	status: z.string().optional(),
+	// A change plan's rows name the existing unit they keep, adapt or replace.
+	unit: z.string().optional(),
+	source: z.string().optional(),
+	contract: z.string().optional(),
+	reason: z.string().optional(),
+	tests: z.array(z.string()).optional(),
+	previousImage: z.string().nullable().optional(),
+	users: users.optional(),
+	compatible: z.string().optional()
+});
+// The decisions of a change plan, saved in one block: one row for every part.
+const changeRow = z.object({
+	part: z.string(),
+	action: z.string(),
+	unit: z.string().nullish(),
+	source: z.string().nullish(),
+	contract: z.string().nullish(),
+	reason: z.string().nullish(),
+	tests: z.array(z.string()).nullish(),
+	users: users.nullish(),
+	compatibility: z.object({ statement: z.string() }).nullish(),
+	variantOf: z.string().nullish(),
+	variant: z.string().nullish()
 });
 const run = z.object({
 	result: z.object({
@@ -20,7 +47,8 @@ const run = z.object({
 		approvalItem: z.string(),
 		main: z.array(part).min(1),
 		shared: z.array(part),
-		data: z.array(part)
+		data: z.array(part),
+		change: z.object({ rows: z.array(changeRow) }).optional()
 	})
 });
 const design = z.object({
@@ -51,7 +79,8 @@ export async function publishedBuildPlan(
 		const parsed = time ? await readJson(join(root, folder, 'run.json'), run) : undefined;
 		if (parsed?.result.name !== name) continue;
 		const artboards = approved.artboards.map((board) => board.path);
-		return { ...parsed.result, folder, artboards };
+		// A change plan's decisions go onto its parts here, so every reader of the plan sees them.
+		return rowsOnParts({ ...parsed.result, folder, artboards });
 	}
 	return undefined;
 }

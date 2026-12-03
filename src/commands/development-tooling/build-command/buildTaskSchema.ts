@@ -8,9 +8,14 @@ const stage = z.object({
 	detail: z.string(),
 	minutes: z.number().nonnegative(),
 	costUsd: z.number().nonnegative(),
-	cause: z.enum(['code', 'contract', 'budget', 'spawn']).optional()
+	cause: z.enum(['code', 'contract', 'budget', 'spawn', 'compat']).optional()
 });
 
+const ran = z.object({
+	file: z.string(),
+	group: z.enum(['existing', 'users', 'added']),
+	result: z.enum(['pass', 'fail'])
+});
 const part = z.object({
 	name: z.string(),
 	kind: z.enum(['component', 'section', 'page']),
@@ -27,6 +32,21 @@ const part = z.object({
 	registered: z.string().optional(),
 	checkpoint: z.string().optional(),
 	landed: z.string().optional(),
+	action: z.enum(['keep', 'edit', 'new', 'replace']).optional(),
+	base: z.string().optional(),
+	unit: z.string().optional(),
+	tests: z
+		.object({
+			existing: z.array(z.string()),
+			users: z.array(z.string()),
+			added: z.array(z.string()),
+			results: z.array(ran).optional()
+		})
+		.optional(),
+	previousImage: z.string().nullable().optional(),
+	compatible: z.string().optional(),
+	reason: z.string().optional(),
+	refusal: z.string().optional(),
 	stages: z.array(stage)
 });
 
@@ -39,6 +59,8 @@ export const taskBuildSchema = z.object({
 	feature: z.string(),
 	worker: z.string(),
 	featureAdded: z.boolean().optional(),
+	base: z.string().optional(),
+	changeOut: z.string().optional(),
 	concurrency: z.number().int().positive().optional(),
 	reserveUsd: z.number().positive().optional(),
 	judge: z

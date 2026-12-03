@@ -1,8 +1,11 @@
 // @harness-uid u_kw7hf3onif
+import { changedParts } from './buildChangeParts';
+import { rowsOnParts } from './buildChangeRows';
 import type {
 	BuildCoder,
 	BuildPart,
 	BuildPartKind,
+	BuildPlace as Place,
 	PlanPart,
 	PublishedPlan,
 	TaskBuild
@@ -16,21 +19,15 @@ const pascal = (name: string) =>
 		.join('');
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
-interface Place {
-	item: string;
-	plan: PublishedPlan;
-	target: string;
-	exists: (path: string) => boolean;
-}
-
 /** Pure: every planned part, leaves first: shared components, then page sections, then the page. */
 export function newTaskBuild(
 	item: string,
-	plan: PublishedPlan,
+	saved: PublishedPlan,
 	target: string,
 	coder: BuildCoder
 ): TaskBuild {
-	const { exists, ...model } = coder;
+	const { exists, blob, testsOf, ...model } = coder;
+	const plan = rowsOnParts(saved);
 	const own = plan.main.find((part) => part.name === plan.name);
 	const page: PlanPart = own ?? {
 		name: plan.name,
@@ -49,21 +46,23 @@ export function newTaskBuild(
 		return part === page && !named.length ? sections : named;
 	};
 	const place = { item, plan, target, exists };
+	const ordered = leavesFirst(all, children)
+		.map((part) => buildPart(place, part, kinds.get(part)!, children(part)))
+		.sort((a, b) => rank[a.kind] - rank[b.kind]);
 	return {
 		plan: plan.folder,
 		target,
 		...model,
 		feature: `build-${item.toLowerCase()}`,
 		worker: `build-${item.toLowerCase()}`,
-		parts: leavesFirst(all, children)
-			.map((part) => buildPart(place, part, kinds.get(part)!, children(part)))
-			.sort((a, b) => rank[a.kind] - rank[b.kind])
+		parts: changedParts(plan, ordered, { exists, blob, testsOf })
 	};
 }
 
 function componentName(plan: PublishedPlan, part: PlanPart, kind: BuildPartKind) {
 	if (kind === 'page') return plan.name;
-	if (kind === 'component') return pascal(part.name);
+	// A variant of a shared unit is built under its own name, beside the unit it leaves alone.
+	if (kind === 'component') return pascal(part.variant ?? part.name);
 	return plan.name.replace(/Page$/, '') + pascal(part.name);
 }
 
