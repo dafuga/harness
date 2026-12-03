@@ -28,8 +28,9 @@ export async function admitTaskLaunch<T>(
 	input: TaskRunInput,
 	request: Partial<ResourceRequest>,
 	action: (resources: ResourceContext) => Promise<T>,
-	{ admit, startWaitMs, backoffMs }: TaskLaunchLimits
+	limits: TaskLaunchLimits
 ): Promise<T> {
+	const { admit, startWaitMs, backoffMs } = limits;
 	const began = Date.now();
 	const tell = (state: 'waiting' | 'started' | 'stalled', launch: number, reason?: string) =>
 		input.onLaunch?.({ state, launch, waitedMs: Date.now() - began, ...(reason && { reason }) });

@@ -2,7 +2,7 @@
 	"name": "sbk6ze-worker-start-stall",
 	"goal": "A worker launch that waits for CPU and memory admission does not use up its part's work limit, is bounded, and fails as never started with the wait recorded.",
 	"createdAt": "2026-12-03T16:53:35.836Z",
-	"updatedAt": "2026-12-03T16:55:39.809Z",
+	"updatedAt": "2026-12-03T17:12:57.141Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:11:41.219Z",
+			"evidence": "62b0f9b40 (test only): 5 of 5 fail in build-part-start.test.ts and task-process-start.test.ts; first assertion: expected [ true, true ] to deeply equal [ false, false ] (two turns that waited 16 min for a start were stopped by the 17 min part limit after 1 min of work)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:12:24.021Z",
+			"evidence": "3bd3f41f1: taskProcess admits each launch through admitTaskLaunch (120 s start wait, 3 launches, 15 s then 30 s backoff, then 'Worker never started'); TaskRunInput.onLaunch reports waiting, started and stalled; the build's part limit pauses while a launch waits; the code row and wave note say the wait and the cause 'start'."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:12:57.141Z",
+			"evidence": "3bd3f41f1: the same two unchanged test files pass 5 of 5 (loop record --phase green: passed). build-command folder, bounded-command, agents-providers adapters and worker service tests: 346 of 347; the one failure is module-task-worker.test.ts, whose video fixture needs ffmpeg, absent on dcnuc3."
 		},
 		{
 			"id": "siblings",

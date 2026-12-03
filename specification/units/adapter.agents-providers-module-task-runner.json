@@ -39,6 +39,8 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskGeneration.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/taskLaunch.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/taskLaunch.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskProcess.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskProcess.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskProcessMonitor.ts",
@@ -96,6 +98,11 @@
 			"structuredDesignCall",
 			"DesignCall",
 			"runGeneration",
+			"defaultStartWaitMs",
+			"defaultStartBackoffMs",
+			"admitTaskLaunch",
+			"TaskAdmission",
+			"TaskLaunchLimits",
 			"taskProcess",
 			"dockerTaskImage",
 			"parsePositiveIntegerEnvironmentValue",
@@ -368,6 +375,30 @@
 				"required": true
 			},
 			{
+				"name": "admitTaskLaunch.input",
+				"type": "TaskRunInput",
+				"required": true,
+				"description": "Run context of the worker turn: its signal stops the wait and the backoff, and its onLaunch hears every launch waiting, starting or stalling."
+			},
+			{
+				"name": "admitTaskLaunch.request",
+				"type": "Partial<ResourceRequest>",
+				"required": true,
+				"description": "CPU, memory, priority and label the launch asks the resource queue for."
+			},
+			{
+				"name": "admitTaskLaunch.action",
+				"type": "(resources: ResourceContext) => Promise<T>",
+				"required": true,
+				"description": "Starts and collects the task CLI once the queue admits the launch; it receives the admitted lease and is called at most once per turn."
+			},
+			{
+				"name": "admitTaskLaunch.limits",
+				"type": "TaskLaunchLimits",
+				"required": true,
+				"description": "The admission to use (resourceWork, or a stand-in in tests), how long one launch may wait for it and the pause before a relaunch."
+			},
+			{
 				"name": "taskProcess.command",
 				"type": "string[]",
 				"required": true,
@@ -397,6 +428,13 @@
 				"type": "TaskRunInput",
 				"required": true,
 				"description": "Run context supplying the selected provider and model, child working directory, prompt for stdin and signal for cancellation."
+			},
+			{
+				"name": "taskProcess.admit",
+				"type": "TaskAdmission",
+				"required": false,
+				"default": "resourceWork",
+				"description": "CPU and memory admission of each launch; defaults to resourceWork, the shared resource queue. Tests pass a stand-in so host load decides nothing."
 			},
 			{
 				"name": "dockerTaskImage.platform",
@@ -1304,6 +1342,60 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "admitTaskLaunch",
+				"inputs": [
+					{
+						"name": "admitTaskLaunch.input",
+						"type": "TaskRunInput",
+						"required": true,
+						"description": "Run context of the worker turn: its signal stops the wait and the backoff, and its onLaunch hears every launch waiting, starting or stalling."
+					},
+					{
+						"name": "admitTaskLaunch.request",
+						"type": "Partial<ResourceRequest>",
+						"required": true,
+						"description": "CPU, memory, priority and label the launch asks the resource queue for."
+					},
+					{
+						"name": "admitTaskLaunch.action",
+						"type": "(resources: ResourceContext) => Promise<T>",
+						"required": true,
+						"description": "Starts and collects the task CLI once the queue admits the launch; it receives the admitted lease and is called at most once per turn."
+					},
+					{
+						"name": "admitTaskLaunch.limits",
+						"type": "TaskLaunchLimits",
+						"required": true,
+						"description": "The admission to use (resourceWork, or a stand-in in tests), how long one launch may wait for it and the pause before a relaunch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "admitTaskLaunch",
+						"type": "Promise<T>",
+						"description": "Resolves with what the action resolved, after a launch was admitted. Before that it reports 'waiting' at each launch and at each queue notice, 'stalled' for a launch not admitted within the start wait, and 'started' when the action is called."
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleTaskRunError",
+						"type": "thrown",
+						"description": "Rejected with 'Worker never started: 3 launches waited <n> s for admission (<reason>)' and neverStarted true when the resource queue gave up the start wait (120 s, HARNESS_TASK_START_WAIT_MS) of the launch and of both relaunches; <reason> is the queue's last message."
+					},
+					{
+						"name": "AbortSignal.reason",
+						"type": "propagated",
+						"description": "input.signal's reason when the turn is stopped while a launch waits for admission or during the pause before a relaunch; never relabelled as a stalled start."
+					},
+					{
+						"name": "action rejection",
+						"type": "propagated",
+						"description": "Whatever the action rejects with once it was called; a started launch is never requested again."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "taskProcess",
 				"inputs": [
 					{
@@ -1336,6 +1428,13 @@
 						"type": "TaskRunInput",
 						"required": true,
 						"description": "Run context supplying the selected provider and model, child working directory, prompt for stdin and signal for cancellation."
+					},
+					{
+						"name": "taskProcess.admit",
+						"type": "TaskAdmission",
+						"required": false,
+						"default": "resourceWork",
+						"description": "CPU and memory admission of each launch; defaults to resourceWork, the shared resource queue. Tests pass a stand-in so host load decides nothing."
 					}
 				],
 				"outputs": [
@@ -1371,6 +1470,11 @@
 						"name": "resourceWork rejection",
 						"type": "propagated",
 						"description": "Rejections from resourceWork while it reserves the 2048 MiB coding slot pass through, for example 'Resource queue is full', a wait timeout, 'Resource request exceeds usable capacity after reserves', or a SyntaxError from an invalid queue config.json."
+					},
+					{
+						"name": "ModuleTaskRunError",
+						"type": "thrown",
+						"description": "Rejected with 'Worker never started: 3 launches waited <n> s for admission (<reason>)' and neverStarted true when the resource queue gave up the start wait (120 s, HARNESS_TASK_START_WAIT_MS) of the launch and of both relaunches; <reason> is the queue's last message."
 					}
 				],
 				"errorStatus": "declared"
@@ -1679,6 +1783,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.process-descendants",
 			"via": "import",
 			"origin": "derived"
@@ -1710,6 +1819,11 @@
 		},
 		{
 			"unit": "service.agents-providers-module-task-analytics-service-model-run-pricing",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-resource-queue-service-types",
 			"via": "import",
 			"origin": "derived"
 		},

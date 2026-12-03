@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { TaskLaunchEvent } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
+import type { PartLimit } from './buildPartLimit.types';
 
 /**
  * Wall limit of one part's worker turn, in minutes. In build run 106 (build/sbk6zejn71, the code
@@ -13,7 +14,7 @@ export const partLimitMinutes = 17;
  * limit counts work: its clock stands still while a launch waits for CPU and memory admission,
  * as six turns of build 71xe2nv4d7 did for 6 to 17 min, and `waited` says for how long.
  */
-export function partLimit() {
+export function partLimit(): PartLimit {
 	const limit = new AbortController();
 	const reason = `stopped at the ${partLimitMinutes} min part limit`;
 	const stop = () => limit.abort(new DOMException(reason, 'TimeoutError'));
@@ -37,7 +38,6 @@ export function partLimit() {
 		signal: limit.signal,
 		reason,
 		onLaunch,
-		/** Time this turn's launches waited so far, a wait still going on included. */
 		waited: () => waitedMs + (timer ? 0 : Date.now() - since),
 		clear: () => clearTimeout(timer)
 	};

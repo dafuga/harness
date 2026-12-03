@@ -27,6 +27,8 @@
 			"src/commands/development-tooling/build-command/buildLookBrief.ts",
 			"src/commands/development-tooling/build-command/buildOutput.ts",
 			"src/commands/development-tooling/build-command/buildPartFacts.ts",
+			"src/commands/development-tooling/build-command/buildPartLimit.ts",
+			"src/commands/development-tooling/build-command/buildPartLimit.types.ts",
 			"src/commands/development-tooling/build-command/buildPartLooks.ts",
 			"src/commands/development-tooling/build-command/buildPartRows.ts",
 			"src/commands/development-tooling/build-command/buildPartRows.types.ts",
@@ -183,6 +185,9 @@
 			"partFacts",
 			"partFactsPath",
 			"partFactFiles",
+			"partLimitMinutes",
+			"partLimit",
+			"PartLimit",
 			"movedWords",
 			"withLooks",
 			"withDesignLooks",
@@ -4399,6 +4404,19 @@
 						"name": "partFactFiles",
 						"type": "unknown",
 						"description": "One entry per part with the fact file's path and Markdown text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partLimit",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "partLimit",
+						"type": "PartLimit",
+						"description": "A 17 minute work limit for one part: a signal that aborts as a TimeoutError, the failure words, an onLaunch that stops the clock while a launch waits and restarts it when one starts, the time waited so far and a clear for the timer."
 					}
 				],
 				"errors": [],
