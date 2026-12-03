@@ -1,3 +1,5 @@
+import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import type { TrackerHostRunnerOptions } from './trackerHostLaunch.types';
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerEgressPolicy } from '../../../utils/projects-sessions/trackerEgressPolicy.types';
 import type { TrackerGithubFollowUpPolicy } from '../TrackerAdapterPollService.types';
@@ -109,3 +111,16 @@ export type TrackerGuestAuthWriter = (scope: {
 	key: string;
 	apiPort: number;
 }) => void;
+
+export type TrackerHostLaunchEffects = {
+	tmuxExecutable?: string;
+	recoverDroppedSessions?: boolean;
+	automaticEnabled?(): boolean;
+	adapter?: TrackerHostAdapterConfig;
+	workerClient?: TrackerWorkerClient;
+	transcriptRoots?: readonly string[];
+	now?: () => number;
+	ladderConfig?: TrackerLadderConfig;
+	hostResources?: TrackerHostResources;
+	nucPermit?: TrackerHostRunnerOptions['nucPermit'];
+};

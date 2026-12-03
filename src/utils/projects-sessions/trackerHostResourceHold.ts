@@ -41,7 +41,11 @@ export function trackerHostResourceHold(
 	return reason && trackerResourceHoldPrefix + reason;
 }
 
-function pressureHold(resources: TrackerHostResources, { node }: TrackerHostResourceRequest) {
+function pressureHold(
+	resources: TrackerHostResources,
+	{ node, adaptive }: TrackerHostResourceRequest
+) {
+	if (adaptive) return null;
 	if (macNodes.has(node)) return macPressureHold(resources);
 	const [, sustained] = resources.load();
 	const limits = node === sharedNode ? busyShared : overloaded;

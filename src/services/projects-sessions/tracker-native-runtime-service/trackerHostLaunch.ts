@@ -1,8 +1,12 @@
 // @harness-uid u_bl6xl2h4a3
-import { statfsSync, statSync } from 'node:fs';
-import { freeHostSessionSlots, trackerHostAdmission } from './trackerHostAdmission';
+import { statSync } from 'node:fs';
+import {
+	freeHostSessionSlots,
+	occupiedHostSlots,
+	trackerHostAdmission
+} from './trackerHostAdmission';
 import { TrackerHostResourceAdapter } from '../../../adapters/projects-sessions/TrackerHostResourceAdapter';
-import { trackerHostLaunchPort, trackerRouteBackend } from './trackerHostLaunchPort';
+import { trackerHostLaunchPort } from './trackerHostLaunchPort';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import { trackerHostModelPolicy } from './trackerHostModelPick';
@@ -13,7 +17,7 @@ import type {
 	TrackerHostLaunchConfig,
 	TrackerHostAdapterConfig,
 	TrackerHostRepository,
-	TrackerWorkerClient
+	TrackerHostLaunchEffects
 } from './nativeTrackerHostEffects.types';
 import type {
 	TrackerHostDispatchSettings,
@@ -24,35 +28,25 @@ import type {
 } from './trackerHostLaunch.types';
 import { configuredTrackerProviderHold } from './trackerProviderHolds';
 import { spokeNucPermit } from './trackerHubPermits';
+import { adapterProjectCapacity } from './trackerAdapterProjectCapacity';
 import { trackerHostRunner } from './trackerHostRunner';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
+import { HostConcurrencyService } from '../../execution-runtimes/HostConcurrencyService';
+import { sampleHostAdmission } from '../../execution-runtimes/host-concurrency-service/sampleHostAdmission';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
 export function trackerHostLaunch(
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
-	effects: {
-		tmuxExecutable?: string;
-		recoverDroppedSessions?: boolean;
-		automaticEnabled?(): boolean;
-		adapter?: TrackerHostAdapterConfig;
-		workerClient?: TrackerWorkerClient;
-		transcriptRoots?: readonly string[];
-		now?: () => number;
-		ladderConfig?: TrackerHostDispatchSettings['ladderConfig'];
-		hostResources?: TrackerHostResources;
-		nucPermit?: TrackerHostRunnerOptions['nucPermit'];
-	} = {}
+	effects: TrackerHostLaunchEffects = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
-	const { adapter, nucPermit } = effects;
+	const { nucPermit } = effects;
 	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
-	const node = canonicalNode(store.node, {});
-	const repositories = new Map(
-		Object.entries(config.repositories).map(([project, route]) => [project.toLowerCase(), route])
+	const { node, repositories, opsWorkdir, hostResources, concurrency } = trackerLaunchSettings(
+		store.node,
+		config,
+		effects.hostResources
 	);
-	const opsWorkdir = 'managed' in config ? config.managed.opsWorkdir : undefined;
-	const hostResources =
-		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
 	const routeFor = (item: TrackerHostRouteItem) =>
 		approvedRoute(item, repositories, node, opsWorkdir);
 	const tmux = trackerLaunchTmux(config, node, effects.tmuxExecutable);
@@ -66,7 +60,11 @@ export function trackerHostLaunch(
 		automaticEnabled: effects.automaticEnabled
 	});
 	return {
-		runner: trackerCapacityRunner(host, store, config, { repositories, hostResources }),
+		runner: trackerCapacityRunner(host, store, config, {
+			repositories,
+			hostResources,
+			concurrency
+		}),
 		sessions: host.sessions,
 		policy: {
 			timezone: 'Europe/Lisbon',
@@ -75,13 +73,41 @@ export function trackerHostLaunch(
 			chooseHost: chooseTrackerHost(routeFor, node),
 			localRepoAvailable: (item) => Boolean(routeFor(item)),
 			opsWorkdirAvailable: (item) => 'workdir' in (routeFor(item) ?? {}),
-			admit: trackerHostAdmission(store, { ...effects, config, routeFor, hostResources }),
+			admit: trackerHostAdmission(store, {
+				...effects,
+				config,
+				routeFor,
+				hostResources,
+				concurrency
+			}),
 			providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
 			...trackerHostModelPolicy(store, config, effects)
 		},
-		...hostDueSchedule(config, adapter)
+		...hostDueSchedule(config, effects.adapter)
 	};
 }
+
+function trackerLaunchSettings(
+	storeNode: string,
+	config: TrackerHostLaunchConfig,
+	injectedResources?: TrackerHostResources
+) {
+	const node = canonicalNode(storeNode, {});
+	const repositories = new Map(
+		Object.entries(config.repositories).map(([project, route]) => [project.toLowerCase(), route])
+	);
+	const opsWorkdir = 'managed' in config ? config.managed.opsWorkdir : undefined;
+	const hostResources =
+		injectedResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
+	const concurrency =
+		'managed' in config &&
+		(process.platform === 'darwin' || process.platform === 'linux') &&
+		!injectedResources
+			? new HostConcurrencyService({ sample: sampleHostAdmission })
+			: undefined;
+	return { node, repositories, opsWorkdir, hostResources, concurrency };
+}
+
 function hostDueSchedule(config: TrackerHostLaunchConfig, adapter?: TrackerHostAdapterConfig) {
 	const [enabled, adapterDue] = [config.due !== false, adapter?.scheduleDue === true];
 	return {
@@ -100,54 +126,30 @@ function trackerCapacityRunner(
 	config: TrackerHostLaunchConfig,
 	{
 		repositories,
-		hostResources
+		hostResources,
+		concurrency
 	}: {
 		repositories: ReadonlyMap<string, TrackerHostRepository>;
 		hostResources?: TrackerHostResources;
+		concurrency?: HostConcurrencyService;
 	}
 ) {
 	return {
 		...host.runner,
-		refresh: async (...tick: Parameters<typeof host.runner.refresh>) => {
+		async refresh(...args: Parameters<typeof host.runner.refresh>) {
 			await hostResources?.refresh?.();
-			await host.runner.refresh(...tick);
+			await host.runner.refresh(...args);
+			concurrency?.launcher(occupiedHostSlots(store));
 		},
-		capacity: () => ({
-			freeSlots: freeHostSessionSlots(store, config, hostResources),
-			projects: adapterProjectCapacity(config, repositories)
-		})
-	};
-}
-
-function adapterProjectCapacity(
-	config: TrackerHostLaunchConfig,
-	repositories: ReadonlyMap<string, TrackerHostRepository>
-) {
-	const projects: Record<string, { freePct: number; freeGB: number }> = {};
-	if (!('managed' in config)) return projects;
-	for (const [project, route] of repositories) {
-		if (!canAdvertiseAdapterRoute(config.managed, route)) continue;
-		try {
-			const disks = [statfsSync(route.repo), statfsSync(config.managed.stateDirectory)];
-			projects[project] = {
-				freeGB: Math.floor(Math.min(...disks.map(({ bavail, bsize }) => (bavail * bsize) / 1e9))),
-				freePct: Math.floor(Math.min(...disks.map(({ bavail, blocks }) => (100 * bavail) / blocks)))
+		capacity: () => {
+			const adaptive = concurrency?.launcher(occupiedHostSlots(store));
+			return {
+				freeSlots: adaptive?.freeSlots ?? freeHostSessionSlots(store, config, hostResources),
+				...(adaptive && { sessionTarget: adaptive.sessions.target }),
+				projects: adapterProjectCapacity(config, repositories)
 			};
-		} catch {
-			// A host without its checkout or worktree filesystem cannot take the task.
 		}
-	}
-	return projects;
-}
-
-function canAdvertiseAdapterRoute(
-	config: Extract<TrackerHostLaunchConfig, { managed: unknown }>['managed'],
-	route: TrackerHostRepository
-) {
-	return trackerRouteBackend(route) === 'native'
-		? process.platform === (route.platform === 'macos' ? 'darwin' : 'linux') &&
-				Boolean(config.native)
-		: process.platform === 'linux' && Boolean(config.docker);
+	};
 }
 
 function chooseTrackerHost(
