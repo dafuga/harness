@@ -60,7 +60,9 @@ export function waveNote({ item, label, limit, minutes, parts }: WaveNote) {
 		const result = last
 			? `${last.stage} ${last.result}${last.cause ? ` (${last.cause})` : ''}`
 			: 'not started';
-		return `${part.component} | ${coder?.actor ?? 'none'} | ${result} | ${sum(rows, 'minutes').toFixed(2)} min | USD ${sum(rows, 'costUsd').toFixed(3)}`;
+		// What the tester said it did not judge stands beside the part: a pass is never silent on it.
+		const unread = /look not judged.*$/.exec(last?.detail ?? '')?.[0];
+		return `${part.component} | ${coder?.actor ?? 'none'} | ${result} | ${sum(rows, 'minutes').toFixed(2)} min | USD ${sum(rows, 'costUsd').toFixed(3)}${unread ? ` | ${unread}` : ''}`;
 	});
 	const head = `[build:${item}] ${label} | ${count} part${count === 1 ? '' : 's'}, up to ${limit} at once | ${minutes.toFixed(2)} min | USD ${cost.toFixed(3)} | ${done} passed, ${count - done} failed`;
 	return [head, ...lines].join('\n');

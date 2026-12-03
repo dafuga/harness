@@ -6,6 +6,7 @@ import { lookFailures } from './partLookChecks';
 import { orderFailures } from './partOrder';
 import { noTextFailures } from './partOwnText';
 import { judgePhone } from './partPhone';
+import { lookGapNote } from './partReport';
 import { slotLook } from './partSlots';
 import { surfaceFailures } from './partSurface';
 import type {
@@ -32,6 +33,12 @@ const box = (edges: Edges | null): DesignBox | null =>
 		height: Math.round(edges[3] - edges[1])
 	};
 
+/** What the report notes of a look the contract stage did not read: all of it, or some elements. */
+const unreadNotes = ({ look, rows }: PartJudgeInput) => [
+	...(look ? [`look not judged: ${look}`] : []),
+	...(rows.unread ? [lookGapNote(rows.unread)] : [])
+];
+
 /**
  * Judge one built part against its fixed rows, as a person sees it in Chromium. Example render:
  * every row is visible at the desktop size, a part whose crop shows no text shows none, rows the
@@ -47,9 +54,8 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 	const { kind, target, rows: wanted } = input;
 	const report: PartReport = {
 		...{ part: wanted.part, kind, target, verdict: 'pass', rows: wanted.rows.length },
-		...{ failures: [], notes: [], screenshots: [] }
+		...{ failures: [], notes: unreadNotes(input), screenshots: [] }
 	};
-	if (input.look) report.notes.push(`look not judged: ${input.look}`);
 	try {
 		const part = await tools.renderer.part(target);
 		const example = input.props ?? part.example;

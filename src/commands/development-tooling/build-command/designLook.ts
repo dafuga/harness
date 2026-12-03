@@ -1,14 +1,12 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
-import type { DesignBox, DesignElement } from './buildPartRows.types';
+import type { DesignBox, DesignElement, MovedElement } from './buildPartRows.types';
 import { renderedCropBoxes } from './designCropCandidates';
 import type { DesignLooks } from './designLook.types';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { readPageDesign } from './pageDesignManifest';
 import type { ElementLook } from './part-tester/partLook.types';
 import { partSightGlobal, partSightScript } from './part-tester/partSightScript';
-
-const place = (rect: DesignBox) => `${rect.x},${rect.y} ${rect.width}x${rect.height}`;
 
 /** The size the plan measured the artboard at: the one it declares, else the desktop size. */
 async function fitArtboard(page: Page) {
@@ -19,29 +17,31 @@ async function fitArtboard(page: Page) {
 	await page.setViewportSize({ width, height });
 }
 
+const same = (one: DesignBox, other: DesignBox) =>
+	(['x', 'y', 'width', 'height'] as const).every((side) => one[side] === other[side]);
+
 /**
- * Pure: why a fresh render is not the artboard the plan's elements were read from, or '' when
- * every plan element is found again at the same place.
+ * Pure: the plan elements a fresh render of the artboard does not draw where the plan read them,
+ * in plan order, each with both of its boxes. None when every element is found again in place.
  */
 export function artboardDrift(
 	plan: DesignElement[],
 	fresh: { id: string; rect: DesignBox }[]
-): string {
+): MovedElement[] {
 	const now = new Map(fresh.map((element) => [element.id, element.rect]));
-	for (const { id, rect } of plan) {
+	return plan.flatMap(({ id, rect }) => {
 		const seen = now.get(id);
-		if (!seen) return `the plan's ${id} is not in the approved artboard as it renders now`;
-		if (place(seen) !== place(rect))
-			return `${id} is at ${place(rect)} in the plan and at ${place(seen)} in the approved artboard as it renders now`;
-	}
-	return '';
+		if (seen && same(seen, rect)) return [];
+		return [{ id, plan: rect, ...(seen ? { now: seen } : {}) }];
+	});
 }
 
 /**
  * How the approved desktop artboard draws every element of the plan, read again by script: no
- * model is called. Ids are positions in the document, so the same file gives the same ids; the
- * looks are kept only when every plan element is found again with the same rectangle. Whatever
- * stops the reading is a reason, never an error: a look that was not read is not judged.
+ * model is called. Ids are positions in the document, so the same file gives the same ids. A plan
+ * element the artboard does not draw at the plan's rectangle is named as moved: only its own
+ * look is left unread. Whatever stops the whole reading is a reason, never an error: a look that
+ * was not read is not judged.
  */
 export async function readDesignLooks(
 	root: string,
@@ -54,8 +54,7 @@ export async function readDesignLooks(
 		const script = await partSightScript();
 		return await inspectPlanBoard(root, html, async (page) => {
 			await fitArtboard(page);
-			const drift = artboardDrift(plan, await renderedCropBoxes(page));
-			if (drift) return { reason: drift };
+			const moved = artboardDrift(plan, await renderedCropBoxes(page));
 			await page.evaluate(script);
 			const looks = await page.evaluate(
 				(global) =>
@@ -64,7 +63,7 @@ export async function readDesignLooks(
 					].designLooks(),
 				partSightGlobal
 			);
-			return { looks: new Map(looks.map((look, index) => [`e${index + 1}`, look])) };
+			return { looks: new Map(looks.map((look, index) => [`e${index + 1}`, look])), moved };
 		});
 	} catch (error) {
 		const said = error instanceof Error ? error.message : String(error);
