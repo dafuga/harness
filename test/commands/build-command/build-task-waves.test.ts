@@ -1,6 +1,7 @@
 import { setImmediate } from 'node:timers';
 import { describe, expect, test } from 'vitest';
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import { waveNote } from '../../../src/commands/development-tooling/build-command/buildTaskWaves';
 import type { PublishedPlan } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import type { LiveReceipt } from '../../../src/commands/development-tooling/build-command/liveReceipt.types';
 import {
@@ -150,5 +151,20 @@ describe('parallel build record', () => {
 		expect(short(fake.calls)).toContain('land HubListsHeader');
 		expect(result.status).toBe('build-blocked');
 		expect(fake.notes.at(-1)).toMatch(/1 passed, 1 failed\nPill \| .* \| tester fail \(contract\)/);
+	});
+
+	test('what the tester did not judge is said beside the part in its wave note', async () => {
+		// Run 132 (Reminders): 16 of 16 parts passed without a word on the looks nobody judged.
+		const { result } = await run(receiptFixture(), buildPlanFixture(), fakePorts());
+		const part = result.taskBuild!.parts[0];
+		const unread = "look not judged on 1 of this part's design elements (e56)";
+		const rows = part.stages.map((row) =>
+			row.stage === 'tester' ? { ...row, detail: `judge 0a1b: 3 rows seen; ${unread}` } : row
+		);
+		const wave = { item: 'sbk6zejn71', label: 'wave 1 of 1', limit: 12, minutes: 1 };
+		const said = waveNote({ ...wave, parts: [{ part, rows }] }).split('\n')[1];
+		expect(said.split(' | ').at(-1)).toBe(unread);
+		const plain = waveNote({ ...wave, parts: [{ part, rows: part.stages }] }).split('\n')[1];
+		expect(plain).toMatch(/^Pill \| .* \| tester pass \| [\d.]+ min \| USD [\d.]+$/);
 	});
 });

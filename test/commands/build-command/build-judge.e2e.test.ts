@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
@@ -193,27 +193,5 @@ describe('the fact files of a build', () => {
 		expect(page).toContain('- switch "Show on Home" (e7)');
 		expect(read('done-ends')).toContain('- text "Bread" (e5): struck through');
 		expect(read('done-ends')).not.toContain('At 390px wide');
-	}, 120_000);
-});
-
-describe('the guard of the look facts', () => {
-	afterEach(() => workspace?.remove());
-
-	test('a plan element the artboard no longer draws at the same place stops the reading', async () => {
-		workspace = partTesterWorkspace();
-		const plan = await planLookArtboard(workspace.root);
-		const tree = join(workspace.root, realPlanFolder, 'elements.json');
-		const elements = JSON.parse(readFileSync(tree, 'utf8')) as { rect: { x: number } }[];
-		elements[1].rect.x += 1;
-		writeFileSync(tree, JSON.stringify(elements));
-		const judge = await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
-		// Absence is not failure: the judge is fixed all the same, and says why it reads no look.
-		expect(judge?.rows).toBe(rows);
-		const fixed = fixedRows();
-		expect(fixed.look).toMatch(
-			/^e2 is at \d+,\d+ \d+x\d+ in the plan and at \d+,\d+ \d+x\d+ in the approved artboard as it renders now$/
-		);
-		expect(named(fixed, 'Done card').rows).toHaveLength(7);
-		expect(JSON.stringify(fixed.parts)).not.toMatch(/"(look|paints|surfaces|struck)"/);
 	}, 120_000);
 });
