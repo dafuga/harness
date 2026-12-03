@@ -1,5 +1,5 @@
 // @harness-uid u_r7qgepnoax
-import { renderNativeTrackerLaunch } from './formatNativeTrackerInspection';
+import { renderNativeTrackerLaunch } from './renderNativeTrackerLaunch';
 import { lstatSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import { join } from 'node:path';

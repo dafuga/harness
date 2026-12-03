@@ -20,6 +20,7 @@ import {
 import { nativeTrackerInspectionRequest } from './nativeTrackerInspectionRequest';
 import { nativeTrackerAgentRequest } from './nativeTrackerAgentRequest';
 import { nativeTrackerQuery as query, nativeTrackerRunRequest } from './nativeTrackerRunRequest';
+import { wordRequest } from './nativeTrackerWordRequest';
 
 export const nativeTrackerCommands = [...nativeTrackerCommandOptions.keys()].join(', ');
 
@@ -62,29 +63,6 @@ function digestQuery(values: Record<string, string | boolean | undefined>): stri
 	if (values.brief) params.set('brief', '1');
 	const suffix = params.toString();
 	return suffix ? `?${suffix}` : '';
-}
-
-/** Commands that take only words. */
-function wordRequest(command: string, words: string[]): NativeTrackerRequest | undefined {
-	if (command === 'reply') return replyRequest(words);
-	return command === 'review' ? reviewRequest(words) : undefined;
-}
-
-/** Answers one Hub message; the id carries its thread, so nothing else is needed. */
-function replyRequest([id, ...text]: string[]): NativeTrackerRequest {
-	if (!id || !text.length) throw new TypeError('usage: tracker reply <message id> <text...>');
-	return {
-		method: 'POST',
-		path: '/messages/' + encodeURIComponent(id) + '/reply',
-		body: { text: text.join(' ') }
-	};
-}
-
-/** The review queue, or one item's review and any answer to it. */
-function reviewRequest(words: string[]): NativeTrackerRequest {
-	if (words.length > 1) throw new TypeError('usage: tracker review [id]');
-	const path = words.length ? '/review/' + encodeURIComponent(words[0]) : '/review';
-	return { method: 'GET', path };
 }
 
 function itemQuery(
