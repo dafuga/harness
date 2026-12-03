@@ -108,6 +108,21 @@ test(
 );
 
 test(
+	'harness design page climbs when text runs out of its box',
+	() =>
+		withTempRepo(async ({ root }) => {
+			const { result } = await draw(root, ['--model', 'sonnet'], 'SpillPage');
+			expect(tried(result)).toEqual([
+				'desktop sonnet passed',
+				'phone sonnet check failed',
+				'phone opus passed'
+			]);
+			expect(result.attempts[1].reason).toContain('"Caption cut by its box" spills');
+		}),
+	90000
+);
+
+test(
 	'harness design page refuses a wrong reference or model before any model call',
 	() =>
 		withTempRepo(async ({ root }) => {
