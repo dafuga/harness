@@ -1,3 +1,6 @@
+import { atomicComponents } from '../../src/templates/development-tooling/atomicPreprocess.js';
+
+// As the real Hub: parts may write native elements as atom calls, inlined before Svelte compiles.
 export default {
 	kit: {
 		alias: {
@@ -5,5 +8,6 @@ export default {
 			$desktop: '../desktop/src',
 			$shared: '../reports/src/components'
 		}
-	}
+	},
+	preprocess: [atomicComponents()]
 };
