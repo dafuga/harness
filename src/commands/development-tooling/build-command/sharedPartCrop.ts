@@ -32,9 +32,17 @@ export function oneInstance(elements: Elements, pick: PartPick): string[] {
 	const fill = pick.separate ? spreadFill(elements, pick) : undefined;
 	return fill !== undefined && fill < leastFilled ? pick.ids.slice(0, 1) : pick.ids;
 }
+const dialogRoles = new Set(['dialog', 'alertdialog']);
+/** True when a pick selects one modal dialog element, which may legitimately span over half the artboard. */
+function isDialogSurface(elements: Elements, ids: string[]) {
+	if (ids.length !== 1) return false;
+	const el = elements.find((e) => e.id === ids[0]);
+	return Boolean(el && (el.tag === 'dialog' || dialogRoles.has(el.role)));
+}
 /**
  * Why the picture of a shared part is refused: it is cut from elements lying apart that leave most
- * of it to other content, or it covers most of the artboard. Neither shows one instance of the part.
+ * of it to other content, or it covers most of the artboard (except a single dialog surface element).
+ * Neither shows one instance of the part.
  */
 export function sharedCropFault(part: PartCrop, board: Size, elements: Elements) {
 	const percent = (share: number) => Math.round(share * 100) + '%';
@@ -44,7 +52,7 @@ export function sharedCropFault(part: PartCrop, board: Size, elements: Elements)
 		const pieces = part.ids.length + ' elements lying apart that cover ' + percent(fill);
 		return text + ' is cut from ' + pieces + ' of its picture: show one instance of it.';
 	}
-	if (share <= mostOfBoard) return undefined;
+	if (share <= mostOfBoard || isDialogSurface(elements, part.ids)) return undefined;
 	return text + ' covers ' + percent(share) + ' of the artboard: show one instance of it.';
 }
 /** Why a pick for a shared part is refused before any picture is cut, judged on the box it would be cut from. */
