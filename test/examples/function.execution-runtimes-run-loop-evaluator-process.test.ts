@@ -45,12 +45,17 @@ test('lease-request takes an agent-test lease and returns the command result', a
 	expect(output).toBe(result);
 	expect(mocks.resourceWork).toHaveBeenCalledWith(
 		{ priority: 'agent-test', label: 'Semantic evaluator' },
-		expect.any(Function)
+		expect.any(Function),
+		process.env,
+		{ signal: undefined }
 	);
-	await runLoopEvaluatorProcess('/fake/root', ['tool'], {}, 'Project check');
+	const signal = new AbortController().signal;
+	await runLoopEvaluatorProcess('/fake/root', ['tool'], { signal }, 'Project check');
 	expect(mocks.resourceWork).toHaveBeenLastCalledWith(
 		{ priority: 'agent-test', label: 'Project check' },
-		expect.any(Function)
+		expect.any(Function),
+		process.env,
+		{ signal }
 	);
 	recordExampleCases(evidence('runLoopEvaluatorProcess', 'lease-request'), [
 		{
@@ -59,8 +64,8 @@ test('lease-request takes an agent-test lease and returns the command result', a
 			output: { code: 0, stdout: 'ok', stderr: '' }
 		},
 		{
-			name: 'explicit label is Project check',
-			input: { root: '/fake/root', argv: ['tool'], label: 'Project check' },
+			name: 'explicit label is Project check and the abort signal reaches the lease wait',
+			input: { root: '/fake/root', argv: ['tool'], label: 'Project check', signal: true },
 			output: { code: 0, stdout: 'ok', stderr: '' }
 		}
 	]);
