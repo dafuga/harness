@@ -2,7 +2,7 @@
 	"name": "build-plan-control-piece",
 	"goal": "A control picked by one of its inner shapes is cut as the whole control",
 	"createdAt": "2026-12-03T08:44:12.458Z",
-	"updatedAt": "2026-12-03T08:45:08.463Z",
+	"updatedAt": "2026-12-03T08:52:33.536Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T08:48:32.523Z",
+			"evidence": "19e96d6d1: bun x vitest run test/build-command.test.ts fails: Visual verification failed: Send progress bar — Crop blank, near-uniform or too small to identify. (after 2 automatic retries)"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T08:52:03.879Z",
+			"evidence": "b0e43b1a1: designCropCandidates.ts cuts a painted wordless shape inside a plain painted control (up to 64 px tall, no text or drawings) as that control; the colour check now reads only zero alpha as clear."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T08:52:33.536Z",
+			"evidence": "b0e43b1a1: bun x vitest run test/build-command.test.ts passes, 3 of 3; the meter picked by its fill is cut as the 60 by 8 track. Tasks design: the knob row now has the switch's 42 by 24 box."
 		},
 		{
 			"id": "siblings",
