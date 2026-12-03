@@ -15,7 +15,7 @@ const rolePatterns: [LayoutRole, RegExp][] = [
 	],
 	[
 		'dialog-frame',
-		/\b(dialog\s*frame|dialog\s*surface|modal\s*frame|modal\s*surface|sheet\s*frame|drawer\s*frame|row\s*detail\s*dialog)\b/i
+		/\b(dialog\s*(?:frame|surface|container|shell)|modal\s*(?:frame|surface)|sheet\s*frame|drawer\s*frame)\b|\bdialog$/i
 	],
 	['app-shell', /\b(app\s*shell|hub\s*frame|page\s*shell)\b/i],
 	['phone-tab-bar', /\b(phone\s*tab\s*bar|bottom\s*tab\s*bar|tab\s*bar|bottom\s*nav)\b/i]
