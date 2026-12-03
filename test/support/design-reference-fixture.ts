@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
+import { dialogProvider } from './design-dialog-fixture';
 
 const crcTable = Array.from({ length: 256 }, (_, n) => {
 	let c = n;
@@ -109,6 +110,7 @@ appendFileSync(import.meta.dir+'/calls.log',JSON.stringify({model,layout:listing
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
 if(partial)console.log(JSON.stringify({type:'stream_event',event:{type:'message_start',message:{id:'m1',usage:{input_tokens:9000,output_tokens:1}}}}));
 const on=(l,m)=>layout===l&&model.includes(m);
+${dialogProvider}
 if(listing){answer({purpose:'Shows how much of the weekly quota is used.',items:items.map((text,i)=>({kind:i===3?'action':i?'text':'heading',text}))});process.exit(0)}
 if(wide){
 const old=on('desktop','sonnet'),shown=on('phone','haiku')?items.filter(t=>!t.startsWith('Resets')):items;
