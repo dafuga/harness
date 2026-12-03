@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T12:35:59.087Z","name":"sbk6ze-build-spin","goal":"A child command the build starts after it read a design in its own process is still watched: its exit is reported and the build goes on.","template":"bug-fix","templateLineage":["bug-fix"]}
