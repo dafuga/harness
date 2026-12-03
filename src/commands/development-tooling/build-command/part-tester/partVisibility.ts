@@ -135,6 +135,9 @@ export function textHidden(node: Text): string {
 	return boxesHidden([...range.getClientRects()], node.parentElement!);
 }
 
+/** Fields that draw a box, a knob or a swatch: the value they hold is never drawn as text. */
+const drawnFields = new Set(['checkbox', 'radio', 'range', 'color', 'file', 'image']);
+
 /** Every text of the page in reading order: text nodes, and what a field shows. */
 export function seenTexts(root: Element): SeenText[] {
 	const texts: SeenText[] = [];
@@ -148,13 +151,19 @@ export function seenTexts(root: Element): SeenText[] {
 		const rects = [...range.getClientRects()];
 		texts.push({ text, hidden: textHidden(node), edges: clippedEdges(rects, parent) });
 	}
-	for (const field of root.querySelectorAll<HTMLInputElement>('input,textarea')) {
+	return [...texts, ...fieldTexts(root)];
+}
+
+/** What each field shows as text: its value, or its placeholder while it is empty. */
+function fieldTexts(root: Element): SeenText[] {
+	const fields = [...root.querySelectorAll<HTMLInputElement>('input,textarea')];
+	return fields.flatMap((field) => {
 		const text = (field.value || field.placeholder || '').replace(/\s+/g, ' ').trim();
+		if (!text || drawnFields.has(field.type)) return [];
 		const rects = [field.getBoundingClientRect()];
 		const hidden = field.type === 'hidden' ? 'a hidden field' : boxesHidden(rects, field);
-		if (text) texts.push({ text, hidden, edges: clippedEdges(rects, field) });
-	}
-	return texts;
+		return [{ text, hidden, edges: clippedEdges(rects, field) }];
+	});
 }
 
 /** A pattern that finds a value whatever the spacing, never inside a longer word or number. */
