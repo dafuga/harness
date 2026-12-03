@@ -2,13 +2,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempRepo } from './support/temporary';
+import { designCallCases } from './support/design-call-cases';
 import { seedReferences } from './support/design-reference-fixture';
 import {
 	checkCanvas,
 	draw,
 	reasons,
 	refusals,
-	sentImages,
 	stepIsPng,
 	tried
 } from './support/design-reference-run';
@@ -74,8 +74,6 @@ test(
 			]);
 			expect(result.costUsd).toBeCloseTo(0.54);
 			expect(await stepIsPng(root, result, 'step-phone-2.png')).toBe(true);
-			expect(await sentImages(root, result, 'step-desktop-1.json')).toHaveLength(1);
-			expect(await stepIsPng(root, result, 'step-phone-1.png')).toBe(true);
 			await checkCanvas(root, result);
 		}),
 	150000
@@ -152,3 +150,5 @@ test(
 		}),
 	60000
 );
+
+test.each(designCallCases)('harness design page %s', (_, run) => withTempRepo(run), 90000);

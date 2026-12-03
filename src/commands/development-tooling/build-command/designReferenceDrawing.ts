@@ -9,6 +9,7 @@ import {
 	parseTrackerModelSpec
 } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
+import { parsePositiveIntegerEnvironmentValue } from '../../../adapters/agents-providers/module-task-runner-adapter/taskProcess';
 import { referenceArtboard } from './designReferenceArtboards';
 import type {
 	DesignAnswer,
@@ -24,14 +25,17 @@ import type {
 export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'sonnet', 'opus'];
 /**
  * The first model per stage; --model overrides it. A model that fails twice climbs a rung, so a
- * cheaper first model costs two cheap attempts on the stages it cannot do.
+ * cheaper first model costs two cheap attempts on the stages it cannot do. A call that never
+ * started says nothing about its model: it ends the run instead.
  */
 export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
 	content: 'haiku',
 	desktop: 'sonnet',
 	phone: 'haiku'
 };
-const callMs = 480_000;
+/** The limit of one model call: eight minutes, or HARNESS_DESIGN_CALL_MS milliseconds. */
+const callMs = () =>
+	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_DESIGN_CALL_MS, 480_000);
 /** How often one model is asked before the next; a try after a failed check is told the failure. */
 export const rungTries = 2;
 
@@ -85,9 +89,9 @@ async function oneTry<T>(
 ): Promise<{ answer: T } | { receipt: DrawAttempt; measured: boolean }> {
 	const { receipt, data } = await measuredDraw(session, asked, at);
 	const made =
-		receipt.outcome === 'call failed'
-			? undefined
-			: await checked(asked.schema, data, (answer) => check(answer, at.attempt));
+		receipt.outcome === 'passed'
+			? await checked(asked.schema, data, (answer) => check(answer, at.attempt))
+			: undefined;
 	if (made && 'failure' in made) {
 		receipt.outcome = 'check failed';
 		receipt.reason = made.failure;
@@ -99,6 +103,10 @@ async function oneTry<T>(
 		JSON.stringify({ inputs: inputsOf(asked), measurement: receipt, output: data }, null, 2) + '\n'
 	);
 	if (made && 'answer' in made) return made;
+	if (receipt.outcome === 'not started')
+		throw new ExpectedCliError(
+			named(asked.stage) + ': the model call never started. ' + receipt.reason
+		);
 	return { receipt, measured: Boolean(made) };
 }
 
@@ -122,7 +130,10 @@ async function checked<T>(
 	}
 }
 
-/** One model call with its receipt. A call that stops early reports no cost, so none is counted. */
+/**
+ * One model call with its receipt. A call that stops early reports no cost, so none is counted.
+ * The call limit starts when the model does: the wait for a resource reservation is not counted.
+ */
 async function measuredDraw<T>(session: DrawSession, step: DrawStep<T>, at: DrawTry) {
 	const budget = session.budget - session.attempts.reduce((sum, a) => sum + a.costUsd, 0);
 	if (budget <= 0)
@@ -150,12 +161,13 @@ async function measuredDraw<T>(session: DrawSession, step: DrawStep<T>, at: Draw
 			schema: step.schema,
 			images: step.images,
 			prompt: step.prompt,
-			signal: AbortSignal.timeout(callMs)
+			limitMs: callMs(),
+			onAdmitted: (queuedMs) => (receipt.queuedMinutes = queuedMs / 60000)
 		});
 		Object.assign(receipt, { costUsd: result.costUsd, usage: result.usage });
 		data = result.data;
 	} catch (error) {
-		receipt.outcome = 'call failed';
+		receipt.outcome = receipt.queuedMinutes === undefined ? 'not started' : 'call failed';
 		receipt.reason = error instanceof Error ? error.message : String(error);
 	}
 	receipt.minutes = (performance.now() - started) / 60000;

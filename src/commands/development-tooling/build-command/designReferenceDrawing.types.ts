@@ -28,10 +28,13 @@ export interface DrawAttempt {
 	try: number;
 	model: string;
 	effort: string;
+	/** From the request to the end of the call, the wait for a resource reservation included. */
 	minutes: number;
+	/** The wait for a resource reservation before the model started; absent when it never did. */
+	queuedMinutes?: number;
 	/** Zero when the call stopped before the provider reported a cost. */
 	costUsd: number;
-	outcome: 'passed' | 'check failed' | 'call failed';
+	outcome: 'passed' | 'check failed' | 'call failed' | 'not started';
 	reason?: string;
 	usage?: unknown;
 }

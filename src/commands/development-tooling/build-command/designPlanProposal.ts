@@ -72,7 +72,7 @@ async function measuredCall(
 		schema,
 		images,
 		prompt,
-		signal: AbortSignal.timeout(360000)
+		limitMs: 360000
 	});
 	const receipt = {
 		stage,
