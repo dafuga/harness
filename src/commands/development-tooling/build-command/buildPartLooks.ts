@@ -20,8 +20,10 @@ const area = (element: DesignElement) => element.rect.width * element.rect.heigh
 function rowLook(row: ContractRow, looks: Looks): ContractRow {
 	const seen = looks.get(row.id);
 	if (!seen) return row;
-	const { struck, border, fill } = seen;
-	return { ...row, look: row.kind === 'text' ? { struck } : { border, ...(fill ? { fill } : {}) } };
+	const { struck, border, fill, size, lines, shape } = seen;
+	const text = { struck, ...(size ? { size } : {}), ...(lines === 1 ? { lines } : {}) };
+	const control = { border, ...(fill ? { fill } : {}), ...(shape ? { shape } : {}) };
+	return { ...row, look: row.kind === 'text' ? text : control };
 }
 
 /** The strong fills of a region, the largest first, one for each family of hues. */

@@ -3,6 +3,7 @@ import type { ContractRow, PartRows } from '../buildPartRows.types';
 import { hueFamily, hueGap, hueName } from './lookHue';
 import type { LookSaid, SeenLook } from './partLook.types';
 import { rowLabel } from './partOrder';
+import { linesSaid, shapeSaid, sizeSaid } from './partShapeChecks';
 import type { RowFailure } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
 
@@ -72,7 +73,8 @@ export function lookFailures(wanted: PartRows, sight: PageSight, viewport: strin
 	wanted.rows.forEach((row, index) => {
 		const { ok, count, look } = sight.rows[index];
 		if (!ok || count !== 1 || !look) return;
-		for (const said of [struckSaid, borderSaid, fillSaid]) tell(row.id, said(row, look));
+		const checks = [struckSaid, borderSaid, fillSaid, sizeSaid, linesSaid, shapeSaid];
+		for (const said of checks) tell(row.id, said(row, look));
 	});
 	(wanted.struck ?? []).forEach(({ id, value }, index) => {
 		const struck = sight.struck?.[index];

@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { PlanPart } from './buildTask.types';
-import type { LookBorder, LookFill } from './part-tester/partLook.types';
+import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 
 export interface DesignBox {
 	x: number;
@@ -49,6 +49,11 @@ export interface RowLook {
 	border?: LookBorder;
 	/** Left out when the background is neither a strong colour nor clearly none. */
 	fill?: LookFill;
+	/** A text: the size of its text in pixels, and 1 when the design draws it on one line. */
+	size?: number;
+	lines?: number;
+	/** A control: the box the design draws for it, such as the square of a tick box. */
+	shape?: LookShape;
 }
 
 /** A text the crop shows struck through that is no row: drawn between the crop's pieces. */

@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, PartRows, PartSurface } from './buildPartRows.types';
+import { shapeBrief } from './buildShapeBrief';
 import { hueName } from './part-tester/lookHue';
 
 const clip = (value: string) => (value.length > 48 ? value.slice(0, 45) + '...' : value);
@@ -45,7 +46,8 @@ export function lookBrief(rows: PartRows): string[] {
 			.map(
 				({ id, hue, box }) => `- ${id}, about ${box.width}x${box.height}px: painted ${hueName(hue)}`
 			),
-		...(rows.surfaces ?? []).map((surface) => surfaceLine(rows.rows, surface))
+		...(rows.surfaces ?? []).map((surface) => surfaceLine(rows.rows, surface)),
+		...shapeBrief(rows.rows)
 	];
 	if (!lines.length) return [];
 	const head = 'Look, read from the approved design by script and judged by the shared tester:';

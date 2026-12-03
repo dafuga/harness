@@ -7,8 +7,23 @@ export type LookBorder = 'dashed' | 'solid' | 'none';
 /** A background as a person sees it on white: a strong colour with its hue in degrees, or none. */
 export type LookFill = 'none' | { hue: number };
 
+/** The box a control draws: its own, or a bordered or solid box inside or closely around it. */
+export interface LookShape {
+	width: number;
+	height: number;
+}
+
+/** How an element draws its own text; each is left out when it would not be that text's. */
+export interface TextShape {
+	/** The size of its text in pixels. */
+	size?: number;
+	/** How many lines its text takes: 1 when the design draws it on one line. */
+	lines?: number;
+}
+
 /** What one element of the approved artboard shows, read the way a built part is read. */
-export interface ElementLook {
+export interface ElementLook extends TextShape {
+	shape?: LookShape;
 	/** A line through its text, set on it or carried down from an ancestor. */
 	struck: boolean;
 	border: LookBorder;
@@ -19,7 +34,9 @@ export interface ElementLook {
 }
 
 /** What the built part shows for one wanted row. */
-export interface SeenLook {
+export interface SeenLook extends TextShape {
+	/** A control row: the box the control draws. */
+	shape?: LookShape;
 	/** A text row: a line through the text. */
 	struck?: boolean;
 	/** A control row: the border and fill of the control, or of a box within 8px of it. */

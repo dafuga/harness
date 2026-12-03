@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { ElementLook, LookBorder, LookFill, PartLookSight, SeenLook } from './partLook.types';
+import { drawnShape, textShape } from './partShape';
 import { clippedEdges, valuePattern } from './partVisibility';
 import type { Edges } from './partVisibility.types';
 
@@ -71,7 +72,9 @@ export function elementLook(el: Element, root: Element): ElementLook {
 	const plain = style.backgroundImage === 'none';
 	const fill = plain ? fillOf(colourParts(style.backgroundColor)) : undefined;
 	const surface = border !== 'none' || style.boxShadow !== 'none';
-	return { struck: struckThrough(el, root), border, ...(fill ? { fill } : {}), surface };
+	const shape = drawnShape([el, ...el.querySelectorAll('*')]);
+	const drawn = { ...textShape(el), ...(shape ? { shape } : {}) };
+	return { struck: struckThrough(el, root), border, ...(fill ? { fill } : {}), surface, ...drawn };
 }
 
 /** The approved artboard: every element under the body in document order, as `e<index + 1>`. */
@@ -89,6 +92,8 @@ function shownBox(el: Element): Edges | null {
 	return opacity < 0.05 ? null : edges;
 }
 
+const tidy = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
+
 /** The look of a wanted text: of the deepest element a person can see that holds all of it. */
 export function textLook(root: Element, { value }: { value: string }): { look?: SeenLook } {
 	const pattern = valuePattern(value);
@@ -98,10 +103,19 @@ export function textLook(root: Element, { value }: { value: string }): { look?: 
 		if (el.closest('script,style,template,noscript,title') || !shownBox(el)) continue;
 		if (pattern.test((el.textContent ?? '').replace(/\s+/g, ' ').trim())) found = el;
 	}
-	return found ? { look: { struck: struckThrough(found, root) } } : {};
+	if (!found) return {};
+	// Size and lines are this text's only when the element holds nothing but it.
+	const whole = new RegExp(`^${pattern.source}$`, 'iu').test(tidy(found.textContent));
+	return { look: { struck: struckThrough(found, root), ...(whole ? textShape(found) : {}) } };
 }
 
 const strong = (fill?: LookFill): fill is { hue: number } => typeof fill === 'object';
+
+/** A control's look with the box it draws, when one of the given elements draws one. */
+function withShape(look: SeenLook, candidates: Element[]): SeenLook {
+	const shape = drawnShape(candidates);
+	return shape ? { ...look, shape } : look;
+}
 
 /**
  * The look of a control: its own, or that of a box drawn within 8px of it on every side, around
@@ -124,9 +138,11 @@ export function controlLook(control: Element, root: Element): SeenLook {
 	const deep = inside.map((el) => elementLook(el, root).fill);
 	const border =
 		looks.find((look) => look.border === 'dashed') ?? looks.find((look) => look.border !== 'none');
-	const fill = fills.find(strong) ?? (fills.every((own) => own === 'none') ? 'none' : undefined);
 	const hues = [...fills, ...deep].filter(strong).map((own) => own.hue);
-	return { border: border?.border ?? 'none', ...(fill ? { fill } : {}), hues: [...new Set(hues)] };
+	const none = fills.every((own) => own === 'none') ? ('none' as const) : undefined;
+	const fill = fills.find(strong) ?? none;
+	const drawn = { border: border?.border ?? 'none', ...(fill ? { fill } : {}) };
+	return withShape({ ...drawn, hues: [...new Set(hues)] }, [control, ...inside, ...around]);
 }
 
 /** The boxes and strong fills of everything a person can see in the part. */
