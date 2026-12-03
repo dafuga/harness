@@ -2753,7 +2753,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "registering-target",
+  "status": "queued-task",
   "costUsd": 0,
   "inventoryMinutes": 0.03735193471666667,
   "taskBuild": {
@@ -2777,7 +2777,16 @@
         "task": "build-3ftqh5bz1w-section-heading",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-3ftqh5bz1w-section-heading for hub.component.shared-primitives-section-heading at 7504616bbd1eeae9c0d1e750bbc30047baca3869",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.02469657013333332
+          }
+        ],
         "module": "hub.component.shared-primitives-section-heading",
         "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869"
       },
@@ -3044,6 +3053,11 @@
       }
     ],
     "reserveUsd": 0.25,
-    "featureAdded": true
+    "featureAdded": true,
+    "judge": {
+      "rows": "output/build-plans/HubRemindersPage/run-WL11T6/part-rows.json",
+      "hash": "bf2f74b42313e85fe230e33c8ef7b1ce242dd8685cac7da71df48a6db37c84c7",
+      "out": "/private/tmp/claude-501/-Users-danielfugere--local-state-harness-tracker-native-attempts-936e22ece5e4caeab86b754c4359b483914490484ac60356ec23c0e13fcf8637-worktree/936e22ec-e5e4-4aea-886b-754c4359b483/scratchpad/pilot-run437b/pilot-3ftqh5/.cache/harness/part-tester/HubRemindersPage/run-WL11T6"
+    }
   }
 }
