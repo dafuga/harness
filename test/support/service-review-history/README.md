@@ -126,3 +126,6 @@ The app theme retains its implementation commit for the Mac window that follows 
 
 Home answer attribution retains implementation commit `1e44ed4e40` for the device session that
 passes the paired platform to the shared Home chat; the earlier reviews remain present.
+
+Security review retains implementation commit `3da22b94ae` for registering the loop security
+subcommands while preserving the earlier loop command reviews.
