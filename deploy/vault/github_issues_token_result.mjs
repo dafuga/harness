@@ -146,15 +146,19 @@ async function findCredential(tab, { body, base64Encoded }) {
 	const content = base64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body;
 	const parser = await tab.openBlankTab();
 	let credential;
+	let failure;
 	try {
 		const { result } = await parser.send('Runtime.evaluate', {
 			expression: `(${readIssuanceField})(${JSON.stringify(content)})`,
 			returnByValue: true
 		});
 		credential = result?.value;
-	} finally {
-		if (!(await parser.close())) throw new Error();
+	} catch (error) {
+		failure = { error };
 	}
+	// A parser tab that fails to close outranks the evaluation's own failure.
+	if (!(await parser.close())) throw new Error();
+	if (failure) throw failure.error;
 	return credential ?? null;
 }
 

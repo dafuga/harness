@@ -25,11 +25,7 @@ export async function pollTrackerGithubSource(
 	const { signal } = options;
 	const dryRun = Boolean(options.dryRun);
 	const commentsOnly = Boolean(options.backfillComments);
-	const query = {
-		since: commentsOnly ? startedAt - commentBackfillMs : source.cursor - overlapMs,
-		backfill: Boolean(options.backfill),
-		signal
-	};
+	const query = pollWindow(source, options, startedAt);
 	try {
 		const result = await pollIntake(context, source, query, { dryRun, commentsOnly });
 		if (dryRun || commentsOnly) return { ...result, synced_back: 0, sync_errors: [] };
@@ -43,6 +39,19 @@ export async function pollTrackerGithubSource(
 		if (!dryRun && !commentsOnly) sources.recordRun(source.id, now(), failure.message);
 		throw failure;
 	}
+}
+
+/** A comment backfill rereads a fixed window; other polls resume just before the cursor. */
+function pollWindow(
+	source: TrackerAdapterSource,
+	options: TrackerAdapterPollOptions & { signal: AbortSignal },
+	startedAt: number
+) {
+	return {
+		since: options.backfillComments ? startedAt - commentBackfillMs : source.cursor - overlapMs,
+		backfill: Boolean(options.backfill),
+		signal: options.signal
+	};
 }
 
 async function pollIntake(

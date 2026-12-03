@@ -44,13 +44,8 @@ export class TrackerNodeService {
 			const ports = await bindTrackerNode(config, owner, checkpoint);
 			owner.database = openSqlite(config.database);
 			owner.runtime = new TrackerNativeRuntimeService(owner.database, options);
-			owner.supervisor = new TrackerSupervisorService(owner.runtime, {
-				ticks: trackerSealedTicks(owner.database, config.node, enrolledScopes),
-				onError: (name, error) =>
-					console.error(
-						`tracker: ${new Date().toISOString()} ${name} tick failed: ${trackerFailureCause(error)}`
-					)
-			});
+			const ticks = trackerSealedTicks(owner.database, config.node, enrolledScopes);
+			owner.supervisor = trackerNodeSupervisor(owner.runtime, ticks);
 			owner.workers = owner.supervisor.run(owner.lifetime);
 			return {
 				node: config.node,
@@ -65,6 +60,20 @@ export class TrackerNodeService {
 			throw error;
 		}
 	}
+}
+
+/** Runs the node's ticks and logs a failed tick without stopping the others. */
+function trackerNodeSupervisor(
+	runtime: TrackerNativeRuntimeService,
+	ticks: ReturnType<typeof trackerSealedTicks>
+) {
+	return new TrackerSupervisorService(runtime, {
+		ticks,
+		onError: (name, error) =>
+			console.error(
+				`tracker: ${new Date().toISOString()} ${name} tick failed: ${trackerFailureCause(error)}`
+			)
+	});
 }
 
 function trackerNodeOptions(config: TrackerNodeConfig) {

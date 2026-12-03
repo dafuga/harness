@@ -3,6 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 /** Replace the platform API before hydration. The app has no production switch for this fixture. */
 export async function mockDictation(page: Page, starting = false) {
 	await page.addInitScript((starting) => {
+		const { document, window } = globalThis;
 		let active: EventTarget | null = null;
 		class Recognition extends EventTarget {
 			processLocally = false;
@@ -39,12 +40,12 @@ export async function mockDictation(page: Page, starting = false) {
 
 export async function dictate(page: Page, transcript: string) {
 	await page.evaluate((text) => {
-		document.dispatchEvent(new CustomEvent('mock-dictation', { detail: text }));
+		globalThis.document.dispatchEvent(new CustomEvent('mock-dictation', { detail: text }));
 	}, transcript);
 }
 
 export async function denyDictation(page: Page) {
-	await page.evaluate(() => document.dispatchEvent(new Event('mock-dictation-denied')));
+	await page.evaluate(() => globalThis.document.dispatchEvent(new Event('mock-dictation-denied')));
 }
 
 export async function startMockDictation(scope: Locator) {
@@ -61,6 +62,6 @@ export async function expectDictatedText(field: Locator, ...transcripts: string[
 
 export async function captureDictation(scope: Locator, path: string) {
 	if (process.env.TAKE_SCREENSHOT !== 'true') return;
-	await scope.page().evaluate(() => document.fonts.ready);
+	await scope.page().evaluate(() => globalThis.document.fonts.ready);
 	await scope.screenshot({ path });
 }

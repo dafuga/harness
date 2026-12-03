@@ -136,24 +136,43 @@ function trackerSpecialResponse(
 	parts: string[],
 	dependencies: TrackerLocalApiDependencies
 ) {
-	if (parts.length === 1 && parts[0] === 'host-work' && dependencies.options.machines)
-		return trackerHostWorkEndpoint(request, dependencies.options.machines);
-	if (parts.length === 1 && parts[0] === 'rules')
-		return trackerSessionRuleEndpoint(request, dependencies, readActor(request.headers));
+	const root = trackerRootResponse(request, parts, dependencies);
+	if (root) return root;
 	if (request.method === 'GET' && parts[0] === 'review' && parts.length <= 2)
 		return Promise.resolve(readChiefReviews(dependencies, parts[1], readActor(request.headers)));
 	if (parts[0] === 'jobs') return trackerJobResponse(request, parts, dependencies);
 	if (isTrackerAlert(request, parts)) return trackerAlertResponse(request, parts[1], dependencies);
-	if (parts[0] === 'messages')
-		return trackerMessageEndpoint(request, parts, {
-			...dependencies,
-			actor: readActor(request.headers)
-		}).then((result) =>
-			result
-				? trackerResponse(result.status, result.body)
-				: trackerResponse(404, { error: `no route ${request.method} /${parts.join('/')}` })
-		);
+	if (parts[0] === 'messages') return trackerMessageResponse(request, parts, dependencies);
 	return trackerItemSpecialResponse(request, parts, dependencies);
+}
+
+/** Single-segment routes: host work (when this node has machines) and session rules. */
+function trackerRootResponse(
+	request: Request,
+	parts: string[],
+	dependencies: TrackerLocalApiDependencies
+) {
+	if (parts.length !== 1) return undefined;
+	if (parts[0] === 'host-work' && dependencies.options.machines)
+		return trackerHostWorkEndpoint(request, dependencies.options.machines);
+	if (parts[0] === 'rules')
+		return trackerSessionRuleEndpoint(request, dependencies, readActor(request.headers));
+	return undefined;
+}
+
+function trackerMessageResponse(
+	request: Request,
+	parts: string[],
+	dependencies: TrackerLocalApiDependencies
+) {
+	return trackerMessageEndpoint(request, parts, {
+		...dependencies,
+		actor: readActor(request.headers)
+	}).then((result) =>
+		result
+			? trackerResponse(result.status, result.body)
+			: trackerResponse(404, { error: `no route ${request.method} /${parts.join('/')}` })
+	);
 }
 
 function trackerItemSpecialResponse(
