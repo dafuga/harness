@@ -2,7 +2,7 @@
 	"name": "sbk6ze-look-sizes",
 	"goal": "The contract stage reads each text's size, its single line and the small box a control draws, and the shared tester judges them",
 	"createdAt": "2026-12-03T10:52:42.046Z",
-	"updatedAt": "2026-12-03T11:03:21.680Z",
+	"updatedAt": "2026-12-03T11:13:32.863Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:11:05.587Z",
+			"evidence": "1438d169a (test-only): loop record red failed as required: 7 of 18 fail, e.g. 'expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }' (a wide tick box, a 22px name and a wrapped name exit 0), the fixed rows carry no size, lines or shape, and the brief names no size."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:12:57.301Z",
+			"evidence": "82967eac1 (src only): partShape.ts reads a text's size and lines and the box a control draws (border, shadow or solid background) in the artboard and in the built part alike; buildPartLooks.ts fixes them on the rows; partShapeChecks.ts judges size within 2px or 15 percent, a single line, and boxes up to 48px within 3px or 20 percent; buildShapeBrief.ts tells the worker."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:13:32.863Z",
+			"evidence": "loop record green passed at 82967eac1 with the unchanged tests, command and environment: 18 of 18 pass; the folder test/commands/build-command: 21 files, 168 tests pass. USD 0 rehearsal of the new rows on the run-114 build (throwaway clone proof-r122): the page is refused on 41 rows (title 32px for 18px, seven tick boxes 30x22 for 22x22, 399px wide at 390, phone rows missing or out of order), Tick checkbox, Item row, Page title, Label and value pair and Tracking card are refused; 19 of 36 parts still pass."
 		},
 		{
 			"id": "siblings",
