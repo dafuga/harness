@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T06:33:11.782Z","name":"sbk6ze-page-check-argv","goal":"A part built from many parts gets a tester check the task queue accepts: every planned child in one --uses argument, not one pair each past 32 arguments.","template":"bug-fix","templateLineage":["bug-fix"]}

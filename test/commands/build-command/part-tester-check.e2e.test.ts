@@ -99,7 +99,8 @@ describe('the shared tester run as a part task check', () => {
 		const planned = ['TickCheckbox', 'DragHandleButton', 'NewBadge'].map(
 			(name) => `${folder}/${name}.svelte`
 		);
-		const uses = planned.flatMap((child) => ['--uses', child]);
+		// As the build passes them: every planned part in one argument (the task queue caps arguments).
+		const uses = ['--uses', planned.join(',')];
 		const composing = (stem: string) =>
 			report(stem).failures.filter((failure) => failure.check === 'compose');
 		// Every row of the inline copy is seen, so before this check it passed.

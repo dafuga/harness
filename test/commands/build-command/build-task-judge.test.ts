@@ -37,8 +37,7 @@ const slots: Record<string, object> = {
 };
 
 /** A build whose plan holds a design tree: the judge port fixes rows, the source port reads them. */
-function judged(named: string[], outcome = {}) {
-	const plan = buildPlanFixture();
+function judged(named: string[], outcome = {}, plan = buildPlanFixture()) {
 	const fixed: BuildRows = {
 		parts: named.map((part) => ({ part, rows: part === 'Pill' ? pill : [], ...slots[part] })),
 		page: []
@@ -55,7 +54,7 @@ function judged(named: string[], outcome = {}) {
 			...fake.added.find((input) => String(input.id).endsWith(id)),
 			module: 'hub.part'
 		});
-	const run = (receipt = receiptFixture()) =>
+	const run = (receipt = receiptFixture(plan)) =>
 		runTaskBuild(receipt, plan, fake.ports, async () => undefined);
 	return { fake, fixes, task, run };
 }
@@ -114,6 +113,27 @@ describe('a build with a design tree has one judge, fixed before any worker star
 		);
 		expect(task('-pill').check?.argv).not.toContain('--uses');
 		expect(task('-pill').instructions).toContain('Composes: none');
+	});
+});
+
+describe('a part built from many parts', () => {
+	test('a page built from nine sections still gets a check the task queue accepts', async () => {
+		// Run 113: one --uses pair for each section took the real page's check past 32 arguments.
+		const plan = buildPlanFixture();
+		const sections = Array.from({ length: 9 }, (_, index) => ({
+			name: `Section ${index + 1}`,
+			description: 'One section of the page',
+			usedBy: [plan.name]
+		}));
+		plan.main = [plan.main[0], ...sections];
+		plan.shared = [];
+		const { fake, task, run } = judged([plan.name, ...sections.map((part) => part.name)], {}, plan);
+		await run();
+		const page = fake.added.find((input) => String(input.id).endsWith('-hub-lists-page'));
+		expect(page).toBeDefined();
+		const argv = task('-hub-lists-page').check!.argv;
+		expect(argv.filter((argument) => argument === '--uses')).toHaveLength(1);
+		expect(argv.at(-1)!.split(',')).toHaveLength(9);
 	});
 });
 
