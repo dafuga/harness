@@ -69,6 +69,7 @@
 			"src/commands/development-tooling/build-command/designStyleScore.ts",
 			"src/commands/development-tooling/build-command/designStyleScore.types.ts",
 			"src/commands/development-tooling/build-command/designTokenColours.ts",
+			"src/commands/development-tooling/build-command/drawnDesignApproval.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/liveBuild.ts",
@@ -297,6 +298,8 @@
 			"tokenFailure",
 			"tokenChecked",
 			"tokenRule",
+			"drawnCanvasName",
+			"approvedDrawnDesign",
 			"generateDesignPlan",
 			"designResult",
 			"Design",
@@ -315,8 +318,10 @@
 			"pageComposition",
 			"Bindings",
 			"savePageDesign",
+			"hasPageDesign",
 			"readPageDesign",
 			"Approved",
+			"ApprovedPins",
 			"planBuild",
 			"renderPlan",
 			"activeEntries",
@@ -1870,6 +1875,36 @@
 				"description": "Shared tokens the tool writes into the artboard."
 			},
 			{
+				"name": "drawnCanvasName.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name as given to harness design, such as HubQuotaDialog."
+			},
+			{
+				"name": "approvedDrawnDesign.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout whose HEAD holds the drawn canvas and whose history holds the reviewed commit."
+			},
+			{
+				"name": "approvedDrawnDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name; its drawing lives in the canvas designs/<name in kebab case>."
+			},
+			{
+				"name": "approvedDrawnDesign.options",
+				"type": "Pick<BuildOptions, 'from' | 'goal'>",
+				"required": true,
+				"description": "--from names the tracker item of the design review, by its full id or the start of it; omitted, the session's own item in TRACKER_ITEM_ID is asked. --goal marks a new design request."
+			},
+			{
+				"name": "approvedDrawnDesign.saved",
+				"type": "boolean",
+				"required": true,
+				"description": "True when a design of this target is already saved."
+			},
+			{
 				"name": "generateDesignPlan.name",
 				"type": "string",
 				"required": true,
@@ -2069,12 +2104,31 @@
 			},
 			{
 				"name": "savePageDesign.design",
-				"type": "Approved",
+				"type": "ApprovedPins",
 				"required": true,
 				"description": "Independently approved design decision and immutable artboard pins."
 			},
 			{
 				"name": "savePageDesign.kind",
+				"type": "BuildKind",
+				"required": false,
+				"default": "page",
+				"description": "Named target type."
+			},
+			{
+				"name": "hasPageDesign.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout containing the saved designs."
+			},
+			{
+				"name": "hasPageDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name."
+			},
+			{
+				"name": "hasPageDesign.kind",
 				"type": "BuildKind",
 				"required": false,
 				"default": "page",
@@ -4267,7 +4321,7 @@
 					{
 						"name": "designTarget",
 						"type": "unknown",
-						"description": "Return an approved design and its saved manifest when available."
+						"description": "Return an approved design and its saved manifest when available. A target with a committed spec binding is saved from it; a target drawn by harness design is saved from the approved tracker review of its own canvas, named by --from or TRACKER_ITEM_ID."
 					}
 				],
 				"errors": [
@@ -5678,6 +5732,70 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "drawnCanvasName",
+				"inputs": [
+					{
+						"name": "drawnCanvasName.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name as given to harness design, such as HubQuotaDialog."
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawnCanvasName",
+						"type": "string",
+						"description": "The canvas a drawing of this target is written to: the name in lower kebab case (HubQuotaDialog gives hub-quota-dialog)."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "approvedDrawnDesign",
+				"inputs": [
+					{
+						"name": "approvedDrawnDesign.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout whose HEAD holds the drawn canvas and whose history holds the reviewed commit."
+					},
+					{
+						"name": "approvedDrawnDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name; its drawing lives in the canvas designs/<name in kebab case>."
+					},
+					{
+						"name": "approvedDrawnDesign.options",
+						"type": "Pick<BuildOptions, 'from' | 'goal'>",
+						"required": true,
+						"description": "--from names the tracker item of the design review, by its full id or the start of it; omitted, the session's own item in TRACKER_ITEM_ID is asked. --goal marks a new design request."
+					},
+					{
+						"name": "approvedDrawnDesign.saved",
+						"type": "boolean",
+						"required": true,
+						"description": "True when a design of this target is already saved."
+					}
+				],
+				"outputs": [
+					{
+						"name": "approvedDrawnDesign",
+						"type": "Promise<ApprovedPins | undefined>",
+						"description": "The approved review of a drawn target: item, canvas, reviewed commit and each artboard of that canvas with its blob. Undefined when HEAD has no such canvas, or when the item holds no approval of it and a design is already saved or --goal asks a new one."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "No approval and nothing saved: without an item 'designs/<canvas> is drawn but not saved. Name the tracker item of its review: --from <item>.'; with one, unless Daniel answered exactly Approve on the review of this canvas, 'The tracker decision does not approve this item and canvas.' An artboard whose bytes at HEAD differ from the reviewed commit: 'Artboard bytes do not match at <HEAD>: <path>'. A malformed --from, a failed tracker call or a reviewed commit absent from this repository also stop the save."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "generateDesignPlan",
 				"inputs": [
 					{
@@ -6134,7 +6252,7 @@
 					},
 					{
 						"name": "savePageDesign.design",
-						"type": "Approved",
+						"type": "ApprovedPins",
 						"required": true,
 						"description": "Independently approved design decision and immutable artboard pins."
 					},
@@ -6170,6 +6288,39 @@
 						"description": "ExpectedCliError 'A mock drawing cannot be approved. Draw <page> with a model first.' when the reviewed canvas holds a current change record marked mock."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "hasPageDesign",
+				"inputs": [
+					{
+						"name": "hasPageDesign.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout containing the saved designs."
+					},
+					{
+						"name": "hasPageDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name."
+					},
+					{
+						"name": "hasPageDesign.kind",
+						"type": "BuildKind",
+						"required": false,
+						"default": "page",
+						"description": "Named target type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasPageDesign",
+						"type": "Promise<boolean>",
+						"description": "True when the saved design file of this target exists; its content is not read."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
