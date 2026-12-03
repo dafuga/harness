@@ -1,0 +1,537 @@
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp-crop/harness-snapshot-lsAUHL/source
+
+ ❯ test/build-command.test.ts (4 tests | 2 failed) 208972ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  9708ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  5200ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 13959ms
+     → expected { name: 'Status badge', …(10) } to match object { verdict: 'OK', …(2) }
+(8 matching properties omitted from actual)
+     → expected [ 88, 66 ] to deeply equal [ 30, 12 ]
+     → expected { name: 'Section heading', …(10) } to match object { verdict: 'OK', …(2) }
+(8 matching properties omitted from actual)
+     → expected [ 88, 80 ] to deeply equal [ 40, 12 ]
+     → promise resolved "{ passed: true, …(6) }" instead of rejecting
+   × planning a changed design of an existing page decides keep, adapt, new or replace for every part and changes a shared unit only additively 180102ms
+     → Test timed out in 180000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected { name: 'Status badge', …(10) } to match object { verdict: 'OK', …(2) }
+(8 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "elementIds": [[22m
+[2m      "e54",[22m
+[31m+     "e55",[39m
+[31m+     "e56",[39m
+[31m+     "e57",[39m
+[2m    ],[22m
+[32m-   "separate": false,[39m
+[31m+   "separate": true,[39m
+[2m    "verdict": "OK",[22m
+[2m  }[22m
+
+ ❯ checkSingleInstances test/support/build-plan-instance-checks.ts:33:20
+     31|   // The command cuts the first one alone, not one picture stitched fr…
+     32|   const row = visual.find((v) => v.name === name)!;
+     33|   expect.soft(row).toMatchObject({ verdict: 'OK', elementIds: [ids(nam…
+       |                    ^
+     34|   const png = await readFile(file(row.image));
+     35|   expect.soft([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(si…
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:218:2
+ ❯ test/build-command.test.ts:113:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 88, 66 ] to deeply equal [ 30, 12 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   30,[39m
+[32m-   12,[39m
+[31m+   88,[39m
+[31m+   66,[39m
+[2m  ][22m
+
+ ❯ checkSingleInstances test/support/build-plan-instance-checks.ts:35:61
+     33|   expect.soft(row).toMatchObject({ verdict: 'OK', elementIds: [ids(nam…
+     34|   const png = await readFile(file(row.image));
+     35|   expect.soft([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(si…
+       |                                                             ^
+     36|  }
+     37|  const table = (await readFile(file('plan.txt'), 'utf8')).slice(0, -1);
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:218:2
+ ❯ test/build-command.test.ts:113:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected { name: 'Section heading', …(10) } to match object { verdict: 'OK', …(2) }
+(8 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "elementIds": [[22m
+[2m      "e59",[22m
+[31m+     "e61",[39m
+[31m+     "e62",[39m
+[2m    ],[22m
+[32m-   "separate": false,[39m
+[31m+   "separate": true,[39m
+[2m    "verdict": "OK",[22m
+[2m  }[22m
+
+ ❯ checkSingleInstances test/support/build-plan-instance-checks.ts:33:20
+     31|   // The command cuts the first one alone, not one picture stitched fr…
+     32|   const row = visual.find((v) => v.name === name)!;
+     33|   expect.soft(row).toMatchObject({ verdict: 'OK', elementIds: [ids(nam…
+       |                    ^
+     34|   const png = await readFile(file(row.image));
+     35|   expect.soft([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(si…
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:218:2
+ ❯ test/build-command.test.ts:113:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [ 88, 80 ] to deeply equal [ 40, 12 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   40,[39m
+[32m-   12,[39m
+[31m+   88,[39m
+[31m+   80,[39m
+[2m  ][22m
+
+ ❯ checkSingleInstances test/support/build-plan-instance-checks.ts:35:61
+     33|   expect.soft(row).toMatchObject({ verdict: 'OK', elementIds: [ids(nam…
+     34|   const png = await readFile(file(row.image));
+     35|   expect.soft([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(si…
+       |                                                             ^
+     36|  }
+     37|  const table = (await readFile(file('plan.txt'), 'utf8')).slice(0, -1);
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:218:2
+ ❯ test/build-command.test.ts:113:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: promise resolved "{ passed: true, …(6) }" instead of rejecting
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "behaviors": 1,[39m
+[31m+   "chargedAttempts": 15,[39m
+[31m+   "main": 7,[39m
+[31m+   "passed": true,[39m
+[31m+   "pictures": 22,[39m
+[31m+   "shared": 15,[39m
+[31m+   "visual": [[39m
+[31m+     {[39m
+[31m+       "elementIds": [],[39m
+[31m+       "image": "artboard-0.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "ExamplePage",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "cae5e4091ad77ec00751bffa9f16277f6398f8b0c0dae67052601bd45aa7970d",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e1",[39m
+[31m+       ],[39m
+[31m+       "image": "main-0.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Message actions",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "12c29ad9ce0ec91559f221dc818bb0eeb7a0e49ac1a5c95d3b5264f8f1a39c00",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e41",[39m
+[31m+       ],[39m
+[31m+       "image": "main-1.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "First panel",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "313c351654f9d43abf7aa4b03cd6fa88c808fef03052dc4ef2eb66a97c5931ac",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e42",[39m
+[31m+       ],[39m
+[31m+       "image": "main-2.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Second panel",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "040af392b02aa0df94e2fe36d6473197c8d92eb97c188a7aa75c3366c2137786",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e27",[39m
+[31m+       ],[39m
+[31m+       "image": "main-3.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Drafts heading",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "d480287f675bd923763359eb052957a281d2868bca33fe0a167ca7bbf01ca6a5",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e28",[39m
+[31m+       ],[39m
+[31m+       "image": "main-4.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Draft field",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "97c3574a1e839c7a4864a41e36a2f03e43cba554a74d01fc5b0c8ff0774f42a4",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e46",[39m
+[31m+       ],[39m
+[31m+       "image": "main-5.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Note list",[39m
+[31m+       "priorFailures": [[39m
+[31m+         "clipped: Shows one note of three",[39m
+[31m+       ],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "c445ff646e05350d95bb3109a3d7b599b50719994682f9b295a80ef153361209",[39m
+[31m+       "verdict": "fixed",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e5",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-0.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Send button",[39m
+[31m+       "priorFailures": [[39m
+[31m+         "empty: Crop blank, near-uniform or too small to identify.",[39m
+[31m+       ],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "f1d12a94b6f6baa1a5142635ae64159b5af6d2fc65c3da4fd76cc4a3296f9c7b",[39m
+[31m+       "verdict": "fixed",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "t3",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-1.png",[39m
+[31m+       "model": "claude-sonnet-5-5",[39m
+[31m+       "name": "Page title",[39m
+[31m+       "priorFailures": [[39m
+[31m+         "extra: Also shows the Send button",[39m
+[31m+         "extra: Also shows the Mail breadcrumb",[39m
+[31m+       ],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "82f8e4745b0eac1caeefa5b60175c5bfd6c10412c126ffe26522d66967dc2e03",[39m
+[31m+       "verdict": "fixed",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e7",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-2.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Unread count",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "5d3ff0bf518262933723786daf9e7190ca9e483bde6fe10acc5cc5dfe8a1fa55",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e1",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-3.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Message actions component",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "12c29ad9ce0ec91559f221dc818bb0eeb7a0e49ac1a5c95d3b5264f8f1a39c00",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e27",[39m
+[31m+         "e29",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-4.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Draft list",[39m
+[31m+       "priorFailures": [[39m
+[31m+         "extra: Also shows the Add a draft field",[39m
+[31m+       ],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": true,[39m
+[31m+       "sha256": "bc7f177e46d40221e4042891b976e5ca0bea37f3fda0c2091255ca0909649dba",[39m
+[31m+       "verdict": "fixed",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e31",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-5.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Send progress bar",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "32db156018a43a46dd4b0249954aba4efbc29b35cadb03bbf17af73892cec90b",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e34",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-6.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Draft card",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "1d60b3a9ccbc8f80f59e41e8607c4c5b5656e73c2d42bf75b6a767c001943f7c",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "t37",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-7.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Draft tag",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "228e07721c1d89f3b64aa84d91752d48689c2ed9612cf0f4dbe52aebd7baa748",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e39",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-8.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Draft chip",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "4f28d31b9c13161fe8b575d5f469ad8c7a7361bff5e38d569f62625a406fcd0e",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e41",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-9.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Panel frame",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "313c351654f9d43abf7aa4b03cd6fa88c808fef03052dc4ef2eb66a97c5931ac",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e26",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-10.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Drafts block",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "3f18573375e404a8498ee2d5daed56683c4283237148f7c8400fe69ac83292da",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e43",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-11.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Trimmed card",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "6d970a258becc92afe46be3b8ee9475f57dca147a248952e112e500064e5cea8",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e50",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-12.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Detailed card",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": false,[39m
+[31m+       "sha256": "089b1fa9a4e07eb975fa2fef1d6113c4b36ffe94c9e136d2c4c364dfd2f988d6",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e54",[39m
+[31m+         "e55",[39m
+[31m+         "e56",[39m
+[31m+         "e57",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-13.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Status badge",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": true,[39m
+[31m+       "sha256": "d7216fddc20f7564c86dbc4a5653bcd9be0a82a5d0dca0ef868e050f2e7c4771",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "elementIds": [[39m
+[31m+         "e59",[39m
+[31m+         "e61",[39m
+[31m+         "e62",[39m
+[31m+       ],[39m
+[31m+       "image": "shared-14.png",[39m
+[31m+       "model": "claude-haiku-5-5",[39m
+[31m+       "name": "Section heading",[39m
+[31m+       "priorFailures": [],[39m
+[31m+       "problem": "none",[39m
+[31m+       "reason": "Visible requested design content",[39m
+[31m+       "retries": [],[39m
+[31m+       "separate": true,[39m
+[31m+       "sha256": "13f44fb6c2a50065da782612ad3bb2742753df7d2233db8c4906561fe73b24e1",[39m
+[31m+       "verdict": "OK",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ checkSpreadRefused test/support/build-plan-instance-checks.ts:56:26
+     54|   const refusal = new RegExp(name + ' is cut from ' + drawn + ' elemen…
+     55|   const check = checkDesignPlan(run, ...spread(saved, name, ids(name))…
+     56|   await expect.soft(check).rejects.toThrow(refusal);
+       |                          ^
+     57|  }
+     58|  const section = checkDesignPlan(run, ...spread(saved, 'Note list', id…
+ ❯ checkSingleInstances test/support/build-plan-instance-checks.ts:39:2
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:218:2
+ ❯ test/build-command.test.ts:113:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/build-command.test.ts > planning a changed design of an existing page decides keep, adapt, new or replace for every part and changes a shared unit only additively
+Error: Test timed out in 180000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/build-command.test.ts:146:1
+    144| );
+    145| 
+    146| test(
+       | ^
+    147|  'planning a changed design of an existing page decides keep, adapt, n…
+    148|  () =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  15:13:12
+   Duration  218.24s (transform 331ms, setup 350ms, collect 142ms, tests 208.97s, environment 0ms, prepare 92ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
