@@ -10,7 +10,26 @@ import HubAgentDetailPage, {
 	removeChannel,
 	summaryLine
 } from '../../src/components/projects-sessions/hub-home/HubAgentDetailPage.svelte';
+import HubPersonalAgentsView from '../../src/components/projects-sessions/hub-home/HubPersonalAgentsView.svelte';
+import HubPersonalChatOverlay from '../../src/components/projects-sessions/hub-home/HubPersonalChatOverlay.svelte';
 import { dad, detail, markup, noop, trigger } from './hub-agents-personal.fixture';
+import { actions, liveActions } from './hub-personal-workspace.fixture';
+
+const detailPage = { agent: detail, onBack: noop, onOpenChat: noop };
+const agentsView = {
+	agents: [dad],
+	scope: 'both' as const,
+	onOpenChat: noop,
+	onSelectDetail: noop,
+	onClearDetail: noop
+};
+const overlay = {
+	agent: dad,
+	drafts: [],
+	onOpenDetail: noop,
+	onClose: noop,
+	draftActions: { send: async () => {}, discard: async () => {}, edit: async () => {} }
+};
 
 test('the whole agent card is one button, and no Open chat button is rendered', () => {
 	const body = markup(HubAgentCard, { agent: dad, scope: 'personal', onOpenChat: noop });
@@ -82,4 +101,38 @@ test('removing a group hands its id to onRemoveChannel and reports a failure ins
 		throw new Error('offline');
 	};
 	expect(await removeChannel('family-chess', failing)).toBe(false);
+});
+
+test('a detail page with nowhere to save tools or channels offers none of those controls', () => {
+	const body = markup(HubAgentDetailPage, detailPage);
+	for (const control of ['Give a tool', 'Add to channel', '>Remove<']) {
+		expect(body).not.toContain(control);
+	}
+	expect(body).toContain('Family chess');
+	expect(body).toContain('>Tools<');
+});
+
+test('the Agents page offers adding only where the surface can save it', () => {
+	const live = { ...agentsView, actions: liveActions };
+	expect(markup(HubPersonalAgentsView, live)).not.toContain('Add agent');
+	const liveDetail = markup(HubPersonalAgentsView, { ...live, selectedDetail: detail });
+	for (const control of ['Give a tool', 'Add to channel', '>Remove<']) {
+		expect(liveDetail).not.toContain(control);
+	}
+	const saving = { ...agentsView, actions };
+	expect(markup(HubPersonalAgentsView, saving)).toContain('Add agent');
+	const savingDetail = markup(HubPersonalAgentsView, { ...saving, selectedDetail: detail });
+	for (const control of ['Give a tool', 'Add to channel', '>Remove<']) {
+		expect(savingDetail).toContain(control);
+	}
+});
+
+test('a chat that cannot deliver a message has no message box', () => {
+	const silent = markup(HubPersonalChatOverlay, overlay);
+	expect(silent).not.toContain('Message Dad');
+	expect(silent).not.toContain('Write below');
+	expect(silent).toContain('No messages yet.');
+	const talking = markup(HubPersonalChatOverlay, { ...overlay, onSendMessage: async () => {} });
+	expect(talking).toContain('aria-label="Message Dad"');
+	expect(talking).toContain('Write below to talk with Dad.');
 });

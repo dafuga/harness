@@ -158,3 +158,65 @@ for (const size of ['desktop', 'phone'] as const) {
 		});
 	}
 }
+
+/** What /api/hub-personal answers on the live Hub today: no mock and nothing stored. */
+const LIVE_PERSONAL = {
+	mock: false,
+	scope: 'both',
+	agents: [],
+	drafts: [],
+	replyTasks: [],
+	reminders: [],
+	calendarItems: [],
+	chess: null
+};
+
+/** Serves the live answer and returns every save the page attempts. */
+async function mountPersonalLive(page: Page) {
+	const saves: unknown[] = [];
+	await page.route('**/api/hub-personal', async (route) => {
+		if (route.request().method() !== 'GET') saves.push(route.request().postDataJSON());
+		return route.fulfill({ json: LIVE_PERSONAL });
+	});
+	return saves;
+}
+
+for (const size of ['desktop', 'phone'] as const) {
+	for (const scheme of ['light', 'dark'] as const) {
+		test(`live Agents offers only what it can save, and a card opens the real chat (${size}, ${scheme})`, async ({
+			page
+		}) => {
+			await page.setViewportSize(SIZES[size]);
+			await chooseTheme(page, scheme);
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			await hubHomeFixture(page, 'default');
+			const saves = await mountPersonalLive(page);
+
+			await page.goto('/');
+			const nav = size === 'phone' ? page.locator('.hs-tabbar') : page.locator('.hs-sidebar');
+			await nav.getByRole('button', { name: /^Agents/ }).click();
+			const agents = page.locator('[data-harness-component="personal-agents-view"]');
+			const chiefCard = agents.getByRole('button', { name: 'Open chat with Chief of Staff' });
+			await expect(chiefCard).toBeVisible();
+			await expect(page.getByText('MOCK', { exact: true })).toHaveCount(0);
+			await expect(page.getByRole('button', { name: 'Add agent' })).toHaveCount(0);
+			await assertNoOverflow(page);
+			await shot(page, `live-agents-${size}-${scheme}`);
+
+			// Chief of Staff opens its real chat; every other live agent opens the chat dock.
+			const stored = page.locator('[data-harness-component="personal-chat-overlay"]');
+			await chiefCard.click();
+			const chief = page.getByRole('dialog', { name: 'Chief of Staff', exact: true });
+			await expect(chief.getByRole('textbox', { name: 'Message Chief of Staff' })).toBeVisible();
+			await expect(stored).toHaveCount(0);
+			await shot(page, `live-chief-chat-${size}-${scheme}`, false);
+			await chief.getByRole('button', { name: 'Close' }).click();
+			await agents.getByRole('button', { name: 'Open chat with Sample Builder' }).click();
+			const dock = page.locator('dialog.hd-panel');
+			await expect(dock.getByRole('textbox', { name: 'Message Sample Builder' })).toBeVisible();
+			await expect(stored).toHaveCount(0);
+			await shot(page, `live-agent-dock-${size}-${scheme}`, false);
+			expect(saves).toEqual([]);
+		});
+	}
+}
