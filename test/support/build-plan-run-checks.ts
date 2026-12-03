@@ -18,6 +18,8 @@ export async function checkModelReceipts(file: (name: string) => string) {
 }
 
 export async function checkRetry(root: string, env: Record<string, string>) {
+	// The first plan is over: fail on a command it awaited synchronously before more plans run.
+	await checkNoSynchronousCommands(root);
 	await writeFile(join(root, 'fixture-bin', 'retry-shared'), '1');
 	const args = ['plan', 'page', 'ExamplePage', '--json'];
 	const run = JSON.parse(
@@ -49,6 +51,8 @@ export async function checkRetry(root: string, env: Record<string, string>) {
 }
 
 export async function checkStale(root: string, env: Record<string, string>) {
+	// Every plan this test ran is over, the retried and the rejected ones included.
+	await checkNoSynchronousCommands(root);
 	const m = join(root, 'designs/pages/ExamplePage.json'),
 		record = JSON.parse(await readFile(m, 'utf8'));
 	record.artboards[0].blob = '1'.repeat(40);
@@ -56,4 +60,33 @@ export async function checkStale(root: string, env: Record<string, string>) {
 	const invalid = await runHarness(['build', 'page', 'ExamplePage', '--plan'], root, false, env);
 	expect(invalid.stderr).toContain('design page ExamplePage first');
 	expect(invalid.stderr).not.toContain('Plan model:');
+}
+
+/**
+ * Under Bun, the runtime of the CLI, a command awaited synchronously inside an event-loop
+ * callback makes the runtime miss the exit or the output end of other running commands, and the
+ * plan waits on them forever. Every plan process started in this repository from now on lists
+ * the synchronous commands it starts, beginning with one of the watcher's own.
+ */
+export async function watchSynchronousCommands(root: string) {
+	const watcher = [
+		"if (process.argv.includes('plan')) {",
+		"\tconst { appendFileSync } = require('node:fs');",
+		'\tconst real = Bun.spawnSync;',
+		'\tBun.spawnSync = function (...args) {',
+		"\t\tconst name = String((args[0]?.cmd ?? args[0])[0]).split('/').pop();",
+		"\t\tappendFileSync(__dirname + '/synchronous-commands.log', name + '\\n');",
+		'\t\treturn real.apply(this, args);',
+		'\t};',
+		"\trequire('node:child_process').spawnSync('true');",
+		'}'
+	];
+	await writeFile(join(root, 'fixture-bin', 'watch-commands.js'), watcher.join('\n') + '\n');
+	await writeFile(join(root, 'bunfig.toml'), 'preload = ["./fixture-bin/watch-commands.js"]\n');
+}
+
+/** A plan starts no synchronous command: only the watcher's own, which proves they are seen. */
+export async function checkNoSynchronousCommands(root: string) {
+	const log = await readFile(join(root, 'fixture-bin', 'synchronous-commands.log'), 'utf8');
+	expect([...new Set(log.trim().split('\n'))]).toEqual(['true']);
 }
