@@ -54,6 +54,34 @@ describe('part rows of the real HubListDetailPage plan, read by script', () => {
 	});
 });
 
+describe('a part whose crop pieces surround another part', () => {
+	const part = (name: string) => fixed.parts.find((row) => row.part === name)!;
+
+	test('To do list, cropped at its heading and its list, takes the add field between them as a slot', () => {
+		expect(part('To do list').slots).toEqual([
+			{
+				part: 'Add item entry',
+				prop: 'addItemEntry',
+				box: { x: 253, y: 201, width: 738, height: 60 }
+			}
+		]);
+	});
+
+	test('the part that composes both is told to pass one into the other', () => {
+		expect(part('HubListDetailPage').passes).toEqual([
+			{ into: 'To do list', part: 'Add item entry', prop: 'addItemEntry' }
+		]);
+	});
+
+	test('pieces around a part it composes itself, or around no part, leave no slot', () => {
+		// Settings list (e212+e222) composes the Settings row between them; Completed items
+		// (e168+e194) surrounds a list no part is cropped at.
+		const told = fixed.parts.filter((row) => row.slots ?? row.passes).map((row) => row.part);
+		expect(told).toEqual(['HubListDetailPage', 'To do list']);
+		expect(part('Add item entry')).not.toHaveProperty('slots');
+	});
+});
+
 describe('rows that belong to no single crop', () => {
 	test('the page, cropped at no element, holds the rows of the sections built into it', () => {
 		const page = rows('HubListDetailPage');

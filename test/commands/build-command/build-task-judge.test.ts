@@ -16,11 +16,24 @@ const pill = [
 	{ id: 'e9', kind: 'control' as const, role: 'link', value: 'Open', box }
 ];
 
+const at = (y: number) => ({ ...box, y });
+/** The design draws the Header between the Lists table's title and its first row. */
+const slots: Record<string, object> = {
+	'Lists table': {
+		rows: [
+			{ id: 'e20', kind: 'text', value: 'Lists', box: at(0) },
+			{ id: 'e30', kind: 'control', role: 'link', value: 'Groceries', box: at(100) }
+		],
+		slots: [{ part: 'Header', prop: 'header', box: at(40) }]
+	},
+	HubListsPage: { passes: [{ into: 'Lists table', part: 'Header', prop: 'header' }] }
+};
+
 /** A build whose plan holds a design tree: the judge port fixes rows, the source port reads them. */
 function judged(named: string[], outcome = {}) {
 	const plan = buildPlanFixture();
 	const fixed: BuildRows = {
-		parts: named.map((part) => ({ part, rows: part === 'Pill' ? pill : [] })),
+		parts: named.map((part) => ({ part, rows: part === 'Pill' ? pill : [], ...slots[part] })),
 		page: []
 	};
 	const fake = fakePorts(outcome);
@@ -81,6 +94,40 @@ describe('a build with a design tree has one judge, fixed before any worker star
 			...['--rows', judge.rows, '--hash', judge.hash],
 			...['--out', judge.out, '--stem', 'shared-1']
 		]);
+	});
+});
+
+describe('a part the design draws inside another part that does not compose it', () => {
+	test('the surrounding part is told to take it as a snippet prop and where to render it', async () => {
+		const { task, run } = judged(everyPart);
+		await run();
+		const input = task('-lists-table');
+		expect(input.instructions).toContain(
+			'Slot: the design draws Header inside this part, below text "Lists" (e20) and above link "Groceries" (e30), but this part does not build it.'
+		);
+		expect(input.instructions).toContain('optional snippet prop `header` (`header?: Snippet`');
+		expect(input.instructions).toContain('{@render header?.()}');
+		expect(input.instructions).toContain('Leave it out of the example props');
+		expect(input.wantedContract.inputs.at(-1)).toMatchObject({
+			name: 'slot header',
+			type: 'Snippet',
+			required: false,
+			description: expect.stringContaining('Header')
+		});
+		expect(task('-pill').instructions).not.toContain('Slot');
+	});
+
+	test('the part that composes both is told to put one inside the other, not beside it', async () => {
+		const { task, run } = judged(everyPart);
+		await run();
+		const brief = task('-hub-lists-page').instructions;
+		expect(brief).toContain(
+			'Slots: HubListsListsTable takes HubListsHeader through its snippet prop `header`.'
+		);
+		expect(brief).toContain(
+			'{#snippet header()}<HubListsHeader ... />{/snippet} between the <HubListsListsTable> tags'
+		);
+		expect(brief).toContain('not before or after it');
 	});
 });
 
