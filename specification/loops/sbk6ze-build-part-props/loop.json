@@ -2,7 +2,7 @@
 	"name": "sbk6ze-build-part-props",
 	"goal": "A harness build part task is told its content arrives as props and is given the props its landed children declare, instead of 'Data it shows: none'",
 	"createdAt": "2026-12-03T00:25:24.903Z",
-	"updatedAt": "2026-12-03T00:28:10.232Z",
+	"updatedAt": "2026-12-03T00:34:51.443Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T00:30:06.163Z",
+			"evidence": "3 failures in build-task-input and build-task-stages tests: briefs lack the landed child's props and 'Props: not found on the build branch', and still say 'Data it shows'."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T00:34:00.154Z",
+			"evidence": "1ab4d8453: buildTaskInput gives non-page parts a props rule and a props input, and quotes each composed part's landed script read through a new source port."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T00:34:51.443Z",
+			"evidence": "1ab4d8453: the same two test files pass unchanged, 13 of 13; build-command suite 25 of 25."
 		},
 		{
 			"id": "siblings",
