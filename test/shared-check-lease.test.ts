@@ -3,7 +3,8 @@ import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { checkGit } from '../scripts/shared-checks/checkGit';
-import { attemptLeaseRenewal, type HeldCheckLease } from '../scripts/shared-checks/checkLease';
+import { attemptLeaseRenewal } from '../scripts/shared-checks/checkLease';
+import type { HeldCheckLease } from '../scripts/shared-checks/checkLease.types';
 import { createTempDirectorySync } from './support/temporary';
 
 test('attemptLeaseRenewal logs git push error and retries transient failures before expiry', () => {

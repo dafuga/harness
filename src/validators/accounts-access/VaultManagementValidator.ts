@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import type { VaultManagementOperation } from './VaultManagementValidator.types';
+import type { VaultManagementResponse } from './VaultManagementValidator.types';
 
 const id = z.string().regex(/^[0-9a-f]{32}$/u);
 const timestamp = z.number().int().nonnegative();
@@ -26,7 +27,7 @@ const device = z.object({
 	faceIdKeyEnrolled: z.boolean(),
 	pendingRequestsSeen: z.number().int().nonnegative().nullable()
 });
-const responses = {
+export const responses = {
 	requests: z.object({ requests: z.array(request).max(80) }),
 	request,
 	cancel: z.object({ requestId: id, status: z.literal('canceled') }),
@@ -36,8 +37,6 @@ const responses = {
 		approvers: z.array(device).max(8)
 	})
 };
-
-type VaultManagementResponse = z.output<(typeof responses)[VaultManagementOperation]>;
 
 /** Validate broker replies and serialize only the public fields defined by the management protocol. */
 export class VaultManagementValidator {

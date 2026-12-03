@@ -4,11 +4,7 @@ import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { siteMatchesHost } from '../../../utils/accounts-access/vaultPasswordPolicy';
 import type { CdpTargetDescriptor } from '../VaultCdpPasswordFillAdapter.types';
 import { CdpClientError } from './CdpClientError';
-
-interface PendingCall {
-	resolve: (value: unknown) => void;
-	reject: (error: ExpectedCliError) => void;
-}
+import type { PendingCall } from './cdpClient.types';
 
 const debuggerProtocols = new Set(['http:', 'https:', 'ws:', 'wss:']);
 

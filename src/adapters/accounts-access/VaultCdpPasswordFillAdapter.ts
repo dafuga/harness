@@ -13,9 +13,9 @@ import {
 	buildFocusTargetExpression,
 	buildPreflightExpression,
 	buildVerifyTargetExpression,
-	CLEAR_TARGETS_EXPRESSION,
-	type DomPreflightInfo
+	CLEAR_TARGETS_EXPRESSION
 } from './vault-cdp-password-fill-adapter/cdpPasswordDom';
+import type { DomPreflightInfo } from './vault-cdp-password-fill-adapter/cdpPasswordDom.types';
 
 const PREFLIGHT_ERRORS: Record<string, string> = {
 	'focused-not-password': 'Focused element is not a visible, editable masked password field.',

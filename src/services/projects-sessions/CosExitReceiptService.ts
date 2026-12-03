@@ -1,6 +1,5 @@
 // @harness-uid u_ilzzsvyqti
 import type {
-	CosExitFailureMode,
 	CosExitReceipt,
 	CosExitReceiptOptions,
 	CosReceiptTrackerState,
@@ -19,15 +18,7 @@ import {
 	mergeCosIdentity,
 	processDroppedInPane
 } from './cos-exit-receipt-service/cosExitReceiptTransitions';
-
-interface CosExitRecordInput {
-	failureMode: CosExitFailureMode;
-	identity: CosSessionIdentity;
-	exitStatus: number | null;
-	exitSignal: number | null;
-	deadAt: number | null;
-	signal: AbortSignal;
-}
+import type { CosExitRecordInput } from './CosExitReceiptService.types';
 
 export class CosExitReceiptService {
 	private readonly store: CosExitReceiptStore;

@@ -14,6 +14,7 @@ import type {
 	TrackerDuePolicy,
 	TrackerLaunchIntent
 } from '../TrackerDispatcherService.types';
+import type { HoldItem } from './launchEligibility.types';
 
 const fleetAliases = new Map([
 	['mac', 'daniel-primary-mbp'],
@@ -135,9 +136,6 @@ export function automaticRequestHold(
 			: null)
 	);
 }
-
-type HoldItem = Pick<TrackerDispatchItem, 'title' | 'kind' | 'status'> &
-	Partial<TrackerDispatchItem>;
 
 export function schedulingHold(item: HoldItem, now: number): string | null {
 	if (item.deleted || item.status === 'done' || item.status === 'ignored')
