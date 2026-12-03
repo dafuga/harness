@@ -26,6 +26,7 @@ export interface BuildOptions {
 	reference?: string[];
 	style?: string[];
 	content?: string[];
+	over?: string;
 	model?: string;
 }
 

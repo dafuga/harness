@@ -22,4 +22,8 @@ export interface StyleSources {
 	style: (ReferencePicture | StyleArtboard)[];
 	content: ContentFile[];
 	goal?: string;
+	/** Every page with a saved approved design, by name. */
+	pages: string[];
+	/** The saved page named with --over as the one a dialog sits over. */
+	over?: { page: string; boards: StyleArtboard[] };
 }

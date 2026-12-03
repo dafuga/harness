@@ -4,6 +4,7 @@ import type { ArtboardSize } from '../../../../packages/reports/src/utils/planni
 import type { ReferenceLayout } from './designReferenceArtboards.types';
 import type { DrawAttempt, DrawnArtboard, DrawSession } from './designReferenceDrawing.types';
 import type { ContentInventory } from './designContentInventory.types';
+import type { BehindReceipt } from './designPageBehind.types';
 import type { StyleScores } from './designStyleScore.types';
 
 /** The artboards drawn so far, one per layout, each at the size it was drawn for. */
@@ -23,6 +24,8 @@ export interface StyledSources {
 	content: { path: string; sha256: string }[];
 	inventory: ContentInventory;
 	scores: Partial<Record<ReferenceLayout, StyleScores>>;
+	/** The page laid or drawn behind a dialog; absent for a page of its own. */
+	behind?: BehindReceipt;
 }
 
 /** The artboards of a styled drawing with what they were made from. */

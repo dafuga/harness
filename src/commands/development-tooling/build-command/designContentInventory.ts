@@ -5,8 +5,15 @@ import type { ReferenceLayout, ReferencePicture } from './designReferenceArtboar
 import type { ContentInventory, ContentItem } from './designContentInventory.types';
 import type { ContentFile } from './designStyleInputs.types';
 
+/** The page a dialog, drawer or sheet sits over: its name, its saved design if it has one, its texts. */
+export const pageBehindReport = z.object({
+	page: z.string().trim().min(1).max(80),
+	saved: z.string().trim().max(120).nullish(),
+	items: z.array(z.string().trim().min(1).max(120)).max(12).default([])
+});
 export const contentInventory = z.object({
 	purpose: z.string().trim().min(1).max(600),
+	over: pageBehindReport.nullish(),
 	items: z
 		.array(
 			z.object({
@@ -25,7 +32,12 @@ export const styledHeights = { least: 600, most: 2400 };
 const paragraphs = (lines: (string | false | undefined)[]) => lines.filter(Boolean).join('\n\n');
 
 /** The inventory request: the old screen is read for what it holds, never for how it looks. */
-export function inventoryPrompt(target: string, content: ContentFile[], goal?: string): string {
+export function inventoryPrompt(
+	target: string,
+	content: ContentFile[],
+	goal?: string,
+	saved: string[] = []
+): string {
 	const pictures = content.flatMap((file) => (file.picture ? [file.picture] : []));
 	const sources = content.filter((file) => file.text !== undefined);
 	return paragraphs([
@@ -44,7 +56,15 @@ export function inventoryPrompt(target: string, content: ContentFile[], goal?: s
 		'List only what belongs to ' +
 			target +
 			': leave out the app navigation and, for a dialog, drawer or sheet, the page dimmed behind it.',
-		'Return {"purpose","items":[{"kind","text","group","note"}]}.',
+		'When ' +
+			target +
+			' is a dialog, drawer or sheet shown over a page, report that page apart as "over": {"page": its name as shown, "items": up to 12 of its headings and main texts in reading order, copied exactly' +
+			(saved.length
+				? ', "saved": the one of these pages with an approved design that it is, if it is one: ' +
+					saved.join(', ')
+				: '') +
+			'}. Leave "over" out when it is a page of its own.',
+		'Return {"purpose","over","items":[{"kind","text","group","note"}]}.',
 		...sources.map((file) => '--- ' + file.path + ' ---\n' + file.text)
 	]);
 }

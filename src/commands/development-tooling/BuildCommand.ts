@@ -86,6 +86,7 @@ export class BuildCommand {
 					.option('--reference <picture...>', "Redraw the page's own approved pictures.")
 					.option('--style <picture...>', 'Look only: PNGs or saved approved pages.')
 					.option('--content <file...>', 'Content only: old screenshots or source.')
+					.option('--over <page>', 'Saved approved page a dialog sits over.')
 					.option('--model <rung>', 'First model for a drawing: haiku, sonnet or opus.');
 			target.action(async (name: string, options: BuildOptions) =>
 				this.print(await this.start(kind, name, { ...options, [mode]: true }))
