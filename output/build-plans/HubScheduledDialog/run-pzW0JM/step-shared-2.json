@@ -1,0 +1,163 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Identify shared components visible inside the page sections of HubScheduledDialog.\nUse plain names from the design. Describe only what the pictures support. Exclude global navigation, hidden dialogs and other screens. The implementation will be considered separately.\nGive a tight rectangle around the complete visible part, using left, top, right and bottom from 0 to 1000 within its indicated image.\nFirst compare the supplied component-library designs by name AND picture. Use the exact library name for a visual and behavioral match, or leave library empty. Set decision to reuse for the same design, adapt for a changed library design (describe the change), or new for a distinct component with empty library. Shared component names must be distinct from the main section names.\nImages in order: page and section crops [\"HubScheduledDialog\",\"Header\",\"Filter chips\",\"Scheduled task list\"] followed by the component-library pictures [].\nFor each component use one representative section crop. Set cropOf to that section name and measure the box relative to its crop. List visible owners in usedBy. Include distinct visible actions, rows, frames, labels and groups where appropriate.\nDesign-implied behavior: [{\"name\":\"Scheduled tasks\",\"description\":\"The dialog holds a list of scheduled items. Each item is one task that runs at a set time. The list is the main body of the dialog and is shown in both sizes. The title in the header is the visible label for this list.\",\"usedBy\":[\"Header title \\\"Scheduled tasks\\\"\",\"Task list in the desktop panel\",\"Task list in the mobile sheet\"]},{\"name\":\"Task title\",\"description\":\"Each task has a name that identifies it, such as \\\"Nightly tracker backup\\\" or \\\"Weekly cost report\\\". It appears in bold as the first line of each row.\",\"usedBy\":[\"Bold title line of every task row\"]},{\"name\":\"Scheduled time\",\"description\":\"Each task has a time of day in 24-hour format (23:00, 07:30, 09:00, 10:00, 12:00). It is shown at the left of each row and is the basis for ordering tasks inside a day group.\",\"usedBy\":[\"Time column at the left of every task row\"]},{\"name\":\"Day group\",\"description\":\"Each task belongs to a date. The list is split into labeled day sections: \\\"Today\\\" and \\\"Tomorrow\\\" as relative labels, then calendar dates such as \\\"Mon 23 Nov\\\" and \\\"Tue 1 Dec\\\". Only sections with tasks are shown.\",\"usedBy\":[\"Uppercase day section headers (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC)\"]},{\"name\":\"Owner\",\"description\":\"Each task names the agent or actor that runs it, such as \\\"Tracker keeper\\\", \\\"Chief of Staff\\\", \\\"Grok Bot\\\" or \\\"Harness builder\\\". It is the first part of the secondary line in each row.\",\"usedBy\":[\"Secondary line of every task row, before the separator\"]},{\"name\":\"Machine\",\"description\":\"Each task names where it runs, such as \\\"the box\\\", \\\"primary Mac\\\" or \\\"MB2\\\". It follows the owner on the secondary line, separated by a dot.\",\"usedBy\":[\"Secondary line of every task row, after the separator\"]},{\"name\":\"Recurrence\",\"description\":\"Each task states how it repeats: \\\"Daily\\\", \\\"Every day\\\", \\\"Weekly\\\" or \\\"One-off\\\". It is shown as a small badge at the bottom-left of each row. The design uses both \\\"Daily\\\" and \\\"Every day\\\" as wordings.\",\"usedBy\":[\"Recurrence badge on each active task row\"]},{\"name\":\"Task kind\",\"description\":\"Each task is either a routine (repeating) or a one-off. The header and filter counts depend on this split: 5 routines and 1 one-off in the sample.\",\"usedBy\":[\"Routines filter chip with count\",\"One-off filter chip with count\",\"Header subtitle \\\"5 routines\\\"\"]},{\"name\":\"Paused state\",\"description\":\"A task can be paused. A paused task keeps its time and day, stays in its date group, and is shown dimmed. Its recurrence badge is replaced by a \\\"Paused\\\" badge.\",\"usedBy\":[\"Dimmed \\\"Rotate service tokens reminder\\\" row\",\"\\\"Paused\\\" badge in place of recurrence\",\"Paused filter chip with count\"]},{\"name\":\"Upcoming count\",\"description\":\"The dialog shows a summary of how many tasks are upcoming and how many are routines. The sample reads \\\"6 upcoming · 5 routines\\\". The total also covers the paused task, so \\\"upcoming\\\" is not limited to active tasks.\",\"usedBy\":[\"Subtitle line under the header title\"]},{\"name\":\"Filter\",\"description\":\"The list can be narrowed by one choice at a time: All, Routines, One-off or Paused. Each choice shows its count. The selected choice is highlighted, and in the sample \\\"All 6\\\" is selected.\",\"usedBy\":[\"Filter chip row under the header (All 6, Routines 5, One-off 1, Paused 1)\"]},{\"name\":\"Schedule\",\"description\":\"The header has a primary \\\"Schedule\\\" action. It implies that a user can create a new scheduled task from this dialog. The form itself is not shown.\",\"usedBy\":[\"\\\"Schedule\\\" button in the header\"]},{\"name\":\"Dismiss\",\"description\":\"The dialog can be closed without changing anything. The close control is always visible in the header.\",\"usedBy\":[\"Close (X) button at the top-right of the header\"]},{\"name\":\"Sheet presentation\",\"description\":\"The dialog opens over the current page as an overlay. On the desktop size it is a right-side panel with the page dimmed behind it. On the mobile size it is a full-height sheet with a drag handle at the top.\",\"usedBy\":[\"Desktop right-side panel and dimmed background\",\"Mobile drag handle at the top edge\"]}]\nPage sections: [{\"name\":\"Header\",\"description\":\"Top band of the dialog holding the \\\"Scheduled tasks\\\" title, the \\\"6 upcoming · 5 routines\\\" subtitle, the \\\"Schedule\\\" primary button and the close (X) button at the top right.\"},{\"name\":\"Filter chips\",\"description\":\"Row under the header with four choice chips: All 6 (selected), Routines 5, One-off 1 and Paused 1.\"},{\"name\":\"Scheduled task list\",\"description\":\"Main body of the dialog: task rows split into day groups (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC). Each row shows the scheduled time, task title, owner and machine, and a recurrence badge or a dimmed row with a Paused badge.\"}]\nCorrect the measured validation failure: Choose the pictured owner, exact library name and valid component users for Panel title block",
+    "images": [
+      "f0cf08ea5d3ce32a5492feefcb1b222056e4f4d613c1fcada5a90af30c595613",
+      "8bc6b5885b80daaf5e2e26b7be636ce12c1208330aa4c4059f1f3c59f5bface9",
+      "76bed70c7504722819289b32e5a020c4bcd68e76d4f10aa819a22d98d1c3ead7",
+      "49f7fcb006b51371810a235f88f97c4ffb6978a19a0122390f9ac1fbf8b7cbef"
+    ]
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 2,
+    "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "costUsd": 0.02615,
+    "minutes": 0.9674982957333333,
+    "usage": {
+      "input_tokens": 4070,
+      "output_tokens": 1801,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Panel title block",
+        "description": "Bold \"Scheduled tasks\" title with a smaller grey summary line \"6 upcoming · 5 routines\" beneath it, at the left of the header.",
+        "box": {
+          "left": 45,
+          "top": 270,
+          "right": 370,
+          "bottom": 780
+        },
+        "cropOf": "Header",
+        "usedBy": [
+          "Header"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Schedule button",
+        "description": "Primary pill-shaped button with yellow fill and dark amber \"Schedule\" label.",
+        "box": {
+          "left": 677,
+          "top": 245,
+          "right": 873,
+          "bottom": 640
+        },
+        "cropOf": "Header",
+        "usedBy": [
+          "Header"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Close button",
+        "description": "Small square outlined button with rounded corners holding an X icon.",
+        "box": {
+          "left": 888,
+          "top": 245,
+          "right": 955,
+          "bottom": 640
+        },
+        "cropOf": "Header",
+        "usedBy": [
+          "Header"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Filter chip",
+        "description": "Rounded pill with a label and a grey count bubble. The selected chip (All 6) has a darker fill and a yellow count; the others (Routines 5, One-off 1, Paused 1) are white with an outline.",
+        "box": {
+          "left": 158,
+          "top": 260,
+          "right": 371,
+          "bottom": 870
+        },
+        "cropOf": "Filter chips",
+        "usedBy": [
+          "Filter chips"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Day group label",
+        "description": "Small uppercase grey section label above a group of task rows (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC).",
+        "box": {
+          "left": 8,
+          "top": 210,
+          "right": 190,
+          "bottom": 245
+        },
+        "cropOf": "Scheduled task list",
+        "usedBy": [
+          "Scheduled task list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Task row",
+        "description": "White rounded card with the time at the left, a bold task title, a grey line with owner and machine separated by a dot, and a badge at the right. The paused variant is dimmed with a grey fill.",
+        "box": {
+          "left": 15,
+          "top": 62,
+          "right": 985,
+          "bottom": 165
+        },
+        "cropOf": "Scheduled task list",
+        "usedBy": [
+          "Scheduled task list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Recurrence badge",
+        "description": "Small badge with a repeat icon and a text such as Daily, Every day or Weekly. The one-off task shows plain \"One-off\" text.",
+        "box": {
+          "left": 850,
+          "top": 603,
+          "right": 978,
+          "bottom": 650
+        },
+        "cropOf": "Scheduled task list",
+        "usedBy": [
+          "Scheduled task list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Paused badge",
+        "description": "Small outlined badge with a pause icon and the label \"Paused\", shown in place of the recurrence badge on the dimmed row.",
+        "box": {
+          "left": 785,
+          "top": 922,
+          "right": 978,
+          "bottom": 966
+        },
+        "cropOf": "Scheduled task list",
+        "usedBy": [
+          "Scheduled task list"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

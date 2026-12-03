@@ -1,0 +1,111 @@
+HubScheduledDialog — approved design plan
+output/build-plans/HubScheduledDialog/run-pzW0JM
+
+Step   | Model                      | Routing row                                    | Minutes | USD
+-------+----------------------------+------------------------------------------------+---------+---------
+data   | claude-haiku-5-5 (high)    | model-status.md PLAN STEPS / claude-haiku-5-5  | 0.47    | 0.003219
+main   | claude-haiku-5-5 (high)    | model-status.md PLAN STEPS / claude-haiku-5-5  | 0.22    | 0.001626
+shared | claude-haiku-5-5 (high)    | model-status.md PLAN STEPS / claude-haiku-5-5  | 1.21    | 0.005610
+shared | claude-sonnet-5-5 (medium) | model-status.md PLAN STEPS / claude-sonnet-5-5 | 0.97    | 0.026150
+Planning cost $0.036605
+
+Main page components
+Part                | What it does                                           | Used by            | Image
+--------------------+--------------------------------------------------------+--------------------+------------------------------------------------------------------------
+HubScheduledDialog  | The complete approved page.                            | —                  | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/artboard-0.png)
+Header              | Top band of the dialog holding the "Scheduled tasks"   | HubScheduledDialog | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/main-0.png)
+                    | title, the "6 upcoming · 5 routines" subtitle, the     |                    |
+                    | "Schedule" primary button and the close (X) button at  |                    |
+                    | the top right.                                         |                    |
+Filter chips        | Row under the header with four choice chips: All 6     | HubScheduledDialog | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/main-1.png)
+                    | (selected), Routines 5, One-off 1 and Paused 1.        |                    |
+Scheduled task list | Main body of the dialog: task rows split into day      | HubScheduledDialog | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/main-2.png)
+                    | groups (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC). Each  |                    |
+                    | row shows the scheduled time, task title, owner and    |                    |
+                    | machine, and a recurrence badge or a dimmed row with a |                    |
+                    | Paused badge.                                          |                    |
+
+Shared components
+Part              | What it does                                     | Used by             | Decision | Design library match | Image
+------------------+--------------------------------------------------+---------------------+----------+----------------------+----------------------------------------------------------------------
+Panel title block | Bold "Scheduled tasks" title with a smaller grey | Header              | new      | —                    | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/shared-0.png)
+                  | summary line "6 upcoming · 5 routines" beneath   |                     |          |                      |
+                  | it, at the left of the header.                   |                     |          |                      |
+Schedule button   | Primary pill-shaped button with yellow fill and  | Header              | new      | —                    | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/shared-1.png)
+                  | dark amber "Schedule" label.                     |                     |          |                      |
+Close button      | Small square outlined button with rounded        | Header              | new      | —                    | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/shared-2.png)
+                  | corners holding an X icon.                       |                     |          |                      |
+Filter chip       | Rounded pill with a label and a grey count       | Filter chips        | new      | —                    | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/shared-3.png)
+                  | bubble. The selected chip (All 6) has a darker   |                     |          |                      |
+                  | fill and a yellow count; the others (Routines 5, |                     |          |                      |
+                  | One-off 1, Paused 1) are white with an outline.  |                     |          |                      |
+Day group label   | Small uppercase grey section label above a group | Scheduled task list | new      | —                    | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/shared-4.png)
+                  | of task rows (TODAY, TOMORROW, MON 23 NOV, TUE 1 |                     |          |                      |
+                  | DEC).                                            |                     |          |                      |
+Task row          | White rounded card with the time at the left, a  | Scheduled task list | new      | —                    | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/shared-5.png)
+                  | bold task title, a grey line with owner and      |                     |          |                      |
+                  | machine separated by a dot, and a badge at the   |                     |          |                      |
+                  | right. The paused variant is dimmed with a grey  |                     |          |                      |
+                  | fill.                                            |                     |          |                      |
+Recurrence badge  | Small badge with a repeat icon and a text such   | Scheduled task list | new      | —                    | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/shared-6.png)
+                  | as Daily, Every day or Weekly. The one-off task  |                     |          |                      |
+                  | shows plain "One-off" text.                      |                     |          |                      |
+Paused badge      | Small outlined badge with a pause icon and the   | Scheduled task list | new      | —                    | [View](output/build-plans/HubScheduledDialog/run-pzW0JM/shared-7.png)
+                  | label "Paused", shown in place of the recurrence |                     |          |                      |
+                  | badge on the dimmed row.                         |                     |          |                      |
+
+Non-visual modules
+Module             | What it does                                            | Used by                          | Status
+-------------------+---------------------------------------------------------+----------------------------------+------------------
+Scheduled tasks    | The dialog holds a list of scheduled items. Each item   | Header title "Scheduled tasks",  | Implied by design
+                   | is one task that runs at a set time. The list is the    | Task list in the desktop panel,  |
+                   | main body of the dialog and is shown in both sizes. The | Task list in the mobile sheet    |
+                   | title in the header is the visible label for this list. |                                  |
+Task title         | Each task has a name that identifies it, such as        | Bold title line of every task    | Implied by design
+                   | "Nightly tracker backup" or "Weekly cost report". It    | row                              |
+                   | appears in bold as the first line of each row.          |                                  |
+Scheduled time     | Each task has a time of day in 24-hour format (23:00,   | Time column at the left of every | Implied by design
+                   | 07:30, 09:00, 10:00, 12:00). It is shown at the left of | task row                         |
+                   | each row and is the basis for ordering tasks inside a   |                                  |
+                   | day group.                                              |                                  |
+Day group          | Each task belongs to a date. The list is split into     | Uppercase day section headers    | Implied by design
+                   | labeled day sections: "Today" and "Tomorrow" as         | (TODAY, TOMORROW, MON 23 NOV,    |
+                   | relative labels, then calendar dates such as "Mon 23    | TUE 1 DEC)                       |
+                   | Nov" and "Tue 1 Dec". Only sections with tasks are      |                                  |
+                   | shown.                                                  |                                  |
+Owner              | Each task names the agent or actor that runs it, such   | Secondary line of every task     | Implied by design
+                   | as "Tracker keeper", "Chief of Staff", "Grok Bot" or    | row, before the separator        |
+                   | "Harness builder". It is the first part of the          |                                  |
+                   | secondary line in each row.                             |                                  |
+Machine            | Each task names where it runs, such as "the box",       | Secondary line of every task     | Implied by design
+                   | "primary Mac" or "MB2". It follows the owner on the     | row, after the separator         |
+                   | secondary line, separated by a dot.                     |                                  |
+Recurrence         | Each task states how it repeats: "Daily", "Every day",  | Recurrence badge on each active  | Implied by design
+                   | "Weekly" or "One-off". It is shown as a small badge at  | task row                         |
+                   | the bottom-left of each row. The design uses both       |                                  |
+                   | "Daily" and "Every day" as wordings.                    |                                  |
+Task kind          | Each task is either a routine (repeating) or a one-off. | Routines filter chip with count, | Implied by design
+                   | The header and filter counts depend on this split: 5    | One-off filter chip with count,  |
+                   | routines and 1 one-off in the sample.                   | Header subtitle "5 routines"     |
+Paused state       | A task can be paused. A paused task keeps its time and  | Dimmed "Rotate service tokens    | Implied by design
+                   | day, stays in its date group, and is shown dimmed. Its  | reminder" row, "Paused" badge in |
+                   | recurrence badge is replaced by a "Paused" badge.       | place of recurrence, Paused      |
+                   |                                                         | filter chip with count           |
+Upcoming count     | The dialog shows a summary of how many tasks are        | Subtitle line under the header   | Implied by design
+                   | upcoming and how many are routines. The sample reads "6 | title                            |
+                   | upcoming · 5 routines". The total also covers the       |                                  |
+                   | paused task, so "upcoming" is not limited to active     |                                  |
+                   | tasks.                                                  |                                  |
+Filter             | The list can be narrowed by one choice at a time: All,  | Filter chip row under the header | Implied by design
+                   | Routines, One-off or Paused. Each choice shows its      | (All 6, Routines 5, One-off 1,   |
+                   | count. The selected choice is highlighted, and in the   | Paused 1)                        |
+                   | sample "All 6" is selected.                             |                                  |
+Schedule           | The header has a primary "Schedule" action. It implies  | "Schedule" button in the header  | Implied by design
+                   | that a user can create a new scheduled task from this   |                                  |
+                   | dialog. The form itself is not shown.                   |                                  |
+Dismiss            | The dialog can be closed without changing anything. The | Close (X) button at the          | Implied by design
+                   | close control is always visible in the header.          | top-right of the header          |
+Sheet presentation | The dialog opens over the current page as an overlay.   | Desktop right-side panel and     | Implied by design
+                   | On the desktop size it is a right-side panel with the   | dimmed background, Mobile drag   |
+                   | page dimmed behind it. On the mobile size it is a       | handle at the top edge           |
+                   | full-height sheet with a drag handle at the top.        |                                  |
