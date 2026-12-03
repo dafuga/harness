@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-03T17:57:38.463Z","name":"tracker-build-job-shutdown","goal":"Remove any checkout acquired while a leased Tracker worker stops","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-03T17:57:39.581Z","loop":"tracker-build-job-shutdown","step":"spec","evidence":"Shutdown may arrive while preparation completes. The acquired checkout must still be torn down."}
+{"event":"step.completed","timestamp":"2026-12-03T17:57:40.621Z","loop":"tracker-build-job-shutdown","step":"coverage","evidence":"The signed fleet fixture covered lease expiry before another worker tries, but lacked cancellation at the result of prepare."}

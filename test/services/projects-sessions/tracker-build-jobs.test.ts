@@ -177,6 +177,20 @@ test('MOCK a dead host loses its build lease and the next host continues', async
 	expect(await f.claim()).toEqual({ job: null });
 });
 
+test('MOCK closes a checkout acquired as the worker shuts down', async () => {
+	const f = await buildFixture();
+	const stop = new AbortController();
+	const close = vi.fn(async () => {});
+	f.prepare.mockImplementationOnce(async () => {
+		stop.abort();
+		return { cwd: '/fixture/project', close };
+	});
+	await f.vote(f.first.question, { option: 1 });
+	await expect(f.peer.buildJobs!.tick(stop.signal)).rejects.toThrow();
+	expect(close).toHaveBeenCalledOnce();
+	expect(f.run).not.toHaveBeenCalled();
+});
+
 test.each([
 	['signedIn', 'provider sign-in is required'],
 	['available', 'step not available on this CLI']
