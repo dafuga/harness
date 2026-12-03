@@ -56,6 +56,7 @@ const sources = [
 		import.meta.glob(
 			[
 				'../../../../../hub/src/components/**/*.svelte',
+				'../../../../../hub/src/built/components/**/*.svelte',
 				'../../../../../hub/src/routes/**/+page.svelte',
 				'../../../../../hub/src/routes/+layout.svelte'
 			],

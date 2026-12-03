@@ -17,6 +17,7 @@ import { coveragePanelVariantProps } from './coveragePanelVariants';
 import { measuresPanelVariantProps } from './measuresPanelVariants';
 import { remotePreview } from './remote.svelte';
 import { hubPreview } from './hub.svelte';
+import { hubBuiltCases } from './hubBuiltCases';
 import { routeFixture } from './routePages';
 import { desktopRoute } from './routeDesktop.svelte';
 import { hubRoute } from './routeHub';
@@ -67,6 +68,7 @@ export function previewFixture(id: string, variant = '') {
 		...gameCases,
 		...remote.cases,
 		...hub.cases,
+		...hubBuiltCases,
 		...desktopChooserCases,
 		'reports.component.accounts-access-device-list-row': { name: 'Harbor Mac', status: 'Online' },
 		'desktop.component.remote-connection': { workspace: desktop.workspace }
