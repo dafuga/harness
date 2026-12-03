@@ -14,10 +14,22 @@ import nudge_destination_binding as binding
 import provider_runner_io as transport
 
 
+def run_with_stdin(command, release):
+    reader, writer = socket.socketpair()
+    with reader, writer:
+        writer.sendall(release)
+        writer.shutdown(socket.SHUT_WR)
+        return subprocess.run(
+            command, cwd=Path(__file__).parent, stdin=reader, capture_output=True, timeout=5, check=False,
+        )
+
+
 class NudgeProviderTest(unittest.TestCase):
     def test_google_ad_account_inventory_uses_only_the_pinned_query(self):
-        response = {'results': [{'customer': {'id': inventory.GOOGLE_CUSTOMER, 'currencyCode': 'CAD',
-                                              'timeZone': 'America/Toronto', 'status': 'ENABLED'}}]}
+        customer = {
+            'id': inventory.GOOGLE_CUSTOMER, 'currencyCode': 'CAD', 'timeZone': 'America/Toronto', 'status': 'ENABLED',
+        }
+        response = {'results': [{'customer': customer}]}
         packet = {'accessToken': 'mock-oauth', 'developerToken': 'mock-developer'}
         calls = []
 
@@ -26,13 +38,12 @@ class NudgeProviderTest(unittest.TestCase):
             return response
 
         result = inventory.google_inventory(packet, fake)
-        self.assertEqual(result, {'provider': 'google-ads', 'customerId': inventory.GOOGLE_CUSTOMER,
-                                  'currency': 'CAD', 'timeZone': 'America/Toronto', 'status': 'ENABLED'})
-        self.assertEqual(calls, [
-            ('POST', inventory.GOOGLE_URL, {'Authorization': 'Bearer mock-oauth',
-                                           'developer-token': 'mock-developer'},
-             {'query': inventory.GOOGLE_QUERY}),
-        ])
+        self.assertEqual(result, {
+            'provider': 'google-ads', 'customerId': inventory.GOOGLE_CUSTOMER,
+            'currency': 'CAD', 'timeZone': 'America/Toronto', 'status': 'ENABLED',
+        })
+        headers = {'Authorization': 'Bearer mock-oauth', 'developer-token': 'mock-developer'}
+        self.assertEqual(calls, [('POST', inventory.GOOGLE_URL, headers, {'query': inventory.GOOGLE_QUERY})])
         self.assertNotIn('mock-', json.dumps(result))
         response['results'][0]['customer']['id'] = '0000000000'
         with self.assertRaises(ValueError):
@@ -49,8 +60,8 @@ class NudgeProviderTest(unittest.TestCase):
             self.assertEqual(headers, {'Authorization': 'Bearer mock-meta'})
             return response
 
-        self.assertEqual(inventory.meta_inventory(packet, fake),
-                         {'provider': 'meta', 'accountId': inventory.META_ACCOUNT, 'currency': 'CAD', 'status': 1})
+        expected = {'provider': 'meta', 'accountId': inventory.META_ACCOUNT, 'currency': 'CAD', 'status': 1}
+        self.assertEqual(inventory.meta_inventory(packet, fake), expected)
         response['currency'] = 'USD'
         with self.assertRaises(ValueError):
             inventory.meta_inventory(packet, fake)
@@ -78,8 +89,10 @@ class NudgeProviderTest(unittest.TestCase):
             return {'ok': True, 'channel': channel}
 
         result = binding.slack_record(policy, packet, fake)
-        self.assertEqual(calls, [('POST', binding.SLACK + 'auth.test', {}),
-                                 ('GET', binding.SLACK + 'conversations.info?channel=CMOCK', None)])
+        self.assertEqual(calls, [
+            ('POST', binding.SLACK + 'auth.test', {}),
+            ('GET', binding.SLACK + 'conversations.info?channel=CMOCK', None),
+        ])
         self.assertEqual(result['channelBinding'], 'SLACK_REPORT_CHANNEL_ID')
         self.assertEqual(result['tokenBinding'], 'SLACK_BOT_TOKEN')
         with self.assertRaises(ValueError):
@@ -108,13 +121,7 @@ class NudgeProviderTest(unittest.TestCase):
         release = json.dumps({'password': json.dumps(packet), 'otp': None}).encode()
         with tempfile.TemporaryDirectory() as work:
             directory = os.path.realpath(work)
-            command = [sys.executable, '-B', '-c', helper, directory]
-            reader, writer = socket.socketpair()
-            with reader, writer:
-                writer.sendall(release)
-                writer.shutdown(socket.SHUT_WR)
-                run = subprocess.run(command, cwd=Path(__file__).parent, stdin=reader,
-                                     capture_output=True, timeout=5, check=False)
+            run = run_with_stdin([sys.executable, '-B', '-c', helper, directory], release)
             self.assertEqual(run.returncode, 0)
             self.assertEqual(run.stdout + run.stderr, b'')
             path = Path(directory) / 'fixture.json'
