@@ -1,0 +1,69 @@
+import { describe, expect, test } from 'vitest';
+import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
+import type { ContractRow } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
+import { realPlanFiles } from './partTesterFixture';
+
+const { check, elements, run } = realPlanFiles();
+const fixed = buildPartRows({ ...run, visual: check.visual, elements: elements as never });
+const rows = (part: string) => fixed.parts.find((row) => row.part === part)!.rows;
+const texts = (part: string) =>
+	rows(part)
+		.filter((row) => row.kind === 'text')
+		.map((row) => row.value);
+const controls = (part: string) =>
+	rows(part)
+		.filter((row) => row.kind === 'control')
+		.map((row) => `${row.role} ${row.value}`);
+
+describe('part rows of the real HubListDetailPage plan, read by script', () => {
+	test('a part holds the visible texts and named controls under its crop root', () => {
+		expect(texts('Item row')).toEqual(['Oat milk', 'Family added · 18:36', 'New']);
+		expect(controls('Item row')).toEqual(['button Drag to reorder', 'checkbox Oat milk']);
+		expect(texts('Settings row')).toEqual([
+			'Due',
+			'On Reminders and the calendar',
+			'Sat 5 Dec, 10:00'
+		]);
+	});
+
+	test('the tick checkbox has a name and no text, so showing the name is the row above it', () => {
+		expect(texts('Tick checkbox')).toEqual([]);
+		expect(controls('Tick checkbox')).toEqual(['checkbox Oat milk']);
+	});
+
+	test('each row carries its design element, its box and the plan data that cites it', () => {
+		const name = rows('Item row').find((row) => row.value === 'Oat milk' && row.kind === 'text');
+		expect(name).toMatchObject({ id: 'e92', box: { x: 341, y: 270, width: 596, height: 20 } });
+		expect(name?.data?.length).toBeGreaterThan(0);
+		expect(fixed.parts.find((row) => row.part === 'Item row')?.box).toEqual({
+			...{ x: 253, y: 261, width: 738, height: 55 }
+		});
+	});
+
+	test('a text is one row: not repeated for its text node, and a lone glyph is an icon', () => {
+		expect(texts('Page header')).toEqual(['Groceries', 'Lists /']);
+		expect(texts('Remove agent button')).toEqual([]);
+		expect(controls('Remove agent button')).toEqual(['button Remove Family']);
+	});
+});
+
+describe('rows that belong to no single crop', () => {
+	test('the page, cropped at no element, holds the rows of the sections built into it', () => {
+		const page = rows('HubListDetailPage');
+		const sections = run.main.slice(1).flatMap((part) => rows(part.name));
+		const key = (row: ContractRow) => row.kind + row.id;
+		expect(page.map(key)).toEqual([...new Set(sections.map(key))]);
+		expect(texts('HubListDetailPage')).not.toContain('Harness Hub');
+	});
+
+	test('28 of the 29 data rows cite an element inside a part; the other stays a page row', () => {
+		expect(run.data).toHaveLength(29);
+		expect(fixed.page.map((row) => row.name)).toEqual(['Completed items']);
+	});
+
+	test('a part the crop check does not name has no rows, and nothing is invented for it', () => {
+		const none = buildPartRows({ ...run, visual: [], elements: elements as never });
+		expect(none.parts.every((part) => part.rows.length === 0 && !part.box)).toBe(true);
+		expect(none.page).toHaveLength(29);
+	});
+});
