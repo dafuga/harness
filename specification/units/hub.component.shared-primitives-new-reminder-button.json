@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-new-reminder-button",
+	"kind": "component",
+	"title": "NewReminderButton",
+	"responsibility": "Owns the NewReminderButton Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/NewReminderButton.svelte"],
+		"symbols": ["NewReminderButton"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "NewReminderButton",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/NewReminderButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/NewReminderButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
