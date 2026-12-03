@@ -9,7 +9,12 @@
 	"status": "active",
 	"composition": {
 		"level": "organism",
-		"uses": ["hub.page.reminders", "reports.component.shared-primitives-atoms-html-p"]
+		"uses": [
+			"hub.page.reminders",
+			"reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
+			"reports.component.projects-sessions-hub-home-hub-new-reminder-dialog",
+			"reports.component.shared-primitives-atoms-html-p"
+		]
 	},
 	"owns": {
 		"source": [
@@ -91,12 +96,47 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.projects-sessions-hub-home-chat-context-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.page.reminders",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-new-reminder-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
 			"via": "import",
 			"origin": "derived"
 		}

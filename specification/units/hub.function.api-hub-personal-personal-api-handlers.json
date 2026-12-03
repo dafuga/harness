@@ -4,8 +4,8 @@
 	"uid": "u_ogolapbprx",
 	"kind": "function",
 	"title": "personalApiHandlers",
-	"responsibility": "Owns the personalApiHandlers shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Serves the owner-only Hub Work and Personal API and the mock outgoing-drafts route from one shared in-memory mock store, and decides when mock mode may be used for a host.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -23,81 +23,97 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "personalStoreFor.privateEnv",
 				"type": "PersonalPrivateEnv",
-				"required": true
+				"required": true,
+				"description": "Private environment values; only string values are read to resolve HARNESS_PERSONAL_MOCK."
 			},
 			{
 				"name": "personalStoreFor.host",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Request host, so mock mode is refused on production hosts."
 			},
 			{
 				"name": "servePersonal.request",
 				"type": "Request",
-				"required": true
+				"required": true,
+				"description": "GET reads the snapshot; POST carries one JSON action of at most 96 KB (scope, agent, tool, channel, chat or draft change)."
 			},
 			{
 				"name": "servePersonal.deps",
 				"type": "PersonalApiDeps",
-				"required": true
+				"required": true,
+				"description": "Owner id, session resolver, the mock store or null, and whether live Hub returns an empty live shell instead of 503."
 			},
 			{
 				"name": "serveMockOutgoingDrafts.request",
 				"type": "Request",
-				"required": true
+				"required": true,
+				"description": "GET lists drafts; POST carries one edit, discard or send action in the live drafts API shape."
 			},
 			{
 				"name": "serveMockOutgoingDrafts.deps",
 				"type": "PersonalApiDeps",
-				"required": true
+				"required": true,
+				"description": "Owner id, session resolver and the mock store or null."
 			}
 		],
 		"outputs": [
 			{
 				"name": "sharedPersonalMockStore",
-				"type": "PersonalMockStore"
+				"type": "PersonalMockStore",
+				"description": "The one PersonalMockStore of this process, created on first use."
 			},
 			{
 				"name": "personalStoreFor",
-				"type": "PersonalMockStore | null"
+				"type": "PersonalMockStore | null",
+				"description": "The shared mock store when mock mode is enabled and allowed for the host; null when it is off or refused for production."
 			},
 			{
 				"name": "servePersonal",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "Private, no-store JSON response: the snapshot, the live empty shell, the new scope or the updated snapshot; or an error response."
 			},
 			{
 				"name": "serveMockOutgoingDrafts",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "Private, no-store JSON response with the draft list or the changed draft; or an error response."
 			}
 		],
 		"errors": [
 			{
 				"name": "HttpError 400",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "Answered with error invalid-request when the body is not JSON or does not match an allowed action."
 			},
 			{
 				"name": "HttpError 403",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "Answered with error forbidden when the session is not the owner's projects session, and for a signed-out drafts request; a signed-out Personal API request gets 401 unauthorized."
 			},
 			{
 				"name": "HttpError 404",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "Answered with error not-found when the store has no such agent or draft."
 			},
 			{
 				"name": "HttpError 405",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "Answered with error method-not-allowed for any method other than GET or POST."
 			},
 			{
 				"name": "HttpError 409",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "Answered with error revision-conflict when a draft action names a stale revision."
 			},
 			{
 				"name": "HttpError 503",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "Answered with personal-unavailable or drafts-unavailable when no mock store is enabled and no live fallback applies."
 			}
 		],
 		"errorStatus": "unknown",
@@ -108,7 +124,8 @@
 				"outputs": [
 					{
 						"name": "sharedPersonalMockStore",
-						"type": "PersonalMockStore"
+						"type": "PersonalMockStore",
+						"description": "The one PersonalMockStore of this process, created on first use."
 					}
 				],
 				"errors": [],
@@ -120,18 +137,21 @@
 					{
 						"name": "personalStoreFor.privateEnv",
 						"type": "PersonalPrivateEnv",
-						"required": true
+						"required": true,
+						"description": "Private environment values; only string values are read to resolve HARNESS_PERSONAL_MOCK."
 					},
 					{
 						"name": "personalStoreFor.host",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Request host, so mock mode is refused on production hosts."
 					}
 				],
 				"outputs": [
 					{
 						"name": "personalStoreFor",
-						"type": "PersonalMockStore | null"
+						"type": "PersonalMockStore | null",
+						"description": "The shared mock store when mock mode is enabled and allowed for the host; null when it is off or refused for production."
 					}
 				],
 				"errors": [],
@@ -143,18 +163,21 @@
 					{
 						"name": "servePersonal.request",
 						"type": "Request",
-						"required": true
+						"required": true,
+						"description": "GET reads the snapshot; POST carries one JSON action of at most 96 KB (scope, agent, tool, channel, chat or draft change)."
 					},
 					{
 						"name": "servePersonal.deps",
 						"type": "PersonalApiDeps",
-						"required": true
+						"required": true,
+						"description": "Owner id, session resolver, the mock store or null, and whether live Hub returns an empty live shell instead of 503."
 					}
 				],
 				"outputs": [
 					{
 						"name": "servePersonal",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "Private, no-store JSON response: the snapshot, the live empty shell, the new scope or the updated snapshot; or an error response."
 					}
 				],
 				"errors": [
@@ -179,18 +202,21 @@
 					{
 						"name": "serveMockOutgoingDrafts.request",
 						"type": "Request",
-						"required": true
+						"required": true,
+						"description": "GET lists drafts; POST carries one edit, discard or send action in the live drafts API shape."
 					},
 					{
 						"name": "serveMockOutgoingDrafts.deps",
 						"type": "PersonalApiDeps",
-						"required": true
+						"required": true,
+						"description": "Owner id, session resolver and the mock store or null."
 					}
 				],
 				"outputs": [
 					{
 						"name": "serveMockOutgoingDrafts",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "Private, no-store JSON response with the draft list or the changed draft; or an error response."
 					}
 				],
 				"errors": [
