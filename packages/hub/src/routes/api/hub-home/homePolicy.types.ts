@@ -1,3 +1,4 @@
+// @harness-uid u_ycipyoodic
 import type { Actor } from 'collaboration';
 import type { TrackerAttachmentDocument } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
 import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';

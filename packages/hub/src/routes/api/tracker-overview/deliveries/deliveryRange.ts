@@ -1,3 +1,4 @@
+// @harness-uid u_lxffdirrv6
 /** An HTTP byte range expressed as an offset and length for R2. */
 export function deliveryRange(header: string, size: number) {
 	const match = /^bytes=(?=\d|-\d)(\d*)-(\d*)$/.exec(header);

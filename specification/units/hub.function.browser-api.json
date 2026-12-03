@@ -38,12 +38,14 @@
 				"name": "browserApi.fetcher",
 				"type": "typeof fetch",
 				"required": false,
+				"default": "fetch",
 				"description": "Fetch implementation used for each request. Defaults to the global fetch function; the helper supplies the same-origin credentials, no-store cache, headers, body, and timeout options."
 			},
 			{
 				"name": "browserApi.failed",
 				"type": "(failure: ApiFailure) => void",
 				"required": false,
+				"default": "() => {}",
 				"description": "Callback invoked for each non-OK HTTP response with an Error carrying its status and code. Defaults to a no-op and is not called when fetching itself rejects."
 			}
 		],
@@ -59,6 +61,11 @@
 				"name": "Browser API path, transport, or response failure",
 				"type": "thrown",
 				"description": "Rejects non-API paths, coded HTTP failures, network/timeouts, invalid response JSON and media read failures. HTTP failures include status/code and readable wording."
+			},
+			{
+				"name": "BrowserApiRequestError",
+				"type": "thrown",
+				"description": "The error class behind those failures: 'Only the API of this site is called.' for a non-/api/ path, status 0 for a failed or timed-out fetch, and the response status and error code for a non-OK reply."
 			}
 		],
 		"errorStatus": "declared",
@@ -70,12 +77,14 @@
 						"name": "browserApi.fetcher",
 						"type": "typeof fetch",
 						"required": false,
+						"default": "fetch",
 						"description": "Fetch implementation used for each request. Defaults to the global fetch function; the helper supplies the same-origin credentials, no-store cache, headers, body, and timeout options."
 					},
 					{
 						"name": "browserApi.failed",
 						"type": "(failure: ApiFailure) => void",
 						"required": false,
+						"default": "() => {}",
 						"description": "Callback invoked for each non-OK HTTP response with an Error carrying its status and code. Defaults to a no-op and is not called when fetching itself rejects."
 					}
 				],
