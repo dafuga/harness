@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubCosChatDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Chief of Staff chat dialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Chief of Staff chat: phone sheet"
+		}
+	]
+}
