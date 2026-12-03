@@ -95,7 +95,8 @@ function paints(region: DesignElement[], looks: Looks): PartPaint[] {
 		const fill = looks.get(element.id)?.fill;
 		if (typeof fill !== 'object' || area(element) < 16) continue;
 		if (kept.some((paint) => hueGap(paint.hue, fill.hue) < hueFamily)) continue;
-		kept.push({ id: element.id, hue: fill.hue, box: element.rect });
+		const colour = looks.get(element.id)?.style?.background;
+		kept.push({ id: element.id, hue: fill.hue, ...(colour ? { colour } : {}), box: element.rect });
 	}
 	return kept;
 }

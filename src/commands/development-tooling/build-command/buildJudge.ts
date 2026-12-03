@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
+import { missingTokenBlock } from './buildColourTokens';
 import { unreadLookBlock } from './buildLookGate';
 import { partFactFiles } from './buildPartFacts';
 import { withDesignLooks } from './buildPartLooks';
@@ -19,6 +20,7 @@ import { commitPaths } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
 import { partReportSummary } from './part-tester/partReport';
 import { partTesterEntry, partTesterFolder, partTesterHash } from './part-tester/partTesterHash';
+import { withThemeColours } from './buildThemeTokens';
 import type { PartReport } from './part-tester/partTester.types';
 import type { BuildJudge, BuildPart, PublishedPlan } from './buildTask.types';
 
@@ -48,11 +50,14 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
  * a design tree gets no judge. A look that was not read stops the build here, before rows are
  * fixed or a worker is paid: a part without its look can never pass. A MOCK rehearsal stops at
  * the same place, then keeps each part's own test as its check, for its worker writes no part.
+ * So does a colour the design draws that no token of the app's theme has (`target` names the
+ * project whose theme it is): a worker cannot match it without a literal colour.
  */
 export async function fixBuildJudge(
 	root: string,
 	plan: PublishedPlan,
-	env = process.env
+	env = process.env,
+	target?: string
 ): Promise<BuildJudge | undefined> {
 	// The tester's files live in the built project; a project without them keeps its own tests.
 	if (!existsSync(join(root, partTesterFolder))) return undefined;
@@ -64,8 +69,10 @@ export async function fixBuildJudge(
 	const base = withUnshownUses(buildPartRows(read), read);
 	// The plan holds rectangles only: how each element looks is read again from the artboard.
 	const design = await readDesignLooks(root, plan.name, tree, plan.folder);
-	const looked = withDesignLooks(base, read, design);
-	const block = unreadLookBlock(looked, plan.name);
+	// Each colour is named as the app theme's token of that value: a worker writes no literal.
+	const tokens = 'tokens' in design ? design.tokens : undefined;
+	const looked = await withThemeColours(withDesignLooks(base, read, design), root, target, tokens);
+	const block = unreadLookBlock(looked, plan.name) ?? missingTokenBlock(looked, plan.name);
 	if (block) throw new ExpectedCliError(block);
 	if (mockTaskRunner([], env)) return undefined;
 	// The page has no crop: at the phone size it is the phone artboard, read whole; each

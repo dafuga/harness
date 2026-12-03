@@ -67,14 +67,16 @@ export async function readDesignLooks(
 			const moved = artboardDrift(plan, await renderedCropBoxes(page));
 			await page.evaluate(script);
 			// One pass in the page: each element's look, with the style it draws when it draws any.
-			const looks = await page.evaluate((global) => {
+			const { looks, tokens } = await page.evaluate((global) => {
 				const sight = (globalThis as unknown as Record<string, DesignReader>)[global];
 				const styles = sight.designStyles();
-				return sight
+				const looks = sight
 					.designLooks()
 					.map((look, at) => (styles[at] ? { ...look, style: styles[at] } : look));
+				return { looks, tokens: sight.themeTokens() };
 			}, partSightGlobal);
-			return { looks: new Map(looks.map((look, index) => [`e${index + 1}`, look])), moved };
+			const byId = new Map(looks.map((look, index) => [`e${index + 1}`, look]));
+			return { looks: byId, moved, tokens };
 		});
 	} catch (error) {
 		const said = error instanceof Error ? error.message : String(error);

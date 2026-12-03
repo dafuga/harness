@@ -1,5 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import { hex } from './buildColourTokens';
 import type { ContractRow, PartRows } from './buildPartRows.types';
+import type { ColourToken } from './part-tester/partStyle.types';
 import { styleWords } from './part-tester/partStyleWords';
 
 const most = 10;
@@ -27,8 +29,25 @@ export function styleBrief(rows: PartRows): string[] {
 		...(rows.style ? [`- this part (${rows.style.id}): ${styleWords(rows.style)}`] : []),
 		...styled.map((row) => `- ${label(row)}: ${styleWords(row.look!.style!)}`)
 	];
-	if (!lines.length) return [];
+	if (!lines.length) return colourBrief(rows.colours);
 	const cut = lines.length - most;
 	const more = cut > 0 ? [`- and ${cut} more elements, judged the same way`] : [];
-	return [`${head}\n${[...lines.slice(0, most), ...more].join('\n')}\n${rule}`];
+	const style = `${head}\n${[...lines.slice(0, most), ...more].join('\n')}\n${rule}`;
+	return [style, ...colourBrief(rows.colours)];
+}
+
+const colourLine = ({ use, colour, token }: ColourToken) =>
+	token
+		? `- ${use}: var(${token}) = ${hex(colour)}`
+		: `- ${use} ${hex(colour)}: no theme token has this value`;
+
+/**
+ * Pure: each colour the part draws as the exact line to write: the theme token of that value.
+ * A colour no token has is said plainly; the build stops before such a part is briefed.
+ */
+export function colourBrief(colours: ColourToken[] = []): string[] {
+	if (!colours.length) return [];
+	const said =
+		"Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:";
+	return [`${said}\n${colours.slice(0, 16).map(colourLine).join('\n')}`];
 }

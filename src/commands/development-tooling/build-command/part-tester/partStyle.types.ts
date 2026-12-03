@@ -35,6 +35,21 @@ export interface StyleFacts {
 	fontWeight?: number;
 }
 
+/** What a colour paints: a fill, a line, or text. */
+export type ColourUse = 'background' | 'border' | 'text';
+
+/** One colour a part draws, with the app theme token of that value for the worker to write. */
+export interface ColourToken {
+	use: ColourUse;
+	colour: string;
+	/** The theme token of this value; absent when no token has it. */
+	token?: string;
+	/** No token has it: the token the design itself draws it with, when it has one. */
+	design?: string;
+	/** No token has it: the theme token of the nearest value, and that value. */
+	nearest?: { token: string; colour: string };
+}
+
 /** The style of a part's crop root, with the design element it was read from. */
 export interface RootStyle extends StyleFacts {
 	id: string;

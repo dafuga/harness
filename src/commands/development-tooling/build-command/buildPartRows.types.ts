@@ -2,7 +2,7 @@
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
-import type { RootStyle, StyleFacts } from './part-tester/partStyle.types';
+import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
 
 export interface DesignBox {
 	x: number;
@@ -74,6 +74,8 @@ export interface StruckText {
 export interface PartPaint {
 	id: string;
 	hue: number;
+	/** The colour itself, as seen on white: what the build is judged on. */
+	colour?: string;
 	box: DesignBox;
 }
 
@@ -179,6 +181,8 @@ export interface PartRows extends PartFields, PartLookFacts {
 	unread?: PartLookGap;
 	/** The style of the one element the part is cropped at; none for the page or a crop of several. */
 	style?: RootStyle;
+	/** Each colour the part draws with the theme token of its value; none named when no token has it. */
+	colours?: ColourToken[];
 	rows: ContractRow[];
 }
 

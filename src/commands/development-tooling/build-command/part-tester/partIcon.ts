@@ -93,7 +93,7 @@ const alike = (one: number[], other: number[]) =>
 	Math.abs(one[3] - other[3]) <= 0.02;
 
 /** What a custom property paints as a background where the host stands; nothing when no colour. */
-function tokenColour(name: string, host: Element, parts: (colour: string) => number[]) {
+export function tokenColour(name: string, host: Element, parts: (colour: string) => number[]) {
 	const probe = document.createElement('span');
 	probe.style.backgroundColor = `var(${name})`;
 	host.append(probe);
@@ -103,7 +103,7 @@ function tokenColour(name: string, host: Element, parts: (colour: string) => num
 }
 
 /** Every custom property a style sheet of the page declares, in the order they are declared. */
-function declaredTokens(): string[] {
+export function declaredTokens(): string[] {
 	const names = new Set<string>();
 	const walk = (rules: CSSRuleList) => {
 		for (const rule of rules) {

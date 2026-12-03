@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { declaredTokens, tokenColour } from './partIcon';
 import { closeBoxes, colourParts, shownBox, textHolder } from './partLook';
 import { ownText, textSize } from './partShape';
 import type { StyleBorder, StyleEdge, StyleFacts, StyleSide } from './partStyle.types';
@@ -131,4 +132,28 @@ export function controlStyle(control: Element, root: Element, value: string): St
 	const named = tidy(control.textContent) ? textFacts(holder) : {};
 	const { around, close } = closeBoxes(control, root);
 	return { ...firstBox([control, ...close, ...around]), ...named };
+}
+
+/**
+ * Every token the page's style sheets declare that is a colour, with its value on white: the
+ * approved artboard's own tokens, or the app theme a built part is rendered in.
+ */
+export const themeTokens = (): Record<string, string> =>
+	Object.fromEntries(
+		declaredTokens().flatMap((name) => {
+			const colour = tokenColour(name, document.body, colourParts);
+			return colour ? [[name, onWhite(colour)]] : [];
+		})
+	);
+
+/** The colour of every fill a person can see in the part, of at least 16 square pixels, on white. */
+export function fillColours(part: Element): string[] {
+	const seen = new Set<string>();
+	for (const el of part.querySelectorAll('*')) {
+		const edges = shownBox(el);
+		const { background } = boxFacts(el);
+		if (edges && background && (edges[2] - edges[0]) * (edges[3] - edges[1]) >= 16)
+			seen.add(background);
+	}
+	return [...seen];
 }

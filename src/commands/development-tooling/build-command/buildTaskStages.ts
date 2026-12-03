@@ -94,7 +94,7 @@ async function prepare(run: TaskRun, scope: BuildPart[]) {
 		}
 		if (pending.length) await register(run, pending, started);
 		// Rows and tester are fixed here, before any worker starts; a resumed build keeps them.
-		build.judge ??= await ports.judge(plan);
+		build.judge ??= await ports.judge(plan, build.target);
 		build.reuse ??= await reusable(run);
 		await land(run, scope.filter(built));
 	} catch (error) {

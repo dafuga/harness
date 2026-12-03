@@ -1,10 +1,11 @@
 // @harness-uid u_kw7hf3onif
-import type { ContractRow, PartRows } from '../buildPartRows.types';
+import type { ContractRow, PartPaint, PartRows } from '../buildPartRows.types';
 import { hueFamily, hueGap, hueName } from './lookHue';
 import { iconFailures, tokenSaid } from './partIconChecks';
 import type { LookSaid, SeenLook } from './partLook.types';
 import { rowLabel } from './partOrder';
 import { linesSaid, shapeSaid, sizeSaid } from './partShapeChecks';
+import { sameColour } from './partStyleChecks';
 import type { RowFailure } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
 
@@ -51,8 +52,20 @@ function fillSaid(row: ContractRow, seen: SeenLook): LookSaid {
 	];
 }
 
-/** A strong colour the crop paints is painted somewhere in the build, in the same family of hues. */
-function paintSaid(hue: number, fills: number[]): LookSaid {
+/**
+ * A colour the crop paints is painted somewhere in the build: the colour itself, every channel
+ * within 6 of 255. Two shades of one hue are two colours: #755200 is not #f6e7b4. Only rows
+ * fixed before colours were read are judged on the family of hues.
+ */
+function paintSaid({ hue, colour }: PartPaint, { fills = [], colours }: PageSight): LookSaid {
+	if (colour && colours) {
+		if (colours.some((seen) => sameColour(seen, colour))) return undefined;
+		const shown = colours.join(', ');
+		return [
+			`something painted ${colour}, as the design paints this element`,
+			shown ? `painted here: ${shown}` : 'no colour painted'
+		];
+	}
 	if (fills.some((fill) => hueGap(fill, hue) <= hueFamily)) return undefined;
 	const shown = fills.map(hueName).join(', ');
 	return [
@@ -84,7 +97,7 @@ export function lookFailures(wanted: PartRows, sight: PageSight, viewport: strin
 	// A painted control is already judged as a row: one element, one line.
 	const told = new Set(failures.map((failure) => failure.row));
 	for (const paint of wanted.paints ?? [])
-		if (sight.fills && !told.has(paint.id)) tell(paint.id, paintSaid(paint.hue, sight.fills));
+		if (sight.fills && !told.has(paint.id)) tell(paint.id, paintSaid(paint, sight));
 	const icons = iconFailures(wanted.icons, sight.icons, { check: 'look', viewport });
 	return [...failures, ...icons].slice(0, most);
 }

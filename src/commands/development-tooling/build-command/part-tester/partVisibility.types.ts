@@ -54,6 +54,8 @@ export interface PageSight extends Partial<PartLookSight> {
 	built: Edges | null;
 	/** The style of the part's root: the box that holds all it shows; null when it shows nothing. */
 	root?: StyleFacts | null;
+	/** The colour of every visible fill of the part, as seen on white. */
+	colours?: string[];
 	/** Every text of the part a person can see, in page order. */
 	texts: string[];
 	/** Per loose text: whether it is struck through, or null unless the part shows it exactly once. */
