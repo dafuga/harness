@@ -96,7 +96,7 @@ export async function noSidewaysScroll(page: Page, width: number) {
 }
 
 export const columns = [
-	['Needs you', 1],
+	['For you', 1],
 	['To do', 7],
 	['In progress', 2],
 	['Waiting', 1],

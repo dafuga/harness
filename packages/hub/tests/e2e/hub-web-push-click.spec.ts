@@ -24,8 +24,8 @@ for (const size of ['desktop', 'phone'] as const) {
 	test(`the summary link lands on the needs-you list (${size})`, async ({ page }) => {
 		await webPushFixture(page, { permission: 'granted' });
 		await open(page, size, '/?needs=all');
-		// On a phone the link also switches the board to its Needs you column.
-		const list = column(page, 'Needs you');
+		// On a phone the link also switches the board to its For you column.
+		const list = column(page, 'For you');
 		await expect(list.getByRole('button', { name: /^Answer / }).first()).toBeFocused();
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 		await expect(page).toHaveURL(/\/$/);

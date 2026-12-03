@@ -54,14 +54,14 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 for (const size of ['desktop', 'phone'] as const)
-	test(`a question is under Needs you and is answered in its side panel (${size})`, async ({
+	test(`a question is under For you and is answered in its side panel (${size})`, async ({
 		page
 	}) => {
 		const title =
 			'Pick the seed catalogue layout with the garden team before ordering printed labels and scheduling the volunteer training for every group this spring';
 		const chats = await boardHome(page, size, 'dark', { legacyAskTitle: title });
-		await showColumn(page, 'Needs you');
-		await expect(titles(page, 'Needs you')).toHaveText([title]);
+		await showColumn(page, 'For you');
+		await expect(titles(page, 'For you')).toHaveText([title]);
 		const card = needCards(page);
 		await expect(card).toContainText('Which layout should the catalogue open with?');
 		await expect(card.getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);

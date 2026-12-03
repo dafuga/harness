@@ -33,11 +33,11 @@ async function expectSignedInHome(page: Page) {
 	await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
 	await captureSignedInHome(page);
 	await tasks(page, 'mac').click();
-	const asked = page.getByRole('region', { name: 'Needs you', exact: true });
+	const asked = page.getByRole('region', { name: 'For you', exact: true });
 	await expect(
 		asked.locator('.hb-card[data-needs]').filter({ hasText: 'Review the launch plan' })
 	).toBeVisible();
-	await expect(page.getByRole('region', { name: 'Overall numbers' })).toContainText('Needs you');
+	await expect(page.getByRole('region', { name: 'Overall numbers' })).toContainText('For you');
 	await expect(page.getByRole('heading', { name: 'Harness', exact: true })).toHaveCount(0);
 	const projects = await openHomeProjects(page);
 	await expect(projects.getByRole('button', { name: 'Open Gamma', exact: true })).toBeVisible();

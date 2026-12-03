@@ -22,7 +22,7 @@ test.setTimeout(60000);
 test.use({ timezoneId: 'Europe/Lisbon' });
 
 const columns = [
-	['Needs you', '3'],
+	['For you', '3'],
 	['To do', '7'],
 	['In progress', '5'],
 	['Waiting', '2'],
@@ -50,7 +50,7 @@ for (const scheme of ['light', 'dark'] as const) {
 			boxes.push((await column(page, name).boundingBox())!);
 		}
 		expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
-		await expect(column(page, 'Needs you').locator('.hb-card[data-needs]')).toHaveCount(3);
+		await expect(column(page, 'For you').locator('.hb-card[data-needs]')).toHaveCount(3);
 		const strip = page.getByRole('region', { name: 'Overall numbers' });
 		for (const text of ['Primary Mac', 'Overloaded', 'Offline', '64% left', '22% left'])
 			await expect(strip).toContainText(text);
@@ -65,11 +65,11 @@ for (const scheme of ['light', 'dark'] as const) {
 		await emulatePhoneSafeArea(page);
 		await captureBoardState(page, info, 'board');
 		await expectClearOfPhoneStatusBar(page.getByRole('heading', { name: 'Tasks', exact: true }));
-		await expect(column(page, 'Needs you')).toBeVisible();
+		await expect(column(page, 'For you')).toBeVisible();
 		await expect(column(page, 'In progress')).toBeHidden();
 		await page.getByRole('group', { name: 'Show one column' }).getByText('Waiting').click();
 		await expect(column(page, 'Waiting').locator('.hb-card')).toHaveCount(2);
-		await expect(column(page, 'Needs you')).toBeHidden();
+		await expect(column(page, 'For you')).toBeHidden();
 		await checkPhoneTaskDetail(page, info);
 		const bar = (await page.getByRole('button', { name: /^Agents,/ }).boundingBox())!;
 		expect(bar.width).toBeGreaterThan(300);
@@ -91,9 +91,9 @@ test('a swipe moves the iPhone to the next column and back, and stops at the end
 	await swipe(page, 320, 80);
 	await expect(column(page, 'To do')).toBeVisible();
 	await swipe(page, 80, 320);
-	await expect(column(page, 'Needs you')).toBeVisible();
+	await expect(column(page, 'For you')).toBeVisible();
 	await swipe(page, 80, 320);
-	await expect(column(page, 'Needs you')).toBeVisible();
+	await expect(column(page, 'For you')).toBeVisible();
 });
 
 for (const surface of ['mac', 'phone'] as const)
@@ -103,7 +103,7 @@ for (const surface of ['mac', 'phone'] as const)
 		await appBoard(page, surface);
 		await ready(page, surface);
 		if (surface === 'phone') await emulatePhoneSafeArea(page);
-		await column(page, 'Needs you').getByRole('button', { name: 'Answer' }).first().click();
+		await column(page, 'For you').getByRole('button', { name: 'Answer' }).first().click();
 		const panel = page.getByRole('dialog').filter({ hasText: 'Design canvas viewer' });
 		await expect(panel.getByRole('heading', { level: 2 })).toBeVisible();
 		await captureBoardState(page, info, `item-detail-${surface}`);

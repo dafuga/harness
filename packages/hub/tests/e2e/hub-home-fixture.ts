@@ -211,7 +211,7 @@ export async function needsYouHome(
 			delete agent.confirm;
 		}
 	await page.goto('/?page=tasks');
-	await showColumn(page, 'Needs you');
+	await showColumn(page, 'For you');
 	await expect(needCards(page)).toHaveCount(change === 'two-asks' ? 2 : 0);
 	return fixture;
 }

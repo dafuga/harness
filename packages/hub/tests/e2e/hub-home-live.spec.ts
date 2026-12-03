@@ -51,7 +51,7 @@ test('with no Mac linked and nothing stored, Tasks asks to connect a Mac as the 
 		'same Google account'
 	);
 	await expect(page.getByRole('link', { name: 'Connect a computer' })).toBeVisible();
-	await expect(column(page, 'Needs you')).toContainText('Nothing needs you');
+	await expect(column(page, 'For you')).toContainText('Nothing for you');
 	await expect(column(page, 'Waiting')).toContainText('Nothing here');
 });
 
@@ -81,8 +81,8 @@ test('with nothing stored on the Hub, a card answer goes to the linked Mac over 
 
 test('a flag without choices is not counted, listed or answerable', async ({ page }) => {
 	await needsYouHome(page, 'desktop', 'no-choices');
-	await expect(page.getByRole('button', { name: /Needs you/ })).toHaveText(
-		/Needs you\s*0\s*Nothing waiting/
+	await expect(page.getByRole('button', { name: /^For you · / })).toHaveText(
+		/For you\s*0\s*Nothing waiting/
 	);
 	await expect(needCards(page)).toHaveCount(0);
 	await expect(page.getByRole('button', { name: /^Answer / })).toHaveCount(0);
