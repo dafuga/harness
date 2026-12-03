@@ -131,7 +131,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.accounts-access-vault-payment",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.execution-runtimes-private-browser-phone",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "validator.accounts-access-vault-payment",
 			"via": "import",
 			"origin": "derived"
 		},

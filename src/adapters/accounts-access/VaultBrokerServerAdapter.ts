@@ -9,6 +9,10 @@ import {
 } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
 import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerError';
 import {
+	vaultPurchaseRoutes,
+	vaultPurchaseProof
+} from '../../validators/accounts-access/VaultPaymentValidator';
+import {
 	VaultWireValidator,
 	vaultChallenge,
 	vaultLeaseCall,
@@ -34,7 +38,7 @@ export class VaultBrokerServerAdapter {
 	private server: Server | null = null;
 
 	constructor(private readonly config: VaultBrokerServerConfig) {
-		const { broker, keeper, devices, privateBrowser } = config;
+		const { broker, keeper, devices, privateBrowser, payments } = config;
 		this.routes = {
 			'/v1/session/requests': route(vaultSessionRequest, (body, uid) => broker.create(body, uid)),
 			'/v1/session/status': route(vaultTicket, (body, uid) => ({
@@ -58,6 +62,14 @@ export class VaultBrokerServerAdapter {
 			'/v1/device/decision': route(vaultProof, (body) => ({ status: broker.decide(body) })),
 			...(privateBrowser ? privateRoutes(privateBrowser) : {})
 		};
+		if (payments) {
+			this.routes[vaultPurchaseRoutes.queue] = route(vaultPurchaseProof, (body) =>
+				payments.queue(body)
+			);
+			this.routes[vaultPurchaseRoutes.decision] = route(vaultPurchaseProof, (body) => ({
+				status: payments.decide(body)
+			}));
+		}
 	}
 
 	async listen(): Promise<string> {
