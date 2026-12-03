@@ -95,7 +95,10 @@ async function overDrawnPage({ root }: TemporaryRepo) {
 	expect(result.behind.saved).toBeUndefined();
 	expect(result.behind.shown.desktop).toBeGreaterThan(0.5);
 	expect(result.scores.desktop.style).toBeGreaterThan(0.9);
-	expect(await asked(root, result, 'step-desktop-1.json')).toContain('"Open files"; "Run history"');
+	const drawing = await asked(root, result, 'step-desktop-1.json');
+	expect(drawing).toContain('"Open files"; "Run history"');
+	// No drawing is told to give the backdrop of a dialog one flat colour.
+	expect(drawing).not.toContain('the backdrop behind a dialog included');
 	const desktop = await board(root, result, 'Desktop.html');
 	expect(desktop).toMatch(/data-behind[\s\S]*Open files[\s\S]*data-scrim/);
 	const refused = await refusals(root);
