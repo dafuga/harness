@@ -1,0 +1,86 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/harness-snapshot-6zEkA0/source[39m
+
+ [31m❯[39m test/adapters/projects-sessions/tracker-build-job-runner.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 18[2mms[22m[39m
+[31m   [31m×[31m MOCK publishes revision-pinned comparison pictures alongside the revised canvas[39m[32m 11[2mms[22m[39m
+[31m     → expected [ { …(2) }, { kind: 'image', …(2) } ] to deeply equal ArrayContaining{…}[39m
+[31m   [31m×[31m MOCK rejects a revised-design receipt for a different approved revision before Git[39m[32m 5[2mms[22m[39m
+[31m     → promise resolved "{ …(2) }" instead of rejecting[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/adapters/projects-sessions/tracker-build-job-runner.test.ts[2m > [22mMOCK publishes revision-pinned comparison pictures alongside the revised canvas
+[31m[1mAssertionError[22m: expected [ { …(2) }, { kind: 'image', …(2) } ] to deeply equal ArrayContaining{…}[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- ArrayContaining [[39m
+[32m-   ObjectContaining {[39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "label": "Revised design canvas",[39m
+[2m      "url": "https://github.com/example/project/tree/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/designs/revised",[22m
+[2m    },[22m
+[32m-   ObjectContaining {[39m
+[31m+   {[39m
+[2m      "kind": "image",[22m
+[32m-     "url": "https://github.com/example/project/blob/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/designs/revised/compare.png",[39m
+[31m+     "label": "view.png",[39m
+[31m+     "url": "https://github.com/example/project/blob/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/designs/revised/view.png",[39m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/adapters/projects-sessions/tracker-build-job-runner.test.ts:[2m59:23[22m[39m
+    [90m 57| [39m [35mconst[39m f [33m=[39m [35mawait[39m [34mpublisherFixture[39m(approved)[33m;[39m
+    [90m 58| [39m const output = await publishTrackerBuildJob(job, f.receipt, f.cwd, si…
+    [90m 59| [39m [34mexpect[39m(output[33m.[39mlinks)[33m.[39m[34mtoEqual[39m(
+    [90m   | [39m                      [31m^[39m
+    [90m 60| [39m  expect[33m.[39m[34marrayContaining[39m([
+    [90m 61| [39m   expect[33m.[39m[34mobjectContaining[39m({
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/adapters/projects-sessions/tracker-build-job-runner.test.ts[2m > [22mMOCK rejects a revised-design receipt for a different approved revision before Git
+[31m[1mAssertionError[22m: promise resolved "{ …(2) }" instead of rejecting[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "links": [[39m
+[31m+     {[39m
+[31m+       "label": "Revised design canvas",[39m
+[31m+       "url": "https://github.com/example/project/tree/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/designs/revised",[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "kind": "image",[39m
+[31m+       "label": "view.png",[39m
+[31m+       "url": "https://github.com/example/project/blob/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/designs/revised/view.png",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[31m+   "pages": [[39m
+[31m+     {[39m
+[31m+       "name": "ExamplePage",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/adapters/projects-sessions/tracker-build-job-runner.test.ts:[2m83:68[22m[39m
+    [90m 81| [39mtest('MOCK rejects a revised-design receipt for a different approved r…
+    [90m 82| [39m [35mconst[39m f [33m=[39m [35mawait[39m [34mpublisherFixture[39m([32m'c'[39m[33m.[39m[34mrepeat[39m([34m40[39m))[33m;[39m
+    [90m 83| [39m await expect(publishTrackerBuildJob(job, f.receipt, f.cwd, signal)).r…
+    [90m   | [39m                                                                   [31m^[39m
+    [90m 84| [39m  [32m'approved design revision'[39m
+    [90m 85| [39m )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 17:54:30
+[2m   Duration [22m 4.50s[2m (transform 174ms, setup 173ms, collect 105ms, tests 18ms, environment 0ms, prepare 37ms)[22m
+
