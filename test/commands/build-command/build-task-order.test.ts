@@ -157,11 +157,19 @@ describe('bottom-up build order of a saved change plan', () => {
 		expect(pill.refusal).toBeUndefined();
 		expect(pill.tests).toBeUndefined();
 	});
+});
 
+describe('a saved change plan read from its committed run', () => {
 	test('the plan reader keeps the rows of the newest committed run', async () => {
 		const root = savedChangePlanRepo();
 		const plan = (await publishedBuildPlan(root, 'HubListsPage'))!;
 		rmSync(root, { recursive: true, force: true });
+		// Every reader of the plan sees the decisions on its parts: the lookup of base blobs too.
+		const pill = plan.shared.find((part) => part.name === 'Pill');
+		expect(pill).toMatchObject({
+			decision: 'adapt',
+			source: expect.stringMatching(/Pill\.svelte$/)
+		});
 		const parts = changeBuild(plan).parts;
 		expect(parts.map((part) => `${part.component} ${part.action}`)).toContain('Pill edit');
 		expect(parts.filter((part) => part.reused).map((part) => part.component)).toEqual([
