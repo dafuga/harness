@@ -6,37 +6,106 @@
 :root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
 </style>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="artboard-size" content="390x600">
-<title>HubSettingsHomePage: phone</title>
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x844">
+<title>Settings</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:390px;max-width:390px;overflow:hidden}
-body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);height:600px}
-.screen{width:390px;height:600px;padding:16px;background:var(--hx-color-background);overflow:hidden}
-.card{width:100%;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;padding:16px;display:flex;align-items:flex-start;gap:12px;min-height:44px}
-.icon{flex:0 0 24px;width:24px;height:24px;margin-top:2px}
-.icon .disc{fill:var(--hx-color-warning)}
-.icon .mark{fill:var(--hx-color-text)}
-.body{flex:1 1 auto;min-width:0}
-.msg{font-size:16px;line-height:24px;color:var(--hx-color-text);overflow-wrap:anywhere}
-.msg strong{font-weight:700}
-.tag{margin-top:8px;font-size:14px;line-height:20px;color:var(--hx-color-text-muted)}
+html,body{width:390px;height:844px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);-webkit-font-smoothing:antialiased}
+.screen{width:390px;height:844px;display:flex;flex-direction:column;background:var(--hx-color-background);overflow:hidden}
+.topbar{padding:20px 16px 14px;border-bottom:1px solid var(--hx-color-border);background:var(--hx-color-background)}
+.topbar h1{font-size:26px;line-height:32px;font-weight:700;letter-spacing:-0.01em;color:var(--hx-color-text)}
+.content{padding:16px;display:flex;flex-direction:column;gap:16px;flex:1;min-width:0}
+.account{display:flex;align-items:center;gap:12px;padding:12px 4px}
+.avatar{width:44px;height:44px;border-radius:22px;background:var(--hx-color-selected);color:var(--hx-color-text-supporting);display:flex;align-items:center;justify-content:center;flex:none}
+.avatar svg{width:22px;height:22px}
+.account-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.account-name{font-size:16px;line-height:22px;font-weight:600;color:var(--hx-color-text)}
+.account-provider{font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 16px;text-decoration:none;color:var(--hx-color-text);border-top:1px solid var(--hx-color-border)}
+.row:first-child{border-top:0}
+.row-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.row-title{font-size:16px;line-height:22px;font-weight:600;color:var(--hx-color-text)}
+.row-meta{font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.row svg{width:20px;height:20px;flex:none;color:var(--hx-color-text-muted)}
+.signout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:8px;padding:12px 16px;border-radius:12px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:16px;font-weight:600;line-height:22px;cursor:pointer}
+.signout svg{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<main class="screen">
-  <article class="card">
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle class="disc" cx="12" cy="12" r="11"/>
-      <rect class="mark" x="11" y="6.5" width="2" height="8" rx="1"/>
-      <circle class="mark" cx="12" cy="17.5" r="1.25"/>
-    </svg>
-    <div class="body">
-      <p class="msg"><strong>HubSettingsHomePage source not provided</strong> — No HubSettingsHomePage file was included. Send its source to get the content inventory.</p>
-      <p class="tag">(in: Missing source)</p>
-    </div>
-  </article>
-</main>
+<div class="screen">
+  <header class="topbar">
+    <h1>Settings</h1>
+  </header>
+
+  <main class="content">
+    <section class="account" aria-label="Account">
+      <div class="avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 21a8 8 0 0 1 16 0"/>
+        </svg>
+      </div>
+      <div class="account-text">
+        <p class="account-name" role="status">Daniel Fugere</p>
+        <p class="account-provider" role="status">Signed in with Google</p>
+      </div>
+    </section>
+
+    <nav class="card" aria-label="Settings destinations">
+      <a class="row" href="#projects">
+        <span class="row-text"><span class="row-title">Projects</span></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="row" href="#devices">
+        <span class="row-text">
+          <span class="row-title">Devices</span>
+          <span class="row-meta">3 paired</span>
+        </span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="row" href="#vault">
+        <span class="row-text">
+          <span class="row-title">Vault</span>
+          <span class="row-meta">2 requests waiting</span>
+        </span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="row" href="#needs-you-inbox">
+        <span class="row-text"><span class="row-title">Needs you inbox</span></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="row" href="#plans-and-schedule">
+        <span class="row-text"><span class="row-title">Plans and schedule</span></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="row" href="#agent-settings">
+        <span class="row-text"><span class="row-title">Agent settings</span></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <div class="row">
+        <span class="row-text">
+          <span class="row-title">Design options</span>
+          <span class="row-meta">3 designs</span>
+        </span>
+      </div>
+      <a class="row" href="#download-apps">
+        <span class="row-text"><span class="row-title">Download apps</span></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+    </nav>
+
+    <button class="signout" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <path d="M16 17l5-5-5-5"/>
+        <path d="M21 12H9"/>
+      </svg>
+      <span>Sign out</span>
+    </button>
+  </main>
+</div>
 </body>
 </html>
