@@ -1,0 +1,22 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-pixel/harness-snapshot-0545CG/source
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component
+PART TESTER PASS: Proof sidebar (6 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > the same sidebar judged as a plain component is only as tall as its content
+PART TESTER FAIL: Proof sidebar (2 failed checks on 6 rows)
+- proof-sidebar.png [picture 800x600] expected: the part 200x600 px, the size the design crop draws it (each side within 2px or 4%); seen: 200x108 px
+- proof-sidebar.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 87% without one, mostly within 185x600 px at 15,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ✓ test/commands/build-command/part-tester-layout.e2e.test.ts (2 tests) 2803ms
+   ✓ a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component  1584ms
+   ✓ a shared layout part in the tester > the same sidebar judged as a plain component is only as tall as its content  926ms
+ ✓ test/commands/build-command/build-layout-order.test.ts (4 tests) 33ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  23:03:24
+   Duration  12.53s (transform 753ms, setup 402ms, collect 2.05s, tests 2.84s, environment 0ms, prepare 128ms)
+
