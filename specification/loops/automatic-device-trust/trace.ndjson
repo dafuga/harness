@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T20:57:37.551Z","name":"automatic-device-trust","goal":"A new device signs in with Google, receives encrypted sync grants after a trusted device approves, and syncs without pairing codes.","template":"feature","templateLineage":["feature"]}

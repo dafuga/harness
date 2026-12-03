@@ -6,29 +6,129 @@ owner: null
 reviewedAt: null
 ---
 
-# Feature: Google Device Linking
+# Automatic device trust after Google sign-in
 
-## Overview
+Tracker item `0zrebk90nr`. Sign in with Google on a new Mac or iPhone. Harness
+automatically requests approval from every eligible trusted device on the
+account. Approve on one device using Face ID or Touch ID and the new device
+starts syncing. The normal path has no QR scanner, typed pairing code, or manual
+server settings. A trusted device is an active, approval-capable device on the
+signed [account device chain](sealed-account-sync.md).
 
-Devices link through one Google account and nothing else. There is no QR code, no pairing link, no typed code and no camera step. Every platform (Mac app, iPhone app, web Hub, Tracker/CLI) signs in with the same Google account, creates its own key pair on the device, and publishes only the public key to the account. A device trusts the other device keys that the account lists, subject to the sealed-data rule below. Private keys never leave the device that made them.
+## Request and approval
 
-This replaces the earlier QR **Pair a phone** design. The phone has no field for a pairing link, a code or any connection value, and the computer shows no QR code.
+1. Before the browser handoff, the native app creates a random device ID and
+   separate P-256 signing and HPKE recipient key pairs. Keep the private keys
+   in Secure Enclave and the handles in device-only Keychain storage. Reuse them
+   across a retried sign-in. The native app binds both public keys, the device ID,
+   a random request ID and the enrollment purpose to its PKCE-protected Google
+   handoff. The Google identity is the verified issuer and subject behind the
+   Hub's actor ID. Email and device names are display metadata.
+2. After the fresh handoff and proof of possession with the new signing key, the
+   identity authority issues a short-lived, purpose-specific signed assertion.
+   It binds the Google identity, audience, request ID, device ID and both exact
+   public keys and the registered account chain anchor. The approver checks it
+   against a pinned issuer key and its locally trusted anchor. The signer
+   takes its inputs from the completed handoff and device proof. The enrollment
+   relay and sync store have no access to the signing key or handoff capability,
+   and a sync bearer session cannot mint assertions. Review this separation
+   before selecting the issuer deployment. If it cannot be enforced, retain
+   existing enrollment until an independent binding is available.
+3. The broker queues the immutable request under the verified account for up to
+   ten minutes. It sends generic notifications to eligible devices and retains
+   the request for inbox polling or reconnect. The new app shows “Approve this
+   device on your iPhone or Mac.” The approval screen identifies the signed-in
+   account, request time and requesting platform and labels the requester-set
+   device name as such. The approval screen asks the user to proceed only if
+   they just signed in. Someone who controls the Google account can request
+   enrollment, so the trusted device must still approve the specific request.
+4. The approver verifies the assertion, request expiry, key encodings and current
+   signed chain head. It displays the verified request and checks that the same
+   request and chain head still apply after a fresh biometric confirmation.
+   Reuse the existing Vault broker inbox, native biometric gate and signed
+   decision flow (`yedhbr`). Give enrollment its own signed purpose and bind the
+   decision to the request digest, account, new keys, current chain head and
+   authorized scope and epoch list. A credential-release approval cannot
+   enroll a device. Cancelled biometrics leave the request pending.
+5. The approver signs the enrollment entry and wraps the permitted scope
+   keys with the existing HPKE sync grant format. The signed decision commits
+   to the new chain entry and the exact ciphertext bundle. Atomically compare
+   the expected chain head, commit the enrollment and grants, and consume the
+   request. The first valid terminal decision wins. A stale head requires
+   fresh review and approval. A lost response can fetch or idempotently retry
+   the committed response by request ID. A denial or expiry releases no grants.
+   Existing independent chain and grant writes are insufficient for enrollment.
+6. The new app fetches the result with proof of possession, verifies the exact
+   local request, validates the signed decision and chain back to its trusted
+   account anchor, and opens the HPKE grants in the native process. It validates
+   current scope and epoch commitments before persisting keys or enabling sync.
+   Pin the verified head and surface success only after an encrypted record is
+   fetched and read. The broker sees metadata, public keys and ciphertext.
 
-## Acceptance Criteria
+The identity authority is trusted to bind the account to the device from its
+Google handoff. Relay or storage compromise can still suppress or delay requests.
+A fresh grant requires a biometric decision by an authorized device. A known
+client rejects chain rollback against its pinned head. A new device validates the
+account anchor and the head bound to its approval. A later concurrent revocation
+can still be withheld from an isolated client until it learns a newer head.
 
-- Each platform signs in with Google, creates its key pair on first sign-in (Secure Enclave on iPhone, OS-encrypted storage on Mac, WebCrypto non-extractable key in the browser, a 0600 key file for Tracker/CLI), and publishes the public key and a device name to the account. Headless Tracker instances (the box, CI) sign in with the OAuth device code flow, which shows a short code and URL and needs no camera.
-- The account lists its devices: name, platform, public-key identity, last seen. A person can revoke any device from the Mac app, the iPhone app or the Hub Devices page. Revocation closes its sockets, denies new connections and, for sealed data, rotates the keys (see `sealed-account-sync.md`).
-- Phone access to a Mac needs no approval step beyond sign-in. Selecting an online Mac in the account list opens the connection. The client still proves possession of its device key and the one-time exchange verifier. The Hub binds each request to the authenticated session and the exact host, and ignores any caller-supplied owner. Signing in with another Google subject sees nothing.
-- When the Hub browser connects to a linked computer, a temporary network or relay failure while polling leaves the same pairing request pending. The browser checks again within the original 20-second window. Only approval permits a single exchange. Refusal, expiry, cancellation or an elapsed window ends the attempt.
-- Sealed data keys are never granted by sign-in alone. A device that signs in shows "Approve this device on your iPhone or Mac". An existing admin device compares the 6-digit code and approves with Face ID or Touch ID, then wraps the keys for the new key. The server only relays public keys and cannot add itself, so Cloudflare cannot read data by listing a key.
-- No surface offers a QR code, a camera scanner, a pairing link (`harnessremote://pair`) or a typed code. The Release iPhone app does not ask for camera access. Opening the app with an old pairing link pairs nothing.
-- Projects, the agents permission and its downgrade, revocation, and the rule that no change is replayed stay as they were.
+## Vault migration, revocation and recovery
 
-## Known Limits
+- Reuse existing Vault broker grants, connection pins and local biometric checks
+  as inputs to the migration. Bind each replacement broker connection or role to
+  the correct account, broker and device keys in the approved transcript. Grant
+  only the approved scope keys. Preserve the existing per-action policy for
+  passwords and OTPs and keep device signing and agreement keys local.
+- A trusted admin revokes a device with a signed chain entry. Block new requests,
+  grants, sync writes and live connections for that identity. Freeze writes on
+  affected scopes until new epochs with fresh data keys and grants for remaining
+  devices are committed. Previously downloaded plaintext stays readable by its
+  holder. The existing stable index key permits correlation of opaque object IDs.
+- Provision the account chain anchor through the existing verified Vault trust
+  during migration. A new empty account requires explicit, one-time bootstrap
+  and a recovery package before it can approve another device. Authorize bootstrap
+  through the identity authority with a durable account binding. An empty
+  response from the sync relay cannot authorize a second genesis.
+- If all trusted devices are lost, use the separately kept recovery secret and
+  encrypted recovery device from sealed sync, together with a recovery copy of
+  the pinned account anchor. Recover from an offline copy if the Vault is also
+  unavailable. Verify the chain and grants, enroll a fresh device, and revoke
+  lost devices and rotate affected epochs. If the recovery material is lost,
+  existing encrypted history cannot be recovered through Google. Any destructive
+  account reset requires separate approval.
+- Retire the Vault `PairingView` sheet, its “Pair a computer” action and its QR
+  scanner when Mac and iPhone can enroll and use Vault through the new path.
+  Preserve verified legacy pins while deployed versions migrate. Review remote
+  browser-viewer pairing separately because it grants remote-control access.
+  Google login and the existing host-access policy remain separate from sealed
+  key grants. Apply the same grant protocol to web and CLI in later slices.
+  A headless OAuth sign-in code authenticates Google and grants no device trust.
 
-- Google account compromise lets an attacker sign in and publish a key, but not read sealed data without approval from an existing device. Relay phone access to a Mac is gated only by the Google account, as before.
-- Devices that stay offline keep working with their existing keys; a revoked key is refused when the device next connects.
+## Implementation and proof
 
-## Future Enhancements
-
-- Passkey sign-in as a second factor for adding the first sealed device.
+1. Review this protocol with Chief of Staff, including the issuer boundary,
+   migration anchor and recovery path. Then add focused red/green PRs for
+   enrollment authentication and atomicity, native approvals and sync activation,
+   then Vault migration and the pairing UI removal.
+2. Extend the existing Hub sync route tests, Vault broker tests, native Vault
+   inbox fixture and Swift sealed interop checks. Cover same-account success,
+   cross-account denial, substituted keys, wrong purpose, expiry, biometric cancel,
+   concurrency, lost replies, revocation races, stale or forged chains, recovery,
+   and zero plaintext in transport and storage. Verify both native entry points
+   and that the old Vault QR action and scan route are unreachable in Release.
+3. A real native build, install and two-device approval is estimated at 15–30
+   minutes and zero incremental provider fees per run. Extend the native Vault
+   fixture and local Hub harness through their existing provider interfaces.
+   Use one test-build-only `--device-trust-fixture` switch for deterministic
+   identity, notifications, clock, and biometric fixtures. Use real crypto on
+   synthetic keys. Show MOCK in the UI and logs. Test that Release rejects the
+   switch and that fixtures open no real provider connections. The team updating
+   the Hub or Vault protocol refreshes fixtures and both-language vectors in the
+   same PR. Use fixture mode for tests, screenshots and mock video.
+4. After release approval, run one physical-device check with no provider spend.
+   Sign in on a clean new Mac with the authorized live Google account, confirm
+   the request appears
+   on trusted devices, approve on a trusted iPhone with Face ID, and read a
+   synthetic synced item on the Mac. Record installed versions, test revision and
+   the real sequence in the feature-delivery video without recording account
+   credentials, recovery material or key bytes.

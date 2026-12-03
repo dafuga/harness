@@ -90,35 +90,17 @@ grant signature.
 
 ## Enrollment, revocation, recovery
 
-1. A new app signs in with Google (or the device code flow on the box),
-   creates its two key pairs and a secret 32-byte nonce, and posts its public
-   keys with a commitment `SHA-256(label ‖ keys ‖ nonce)`. The request holds
-   no name.
-2. An existing admin device (normally the iPhone) shows "New sign-in" and
-   claims it with its device id and its own random nonce.
-3. The new device reveals its nonce; the approver checks the commitment.
-   Both screens show the same 6-digit code, `SHA-256("harness/sealed/v1/sas"
-‖ 0 ‖ request keys ‖ approver signing key ‖ both nonces)` mod 10^6.
-   Committing first means a server in the middle cannot grind keys to match.
-4. Daniel compares the codes and approves with Face ID or Touch ID. The
-   approver appends `enroll` and wraps a grant per scope for the new device.
-5. The new device checks the approver in the chain, verifies the chain to
-   genesis, pins its head, unwraps its grants and writes its own sealed
-   device name.
+[Automatic device trust](google-device-linking.md) defines the enrollment
+protocol, biometric approval, Vault migration and recovery. New native devices
+bind their public keys to a verified Google handoff and receive the scope keys
+only after a trusted device approves. The approval flow uses the existing HPKE
+grant format and replaces the commit/reveal code comparison.
 
-No QR code exists in any flow, and a QR code is not an optional shortcut. Devices link only
-through Google sign-in (see `google-device-linking.md`). Sign-in alone shows "Approve this
-device on your iPhone or Mac". Revoking appends `revoke`, then `rotate` for
-every scope that device held, with fresh grants for the remaining devices.
-Older epochs stay readable by remaining devices; re-sealing old data is
-optional later work.
-
-The genesis device also creates a recovery device that holds every scope.
-Its private keys are sealed with AES-256-GCM under `HKDF(recoverySecret,
-salt, "harness/sealed/v1/recovery")` and stored on the server as salt 16 ‖
-nonce 12 ‖ ciphertext. With every device lost, Daniel enters the recovery secret
-from the Credential Vault on a new device, which acts as the recovery device
-to enroll itself.
+Revoking appends `revoke`, then `rotate` for every scope that device held, with
+fresh grants for the remaining devices. Older epochs stay readable by remaining
+devices. The recovery device's private keys remain encrypted under
+`HKDF(recoverySecret, salt, "harness/sealed/v1/recovery")` as salt 16 ‖
+nonce 12 ‖ AES-GCM ciphertext. Its grants follow the same scope and epoch rules.
 
 ## Sealed formats (v1)
 
@@ -180,6 +162,11 @@ Scope ids, device ids and object ids are base64url (16, 16 and 32 bytes); envelo
 | `GET enroll`, `GET enroll/ID` | Pending requests, or one request with its steps; requests expire after 10 minutes                                                                                                   |
 | `POST enroll/ID`              | Appends a step (claim, reveal, approval) as a JSON object. At most 8 steps. Steps are opaque to the server                                                                          |
 | `GET live` (WebSocket)        | Upgrade to the account's `AccountSyncObject`                                                                                                                                        |
+
+The enrollment entries in this table describe the existing opaque relay API.
+[Automatic device trust](google-device-linking.md) requires an authenticated
+request and a single conditional commit for the result, signed chain entry and
+grants before the new flow can ship.
 
 Revisions are limited to 2^53 - 1. Live socket: the client sends `{"t":"subscribe","scopes":[...],
 "after":ring}`; the server answers `{"t":"subscribed","ring":n}` and then sends text
