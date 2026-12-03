@@ -68,6 +68,7 @@
 			"readTrackerSyncAuth",
 			"verifyTrackerLegacyFence",
 			"verifyTrackerDatabasePath",
+			"verifyTrackerJournalWritable",
 			"readPrivateText",
 			"readPrivateJson",
 			"TrackerNodeSessionTarget",
@@ -275,6 +276,11 @@
 				"required": true
 			},
 			{
+				"name": "verifyTrackerJournalWritable.path",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "readPrivateText.path",
 				"type": "string",
 				"required": true
@@ -470,6 +476,10 @@
 			},
 			{
 				"name": "verifyTrackerDatabasePath",
+				"type": "void"
+			},
+			{
+				"name": "verifyTrackerJournalWritable",
 				"type": "void"
 			},
 			{
@@ -970,6 +980,29 @@
 				"errors": [
 					{
 						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifyTrackerJournalWritable",
+				"inputs": [
+					{
+						"name": "verifyTrackerJournalWritable.path",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyTrackerJournalWritable",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerNodeStartupError",
 						"type": "thrown"
 					}
 				],

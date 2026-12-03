@@ -1,6 +1,6 @@
 import { proveTrackerLandingCli } from './support/trackerLandingCliFixture';
 import { proveTrackerTmuxRecovery, tmuxExecutable } from './support/trackerRecoveryFixture';
-import { existsSync, realpathSync, unlinkSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, realpathSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { once } from 'node:events';
 import { connect, createServer } from 'node:net';
@@ -140,6 +140,28 @@ test(
 );
 
 test('the hub CLI manages box jobs and a spoke is refused', proveTrackerJobCommands, 40_000);
+
+test('startup refuses a journal its owner cannot write instead of serving failed writes', async () => {
+	await withTempDir('hnt-', async (temporary) => {
+		const root = realpathSync(temporary);
+		trackerFixtureFiles(root);
+		const [api, sync] = await freeTrackerPorts(2);
+		const hub = writeTrackerFixture(root, {
+			...fixtureConfig(root, 'read-only-hub', api),
+			role: 'hub',
+			syncPort: sync
+		});
+		const first = await startTrackerFixture(hub);
+		await fixtureTrackerJson(hub, ['add', 'Journal initialized before it turns read-only']);
+		expect((await first.stop()).code).toBe(0);
+		chmodSync(hub.config.database, 0o400);
+		const journal = readFileSync(hub.config.database);
+		const result = await finishedTrackerProcess(hub, serveTrackerArgs(hub));
+		expect(result.code).toBe(1);
+		expect(result.stderr).toContain('writable');
+		expect(readFileSync(hub.config.database).equals(journal)).toBe(true);
+	});
+}, 25_000);
 
 async function verifyCompetingOwners(
 	root: string,
