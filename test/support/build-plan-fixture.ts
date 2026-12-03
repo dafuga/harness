@@ -118,8 +118,9 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  const meter=lines.find(s=>s.includes('|Send progress|')).split('|')[0];
  // A list whose add field lies between its heading and rows needs its pieces cut apart, when the command allows it.
  pick['Draft list']=r=>r.failed.some(f=>f.includes('Add a draft'))&&prompt.includes('set separate to true')?{tags:['h2','ol'],separate:true}:['h2','ol'];
- // A meter rejected for lacking its caption is picked again with the caption.
- pick['Send progress bar']=r=>r.failed.some(f=>f.includes('caption'))?{ids:[meter,id('small')]}:{ids:[meter]};
+ // A meter rejected for lacking its caption is picked again with the caption. At first the pretend model picks only its fill.
+ const fill=lines.find(s=>s.split('|')[1]===meter).split('|')[0];
+ pick['Send progress bar']=r=>r.failed.some(f=>f.includes('caption'))?{ids:[meter,id('small')]}:{ids:[fill]};
  // A card whose border is drawn by the wrapper around its link: the pretend model picks the link inside.
  pick['Draft card']=()=>({ids:[lines.find(s=>s.includes('|Open draft card|')).split('|')[0]]});
  // A pill of an icon and a label: the pretend model picks the label text alone, loose or in its own element.

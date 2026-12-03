@@ -165,10 +165,10 @@ export async function checkSeparatePieces(file: (name: string) => string) {
 	const last = prompts.find((p) => p.includes('"contains":["h2: Drafts","ol: Draft one"]'));
 	expect.soft(last).toBeDefined();
 	// The track and fill alone are the whole meter: no caption is added on a later try.
-	expect.soft(row('Send progress bar')).toMatchObject({
-		verdict: 'OK',
-		elementIds: [id('|Send progress|')],
-		priorFailures: []
-	});
+	const fill = inventory.find((line) => line.split('|')[1] === id('|Send progress|'))!;
+	const meter = { verdict: 'OK', elementIds: [fill.split('|')[0]], priorFailures: [] };
+	expect.soft(row('Send progress bar')).toMatchObject(meter);
+	// Picked by its fill, a shape inside a control drawn of plain shapes, it is cut as the whole 60 by 8 track.
+	expect.soft(await cropSize(file, visual, 'Send progress bar')).toEqual([60, 8]);
 	await checkSectionWrappers(file);
 }
