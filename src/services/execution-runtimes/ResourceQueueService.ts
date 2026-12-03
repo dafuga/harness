@@ -52,7 +52,7 @@ export class ResourceQueueService {
 			(!Number.isFinite(options.waitTimeoutMs) || options.waitTimeoutMs <= 0)
 		)
 			throw new ResourceQueueError('Invalid resource queue wait timeout');
-		const inherited = inheritedLeaseContext(
+		const inherited = await inheritedLeaseContext(
 			request,
 			{ ...env, HARNESS_RESOURCES_HOME: this.home },
 			this.queue
@@ -75,7 +75,8 @@ export class ResourceQueueService {
 		env: Record<string, string | undefined>
 	): Promise<string> {
 		const inherited = env.HARNESS_RESOURCE_LEASE;
-		const own = new ProcessIdentityAdapter().find(process.pid);
+		// Asked without holding the event loop: a synchronous command here loses other children.
+		const own = await new ProcessIdentityAdapter().read(process.pid);
 		const parent = inherited
 			? await this.parent(inherited, request, own.exists === undefined)
 			: undefined;

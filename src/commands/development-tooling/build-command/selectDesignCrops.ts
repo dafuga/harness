@@ -5,6 +5,7 @@ import { proposeDesignPlan } from './designPlanProposal';
 import { replaceCrop } from './designPlanPictures';
 import { elementBoxes, elementText } from './designCropCandidates';
 import { selectionFault, selectionPrompt, wrapperFault } from './designCropFacts';
+import { oneInstance, sharedPickFault } from './sharedPartCrop';
 import type { Context, Pass, Row } from './reviewDesignCrops.types';
 import type { Pick } from './selectDesignCrops.types';
 const selection = z.strictObject({
@@ -37,10 +38,35 @@ function sectionBoxes(c: Context, rows: Row[], picks: Pick[]) {
 		}
 	});
 }
+const shared = (row: Row) => row.file.startsWith('shared-');
+/** Each row's pick as it will be cut: a shared part picked in several places keeps one instance. */
+const settled = (c: Context, rows: Row[], items: (Pick & { name: string })[]): Pick[] =>
+	named(items, rows).map((item, i) =>
+		item && shared(rows[i]) ? { ...item, ids: oneInstance(c.elements, item) } : item
+	);
+/** Why a shared part's pick would show more than one instance of it, if it would. */
+const manyFault = (c: Context, row: Row, item: Pick) =>
+	shared(row) && item
+		? sharedPickFault(c.elements, { ...item, name: row.name }, c.board)
+		: undefined;
+/** Why code refuses each row's pick, if it does, and which rows keep their prior crop for it. */
+function pickFaults(c: Context, rows: Row[], picks: Pick[], last: boolean) {
+	const held = new Set<number>();
+	const sections = sectionBoxes(c, rows, picks);
+	const faults = picks.map((item, i) => {
+		const row = rows[i];
+		const fault = selectionFault(c.elements, row, item, last);
+		const wrapper = wrapperFault(c.elements, row, item?.ids, sections);
+		const many = manyFault(c, row, item);
+		if (fault?.hold || wrapper || many) held.add(i);
+		return [fault?.text, wrapper, many].filter(Boolean).join(' ') || undefined;
+	});
+	return { held, text: faults.filter(Boolean).join(' ') };
+}
 /** Asks a text model which rendered elements make up each part, then cuts exactly those boxes. */
 export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 	if (!rows.length) return;
-	const held = new Set<number>();
+	let held = new Set<number>();
 	const parts = rows.map((r) => ({
 		name: r.name,
 		description: r.description,
@@ -62,20 +88,12 @@ export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 		(r, last) => {
 			// The last model's answer is used row by row: an incomplete one must not discard the review.
 			if (!last) allNames(r.items, rows);
-			held.clear();
-			const picks = named(r.items, rows);
-			const sections = sectionBoxes(c, rows, picks);
-			const faults = picks.map((item, i) => {
-				const fault = selectionFault(c.elements, rows[i], item, last);
-				const wrapper = wrapperFault(c.elements, rows[i], item?.ids, sections);
-				if (fault?.hold || wrapper) held.add(i);
-				return [fault?.text, wrapper].filter(Boolean).join(' ') || undefined;
-			});
-			if (faults.some(Boolean) && !last)
-				throw new ExpectedCliError(faults.filter(Boolean).join(' '));
+			const faults = pickFaults(c, rows, settled(c, rows, r.items), last);
+			held = faults.held;
+			if (faults.text && !last) throw new ExpectedCliError(faults.text);
 		}
 	);
-	for (const [i, item] of named(answer.items, rows).entries()) {
+	for (const [i, item] of settled(c, rows, answer.items).entries()) {
 		// A row no model selected acceptably keeps its prior crop, which is judged again.
 		if (held.has(i) || !item) continue;
 		const row = rows[i];
