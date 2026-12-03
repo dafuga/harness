@@ -9,7 +9,18 @@
 		"maxComplexity": 10,
 		"maxClassesPerFile": 1
 	},
-	"ignore": [],
+	"ignore": [
+		{
+			"path": "src/built/",
+			"rule": "harness-source-structure",
+			"reason": "Pages and parts made by harness build live in one folder apart from hand-written Hub code; every other rule and limit still applies."
+		},
+		{
+			"path": "test/built/",
+			"rule": "harness-test-structure",
+			"reason": "Tests of harness build output mirror src/built/; every other rule still applies."
+		}
+	],
 	"cleanCode": {
 		"mode": "off",
 		"model": "jev-1.13.0",

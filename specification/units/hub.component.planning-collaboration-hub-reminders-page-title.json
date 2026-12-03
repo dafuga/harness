@@ -1,0 +1,66 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-reminders-page-title",
+	"uid": "u_7wiji6mysd",
+	"kind": "component",
+	"title": "HubRemindersPageTitle",
+	"responsibility": "Shows the Reminders page heading.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/built/components/planning-collaboration/HubRemindersPageTitle.svelte"
+		],
+		"symbols": ["HubRemindersPageTitle", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubRemindersPageTitle.title",
+				"type": "string",
+				"required": true,
+				"description": "The heading text."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubRemindersPageTitle",
+				"type": "markup",
+				"description": "The page heading."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-section-heading",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersPageTitle.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersPageTitle.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

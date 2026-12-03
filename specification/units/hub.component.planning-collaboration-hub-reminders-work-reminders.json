@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-reminders-work-reminders",
+	"uid": "u_sot4vec43o",
+	"kind": "component",
+	"title": "HubRemindersWorkReminders",
+	"responsibility": "Shows the Work reminders card: a heading with its count, then the reminder rows or an empty line.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/built/components/planning-collaboration/HubRemindersWorkReminders.svelte"
+		],
+		"symbols": ["HubRemindersWorkReminders", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubRemindersWorkReminders.heading",
+				"type": "string",
+				"required": true,
+				"description": "The card heading, such as Work."
+			},
+			{
+				"name": "HubRemindersWorkReminders.count",
+				"type": "string",
+				"required": true,
+				"description": "The count text beside the heading, such as \"7 · 2 due now\"."
+			},
+			{
+				"name": "HubRemindersWorkReminders.doneLabel",
+				"type": "string",
+				"required": true,
+				"description": "Accessible name of each row's Done button."
+			},
+			{
+				"name": "HubRemindersWorkReminders.snoozeLabel",
+				"type": "string",
+				"required": true,
+				"description": "Accessible name of each row's Snooze button."
+			},
+			{
+				"name": "HubRemindersWorkReminders.rows",
+				"type": "{\n\t\t\ttitle: string;\n\t\t\tdueLabel: string;\n\t\t\tsourceLabel?: string;\n\t\t\tshowActions?: boolean;\n\t\t\tonOpen?: (event: MouseEvent) => void;\n\t\t\tonDone?: (event: MouseEvent) => void;\n\t\t\tonSnooze?: (event: MouseEvent) => void;\n\t\t}[]",
+				"required": true,
+				"description": "One reminder row: its title, due label, optional source tag, whether Done and Snooze show, and the open, Done and Snooze click handlers."
+			},
+			{
+				"name": "HubRemindersWorkReminders.emptyText",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Shown instead of the list when there are no rows; without it an empty list is shown."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubRemindersWorkReminders",
+				"type": "markup",
+				"description": "The Work group card."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-reminder-group-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-reminder-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-section-heading",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersWorkReminders.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersWorkReminders.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
