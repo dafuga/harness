@@ -33,65 +33,66 @@ const actions = {
 const card = { column: 'progress', project: 'Atlas', row: catalogWorkProject.rows[0] };
 const chess = { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' };
 
-export function hubHomeSurfaceFixtures(
+const staticSurfaces: PreviewCases = {
+	'add-channel-dialog': {
+		open: true,
+		agentName: dad.name,
+		availableChannels: channels,
+		onSubmit: done,
+		onClose: noop
+	},
+	'add-tool-dialog': {
+		open: true,
+		agentName: dad.name,
+		followedSummary: 'Dad',
+		existingTools: ['imessage'],
+		onSubmit: done,
+		onClose: noop
+	},
+	'agent-card': { agent: dad, scope, onOpenChat: noop },
+	'agent-detail-page': {
+		agent: detail,
+		onBack: noop,
+		onOpenChat: noop,
+		onAddTool: noop,
+		onAddChannel: noop,
+		onRemoveChannel: done
+	},
+	'area-tag': { area: 'personal', scope },
+	'calendar-item-row': { item: week.selectedDayItems[0], scope, onComplete: done },
+	'calendar-page': {
+		entries: calendar,
+		now,
+		scope,
+		onCreateReminder: done,
+		onCompleteReminder: done
+	},
+	'calendar-phone': {
+		title: 'November 2026',
+		week,
+		scope,
+		onPick: noop,
+		onShift: noop,
+		onNewReminder: noop,
+		onComplete: done
+	},
+	'chess-board': { ...chess, caption: 'Start of the family chess game' },
+	'personal-agents-view': {
+		agents: [dad],
+		scope,
+		onOpenChat: noop,
+		onSelectDetail: noop,
+		onClearDetail: noop,
+		actions
+	}
+};
+
+function boardSurfaces(
 	view: HomeView,
-	draft: HomeOutgoingDraft,
 	send: SendHomeChat,
 	receipt: (id: string) => ReturnType<SendHomeChat>
 ): PreviewCases {
-	const task: HubReplyTask = {
-		id: draft.id,
-		area: 'work',
-		title: 'Confirm the delivery window',
-		agent: { id: 'atlas', label: 'Atlas' },
-		received: { from: 'Morgan', channel: 'Email', at: '10:00', text: 'Does Friday at noon work?' },
-		history: [{ at: '10:05', text: 'Atlas drafted the reply' }]
-	};
-	const replyPairs = [{ task, draft, area: task.area }];
 	return {
-		'add-channel-dialog': {
-			open: true,
-			agentName: dad.name,
-			availableChannels: channels,
-			onSubmit: done,
-			onClose: noop
-		},
-		'add-tool-dialog': {
-			open: true,
-			agentName: dad.name,
-			followedSummary: 'Dad',
-			existingTools: ['imessage'],
-			onSubmit: done,
-			onClose: noop
-		},
-		'agent-card': { agent: dad, scope, onOpenChat: noop },
-		'agent-detail-page': {
-			agent: detail,
-			onBack: noop,
-			onOpenChat: noop,
-			onAddTool: noop,
-			onAddChannel: noop,
-			onRemoveChannel: done
-		},
-		'area-tag': { area: 'personal', scope },
-		'calendar-item-row': { item: week.selectedDayItems[0], scope, onComplete: done },
-		'calendar-page': {
-			entries: calendar,
-			now,
-			scope,
-			onCreateReminder: done,
-			onCompleteReminder: done
-		},
-		'calendar-phone': {
-			title: 'November 2026',
-			week,
-			scope,
-			onPick: noop,
-			onShift: noop,
-			onNewReminder: noop,
-			onComplete: done
-		},
-		'chess-board': { ...chess, caption: 'Start of the family chess game' },
 		dock: { source, now, send, receipt },
 		'dock-chat': { agent: agents[0], asks, now, send, receipt },
 		'dock-list': { model: hubDockModel(source, now), now, pick: noop },
@@ -114,15 +115,26 @@ export function hubHomeSurfaceFixtures(
 				resources: { ramAvailableMB: 8192, ramTotalMB: 16384, cores: 8, loadOne: 2 }
 			},
 			close: noop
-		},
-		'personal-agents-view': {
-			agents: [dad],
-			scope,
-			onOpenChat: noop,
-			onSelectDetail: noop,
-			onClearDetail: noop,
-			actions
-		},
+		}
+	};
+}
+
+function replySurfaces(
+	view: HomeView,
+	draft: HomeOutgoingDraft,
+	send: SendHomeChat,
+	receipt: (id: string) => ReturnType<SendHomeChat>
+): PreviewCases {
+	const task: HubReplyTask = {
+		id: draft.id,
+		area: 'work',
+		title: 'Confirm the delivery window',
+		agent: { id: 'atlas', label: 'Atlas' },
+		received: { from: 'Morgan', channel: 'Email', at: '10:00', text: 'Does Friday at noon work?' },
+		history: [{ at: '10:05', text: 'Atlas drafted the reply' }]
+	};
+	const replyPairs = [{ task, draft, area: task.area }];
+	return {
 		'personal-board-view': {
 			view,
 			scope,
@@ -155,5 +167,18 @@ export function hubHomeSurfaceFixtures(
 		},
 		'reply-list-card': { task, draft, scope, open: noop, send: done },
 		'send-card': { draft, send: done, discard: done, edit: done }
+	};
+}
+
+export function hubHomeSurfaceFixtures(
+	view: HomeView,
+	draft: HomeOutgoingDraft,
+	send: SendHomeChat,
+	receipt: (id: string) => ReturnType<SendHomeChat>
+): PreviewCases {
+	return {
+		...staticSurfaces,
+		...boardSurfaces(view, send, receipt),
+		...replySurfaces(view, draft, send, receipt)
 	};
 }

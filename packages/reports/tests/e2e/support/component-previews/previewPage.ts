@@ -89,7 +89,9 @@ export async function readyPreview(page: Page, id: string, variant = '') {
 	const content = page.locator(`[data-preview-unit="${id}"]`);
 	await expect(content).toBeAttached();
 	if (['desktop.page.root', 'desktop.component.projects-sessions-desktop-home'].includes(id))
-		await expect(content.getByRole('list', { name: 'Project directory' })).toBeVisible();
+		await expect(content.getByRole('list', { name: 'Summary', exact: true })).toContainText(
+			'Needs you 1'
+		);
 	if (id === 'hub.component.projects-sessions-hub-home-dialogs')
 		await expect(content.getByRole('dialog', { name: 'Plans' })).toBeVisible();
 	if (id === 'hub.component.projects-sessions-hub-home-plan-detail')

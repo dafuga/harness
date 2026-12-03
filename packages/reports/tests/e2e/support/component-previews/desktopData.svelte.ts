@@ -45,17 +45,19 @@ const hosted = {
 	actor: { id: 'preview-person', name: 'Ada Morgan', email: 'ada@example.invalid' },
 	handoff: null
 };
+function ordersEntity(id: string): EntityDetail {
+	const orders = desktopData.entities.find((e) => e.id === ids.page)! as unknown as EntityDetail;
+	if (id !== 'desktop.component.entity-view') return orders;
+	return {
+		...orders,
+		verification: 'verified',
+		verificationNote: 'The recorded checks passed for this revision.'
+	};
+}
+
 export function createDesktopData(id: string) {
 	const workspace = createWorkspaceStore();
-	const orders = desktopData.entities.find((e) => e.id === ids.page)! as unknown as EntityDetail;
-	const entity: EntityDetail =
-		id === 'desktop.component.entity-view'
-			? {
-					...orders,
-					verification: 'verified',
-					verificationNote: 'The recorded checks passed for this revision.'
-				}
-			: orders;
+	const entity = ordersEntity(id);
 	const bridge = desktopBridge(entity);
 	configureWorkspace(workspace, entity, bridge, id);
 	const visualEntity = desktopData.entities.find(

@@ -53,14 +53,17 @@ export async function assertCatalogControls({
 		await expect(component.getByText('GPT 6.1', { exact: true })).toBeVisible();
 		await expect(component.getByText('Claude Opus 5.5', { exact: true })).toBeVisible();
 	}
-	if (unit.id === 'reports.component.harness-explorer-page-card') {
-		await expect(component.locator('article')).toHaveCSS('display', 'grid');
-		await expect(component.locator('img')).toHaveCSS('object-fit', 'contain');
-		await expect(component.locator('img')).toHaveAttribute('src', /synthetic-card-input\.svg$/);
-		await expect(
-			component.getByRole('link', { name: 'Open OrderCard', exact: true })
-		).toHaveAttribute('title', /Synthetic preview input/);
-	}
+	if (unit.id === 'reports.component.harness-explorer-page-card')
+		await assertRecordedPageCard(component);
+}
+
+async function assertRecordedPageCard(component: Locator) {
+	await expect(component.locator('article')).toHaveCSS('display', 'grid');
+	await expect(component.locator('img')).toHaveCSS('object-fit', 'contain');
+	await expect(component.locator('img')).toHaveAttribute('src', /synthetic-card-input\.svg$/);
+	await expect(
+		component.getByRole('link', { name: 'Open OrderCard', exact: true })
+	).toHaveAttribute('title', /Synthetic preview input/);
 }
 
 async function assertHostedAccountMenu(component: Locator, id: string, width: number) {

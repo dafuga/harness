@@ -71,6 +71,11 @@ export function previewFixture(id: string, variant = '') {
 		...desktopChooserCases,
 		'reports.component.accounts-access-device-list-row': { name: 'Harbor Mac', status: 'Online' },
 		'desktop.component.remote-connection': { workspace: desktop.workspace },
+		'desktop.component.projects-sessions-native-account-menu': {
+			surface: 'mac',
+			devices: noop,
+			signOut: noop
+		},
 		'desktop.component.projects-sessions-native-home-shell': {
 			environment: { kind: 'electron', local: true, trackerHome: catalogTrackerHomeSource }
 		}
