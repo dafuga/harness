@@ -57,17 +57,19 @@ function latestNotes(notes: { at: string; text: string }[]) {
 		.filter((note) => note.text);
 }
 
+function retestRow(row: HomeWorkRow, failedRetest: boolean): HomeWorkRow {
+	if (!failedRetest) return row;
+	return { ...row, title: homeText(`Failed retest · ${row.title}`, 200) ?? row.title };
+}
+
 function boardCard({ item, row }: HomeBoardWork): HomeBoardCard {
 	const notes = item.notes_log ?? [];
 	const pr = pullRequest(notes);
 	const failedRetest = latestFailedRetest(item);
-	const title = failedRetest
-		? (homeText(`Failed retest · ${row.title}`, 200) ?? row.title)
-		: row.title;
 	return {
 		column: homeBoardColumn(row),
 		project: homeText(item.project || item.agent, 200) ?? 'No project',
-		row: failedRetest ? { ...row, title } : row,
+		row: retestRow(row, failedRetest),
 		priority: priorities.find((priority) => priority === item.priority) ?? 'normal',
 		due: item.due ? new Date(item.due).toISOString() : null,
 		...(pr && { pr }),
