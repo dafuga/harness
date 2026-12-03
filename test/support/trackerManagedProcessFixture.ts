@@ -65,6 +65,10 @@ if (args.includes('if-shell') && args.at(-1).includes('send-keys')) {
 	process.exit(0);
 }
 if (args.includes('if-shell')) fs.rmSync(pane(target), { force: true });
+if (args.includes('list-panes') && args.at(-1) === '#{pane_dead}') {
+	const status = join(__dirname, 'tmux-pane-status');
+	process.stdout.write(fs.existsSync(status) ? fs.readFileSync(status, 'utf8') : '0\\n');
+}
 if (args.includes('list-panes') || args.includes('if-shell')) process.exit(0);
 if (args.includes('show-environment')) {
 	const override = join(__dirname, 'tmux-presence');

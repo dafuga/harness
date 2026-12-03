@@ -1,0 +1,71 @@
+{
+	"name": "tracker-stale-running-ggax0r",
+	"goal": "Reconcile an owned Tracker run within minutes when its tmux session and provider are both gone, and admit the pending Codex relaunch without duplicating live work.",
+	"createdAt": "2026-11-29T20:04:44.144Z",
+	"updatedAt": "2026-11-29T20:15:15.734Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:07:59.343Z",
+			"evidence": "MB2 #254 blocked the pinned Codex request while marked running. The installed scheduler subsequently recorded it abandoned. Reproduced the ownership marker surviving a provider exit in a retained tmux pane."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:08:01.036Z",
+			"evidence": "The managed launcher provider fixture covered startup evidence and exit sentinels, but did not make a previously running attempt lose its provider and tmux pane without an exit sentinel. Extend it to cover live, retained-dead, absent and unreadable pane evidence."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:10:22.483Z",
+			"evidence": "Committed regression 0430293fdc failed in the isolated Harness checkpoint with actual state live and expected state lost."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:10:23.940Z",
+			"evidence": "Probe the exact owned tmux session for live panes after verifying its attempt marker. A retained session with all panes dead now yields lost, and an unreadable pane inventory stays unknown."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:12:24.149Z",
+			"evidence": "The same committed test and command passed in the isolated Harness checkpoint at 53cdbff843. Mixed live/dead panes stay live, all dead are lost, unreadable stays unknown, and the absent session is lost."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:14:51.004Z",
+			"evidence": "siblings-e12a4a08-54fd-45e6-9024-ab4d9fde4d30.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:15:15.734Z",
+			"evidence": "MB2 local verification passed 14 tests across 7 launcher, scheduler and watchdog files at one worker. Scoped lint and formatting passed. A disposable tmux server confirmed that a retained pane reports dead while its ownership marker remains. There is no UI change. Exact affected shared checks are tracked separately for landing."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
