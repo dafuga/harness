@@ -4,12 +4,15 @@ import type { SheetBand, SheetPicture, SheetVerdict } from './buildSheet.types';
 /** The sheet's width and the width of each of its two picture columns, in CSS pixels. */
 export const sheetWidth = 1920;
 const column = 924;
-const shownLines = 2;
+const shownLines = 3;
+/** What a person compares first: the picture proof, then the look read from the artboard. */
+const firstChecks = ['picture', 'look'];
 const kinds = ['component', 'section', 'page'];
 
 const marks: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const escape = (text: string) => text.replace(/[&<>"]/g, (mark) => marks[mark]);
-const clip = (line: string) => (line.length > 260 ? line.slice(0, 257) + '...' : line);
+/** Two lines of the sheet hold about this many letters: a measured value is not cut before that. */
+const clip = (line: string) => (line.length > 420 ? line.slice(0, 417) + '...' : line);
 const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
@@ -26,23 +29,42 @@ function failureLine(failure: unknown): string {
 	return where ? `[${where}] ${what}` : what;
 }
 
+const fields = (value: unknown) =>
+	(value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+
+/** Failures in reading order: picture, look, a look that was not judged, then every other check. */
+function failureLines(failures: unknown[], unjudged: string[]): string[] {
+	const place = (failure: unknown) => {
+		const at = firstChecks.indexOf(text(fields(failure).check) ?? '');
+		return at < 0 ? firstChecks.length + 1 : at;
+	};
+	return [
+		...failures.map((failure) => ({ at: place(failure), line: failureLine(failure) })),
+		...unjudged.map((line) => ({ at: firstChecks.length, line }))
+	]
+		.sort((one, other) => one.at - other.at)
+		.map(({ line }) => line);
+}
+
 /**
  * Pure: what the sheet shows of a tester verdict file. Fields it does not know are ignored and
  * missing ones tolerated: the tester may say more, or less, than when this was written.
  */
 export function sheetVerdict(report: unknown): SheetVerdict {
-	const file = (report && typeof report === 'object' ? report : {}) as Record<string, unknown>;
+	const file = fields(report);
 	const verdict = file.verdict === 'pass' || file.verdict === 'fail' ? file.verdict : undefined;
 	const kind = text(file.kind);
+	const built = text(fields(file.picture).built);
 	const unjudged = list(file.notes).filter(
 		(note): note is string => typeof note === 'string' && /look not judged/i.test(note)
 	);
 	return {
 		...(verdict ? { verdict } : {}),
 		...(kind ? { kind } : {}),
-		lines: [...list(file.failures).map(failureLine), ...unjudged],
+		lines: failureLines(list(file.failures), unjudged),
 		unjudged: unjudged.length > 0,
-		screenshots: list(file.screenshots).filter((path) => typeof path === 'string')
+		screenshots: list(file.screenshots).filter((path) => typeof path === 'string'),
+		...(built ? { built } : {})
 	};
 }
 
@@ -109,13 +131,14 @@ function bandHtml(band: SheetBand) {
 
 function summary(bands: SheetBand[]) {
 	const count = (verdict?: string) => bands.filter((band) => band.verdict === verdict).length;
-	const unjudged = bands.filter((band) => band.unjudged).length;
+	// A verdict that fails an unjudged look is counted there; an older one passed it with a note.
+	const unjudged = bands.filter((band) => band.unjudged && band.verdict === 'pass').length;
 	const said = [
 		`${bands.length} part${bands.length === 1 ? '' : 's'}`,
 		`${count('pass')} pass`,
 		`${count('fail')} fail`,
 		`${count()} not tested`,
-		...(unjudged ? [`look not judged on ${unjudged}`] : [])
+		...(unjudged ? [`${unjudged} passed with look not judged`] : [])
 	];
 	return said.join(' · ');
 }
