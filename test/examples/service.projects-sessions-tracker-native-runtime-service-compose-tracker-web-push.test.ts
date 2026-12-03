@@ -2,17 +2,10 @@ import { test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { composeTrackerWebPush } from '../../src/services/projects-sessions/tracker-native-runtime-service/composeTrackerWebPush';
+import type { SenderOptions } from './service.projects-sessions-tracker-native-runtime-service-compose-tracker-web-push.test.types';
 
 const UNIT = 'service.projects-sessions-tracker-native-runtime-service-compose-tracker-web-push';
 const SYMBOL = 'composeTrackerWebPush';
-
-interface SenderOptions {
-	database: string;
-	fetch: unknown;
-	now: () => number;
-	asks: () => unknown[];
-	safety: { read: () => unknown; complete: (generation: string) => unknown };
-}
 
 const fakes = vi.hoisted(() => {
 	class FakeTrackerWebPushService {

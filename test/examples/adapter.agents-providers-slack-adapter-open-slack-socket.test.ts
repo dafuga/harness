@@ -2,12 +2,7 @@ import { afterEach, beforeEach, test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { openSlackSocket } from '../../src/adapters/agents-providers/slack-adapter/openSlackSocket';
-
-type FakeSocket = {
-	args: unknown[];
-	terminate: ReturnType<typeof vi.fn>;
-	on: ReturnType<typeof vi.fn>;
-};
+import type { FakeSocket } from './adapter.agents-providers-slack-adapter-open-slack-socket.test.types';
 
 const h = vi.hoisted(() => ({
 	sockets: [] as FakeSocket[],

@@ -3,7 +3,7 @@ import { proveTrackerTmuxRecovery, tmuxExecutable } from './support/trackerRecov
 import { chmodSync, existsSync, readFileSync, realpathSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { once } from 'node:events';
-import { connect, createServer } from 'node:net';
+import { createServer } from 'node:net';
 import { expect, test } from 'vitest';
 import { measureWorkload } from './support/measureWorkload';
 import { notificationSink, proveForegroundSync } from './support/trackerNodeAssertions';
@@ -19,8 +19,8 @@ import {
 	writeTrackerFence,
 	writeTrackerFixture
 } from './support/trackerNodeProcess';
-import type { TrackerNodeFixture } from './support/trackerNodeProcess.types';
 import { withTempDir } from './support/temporary';
+import { readSupervisorSocket, verifyCompetingOwners } from './support/trackerNodeOwnership';
 import { qualifyWatchdogInbox, seedSpokeRun } from './support/verifyCosDryRun';
 import { verifyTrackerRollback } from './support/verifyTrackerRollback';
 import { proveTrackerJobCommands } from './support/trackerBoxJobCli';
@@ -170,31 +170,6 @@ test('startup refuses a journal its owner cannot write instead of serving failed
 	});
 }, 25_000);
 
-async function verifyCompetingOwners(
-	root: string,
-	hub: TrackerNodeFixture,
-	api: number,
-	sync: number
-) {
-	const { id } = await fixtureTrackerJson(hub, ['add', 'Lease fixture survives native restart']);
-	await fixtureTrackerJson(hub, ['note', id, 'Native note visible after rollback']);
-	for (const collision of [
-		{ apiPort: hub.config.apiPort, syncPort: sync },
-		{ apiPort: api, syncPort: 'syncPort' in hub.config ? hub.config.syncPort : sync },
-		{ apiPort: api, syncPort: sync, database: hub.config.database }
-	]) {
-		const second = writeTrackerFixture(root, {
-			...fixtureConfig(root, 'other-hub', api),
-			role: 'hub',
-			...collision
-		});
-		expect((await finishedTrackerProcess(second, serveTrackerArgs(second))).code).toBe(1);
-	}
-	const status = await fixtureTrackerJson(hub, ['status']);
-	expect(status).toMatchObject({ node: 'fenced-hub', role: 'hub' });
-	return id;
-}
-
 test('the candidate claims the standalone supervisor socket and refuses a listening predecessor', async () => {
 	await withTempDir('hnt-', async (temporary) => {
 		const root = realpathSync(temporary);
@@ -225,20 +200,6 @@ test('the candidate claims the standalone supervisor socket and refuses a listen
 		expect(existsSync(socket)).toBe(false);
 	});
 }, 20_000);
-
-async function readSupervisorSocket(path: string): Promise<string> {
-	const socket = connect(path);
-	socket.setTimeout(4_000, () =>
-		socket.destroy(new Error('Synthetic supervisor socket timed out'))
-	);
-	try {
-		const chunks: Buffer[] = [];
-		for await (const chunk of socket) chunks.push(chunk);
-		return Buffer.concat(chunks).toString().trim();
-	} finally {
-		socket.destroy();
-	}
-}
 
 test.skipIf(process.platform !== 'darwin' || !tmuxExecutable)(
 	'relaunches a killed managed tmux session and flags after three failed recoveries',

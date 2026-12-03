@@ -1,5 +1,5 @@
 // @harness-uid u_blkstate01
-import type { TrackerBlockedState } from './trackerBlockedState.types';
+import type { TrackerBlockedState } from './isBlockedOnDaniel.types';
 
 /** A 6-10 char Tracker item ID (letters + digits) outside URLs and file paths. */
 const itemIdPattern = /(?<![\w/#.-])(?=[a-z]{0,9}\d)(?=\d{0,9}[a-z])[a-z0-9]{6,10}(?![\w-]|\.\w)/gi;

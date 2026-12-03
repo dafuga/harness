@@ -6,20 +6,13 @@ import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/t
 import type { TrackerHostStartRequest } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import type { trackerManagedHostLauncher as createLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
 import { trackerRouteBackend } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchPort';
-import {
-	fixtureDockerImage as image,
-	managedFixtureBindings
-} from '../../support/trackerManagedProcessFixture';
+import { managedFixtureBindings } from '../../support/trackerManagedProcessFixture';
 import {
 	verifyClaudeRefusals,
 	verifyUnusableWorktree
 } from '../../support/trackerClaudeStartupFixture';
-import {
-	managedTrackerTools,
-	verifyNativeInvocations,
-	verifySecretSafety,
-	verifyTrackerCliUpgrade
-} from '../../support/trackerNativeInvocationAssertions';
+import { managedTrackerTools } from '../../support/trackerNativeInvocationAssertions';
+import { verifyWorkerInvocations } from '../../support/trackerManagedWorkerInvocations';
 import { withTempRepo } from '../../support/temporary';
 import type { TemporaryRepo } from '../../support/temporary.types';
 import { measureWorkload } from '../../support/measureWorkload';
@@ -85,7 +78,7 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 		{ key: native.key, state: 'exited', exitCode: 0 }
 	]);
 	await restarted.start(docker, signal);
-	verifyWorkerInvocations(paths.profiles, trackerBinDirectory);
+	verifyWorkerInvocations(paths.profiles, trackerBinDirectory, client);
 	await verifyNativeLinux(
 		trackerManagedHostLauncher(managed, { client, platform: 'linux' }),
 		native
@@ -175,49 +168,4 @@ function launchInput(repo: string, runId: number, backend: 'native' | 'docker') 
 		queuedAt: Date.now() - 1000,
 		selection: { provider: 'codex', model: 'gpt-6.2-sol', intelligence: 'high' }
 	} satisfies TrackerHostStartRequest;
-}
-
-function verifyWorkerInvocations(
-	profiles: ReturnType<typeof managedFixtureBindings>['profiles'],
-	trackerBinDirectory: string
-) {
-	const read = (profile: string) =>
-		readFileSync(join(profile, 'invoked.ndjson'), 'utf8')
-			.trim()
-			.split('\n')
-			.map((line) => JSON.parse(line));
-	const docker = read(profiles.docker);
-	const native = read(profiles.native);
-	const claude = read(profiles.accountHome);
-	expect(docker).toHaveLength(1);
-	expect(native).toHaveLength(1);
-	expect(claude).toHaveLength(1);
-	verifySecretSafety(profiles, [docker[0].brief, native[0].brief, claude[0].brief]);
-	expect(docker[0]).toMatchObject({
-		argv: [
-			'task',
-			'orchestrate',
-			'--platform',
-			'linux',
-			'--tracker',
-			'abc123def4',
-			'--brief',
-			expect.stringContaining('/brief.md'),
-			'--model',
-			'gpt-6.2-sol',
-			'--intelligence',
-			'high'
-		],
-		image,
-		secret: false,
-		brief: expect.stringContaining('First run tracker done.')
-	});
-	expect(Buffer.byteLength(docker[0].brief)).toBeLessThan(16_000);
-	expect(docker[0].cwd).toMatch(/\/effects\/[a-f0-9]{64}\/worktree$/);
-	verifyNativeInvocations(native[0], claude[0], {
-		docker: docker[0],
-		accountHome: profiles.accountHome,
-		client
-	});
-	verifyTrackerCliUpgrade(trackerBinDirectory, profiles.native);
 }

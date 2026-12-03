@@ -1,6 +1,5 @@
 // @harness-uid u_r7qgepnoax
 import { nativeTrackerDraftRequest } from './nativeTrackerDraftRequest';
-import { nativeTrackerReviewRequest } from './nativeTrackerReviewRequest';
 import { parseArgs } from 'node:util';
 import { nativeTrackerRuleRequest } from './nativeTrackerRule';
 import { nativeTrackerTimedItemRequest } from './nativeTrackerTimedItemRequest';
@@ -22,6 +21,7 @@ import {
 import { nativeTrackerInspectionRequest } from './nativeTrackerInspectionRequest';
 import { nativeTrackerAgentRequest } from './nativeTrackerAgentRequest';
 import { nativeTrackerQuery as query, nativeTrackerRunRequest } from './nativeTrackerRunRequest';
+import { wordRequest } from './nativeTrackerWordRequest';
 
 const informationCommands = new Set(['inform', 'read']);
 export const nativeTrackerCommands = [
@@ -96,27 +96,6 @@ function digestQuery(values: Record<string, string | boolean | undefined>): stri
 	if (values.brief) params.set('brief', '1');
 	const suffix = params.toString();
 	return suffix ? `?${suffix}` : '';
-}
-
-/** Commands that take words, not item fields. */
-function wordRequest(
-	command: string,
-	words: string[],
-	values: Record<string, string | boolean | undefined>
-): NativeTrackerRequest | undefined {
-	if (command === 'reply') return replyRequest(words);
-	if (command !== 'review') return undefined;
-	return nativeTrackerReviewRequest(words, values.accept === true);
-}
-
-/** Answers one Hub message; the id carries its thread, so nothing else is needed. */
-function replyRequest([id, ...text]: string[]): NativeTrackerRequest {
-	if (!id || !text.length) throw new TypeError('usage: tracker reply <message id> <text...>');
-	return {
-		method: 'POST',
-		path: '/messages/' + encodeURIComponent(id) + '/reply',
-		body: { text: text.join(' ') }
-	};
 }
 
 function itemQuery(

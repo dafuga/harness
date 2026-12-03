@@ -6,6 +6,7 @@ import { trackerManagedToken } from '../../src/adapters/projects-sessions/tracke
 import { trackerRunSchema } from '../../src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { composeTrackerWorktreeReclaim } from '../../src/services/projects-sessions/tracker-native-runtime-service/composeTrackerWorktreeReclaim';
+import type { AttemptContext, AttemptOptions } from './trackerWorktreeFixture.types';
 
 const node = 'fixture-node';
 export const hour = 3_600_000;
@@ -99,20 +100,6 @@ function fixtureAttempt(
 	};
 }
 
-interface AttemptContext {
-	root: string;
-	state: string;
-	database: DatabaseSync;
-	runtime: TrackerNativeRuntimeService;
-	repositories: ReturnType<typeof fixtureRepositories>;
-}
-
-interface AttemptOptions {
-	itemStatus?: 'open' | 'done';
-	state?: string;
-	endedAt?: number;
-}
-
 function insertRun(
 	database: DatabaseSync,
 	{ id, itemId, state, endedAt }: { id: number; itemId: string; state: string; endedAt: number }
@@ -125,7 +112,7 @@ function insertRun(
 		.run(id, itemId, state, start, start, endedAt);
 }
 
-function fixtureRepositories(root: string) {
+export function fixtureRepositories(root: string) {
 	const git = (cwd: string, ...args: string[]) =>
 		execFileSync('/usr/bin/git', args, {
 			cwd,

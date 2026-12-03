@@ -35,11 +35,11 @@ import { stopManagedRun } from './trackerTmuxClose';
 import { trackerGeminiModelAvailable } from './trackerManagedGeminiCommand';
 import {
 	privateTrackerDirectory,
-	trackerClaudeAuthProblem,
 	trackerManagedProviderCommand,
 	trackerManagedProviderEnvironment,
 	validateManagedProfiles
 } from './trackerManagedProviderCommands';
+import { trackerClaudeAuthProblem } from './trackerClaudeAuth';
 
 export function trackerManagedHostLauncher(
 	config: TrackerManagedLaunchConfig,

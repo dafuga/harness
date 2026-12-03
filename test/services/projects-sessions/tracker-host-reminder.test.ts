@@ -22,15 +22,7 @@ async function proveHostReminders(root: string) {
 	const create = () => hostReminderRuntime(db, executable, () => now);
 	try {
 		const runtime = create();
-		runtime.store.appendLocal({
-			itemId: 'fixture123',
-			fields: {
-				title: 'Synthetic reminder',
-				kind: 'task',
-				status: 'open',
-				remind_at: new Date(wake).toISOString()
-			}
-		});
+		appendReminder(runtime, wake);
 		await verifyNeverAutoLaunch(runtime, 'fixture123', 'set');
 		await runtime.notifications?.tick();
 		expect(existsSync(receipts)).toBe(false);
@@ -66,6 +58,18 @@ async function proveHostReminders(root: string) {
 	} finally {
 		db.close();
 	}
+}
+
+function appendReminder(runtime: TrackerNativeRuntimeService, wake: number) {
+	runtime.store.appendLocal({
+		itemId: 'fixture123',
+		fields: {
+			title: 'Synthetic reminder',
+			kind: 'task',
+			status: 'open',
+			remind_at: new Date(wake).toISOString()
+		}
+	});
 }
 
 async function verifyAskFollowThrough(

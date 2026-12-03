@@ -2,6 +2,7 @@ import { basename } from 'node:path';
 import { runTrackerHostCommand } from '../../../adapters/projects-sessions/tracker-host-process-adapter/trackerHostCommand';
 import type { CosSessionIdentity, CosSessionProbe } from '../CosExitReceiptService.types';
 import { sanitizeCommandName } from './cosExitReceiptSanitize';
+import type { CosTmuxProbeOptions } from './cosTmuxProbe.types';
 
 const noServer =
 	/^(?:no server running on |no sessions|error connecting to .+ \(No such file or directory\))/i;
@@ -19,14 +20,6 @@ const probeFields = [
 	'pane_current_command'
 ];
 const probeFormat = probeFields.map((field) => `#{${field}}`).join('|');
-
-export interface CosTmuxProbeOptions {
-	tmux: string;
-	socket?: string;
-	sessionName?: string;
-	processNames?: readonly string[];
-	psExecutable?: string;
-}
 
 export function createCosTmuxProbe(options: CosTmuxProbeOptions) {
 	const socket = options.socket ?? 'default';

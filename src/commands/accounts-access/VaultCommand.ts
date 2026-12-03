@@ -7,8 +7,6 @@ import {
 } from '../../workflows/accounts-access/runVaultPassword';
 import type { VaultFillPasswordCliOptions, VaultNewPasswordCliOptions } from './VaultCommand.types';
 
-const printReceipt = (value: unknown) => console.log(JSON.stringify(value, null, 2));
-
 /** `harness vault`: generate, store and script-fill passwords without exposing secrets to models. */
 export class VaultCommand {
 	register(program: Command): void {
@@ -79,6 +77,10 @@ export class VaultCommand {
 			printReceipt(await runFillVaultPassword(toFillPasswordOptions(options)));
 		});
 	}
+}
+
+function printReceipt(value: unknown): void {
+	console.log(JSON.stringify(value, null, 2));
 }
 
 function addSharedVaultOptions(cmd: Command): Command {

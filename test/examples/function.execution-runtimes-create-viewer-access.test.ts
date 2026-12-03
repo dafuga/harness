@@ -1,11 +1,12 @@
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
-import { test, vi, type MockInstance } from 'vitest';
+import { test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import {
 	createViewerAccess,
 	viewerSessionMs
 } from '../../src/utils/execution-runtimes/createViewerAccess';
+import type { Fixture } from './function.execution-runtimes-create-viewer-access.test.types';
 
 const team = 'fixture';
 const audience = 'viewer-audience';
@@ -23,14 +24,6 @@ function record(state: string, cases: Parameters<typeof recordExampleCases>[1]) 
 		cases
 	);
 }
-
-type Fixture = {
-	verify: (assertion: string) => Promise<number | undefined>;
-	token: (overrides?: Record<string, unknown>, key?: CryptoKey) => Promise<string>;
-	fetch: MockInstance<typeof fetch>;
-	issued: number;
-	expire: number;
-};
 
 async function withFixture(run: (fixture: Fixture) => Promise<void>) {
 	const { privateKey, publicKey } = await generateKeyPair('RS256');

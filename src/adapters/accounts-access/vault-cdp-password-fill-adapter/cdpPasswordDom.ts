@@ -48,14 +48,6 @@ function resolvePasswordTargets(cfg) {
 }
 `;
 
-export interface DomPreflightInfo {
-	ok: boolean;
-	reason: string;
-	hostname: string;
-	count: number;
-	hasConfirm: boolean;
-}
-
 /** Builds a metadata-only JS expression that validates hostname and password fields (never reads values). */
 export function buildPreflightExpression(options: VaultCdpFillTarget): string {
 	const cfg = JSON.stringify({

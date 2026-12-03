@@ -9,6 +9,7 @@ import {
 } from '../../src/services/projects-sessions/tracker-host-supervisor-service/appendingTrackerChild';
 import { rotateSupervisedLog } from '../../src/services/projects-sessions/tracker-host-supervisor-service/rotateSupervisedLog';
 import type { TrackerHostSupervisorOptions } from '../../src/services/projects-sessions/TrackerHostSupervisorService.types';
+import type { Clock } from './service.projects-sessions-tracker-host-supervisor-service-maintain-tracker-host.test.types';
 
 vi.mock(
 	'../../src/services/projects-sessions/tracker-host-supervisor-service/appendingTrackerChild',
@@ -22,8 +23,6 @@ vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn() }));
 
 const unitId = 'service.projects-sessions-tracker-host-supervisor-service-maintain-tracker-host';
 const symbol = 'maintainTrackerHost';
-
-type Clock = { now: number };
 
 function record(state: string, cases: Parameters<typeof recordExampleCases>[1]): void {
 	recordExampleCases(

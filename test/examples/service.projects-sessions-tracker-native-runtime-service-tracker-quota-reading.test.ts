@@ -5,14 +5,10 @@ import { trackerQuotaRemaining } from '../../src/services/projects-sessions/trac
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { Case } from './service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading.test.types';
 
 const now = 1000000;
 const file = 'claude.json';
-
-type Case = { name: string; input: unknown } & (
-	| { output: unknown; error?: never }
-	| { error: unknown; output?: never }
-);
 
 /** Runs one reading in a fresh private directory and removes it afterwards. */
 function readWith(content: string, mode = 0o600, padTo?: number): number | null {

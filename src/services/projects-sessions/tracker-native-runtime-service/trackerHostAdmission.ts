@@ -1,5 +1,4 @@
 // @harness-uid u_bl6xl2h4a3
-import { statfsSync } from 'node:fs';
 import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trackerHostResourceHold';
 import type { HostConcurrencyService } from '../../execution-runtimes/HostConcurrencyService';
 import {
@@ -23,6 +22,7 @@ import type { TrackerOccupiedRun } from './trackerHostAdmission.types';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { trackerHostRamSlots, trackerHostResourceAdmission } from './trackerHostResourceAdmission';
 import { trackerRouteBackend } from './trackerHostLaunchPort';
+import { adapterDueDisk, dueDiskHold } from './trackerHostDueDisk';
 import {
 	trackerMachineRole,
 	trackerMacRole
@@ -183,52 +183,8 @@ export function occupiedHostRuns(store: TrackerPersistenceService): TrackerOccup
 		.all() as unknown as TrackerOccupiedRun[];
 }
 
-function trackerAdapterDiskHold(
-	path: string,
-	{ freePct, freeGB }: NonNullable<TrackerHostAdapterConfig['dueDisk']>
-): string | null {
-	try {
-		const fs = statfsSync(path);
-		const available = fs.bavail * fs.bsize;
-		const percent = (100 * fs.bavail) / fs.blocks;
-		if (!Number.isFinite(available) || !Number.isFinite(percent))
-			return 'Tracker adapter disk sample unavailable';
-		return available / 1e9 < freeGB || percent < freePct
-			? 'Tracker adapter due launch is held by its disk thresholds'
-			: null;
-	} catch {
-		return 'Tracker adapter disk sample unavailable';
-	}
-}
-
 function configuredLane(config: TrackerHostLaunchConfig, route: TrackerHostTarget): boolean {
 	if ('driver' in config) return true;
 	if (trackerRouteBackend(route) === 'docker') return !!config.managed.docker;
 	return !!config.managed.native && (route.platform === 'macos' || process.platform === 'linux');
-}
-
-function adapterDueDisk(
-	owner: string | null | undefined,
-	node: string,
-	adapter?: TrackerHostAdapterConfig
-) {
-	return owner === node ? adapter?.dueDisk : undefined;
-}
-
-function dueDiskHold(
-	source: string,
-	{
-		config,
-		route,
-		dueDisk
-	}: {
-		config: TrackerHostLaunchConfig;
-		route: TrackerHostTarget;
-		dueDisk: TrackerHostAdapterConfig['dueDisk'];
-	}
-) {
-	if (source !== 'due' || !dueDisk) return null;
-	const repoHold = trackerAdapterDiskHold('workdir' in route ? route.workdir : route.repo, dueDisk);
-	if (repoHold || 'driver' in config) return repoHold;
-	return trackerAdapterDiskHold(config.managed.stateDirectory, dueDisk);
 }

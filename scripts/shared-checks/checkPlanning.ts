@@ -27,6 +27,7 @@ import { treeChanges } from '../../src/services/reports-media/impact-service/tre
 import { unitTestCommand } from './checkUnitWorkers';
 import { changedStaticFiles } from './checkStaticFiles';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
+import { expansionReason, unresolvedImports } from './checkPlanGraph';
 
 const unitSmoke = 'test/resource-scripts.test.ts';
 const broadBrowser = new Set([
@@ -140,29 +141,6 @@ async function nativePlan(base: RevisionSide, head: RevisionSide, platform: Node
 			project: { before: await read(base), after: await read(head) }
 		},
 		platform
-	);
-}
-
-function unresolvedImports(side: RevisionSide): string[] {
-	// Endpoint and resource URLs can be satisfied outside the source tree.
-	return [...side.index.files.values()].flatMap(({ path, references }) =>
-		references.flatMap(({ via, uncertain }) =>
-			via !== 'http' && via !== 'url' && uncertain?.reason === 'unresolved-import'
-				? [`${path} → ${uncertain.detail}`]
-				: []
-		)
-	);
-}
-
-function expansionReason(impact: ImpactReport): string {
-	const causes = impact.uncertain.filter(
-		({ reason }) => reason !== 'unresolved-import' && reason !== 'non-literal-import'
-	);
-	return (
-		causes
-			.slice(0, 3)
-			.map(({ reason, node }) => `${reason}: ${node}`)
-			.join(', ') || 'Dependency graph widened test selection.'
 	);
 }
 

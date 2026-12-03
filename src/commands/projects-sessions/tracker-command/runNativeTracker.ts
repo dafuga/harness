@@ -1,5 +1,5 @@
 // @harness-uid u_r7qgepnoax
-import { renderNativeTrackerLaunch } from './formatNativeTrackerInspection';
+import { renderNativeTrackerLaunch } from './renderNativeTrackerLaunch';
 import { lstatSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -7,7 +7,6 @@ import { loadTrackerNodeConfig } from '../../../services/projects-sessions/track
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import { renderTrackerBackup } from './runLocalTrackerBackup';
 import { runLocalTrackerCommand } from './runLocalTrackerCommand';
-import { formatNativeTrackerItem } from './formatNativeTrackerItem';
 import { renderNativeTracker } from './renderNativeTracker';
 import { renderTrackerNotesPage } from './formatNativeTrackerNotes';
 import type {

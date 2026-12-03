@@ -44,8 +44,10 @@ class CloudflareIssuerTest(unittest.TestCase):
         if path == '/tokens/verify':
             return {'id': self.verify_id, 'status': 'active'}
         if path == '/tokens/permission_groups':
-            return [{'name': name, 'id': identifier, 'scopes': [scope], 'is_selectable': True}
-                    for name, (identifier, scope) in PERMISSIONS.items()]
+            return [
+                {'name': name, 'id': identifier, 'scopes': [scope], 'is_selectable': True}
+                for name, (identifier, scope) in PERMISSIONS.items()
+            ]
         if method == 'POST' and path == '/tokens':
             if self.unknown_create:
                 raise TimeoutError()
@@ -62,28 +64,34 @@ class CloudflareIssuerTest(unittest.TestCase):
     def issue_with(self, lane, use):
         from cloudflare_issuer import issue_with_issuer
 
-        return issue_with_issuer(lane, (self.call, self.listed), (self.directory, BOOTSTRAP_ID), use, NOW)
+        return issue_with_issuer((lane, NOW), (self.call, self.listed), (self.directory, BOOTSTRAP_ID), use)
+
+    def stored_in_vault(self, value):
+        self.events.append(('VAULT', 'stored'))
+        self.assertTrue(value == VALUE)
+        return 17
+
+    def assert_issued_and_revoked(self, lane, policy):
+        self.assertEqual(self.issue_with(lane, self.stored_in_vault), 17)
+        self.assertEqual(self.payload['name'], f'cloudflare-personal-{lane}-issuer')
+        self.assertEqual(self.payload['expires_on'], EXPIRES)
+        observed = {
+            resource: [group['id'] for group in rule['permission_groups']]
+            for rule in self.payload['policies'] for resource in rule['resources']
+        }
+        self.assertEqual(observed, policy)
+        expected = [('POST', '/tokens'), ('VAULT', 'stored'), ('DELETE', f'/tokens/{TOKEN_ID}')]
+        self.assertEqual(self.events[-3:], expected)
+        self.assertFalse(any(self.store.iterdir()))
 
     def test_scoped_issuer_is_used_and_revoked(self):
-        for lane, policy in (
+        cases = (
             ('r2', {ACCOUNT_RESOURCE: ['1' * 32, '2' * 32], BUCKET_RESOURCE: ['3' * 32]}),
             ('access', {ACCOUNT_RESOURCE: ['4' * 32, '5' * 32]}),
-        ):
+        )
+        for lane, policy in cases:
             with self.subTest(lane=lane):
-                def use(value):
-                    self.events.append(('VAULT', 'stored'))
-                    self.assertTrue(value == VALUE)
-                    return 17
-
-                self.assertEqual(self.issue_with(lane, use), 17)
-                self.assertEqual(self.payload['name'], f'cloudflare-personal-{lane}-issuer')
-                self.assertEqual(self.payload['expires_on'], EXPIRES)
-                observed = {resource: [group['id'] for group in rule['permission_groups']]
-                            for rule in self.payload['policies'] for resource in rule['resources']}
-                self.assertEqual(observed, policy)
-                self.assertEqual(self.events[-3:], [('POST', '/tokens'), ('VAULT', 'stored'),
-                                                    ('DELETE', f'/tokens/{TOKEN_ID}')])
-                self.assertFalse(any(self.store.iterdir()))
+                self.assert_issued_and_revoked(lane, policy)
 
     def test_failed_vault_store_revokes_and_unknown_revocation_blocks_retry(self):
         def vault_denied(_value):
