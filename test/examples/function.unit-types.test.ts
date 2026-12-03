@@ -15,26 +15,7 @@ import {
 	executionTargetSchema,
 	scenarioManifestSchema
 } from '../../src/core/development-tooling/unitTypes';
-
-const item = { name: ' accountId ', type: ' string ' };
-const scenario = {
-	schemaVersion: 1,
-	id: 'account-flow',
-	title: 'Account flow',
-	kind: 'headless',
-	units: ['function.unit-types'],
-	states: [{ id: 'valid-input', title: 'Valid input', coverage: 'required' }],
-	viewports: [],
-	tests: [
-		{
-			id: 'valid-input',
-			kind: 'unit',
-			runner: 'vitest',
-			target: 'test/examples/function.unit-types.test.ts'
-		}
-	],
-	evidence: []
-};
+import { item, scenario } from './function.unit-types.fixture';
 
 test('Contract items and source facts validate strictly', () => {
 	const accepted = contractItemSchema.parse(item);
