@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T04:26:48.463Z","name":"sbk6ze-part-compose","goal":"The shared part tester fails a built part that does not import and render every part the plan builds it from","template":"bug-fix","templateLineage":["bug-fix"]}

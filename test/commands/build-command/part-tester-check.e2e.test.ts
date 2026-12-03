@@ -83,6 +83,25 @@ describe('the shared tester run as a part task check', () => {
 		expect(await partTesterCheck([...argv, '--stem', 'bare'], workspace.root)).toBe(1);
 		expect(report('bare').failures[0].seen).toBe('no `example` export');
 	}, 120_000);
+
+	test('a part that draws its planned parts again inline cannot pass', async () => {
+		const folder = 'packages/hub/src/components/shared-primitives';
+		const planned = ['TickCheckbox', 'DragHandleButton', 'NewBadge'].map(
+			(name) => `${folder}/${name}.svelte`
+		);
+		const uses = planned.flatMap((child) => ['--uses', child]);
+		const composing = (stem: string) =>
+			report(stem).failures.filter((failure) => failure.check === 'compose');
+		// Every row of the inline copy is seen, so before this check it passed.
+		expect(await check('--stem', 'alone')).toBe(0);
+		expect(await check('--stem', 'inline', ...uses)).toBe(1);
+		expect(report('inline').verdict).toBe('fail');
+		expect(composing('inline').map((failure) => failure.row)).toEqual(planned);
+		// The fixture row that imports and renders all three has nothing to answer for here.
+		const row = ['--part', 'Item row', '--target', `${folder}/ItemRow.svelte`, '--rows', rows];
+		await partTesterCheck([...row, '--out', out, '--stem', 'composed', ...uses], workspace.root);
+		expect(composing('composed')).toEqual([]);
+	}, 120_000);
 });
 
 describe('a part the design draws inside a part that does not compose it', () => {

@@ -95,6 +95,19 @@ describe('a build with a design tree has one judge, fixed before any worker star
 			...['--out', judge.out, '--stem', 'shared-1']
 		]);
 	});
+
+	test('the tester is told which built parts a part must be made from', async () => {
+		const { task, run } = judged(everyPart);
+		await run();
+		const pill = 'packages/hub/src/components/shared-primitives/Pill.svelte';
+		const row = task('-list-row');
+		expect(row.check?.argv.slice(-2)).toEqual(['--uses', pill]);
+		expect(row.instructions).toContain(
+			`Import each of these files and render it where the design draws it; do not draw one again inline.\n- Pill: ${pill}`
+		);
+		expect(task('-pill').check?.argv).not.toContain('--uses');
+		expect(task('-pill').instructions).toContain('Composes: none');
+	});
 });
 
 describe('a part the design draws inside another part that does not compose it', () => {
