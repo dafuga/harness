@@ -3,15 +3,24 @@ import { join } from 'node:path';
 import { expect } from 'vitest';
 import { runHarness } from './cli';
 import { referenceProviders, seedReferences } from './design-reference-fixture';
+import type { Tried } from './design-reference-run.types';
 import type { TemporaryRepo } from './temporary.types';
 
-/** Each attempt as "stage model outcome", the model by its family name. */
-export const tried = (result: { attempts: { stage: string; model: string; outcome: string }[] }) =>
-	result.attempts.map((a) => [a.stage, a.model.split('-')[1], a.outcome].join(' '));
+/**
+ * Each model rung as "stage model outcome", the model by its family name; the outcome of a
+ * second try on the same rung follows the first after a comma.
+ */
+export function tried(result: { attempts: Tried[] }) {
+	const rungs: string[] = [];
+	for (const a of result.attempts)
+		if ((a.try ?? 1) > 1) rungs[rungs.length - 1] += ', ' + a.outcome;
+		else rungs.push([a.stage, a.model.split('-')[1], a.outcome].join(' '));
+	return rungs;
+}
 
-/** Why each attempt failed, in order; an attempt that passed has no reason. */
-export const reasons = (result: { attempts: { reason?: string }[] }) =>
-	result.attempts.map((attempt) => attempt.reason ?? '');
+/** Why the first try of each rung failed, in order; a try that passed has no reason. */
+export const reasons = (result: { attempts: Tried[] }) =>
+	result.attempts.filter((a) => (a.try ?? 1) === 1).map((a) => a.reason ?? '');
 
 /** The hashes of the pictures one model call of a run was sent. */
 export const sentImages = async (root: string, result: { run: string }, step: string) =>
@@ -34,9 +43,11 @@ export async function checkStyledCalls(
 	calls: Record<string, unknown>[]
 ) {
 	const old = await sentImages(root, result, 'step-content-1.json');
-	for (const [i, step] of ['step-desktop-1.json', 'step-phone-1.json'].entries()) {
-		expect(calls[1 + i * 2]).toMatchObject({ look: true, closely: false, inventory: true });
-		expect(calls[1 + i * 2]).toMatchObject({ images: ['image/jpeg'], source: false });
+	for (const layout of ['desktop', 'phone']) {
+		const first = calls.find((call) => call.layout === layout);
+		const step = 'step-' + layout + '-1.json';
+		expect(first).toMatchObject({ look: true, closely: false, inventory: true });
+		expect(first).toMatchObject({ images: ['image/jpeg'], source: false });
 		expect(await sentImages(root, result, step)).toHaveLength(1);
 		expect(await sentImages(root, result, step)).not.toEqual(old);
 	}
@@ -89,6 +100,17 @@ export async function seedOldScreen(root: string) {
 		'<!-- quota-source-marker --><h2>Quota for this week</h2><button>Raise limit</button>\n'
 	);
 	return ['--content', picture, '--content', source];
+}
+
+/** A screen known from its source alone: every text it shows is filled from data. */
+export async function seedTemplateSource(root: string) {
+	const source = join('refs', 'ComputerDetail.svelte');
+	await mkdir(join(root, 'refs'), { recursive: true });
+	await writeFile(
+		join(root, source),
+		'<!-- computer-source-marker --><h2>{computer.name}</h2><p>CPU {cpu}% / {cpuTarget}% target</p><p>{plan.title}</p><button>Stop session</button>\n'
+	);
+	return ['--content', source];
 }
 
 /**

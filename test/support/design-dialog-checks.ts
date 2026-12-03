@@ -4,6 +4,7 @@ import { expect } from 'vitest';
 import { seedReferences } from './design-reference-fixture';
 import {
 	designPage,
+	reasons,
 	refusals,
 	seedOldScreen,
 	seedSavedDesign,
@@ -35,11 +36,11 @@ async function overSavedPage(repo: TemporaryRepo) {
 	const { result } = await designPage(root, 'TasksQuotaDialog', content);
 	expect(tried(result)).toEqual([
 		'content haiku passed',
-		'desktop sonnet check failed',
+		'desktop sonnet check failed, check failed',
 		'desktop opus passed',
 		'phone haiku passed'
 	]);
-	expect(result.attempts[1].reason).toContain('page behind the dialog shows through only 0%');
+	expect(reasons(result)[1]).toContain('page behind the dialog shows through only 0%');
 	expect(result.behind).toMatchObject({ page: 'HubTasksPage', saved: savedDesktop });
 	expect(result.behind.shown.desktop).toBeGreaterThan(0.5);
 	// The scrim over the approved page does not count against the look.
@@ -88,15 +89,15 @@ async function overDrawnPage({ root }: TemporaryRepo) {
 	const { result } = await designPage(root, 'WorkbenchSwitcherDialog', args);
 	expect(tried(result)).toEqual([
 		'content haiku passed',
-		'desktop sonnet check failed',
+		'desktop sonnet check failed, check failed',
 		'desktop opus passed',
-		'phone haiku check failed',
+		'phone haiku check failed, check failed',
 		'phone sonnet passed'
 	]);
-	expect(result.attempts[1].reason).toContain(
+	expect(reasons(result)[1]).toContain(
 		'the page behind the dialog is empty: it lacks 2 of 2 texts of Workbench: "Open files"; "Run history"'
 	);
-	expect(result.attempts[3].reason).toContain('a dimmed area covers');
+	expect(reasons(result)[3]).toContain('a dimmed area covers');
 	expect(result.behind).toMatchObject({ page: 'Workbench' });
 	expect(result.behind.saved).toBeUndefined();
 	expect(result.behind.shown.desktop).toBeGreaterThan(0.5);
