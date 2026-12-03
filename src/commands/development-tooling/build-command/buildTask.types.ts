@@ -1,10 +1,14 @@
 // @harness-uid u_kw7hf3onif
 export interface PlanPart {
+	id?: string;
+	layoutRole?: string;
+	kind?: string;
 	name: string;
 	description: string;
 	usedBy: string[];
 	image?: string | null;
 	decision?: string;
+	source?: string | null;
 	status?: string;
 }
 
@@ -15,6 +19,7 @@ export interface PublishedPlan {
 	designRevision: string;
 	approvalItem: string;
 	artboards: string[];
+	layout?: PlanPart[];
 	main: PlanPart[];
 	shared: PlanPart[];
 	data: PlanPart[];
@@ -35,7 +40,7 @@ export interface TaskBuildStage {
 	cause?: BuildCause;
 }
 
-export type BuildPartKind = 'component' | 'section' | 'page';
+export type BuildPartKind = 'layout' | 'component' | 'section' | 'page';
 
 /** One planned part, built as its own module task from its own contract. */
 export interface BuildPart {

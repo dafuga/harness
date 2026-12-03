@@ -2,6 +2,7 @@
 import type { designResult } from './generateDesignPlan';
 import { table } from './buildOutput';
 import type { ChangePlan } from './planChange.types';
+import type { PlannedLayout } from './layoutParts.types';
 
 const fileName = (path: string) =>
 	path
@@ -38,13 +39,45 @@ function changeTables({ rows }: ChangePlan) {
 		)
 	];
 }
+function layoutTable(
+	layouts: Pick<
+		PlannedLayout,
+		'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image'
+	>[],
+	image: (file: string) => string
+) {
+	if (!layouts.length) return [];
+	return [
+		'Layout components',
+		table(
+			['Part', 'ID', 'What it does', 'Used by', 'Decision', 'Existing match', 'Image'],
+			layouts.map((l) => [
+				l.name,
+				l.id,
+				l.description,
+				l.usedBy.join(', '),
+				l.decision,
+				l.designMatch ?? '—',
+				image(l.image)
+			])
+		),
+		''
+	];
+}
 export function formatDesignOnlyPlan(
-	plan: ReturnType<typeof designResult> & { change?: ChangePlan },
+	plan: ReturnType<typeof designResult> & {
+		layout?: Pick<
+			PlannedLayout,
+			'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image'
+		>[];
+		change?: ChangePlan;
+	},
 	localLinks = false
 ) {
 	const image = (file: string) =>
 		'[View](' + (localLinks ? './' : plan.imageFolder + '/') + file + ')';
 	return [
+		...layoutTable(plan.layout ?? [], image),
 		'Main page components',
 		table(
 			['Part', 'What it does', 'Used by', 'Image'],
