@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
@@ -14,6 +15,7 @@ const fixedRows = () =>
 		look?: string;
 		viewport?: object;
 		moved?: object[];
+		read?: object;
 		parts: {
 			part: string;
 			picture?: string;
@@ -75,6 +77,41 @@ describe('the guard of the look facts', () => {
 		expect(card.box).toMatchObject({ x: 287, y: 40 });
 		expect(card.rows.filter((row) => row.look)).toHaveLength(7);
 		expect(card).toMatchObject({ surfaces: [{ id: 'e1' }] });
+		// The rows are stamped with what was read: the approved artboard, the size, the elements.
+		const show = ['rev-parse', 'HEAD:designs/lists/ListDesktop.html'];
+		const blob = String(execFileSync('git', show, { cwd: workspace.root })).trim();
+		const viewport = { width: 1000, height: 700 };
+		expect(fixed.read).toEqual({ blob, viewport, elements: 9 });
+		// A render saved from another version of the design proves nothing of the approved one.
+		const record = join(workspace.root, realPlanFolder, 'artboard-render.json');
+		const other = 'ab'.repeat(20);
+		writeFileSync(record, JSON.stringify({ html: 'artboard-0.html', blob: other, viewport }));
+		await expect(
+			fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs })
+		).rejects.toThrow(
+			`The plan was made from another version of the design: its saved render is of artboard abababab, the approved one is ${blob.slice(0, 8)}. No part can be judged against the design, so no part work was started. Re-plan the page (harness plan page HubListDetailPage) and build again.`
+		);
+	}, 120_000);
+});
+
+describe('the guard of the design pictures', () => {
+	afterEach(() => workspace?.remove());
+
+	test('a part without its design picture stops the build before any part work', async () => {
+		// Daniel: "not judged = fail, never pass". No crop to hold a built part against, no worker.
+		workspace = await partTesterWorkspace();
+		const plan = await planLookArtboard(workspace.root);
+		unlinkSync(join(workspace.root, realPlanFolder, 'done-ends.png'));
+		const bare = {
+			...plan,
+			main: plan.main.map((part, at) => (at ? { ...part, image: null } : part))
+		};
+		await expect(
+			fixBuildJudge(workspace.root, bare, { ...env(), LD_LIBRARY_PATH: libs })
+		).rejects.toThrow(
+			'The plan holds no design picture for 2 of 3 parts of HubListDetailPage (Done card, Done ends): its rows name no crop, or the plan folder does not hold the file. A part without its design picture can never be proven, so no part work was started. Re-plan the page (harness plan page HubListDetailPage) and build again.'
+		);
+		expect(existsSync(join(workspace.root, rows))).toBe(false);
 	}, 120_000);
 });
 
@@ -141,12 +178,13 @@ describe('the picture facts of a build, fixed with the rows', () => {
 		Object.assign(card, { image: 'main-0.png' });
 		Object.assign(ends, { image: 'shared-0.png' });
 		writeFileSync(join(workspace.root, realPlanFolder, 'main-0.png'), 'the crop of the card');
+		writeFileSync(join(workspace.root, realPlanFolder, 'shared-0.png'), 'the crop of the ends');
 		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
 		const fixed = fixedRows();
 		// The fixture artboard declares 800x600.
 		expect(fixed.viewport).toEqual({ width: 800, height: 600 });
 		expect(named(fixed, card.name).picture).toBe('main-0.png');
-		// A crop the plan names but its folder does not hold is not fixed: nothing to hold against.
-		expect(named(fixed, ends.name).picture).toBeUndefined();
+		// A crop the plan names but its folder does not hold stops the build: see the guard above.
+		expect(named(fixed, ends.name).picture).toBe('shared-0.png');
 	}, 120_000);
 });

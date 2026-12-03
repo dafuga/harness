@@ -6,7 +6,8 @@ import { partTesterCheck } from '../../../src/commands/development-tooling/build
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import { icons, reminderSheet } from './partIconFixture';
 import { planLookArtboard } from './partLookFixture';
-import { fixtureCheckArgv, partTesterWorkspace, realPlanFolder } from './partTesterFixture';
+import { dropPictures, fixtureCheckArgv } from './partTesterFixture';
+import { partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 
 const rows = `${realPlanFolder}/part-rows.json`;
 const part = ['Reminder card', 'shared-primitives/ReminderCard.svelte', 'section'];
@@ -52,6 +53,8 @@ beforeAll(async () => {
 		entry === named('Reminder card') ? { ...entry, phone } : entry
 	);
 	writeFileSync(join(workspace.root, rows), JSON.stringify({ ...fixed, parts }));
+	// The card is no pixel copy of the small artboard: its picture is proven in the picture tests.
+	dropPictures(workspace.root);
 }, 240_000);
 afterAll(() => workspace?.remove());
 
