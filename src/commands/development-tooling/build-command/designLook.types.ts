@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { MovedElement } from './buildPartRows.types';
 import type { ElementLook } from './part-tester/partLook.types';
+import type { StyleFacts } from './part-tester/partStyle.types';
 
 /** How the approved artboard draws each plan element, by element id. */
 export type ElementLooks = Map<string, ElementLook>;
@@ -13,6 +14,12 @@ export type MovedElements = ReadonlyMap<string, MovedElement>;
  * approved artboard could not be read at all.
  */
 export type DesignLooks = { looks: ElementLooks; moved: MovedElement[] } | { reason: string };
+
+/** The in-page functions that read an approved artboard: every element's look, and its style. */
+export interface DesignReader {
+	designLooks(): ElementLook[];
+	designStyles(): (StyleFacts | null)[];
+}
 
 /** The render a plan measured its elements in: the exact markup, at the exact size. */
 export interface SavedRender {

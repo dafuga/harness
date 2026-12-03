@@ -1,0 +1,50 @@
+// @harness-uid u_kw7hf3onif
+import type { StyleBorder, StyleEdge, StyleFacts, StyleSide } from './partStyle.types';
+
+const sides: StyleSide[] = ['top', 'right', 'bottom', 'left'];
+const px = (value: number) => `${value}px`;
+
+/** Pure: a border as its drawn sides; one edge stands for all four. */
+export function borderSides(border?: StyleBorder): Partial<Record<StyleSide, StyleEdge>> {
+	if (!border) return {};
+	if (!('width' in border)) return border;
+	return Object.fromEntries(sides.map((side) => [side, border]));
+}
+
+const edgeWords = (edge: StyleEdge) => `${px(edge.width)} ${edge.line} ${edge.colour}`;
+
+/** Pure: a border in words: `border 1px solid rgb(...)`, each side alone when they differ, or none. */
+export function borderWords(border?: StyleBorder): string {
+	if (!border) return 'no border';
+	if ('width' in border) return `border ${edgeWords(border)}`;
+	const drawn = sides.flatMap((side) => (border[side] ? [[side, border[side]] as const] : []));
+	return drawn.map(([side, edge]) => `border-${side} ${edgeWords(edge)}`).join(', ');
+}
+
+/** Pure: a corner radius in words. */
+export const radiusWords = (radius?: number | 'pill') =>
+	radius === undefined ? 'square corners' : `radius ${radius === 'pill' ? 'pill' : px(radius)}`;
+
+/** Pure: padding in words, in the order of the CSS shorthand. */
+export const paddingWords = (padding?: number[]) =>
+	padding?.some(Boolean) ? `padding ${padding.map(px).join(' ')}` : 'no padding';
+
+/** Pure: a weight as the class a person tells apart: bold from 600, regular below. */
+export const weightWords = (weight: number) => (weight >= 600 ? 'bold' : 'regular');
+
+/** Pure: everything an element draws, in one line of plain words, its box first. */
+export function styleWords(style: StyleFacts): string {
+	const { width, height, background, border, colour, fontSize, fontWeight } = style;
+	const painted = width !== undefined;
+	const text = [colour, fontSize && px(fontSize), fontWeight && weightWords(fontWeight)];
+	return [
+		painted && `${width}x${height}px`,
+		background && `background ${background}`,
+		border && borderWords(border),
+		painted && radiusWords(style.radius),
+		style.padding && paddingWords(style.padding),
+		colour && `text ${text.filter(Boolean).join(' ')}`
+	]
+		.filter(Boolean)
+		.join(', ');
+}

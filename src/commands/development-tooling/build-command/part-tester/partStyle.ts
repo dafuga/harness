@@ -1,0 +1,134 @@
+// @harness-uid u_kw7hf3onif
+import { closeBoxes, colourParts, shownBox, textHolder } from './partLook';
+import { ownText, textSize } from './partShape';
+import type { StyleBorder, StyleEdge, StyleFacts, StyleSide } from './partStyle.types';
+
+/* global document, getComputedStyle */
+/*
+ * In-page functions, like partLook. One reading serves both sides: the approved artboard at the
+ * contract stage and the built part in the tester, so a style is never judged against a
+ * differently measured one.
+ */
+
+const sides: StyleSide[] = ['top', 'right', 'bottom', 'left'];
+const corners = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
+const tenth = (value: string) => Math.round(parseFloat(value) * 10) / 10 || 0;
+const tidy = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
+
+/** A colour as a person sees it once it lies on white. */
+const onWhite = ([red, green, blue, alpha]: number[]) =>
+	`rgb(${[red, green, blue].map((part) => Math.round(part * alpha + 255 * (1 - alpha))).join(',')})`;
+
+/** The sides of a border a person sees, as one edge when all four are drawn alike. */
+function borderOf(style: CSSStyleDeclaration): StyleBorder | undefined {
+	const drawn = sides.flatMap((side): [StyleSide, StyleEdge][] => {
+		const line = style.getPropertyValue(`border-${side}-style`);
+		const width = tenth(style.getPropertyValue(`border-${side}-width`));
+		const colour = colourParts(style.getPropertyValue(`border-${side}-color`));
+		if (/none|hidden/.test(line) || width <= 0 || colour[3] < 0.1) return [];
+		return [[side, { width, line, colour: onWhite(colour) }]];
+	});
+	if (!drawn.length) return undefined;
+	const first = drawn[0][1];
+	const alike = drawn.every(([, edge]) => JSON.stringify(edge) === JSON.stringify(first));
+	return drawn.length === 4 && alike ? first : Object.fromEntries(drawn);
+}
+
+/** The largest corner radius in pixels, or 'pill' when every corner is half the height or more. */
+function radiusOf(style: CSSStyleDeclaration, width: number, height: number) {
+	const radii = corners.map((corner) => {
+		const [value] = style.getPropertyValue(`border-${corner}-radius`).split(' ');
+		const share = (parseFloat(value) / 100) * Math.min(width, height);
+		return (value.endsWith('%') ? share : parseFloat(value)) || 0;
+	});
+	if (Math.max(...radii) < 0.5) return undefined;
+	return Math.min(...radii) >= height / 2 ? 'pill' : Math.round(Math.max(...radii) * 10) / 10;
+}
+
+/** The box an element paints: its size, background, border, corners and padding; none when it paints none. */
+function boxFacts(el: Element): StyleFacts {
+	const style = getComputedStyle(el);
+	const { width, height } = el.getBoundingClientRect();
+	const fill = colourParts(style.backgroundColor);
+	const plain = style.backgroundImage === 'none' && fill[3] >= 0.02;
+	const border = borderOf(style);
+	if ((!plain && !border) || width < 1 || height < 1) return {};
+	const radius = radiusOf(style, width, height);
+	const padding = sides.map((side) => Math.round(tenth(style.getPropertyValue(`padding-${side}`))));
+	return {
+		...{ width: Math.round(width), height: Math.round(height) },
+		...(plain ? { background: onWhite(fill) } : {}),
+		...(border ? { border } : {}),
+		...(radius ? { radius } : {}),
+		...(padding.some(Boolean) ? { padding } : {})
+	};
+}
+
+/** How an element draws text: its colour on white, its size and its weight. */
+function textFacts(el: Element): StyleFacts {
+	const style = getComputedStyle(el);
+	const weight = Number(style.fontWeight) || 400;
+	return { colour: onWhite(colourParts(style.color)), fontSize: textSize(el), fontWeight: weight };
+}
+
+/** What one element of the approved artboard draws: its box, and its own text; nothing when neither. */
+export function styleFacts(el: Element): StyleFacts | null {
+	const facts = { ...boxFacts(el), ...(ownText(el) ? textFacts(el) : {}) };
+	return Object.keys(facts).length ? facts : null;
+}
+
+/** The approved artboard: the style of every element under the body, in document order. */
+export const designStyles = (): (StyleFacts | null)[] =>
+	[...document.body.querySelectorAll('*')].map(styleFacts);
+
+/** The style of the first of the given elements that paints a box. */
+function firstBox(candidates: Element[]): StyleFacts {
+	for (const el of candidates) {
+		const facts = boxFacts(el);
+		if (facts.width) return facts;
+	}
+	return {};
+}
+
+/**
+ * The built part's root: the first element a person can see that paints a box and holds every
+ * text the part shows, else the first element a person can see.
+ */
+export function rootStyle(part: Element): StyleFacts | null {
+	const shown = [...part.querySelectorAll('*')].filter((el) => shownBox(el));
+	const words = tidy(part.textContent);
+	const painted = shown.find((el) => boxFacts(el).width && tidy(el.textContent) === words);
+	const root = painted ?? shown[0];
+	return root ? { ...boxFacts(root), ...(ownText(root) ? textFacts(root) : {}) } : null;
+}
+
+/**
+ * The style of a built text row: its text as the deepest element holding it draws it, and the
+ * box of that element or of a chip around the same words.
+ */
+export function textStyle(root: Element, value: string): StyleFacts | undefined {
+	const holder = textHolder(root, value);
+	if (!holder) return undefined;
+	const words = tidy(holder.textContent);
+	const around: Element[] = [];
+	for (
+		let el = holder.parentElement;
+		el && el !== root && root.contains(el);
+		el = el.parentElement
+	) {
+		if (tidy(el.textContent) !== words) break;
+		around.push(el);
+	}
+	return { ...firstBox([holder, ...around]), ...textFacts(holder) };
+}
+
+/**
+ * The style of a built control: the box it draws, or one drawn closely inside or around it, and
+ * its text as the element holding its name draws it.
+ */
+export function controlStyle(control: Element, root: Element, value: string): StyleFacts {
+	const holder = textHolder(control, value) ?? control;
+	const named = tidy(control.textContent) ? textFacts(holder) : {};
+	const { around, close } = closeBoxes(control, root);
+	return { ...firstBox([control, ...close, ...around]), ...named };
+}

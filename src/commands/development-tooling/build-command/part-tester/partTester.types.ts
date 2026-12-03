@@ -28,6 +28,7 @@ export interface RowFailure {
 		| 'order'
 		| 'beside'
 		| 'look'
+		| 'style'
 		| 'surface'
 		| 'phone'
 		| 'slot'

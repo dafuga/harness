@@ -2,11 +2,10 @@
 import type { Page } from '@playwright/test';
 import type { DesignBox, DesignElement, MovedElement } from './buildPartRows.types';
 import { renderedCropBoxes } from './designCropCandidates';
-import type { DesignLooks } from './designLook.types';
+import type { DesignLooks, DesignReader } from './designLook.types';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { savedPlanRender } from './designRender';
 import { readPageDesign } from './pageDesignManifest';
-import type { ElementLook } from './part-tester/partLook.types';
 import { partSightGlobal, partSightScript } from './part-tester/partSightScript';
 
 /** The size the plan measured the artboard at: the one it declares, else the desktop size. */
@@ -67,13 +66,14 @@ export async function readDesignLooks(
 			else await fitArtboard(page);
 			const moved = artboardDrift(plan, await renderedCropBoxes(page));
 			await page.evaluate(script);
-			const looks = await page.evaluate(
-				(global) =>
-					(globalThis as unknown as Record<string, { designLooks(): ElementLook[] }>)[
-						global
-					].designLooks(),
-				partSightGlobal
-			);
+			// One pass in the page: each element's look, with the style it draws when it draws any.
+			const looks = await page.evaluate((global) => {
+				const sight = (globalThis as unknown as Record<string, DesignReader>)[global];
+				const styles = sight.designStyles();
+				return sight
+					.designLooks()
+					.map((look, at) => (styles[at] ? { ...look, style: styles[at] } : look));
+			}, partSightGlobal);
 			return { looks: new Map(looks.map((look, index) => [`e${index + 1}`, look])), moved };
 		});
 	} catch (error) {

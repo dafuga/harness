@@ -2,6 +2,7 @@
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
+import type { RootStyle, StyleFacts } from './part-tester/partStyle.types';
 
 export interface DesignBox {
 	x: number;
@@ -59,6 +60,8 @@ export interface RowLook {
 	shape?: LookShape;
 	/** The design tokens whose colour is the background of the row or of the chip around it. */
 	paint?: string[];
+	/** The style its element draws: its text, and its box or a chip's; on the first row of an element. */
+	style?: StyleFacts;
 }
 
 /** A text the crop shows struck through that is no row: drawn between the crop's pieces. */
@@ -174,6 +177,8 @@ export interface PartRows extends PartFields, PartLookFacts {
 	box?: DesignBox;
 	/** The look that was not read, because its elements moved: the part fails on it; absent when none did. */
 	unread?: PartLookGap;
+	/** The style of the one element the part is cropped at; none for the page or a crop of several. */
+	style?: RootStyle;
 	rows: ContractRow[];
 }
 
