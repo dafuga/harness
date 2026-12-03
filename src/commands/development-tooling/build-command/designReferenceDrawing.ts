@@ -17,14 +17,15 @@ import type {
 	DrawCheck,
 	DrawSession,
 	DrawStep,
+	DrawTry,
 	ReferenceRung,
 	ReferenceStage
 } from './designReferenceDrawing.types';
 
 export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'sonnet', 'opus'];
 /**
- * The first model per stage; --model overrides it. A failed call or check climbs a rung, so a
- * cheaper first model costs one cheap attempt on the stages it cannot do. A call that never
+ * The first model per stage; --model overrides it. A model that fails twice climbs a rung, so a
+ * cheaper first model costs two cheap attempts on the stages it cannot do. A call that never
  * started says nothing about its model: it ends the run instead.
  */
 export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
@@ -35,6 +36,8 @@ export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
 /** The limit of one model call: eight minutes, or HARNESS_DESIGN_CALL_MS milliseconds. */
 const callMs = () =>
 	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_DESIGN_CALL_MS, 480_000);
+/** How often one model is asked before the next; a try after a failed check is told the failure. */
+export const rungTries = 2;
 
 /** The rungs a stage may use, from the asked or default first model upwards. */
 export function rungsFrom(model: string | undefined, stage: ReferenceStage) {
@@ -46,14 +49,17 @@ export function rungsFrom(model: string | undefined, stage: ReferenceStage) {
 const named = (stage: ReferenceStage) =>
 	stage === 'content' ? 'content inventory' : stage + ' artboard';
 
-/** Draw one layout, climbing a rung when a call fails or its artboard fails a measured check. */
+/** Draw one layout: a failed call or measured check is tried again, then climbs a rung. */
 export const drawArtboard = (
 	session: DrawSession,
 	step: Omit<DrawStep, 'schema'>,
 	check: DrawCheck
 ) => climb(session, { ...step, schema: referenceArtboard }, check);
 
-/** Ask for one answer, climbing a rung when a call fails or the answer fails a measured check. */
+/**
+ * Ask for one answer. A model whose call fails or whose answer fails a measured check is asked
+ * once more, told that failure; a second failure climbs a rung, which is told it too.
+ */
 export async function climb<T>(
 	session: DrawSession,
 	step: DrawStep<T>,
@@ -61,33 +67,47 @@ export async function climb<T>(
 ): Promise<T> {
 	const failures: string[] = [];
 	let feedback = '';
-	for (const [i, rung] of rungsFrom(session.model, step.stage).entries()) {
-		const asked = { ...step, prompt: step.prompt + feedback };
-		const { receipt, data } = await measuredDraw(session, asked, rung, i + 1);
-		const made =
-			receipt.outcome === 'passed'
-				? await checked(step.schema, data, (answer) => check(answer, i + 1))
-				: undefined;
-		if (made && 'failure' in made) {
-			receipt.outcome = 'check failed';
-			receipt.reason = made.failure;
-			feedback = '\nCorrect the measured validation failure: ' + made.failure;
+	let attempt = 0;
+	for (const rung of rungsFrom(session.model, step.stage))
+		for (let nth = 1; nth <= rungTries; nth++) {
+			const asked = { ...step, prompt: step.prompt + feedback };
+			const made = await oneTry(session, asked, { rung, attempt: ++attempt, try: nth }, check);
+			if ('answer' in made) return made.answer;
+			if (made.measured)
+				feedback = '\nCorrect the measured validation failure: ' + made.receipt.reason;
+			failures.push(made.receipt.model + ': ' + made.receipt.reason);
 		}
-		session.attempts.push(receipt);
-		console.error('Design model receipt: ' + JSON.stringify(receipt));
-		await writeFile(
-			join(session.run, 'step-' + step.stage + '-' + (i + 1) + '.json'),
-			JSON.stringify({ inputs: inputsOf(asked), measurement: receipt, output: data }, null, 2) +
-				'\n'
-		);
-		if (made && 'answer' in made) return made.answer;
-		if (receipt.outcome === 'not started')
-			throw new ExpectedCliError(
-				named(step.stage) + ': the model call never started. ' + receipt.reason
-			);
-		failures.push(receipt.model + ': ' + receipt.reason);
-	}
 	throw new ExpectedCliError(named(step.stage) + ': no model passed. ' + failures.join(' | '));
+}
+
+/** One call and its check, kept as a receipt and a step file whatever the outcome. */
+async function oneTry<T>(
+	session: DrawSession,
+	asked: DrawStep<T>,
+	at: DrawTry,
+	check: (made: T, attempt: number) => void | Promise<void>
+): Promise<{ answer: T } | { receipt: DrawAttempt; measured: boolean }> {
+	const { receipt, data } = await measuredDraw(session, asked, at);
+	const made =
+		receipt.outcome === 'passed'
+			? await checked(asked.schema, data, (answer) => check(answer, at.attempt))
+			: undefined;
+	if (made && 'failure' in made) {
+		receipt.outcome = 'check failed';
+		receipt.reason = made.failure;
+	}
+	session.attempts.push(receipt);
+	console.error('Design model receipt: ' + JSON.stringify(receipt));
+	await writeFile(
+		join(session.run, 'step-' + asked.stage + '-' + at.attempt + '.json'),
+		JSON.stringify({ inputs: inputsOf(asked), measurement: receipt, output: data }, null, 2) + '\n'
+	);
+	if (made && 'answer' in made) return made;
+	if (receipt.outcome === 'not started')
+		throw new ExpectedCliError(
+			named(asked.stage) + ': the model call never started. ' + receipt.reason
+		);
+	return { receipt, measured: Boolean(made) };
 }
 
 const inputsOf = (step: Pick<DrawStep, 'prompt' | 'images'>) => ({
@@ -114,23 +134,19 @@ async function checked<T>(
  * One model call with its receipt. A call that stops early reports no cost, so none is counted.
  * The call limit starts when the model does: the wait for a resource reservation is not counted.
  */
-async function measuredDraw<T>(
-	session: DrawSession,
-	step: DrawStep<T>,
-	rung: ReferenceRung,
-	n: number
-) {
+async function measuredDraw<T>(session: DrawSession, step: DrawStep<T>, at: DrawTry) {
 	const budget = session.budget - session.attempts.reduce((sum, a) => sum + a.costUsd, 0);
 	if (budget <= 0)
 		throw new ExpectedCliError('Design budget exhausted before the ' + named(step.stage) + '.');
-	const selected = parseTrackerModelSpec(rung, ladderFrom());
+	const selected = parseTrackerModelSpec(at.rung, ladderFrom());
 	const started = performance.now();
 	console.error(
 		'Design model: ' + step.stage + ' ' + selected.model + ' (' + selected.effort + ')'
 	);
 	const receipt: DrawAttempt = {
 		stage: step.stage,
-		attempt: n,
+		attempt: at.attempt,
+		try: at.try,
 		model: selected.model,
 		effort: selected.effort,
 		minutes: 0,

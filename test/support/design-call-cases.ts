@@ -66,8 +66,8 @@ async function queuedCall({ root }: TemporaryRepo) {
 	expect(first.queuedMinutes * 60000).toBeGreaterThan(limitMs);
 	expect(tried(result)).toEqual([
 		'desktop haiku passed',
-		'phone haiku call failed',
-		'phone sonnet check failed',
+		'phone haiku call failed, call failed',
+		'phone sonnet check failed, check failed',
 		'phone opus passed'
 	]);
 	expect(slow.reason).toContain('ran past the call limit');

@@ -13,7 +13,7 @@ export type ReferenceRung = 'haiku' | 'sonnet' | 'opus';
 /** One artboard a model drew. */
 export type DrawnArtboard = z.output<typeof referenceArtboard>;
 
-/** A measured check of the artboard an attempt drew; it throws what the next rung must correct. */
+/** A measured check of the artboard an attempt drew; it throws what the next try must correct. */
 export type DrawCheck = (drawn: DrawnArtboard, attempt: number) => void | Promise<void>;
 
 /** A measure of the rendered artboard and its picture: what is unlike its source, if anything. */
@@ -22,7 +22,10 @@ export type PictureCheck = (page: Page, picture: Buffer) => Promise<string | und
 /** One model call: what ran, what it cost and why it did not pass. */
 export interface DrawAttempt {
 	stage: ReferenceStage;
+	/** The call's number within its stage, counted over every model. */
 	attempt: number;
+	/** Which try on this model the call was: a failed first try is followed by a second. */
+	try: number;
 	model: string;
 	effort: string;
 	/** From the request to the end of the call, the wait for a resource reservation included. */
@@ -34,6 +37,13 @@ export interface DrawAttempt {
 	outcome: 'passed' | 'check failed' | 'call failed' | 'not started';
 	reason?: string;
 	usage?: unknown;
+}
+
+/** Where one call stands: its model, its number within the stage and its try on that model. */
+export interface DrawTry {
+	rung: ReferenceRung;
+	attempt: number;
+	try: number;
 }
 
 /** The run a page's layouts are drawn in: its budget, first model and receipts so far. */

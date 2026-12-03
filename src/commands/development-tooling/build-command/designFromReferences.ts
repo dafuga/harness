@@ -183,10 +183,10 @@ async function saveArtboards(root: string, canvas: string, name: string, drawn: 
 function formatDrawn(receipt: DrawnDesign) {
 	return [
 		receipt.page + ' — drawn for review (USD ' + receipt.costUsd.toFixed(2) + ')',
-		'Layout | Model | Result | USD | Minutes',
-		'--- | --- | --- | --- | ---',
+		'Layout | Model | Try | Result | USD | Minutes',
+		'--- | --- | --- | --- | --- | ---',
 		...receipt.attempts.map((a) =>
-			[a.stage, a.model, a.outcome, a.costUsd.toFixed(3), a.minutes.toFixed(1)].join(' | ')
+			[a.stage, a.model, a.try, a.outcome, a.costUsd.toFixed(3), a.minutes.toFixed(1)].join(' | ')
 		),
 		'',
 		'Artboard | Source | Picture',

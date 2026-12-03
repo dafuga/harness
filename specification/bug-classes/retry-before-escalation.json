@@ -1,0 +1,170 @@
+{
+	"schemaVersion": 1,
+	"revision": "2b6c305d9fe6b5b4453a99623f0bda70ed02cc40",
+	"bugClass": {
+		"id": "retry-before-escalation",
+		"title": "Escalates model tiers before retrying a failed check",
+		"cause": "A model-selection loop advances to a more expensive tier after a failed validation instead of retrying the current tier with the measured failure feedback. This can occur in any model ladder or validation-driven generation loop.",
+		"criteria": "Classify a site when its generation flow checks model output and, on a failed check, advances to another model or tier without first retrying the same model with the failure details. Admit independently either a tier ladder that escalates immediately on first failure, or a retry path that omits measured validation feedback from the same-tier prompt.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "while (",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "for (",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "if (!",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "attempts",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "maxRetries",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "retryCount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "modelIndex",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "modelTier",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "validationErrors",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "failureReason",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "validate",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "generate",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "complete",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "chat.completions.create",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "messages.create",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"model",
+			"tier",
+			"retry",
+			"attempt",
+			"validate",
+			"validation",
+			"failure",
+			"error",
+			"prompt",
+			"generation",
+			"escalate",
+			"feedback"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 7
+			},
+			{
+				"contains": "src/services/",
+				"weight": 6
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -4
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -4
+			},
+			{
+				"contains": "specification/loops/",
+				"weight": -4
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": -4
+			},
+			{
+				"contains": "test/services/",
+				"weight": -4
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -4
+			}
+		]
+	}
+}

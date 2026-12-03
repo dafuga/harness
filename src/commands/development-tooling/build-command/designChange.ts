@@ -44,7 +44,7 @@ import { renderedCheck, shrunkPictures } from './designReferenceRender';
 const stageOf = (board: ApprovedBoard): ReferenceLayout =>
 	board.size.width <= 600 ? 'phone' : 'desktop';
 
-/** Draw one artboard's change, climbing a model rung on each failed check. */
+/** Draw one artboard's change: a failed check is tried once more, then climbs a model rung. */
 async function changeBoard(
 	browser: Browser,
 	session: DrawSession,

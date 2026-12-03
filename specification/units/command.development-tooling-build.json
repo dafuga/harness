@@ -40,6 +40,7 @@
 			"src/commands/development-tooling/build-command/designChangeRequest.ts",
 			"src/commands/development-tooling/build-command/designContentInventory.ts",
 			"src/commands/development-tooling/build-command/designContentInventory.types.ts",
+			"src/commands/development-tooling/build-command/designExampleValues.ts",
 			"src/commands/development-tooling/build-command/designFromReferences.ts",
 			"src/commands/development-tooling/build-command/designFromReferences.types.ts",
 			"src/commands/development-tooling/build-command/designFromStyle.ts",
@@ -186,6 +187,10 @@
 			"ContentInventory",
 			"ContentItem",
 			"StyleRequest",
+			"placeholders",
+			"checkExamples",
+			"readableText",
+			"checkNoPlaceholders",
 			"drawsDesign",
 			"designFromReferences",
 			"Drawn",
@@ -254,6 +259,7 @@
 			"ChipNeighbours",
 			"referenceRungs",
 			"referenceStartRung",
+			"rungTries",
 			"rungsFrom",
 			"drawArtboard",
 			"climb",
@@ -263,6 +269,7 @@
 			"DrawCheck",
 			"PictureCheck",
 			"DrawAttempt",
+			"DrawTry",
 			"DrawSession",
 			"DesignAnswer",
 			"DrawStep",
@@ -1101,6 +1108,42 @@
 				"description": "Distinct inventory texts the drawing must show."
 			},
 			{
+				"name": "placeholders.text",
+				"type": "string",
+				"required": true,
+				"description": "A text of an inventory item, or the readable text of a drawing."
+			},
+			{
+				"name": "checkExamples.items",
+				"type": "ContentItem[]",
+				"required": true,
+				"description": "Items of an inventory read from source alone, with no picture of the screen."
+			},
+			{
+				"name": "readableText.html",
+				"type": "string",
+				"required": true,
+				"description": "An artboard's HTML as a model wrote it."
+			},
+			{
+				"name": "checkNoPlaceholders.layout",
+				"type": "ReferenceLayout",
+				"required": true,
+				"description": "Layout the artboard draws; it opens the failure text."
+			},
+			{
+				"name": "checkNoPlaceholders.html",
+				"type": "string",
+				"required": true,
+				"description": "The model's own artboard HTML, before a saved page is laid behind it."
+			},
+			{
+				"name": "checkNoPlaceholders.texts",
+				"type": "string[]",
+				"required": true,
+				"description": "Distinct inventory texts. A slot found inside one of them is a text of the screen and is allowed."
+			},
+			{
 				"name": "drawsDesign.options",
 				"type": "BuildOptions",
 				"required": true,
@@ -1541,7 +1584,7 @@
 				"name": "drawArtboard.check",
 				"type": "DrawCheck",
 				"required": true,
-				"description": "Measured check called with each parsed artboard and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next model as the correction."
+				"description": "Measured check called with each parsed artboard and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next try as the correction: the same model's second try, then the next model."
 			},
 			{
 				"name": "climb.session",
@@ -1559,7 +1602,7 @@
 				"name": "climb.check",
 				"type": "(made: T, attempt: number) => void | Promise<void>",
 				"required": true,
-				"description": "Measured check called with each parsed answer and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next model as the correction."
+				"description": "Measured check called with each parsed answer and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next try as the correction: the same model's second try, then the next model."
 			},
 			{
 				"name": "pictureFills.browser",
@@ -3956,7 +3999,7 @@
 					{
 						"name": "inventoryPrompt",
 						"type": "string",
-						"description": "The inventory request: list the screen's purpose and everything a person reads or uses, with exact texts, groups and drawing notes, and report nothing about its look."
+						"description": "The inventory request: list the screen's purpose and everything a person reads or uses, with exact texts, groups and drawing notes, and report nothing about its look. With no picture among the content it also asks for one realistic example value wherever the source fills a text from data, and forbids braces and square brackets in place of a value."
 					}
 				],
 				"errors": [],
@@ -4067,6 +4110,110 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "placeholders",
+				"inputs": [
+					{
+						"name": "placeholders.text",
+						"type": "string",
+						"required": true,
+						"description": "A text of an inventory item, or the readable text of a drawing."
+					}
+				],
+				"outputs": [
+					{
+						"name": "placeholders",
+						"type": "string[]",
+						"description": "Each distinct template slot in the text: {name}, ${name} or {{name}} of 1 to 80 characters, or [name] that starts with a letter. Empty when there is none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkExamples",
+				"inputs": [
+					{
+						"name": "checkExamples.items",
+						"type": "ContentItem[]",
+						"required": true,
+						"description": "Items of an inventory read from source alone, with no picture of the screen."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkExamples",
+						"type": "void",
+						"description": "Nothing, when no item text holds a template slot."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "An item text holds a slot: '<n> of <m> content items hold a placeholder:' with up to 12 of them quoted and the request for example values. The climb gives it to the next try."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readableText",
+				"inputs": [
+					{
+						"name": "readableText.html",
+						"type": "string",
+						"required": true,
+						"description": "An artboard's HTML as a model wrote it."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readableText",
+						"type": "string",
+						"description": "The text of the markup without comments, tags and style, script and template elements, then the values of its aria-label, title, alt, placeholder and value attributes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkNoPlaceholders",
+				"inputs": [
+					{
+						"name": "checkNoPlaceholders.layout",
+						"type": "ReferenceLayout",
+						"required": true,
+						"description": "Layout the artboard draws; it opens the failure text."
+					},
+					{
+						"name": "checkNoPlaceholders.html",
+						"type": "string",
+						"required": true,
+						"description": "The model's own artboard HTML, before a saved page is laid behind it."
+					},
+					{
+						"name": "checkNoPlaceholders.texts",
+						"type": "string[]",
+						"required": true,
+						"description": "Distinct inventory texts. A slot found inside one of them is a text of the screen and is allowed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkNoPlaceholders",
+						"type": "void",
+						"description": "Nothing, when the readable text shows no template slot or only slots an inventory text holds."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The drawing shows a slot no inventory text holds: '<layout> artboard: the drawing shows <n> placeholder(s):' with up to 12 quoted."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "drawsDesign",
 				"inputs": [
 					{
@@ -4156,14 +4303,14 @@
 					{
 						"name": "drawStyled",
 						"type": "Promise<StyledDrawing>",
-						"description": "Reads the old screen once into an inventory, then draws each layout from at most 3 style pictures and that inventory. Both layouts share one token block: the saved style designs' when any is given, else the desktop drawing's own :root tokens, and the tool writes it into the artboards. A desktop dialog over a saved page gets that page laid behind it. Returns the artboards with the style and content hashes, the inventory, each layout's scores, where the tokens came from and the page behind."
+						"description": "Reads the old screen once into an inventory, refused while it lists template slots when it was read from source alone (checkExamples), then draws each layout from at most 3 style pictures and that inventory. Both layouts share one token block: the saved style designs' when any is given, else the desktop drawing's own :root tokens, and the tool writes it into the artboards. A desktop dialog over a saved page gets that page laid behind it. Returns the artboards with the style and content hashes, the inventory, each layout's scores, where the tokens came from and the page behind."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "A measured failure ends a layout when no rung passes: a token redefined or a literal colour written (tokenChecked), a dialog drawn at another size than its saved page, a backdrop behindFailure refuses, a declared size other than '<width>xHEIGHT' with HEIGHT from 600 to 2400, or a failure of checkArtboard, renderedCheck or styleCheck. Budget and model errors of climb pass through."
+						"description": "A measured failure ends the inventory (checkExamples) or a layout when no try of any rung passes: a token redefined or a literal colour written (tokenChecked), a template slot shown (checkNoPlaceholders), a dialog drawn at another size than its saved page, a backdrop behindFailure refuses, a declared size other than '<width>xHEIGHT' with HEIGHT from 600 to 2400, or a failure of checkArtboard, renderedCheck or styleCheck. Budget and model errors of climb pass through."
 					}
 				],
 				"errorStatus": "declared"
@@ -5001,21 +5148,21 @@
 						"name": "drawArtboard.check",
 						"type": "DrawCheck",
 						"required": true,
-						"description": "Measured check called with each parsed artboard and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next model as the correction."
+						"description": "Measured check called with each parsed artboard and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next try as the correction: the same model's second try, then the next model."
 					}
 				],
 				"outputs": [
 					{
 						"name": "drawArtboard",
 						"type": "Promise<DrawnArtboard>",
-						"description": "Title and HTML of the first artboard that parses and passes the check, through climb: each attempt climbs one model rung, logs its receipt and writes step-<layout>-<n>.json with its inputs, measurement and output."
+						"description": "Title and HTML of the first artboard that parses and passes the check, through climb: each model is tried up to twice before the next rung, and every call logs its receipt and writes step-<layout>-<n>.json with its inputs, measurement and output."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "No budget is left ('Design budget exhausted before the <layout> artboard.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), every rung failed ('<layout> artboard: no model passed.' followed by each model's reason), or a call never started ('<layout> artboard: the model call never started.' with the reason). Other errors of the check pass through."
+						"description": "No budget is left ('Design budget exhausted before the <layout> artboard.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), both tries of every rung failed ('<layout> artboard: no model passed.' followed by each model's reason), or a call never started ('<layout> artboard: the model call never started.' with the reason). Other errors of the check pass through."
 					}
 				],
 				"errorStatus": "declared"
@@ -5039,21 +5186,21 @@
 						"name": "climb.check",
 						"type": "(made: T, attempt: number) => void | Promise<void>",
 						"required": true,
-						"description": "Measured check called with each parsed answer and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next model as the correction."
+						"description": "Measured check called with each parsed answer and its attempt number. An ExpectedCliError or ZodError it throws fails that attempt and is given to the next try as the correction: the same model's second try, then the next model."
 					}
 				],
 				"outputs": [
 					{
 						"name": "climb",
 						"type": "Promise<T>",
-						"description": "The first answer that parses and passes the check. Each attempt climbs one model rung from the stage's first (haiku for content and phone, sonnet for desktop, or --model), logs its receipt and writes step-<stage>-<n>.json. A call may run eight minutes (HARNESS_DESIGN_CALL_MS milliseconds), counted from when the model starts: its wait for a resource reservation is recorded as queuedMinutes and not counted."
+						"description": "The first answer that parses and passes the check. Each model is asked up to twice, from the stage's first (haiku for content and phone, sonnet for desktop, or --model) upwards; a failed call is asked again unchanged. Every call logs a receipt with its attempt and try numbers and writes step-<stage>-<n>.json. A call may run eight minutes (HARNESS_DESIGN_CALL_MS milliseconds), counted from when the model starts: its wait for a resource reservation is recorded as queuedMinutes and not counted."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "No budget is left ('Design budget exhausted before the <stage name>.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), every rung failed ('<stage name>: no model passed.' with each model's reason), or a call never started, which ends the run without another rung ('<stage name>: the model call never started.' with the reason, outcome 'not started'). The stage name is 'content inventory' or '<layout> artboard'. Other errors of the check pass through."
+						"description": "No budget is left ('Design budget exhausted before the <stage name>.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), both tries of every rung failed ('<stage name>: no model passed.' with each model's reason), or a call never started, which ends the run without another try ('<stage name>: the model call never started.' with the reason, outcome 'not started'). The stage name is 'content inventory' or '<layout> artboard'. Other errors of the check pass through."
 					}
 				],
 				"errorStatus": "declared"
