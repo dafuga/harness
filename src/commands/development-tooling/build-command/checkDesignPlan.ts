@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
 import { sharedCropFault } from './sharedPartCrop';
 import { partPictureFault } from './partPictureFault';
+import { duplicatePictureFault } from './duplicatePartPicture';
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 function stepOrder(plan: CheckInput) {
@@ -74,6 +75,8 @@ async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 		const fault = many ?? partPictureFault(elements, part, board);
 		if (fault) throw new ExpectedCliError(fault);
 	}
+	const duplicate = duplicatePictureFault(plan);
+	if (duplicate) throw new ExpectedCliError(duplicate);
 }
 async function verifyPictures(run: string, pictures: CheckInput['pictures'], rows: string[]) {
 	const primary = pictures[0];
