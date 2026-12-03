@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, PartRows, PartSlot } from '../buildPartRows.types';
 import { orderFailures } from './partOrder';
+import { ownTextSeen, ownTexts } from './partOwnText';
 import type { LookAt, PartProps, PartRenderer, RowFailure, Viewport } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
 
@@ -15,14 +16,13 @@ const slotRows = (slots: PartSlot[]): ContractRow[] =>
 
 /** Pure: a frame shows only what it is passed: any other visible text is its own. */
 function frameFailures(slots: PartSlot[], sight: PageSight, viewport: string): RowFailure[] {
-	const markers = new Set(slots.map(slotMarker));
-	const own = sight.texts.filter((text) => /[\p{L}\p{N}]/u.test(text) && !markers.has(text));
+	const own = ownTexts(sight, new Set(slots.map(slotMarker)));
 	return slots
 		.filter((slot) => slot.frame && own.length)
 		.map((slot) => ({
 			...{ row: rowId(slot), check: 'slot' as const, viewport },
 			expected: 'a frame shows only what it is passed',
-			seen: `its own text ${own.map((text) => `"${text}"`).join(', ')}`
+			seen: ownTextSeen(own)
 		}));
 }
 

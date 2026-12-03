@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, PartRows } from './buildPartRows.types';
 import { slotBrief } from './buildSlotBrief';
+import { showsNoText } from './part-tester/partOwnText';
 import { declaredProps } from './partProps';
 import type { BuildPart, PlanPart, PublishedPlan, TaskBuild } from './buildTask.types';
 
@@ -13,6 +14,9 @@ const propsRule =
 const cropRule =
 	"This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).";
 
+const noTextRule =
+	'The crop shows no text: draw none. A label, count or caption near it belongs to the part that composes this one; an accessible name (aria-label) is not visible text. The shared tester fails this part if it shows any text of its own.';
+
 const rowLine = (row: ContractRow) =>
 	`- ${row.id} ${row.kind === 'text' ? 'text' : row.role} "${row.value}"`;
 
@@ -24,6 +28,7 @@ function rowsBrief(part: BuildPart, rows: PartRows) {
 			: `Example props: export the props that reproduce the design crop from ${part.target} itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.`;
 	return [
 		`Contract rows, fixed by the build before you started (design element, kind, example value):\n${rows.rows.map(rowLine).join('\n') || '- none'}`,
+		...(showsNoText(rows) ? [noTextRule] : []),
 		"After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.",
 		example
 	];
