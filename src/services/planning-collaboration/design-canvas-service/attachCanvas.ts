@@ -1,5 +1,6 @@
 // @harness-uid u_iuege4bu7o
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -31,14 +32,32 @@ export function attachCanvas(canvas: DesignCanvasData, { root, item, stage, view
 	return artifact;
 }
 
-/** The old | new pictures a change run committed beside the canvas, if it left any. */
+/** Whether every artboard a change run drew is still, byte for byte, the drawing it recorded. */
+function stillDrawn(folder: string, drawn: unknown): boolean {
+	const files = Object.entries(typeof drawn === 'object' && drawn ? drawn : {});
+	return (
+		files.length > 0 &&
+		files.every(([name, drawing]) => {
+			const file = join(folder, name);
+			if (!/^[\w-]+\.html$/.test(name) || !existsSync(file)) return false;
+			return createHash('sha256').update(readFileSync(file, 'utf8')).digest('hex') === drawing;
+		})
+	);
+}
+
+/**
+ * The old | new pictures a change run committed beside the canvas, if it left any. A record whose
+ * artboards were drawn again since is of a drawing no longer there and gives none.
+ */
 function changePictures(folder: string): { diffs?: string[]; mock?: boolean } {
 	const file = join(folder, 'change.json');
 	if (!existsSync(file)) return {};
-	const { diffs, mock } = JSON.parse(readFileSync(file, 'utf8')) as {
+	const { diffs, mock, drawn } = JSON.parse(readFileSync(file, 'utf8')) as {
 		diffs?: unknown;
 		mock?: unknown;
+		drawn?: unknown;
 	};
+	if (!stillDrawn(folder, drawn)) return {};
 	const pictures = Array.isArray(diffs) ? diffs.map(String) : [];
 	return {
 		diffs: pictures.filter(

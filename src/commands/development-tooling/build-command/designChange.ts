@@ -128,7 +128,8 @@ async function changedDesign(browser: Browser, run: ChangeRun, session: DrawSess
 	const mock = run.mock ? ({ mock: true } as const) : {};
 	const canvas = boards[0].canvas;
 	const pending = { version: 1, page: name, change, base, diffs: diffs.map((d) => basename(d)) };
-	await writePendingChange(root, canvas, { ...pending, ...mock, version: 1 });
+	const files = boards.map((board) => basename(board.path));
+	await writePendingChange(root, canvas, { ...pending, ...mock, version: 1 }, files);
 	if (!recording) await writeRecording(run.folder, { page: name, change, answers });
 	const receipt: Omit<ChangedDesign, 'minutes'> = {
 		mode: 'design',

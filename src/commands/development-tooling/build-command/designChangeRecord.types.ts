@@ -9,6 +9,8 @@ export interface PendingChange {
 	base: ChangeBase;
 	/** The old | new pictures beside the canvas, by file name. */
 	diffs: string[];
+	/** The artboards as the run wrote them: file name to SHA-256. The record holds for these only. */
+	drawn: Record<string, string>;
 	/** Present when no model drew it; such a canvas is never approved. */
 	mock?: true;
 }

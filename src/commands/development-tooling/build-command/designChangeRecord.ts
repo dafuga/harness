@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -14,6 +15,9 @@ const pendingChange = z.object({
 	change: z.string().min(1),
 	base: z.object({ revision: oid, approvalItem: z.string().min(1) }),
 	diffs: z.array(z.string().regex(/^diff-[\w-]+\.png$/)),
+	drawn: z
+		.record(z.string().regex(/^[\w-]+\.html$/), z.string().regex(/^[0-9a-f]{64}$/))
+		.refine((drawn) => Object.keys(drawn).length > 0),
 	mock: z.literal(true).optional()
 });
 const recording = z.object({
@@ -38,9 +42,23 @@ const earlierApproval = z.object({
 });
 const pendingPath = (canvas: string) => 'designs/' + canvas + '/change.json';
 
-/** Keep what a change run drew beside its canvas, so its review and approval can name the change. */
-export async function writePendingChange(root: string, canvas: string, pending: PendingChange) {
-	const text = JSON.stringify(pendingChange.parse(pending), null, '\t') + '\n';
+const boardPath = (canvas: string, file: string) => 'designs/' + canvas + '/' + file;
+const drawingOf = (html: string) => createHash('sha256').update(html).digest('hex');
+
+/**
+ * Keep what a change run drew beside its canvas, so its review and approval can name the change.
+ * The record names each artboard file as it was just written; drawn again, it no longer holds.
+ */
+export async function writePendingChange(
+	root: string,
+	canvas: string,
+	pending: Omit<PendingChange, 'drawn'>,
+	files: string[]
+): Promise<void> {
+	const drawn: PendingChange['drawn'] = {};
+	for (const file of files)
+		drawn[file] = drawingOf(await readFile(join(root, boardPath(canvas, file)), 'utf8'));
+	const text = JSON.stringify(pendingChange.parse({ ...pending, drawn }), null, '\t') + '\n';
 	await writeFile(join(root, pendingPath(canvas)), text);
 }
 
@@ -73,10 +91,19 @@ function lineageWith(earlier: z.output<typeof earlierApproval>) {
 	return [change ? { revision, approvalItem, change } : { revision, approvalItem }, ...previous];
 }
 
-/** The pending change committed beside a canvas at the reviewed revision, if a run left one. */
+/**
+ * The pending change committed beside a canvas at the reviewed revision, if a run left one and
+ * every artboard it drew is still as it drew it. A record of a replaced drawing is no change.
+ */
 async function pendingAt(tree: CommitTreeAdapter, canvas: string) {
-	const drawn = await tree.read(pendingPath(canvas)).catch(() => undefined);
-	return drawn ? pendingChange.safeParse(JSON.parse(drawn)).data : undefined;
+	const stored = await tree.read(pendingPath(canvas)).catch(() => undefined);
+	const pending = stored ? pendingChange.safeParse(JSON.parse(stored)).data : undefined;
+	if (!pending) return undefined;
+	for (const [file, drawing] of Object.entries(pending.drawn)) {
+		const html = await tree.read(boardPath(canvas, file)).catch(() => undefined);
+		if (html === undefined || drawingOf(html) !== drawing) return undefined;
+	}
+	return pending;
 }
 
 /** The switch build and plan share: no model is called and nothing is spent. */
