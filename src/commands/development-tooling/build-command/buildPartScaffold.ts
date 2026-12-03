@@ -14,7 +14,7 @@ const fromHere = (from: string, to: string) => {
 const levels = { component: 'molecule', section: 'organism' } as const;
 
 /** Pure: the tier the generator gives a part: a shared part is a molecule, a section an organism. */
-export const scaffoldTier = (kind: PartScaffoldInput['kind']) =>
+export const scaffoldTier = (kind: PartScaffoldInput['kind']): 'page' | 'molecule' | 'organism' =>
 	kind === 'page' ? 'page' : levels[kind];
 
 /**
@@ -34,7 +34,7 @@ export function partScaffold(part: PartScaffoldInput, atoms?: string): PartScaff
 }
 
 /** Pure: a part's starting test: its import, the text helper, and one assertion left to replace. */
-export function partTestScaffold(part: PartScaffoldInput) {
+export function partTestScaffold(part: PartScaffoldInput): string {
 	return [
 		"import { render } from 'svelte/server';",
 		"import { expect, test } from 'vitest';",

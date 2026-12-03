@@ -17,7 +17,9 @@
 			"src/workflows/projects-sessions/generate-code/generationGroup.ts",
 			"src/workflows/projects-sessions/generate-code/generationGroup.types.ts",
 			"src/workflows/projects-sessions/generate-code/groupedFiles.ts",
-			"src/workflows/projects-sessions/generate-code/groupedImports.ts"
+			"src/workflows/projects-sessions/generate-code/groupedImports.ts",
+			"src/workflows/projects-sessions/generate-code/scaffoldSource.ts",
+			"src/workflows/projects-sessions/generate-code/scaffoldSource.types.ts"
 		],
 		"symbols": [
 			"scaffoldKinds",
@@ -46,7 +48,9 @@
 			"groupedExports",
 			"assertUniqueGroupedNames",
 			"groupedImports",
-			"groupedSpecifier"
+			"groupedSpecifier",
+			"scaffoldSource",
+			"ScaffoldSourceInput"
 		]
 	},
 	"contract": {
@@ -183,6 +187,12 @@
 				"type": "Map<string, string>",
 				"required": true,
 				"description": "Original-to-destination source path map; unmatched targets keep their resolved destination."
+			},
+			{
+				"name": "scaffoldSource.input",
+				"type": "ScaffoldSourceInput",
+				"required": true,
+				"description": "The scaffold kind and name, a component's level, the path the caller writes it to and the atom library in use."
 			}
 		],
 		"outputs": [
@@ -572,6 +582,26 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "scaffoldSource",
+				"inputs": [
+					{
+						"name": "scaffoldSource.input",
+						"type": "ScaffoldSourceInput",
+						"required": true,
+						"description": "The scaffold kind and name, a component's level, the path the caller writes it to and the atom library in use."
+					}
+				],
+				"outputs": [
+					{
+						"name": "scaffoldSource",
+						"type": "string",
+						"description": "The Svelte source the generator writes for that scaffold, with the atoms line pointing at the library from the given path; the plain template without a library."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
@@ -639,6 +669,11 @@
 		},
 		{
 			"unit": "template.adapter-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "template.app-pieces",
 			"via": "import",
 			"origin": "derived"
 		},

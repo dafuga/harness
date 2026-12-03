@@ -24,7 +24,11 @@ export function configAliases(config: string): Record<string, string> {
  * Pure: how the target's package imports a component: the alias specifier, an empty text for a
  * component of the package itself (imported by relative path), undefined when it cannot.
  */
-export function reuseImport(target: string, source: string, aliases: Record<string, string>) {
+export function reuseImport(
+	target: string,
+	source: string,
+	aliases: Record<string, string>
+): string | undefined {
 	const root = packageRoot(target);
 	if (source.startsWith(root === '.' ? 'src/' : root + '/src/')) return '';
 	const folders = Object.entries(aliases)
@@ -35,7 +39,7 @@ export function reuseImport(target: string, source: string, aliases: Record<stri
 }
 
 /** Pure: the specifier a file writes to import a unit: its alias, or the relative path from that file. */
-export function reuseSpecifier(unit: ReuseUnit, from: string) {
+export function reuseSpecifier(unit: ReuseUnit, from: string): string {
 	if (unit.import) return unit.import;
 	const path = posix.relative(posix.dirname(from), unit.source);
 	return path.startsWith('.') ? path : './' + path;
@@ -53,7 +57,7 @@ function propNames(declared: string) {
 }
 
 /** Pure: the props a component reads and their defaults, on one line; empty when it reads none. */
-export function propsLine(source: string | undefined) {
+export function propsLine(source: string | undefined): string {
 	const declared = /let\s+([\s\S]*?)=\s*\$props\(\)/.exec(source ?? '')?.[1];
 	const line = propNames((declared ?? '').replace(/\s+/g, ' ').trim());
 	return line.length > 110 ? line.slice(0, 110) + ' …' : line;
@@ -104,7 +108,7 @@ export function reuseUnits(
  * Pure: the units a brief names: the kit, then the first few shared primitives of the target's
  * own package, which earlier builds add to. Feature components stand only in the committed list.
  */
-export function briefReuse(target: string, units: ReuseUnit[]) {
+export function briefReuse(target: string, units: ReuseUnit[]): ReuseUnit[] {
 	const own = packageRoot(target) + '/';
 	const local = units.filter(
 		(unit) =>
@@ -114,16 +118,16 @@ export function briefReuse(target: string, units: ReuseUnit[]) {
 }
 
 /** Pure: one reusable component as the file `from` imports it, for a brief or the committed list. */
-export const reuseLine = (unit: ReuseUnit, from: string) =>
+export const reuseLine = (unit: ReuseUnit, from: string): string =>
 	`- ${unit.name}: import ${unit.name} from '${reuseSpecifier(unit, from)}';` +
 	(unit.purpose ? ` ${unit.purpose}` : '') +
 	(unit.props ? ` Props: ${unit.props}` : ' Takes no props.');
 
 /** Pure: where a plan's list of importable components is committed, beside its rows. */
-export const reuseFilePath = (folder: string) => `${folder}/reuse.md`;
+export const reuseFilePath = (folder: string): string => `${folder}/reuse.md`;
 
 /** Pure: the committed list: every component the target's package can import, kit first. */
-export const reuseFile = (target: string, units: ReuseUnit[]) =>
+export const reuseFile = (target: string, units: ReuseUnit[]): string =>
 	[
 		`# Components ${packageRoot(target)} can import`,
 		'',

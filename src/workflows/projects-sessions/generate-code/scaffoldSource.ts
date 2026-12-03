@@ -13,7 +13,8 @@ const markup = (files: PlannedFile[]) =>
  * places the file at its own path. With an atom library it carries the tier line, atom calls and
  * the library's path from that file; without one it is the plain template.
  */
-export function scaffoldSource({ kind, name, level, path, atoms }: ScaffoldSourceInput): string {
+export function scaffoldSource(input: ScaffoldSourceInput): string {
+	const { kind, name, level, path, atoms } = input;
 	if (!atoms) return markup(kind === 'view' ? viewFiles(name) : componentFiles(name));
 	const source = markup(
 		kind === 'view' ? pieceFiles('view', name) : pieceFiles('component', name, { level })

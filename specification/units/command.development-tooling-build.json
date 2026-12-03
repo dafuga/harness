@@ -30,16 +30,22 @@
 			"src/commands/development-tooling/build-command/buildPartLooks.ts",
 			"src/commands/development-tooling/build-command/buildPartRows.ts",
 			"src/commands/development-tooling/build-command/buildPartRows.types.ts",
+			"src/commands/development-tooling/build-command/buildPartScaffold.ts",
+			"src/commands/development-tooling/build-command/buildPartScaffold.types.ts",
 			"src/commands/development-tooling/build-command/buildPartSlots.ts",
 			"src/commands/development-tooling/build-command/buildPartUses.ts",
 			"src/commands/development-tooling/build-command/buildPartUses.types.ts",
 			"src/commands/development-tooling/build-command/buildPhoneBrief.ts",
 			"src/commands/development-tooling/build-command/buildPlanDetails.ts",
 			"src/commands/development-tooling/build-command/buildPlanInput.ts",
+			"src/commands/development-tooling/build-command/buildReuse.ts",
+			"src/commands/development-tooling/build-command/buildReuse.types.ts",
+			"src/commands/development-tooling/build-command/buildScaffoldBrief.ts",
 			"src/commands/development-tooling/build-command/buildShapeBrief.ts",
 			"src/commands/development-tooling/build-command/buildSlotBrief.ts",
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
+			"src/commands/development-tooling/build-command/buildTargetSeed.ts",
 			"src/commands/development-tooling/build-command/buildTask.types.ts",
 			"src/commands/development-tooling/build-command/buildTaskBrief.ts",
 			"src/commands/development-tooling/build-command/buildTaskInput.ts",
@@ -109,6 +115,7 @@
 			"src/commands/development-tooling/build-command/part-tester/partPage.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPhone.ts",
 			"src/commands/development-tooling/build-command/part-tester/partReport.ts",
+			"src/commands/development-tooling/build-command/part-tester/partScaffold.ts",
 			"src/commands/development-tooling/build-command/part-tester/partShape.ts",
 			"src/commands/development-tooling/build-command/part-tester/partShapeChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSideways.ts",
@@ -207,6 +214,13 @@
 			"SlotPlace",
 			"BuildRows",
 			"PartRowsInput",
+			"scaffoldTestMarker",
+			"scaffoldTier",
+			"partScaffold",
+			"partTestScaffold",
+			"PartScaffoldShape",
+			"PartScaffoldInput",
+			"PartScaffold",
 			"slotProp",
 			"partSlots",
 			"partRegions",
@@ -225,6 +239,23 @@
 			"buildPlanDetails",
 			"validatePictures",
 			"buildPlanInput",
+			"sharedKit",
+			"reuseBriefLimit",
+			"configAliases",
+			"reuseImport",
+			"reuseSpecifier",
+			"propsLine",
+			"reuseUnits",
+			"briefReuse",
+			"reuseLine",
+			"reuseFilePath",
+			"reuseFile",
+			"ReuseUnit",
+			"ReuseCandidate",
+			"BuildReuse",
+			"sourcesRule",
+			"scaffoldBrief",
+			"reuseBrief",
 			"shapeBrief",
 			"slotBrief",
 			"slotInput",
@@ -239,6 +270,10 @@
 			"BuildObservation",
 			"MockReceipt",
 			"BuildStageAdapter",
+			"packageAtoms",
+			"seedTarget",
+			"atomsLookup",
+			"listReuse",
 			"PlanPart",
 			"PublishedPlan",
 			"TaskBuildStageName",
@@ -253,7 +288,9 @@
 			"BuildCoder",
 			"WorkerOutcome",
 			"BuildTargetInput",
+			"RegisteredTarget",
 			"BuiltPartInput",
+			"ReuseListInput",
 			"TaskBuildPorts",
 			"buildTaskBrief",
 			"checkArgv",
@@ -436,6 +473,7 @@
 			"partReportLines",
 			"lookGapNote",
 			"partReportSummary",
+			"scaffoldFailures",
 			"textSize",
 			"ownText",
 			"textLines",
@@ -979,6 +1017,31 @@
 				"description": "Plan parts, their crop root elements, the design tree and the plan's data rows."
 			},
 			{
+				"name": "scaffoldTier.kind",
+				"type": "PartScaffoldInput['kind']",
+				"required": true,
+				"description": "Kind of the planned part: component, section or page."
+			},
+			{
+				"name": "partScaffold.part",
+				"type": "PartScaffoldInput",
+				"required": true,
+				"description": "The planned part: its kind, component name, target file and test file."
+			},
+			{
+				"name": "partScaffold.atoms",
+				"type": "string",
+				"required": false,
+				"default": "undefined",
+				"description": "Native atom library the package uses, from the repository root; without it the plain template is given."
+			},
+			{
+				"name": "partTestScaffold.part",
+				"type": "PartScaffoldInput",
+				"required": true,
+				"description": "The planned part: its component name, target file and test file."
+			},
+			{
 				"name": "slotProp.name",
 				"type": "string",
 				"required": true,
@@ -1151,6 +1214,144 @@
 				"description": "Exact build target to resolve against the committed request or registry."
 			},
 			{
+				"name": "configAliases.config",
+				"type": "string",
+				"required": true,
+				"description": "Text of a package's svelte.config.js; it is read, never run."
+			},
+			{
+				"name": "reuseImport.target",
+				"type": "string",
+				"required": true,
+				"description": "A file of the package that would import the component."
+			},
+			{
+				"name": "reuseImport.source",
+				"type": "string",
+				"required": true,
+				"description": "The component's file, from the repository root."
+			},
+			{
+				"name": "reuseImport.aliases",
+				"type": "Record<string, string>",
+				"required": true,
+				"description": "Aliases of the target's package, by name."
+			},
+			{
+				"name": "reuseSpecifier.unit",
+				"type": "ReuseUnit",
+				"required": true,
+				"description": "A reusable component."
+			},
+			{
+				"name": "reuseSpecifier.from",
+				"type": "string",
+				"required": true,
+				"description": "The file that writes the import."
+			},
+			{
+				"name": "propsLine.source",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Source of a Svelte component; undefined when it could not be read."
+			},
+			{
+				"name": "reuseUnits.target",
+				"type": "string",
+				"required": true,
+				"description": "The page target of the build; its package decides what can be imported."
+			},
+			{
+				"name": "reuseUnits.components",
+				"type": "ReuseCandidate[]",
+				"required": true,
+				"description": "Registered components as the build inventory lists them."
+			},
+			{
+				"name": "reuseUnits.options",
+				"type": "{ aliases: Record<string, string>; skip?: string[]; read: (path: string) => string | undefined; }",
+				"required": true,
+				"description": "The package aliases, the build's own part files to leave out, and a reader of a component's source."
+			},
+			{
+				"name": "briefReuse.target",
+				"type": "string",
+				"required": true,
+				"description": "The page target of the build."
+			},
+			{
+				"name": "briefReuse.units",
+				"type": "ReuseUnit[]",
+				"required": true,
+				"description": "Every component the package can import."
+			},
+			{
+				"name": "reuseLine.unit",
+				"type": "ReuseUnit",
+				"required": true,
+				"description": "A reusable component."
+			},
+			{
+				"name": "reuseLine.from",
+				"type": "string",
+				"required": true,
+				"description": "The file that would import it."
+			},
+			{
+				"name": "reuseFilePath.folder",
+				"type": "string",
+				"required": true,
+				"description": "The published plan's folder."
+			},
+			{
+				"name": "reuseFile.target",
+				"type": "string",
+				"required": true,
+				"description": "The page target of the build."
+			},
+			{
+				"name": "reuseFile.units",
+				"type": "ReuseUnit[]",
+				"required": true,
+				"description": "Every component the package can import."
+			},
+			{
+				"name": "sourcesRule.seeded",
+				"type": "boolean",
+				"required": true,
+				"description": "True when the part started from a scaffold."
+			},
+			{
+				"name": "sourcesRule.reuse",
+				"type": "boolean",
+				"required": true,
+				"description": "True when the build lists reusable components."
+			},
+			{
+				"name": "scaffoldBrief.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The planned part; its scaffold field says how its files were seeded."
+			},
+			{
+				"name": "reuseBrief.reuse",
+				"type": "BuildReuse | undefined",
+				"required": true,
+				"description": "The build's reusable components and their committed list; undefined when none were listed."
+			},
+			{
+				"name": "reuseBrief.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The planned part the brief is for."
+			},
+			{
+				"name": "reuseBrief.filed",
+				"type": "boolean",
+				"required": true,
+				"description": "True when the brief is too long to hold the list and names only the file."
+			},
+			{
 				"name": "shapeBrief.rows",
 				"type": "ContractRow[]",
 				"required": true,
@@ -1222,6 +1423,54 @@
 				"type": "BuildKind",
 				"required": true,
 				"description": "Requested build category that selects the planning estimate."
+			},
+			{
+				"name": "packageAtoms.root",
+				"type": "string",
+				"required": true,
+				"description": "Repository root."
+			},
+			{
+				"name": "packageAtoms.target",
+				"type": "string",
+				"required": true,
+				"description": "A file of the package to look in."
+			},
+			{
+				"name": "seedTarget.root",
+				"type": "string",
+				"required": true,
+				"description": "Repository root."
+			},
+			{
+				"name": "seedTarget.input",
+				"type": "BuildTargetInput",
+				"required": true,
+				"description": "The target to register: its file, title, and, for a scaffold, its kind and test file."
+			},
+			{
+				"name": "seedTarget.atoms",
+				"type": "(target: string) => string | undefined",
+				"required": true,
+				"description": "Gives the atom library of a target's package, or undefined."
+			},
+			{
+				"name": "atomsLookup.root",
+				"type": "string",
+				"required": true,
+				"description": "Repository root."
+			},
+			{
+				"name": "listReuse.root",
+				"type": "string",
+				"required": true,
+				"description": "Repository root."
+			},
+			{
+				"name": "listReuse.input",
+				"type": "ReuseListInput",
+				"required": true,
+				"description": "The plan, the page target, the registry components and the build's own part files."
 			},
 			{
 				"name": "buildTaskBrief.plan",
@@ -2947,6 +3196,25 @@
 				"description": "Tester report of one part: rows seen, failures and notes."
 			},
 			{
+				"name": "scaffoldFailures.source",
+				"type": "string",
+				"required": true,
+				"description": "Source of the built part."
+			},
+			{
+				"name": "scaffoldFailures.target",
+				"type": "string",
+				"required": true,
+				"description": "The part's file, from the repository root."
+			},
+			{
+				"name": "scaffoldFailures.scaffold",
+				"type": "string",
+				"required": false,
+				"default": "undefined",
+				"description": "The scaffold shape the part started from; only an atomic one is judged."
+			},
+			{
 				"name": "textSize.el",
 				"type": "Element",
 				"required": true,
@@ -4523,6 +4791,73 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "scaffoldTier",
+				"inputs": [
+					{
+						"name": "scaffoldTier.kind",
+						"type": "PartScaffoldInput['kind']",
+						"required": true,
+						"description": "Kind of the planned part: component, section or page."
+					}
+				],
+				"outputs": [
+					{
+						"name": "scaffoldTier",
+						"type": "'page' | 'molecule' | 'organism'",
+						"description": "The composition tier the generator gives that kind: molecule for a shared component, organism for a section, page for the page."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partScaffold",
+				"inputs": [
+					{
+						"name": "partScaffold.part",
+						"type": "PartScaffoldInput",
+						"required": true,
+						"description": "The planned part: its kind, component name, target file and test file."
+					},
+					{
+						"name": "partScaffold.atoms",
+						"type": "string",
+						"required": false,
+						"default": "undefined",
+						"description": "Native atom library the package uses, from the repository root; without it the plain template is given."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partScaffold",
+						"type": "PartScaffold",
+						"description": "The files a part task starts from: the generator template for the kind at the part's target, its shape (atomic or plain) and a starting test."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partTestScaffold",
+				"inputs": [
+					{
+						"name": "partTestScaffold.part",
+						"type": "PartScaffoldInput",
+						"required": true,
+						"description": "The planned part: its component name, target file and test file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partTestScaffold",
+						"type": "string",
+						"description": "Source of the starting test: the part imported by relative path, a visible-text helper and one assertion that fails until replaced."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "slotProp",
 				"inputs": [
 					{
@@ -4909,6 +5244,312 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "configAliases",
+				"inputs": [
+					{
+						"name": "configAliases.config",
+						"type": "string",
+						"required": true,
+						"description": "Text of a package's svelte.config.js; it is read, never run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "configAliases",
+						"type": "Record<string, string>",
+						"description": "Alias names and the paths they stand for, as the config's alias block declares them; empty when it declares none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reuseImport",
+				"inputs": [
+					{
+						"name": "reuseImport.target",
+						"type": "string",
+						"required": true,
+						"description": "A file of the package that would import the component."
+					},
+					{
+						"name": "reuseImport.source",
+						"type": "string",
+						"required": true,
+						"description": "The component's file, from the repository root."
+					},
+					{
+						"name": "reuseImport.aliases",
+						"type": "Record<string, string>",
+						"required": true,
+						"description": "Aliases of the target's package, by name."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reuseImport",
+						"type": "string | undefined",
+						"description": "The alias specifier, an empty text for a component inside the target's own package, or undefined when the package cannot import it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reuseSpecifier",
+				"inputs": [
+					{
+						"name": "reuseSpecifier.unit",
+						"type": "ReuseUnit",
+						"required": true,
+						"description": "A reusable component."
+					},
+					{
+						"name": "reuseSpecifier.from",
+						"type": "string",
+						"required": true,
+						"description": "The file that writes the import."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reuseSpecifier",
+						"type": "string",
+						"description": "The specifier that file writes: the unit's alias, or the relative path from the file to the component."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "propsLine",
+				"inputs": [
+					{
+						"name": "propsLine.source",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Source of a Svelte component; undefined when it could not be read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "propsLine",
+						"type": "string",
+						"description": "The names and defaults the component destructures from $props(), on one line cut at 110 characters; empty when it reads none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reuseUnits",
+				"inputs": [
+					{
+						"name": "reuseUnits.target",
+						"type": "string",
+						"required": true,
+						"description": "The page target of the build; its package decides what can be imported."
+					},
+					{
+						"name": "reuseUnits.components",
+						"type": "ReuseCandidate[]",
+						"required": true,
+						"description": "Registered components as the build inventory lists them."
+					},
+					{
+						"name": "reuseUnits.options",
+						"type": "{ aliases: Record<string, string>; skip?: string[]; read: (path: string) => string | undefined; }",
+						"required": true,
+						"description": "The package aliases, the build's own part files to leave out, and a reader of a component's source."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reuseUnits",
+						"type": "ReuseUnit[]",
+						"description": "Every component the package can import, the shared kit first in its documented order, then the rest by path."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "briefReuse",
+				"inputs": [
+					{
+						"name": "briefReuse.target",
+						"type": "string",
+						"required": true,
+						"description": "The page target of the build."
+					},
+					{
+						"name": "briefReuse.units",
+						"type": "ReuseUnit[]",
+						"required": true,
+						"description": "Every component the package can import."
+					}
+				],
+				"outputs": [
+					{
+						"name": "briefReuse",
+						"type": "ReuseUnit[]",
+						"description": "The units a brief names: the shared kit, then up to twelve shared primitives of the target's own package."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reuseLine",
+				"inputs": [
+					{
+						"name": "reuseLine.unit",
+						"type": "ReuseUnit",
+						"required": true,
+						"description": "A reusable component."
+					},
+					{
+						"name": "reuseLine.from",
+						"type": "string",
+						"required": true,
+						"description": "The file that would import it."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reuseLine",
+						"type": "string",
+						"description": "One list line: the import statement as that file writes it, the component's purpose and its props."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reuseFilePath",
+				"inputs": [
+					{
+						"name": "reuseFilePath.folder",
+						"type": "string",
+						"required": true,
+						"description": "The published plan's folder."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reuseFilePath",
+						"type": "string",
+						"description": "Path of the committed list of importable components, beside the plan's rows."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reuseFile",
+				"inputs": [
+					{
+						"name": "reuseFile.target",
+						"type": "string",
+						"required": true,
+						"description": "The page target of the build."
+					},
+					{
+						"name": "reuseFile.units",
+						"type": "ReuseUnit[]",
+						"required": true,
+						"description": "Every component the package can import."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reuseFile",
+						"type": "string",
+						"description": "Text of the committed list: a heading, the rule and one line a component, kit first."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sourcesRule",
+				"inputs": [
+					{
+						"name": "sourcesRule.seeded",
+						"type": "boolean",
+						"required": true,
+						"description": "True when the part started from a scaffold."
+					},
+					{
+						"name": "sourcesRule.reuse",
+						"type": "boolean",
+						"required": true,
+						"description": "True when the build lists reusable components."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sourcesRule",
+						"type": "string",
+						"description": "The brief sentence that says what a worker may read besides its contract."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "scaffoldBrief",
+				"inputs": [
+					{
+						"name": "scaffoldBrief.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The planned part; its scaffold field says how its files were seeded."
+					}
+				],
+				"outputs": [
+					{
+						"name": "scaffoldBrief",
+						"type": "string[]",
+						"description": "The brief paragraph on starting from the scaffold; empty for a part that was not seeded."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reuseBrief",
+				"inputs": [
+					{
+						"name": "reuseBrief.reuse",
+						"type": "BuildReuse | undefined",
+						"required": true,
+						"description": "The build's reusable components and their committed list; undefined when none were listed."
+					},
+					{
+						"name": "reuseBrief.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The planned part the brief is for."
+					},
+					{
+						"name": "reuseBrief.filed",
+						"type": "boolean",
+						"required": true,
+						"description": "True when the brief is too long to hold the list and names only the file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reuseBrief",
+						"type": "string[]",
+						"description": "The brief paragraph on reusable components: the named list with its file, or the file alone; empty when the build listed none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "shapeBrief",
 				"inputs": [
 					{
@@ -5089,6 +5730,127 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "packageAtoms",
+				"inputs": [
+					{
+						"name": "packageAtoms.root",
+						"type": "string",
+						"required": true,
+						"description": "Repository root."
+					},
+					{
+						"name": "packageAtoms.target",
+						"type": "string",
+						"required": true,
+						"description": "A file of the package to look in."
+					}
+				],
+				"outputs": [
+					{
+						"name": "packageAtoms",
+						"type": "string | undefined",
+						"description": "The native atom library the package already uses, from the repository root; undefined when it uses none or more than one."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "seedTarget",
+				"inputs": [
+					{
+						"name": "seedTarget.root",
+						"type": "string",
+						"required": true,
+						"description": "Repository root."
+					},
+					{
+						"name": "seedTarget.input",
+						"type": "BuildTargetInput",
+						"required": true,
+						"description": "The target to register: its file, title, and, for a scaffold, its kind and test file."
+					},
+					{
+						"name": "seedTarget.atoms",
+						"type": "(target: string) => string | undefined",
+						"required": true,
+						"description": "Gives the atom library of a target's package, or undefined."
+					}
+				],
+				"outputs": [
+					{
+						"name": "seedTarget",
+						"type": "Promise<{ scaffold?: PartScaffoldShape; paths: string[] }>",
+						"description": "The scaffold shape written and the paths written; no path when the target file already existed."
+					}
+				],
+				"errors": [
+					{
+						"name": "File system failure",
+						"type": "thrown",
+						"description": "A folder or file cannot be created or written."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "atomsLookup",
+				"inputs": [
+					{
+						"name": "atomsLookup.root",
+						"type": "string",
+						"required": true,
+						"description": "Repository root."
+					}
+				],
+				"outputs": [
+					{
+						"name": "atomsLookup",
+						"type": "(target: string)",
+						"description": "A function that gives the atom library of a target's package, looking each package up once."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "listReuse",
+				"inputs": [
+					{
+						"name": "listReuse.root",
+						"type": "string",
+						"required": true,
+						"description": "Repository root."
+					},
+					{
+						"name": "listReuse.input",
+						"type": "ReuseListInput",
+						"required": true,
+						"description": "The plan, the page target, the registry components and the build's own part files."
+					}
+				],
+				"outputs": [
+					{
+						"name": "listReuse",
+						"type": "Promise<BuildReuse | undefined>",
+						"description": "The committed list file and the units a brief names; undefined when the package can import no registered component."
+					}
+				],
+				"errors": [
+					{
+						"name": "File system failure",
+						"type": "thrown",
+						"description": "The list cannot be written."
+					},
+					{
+						"name": "Git failure",
+						"type": "thrown",
+						"description": "The list cannot be committed."
+					}
+				],
 				"errorStatus": "declared"
 			},
 			{
@@ -8725,6 +9487,39 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "scaffoldFailures",
+				"inputs": [
+					{
+						"name": "scaffoldFailures.source",
+						"type": "string",
+						"required": true,
+						"description": "Source of the built part."
+					},
+					{
+						"name": "scaffoldFailures.target",
+						"type": "string",
+						"required": true,
+						"description": "The part's file, from the repository root."
+					},
+					{
+						"name": "scaffoldFailures.scaffold",
+						"type": "string",
+						"required": false,
+						"default": "undefined",
+						"description": "The scaffold shape the part started from; only an atomic one is judged."
+					}
+				],
+				"outputs": [
+					{
+						"name": "scaffoldFailures",
+						"type": "RowFailure[]",
+						"description": "One failure for missing tier or atoms lines, one naming native tags written without the hx- prefix, one for unknown atom calls; empty when the scaffold is kept."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "textSize",
 				"inputs": [
 					{
@@ -9777,6 +10572,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "audit.adapters-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "audit.development-tooling-atomic-composition",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.development-tooling-build-design-input-read-approved-build-design",
 			"via": "import",
 			"origin": "derived"
@@ -9847,7 +10652,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "workflow.generate-code",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "workflow.load-units",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.projects-sessions-generate-code-atom-library",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -36,9 +36,10 @@ export function packageAtoms(root: string, target: string): string | undefined {
  */
 export async function seedTarget(
 	root: string,
-	{ target, title, kind, test }: BuildTargetInput,
+	input: BuildTargetInput,
 	atoms: (target: string) => string | undefined
 ): Promise<{ scaffold?: PartScaffoldShape; paths: string[] }> {
+	const { target, title, kind, test } = input;
 	const file = join(root, target);
 	if (existsSync(file)) return { paths: [] };
 	await mkdir(dirname(file), { recursive: true });
@@ -55,7 +56,7 @@ export async function seedTarget(
 }
 
 /** One lookup of each package's atom library, however many of its targets are seeded. */
-export function atomsLookup(root: string) {
+export function atomsLookup(root: string): (target: string) => string | undefined {
 	const known = new Map<string, string | undefined>();
 	return (target: string) => {
 		const home = packageRoot(target);

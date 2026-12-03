@@ -11,7 +11,7 @@ const plainRule =
 	"Keep the scaffold's shape: one script that reads typed props through $props(), then the markup, then one scoped <style> for your CSS.";
 
 /** What a worker may read besides its contract: nothing, the scaffold, or the listed components. */
-export const sourcesRule = (seeded: boolean, reuse: boolean) =>
+export const sourcesRule = (seeded: boolean, reuse: boolean): string =>
 	`Build from this contract${seeded ? ', the design crop and the scaffold' : ' and the design crop'} only: do not open, copy or adapt other implementation files${reuse ? ', except to import a reusable component listed below' : ''}. Import the parts it composes by relative path and pass each the props listed for it above.`;
 
 /** Pure: how a worker starts from the scaffold the build wrote into its two files. */
@@ -27,7 +27,11 @@ export function scaffoldBrief(part: BuildPart): string[] {
  * Pure: the reusable components a part should import instead of rewriting. A brief already too
  * long for the task queue names only the committed list.
  */
-export function reuseBrief(reuse: BuildReuse | undefined, part: BuildPart, filed: boolean) {
+export function reuseBrief(
+	reuse: BuildReuse | undefined,
+	part: BuildPart,
+	filed: boolean
+): string[] {
 	if (!reuse?.units.length) return [];
 	const rule =
 		'where the design shows what one of them draws, import it and render it instead of drawing it again; never copy its markup.';
