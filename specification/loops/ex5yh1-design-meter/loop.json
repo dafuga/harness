@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-meter",
 	"goal": "A design model call longer than 120 s reports context usage so the meter does not stop it (meter-unavailable)",
 	"createdAt": "2026-12-02T22:06:23.364Z",
-	"updatedAt": "2026-12-02T22:06:23.364Z",
+	"updatedAt": "2026-12-03T09:49:52.558Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,22 +13,30 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:48:02.487Z",
+			"evidence": "A real Haiku design call ran past 120 s and was stopped as meter-unavailable: the call reported no usage until its final result. Expected: usage is reported while the answer streams."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:48:36.961Z",
+			"evidence": "The fake claude in test/support/design-reference-fixture.ts never recorded whether partial messages were requested. Reusable change: it logs the flag and emits message_start usage only when asked."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:49:11.581Z",
+			"evidence": "66f45d309: bun x vitest run test/design-references.test.ts fails with 'to match object' on partial: true (loop record red)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:49:52.558Z",
+			"evidence": "cceb42e62: structuredDesignCall passes --include-partial-messages so message_start usage reaches the context meter."
 		},
 		{
 			"id": "green",

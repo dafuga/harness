@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { planTarget, designTarget } from './build-command/designPlanModes';
-import { designFromReferences } from './build-command/designFromReferences';
+import { designFromReferences, drawsDesign } from './build-command/designFromReferences';
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
 import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
@@ -99,8 +99,10 @@ export class BuildCommand {
 				target
 					.option('--goal <text>', 'Design request.')
 					.option('--from <item>', 'Use an existing design request.')
-					.option('--reference <picture...>', 'Draw desktop and phone from approved pictures.')
-					.option('--model <rung>', 'First model for --reference: haiku, sonnet or opus.');
+					.option('--reference <picture...>', "Redraw the page's own approved pictures.")
+					.option('--style <picture...>', 'Look only: PNGs or saved approved pages.')
+					.option('--content <file...>', 'Content only: old screenshots or source.')
+					.option('--model <rung>', 'First model for a drawing: haiku, sonnet or opus.');
 			target.action(async (name: string, options: BuildOptions) =>
 				this.print(await this.start(kind, name, { ...options, [mode]: true }))
 			);
@@ -110,8 +112,7 @@ export class BuildCommand {
 	private async start(kind: BuildKind, name: string, options: BuildOptions) {
 		if (options.plan) return planTarget(kind, name, options);
 		if (this.offline(options)) return startBuild(kind, name, options);
-		if (options.design && options.reference?.length)
-			return designFromReferences(kind, name, options);
+		if (options.design && drawsDesign(options)) return designFromReferences(kind, name, options);
 		if (options.design) {
 			const result = await designTarget(kind, name, options);
 			if (result) return result;

@@ -19,25 +19,29 @@ export const referenceArtboard = z.object({
 	html: z.string().min(1)
 });
 export const referenceLayouts: readonly ReferenceLayout[] = ['desktop', 'phone'];
-const presetSizes = { desktop: artboardPresets.desktop, phone: artboardPresets.mobile };
+export const presetSizes = { desktop: artboardPresets.desktop, phone: artboardPresets.mobile };
 const phoneWidth = 600;
 const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const maxPictures = 8,
 	maxPictureBytes = 5 * 1024 * 1024;
 
 /** Read the approved pictures, refusing anything that is not a PNG before a model call. */
-export async function readReferences(root: string, paths: string[]): Promise<ReferencePicture[]> {
+export async function readReferences(
+	root: string,
+	paths: string[],
+	label = 'Reference picture'
+): Promise<ReferencePicture[]> {
 	if (paths.length > maxPictures)
 		throw new ExpectedCliError('Give at most ' + maxPictures + ' reference pictures.');
 	return Promise.all(
 		paths.map(async (path) => {
 			const bytes = await readFile(resolve(root, path)).catch(() => {
-				throw new ExpectedCliError('Reference picture ' + path + ' could not be read.');
+				throw new ExpectedCliError(label + ' ' + path + ' could not be read.');
 			});
 			if (!bytes.subarray(0, 8).equals(pngSignature))
-				throw new ExpectedCliError('Reference picture ' + path + ' is not a PNG.');
+				throw new ExpectedCliError(label + ' ' + path + ' is not a PNG.');
 			if (bytes.length > maxPictureBytes)
-				throw new ExpectedCliError('Reference picture ' + path + ' is larger than 5 MB.');
+				throw new ExpectedCliError(label + ' ' + path + ' is larger than 5 MB.');
 			const sha256 = createHash('sha256').update(bytes).digest('hex');
 			return { path, bytes, sha256, width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 		})
@@ -61,6 +65,10 @@ export function layoutPictures(pictures: ReferencePicture[], layout: ReferenceLa
 	return own.length ? own : pictures;
 }
 
+/** The pictures as a numbered list of file names, in the order they are attached. */
+export const pictureOrder = (pictures: ReferencePicture[]): string =>
+	pictures.map((p, i) => i + 1 + '. ' + basename(p.path)).join('; ');
+
 /** The first picture that shows a layout, if any does. */
 export const layoutReference = (pictures: ReferencePicture[], layout: ReferenceLayout) =>
 	pictures.find((picture) => shows(picture, layout));
@@ -79,8 +87,7 @@ export async function referencePrompt(
 	pictures: ReferencePicture[],
 	{ layout, size, fills }: { layout: ReferenceLayout; size: ArtboardSize; fills?: string[] }
 ) {
-	const tokens = await projectTokens(root);
-	const order = pictures.map((p, i) => i + 1 + '. ' + basename(p.path)).join('; ');
+	const order = pictureOrder(pictures);
 	const own = pictures.some((picture) => shows(picture, layout));
 	const box = size.width + 'x' + size.height;
 	return [
@@ -96,18 +103,34 @@ export async function referencePrompt(
 			'Measured on the picture of this layout, its largest flat colours by share of its area: ' +
 				fills.join('; ') +
 				'. Give each surface exactly the colour it has there; where a project token has another value, the picture wins.',
+		...(await artboardRules(root, layout, box))
+	]
+		.filter(Boolean)
+		.join('\n\n');
+}
+
+/** What every drawn artboard must be, whatever it is drawn from, with the project's tokens. */
+export async function artboardRules(
+	root: string,
+	layout: ReferenceLayout,
+	box: string
+): Promise<string[]> {
+	const tokens = await projectTokens(root);
+	return [
 		'Draw every icon as an inline SVG shape, never as an empty box. Leave at least 6px between a chip or badge and the text beside it. Lay rows out in normal flow or flex, never at fixed top offsets or heights, so no text is drawn over another or cut off.',
 		'The artboard is one complete HTML document with <meta name="artboard-size" content="' +
 			box +
 			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',
 		'Forbidden: script, link, frame, iframe, object, embed, form, meta refresh, on* handler attributes and any external URL. Keep it under 200 KB.',
 		'Define colour tokens on :root, override them under :root[data-theme="dark"], and use var(--token) for every colour.',
-		tokens &&
-			'Project design tokens; reuse these names and values (dark is the default theme):\n' + tokens,
+		...(tokens
+			? [
+					'Project design tokens; reuse these names and values (dark is the default theme):\n' +
+						tokens
+				]
+			: []),
 		'Return {"title","html"} with a short title such as "Tasks: ' + layout + '".'
-	]
-		.filter(Boolean)
-		.join('\n\n');
+	];
 }
 
 /** A measured failure: an artboard the canvas would refuse sends the model up one rung. */

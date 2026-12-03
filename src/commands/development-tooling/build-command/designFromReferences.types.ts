@@ -1,13 +1,35 @@
 // @harness-uid u_kw7hf3onif
+import type { Browser } from '@playwright/test';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
-import type { DrawAttempt, DrawnArtboard } from './designReferenceDrawing.types';
+import type { DrawAttempt, DrawnArtboard, DrawSession } from './designReferenceDrawing.types';
+import type { ContentInventory } from './designContentInventory.types';
+import type { StyleScores } from './designStyleScore.types';
 
 /** The artboards drawn so far, one per layout, each at the size it was drawn for. */
 export type Drawn = Partial<Record<ReferenceLayout, DrawnArtboard & { size: ArtboardSize }>>;
 
+/** The run and the browser every model call and measured check of a drawing shares. */
+export interface DrawTools {
+	session: DrawSession;
+	browser: Browser;
+}
+
+/** What a styled drawing was made from and how each layout measured. */
+export interface StyledSources {
+	/** The pictures that set the look only. */
+	style: { path: string; sha256: string }[];
+	/** The old screenshots and source read for what the screen holds. */
+	content: { path: string; sha256: string }[];
+	inventory: ContentInventory;
+	scores: Partial<Record<ReferenceLayout, StyleScores>>;
+}
+
+/** The artboards of a styled drawing with what they were made from. */
+export type StyledDrawing = StyledSources & { drawn: Drawn };
+
 /** What a reference drawing produced, what it cost and where to review it. */
-export interface DrawnDesign {
+export interface DrawnDesign extends Partial<StyledSources> {
 	mode: 'design';
 	status: 'review';
 	page: string;
