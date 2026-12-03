@@ -50,7 +50,7 @@ export class ResourceQueueService {
 			(!Number.isFinite(options.waitTimeoutMs) || options.waitTimeoutMs <= 0)
 		)
 			throw new ResourceQueueError('Invalid resource queue wait timeout');
-		const inherited = inheritedLeaseContext(
+		const inherited = await inheritedLeaseContext(
 			request,
 			{ ...env, HARNESS_RESOURCES_HOME: this.home },
 			this.queue
@@ -74,7 +74,7 @@ export class ResourceQueueService {
 	): Promise<string> {
 		const inherited = env.HARNESS_RESOURCE_LEASE;
 		if (inherited) await this.parent(inherited, request);
-		const owner = new ProcessIdentityAdapter().find(process.pid);
+		const owner = await new ProcessIdentityAdapter().read(process.pid);
 		if (!owner.startedAt) throw new ResourceQueueError('Cannot establish resource request owner');
 		if (this.queue.all().length >= 512) throw new ResourceQueueError('Resource queue is full');
 		const id = randomUUID(),

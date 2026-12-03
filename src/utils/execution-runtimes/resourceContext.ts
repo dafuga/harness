@@ -21,9 +21,14 @@ export function resourceContext(
 		id,
 		env: { ...managed, ...resourceThreads(managed) },
 		track: (pid) => {
-			const identity = new ProcessIdentityAdapter().find(pid);
-			if (identity.exists === false) return;
-			queue.patch(id, { workerPid: pid, workerStarted: identity.startedAt ?? undefined });
+			// Asked without holding the event loop; the lease may be over when the answer comes.
+			void new ProcessIdentityAdapter()
+				.read(pid)
+				.then((identity) => {
+					if (identity.exists === false) return;
+					queue.patch(id, { workerPid: pid, workerStarted: identity.startedAt ?? undefined });
+				})
+				.catch(() => undefined);
 		}
 	};
 }
