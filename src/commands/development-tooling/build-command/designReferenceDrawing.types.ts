@@ -1,0 +1,43 @@
+// @harness-uid u_kw7hf3onif
+import type { z } from 'zod';
+import type { referenceArtboard } from './designReferenceArtboards';
+import type { ReferenceLayout } from './designReferenceArtboards.types';
+
+/** A model rung a reference drawing may start from. */
+export type ReferenceRung = 'haiku' | 'sonnet' | 'opus';
+
+/** One artboard a model drew. */
+export type DrawnArtboard = z.output<typeof referenceArtboard>;
+
+/** A measured check of the artboard an attempt drew; it throws what the next rung must correct. */
+export type DrawCheck = (drawn: DrawnArtboard, attempt: number) => void | Promise<void>;
+
+/** One model call: what ran, what it cost and why it did not pass. */
+export interface DrawAttempt {
+	stage: ReferenceLayout;
+	attempt: number;
+	model: string;
+	effort: string;
+	minutes: number;
+	/** Zero when the call stopped before the provider reported a cost. */
+	costUsd: number;
+	outcome: 'passed' | 'check failed' | 'call failed';
+	reason?: string;
+	usage?: unknown;
+}
+
+/** The run a page's layouts are drawn in: its budget, first model and receipts so far. */
+export interface DrawSession {
+	cwd: string;
+	run: string;
+	budget: number;
+	model?: string;
+	attempts: DrawAttempt[];
+}
+
+/** One layout to draw from the reference pictures. */
+export interface DrawStep {
+	layout: ReferenceLayout;
+	prompt: string;
+	images: Buffer[];
+}

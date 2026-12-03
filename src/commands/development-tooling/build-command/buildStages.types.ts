@@ -26,6 +26,7 @@ export interface BuildOptions {
 	model?: string;
 	intelligence?: string;
 	target?: string;
+	reference?: string[];
 }
 
 export interface BuildRequest {
