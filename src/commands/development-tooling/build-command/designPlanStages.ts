@@ -11,11 +11,10 @@ import {
 	type ProposalInput
 } from './designPlanProposal';
 import { elementText } from './designCropCandidates';
-import type { Elements } from './designCropCandidates.types';
-import type { DesignPicture } from './designPlanPictures';
+import type { DesignPicture } from './designPlanPictures.types';
+import type { BoardDesign } from './designPlanStages.types';
 import { settleSharedParts } from './settleSharedParts';
 import type { SharedPart } from './settleSharedParts.types';
-export type BoardDesign = { picture: DesignPicture; elements: Elements };
 const guidance =
 	'Use plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.';
 const sharedPrompt =
@@ -123,3 +122,5 @@ async function sharedComponents(
 	);
 	return { components: settled.components };
 }
+
+export type { BoardDesign } from './designPlanStages.types';

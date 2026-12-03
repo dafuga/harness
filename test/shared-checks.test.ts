@@ -9,7 +9,7 @@ function executed(result: CheckResult) {
 }
 
 test('independent check sessions batch one candidate tree, select affected tests and skip all checks on rerun', async () => {
-	const inputs = fixture();
+	const inputs = fixture({ browser: true });
 	try {
 		const first = await Promise.all([
 			submit(inputs, inputs.first, 'first1'),
@@ -99,7 +99,7 @@ test('a failed combined test is split and each Tracker item receives the verdict
 }, 120_000);
 
 test('cancelling an active batch member stops its process and keeps the other request', async () => {
-	const inputs = fixture(true);
+	const inputs = fixture({ pauseCombined: true });
 	const release = holdCheckWorker(inputs);
 	const submissions = Promise.all([
 		submit(inputs, inputs.first, 'first1'),

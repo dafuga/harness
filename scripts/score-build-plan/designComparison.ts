@@ -1,7 +1,8 @@
+// @harness-uid u_cci2xipmqb
+import type { Named } from './designComparison.types';
 import { cropOverlap } from './compare';
 import { key, type Design, type Match, type Review } from './designInputs';
 
-type Named = { name: string };
 function align<T extends Named>(left: T[], right: T[], reviewed: Match[], multiple: boolean) {
 	const reference = new Map(left.map((r) => [key(r.name), r]));
 	const generated = new Map(right.map((r) => [key(r.name), r]));
@@ -13,9 +14,10 @@ function align<T extends Named>(left: T[], right: T[], reviewed: Match[], multip
 		const ref = reference.get(a),
 			gen = generated.get(b),
 			pair = JSON.stringify([a, b]);
-		if (!ref || !gen) throw new Error('Review names an unknown design concept: ' + a + ' / ' + b);
+		if (!ref || !gen)
+			throw new TypeError('Review names an unknown design concept: ' + a + ' / ' + b);
 		if (pairs.has(pair) || (!multiple && (usedRef.has(a) || usedGen.has(b))))
-			throw new Error('Conflicting design correspondence: ' + a + ' / ' + b);
+			throw new TypeError('Conflicting design correspondence: ' + a + ' / ' + b);
 		matches.push({ ref, gen, reason });
 		pairs.add(pair);
 		usedRef.add(a);
@@ -48,7 +50,7 @@ function decisions(ref: Design['parts'][number], gen: Design['parts'][number]) {
 	return ref.action === gen.action && (!ref.library || key(ref.library) === key(gen.library ?? ''));
 }
 export function compareDesign(reference: Design, generated: Design, reviewed: Review) {
-	if (reference.page !== generated.page) throw new Error('Different design target pages');
+	if (reference.page !== generated.page) throw new TypeError('Different design target pages');
 	const sameBoard =
 		reference.board.path === generated.board.path && reference.board.blob === generated.board.blob;
 	const parts = align(reference.parts, generated.parts, reviewed.parts, false);

@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import { mkdir, readFile, rm, symlink, utimes, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { join } from 'node:path';
@@ -56,26 +57,18 @@ afterEach(async () => {
 	await rm(directory, { recursive: true, force: true });
 });
 
-function get(path: string, headers: Record<string, string> = {}, body?: string) {
-	return new Promise<{ status: number; body: string; cookie?: string; location?: string }>(
-		(resolve, reject) => {
-			const options = { host: '127.0.0.1', port, path, headers, method: body ? 'POST' : 'GET' };
-			request(options, (response) => {
-				let body = '';
-				response.on('data', (chunk) => (body += chunk));
-				response.on('end', () =>
-					resolve({
-						status: response.statusCode ?? 0,
-						body,
-						cookie: response.headers['set-cookie']?.[0],
-						location: response.headers.location
-					})
-				);
-			})
-				.on('error', reject)
-				.end(body);
-		}
-	);
+async function get(path: string, headers: Record<string, string> = {}, body?: string) {
+	const req = request({ host: '127.0.0.1', port, path, headers, method: body ? 'POST' : 'GET' });
+	req.end(body);
+	const [res] = await once(req, 'response');
+	const chunks: Buffer[] = [];
+	for await (const chunk of res) chunks.push(chunk);
+	return {
+		status: res.statusCode ?? 0,
+		body: Buffer.concat(chunks).toString(),
+		cookie: res.headers['set-cookie']?.[0],
+		location: res.headers.location
+	};
 }
 
 function viewer(cookie: string, origin = `http://127.0.0.1:${port}`, headers = {}) {
@@ -127,7 +120,7 @@ test('approval admits that device to the client and the screen, and revoke remov
 	}
 	const entry = await get('/', { cookie });
 	expect(entry).toMatchObject({ status: 302, location: '/viewer' });
-	const controls = await get(entry.location!, { cookie });
+	const controls = await get(entry.location, { cookie });
 	expect(controls.status).toBe(200);
 	for (const label of ['Back', 'Forward', 'Reload', 'Home', 'URL'])
 		expect(controls.body).toContain(label);
@@ -157,16 +150,15 @@ test('rebinding hosts, foreign origins and paths outside the client are refused'
 	expect(frame.cookie === undefined).toBe(true);
 	const json = { 'content-type': 'application/json' };
 	const back = '{"action":"back"}';
-	expect(
-		(await get('/navigate', { ...json, cookie, origin: 'http://attacker.example' }, back)).status
-	).toBe(403);
+	const attacker = { ...json, cookie, origin: 'http://attacker.example' };
+	expect((await get('/navigate', attacker, back)).status).toBe(403);
 	const origin = `http://127.0.0.1:${port}`;
 	expect((await get('/navigate', { ...json, origin }, back)).status).toBe(403);
-	for (const url of ['javascript:alert(1)', 'file:///etc/passwd', 'https://user:pass@example.test'])
-		expect(
-			(await get('/navigate', { ...json, cookie, origin }, JSON.stringify({ action: 'open', url })))
-				.status
-		).toBe(400);
+	const badUrls = ['javascript:alert(1)', 'file:///etc/passwd', 'https://user:pass@example.test'];
+	for (const url of badUrls) {
+		const payload = JSON.stringify({ action: 'open', url });
+		expect((await get('/navigate', { ...json, cookie, origin }, payload)).status).toBe(400);
+	}
 	for (const path of ['/..%2Fsecret.txt', '/%2e%2e/secret.txt', '/link.txt', '/missing']) {
 		const reply = await get(path, { cookie });
 		expect(reply.body).not.toContain('SECRET');
@@ -182,9 +174,8 @@ test('the remote viewer requires fresh identity and independent device approval'
 	expect((await get('/viewer', { ...remoteHeaders, cookie: local.cookie })).status).toBe(403);
 	expect((await get('/', { ...remoteHeaders, host: `${remoteHost}:443` })).status).toBe(403);
 	const { first, cookie, code } = await pair(remoteHeaders);
-	expect(first.cookie).toMatch(
-		/^__Host-harness_viewer=.*HttpOnly; SameSite=Lax; Max-Age=900; Secure$/u
-	);
+	const cookiePattern = /^__Host-harness_viewer=.*HttpOnly; SameSite=Lax; Max-Age=900; Secure$/u;
+	expect(first.cookie).toMatch(cookiePattern);
 	expect((await get('/viewer', { ...remoteHeaders, cookie })).status).toBe(403);
 	expect(await refused(viewer(cookie, remoteOrigin, remoteHeaders))).toBe(true);
 	expect(remoteDevices.approve(code)).toBe(true);
@@ -193,11 +184,8 @@ test('the remote viewer requires fresh identity and independent device approval'
 	expect(legacy).toMatchObject({ status: 200, cookie: undefined });
 	expect(legacy.body).not.toContain('Approve this device');
 	expect(remoteDevices.counts().pending).toBe(0);
-	expect(await get('/', { ...remoteHeaders, ...link, cookie })).toMatchObject({
-		status: 302,
-		location: '/viewer',
-		cookie: undefined
-	});
+	const redirect = await get('/', { ...remoteHeaders, ...link, cookie });
+	expect(redirect).toMatchObject({ status: 302, location: '/viewer', cookie: undefined });
 	expect((await get('/viewer', { ...remoteHeaders, cookie })).status).toBe(200);
 	expect((await get('/viewer', { host: remoteHost, cookie })).status).toBe(403);
 	expect(await refused(viewer(cookie, remoteOrigin, { host: remoteHost }))).toBe(true);

@@ -9,6 +9,7 @@ import {
 	ladderFrom,
 	parseTrackerModelSpec
 } from '../../../utils/agents-providers/parseTrackerModelSpec';
+import type { ProposalInput, Receipt, Session, Step } from './designPlanProposal.types';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 const word = z.string().trim().min(1);
 const section = z.strictObject({ name: word, description: word });
@@ -25,35 +26,10 @@ export const sharedStage = z.object({
 		})
 	)
 });
-export interface ProposalInput {
-	name: string;
-	cwd: string;
-	budget: number;
-	verbose?: boolean;
-}
-type Receipt = {
-	stage: string;
-	attempt: number;
-	routingRow: string;
-	model: string;
-	effort: string;
-	minutes: number;
-	costUsd: number;
-	usage?: unknown;
-};
 export function stageSession(input: ProposalInput, run: string) {
 	const attempts: Receipt[] = [];
 	return { input, run, attempts };
 }
-type Session = ReturnType<typeof stageSession>;
-
-type Step<T extends z.ZodType> = {
-	stage: string;
-	schema: T;
-	prompt: string;
-	images: Buffer[];
-	rung?: number;
-};
 async function planningRungs() {
 	const path = process.env.HARNESS_MODEL_STATUS_FILE ?? join(homedir(), 'coding/model-status.md');
 	const status = await readFile(path, 'utf8').catch(() => {
@@ -160,3 +136,5 @@ export async function proposeDesignPlan<T extends z.ZodType>(
 	}
 	throw new ExpectedCliError('No validated model result for ' + stage);
 }
+
+export type { ProposalInput } from './designPlanProposal.types';

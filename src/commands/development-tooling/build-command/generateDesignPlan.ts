@@ -14,8 +14,7 @@ import { formatDesignOnlyPlan } from './designOnlyPlan';
 import { reviewDesignCrops } from './reviewDesignCrops';
 import { renderedCropBoxes } from './designCropCandidates';
 import { readPageDesign } from './pageDesignManifest';
-
-type Design = Awaited<ReturnType<typeof readPageDesign>>;
+import type { Design } from './generateDesignPlan.types';
 async function capture(page: Page, design: Design, kind: 'artboards' | 'library', run: string) {
 	const pictures = [];
 	for (const [i, item] of design[kind].entries()) {

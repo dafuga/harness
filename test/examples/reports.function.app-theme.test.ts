@@ -4,7 +4,7 @@ import { recordExampleCases } from '../support/recordExampleCases';
 import {
 	readAppTheme,
 	saveAppTheme
-} from '../../packages/reports/src/utils/shared-primitives/appTheme';
+} from '../../packages/reports/src/utils/shared-primitives/readAppTheme';
 
 test('Reads light when the device chose light', () => {
 	const storage = { getItem: vi.fn(() => 'light') };

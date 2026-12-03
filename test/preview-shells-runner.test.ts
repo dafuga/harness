@@ -25,8 +25,6 @@ const planned = (path: string) =>
 	}));
 const preview = (spec: string) =>
 	`ENTITY_PREVIEW_HOME=output/entity-preview bun x playwright test --config test/entityPreviewPlaywright.ts test/${spec}`;
-const plannedPreview = (spec: string) =>
-	spec === 'entity-preview-contract.spec.ts' ? `bun x playwright test test/${spec}` : preview(spec);
 const previews = readdirSync('packages/reports/test')
 	.filter((name) => /^entity-preview[\w-]*\.spec\.ts$/.test(name))
 	.sort();
@@ -89,7 +87,7 @@ test('every entity preview spec of the reports package is run by the config that
 	for (const spec of previews)
 		expect([spec, planned(`packages/reports/test/${spec}`)[0].command]).toEqual([
 			spec,
-			plannedPreview(spec)
+			preview(spec)
 		]);
 });
 
@@ -127,11 +125,15 @@ function assertPlainSetupImports() {
 }
 
 test('capture readiness runs under the server-free shell config', async () => {
-	const path = 'packages/reports/tests/e2e/explorer-shell-capture-readiness.spec.ts';
-	expect(existsSync(path)).toBe(true);
-	expect(planned(path)[0].command).toBe(
-		'bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts tests/e2e/explorer-shell-capture-readiness.spec.ts'
+	const root = 'packages/reports/tests/e2e';
+	const specs = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((path) =>
+		/(^|\/)explorer-shell[^/]*\.spec\.ts$/.test(path)
 	);
+	expect(specs).toContain('explorer-shell-component-catalog.spec.ts');
+	for (const spec of specs)
+		expect(planned(`${root}/${spec}`)[0].command, spec).toContain(
+			'--config src/configs/development-tooling/shellPlaywrightConfig.ts'
+		);
 	try {
 		vi.stubEnv('PLAYWRIGHT_BROWSERS_PATH', '/unavailable-harness-unit-browser');
 		await measureWorkload(

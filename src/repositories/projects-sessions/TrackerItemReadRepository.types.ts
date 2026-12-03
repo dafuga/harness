@@ -14,6 +14,9 @@ import type {
 	TrackerStage
 } from '../../utils/projects-sessions/trackerPlanning.types';
 
+import type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
+export type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
+
 type OptionalSchedule = 'schedule_hold_reason' | 'schedule_never';
 
 type ItemFlags = 'needs_daniel' | 'resolved' | 'deleted';
@@ -152,22 +155,13 @@ export type TrackerDigestItem = Pick<
 	| 'updated_at'
 > &
 	TrackerChase &
-	Partial<Pick<TrackerItem, 'options' | 'confirm'>> &
+	Partial<Pick<TrackerItem, 'options' | 'confirm' | 'review_status'>> &
 	TrackerNextStep & {
 		project?: string;
 		remind_at?: string;
 		asked_at?: string;
 		waiting_minutes?: number;
 	};
-
-export type TrackerRecurringProblem = TrackerDigestItem & {
-	every: string;
-	every_tz: string;
-	missed: string | null;
-	missed_local: string | null;
-	failed: { occurrence: string; note: string | null } | null;
-	failed_local: string | null;
-};
 
 export type TrackerDigestGroups = {
 	blocked: TrackerDigestItem[];
@@ -206,6 +200,8 @@ export type TrackerDigest = TrackerDigestGroups & {
 	projects: TrackerProjectStatus[];
 	/** Every action only Daniel can take: open decisions, then unflagged blockers waiting on Daniel. */
 	to_unblock: TrackerDigestItem[];
+	/** Items awaiting Chief of Staff review, blocked on CoS, or blocked on an already-done item. */
+	blocked_on_cos: TrackerDigestItem[];
 	generated_at: string;
 	local_time: string;
 	today: string;
@@ -214,5 +210,6 @@ export type TrackerDigest = TrackerDigestGroups & {
 		stale_decisions: number;
 		projects: number;
 		to_unblock: number;
+		blocked_on_cos: number;
 	};
 };

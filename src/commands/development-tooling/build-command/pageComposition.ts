@@ -1,11 +1,9 @@
 // @harness-uid u_kw7hf3onif
+import type { Bindings } from './pageComposition.types';
 import { basename, dirname, join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { toKebabCase } from '../../../helpers/strings/case';
 import type { ContractEntry } from '../contracts-command/contracts.types';
-import type { buildPlanDetails } from './buildPlanDetails';
-
-type Bindings = NonNullable<Awaited<ReturnType<typeof buildPlanDetails>>>['parts'];
 
 function sharedSource(path: string) {
 	return /\/components\/(?:shared(?:-primitives)?\/|[^/]+\/explorer-kit\/)/.test(path);

@@ -1,3 +1,4 @@
+// @harness-uid u_uyj3daq7by
 import {
 	canvasManifest,
 	isArtboardFile,

@@ -208,6 +208,9 @@
 			],
 			"consumers": [
 				{
+					"unit": "command.development-tooling-build"
+				},
+				{
 					"unit": "function.unit-identity",
 					"symbol": "named"
 				},

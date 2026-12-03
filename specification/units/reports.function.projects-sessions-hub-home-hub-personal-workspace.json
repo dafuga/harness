@@ -1,0 +1,304 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+	"uid": "u_qw7hofbasq",
+	"kind": "function",
+	"title": "hubPersonalWorkspace",
+	"responsibility": "Projects personal workspace snapshots and live Home view state into outgoing drafts, global alerts, dashboard tiles, calendar entries, and reply pairs.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types.ts"
+		],
+		"symbols": [
+			"buildAgentDetail",
+			"defaultChannelOptions",
+			"mergedAgentSummaries",
+			"toOutgoingDraft",
+			"buildGlobalAlerts",
+			"buildDashboardTiles",
+			"mergedCalendarEntries",
+			"buildReplyPairs",
+			"PersonalWorkspaceAgent",
+			"PersonalWorkspaceDraftHistory",
+			"PersonalWorkspaceDraft",
+			"PersonalWorkspaceReplyTask",
+			"PersonalWorkspaceReminder",
+			"PersonalWorkspaceCalendarItem",
+			"PersonalWorkspaceChess",
+			"PersonalChatMessage",
+			"PersonalWorkspaceSnapshot",
+			"PersonalWorkspaceActions",
+			"PairedReplyItem",
+			"PersonalWorkspaceProps"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "toOutgoingDraft.draft",
+				"type": "PersonalWorkspaceDraft",
+				"required": true,
+				"description": "Personal workspace draft record to normalize into a shared outgoing draft."
+			},
+			{
+				"name": "buildGlobalAlerts.view",
+				"type": "HomeView",
+				"required": true,
+				"description": "Live Home view supplying machine status, open asks, live reminders, and current timestamp."
+			},
+			{
+				"name": "buildGlobalAlerts.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true,
+				"description": "Personal workspace snapshot supplying reply tasks and personal reminders, or null."
+			},
+			{
+				"name": "buildDashboardTiles.view",
+				"type": "HomeView",
+				"required": true,
+				"description": "Live Home view supplying project counts, open asks, and live agents."
+			},
+			{
+				"name": "buildDashboardTiles.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true,
+				"description": "Personal workspace snapshot supplying reply tasks and scoped agent counts, or null."
+			},
+			{
+				"name": "mergedCalendarEntries.view",
+				"type": "HomeView",
+				"required": true,
+				"description": "Live Home view containing work and personal reminders."
+			},
+			{
+				"name": "mergedCalendarEntries.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true,
+				"description": "Personal workspace snapshot containing personal reminders and calendar items, or null."
+			},
+			{
+				"name": "buildReplyPairs.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true,
+				"description": "Personal workspace snapshot containing reply tasks, drafts, and agents, or null."
+			}
+		],
+		"outputs": [
+			{
+				"name": "toOutgoingDraft",
+				"type": "HomeOutgoingDraft",
+				"description": "Normalized HomeOutgoingDraft suitable for HubSendCard."
+			},
+			{
+				"name": "buildGlobalAlerts",
+				"type": "HubGlobalAlerts",
+				"description": "Combined Work and Personal alert counts for overloaded machines, open questions or replies, and due reminders."
+			},
+			{
+				"name": "buildDashboardTiles",
+				"type": "HubDashboardTile[]",
+				"description": "Four scoped dashboard tiles (Needs you, Blocked, In progress, Agents) with work and personal counts."
+			},
+			{
+				"name": "mergedCalendarEntries",
+				"type": "HubCalendarEntry[]",
+				"description": "Combined list of HubCalendarEntry items from live reminders and personal workspace reminders and events."
+			},
+			{
+				"name": "buildReplyPairs",
+				"type": "Array<{ task: HubReplyTask; draft: HomeOutgoingDraft; area: HubArea }>",
+				"description": "Array pairing each HubReplyTask with its matching HomeOutgoingDraft and resolved HubArea."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "toOutgoingDraft",
+				"inputs": [
+					{
+						"name": "toOutgoingDraft.draft",
+						"type": "PersonalWorkspaceDraft",
+						"required": true,
+						"description": "Personal workspace draft record to normalize into a shared outgoing draft."
+					}
+				],
+				"outputs": [
+					{
+						"name": "toOutgoingDraft",
+						"type": "HomeOutgoingDraft",
+						"description": "Normalized HomeOutgoingDraft suitable for HubSendCard."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildGlobalAlerts",
+				"inputs": [
+					{
+						"name": "buildGlobalAlerts.view",
+						"type": "HomeView",
+						"required": true,
+						"description": "Live Home view supplying machine status, open asks, live reminders, and current timestamp."
+					},
+					{
+						"name": "buildGlobalAlerts.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true,
+						"description": "Personal workspace snapshot supplying reply tasks and personal reminders, or null."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildGlobalAlerts",
+						"type": "HubGlobalAlerts",
+						"description": "Combined Work and Personal alert counts for overloaded machines, open questions or replies, and due reminders."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildDashboardTiles",
+				"inputs": [
+					{
+						"name": "buildDashboardTiles.view",
+						"type": "HomeView",
+						"required": true,
+						"description": "Live Home view supplying project counts, open asks, and live agents."
+					},
+					{
+						"name": "buildDashboardTiles.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true,
+						"description": "Personal workspace snapshot supplying reply tasks and scoped agent counts, or null."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildDashboardTiles",
+						"type": "HubDashboardTile[]",
+						"description": "Four scoped dashboard tiles (Needs you, Blocked, In progress, Agents) with work and personal counts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mergedCalendarEntries",
+				"inputs": [
+					{
+						"name": "mergedCalendarEntries.view",
+						"type": "HomeView",
+						"required": true,
+						"description": "Live Home view containing work and personal reminders."
+					},
+					{
+						"name": "mergedCalendarEntries.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true,
+						"description": "Personal workspace snapshot containing personal reminders and calendar items, or null."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergedCalendarEntries",
+						"type": "HubCalendarEntry[]",
+						"description": "Combined list of HubCalendarEntry items from live reminders and personal workspace reminders and events."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildReplyPairs",
+				"inputs": [
+					{
+						"name": "buildReplyPairs.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true,
+						"description": "Personal workspace snapshot containing reply tasks, drafts, and agents, or null."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildReplyPairs",
+						"type": "Array<{ task: HubReplyTask; draft: HomeOutgoingDraft; area: HubArea }>",
+						"description": "Array pairing each HubReplyTask with its matching HomeOutgoingDraft and resolved HubArea."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-pages-shell-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-agents-projection",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-reply-tasks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

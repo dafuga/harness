@@ -4,8 +4,8 @@
 	"uid": "u_ycw5btxt23",
 	"kind": "function",
 	"title": "hubHomeBoardText",
-	"responsibility": "Owns the hubHomeBoardText shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Formats computer names, model names, relative timestamps, card titles, empty column copy, and connection notices for the Home board.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardText.ts"],
@@ -20,87 +20,104 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "boardComputerName.name",
 				"type": "string | null",
-				"required": true
+				"required": true,
+				"description": "Machine identifier to map to a display name, or null."
 			},
 			{
 				"name": "boardModel.model",
 				"type": "string | null",
-				"required": true
+				"required": true,
+				"description": "Recorded model identifier (such as 'claude-opus-5-5:high'), or null."
 			},
 			{
 				"name": "boardTime.value",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "ISO timestamp string to format relative to the current time."
 			},
 			{
 				"name": "boardTime.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in milliseconds."
 			},
 			{
 				"name": "boardCardTime.card",
 				"type": "View.BoardViewCard",
-				"required": true
+				"required": true,
+				"description": "Board card whose column and row timestamps determine the displayed time label."
 			},
 			{
 				"name": "boardCardTime.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in milliseconds."
 			},
 			{
 				"name": "boardTitle.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Raw task title potentially containing URLs."
 			},
 			{
 				"name": "emptyColumn.column",
 				"type": "View.BoardColumnId",
-				"required": true
+				"required": true,
+				"description": "Board column identifier being rendered when empty."
 			},
 			{
 				"name": "emptyColumn.search",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Active search query string."
 			},
 			{
 				"name": "boardNotice.view",
 				"type": "HomeView",
-				"required": true
+				"required": true,
+				"description": "Home view state containing native notices, computer link state, and connection href."
 			}
 		],
 		"outputs": [
 			{
 				"name": "boardComputerName",
-				"type": "string | null"
+				"type": "string | null",
+				"description": "Friendly computer display name, original name if unmapped, or null."
 			},
 			{
 				"name": "boardModel",
-				"type": "string | null"
+				"type": "string | null",
+				"description": "Short model family and version label, raw model base name if unrecognized, or null."
 			},
 			{
 				"name": "boardTime",
-				"type": "string"
+				"type": "string",
+				"description": "Short relative time or date string such as '14:30', 'Yesterday', 'Tomorrow 09:00', weekday, or day-month."
 			},
 			{
 				"name": "boardCardTime",
-				"type": "string"
+				"type": "string",
+				"description": "Top-right card time or queue/ETA status string, or empty string for 'needs' or undated cards."
 			},
 			{
 				"name": "boardTitle",
-				"type": "string"
+				"type": "string",
+				"description": "Task title with embedded links shortened to their URL hostnames."
 			},
 			{
 				"name": "emptyColumn",
-				"type": "string"
+				"type": "string",
+				"description": "Empty-column placeholder message accounting for active search and column kind."
 			},
 			{
 				"name": "boardNotice",
-				"type": "{ text: string; connect?: string }"
+				"type": "{ text: string; connect?: string }",
+				"description": "Notice object with explanatory status text and an optional Mac connection link."
 			}
 		],
 		"errors": [],
@@ -112,13 +129,15 @@
 					{
 						"name": "boardComputerName.name",
 						"type": "string | null",
-						"required": true
+						"required": true,
+						"description": "Machine identifier to map to a display name, or null."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardComputerName",
-						"type": "string | null"
+						"type": "string | null",
+						"description": "Friendly computer display name, original name if unmapped, or null."
 					}
 				],
 				"errors": [],
@@ -130,13 +149,15 @@
 					{
 						"name": "boardModel.model",
 						"type": "string | null",
-						"required": true
+						"required": true,
+						"description": "Recorded model identifier (such as 'claude-opus-5-5:high'), or null."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardModel",
-						"type": "string | null"
+						"type": "string | null",
+						"description": "Short model family and version label, raw model base name if unrecognized, or null."
 					}
 				],
 				"errors": [],
@@ -148,18 +169,21 @@
 					{
 						"name": "boardTime.value",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "ISO timestamp string to format relative to the current time."
 					},
 					{
 						"name": "boardTime.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Current timestamp in milliseconds."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardTime",
-						"type": "string"
+						"type": "string",
+						"description": "Short relative time or date string such as '14:30', 'Yesterday', 'Tomorrow 09:00', weekday, or day-month."
 					}
 				],
 				"errors": [],
@@ -171,18 +195,21 @@
 					{
 						"name": "boardCardTime.card",
 						"type": "View.BoardViewCard",
-						"required": true
+						"required": true,
+						"description": "Board card whose column and row timestamps determine the displayed time label."
 					},
 					{
 						"name": "boardCardTime.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Current timestamp in milliseconds."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardCardTime",
-						"type": "string"
+						"type": "string",
+						"description": "Top-right card time or queue/ETA status string, or empty string for 'needs' or undated cards."
 					}
 				],
 				"errors": [],
@@ -194,13 +221,15 @@
 					{
 						"name": "boardTitle.title",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Raw task title potentially containing URLs."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardTitle",
-						"type": "string"
+						"type": "string",
+						"description": "Task title with embedded links shortened to their URL hostnames."
 					}
 				],
 				"errors": [],
@@ -212,18 +241,21 @@
 					{
 						"name": "emptyColumn.column",
 						"type": "View.BoardColumnId",
-						"required": true
+						"required": true,
+						"description": "Board column identifier being rendered when empty."
 					},
 					{
 						"name": "emptyColumn.search",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Active search query string."
 					}
 				],
 				"outputs": [
 					{
 						"name": "emptyColumn",
-						"type": "string"
+						"type": "string",
+						"description": "Empty-column placeholder message accounting for active search and column kind."
 					}
 				],
 				"errors": [],
@@ -235,13 +267,15 @@
 					{
 						"name": "boardNotice.view",
 						"type": "HomeView",
-						"required": true
+						"required": true,
+						"description": "Home view state containing native notices, computer link state, and connection href."
 					}
 				],
 				"outputs": [
 					{
 						"name": "boardNotice",
-						"type": "{ text: string; connect?: string }"
+						"type": "{ text: string; connect?: string }",
+						"description": "Notice object with explanatory status text and an optional Mac connection link."
 					}
 				],
 				"errors": [],
@@ -263,6 +297,11 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.strings-link-segments",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -67,6 +67,7 @@
 			"invokeCheck",
 			"withSharedCheckLease",
 			"installCheckDependencies",
+			"installCheckChromium",
 			"checkPlan",
 			"runUnitAcrossHosts",
 			"runSplitUnitCheck",
@@ -1457,7 +1458,7 @@
 				"outputs": [
 					{
 						"name": "CheckQueue.add",
-						"type": "void"
+						"type": "string"
 					}
 				],
 				"errors": [],

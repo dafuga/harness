@@ -1,9 +1,9 @@
+// @harness-uid u_i4ap2b2tbk
+import type { Pair, Score } from './report.types';
 import { closestCrops, comparePlans } from './compare';
 import { callReport } from './callReport';
 import { stageRows } from './stages';
 import type { Page, Row } from './inputs';
-type Pair = { reference?: Row; generated?: Row };
-type Score = ReturnType<typeof comparePlans>;
 function table(headers: string[], rows: string[][]) {
 	const cell = (v: string) =>
 		v.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();

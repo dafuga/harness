@@ -104,7 +104,7 @@ it('rejects duplicate or stale correspondence names and withholds IoU for differ
 });
 
 const directory = 'specification/evidence/build-plans/scores';
-const fixtures = 'test/fixtures/build-plan-scores';
+const fixtures = 'test/support/build-plan-scores';
 const cases = [
 	['design', 'detail', '13 | 3 | 23'],
 	['design', 'index', '5 | 5 | 4'],

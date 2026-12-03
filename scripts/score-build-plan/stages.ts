@@ -1,8 +1,7 @@
-import type { comparePlans } from './compare';
+// @harness-uid u_hshfxy4kyl
+import type { Pair, Score, Scope, Selection } from './stages.types';
 import type { Row } from './inputs';
 
-type Pair = { reference?: Row; generated?: Row };
-type Score = ReturnType<typeof comparePlans>;
 function reused(row: Pick<Row, 'status'>) {
 	return row.status === 'reuse' || row.status === 'planned reuse';
 }
@@ -33,12 +32,6 @@ export function stageRows(score: Score) {
 	];
 }
 
-export type Scope = 'data' | 'main' | 'shared';
-export interface Selection {
-	id: string;
-	status: string;
-}
-
 /** Score model-selected IDs even if the renderer adds, drops or reclassifies a unit later. */
 export function scoreSelections(score: Score, scope: Scope, selections: Selection[]) {
 	const pairs = scope === 'data' ? score.data : score.parts;
@@ -51,7 +44,7 @@ export function scoreSelections(score: Score, scope: Scope, selections: Selectio
 	const ids = new Map(pairs.flatMap((p) => (p.generated ? [[p.generated.id, p.id] as const] : [])));
 	const chosen = new Map(selections.map((unit) => [ids.get(unit.id) ?? unit.id, unit]));
 	if (chosen.size !== selections.length)
-		throw new Error('Duplicate selection in ' + scope + ' step');
+		throw new TypeError('Duplicate selection in ' + scope + ' step');
 	const wanted = new Set(expected.map((r) => r.id));
 	const matched = expected.flatMap((row) => {
 		const unit = chosen.get(row.id);
@@ -65,3 +58,5 @@ export function scoreSelections(score: Score, scope: Scope, selections: Selectio
 			.length
 	};
 }
+
+export type { Scope, Selection } from './stages.types';

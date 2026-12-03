@@ -180,46 +180,38 @@ function optionalNotes(value: unknown): Tracker.TrackerItemRecord['notes_log'] {
 		return { at: requiredTime(row.at, 'note at'), text: requiredText(row.text, 'note text') };
 	});
 }
-
 function asList(value: unknown, name: string): unknown[] {
 	if (!Array.isArray(value)) throw new Error(`malformed tracker ${name}`);
 	return value;
 }
-
 function asRecord(value: unknown, name: string): Record<string, unknown> {
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
 		throw new Error(`malformed tracker ${name}`);
 	}
 	return value as Record<string, unknown>;
 }
-
 function requiredText(value: unknown, name: string): string {
 	if (typeof value !== 'string' || value.length === 0) throw new Error(`malformed ${name}`);
 	return value;
 }
-
 function optionalText(value: unknown, name: string): string | null | undefined {
 	if (value === undefined || value === null) return value;
 	return requiredText(value, name);
 }
-
 function optionalBoolean(value: unknown, name: string): boolean | undefined {
 	if (value === undefined) return undefined;
 	if (typeof value !== 'boolean') throw new Error(`malformed ${name}`);
 	return value;
 }
-
 function requiredTime(value: unknown, name: string): string {
 	const text = requiredText(value, name);
 	if (Number.isNaN(Date.parse(text))) throw new Error(`malformed ${name}`);
 	return text;
 }
-
 function optionalTime(value: unknown, name: string): string | null | undefined {
 	if (value === undefined || value === null) return value;
 	return requiredTime(value, name);
 }
-
 function oneOf(value: unknown, allowed: ReadonlySet<string>, name: string): string {
 	const text = requiredText(value, name);
 	if (!allowed.has(text)) throw new Error(`unknown ${name}`);
