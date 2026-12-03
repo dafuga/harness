@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T11:47:18.182Z","name":"ex5yh1-design-undefined-vars","goal":"harness design page fails a drawn artboard that uses var() of a custom property it never defines, fallback or not, and names the properties","template":"bug-fix","templateLineage":["bug-fix"]}

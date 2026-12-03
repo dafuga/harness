@@ -80,8 +80,10 @@ const oldLook = [
  * same process never reaches the provider. For RegionsPage it instead draws what a whole-picture
  * comparison lets through: Haiku fills the desktop card white and puts a phone chip against its
  * label, and Sonnet draws empty boxes where the desktop icons belong and one phone text over
- * another. For SpillPage Sonnet draws a phone caption that runs out of the bottom of its box. A long answer only reaches the context meter as
- * partial stream events, so it reports them only when asked for them.
+ * another. For SpillPage Sonnet draws a phone caption that runs out of the bottom of its box, and
+ * Haiku uses custom properties it never defines: two on the desktop, and one behind a fallback
+ * value on the phone. A long answer only reaches the context meter as partial stream events, so it
+ * reports them only when asked for them.
  *
  * Asked to list what a screen holds, it returns a four-item inventory. Asked for an artboard of a
  * width alone (the look comes from style pictures), it draws the inventory on a card placed
@@ -117,7 +119,9 @@ answer({title:'Quota: '+layout,html});process.exit(0)}
 const spill=prompt.includes('SpillPage'),regions=prompt.includes('RegionsPage')||spill;
 if(!regions&&on('phone','sonnet'))process.exit(1);
 const label=layout==='desktop'?'Desktop':'Phone';
-let body='<h1 style="color:var(--ink)">'+label+'</h1><p>An example page drawn from its approved reference picture.</p>';
+// The pilot's sign-in phone: tokens used but never defined, one hidden behind a serif fallback.
+const unset=!spill?'':on('desktop','haiku')?';border-radius:var(--hx-radius);padding:var(--hx-space-16)':on('phone','haiku')?';font-family:var(--hx-font-family-body,serif)':'';
+let body='<h1 style="color:var(--ink)'+unset+'">'+label+'</h1><p>An example page drawn from its approved reference picture.</p>';
 if(!regions&&on('desktop','haiku'))body+='<script>1</script>';
 if(!regions&&on('phone','haiku'))body+='<div style="width:900px">A row that is far too wide</div>';
 body+='<div style="position:absolute;left:10%;top:20%;width:50%;height:30%;background:'+(!spill&&regions&&on('desktop','haiku')?'#ffffff':'rgb(200,220,250)')+'"></div>';

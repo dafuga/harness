@@ -7,9 +7,12 @@ import {
 	checkCanvas,
 	designPage,
 	draw,
+	reasons,
 	refusals,
 	seedOldScreen,
 	seedSavedDesign,
+	sentImages,
+	stepIsPng,
 	tried
 } from './support/design-reference-run';
 
@@ -61,11 +64,8 @@ test(
 			expect(result.attempts[3].reason).toContain('wider than the 390px artboard');
 			expect(calls.map((call) => call.feedback)).toEqual([false, true, true, false, true, true]);
 			expect(result.costUsd).toBeCloseTo(0.47);
-			const step = (file: string) => readFile(join(root, result.run, file));
-			expect(JSON.parse((await step('step-desktop-1.json')).toString()).inputs.images).toHaveLength(
-				1
-			);
-			expect((await step('step-phone-1.png')).subarray(1, 4).toString()).toBe('PNG');
+			expect(await sentImages(root, result, 'step-desktop-1.json')).toHaveLength(1);
+			expect(await stepIsPng(root, result, 'step-phone-1.png')).toBe(true);
 			await checkCanvas(root, result);
 		}),
 	90000
@@ -84,27 +84,30 @@ test(
 				'phone sonnet check failed',
 				'phone opus passed'
 			]);
-			const reasons = result.attempts.map((a: { reason?: string }) => a.reason ?? '');
 			// A card filled another colour than the reference's card, where the card is.
-			expect(reasons[0]).toContain("lacks the reference's fill rgb(200,220,250)");
-			expect(reasons[1]).toContain('3 empty boxes stand where icons belong');
-			expect(reasons[3]).toContain('"Needs you" touches "Delta"');
-			expect(reasons[4]).toContain('"First row of text" lies under "Second row over it"');
+			expect(reasons(result)[0]).toContain("lacks the reference's fill rgb(200,220,250)");
+			expect(reasons(result)[1]).toContain('3 empty boxes stand where icons belong');
+			expect(reasons(result)[3]).toContain('"Needs you" touches "Delta"');
+			expect(reasons(result)[4]).toContain('"First row of text" lies under "Second row over it"');
 		}),
 	90000
 );
 
 test(
-	'harness design page climbs when text runs out of its box',
+	'harness design page climbs when a drawing uses a property it never defines or text runs out of its box',
 	() =>
 		withTempRepo(async ({ root }) => {
-			const { result } = await draw(root, ['--model', 'sonnet'], 'SpillPage');
+			const { result } = await draw(root, ['--model', 'haiku'], 'SpillPage');
 			expect(tried(result)).toEqual([
+				'desktop haiku check failed',
 				'desktop sonnet passed',
+				'phone haiku check failed',
 				'phone sonnet check failed',
 				'phone opus passed'
 			]);
-			expect(result.attempts[1].reason).toContain('"Caption cut by its box" spills');
+			expect(reasons(result)[0]).toContain('never defines --hx-radius, --hx-space-16');
+			expect(reasons(result)[2]).toContain('never defines --hx-font-family-body');
+			expect(reasons(result)[3]).toContain('"Caption cut by its box" spills');
 		}),
 	90000
 );
@@ -128,8 +131,7 @@ test(
 			]);
 			// The old screen is read once, for what it holds: its picture and its source.
 			expect(calls[0]).toMatchObject({ layout: 'content', images: ['image/jpeg'], source: true });
-			const sent = async (step: string) =>
-				JSON.parse(await readFile(join(root, result.run, step), 'utf8')).inputs.images;
+			const sent = (step: string) => sentImages(root, result, step);
 			const old = await sent('step-content-1.json');
 			// A drawing model gets the style picture of its layout and the inventory as text, never
 			// the old screen, and is told the picture sets the look only.

@@ -9,6 +9,18 @@ import type { TemporaryRepo } from './temporary.types';
 export const tried = (result: { attempts: { stage: string; model: string; outcome: string }[] }) =>
 	result.attempts.map((a) => [a.stage, a.model.split('-')[1], a.outcome].join(' '));
 
+/** Why each attempt failed, in order; an attempt that passed has no reason. */
+export const reasons = (result: { attempts: { reason?: string }[] }) =>
+	result.attempts.map((attempt) => attempt.reason ?? '');
+
+/** The hashes of the pictures one model call of a run was sent. */
+export const sentImages = async (root: string, result: { run: string }, step: string) =>
+	JSON.parse(await readFile(join(root, result.run, step), 'utf8')).inputs.images as string[];
+
+/** Whether a run kept the picture of one drawn attempt as a PNG. */
+export const stepIsPng = async (root: string, result: { run: string }, file: string) =>
+	(await readFile(join(root, result.run, file))).subarray(1, 4).toString() === 'PNG';
+
 /** Run `harness design page` against the fake provider; the result and each provider call. */
 export async function designPage(root: string, name: string, args: string[]) {
 	const env = await referenceProviders(root);
