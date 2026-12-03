@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { trackerQuotaUsageSchema } from '../../../utils/projects-sessions/trackerQuotaUsageSchema';
 import { trackerHostWork } from '../../../utils/projects-sessions/trackerHostWork';
+import { trackerCheckWaitReports } from '../../../utils/projects-sessions/trackerMachineWait';
 import { trackerResourceSample } from '../../../repositories/projects-sessions/tracker-machine-repository/trackerResourceSample';
 
 export const trackerRunnerSample = z.object({
@@ -28,6 +29,7 @@ export const trackerMachineSample = z.object({
 	node: z.string().min(1).max(128),
 	at: z.iso.datetime(),
 	runner: trackerRunnerSample,
+	check_wait_proofs: trackerCheckWaitReports.optional().catch(undefined),
 	host_work: trackerHostWork.report.optional().catch(undefined),
 	quota_usage: trackerQuotaUsageSchema.optional().catch(undefined),
 	// A malformed resource reading must not drop the launcher report beside it.

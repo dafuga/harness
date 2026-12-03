@@ -69,6 +69,7 @@ export class TrackerNativeRuntimeService {
 	readonly worktreeReclaim?: (signal: AbortSignal) => Promise<void>;
 	readonly telemetry?: (signal: AbortSignal) => Promise<void>;
 	readonly fleetSamples?: () => readonly unknown[];
+	readonly fleetChanged?: () => AbortSignal;
 	readonly machines: TrackerMachineService;
 	readonly now: () => number;
 	private readonly links: TrackerSpokeLoopService[];
@@ -99,7 +100,7 @@ export class TrackerNativeRuntimeService {
 			duePreview: this.duePreview
 		} = composed);
 		const fleet = composeTrackerFleet(runs, { ...options, dispatch }, this);
-		({ tick: this.telemetry, samples: this.fleetSamples } = fleet);
+		({ tick: this.telemetry, samples: this.fleetSamples, changed: this.fleetChanged } = fleet);
 		this.outgoingDrafts = composeOutgoingDrafts(store, options);
 		this.watchdog = configuredHostWatchdog(this, hostEffects, options.automaticEnabled);
 		this.items = composeItemApi(this, runs, fleet.apiOptions(options), recurring);
