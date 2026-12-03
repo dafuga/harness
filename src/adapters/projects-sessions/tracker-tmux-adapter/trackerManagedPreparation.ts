@@ -9,7 +9,8 @@ import type {
 	TrackerManagedReceipt
 } from './trackerManagedHostLauncher.types';
 import type { TrackerManagedResume } from './trackerManagedResume.types';
-import { managedBrief, workerScript } from './trackerManagedWorkerProcess';
+import { managedBrief } from './trackerManagedWorkerProcess';
+import { workerScript } from './trackerManagedWorkerScript';
 import { trackerClaudeAquaSocket } from './trackerTmuxPane';
 import { prepareTrackerWorkingDirectory } from './trackerManagedWorkingDirectory';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
