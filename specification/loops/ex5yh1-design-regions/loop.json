@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-regions",
 	"goal": "harness design page fails a drawing whose regions differ from its reference: a card filled another colour, empty boxes where icons belong, a chip touching its label",
 	"createdAt": "2026-12-02T23:40:31.210Z",
-	"updatedAt": "2026-12-02T23:40:31.210Z",
+	"updatedAt": "2026-12-03T01:00:22.155Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T00:58:07.365Z",
+			"evidence": "Sonnet's first HubTasksPage passed at colour likeness 0.97 with empty square icons on phone; Haiku's had a chip touching its label and white cards where the reference is cream. Expected: such drawings fail and climb a rung."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T00:58:40.523Z",
+			"evidence": "test/design-references.test.ts only drew a wrong theme, a too-wide page and a script; the fake model never drew a wrong surface fill, empty icon boxes or a chip against its label, and the reference fixture was one flat colour. Reusable change: a reference with a card and a RegionsPage case in the shared fixture."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T00:59:15.924Z",
+			"evidence": "497c7bfb6: bun x vitest run test/design-references.test.ts fails with expected [ 'desktop haiku passed', ...(1) ] to deeply equal [ 'desktop haiku check failed', ...(4) ]"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T00:59:48.513Z",
+			"evidence": "7be2b9ffd compares fills per region with the reference, counts empty icon boxes and measures chip gaps; 4761fc293 and cd22680b1 remove two false alarms found on real drawings."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T01:00:22.155Z",
+			"evidence": "7be2b9ffd: same unchanged test passes 4/4 (loop record green). 20 of 20 redrawn layouts pass."
 		},
 		{
 			"id": "siblings",
