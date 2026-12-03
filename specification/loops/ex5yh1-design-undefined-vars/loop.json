@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-undefined-vars",
 	"goal": "harness design page fails a drawn artboard that uses var() of a custom property it never defines, fallback or not, and names the properties",
 	"createdAt": "2026-12-03T11:47:18.182Z",
-	"updatedAt": "2026-12-03T11:47:18.182Z",
+	"updatedAt": "2026-12-03T12:04:26.224Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,17 +13,23 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:02:11.233Z",
+			"evidence": "Pilot run 124: HubSignInPage Phone.html reads 18 --hx-* custom properties with var() that it never defines (font family, radius, spacing, type sizes), so it renders in the browser's serif font with an unstyled button, yet the phone check passed with style 0.94. Expected: a drawn artboard that reads a custom property it defines nowhere fails its check, fallback value or not, and the failure names the properties for the next model."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:03:06.477Z",
+			"evidence": "test/design-references.test.ts missed it: every drawing of the fake provider in test/support/design-reference-fixture.ts defined each property it read (--ink, --paper), and no check read an artboard's CSS; the style score compares large flat fills, which a missing font, radius or spacing token does not move. Reusable change: on SpillPage the fake Haiku reads properties it never defines (two on desktop, one behind a fallback on phone) and the existing SpillPage case expects both attempts to fail naming them."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:04:26.224Z",
+			"evidence": "At 61d492744: bun x vitest run test/design-references.test.ts -t \"never defines\" fails 1 of 1: expected [ 'desktop haiku passed', …(1) ] to deeply equal [ 'desktop haiku check failed', …(4) ]. Both Haiku drawings with undefined properties passed."
 		},
 		{
 			"id": "implement",
