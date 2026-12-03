@@ -133,6 +133,25 @@ describe('bottom-up task build stops', () => {
 	});
 });
 
+describe('bottom-up task build lost child', () => {
+	test('an add whose child the runtime lost is tried again; a third loss is not a contract failure', async () => {
+		for (const ran of [false, true]) {
+			const twice = fakePorts({}, { lost: 2, ran });
+			expect((await run(receiptFixture(), twice)).result.status).toBe('built');
+			expect(twice.added.map((input) => input.id)).toHaveLength(5);
+		}
+		const always = fakePorts({}, { lost: 99 });
+		const { result } = await run(receiptFixture(), always);
+		expect(works(always.calls)).toEqual([]);
+		expect(always.calls.filter((call) => call.startsWith('add'))).toHaveLength(6);
+		expect(result.status).toBe('build-blocked');
+		expect(result.taskBuild!.parts[0].stages[0]).toMatchObject({
+			...{ stage: 'contracts', result: 'fail', cause: 'spawn' },
+			detail: expect.stringMatching(/3 times: EBADF: bad file descriptor, epoll_ctl/)
+		});
+	});
+});
+
 describe('bottom-up task build part limit', () => {
 	test('a worker turn past the part limit is stopped and its code row names the limit', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
