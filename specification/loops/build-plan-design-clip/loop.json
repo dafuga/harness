@@ -2,7 +2,7 @@
 	"name": "build-plan-design-clip",
 	"goal": "Content a design clips inside its own card is no crop fault",
 	"createdAt": "2026-12-03T09:33:19.394Z",
-	"updatedAt": "2026-12-03T10:02:13.615Z",
+	"updatedAt": "2026-12-03T10:07:42.572Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T10:07:42.572Z",
+			"evidence": "siblings-153f77a4-df39-4771-b1bf-1b5ed1a56a1e.json"
 		},
 		{
 			"id": "verify",

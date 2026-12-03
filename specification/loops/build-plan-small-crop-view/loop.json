@@ -2,7 +2,7 @@
 	"name": "build-plan-small-crop-view",
 	"goal": "A small crop is shown to the plan reviewer enlarged, and the reviewer is told so",
 	"createdAt": "2026-12-03T09:31:49.493Z",
-	"updatedAt": "2026-12-03T09:55:40.538Z",
+	"updatedAt": "2026-12-03T10:09:57.173Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T10:09:57.173Z",
+			"evidence": "siblings-ab40bf2c-e458-434c-835d-5a5331d55500.json"
 		},
 		{
 			"id": "verify",
