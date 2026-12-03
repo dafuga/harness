@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-color-primary:#f3c33b;--hx-color-secondary:#b2b8bf;--hx-color-tertiary:#73b7ff;--hx-color-success:#228065;--hx-color-warning:#f3ad41;--hx-color-error:#ad434b;--hx-color-info:#4875a4;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-border:#d2d6dc;--hx-color-primary-soft:#f3c33b38;--hx-color-primary-tint:#f3c33b57;--hx-color-primary-wash:#f3c33b24;--hx-color-primary-line:#6e612f73;--hx-color-direct:#f2e0a8;--hx-color-primary-light:#ba9936;--hx-color-primary-contrast:#0d1a26;--hx-color-success-soft:#34d3992e;--hx-color-success-line:#22806566;--hx-color-added:#a9c8b7;--hx-color-warning-soft:#f3ad4124;--hx-color-warning-line:#f3ad4166;--hx-color-error-soft:#f2545b1f;--hx-color-error-line:#ad434b66;--hx-color-removed:#dab3ae;--hx-color-info-soft:#73b7ff29;--hx-color-info-line:#4875a466;--hx-color-indirect:#b7c4cd;--hx-color-scrim:#f2efe3db;--hx-color-scrim-strong:#f2efe3db;--hx-color-shadow:#0d1a2629;--hx-color-surface-raised:#e4e8ed;--hx-color-hover:#0d1a260d;--hx-color-selected:#0d1a2614;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;--hx-color-border-strong:#b2b8bf;--hx-color-accent:#6e612f;--hx-shadow-popover:0 8px 24px #0d1a2629;--hx-shadow-overlay:0 16px 40px #0d1a2629;--hx-shadow-dialog:0 24px 80px #0d1a2629;--hx-shadow-sheet:0 -24px 64px #0d1a2629;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-primary-ink:#6b4a00;--hx-color-warning-ink:#6e4c12;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success-ink:#0c6645;--hx-color-info-ink:#1b5a99;--hx-color-on-accent:#ffffff}
+:root[data-theme="dark"]{--hx-color-secondary:#2c4259;--hx-color-success:#34d399;--hx-color-error:#f2545b;--hx-color-info:#73b7ff;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-border:#1f3144;--hx-color-primary-soft:#f3c33b1f;--hx-color-primary-tint:#f3c33b38;--hx-color-primary-wash:#f3c33b0f;--hx-color-primary-line:#f3c33b73;--hx-color-direct:#5e552d;--hx-color-primary-light:#f3d06b;--hx-color-success-soft:#34d39924;--hx-color-success-line:#34d39966;--hx-color-added:#1b5b4e;--hx-color-error-soft:#f2545b24;--hx-color-error-line:#f2545b66;--hx-color-removed:#5d2e39;--hx-color-info-soft:#73b7ff24;--hx-color-info-line:#73b7ff66;--hx-color-indirect:#315172;--hx-color-scrim:#0d1a26cc;--hx-color-scrim-strong:#0d1a26eb;--hx-color-shadow:#0d1a26e6;--hx-color-surface-raised:#14273a;--hx-color-hover:#f2f5fa0d;--hx-color-selected:#f2f5fa14;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border-strong:#2c4259;--hx-color-accent:#f3c33b;--hx-shadow-popover:0 8px 24px #0d1a26e6;--hx-shadow-overlay:0 16px 40px #0d1a26e6;--hx-shadow-dialog:0 24px 80px #0d1a26e6;--hx-shadow-sheet:0 -24px 64px #0d1a26e6;--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success-ink:var(--hx-color-success);--hx-color-info-ink:var(--hx-color-info);--hx-color-on-accent:#0d1a26}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-size" content="390x844">
+<title>Tracker inbox: phone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;max-width:390px;overflow-x:hidden;background:var(--hx-color-surface);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+body{min-height:844px}
+.screen{width:390px;min-height:844px;display:flex;flex-direction:column;background:var(--hx-color-surface)}
+
+/* Top band: header, filters, search */
+.top{display:flex;flex-direction:column;gap:14px;padding:16px;background:var(--hx-color-background);border-bottom:1px solid var(--hx-color-border)}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.title-block{min-width:0}
+h1{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-0.01em;color:var(--hx-color-text)}
+.synced{margin-top:2px;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.live{display:inline-flex;align-items:center;gap:6px;flex:none;height:28px;padding:0 10px;border-radius:14px;font-size:13px;font-weight:600;color:var(--hx-color-success-ink);background:var(--hx-color-success-soft);border:1px solid var(--hx-color-success-line)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--hx-color-success)}
+
+/* Filters */
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.filter{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 6px;border-radius:12px;border:1px solid var(--hx-color-border-strong);background:transparent;font:inherit;font-size:14px;font-weight:500;line-height:20px;color:var(--hx-color-text-supporting);white-space:nowrap;cursor:pointer}
+.filter[aria-pressed="true"]{background:var(--hx-color-surface);border-color:var(--hx-color-primary-line);color:var(--hx-color-text);font-weight:600;box-shadow:0 1px 2px var(--hx-color-shadow)}
+.count{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:11px;font-size:12px;font-weight:600;color:var(--hx-color-text-muted);background:color-mix(in srgb, var(--hx-color-text) 12%, transparent)}
+.filter[aria-pressed="true"] .count{background:var(--hx-color-primary);color:var(--hx-color-primary-contrast)}
+
+/* Search */
+.search{position:relative;display:flex;align-items:center}
+.search svg{position:absolute;left:14px;color:var(--hx-color-text-muted);pointer-events:none}
+.search input{-webkit-appearance:none;appearance:none;width:100%;min-height:44px;padding:0 14px 0 42px;border-radius:12px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);color:var(--hx-color-text);font:inherit;font-size:15px;outline:none}
+.search input::placeholder{color:var(--hx-color-text-muted);opacity:1}
+
+/* List */
+.list{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+h2{font-size:16px;line-height:22px;font-weight:700;color:var(--hx-color-text)}
+.need-count{display:inline-flex;align-items:center;flex:none;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--hx-color-primary-ink);background:var(--hx-color-primary-soft);border:1px solid var(--hx-color-primary-line)}
+
+/* Cards */
+.card{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);box-shadow:0 1px 2px var(--hx-color-shadow)}
+.card-plain{padding:0;gap:0}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.open{position:static;display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:0;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;line-height:22px;color:var(--hx-color-text);text-align:left;cursor:pointer}
+.open::after{content:"";position:absolute;inset:0;border-radius:16px}
+.open svg{flex:none;color:var(--hx-color-text-muted)}
+.wait{font-size:13px;line-height:18px;color:var(--hx-color-text-muted);white-space:nowrap}
+.question-text{font-size:15px;line-height:21px;color:var(--hx-color-text-supporting)}
+.chips{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.chip{display:flex;align-items:center;width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-background);font:inherit;font-size:15px;font-weight:500;line-height:20px;color:var(--hx-color-text);text-align:left;cursor:pointer}
+
+/* Blocked row (whole row is the open button) */
+.card-link{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:14px;border:0;background:transparent;font:inherit;color:var(--hx-color-text);text-align:left;cursor:pointer;border-radius:16px}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:600;line-height:16px;color:var(--hx-color-error-ink);background:var(--hx-color-error-soft);border:1px solid var(--hx-color-error-line)}
+.title{display:block;font-size:16px;line-height:22px;font-weight:600;color:var(--hx-color-text)}
+.meta{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--hx-color-text-muted);white-space:nowrap}
+.meta span+span::before{content:"";display:inline-block;width:3px;height:3px;margin-right:6px;border-radius:50%;background:currentColor;vertical-align:middle}
+</style>
+</head>
+<body>
+<main class="screen">
+  <header class="top">
+    <div class="title-row">
+      <div class="title-block">
+        <h1>Needs you</h1>
+        <p class="synced">Synced 3 min ago</p>
+      </div>
+      <span class="live" role="status"><span class="live-dot" aria-hidden="true"></span>Live</span>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filters">
+      <button type="button" class="filter" aria-pressed="true"><span>Needs you</span><span class="count">3</span></button>
+      <button type="button" class="filter" aria-pressed="false"><span>Reminders</span><span class="count">2</span></button>
+      <button type="button" class="filter" aria-pressed="false"><span>All items</span><span class="count">14</span></button>
+    </div>
+
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M13.5 13.5 17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input type="search" placeholder="Search by ID or title" aria-label="Search items by ID or title">
+    </div>
+  </header>
+
+  <section class="list">
+    <div class="section-head">
+      <h2>Blocked - needs you</h2>
+      <span class="need-count">3 need you</span>
+    </div>
+
+    <article class="card">
+      <div class="card-top">
+        <button type="button" class="open">Field Notes<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <span class="wait">waiting 3h</span>
+      </div>
+      <p class="question-text">Should exports keep archived projects?</p>
+      <div class="chips">
+        <button type="button" class="chip">Keep archived</button>
+        <button type="button" class="chip">Drop archived</button>
+      </div>
+    </article>
+
+    <article class="card card-plain">
+      <button type="button" class="card-link">
+        <span class="tag">Blocked</span>
+        <span class="title">Add offline cache to the survey form</span>
+        <span class="meta"><span>Field Notes</span><span>FN-214</span><span>Shaping</span></span>
+      </button>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <button type="button" class="open">Ledger App<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <span class="wait">waiting 1d</span>
+      </div>
+      <p class="question-text">Which currency rounds the monthly total?</p>
+      <div class="chips">
+        <button type="button" class="chip">Round to whole units</button>
+        <button type="button" class="chip">Keep two decimals</button>
+      </div>
+    </article>
+  </section>
+</main>
+</body>
+</html>
