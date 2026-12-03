@@ -14,6 +14,7 @@ export const trackerRunnerSample = z.object({
 	capacity: z
 		.object({
 			freeSlots: z.int().min(0).max(500),
+			generalWorkspace: z.literal(true).optional().catch(undefined),
 			projects: z.record(
 				z.string(),
 				z.object({ freeGB: z.number().nonnegative(), freePct: z.number().min(0).max(100) })
