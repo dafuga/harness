@@ -80,12 +80,13 @@ async function matchesAttemptHeader(
 	const buffer = Buffer.alloc(headerBytes);
 	const { bytesRead } = await file.read(buffer, 0, headerBytes, 0);
 	const text = buffer.subarray(0, bytesRead).toString('utf8');
-	const marker = `attempts/${attempt}/brief.md`;
+	// Macs keep attempts under tracker-native/attempts, a Linux service user under tracker/managed.
+	const marker = new RegExp(`(?:attempts|managed)/${attempt}/brief\\.md`);
 	for (const line of text.split('\n')) {
-		if (!line.includes(marker)) continue;
+		if (!marker.test(line)) continue;
 		const row = parseJsonLine(line);
 		if (row?.type !== 'USER_INPUT' || typeof row.content !== 'string') continue;
-		if (!row.content.includes(marker)) continue;
+		if (!marker.test(row.content)) continue;
 		const createdAt = typeof row.created_at === 'string' ? Date.parse(row.created_at) : NaN;
 		return !Number.isFinite(createdAt) || createdAt >= startedAt - 60_000;
 	}
