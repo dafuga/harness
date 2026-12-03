@@ -2827,7 +2827,16 @@
         "task": "build-3ftqh5bz1w-new-reminder-button",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-3ftqh5bz1w-new-reminder-button for hub.component.shared-primitives-new-reminder-button at 7504616bbd1eeae9c0d1e750bbc30047baca3869",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.0241924166666667
+          }
+        ],
         "module": "hub.component.shared-primitives-new-reminder-button",
         "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869"
       },
