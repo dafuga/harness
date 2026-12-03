@@ -258,6 +258,10 @@
 			"profile": "entity-preview-playwright"
 		},
 		{
+			"path": "packages/reports/test/entity-preview-contract.spec.ts",
+			"profile": "entity-preview-playwright"
+		},
+		{
 			"path": "packages/reports/test/entity-preview-metric-diff.spec.ts",
 			"profile": "entity-preview-playwright"
 		},
