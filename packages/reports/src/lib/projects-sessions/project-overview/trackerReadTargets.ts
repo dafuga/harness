@@ -11,7 +11,8 @@ export const TRACKER_GET_URLS = {
 	machines: `${TRACKER_ORIGIN}/machines`,
 	status: `${TRACKER_ORIGIN}/status`,
 	quotaUsage: `${TRACKER_ORIGIN}/quota-usage`,
-	providerPreference: `${TRACKER_ORIGIN}/autolaunch/preference`
+	providerPreference: `${TRACKER_ORIGIN}/autolaunch/preference`,
+	sessionRules: `${TRACKER_ORIGIN}/rules?limit=5`
 } as const;
 
 export const ITEM_STATUSES: ReadonlySet<string> = new Set([

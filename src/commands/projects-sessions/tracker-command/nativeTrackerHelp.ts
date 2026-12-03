@@ -11,6 +11,7 @@ export function wantsNativeTrackerHelp(args: string[]): boolean {
 export function printNativeTrackerHelp(): number {
 	console.log(
 		`Usage: tracker <command> [arguments] [--json]\nNative commands: ${nativeTrackerCommands}\n` +
+			'Session rules: rule add "<rule>" --from <incident> --skill <name> | rule list [--skill <name>] [--limit <count>]\n' +
 			'Drafts: draft create <json-file> | draft list\n' +
 			'Local: claim <item> <path...>, land <item> <PR> [--reconcile], instructions [--check] [file...]\n' +
 			'Launch: launch <id> [--force], unlaunch <id> [--never], launch on <id>\n' +

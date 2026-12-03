@@ -84,6 +84,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['add', { ...itemOptions, later: flag, reminder: flag, at: text }],
 	['plan', itemOptions],
 	['goal', itemOptions],
+	['rule', { from: text, skill: text, limit: text }],
 	[
 		'update',
 		{ ...itemOptions, note: text, 'remind-at': text, workstream: text, 'workstream-evidence': text }
