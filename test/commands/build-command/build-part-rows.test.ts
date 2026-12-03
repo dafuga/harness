@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
 import type { ContractRow } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
+import { withPhone } from '../../../src/commands/development-tooling/build-command/designPhone';
 import { realPlanFiles } from './partTesterFixture';
+import { realPhoneSight } from './realPhoneSight';
 
 const { check, elements, run } = realPlanFiles();
 const fixed = buildPartRows({ ...run, visual: check.visual, elements: elements as never });
@@ -129,5 +131,77 @@ describe('rows that belong to no single crop', () => {
 		const none = buildPartRows({ ...run, visual: [], elements: elements as never });
 		expect(none.parts.every((part) => part.rows.length === 0 && !part.box)).toBe(true);
 		expect(none.page).toHaveLength(29);
+	});
+});
+
+const phone = { width: 390, height: 844, sight: realPhoneSight };
+const sections = run.main.filter((part) => part.name !== run.name);
+const shared = withPhone(fixed, [run.name], phone, sections);
+const none = { rows: [], absent: undefined, shares: undefined };
+const facts = (part: string) => shared.parts.find((row) => row.part === part)!.phone ?? none;
+const shown = (part: string) =>
+	facts(part).rows.map((row) => `${row.kind === 'text' ? 'text' : row.role} ${row.value}`);
+
+describe('the phone artboard of the real page, shared out to the sections that own its rows', () => {
+	test('a section holds the phone rows that show its own desktop rows, word for word', () => {
+		// Run 122: only the page had phone rows, so a fault inside a section was refused on the page.
+		expect(shown('Page header')).toEqual(['text Groceries']);
+		expect(shown('Add item entry')).toEqual([
+			...['text Add an item', 'text Add'],
+			...['textbox Add an item', 'button Add']
+		]);
+		expect(shown('To do list')).toEqual([
+			...['text Oat milk', 'text Family added · 18:36', 'text New'],
+			...['checkbox Oat milk', 'button Drag to reorder']
+		]);
+		// A share keeps the phone artboard's own ids and boxes: the page reads the same rows.
+		expect(facts('Page header')).toMatchObject({ width: 390, height: 844 });
+		expect(facts('Page header').rows[0]).toMatchObject({ id: 'p1', box: { x: 56, y: 21 } });
+	});
+
+	test("a phone row made of one section's words, or cut from one of its rows, is that section's", () => {
+		// '5 of 12 done' is the Progress figures in one line, not the Done heading and its count.
+		expect(shown('Progress')).toEqual(['text 5 of 12 done']);
+		// 'On Home' is the phone's short form of the Show on Home setting.
+		expect(shown('Tracking')).toEqual([
+			...['text Sat 5 Dec, 10:00', 'text On Home', 'text Tracking'],
+			'button Tracking'
+		]);
+		// 'Done' is a row of two sections: neither owns it, so only the page is judged on it.
+		expect(shown('Completed items')).toEqual(['text 5', 'text Clear done', 'button Clear done']);
+	});
+});
+
+describe('what the phone artboard leaves out of a section, and what the page keeps', () => {
+	test('a section hides the desktop rows the phone leaves out or shows only in another section', () => {
+		expect(facts('To do list').absent).toEqual(expect.arrayContaining(['e77', 'e78', 'e131']));
+		expect(facts('To do list').absent).not.toContain('e92');
+		expect(facts('Completed items').absent).toEqual(['e195']);
+		expect(facts('Progress').absent).toEqual(['e199', 'e206']);
+		expect(facts('Tracking').absent).not.toContain('e221');
+		expect(facts('Tracking').absent).toEqual(expect.arrayContaining(['e211', 'e214', 'e216']));
+		// The phone has no agents card: 'Family' is only the start of an item's line in To do.
+		expect(shown('Agents that can add')).toEqual([]);
+		const agents = rows('Agents that can add').map((row) => row.id);
+		expect(facts('Agents that can add').absent).toEqual([...new Set(agents)]);
+		expect(shown('Attention alerts')).toEqual([]);
+		expect(facts('Attention alerts').absent).toEqual(['e55', 'e59', 'e63']);
+	});
+
+	test('the page keeps the whole artboard and names the rows its sections are judged on first', () => {
+		const page = facts(run.name);
+		expect(page.rows).toHaveLength(22);
+		// On the page 'Family' may be seen in an item's line: it is left out of the agents card only.
+		expect(page.absent).not.toContain('e231');
+		expect(page.shares).toEqual(
+			expect.arrayContaining([
+				{ part: 'Progress', rows: ['p2'] },
+				{ part: 'Tracking', rows: ['p3', 'p4', 'p5'] },
+				{ part: 'Completed items', rows: ['p10', 'p11'] }
+			])
+		);
+		expect(page.shares!.map((share) => share.part)).not.toContain('Agents that can add');
+		// A component is never judged at the phone size: its section lays it out there.
+		expect(shared.parts.find((row) => row.part === 'Tracking card')!.phone).toBeUndefined();
 	});
 });

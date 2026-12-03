@@ -26,13 +26,14 @@ const brief = (fixed: object) =>
 		rows: { part: part.name, ...fixed } as never
 	}).instructions;
 
-const whole = built.parts.find(({ kind }) => kind !== 'component')!;
-/** The brief of a section or page whose rows the build fixed with these facts. */
-const pageBrief = (fixed: object) =>
-	buildTaskInput(plan, built, whole, {
-		...{ module: 'hub.part', judge },
-		rows: { part: whole.name, ...fixed } as never
-	}).instructions;
+/** The brief of the page, or of a section, whose rows the build fixed with these facts. */
+const wholeBrief = (of: 'page' | 'section') => (fixed: object) => {
+	const whole = built.parts.find(({ kind }) => kind === of)!;
+	const rows = { part: whole.name, ...fixed } as never;
+	return buildTaskInput(plan, built, whole, { module: 'hub.part', judge, rows }).instructions;
+};
+const pageBrief = wholeBrief('page');
+const sectionBrief = wholeBrief('section');
 
 describe('what a worker is told of the look the shared tester judges', () => {
 	test('struck texts, dashed and filled controls, painted colours and boxes, in plain words', () => {
@@ -102,10 +103,48 @@ describe('what a worker is told of the phone size', () => {
 				'At 390px wide nothing may be wider than the screen'
 			].join('\n')
 		);
-		// A section has no phone rows of its own, but it must fit the phone; a component is not told.
-		expect(pageBrief({ rows })).toContain('At 390px wide nothing may be wider than the screen');
-		expect(pageBrief({ rows })).not.toContain('Phone, read from the approved phone artboard');
+		// Without a phone artboard a section must still fit the phone; a component is not told.
+		expect(sectionBrief({ rows })).toContain('At 390px wide nothing may be wider than the screen');
+		expect(sectionBrief({ rows })).not.toContain('Phone, read from the approved phone artboard');
 		expect(brief({ rows })).not.toContain('At 390px wide');
+		// The page is told which rows its sections draw there, so it never draws them a second time.
+		const shares = [{ part: 'Progress', rows: ['p1'] }];
+		expect(pageBrief({ rows, phone: { ...phone, shares } })).toContain(
+			[
+				'These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:',
+				'- Progress: p1'
+			].join('\n')
+		);
+	});
+});
+
+describe('what a section is told of the phone size', () => {
+	test('a section is told its share of the phone artboard, or that the phone shows none of it', () => {
+		// Run 122: 'To do' and '7' stayed on the phone inside a section only the page was judged on.
+		const at = (x: number, y: number) => ({ x, y, width: 60, height: 20 });
+		const rows = [row('text', 'e77', 'To do'), row('text', 'e92', 'Oat milk')];
+		const share = {
+			...{ width: 390, height: 844, absent: ['e77'] },
+			rows: [{ id: 'p6', kind: 'text', value: 'Oat milk', box: at(56, 170) }]
+		};
+		expect(sectionBrief({ rows, phone: share })).toContain(
+			[
+				'Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):',
+				'- text "Oat milk" (p6) at 56,170, 60x20px',
+				'It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):',
+				'- text "To do" (e77)',
+				'At 390px wide nothing may be wider than the screen'
+			].join('\n')
+		);
+		const none = { width: 390, height: 844, absent: ['e77', 'e92'], rows: [] };
+		expect(sectionBrief({ rows, phone: none })).toContain(
+			[
+				'Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: that artboard shows nothing of this section, so at widths up to 600px the section shows nothing and takes no room.',
+				'It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):',
+				'- text "To do" (e77)',
+				'- text "Oat milk" (e92)'
+			].join('\n')
+		);
 	});
 });
 

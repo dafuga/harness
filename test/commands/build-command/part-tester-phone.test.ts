@@ -122,6 +122,28 @@ describe('the page at the phone size against the approved phone artboard', () =>
 	});
 });
 
+describe('a section at the phone size against its share of the phone artboard', () => {
+	test('a section the phone artboard shows nothing of cannot show its desktop rows there', async () => {
+		// Run 122: 'To do' stayed on the phone inside a section, and only the page was refused for it.
+		const none = { width: 390, height: 844, rows: [], absent: ['e49', 'e68', 'e77'] };
+		const hidden = { stacked: { rows: [unseen, unseen, unseen] }, phone: { rows: [] } };
+		const gone = await judged({ phone: none }, hidden, 'section');
+		expect(gone.failures).toEqual([]);
+		expect(gone.notes).toContain(
+			'At 390x844 the 0 rows of the approved phone artboard were judged; 3 desktop elements it leaves out must not be shown there.'
+		);
+		const kept = { stacked: { rows: [unseen, unseen, seen()] }, phone: { rows: [] } };
+		expect((await judged({ phone: none }, kept, 'section')).failures).toEqual([
+			[
+				'e77',
+				'phone',
+				'"To do" not shown at the phone size: the phone design leaves it out',
+				'shown, as on the desktop'
+			]
+		]);
+	});
+});
+
 describe('sideways scroll at the phone size', () => {
 	const wide = { ...good.stacked, wide: 399, over: '"Add an agent" ends at x 399' };
 	const failure = [

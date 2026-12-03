@@ -134,10 +134,7 @@ describe('the phone facts of a build, read from the approved phone artboard', ()
 		const plan = await planLookArtboard(workspace.root);
 		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
 		const fixed = fixedRows();
-		const phone = named(fixed, 'HubListDetailPage').phone as {
-			rows: { id: string; kind: string; role?: string; value: string; box: { y: number } }[];
-			absent: string[];
-		};
+		const phone = (named(fixed, 'HubListDetailPage') as BuildRows['parts'][number]).phone!;
 		expect(phone).toMatchObject({ width: 390, height: 844 });
 		expect(phone.rows.map(({ id, kind, role, value }) => [id, role ?? kind, value])).toEqual([
 			['p1', 'text', 'Done'],
@@ -157,7 +154,10 @@ describe('the phone facts of a build, read from the approved phone artboard', ()
 		// The agent chip, the switch and the footer link of the desktop artboard are not on the phone.
 		expect(phone.absent).toEqual(['e6', 'e7', 'e9']);
 		expect(fixed.phone).toBeUndefined();
-		expect(named(fixed, 'Done card').phone).toBeUndefined();
+		// Run 122: the section that draws a row is judged on it first; the page names that share.
+		const share = { rows: [{ id: 'p1' }, { id: 'p2' }], absent: ['e6', 'e7', 'e9'] };
+		expect(named(fixed, 'Done card').phone).toMatchObject({ width: 390, ...share });
+		expect(phone).toMatchObject({ shares: [{ part: 'Done card', rows: ['p1', 'p2'] }] });
 	}, 120_000);
 
 	test('a design without a phone artboard fixes no phone rows and says why', async () => {
