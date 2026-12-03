@@ -13,8 +13,8 @@ import { buildPlanFixture, fakePorts, partSourceFixture, receiptFixture } from '
 
 const target = 'packages/hub/src/routes/lists/+page.svelte';
 
-const build = () =>
-	newTaskBuild('zv81my49pj', buildPlanFixture(), target, {
+const build = (plan = buildPlanFixture()) =>
+	newTaskBuild('zv81my49pj', plan, target, {
 		codeModel: 'claude-haiku-5-5',
 		intelligence: 'medium',
 		exists: () => false
@@ -189,6 +189,23 @@ describe('a part whose crop shows no text', () => {
 		expect(brief({ box, rows: [{ ...open, kind: 'text' }] })).not.toContain(none);
 		expect(brief({ box, slots: [frame] })).not.toContain(none);
 		expect(brief({ rows: [open] })).not.toContain(none);
+	});
+});
+
+describe('a page built from nine sections', () => {
+	test('gets a tester check the task queue accepts: every section in one --uses argument', () => {
+		// Run 113: one --uses pair for each section made 39 arguments and the queue refused the page.
+		const plan = buildPlanFixture();
+		const section = { description: 'A section', usedBy: [plan.name] };
+		const nine = Array.from({ length: 9 }, (_, at) => ({ ...section, name: `Section ${at + 1}` }));
+		plan.main = [plan.main[0], ...nine];
+		const built = build(plan);
+		const page = built.parts.find((part) => part.kind === 'page')!;
+		const judge = { rows: 'part-rows.json', hash: 'ab12'.repeat(16), out: '/builds/part-tester' };
+		const given = { module: 'hub.page', rows: { part: plan.name, rows: [] }, judge };
+		const { argv } = taskInputSchema.parse(buildTaskInput(plan, built, page, given)).check!;
+		expect(argv.filter((argument) => argument === '--uses')).toHaveLength(1);
+		expect(argv.at(-1)!.split(',')).toHaveLength(9);
 	});
 });
 
