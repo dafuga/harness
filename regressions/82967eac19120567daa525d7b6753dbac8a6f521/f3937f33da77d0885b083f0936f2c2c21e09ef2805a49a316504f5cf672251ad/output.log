@@ -1,0 +1,40 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/d945e84f5cd7341b263cb7573b47e6da9e7ece33d5b72c310e843c210774d3e6/tmp/harness-snapshot-dFhO3d/source
+
+ ✓ test/commands/build-command/build-judge.e2e.test.ts (8 tests) 11305ms
+   ✓ fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once  1149ms
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  1128ms
+   ✓ fixing the judge of a build > a computer that cannot start Chromium stops the build before any paid turn  1280ms
+   ✓ the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written  2205ms
+   ✓ the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out  1855ms
+   ✓ the phone facts of a build, read from the approved phone artboard > a design without a phone artboard fixes no phone rows and says why  1694ms
+   ✓ the guard of the look facts > a plan element the artboard no longer draws at the same place stops the reading  1918ms
+stdout | test/commands/build-command/part-tester-shape.e2e.test.ts > sizes of a part against the approved artboard > a row built as the design draws it passes
+PART TESTER PASS: Item row (5 rows)
+
+stdout | test/commands/build-command/part-tester-shape.e2e.test.ts > sizes of a part against the approved artboard > a tick box the design draws square cannot be built as a wide rectangle
+PART TESTER FAIL: Item row (1 failed check on 5 rows)
+- e87 [look 1440x900] expected: checkbox "Oat milk" drawn as a 22x22px box, as the design has it; seen: a 32x22px box
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-shape.e2e.test.ts > sizes of a part against the approved artboard > a text cannot be built larger than the design draws it, or wrapped where it is not
+PART TESTER FAIL: Item row (1 failed check on 5 rows)
+- e92 [look 1440x900] expected: "Oat milk" in 14px text, as the design has it; seen: 22px text
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-shape.e2e.test.ts > sizes of a part against the approved artboard > a text cannot be built larger than the design draws it, or wrapped where it is not
+PART TESTER FAIL: Item row (1 failed check on 5 rows)
+- e92 [look 1440x900] expected: "Oat milk" on one line, as the design has it; seen: wrapped onto 2 lines
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ✓ test/commands/build-command/part-tester-shape.e2e.test.ts (3 tests) 3362ms
+   ✓ sizes of a part against the approved artboard > a row built as the design draws it passes  1180ms
+   ✓ sizes of a part against the approved artboard > a tick box the design draws square cannot be built as a wide rectangle  684ms
+   ✓ sizes of a part against the approved artboard > a text cannot be built larger than the design draws it, or wrapped where it is not  1446ms
+ ✓ test/commands/build-command/part-tester-shape.test.ts (7 tests) 13ms
+
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  11:11:51
+   Duration  22.88s (transform 471ms, setup 485ms, collect 1.08s, tests 14.68s, environment 0ms, prepare 167ms)
+
