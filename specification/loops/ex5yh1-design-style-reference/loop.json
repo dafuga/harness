@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-style-reference",
 	"goal": "harness design page takes its look from approved style pictures and only its content from the old screen, instead of redrawing the picture it is given",
 	"createdAt": "2026-12-03T10:27:23.558Z",
-	"updatedAt": "2026-12-03T11:05:00.742Z",
+	"updatedAt": "2026-12-03T11:08:06.535Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:08:06.535Z",
+			"evidence": "siblings-8fa25e4e-eb61-42d1-94f9-0cd1021798f9.json"
 		},
 		{
 			"id": "verify",
