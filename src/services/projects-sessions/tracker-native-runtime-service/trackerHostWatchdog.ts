@@ -3,6 +3,7 @@ import type { TrackerItem } from '../../../repositories/projects-sessions/Tracke
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import { ensureTrackerRunSchema } from '../../../repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
+import { configuredCosExitReceipts } from '../cos-exit-receipt-service/configuredCosExitReceipts';
 import { WatchdogIdleService } from '../WatchdogIdleService';
 import { WatchdogStartupService } from '../WatchdogStartupService';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
@@ -63,6 +64,7 @@ export function trackerHostWatchdog(
 	);
 	const deliverMessages = trackerHubMessageDelivery({ store, driver, now });
 	const deliverAnswers = trackerAnswerDelivery(store, driver, now, chiefOfStaff);
+	const cosReceipts = configuredCosExitReceipts(store, config, now);
 	return {
 		alerts: cos.alerts,
 		acknowledge: cos.acknowledge,
@@ -75,6 +77,7 @@ export function trackerHostWatchdog(
 					liveSessions = (await pollSessions(signal)) ?? liveSessions;
 				} finally {
 					// A broken pane scan must not also silence the alerts or the stuck-delivery ask.
+					if (cosReceipts && !signal.aborted) await cosReceipts.tick(signal);
 					const launchAlert =
 						chiefOfStaff &&
 						watchLaunchRequests(store, now(), !watchdogLaunchHold(automaticEnabled));
