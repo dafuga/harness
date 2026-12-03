@@ -245,7 +245,7 @@ test('places approved build jobs by project, compute and freshness without choos
 		Object.assign(hub, replacement);
 		await nodes.hub.telemetry!(signal);
 		expect(place()).toMatchObject({ node: hubNode });
-		expect(nodes.hub.runs.activeLocal()).toEqual([]);
+		expect(nodes.hub.store.database.prepare('SELECT id FROM runs').all()).toEqual([]);
 	} finally {
 		nodes.close();
 	}
