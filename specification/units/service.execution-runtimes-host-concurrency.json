@@ -8,14 +8,20 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/services/execution-runtimes/HostConcurrencyService.ts"],
+		"source": [
+			"src/services/execution-runtimes/HostConcurrencyService.ts",
+			"src/services/execution-runtimes/host-concurrency-service/HostAdmissionReadings.ts"
+		],
 		"symbols": [
 			"HostConcurrencyService",
 			"HostConcurrencyService.constructor",
 			"HostConcurrencyService.launcher",
 			"HostConcurrencyService.tryModule",
 			"HostConcurrencyService.status",
-			"HostConcurrencyService.close"
+			"HostConcurrencyService.close",
+			"HostConcurrencyService.staleOwners",
+			"HostAdmissionReadings",
+			"HostAdmissionReadings.refresh"
 		]
 	},
 	"contract": {

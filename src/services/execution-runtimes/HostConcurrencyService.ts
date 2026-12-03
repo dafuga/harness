@@ -1,7 +1,7 @@
 // @harness-uid u_cyppg6fotj
 import { randomUUID } from 'node:crypto';
 import { clearInterval, setInterval } from 'node:timers';
-import { ProcessIdentityAdapter } from '../agents-providers/agent-activity-service/ProcessIdentityAdapter';
+import type { ProcessFacts } from '../../utils/agents-providers/agentLiveness';
 import { resourceHome } from '../../utils/execution-runtimes/resourceConfig';
 import { hostAdmissionInterval, readHostAdmission } from './host-concurrency-service/hostAdmission';
 import { HostConcurrencyRepository } from './resource-queue-service/HostConcurrencyRepository';
@@ -16,11 +16,12 @@ const presenceTimeout = 120_000;
 export class HostConcurrencyService {
 	private readonly repository: HostConcurrencyRepository;
 	private readonly now: () => number;
-	private readonly identity = new ProcessIdentityAdapter();
 
+	/** A worker passes blocking readers; a server passes HostAdmissionReadings, refreshed ahead. */
 	constructor(
 		private readonly options: {
 			sample: () => HostAdmissionSample;
+			identity: { find(pid: number): ProcessFacts };
 			home?: string;
 			now?: () => number;
 		}
@@ -46,7 +47,7 @@ export class HostConcurrencyService {
 		const pid = process.pid;
 		const admitted = this.repository.update((state) => {
 			if (!this.capacity(state, now).freeSlots) return false;
-			const { startedAt } = this.identity.find(pid);
+			const { startedAt } = this.options.identity.find(pid);
 			if (!startedAt) return false;
 			state.modules[id] = { pid, startedAt, at: now };
 			state.lastAdmission = now;
@@ -62,6 +63,16 @@ export class HostConcurrencyService {
 
 	status() {
 		return this.repository.update((state) => this.capacity(state, this.now()));
+	}
+
+	/** Worker owners whose heartbeat is old enough that admission will ask whether they still run. */
+	staleOwners(): number[] {
+		const now = this.now();
+		return this.repository.update(({ modules }) =>
+			Object.values(modules)
+				.filter((owner) => now - owner.at > presenceTimeout)
+				.map((owner) => owner.pid)
+		);
 	}
 
 	close(): void {
@@ -82,7 +93,7 @@ export class HostConcurrencyService {
 		if (state.launcher && now - state.launcher.at > presenceTimeout) delete state.launcher;
 		for (const [id, owner] of Object.entries(state.modules)) {
 			if (now - owner.at <= presenceTimeout) continue;
-			const identity = this.identity.find(owner.pid);
+			const identity = this.options.identity.find(owner.pid);
 			if (
 				identity.exists === false ||
 				(identity.startedAt && identity.startedAt !== owner.startedAt)

@@ -64,15 +64,16 @@ function scan(
 ) {
 	return options.queue.update((state) => {
 		scanScheduledReminders(state, options, now);
-		scanDirectReminders(state, options, now);
-		if (options.scheduledOnly) return [];
-		const skipped = scanCallbacks(state, options.source, now, itemIds);
-		if (webhookReady && options.webhook) {
+		const full = !options.scheduledOnly;
+		const skipped = full ? scanCallbacks(state, options.source, now, itemIds) : [];
+		if (full && webhookReady && options.webhook) {
 			scanWebhookEvents(state, options.source, options.webhook, now);
 			if (options.webhook.batch === false && !options.chiefOfStaff)
 				scanWebhookFlags(state, options, now);
 			scanWebhookDue(state, options, now);
 		}
+		// Last: a flag reminder skips asks the attention batch rows above already carry.
+		scanDirectReminders(state, options, now);
 		return skipped;
 	});
 }

@@ -192,6 +192,7 @@ test('list JSON is accepted by the Project Overview loopback reader', async () =
 		needs_daniel: true,
 		resolved: false,
 		question: 'Approve?',
+		answeredAt: null,
 		notes_log: notes.map(({ at, text }) => ({ at, text }))
 	});
 });

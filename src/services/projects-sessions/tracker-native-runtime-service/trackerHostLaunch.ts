@@ -25,7 +25,7 @@ import { adapterProjectCapacity } from './trackerAdapterProjectCapacity';
 import { trackerHostRunner } from './trackerHostRunner';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { HostConcurrencyService } from '../../execution-runtimes/HostConcurrencyService';
-import { sampleHostAdmission } from '../../execution-runtimes/host-concurrency-service/sampleHostAdmission';
+import { HostAdmissionReadings } from '../../execution-runtimes/host-concurrency-service/HostAdmissionReadings';
 
 export function trackerHostLaunch(
 	store: TrackerPersistenceService,
@@ -34,11 +34,8 @@ export function trackerHostLaunch(
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
 	const { nucPermit } = effects;
 	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
-	const { node, repositories, opsWorkdir, hostResources, concurrency } = trackerLaunchSettings(
-		store.node,
-		config,
-		effects.hostResources
-	);
+	const settings = trackerLaunchSettings(store.node, config, effects.hostResources);
+	const { node, repositories, opsWorkdir, hostResources, concurrency } = settings;
 	const routeFor = (item: TrackerHostRouteItem) =>
 		approvedRoute(item, repositories, node, opsWorkdir);
 	const tmux = trackerLaunchTmux(config, node, effects.tmuxExecutable);
@@ -55,7 +52,8 @@ export function trackerHostLaunch(
 		runner: trackerCapacityRunner(host, store, config, {
 			repositories,
 			hostResources,
-			concurrency
+			concurrency,
+			refreshConcurrency: settings.refreshConcurrency
 		}),
 		sessions: host.sessions,
 		policy: {
@@ -91,13 +89,19 @@ function trackerLaunchSettings(
 	const opsWorkdir = 'managed' in config ? config.managed.opsWorkdir : undefined;
 	const hostResources =
 		injectedResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
-	const concurrency =
+	const adaptive =
 		'managed' in config &&
 		(process.platform === 'darwin' || process.platform === 'linux') &&
-		!injectedResources
-			? new HostConcurrencyService({ sample: sampleHostAdmission })
-			: undefined;
-	return { node, repositories, opsWorkdir, hostResources, concurrency };
+		!injectedResources;
+	if (!adaptive) return { node, repositories, opsWorkdir, hostResources };
+	// The hub reads the host ahead of admission: a blocking reading would run requests inside it.
+	const readings = new HostAdmissionReadings();
+	const concurrency = new HostConcurrencyService({
+		sample: readings.sample,
+		identity: readings.identity
+	});
+	const refreshConcurrency = () => readings.refresh(concurrency.staleOwners());
+	return { node, repositories, opsWorkdir, hostResources, concurrency, refreshConcurrency };
 }
 
 function hostDueSchedule(config: TrackerHostLaunchConfig, adapter?: TrackerHostAdapterConfig) {
@@ -119,17 +123,20 @@ function trackerCapacityRunner(
 	{
 		repositories,
 		hostResources,
-		concurrency
+		concurrency,
+		refreshConcurrency
 	}: {
 		repositories: ReadonlyMap<string, TrackerHostRepository>;
 		hostResources?: TrackerHostResources;
 		concurrency?: HostConcurrencyService;
+		refreshConcurrency?: () => Promise<void>;
 	}
 ) {
 	return {
 		...host.runner,
 		async refresh(...args: Parameters<typeof host.runner.refresh>) {
 			await hostResources?.refresh?.();
+			await refreshConcurrency?.();
 			await host.runner.refresh(...args);
 			concurrency?.launcher(occupiedHostSlots(store));
 		},

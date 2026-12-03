@@ -22,7 +22,8 @@ test('paces aggregate launcher and module admissions across connections and pres
 				pressure: 'normal',
 				swapMB: 0
 			};
-			const options = { home, now: () => now, sample: () => sample };
+			const identity = new ProcessIdentityAdapter();
+			const options = { home, now: () => now, sample: () => sample, identity };
 			const launcher = new HostConcurrencyService(options);
 			const worker = new HostConcurrencyService(options);
 			try {
@@ -95,6 +96,7 @@ test('admits a 50-worker pool when headroom holds and pauses with every lease in
 			const controller = new HostConcurrencyService({
 				home,
 				now: () => now,
+				identity: new ProcessIdentityAdapter(),
 				sample: () => ({
 					cores: 10,
 					load: 5,

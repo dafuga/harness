@@ -15,7 +15,7 @@ export function trackerNodeMachineSampler(config: TrackerNodeConfig) {
 	return {
 		async sample(at: number) {
 			const sample = await sampler.sample(at);
-			const concurrency = hostConcurrencyTelemetry(sample);
+			const concurrency = await hostConcurrencyTelemetry(sample);
 			return concurrency ? { ...sample, concurrency } : sample;
 		}
 	};
