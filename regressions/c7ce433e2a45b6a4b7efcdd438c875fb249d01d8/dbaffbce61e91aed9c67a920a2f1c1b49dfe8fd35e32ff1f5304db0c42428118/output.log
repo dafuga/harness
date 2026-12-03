@@ -1,0 +1,65 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-AgLQJb/source
+
+ ❯ test/commands/build-command/build-live-parts.test.ts (3 tests | 1 failed) 9278ms
+   ✓ harness build page --parts > a selection the plan cannot satisfy is refused before the build has a receipt  3784ms
+   ✓ harness build page --parts > the selection is in the first receipt, so an interrupted start resumes with it  1945ms
+   × harness build continue on a build of selected parts > keeps the stored selection, stores a new --concurrency and starts no other part 3546ms
+     → expected [ { path: StringMatching{…} }, …(1) ] to deep equally contain undefined
+ ❯ test/commands/build-command/build-runtime.e2e.test.ts (2 tests | 1 failed) 2886ms
+   ✓ the build under the Bun runtime its CLI runs in > a child command started after a design was read in this process is still watched  1904ms
+   × the build under the Bun runtime its CLI runs in > the sheet a build ends with is drawn in this process, and the next child is still watched 979ms
+     → Command failed: bun run /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-AgLQJb/source/test/commands/build-command/bunSheetAfterBuild.ts /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-AgLQJb/source /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/build-sheet-runtime-g5yACn
+error: Cannot find module '../../../src/commands/development-tooling/build-command/buildSheetCheck' from '/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-AgLQJb/source/test/commands/build-command/bunSheetAfterBuild.ts'
+
+Bun v1.2.18 (Linux x64)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-sheet.test.ts [ test/commands/build-command/build-sheet.test.ts ]
+Error: Cannot find module '../../../src/commands/development-tooling/build-command/buildSheet' imported from '/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-AgLQJb/source/test/commands/build-command/build-sheet.test.ts'
+ ❯ test/commands/build-command/build-sheet.test.ts:4:1
+      2| import { join } from 'node:path';
+      3| import { afterEach, describe, expect, test } from 'vitest';
+      4| import { readSheetBands } from '../../../src/commands/development-tool…
+       | ^
+      5| import { planSheetParts } from '../../../src/commands/development-tool…
+      6| import {
+
+Caused by: Error: Failed to load url ../../../src/commands/development-tooling/build-command/buildSheet (resolved id: ../../../src/commands/development-tooling/build-command/buildSheet) in /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-AgLQJb/source/test/commands/build-command/build-sheet.test.ts. Does the file exist?
+ ❯ loadAndTransform ../../../wt-sheet/node_modules/vitest/node_modules/vite/dist/node/chunks/config.js:22663:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-live-parts.test.ts > harness build continue on a build of selected parts > keeps the stored selection, stores a new --concurrency and starts no other part
+AssertionError: expected [ { path: StringMatching{…} }, …(1) ] to deep equally contain undefined
+ ❯ test/commands/build-command/build-live-parts.test.ts:120:84
+    118|   // a computer without the browser gave. Either is in the receipt; ne…
+    119|   const sheet = /\.cache\/harness\/part-tester\/HubListsPage\/run-test…
+    120|   expect([{ path: expect.stringMatching(sheet) }, { reason: expect.any…
+       |                                                                                    ^
+    121|    resumed.taskBuild.sheet
+    122|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/commands/build-command/build-runtime.e2e.test.ts > the build under the Bun runtime its CLI runs in > the sheet a build ends with is drawn in this process, and the next child is still watched
+Error: Command failed: bun run /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-AgLQJb/source/test/commands/build-command/bunSheetAfterBuild.ts /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-AgLQJb/source /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/build-sheet-runtime-g5yACn
+error: Cannot find module '../../../src/commands/development-tooling/build-command/buildSheetCheck' from '/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-sheet/harness-snapshot-AgLQJb/source/test/commands/build-command/bunSheetAfterBuild.ts'
+
+Bun v1.2.18 (Linux x64)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  2 failed | 3 passed (5)
+   Start at  21:03:30
+   Duration  20.65s (transform 515ms, setup 547ms, collect 959ms, tests 12.16s, environment 1ms, prepare 171ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
