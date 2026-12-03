@@ -17,6 +17,8 @@ import {
 	wire
 } from '../../support/trackerDispatchQueueFixture';
 
+const fixtureTime = 5000;
+
 function nativeStore(node: string, role: 'hub' | 'spoke' = 'spoke') {
 	const database = new DatabaseSync(':memory:');
 	const {
@@ -175,6 +177,14 @@ test('two fleet sessions acquire intersecting paths through one hub before editi
 			claim('beta', second, ['src/launcher/start.ts'])
 		]);
 		expect(grants.map(({ allowed }) => allowed).sort()).toEqual([false, true]);
+		const health = { method: 'GET', pathAndQuery: '/sync/health' };
+		const stale = new TrackerSyncAuthService(fixtureSecret).authorizationHeader(
+			health,
+			fixtureTime
+		);
+		expect(
+			await hub.sync!.handle({ ...health, headers: new Headers({ authorization: stale }) })
+		).toMatchObject({ status: 401 });
 		const aWon = grants[0].allowed;
 		const [winner, loser] = aWon ? [first, second] : [second, first];
 		expect(grants[aWon ? 1 : 0].reason).toContain(winner);

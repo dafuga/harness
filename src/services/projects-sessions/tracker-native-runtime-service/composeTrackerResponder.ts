@@ -31,6 +31,7 @@ export function composeTrackerResponder(
 		runs: () => runs,
 		duePolicy,
 		...permits,
+		// Wire authentication defaults to wall time, matching the signed clients.
 		...syncResponder,
 		...(role === 'hub' && {
 			allowNucItem: trackerNucJournalScope(store),
