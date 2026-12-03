@@ -1,24 +1,33 @@
 /* @harness-uid u_54hxqc6nkm */
-/* The light theme, chosen per device on Settings. Dark is the default in app-tokens.css. Only base
-   colours are assigned here, on the same root, so every treatment the catalog mixes from them
-   follows. The accents are darkened until they read as text on paper and carry white as a fill. */
+/* The light theme, chosen per device on Settings. Dark is the default in app-tokens.css. Colours
+   are assigned here on the same root, so every treatment the catalog mixes from a base follows.
+   The accents are darkened until they read as text on paper and carry white as a fill. The page,
+   panels, cards, chips and the soft primary button hold the values the approved page designs
+   draw, each under one name, so a built part can match its design by exact value. */
 :root[data-theme='light'] {
 	color-scheme: light;
 	--hx-color-primary: #755200;
 	--hx-color-primary-contrast: #ffffff;
+	--hx-color-primary-soft: #f6e7b4;
+	--hx-color-primary-line: #e2c262;
+	--hx-color-primary-ink: #6b4a00;
 	--hx-color-secondary: #a9b1bb;
 	--hx-color-tertiary: #1b5a99;
 	--hx-color-success: #0c6645;
 	--hx-color-warning: #8f4300;
 	--hx-color-error: #ad1f28;
 	--hx-color-info: #1b5a99;
-	--hx-color-background: #f2f1eb;
-	--hx-color-surface: #ffffff;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
 	--hx-color-surface-raised: #eceef2;
+	--hx-color-surface-card: #fafcfe;
+	--hx-color-surface-card-line: #cfd6e0;
+	--hx-color-selected: #e0e6ef;
 	--hx-color-text: #0d1a26;
 	--hx-color-text-supporting: #33414f;
 	--hx-color-text-muted: #505c69;
 	--hx-color-border: #d5d9de;
 	--hx-color-border-strong: #a9b1bb;
+	--hx-color-chip-grey: #e3e6eb;
 	--hx-color-shadow: color-mix(in srgb, #0d1a26 18%, transparent);
 }
