@@ -1,0 +1,122 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-enroll",
+	"uid": "u_6d2hujopzq",
+	"kind": "function",
+	"title": "syncEnroll",
+	"responsibility": "Relays sealed sync sign-in mailbox calls to the signed-in account's object, checking only the mailbox id and the step size; the steps themselves stay opaque.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/syncEnroll.ts"],
+		"symbols": ["enroll"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "enroll.call",
+				"type": "SyncCall",
+				"required": true,
+				"description": "The authenticated sync call; parts[1] is an optional 32-hex-character mailbox id, GET reads the mailbox, and any other method posts its JSON-object body of at most 4 KiB as a step from the calling device."
+			}
+		],
+		"outputs": [
+			{
+				"name": "enroll",
+				"type": "Promise<Response>",
+				"description": "The account object's answer body and status, re-sent as private JSON."
+			}
+		],
+		"errors": [
+			{
+				"name": "invalid-input",
+				"type": "400 response",
+				"description": "Returned when the mailbox id is malformed or a posted step is too large or not a JSON object."
+			},
+			{
+				"name": "unavailable",
+				"type": "503 response",
+				"description": "Returned when the Hub has no account objects binding."
+			},
+			{
+				"name": "account object failure",
+				"type": "propagated",
+				"description": "A failed fetch to the account object rejects the promise."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "enroll",
+				"inputs": [
+					{
+						"name": "enroll.call",
+						"type": "SyncCall",
+						"required": true,
+						"description": "The authenticated sync call; parts[1] is an optional 32-hex-character mailbox id, GET reads the mailbox, and any other method posts its JSON-object body of at most 4 KiB as a step from the calling device."
+					}
+				],
+				"outputs": [
+					{
+						"name": "enroll",
+						"type": "Promise<Response>",
+						"description": "The account object's answer body and status, re-sent as private JSON."
+					}
+				],
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400 response",
+						"description": "Returned when the mailbox id is malformed or a posted step is too large or not a JSON object."
+					},
+					{
+						"name": "unavailable",
+						"type": "503 response",
+						"description": "Returned when the Hub has no account objects binding."
+					},
+					{
+						"name": "account object failure",
+						"type": "propagated",
+						"description": "A failed fetch to the account object rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncEnroll.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncEnroll.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

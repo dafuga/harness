@@ -1,0 +1,409 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-http",
+	"uid": "u_slsbrejsnz",
+	"kind": "function",
+	"title": "syncHttp",
+	"responsibility": "Provides the sync API's HTTP helpers: private no-store JSON, problem and text responses, size-limited body readers, a query integer parser and the device id check.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/syncHttp.ts"],
+		"symbols": [
+			"SYNC_PREFIX",
+			"syncJson",
+			"syncProblem",
+			"syncText",
+			"readSyncText",
+			"readSyncJson",
+			"queryNumber",
+			"isDeviceId"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "syncJson.body",
+				"type": "unknown",
+				"required": true,
+				"description": "The value to serialize as the JSON response body.",
+				"unknownReason": "Each sync route answers with its own JSON shape; this helper only serializes it."
+			},
+			{
+				"name": "syncJson.status",
+				"type": "number",
+				"required": false,
+				"default": 200,
+				"description": "HTTP status. Defaults to 200."
+			},
+			{
+				"name": "syncProblem.status",
+				"type": "number",
+				"required": true,
+				"description": "HTTP status of the problem response."
+			},
+			{
+				"name": "syncProblem.error",
+				"type": "string",
+				"required": true,
+				"description": "The error code placed in the body's error field."
+			},
+			{
+				"name": "syncProblem.extra",
+				"type": "Record<string, unknown>",
+				"required": false,
+				"default": {},
+				"description": "More fields merged into the problem body. Defaults to {}.",
+				"unknownReason": "Routes attach different detail fields; they are only serialized."
+			},
+			{
+				"name": "syncText.body",
+				"type": "BodyInit",
+				"required": true,
+				"description": "The plain text response body."
+			},
+			{
+				"name": "syncText.headers",
+				"type": "Record<string, string>",
+				"required": true,
+				"description": "Extra headers, applied after the private headers and the text/plain content type."
+			},
+			{
+				"name": "readSyncText.request",
+				"type": "Request",
+				"required": true,
+				"description": "The request whose body is read."
+			},
+			{
+				"name": "readSyncText.limit",
+				"type": "number",
+				"required": true,
+				"description": "Maximum body size in bytes; a larger Content-Length or streamed body gives null."
+			},
+			{
+				"name": "readSyncJson.request",
+				"type": "Request",
+				"required": true,
+				"description": "The request whose body is read and parsed."
+			},
+			{
+				"name": "readSyncJson.limit",
+				"type": "number",
+				"required": true,
+				"description": "Maximum body size in bytes."
+			},
+			{
+				"name": "queryNumber.url",
+				"type": "URL",
+				"required": true,
+				"description": "The request URL whose search parameters are read."
+			},
+			{
+				"name": "queryNumber.name",
+				"type": "string",
+				"required": true,
+				"description": "The query parameter name."
+			},
+			{
+				"name": "queryNumber.fallback",
+				"type": "number",
+				"required": true,
+				"description": "The value returned when the parameter is absent."
+			},
+			{
+				"name": "isDeviceId.value",
+				"type": "unknown",
+				"required": true,
+				"description": "The candidate device id.",
+				"unknownReason": "Type guard over untrusted input; it checks the value is a 22-character base64url string of 16 bytes."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SYNC_PREFIX",
+				"type": "unknown",
+				"description": "The sync API path prefix '/api/sync/v1/'."
+			},
+			{
+				"name": "syncJson",
+				"type": "Response",
+				"description": "A JSON response with Cache-Control 'private, no-store' and nosniff, and no CORS headers."
+			},
+			{
+				"name": "syncProblem",
+				"type": "Response",
+				"description": "A private JSON response { error, ...extra } with the given status."
+			},
+			{
+				"name": "syncText",
+				"type": "Response",
+				"description": "A private text/plain UTF-8 response."
+			},
+			{
+				"name": "readSyncText",
+				"type": "Promise<string | null>",
+				"description": "The body decoded as UTF-8, '' when there is no body, or null when it exceeds the limit (reading is cancelled at the first byte over)."
+			},
+			{
+				"name": "readSyncJson",
+				"type": "Promise<unknown>",
+				"description": "The parsed JSON body, or undefined when it is too long or not valid JSON."
+			},
+			{
+				"name": "queryNumber",
+				"type": "number | null",
+				"description": "The fallback when absent, the parameter as a number when it is an integer of at most 15 digits (a leading minus is allowed), otherwise null."
+			},
+			{
+				"name": "isDeviceId",
+				"type": "value is string",
+				"description": "True when the value is a base64url id of 16 bytes."
+			}
+		],
+		"errors": [
+			{
+				"name": "stream error",
+				"type": "propagated",
+				"description": "An error reading the request body stream rejects the promise."
+			},
+			{
+				"name": "stream error",
+				"type": "propagated",
+				"description": "An error reading the request body stream rejects the promise; invalid JSON gives undefined instead."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "syncJson",
+				"inputs": [
+					{
+						"name": "syncJson.body",
+						"type": "unknown",
+						"required": true,
+						"description": "The value to serialize as the JSON response body.",
+						"unknownReason": "Each sync route answers with its own JSON shape; this helper only serializes it."
+					},
+					{
+						"name": "syncJson.status",
+						"type": "number",
+						"required": false,
+						"default": 200,
+						"description": "HTTP status. Defaults to 200."
+					}
+				],
+				"outputs": [
+					{
+						"name": "syncJson",
+						"type": "Response",
+						"description": "A JSON response with Cache-Control 'private, no-store' and nosniff, and no CORS headers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "syncProblem",
+				"inputs": [
+					{
+						"name": "syncProblem.status",
+						"type": "number",
+						"required": true,
+						"description": "HTTP status of the problem response."
+					},
+					{
+						"name": "syncProblem.error",
+						"type": "string",
+						"required": true,
+						"description": "The error code placed in the body's error field."
+					},
+					{
+						"name": "syncProblem.extra",
+						"type": "Record<string, unknown>",
+						"required": false,
+						"default": {},
+						"description": "More fields merged into the problem body. Defaults to {}.",
+						"unknownReason": "Routes attach different detail fields; they are only serialized."
+					}
+				],
+				"outputs": [
+					{
+						"name": "syncProblem",
+						"type": "Response",
+						"description": "A private JSON response { error, ...extra } with the given status."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "syncText",
+				"inputs": [
+					{
+						"name": "syncText.body",
+						"type": "BodyInit",
+						"required": true,
+						"description": "The plain text response body."
+					},
+					{
+						"name": "syncText.headers",
+						"type": "Record<string, string>",
+						"required": true,
+						"description": "Extra headers, applied after the private headers and the text/plain content type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "syncText",
+						"type": "Response",
+						"description": "A private text/plain UTF-8 response."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readSyncText",
+				"inputs": [
+					{
+						"name": "readSyncText.request",
+						"type": "Request",
+						"required": true,
+						"description": "The request whose body is read."
+					},
+					{
+						"name": "readSyncText.limit",
+						"type": "number",
+						"required": true,
+						"description": "Maximum body size in bytes; a larger Content-Length or streamed body gives null."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readSyncText",
+						"type": "Promise<string | null>",
+						"description": "The body decoded as UTF-8, '' when there is no body, or null when it exceeds the limit (reading is cancelled at the first byte over)."
+					}
+				],
+				"errors": [
+					{
+						"name": "stream error",
+						"type": "propagated",
+						"description": "An error reading the request body stream rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readSyncJson",
+				"inputs": [
+					{
+						"name": "readSyncJson.request",
+						"type": "Request",
+						"required": true,
+						"description": "The request whose body is read and parsed."
+					},
+					{
+						"name": "readSyncJson.limit",
+						"type": "number",
+						"required": true,
+						"description": "Maximum body size in bytes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readSyncJson",
+						"type": "Promise<unknown>",
+						"description": "The parsed JSON body, or undefined when it is too long or not valid JSON."
+					}
+				],
+				"errors": [
+					{
+						"name": "stream error",
+						"type": "propagated",
+						"description": "An error reading the request body stream rejects the promise; invalid JSON gives undefined instead."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "queryNumber",
+				"inputs": [
+					{
+						"name": "queryNumber.url",
+						"type": "URL",
+						"required": true,
+						"description": "The request URL whose search parameters are read."
+					},
+					{
+						"name": "queryNumber.name",
+						"type": "string",
+						"required": true,
+						"description": "The query parameter name."
+					},
+					{
+						"name": "queryNumber.fallback",
+						"type": "number",
+						"required": true,
+						"description": "The value returned when the parameter is absent."
+					}
+				],
+				"outputs": [
+					{
+						"name": "queryNumber",
+						"type": "number | null",
+						"description": "The fallback when absent, the parameter as a number when it is an integer of at most 15 digits (a leading minus is allowed), otherwise null."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isDeviceId",
+				"inputs": [
+					{
+						"name": "isDeviceId.value",
+						"type": "unknown",
+						"required": true,
+						"description": "The candidate device id.",
+						"unknownReason": "Type guard over untrusted input; it checks the value is a 22-character base64url string of 16 bytes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isDeviceId",
+						"type": "value is string",
+						"description": "True when the value is a base64url id of 16 bytes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncHttp.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncHttp.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

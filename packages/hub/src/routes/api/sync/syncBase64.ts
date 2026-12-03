@@ -1,3 +1,4 @@
+// @harness-uid u_cbvnabmuoj
 const alphabet = /^[A-Za-z0-9_-]*$/;
 
 /** Base64url without padding, as every sealed id and envelope is spelled. */

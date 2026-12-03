@@ -1,3 +1,4 @@
+// @harness-uid u_2ugtx5atfo
 import type { Grant } from './syncGrants.types';
 import type { SyncCall } from './syncPolicy.types';
 import { fromBase64Url } from './syncBase64';

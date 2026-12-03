@@ -1793,6 +1793,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.api-path-hub-projection-service-hub-design-canvases",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-attachment-limits",
 			"via": "import",
 			"origin": "derived"

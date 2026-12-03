@@ -1,0 +1,295 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-home-document-store",
+	"uid": "u_r2asnk3q5w",
+	"kind": "function",
+	"title": "homeDocumentStore",
+	"responsibility": "Keeps Hub Home ask documents in the cache bucket by the SHA-256 of their text, separate from the snapshot: it stores only documents an open ask names, deletes ones no ask names, and lists missing ones for the Mac to upload.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/hub-home/homeDocumentStore.ts",
+			"packages/hub/src/routes/api/hub-home/homeDocumentStore.types.ts"
+		],
+		"symbols": [
+			"reconcileHomeDocuments",
+			"storeHomeDocument",
+			"readHomeDocument",
+			"HomeWantedDocument"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "reconcileHomeDocuments.bucket",
+				"type": "OverviewBucket",
+				"required": true,
+				"description": "The cache bucket that holds the documents and their per-owner index."
+			},
+			{
+				"name": "reconcileHomeDocuments.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id whose documents are reconciled."
+			},
+			{
+				"name": "reconcileHomeDocuments.snapshot",
+				"type": "Pick<OwnerHomeSnapshot, 'openAsks'>",
+				"required": true,
+				"description": "The latest snapshot; the non-empty attachments of its open asks name the wanted documents."
+			},
+			{
+				"name": "storeHomeDocument.bucket",
+				"type": "OverviewBucket",
+				"required": true,
+				"description": "The cache bucket that holds the documents and their per-owner index."
+			},
+			{
+				"name": "storeHomeDocument.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id the document belongs to."
+			},
+			{
+				"name": "storeHomeDocument.upload",
+				"type": "{ id: string; document: unknown }",
+				"required": true,
+				"description": "The uploaded document and the id (its SHA-256 hex) it claims.",
+				"unknownReason": "The document arrives as untrusted JSON; it is parsed with the attachment document schema before it is stored."
+			},
+			{
+				"name": "storeHomeDocument.snapshot",
+				"type": "Pick<OwnerHomeSnapshot, 'openAsks'> | null",
+				"required": true,
+				"description": "The latest stored snapshot, or null when none exists, in which case nothing is stored."
+			},
+			{
+				"name": "readHomeDocument.bucket",
+				"type": "OverviewBucket",
+				"required": true,
+				"description": "The cache bucket that holds the documents."
+			},
+			{
+				"name": "readHomeDocument.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id the document belongs to."
+			},
+			{
+				"name": "readHomeDocument.id",
+				"type": "string",
+				"required": true,
+				"description": "The document id (SHA-256 hex of its text)."
+			}
+		],
+		"outputs": [
+			{
+				"name": "reconcileHomeDocuments",
+				"type": "Promise<HomeWantedDocument[]>",
+				"description": "Up to four wanted documents not yet stored, each with its id and the item id of the ask that names it; stale stored documents are deleted first."
+			},
+			{
+				"name": "storeHomeDocument",
+				"type": "Promise<boolean>",
+				"description": "True when the document was stored and added to the index; false when no open ask names it or its text hash differs from the id."
+			},
+			{
+				"name": "readHomeDocument",
+				"type": "Promise<TrackerAttachmentDocument | null>",
+				"description": "The stored document parsed with the attachment document schema, or null when none is stored."
+			}
+		],
+		"errors": [
+			{
+				"name": "BucketError",
+				"type": "propagated",
+				"description": "A storage bucket read or write failure is passed through to the caller."
+			},
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "The uploaded document fails the attachment document schema."
+			},
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "The stored text is not valid JSON or fails the attachment document schema."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "reconcileHomeDocuments",
+				"inputs": [
+					{
+						"name": "reconcileHomeDocuments.bucket",
+						"type": "OverviewBucket",
+						"required": true,
+						"description": "The cache bucket that holds the documents and their per-owner index."
+					},
+					{
+						"name": "reconcileHomeDocuments.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id whose documents are reconciled."
+					},
+					{
+						"name": "reconcileHomeDocuments.snapshot",
+						"type": "Pick<OwnerHomeSnapshot, 'openAsks'>",
+						"required": true,
+						"description": "The latest snapshot; the non-empty attachments of its open asks name the wanted documents."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reconcileHomeDocuments",
+						"type": "Promise<HomeWantedDocument[]>",
+						"description": "Up to four wanted documents not yet stored, each with its id and the item id of the ask that names it; stale stored documents are deleted first."
+					}
+				],
+				"errors": [
+					{
+						"name": "BucketError",
+						"type": "propagated",
+						"description": "A storage bucket read or write failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "storeHomeDocument",
+				"inputs": [
+					{
+						"name": "storeHomeDocument.bucket",
+						"type": "OverviewBucket",
+						"required": true,
+						"description": "The cache bucket that holds the documents and their per-owner index."
+					},
+					{
+						"name": "storeHomeDocument.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id the document belongs to."
+					},
+					{
+						"name": "storeHomeDocument.upload",
+						"type": "{ id: string; document: unknown }",
+						"required": true,
+						"description": "The uploaded document and the id (its SHA-256 hex) it claims.",
+						"unknownReason": "The document arrives as untrusted JSON; it is parsed with the attachment document schema before it is stored."
+					},
+					{
+						"name": "storeHomeDocument.snapshot",
+						"type": "Pick<OwnerHomeSnapshot, 'openAsks'> | null",
+						"required": true,
+						"description": "The latest stored snapshot, or null when none exists, in which case nothing is stored."
+					}
+				],
+				"outputs": [
+					{
+						"name": "storeHomeDocument",
+						"type": "Promise<boolean>",
+						"description": "True when the document was stored and added to the index; false when no open ask names it or its text hash differs from the id."
+					}
+				],
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "The uploaded document fails the attachment document schema."
+					},
+					{
+						"name": "BucketError",
+						"type": "propagated",
+						"description": "A storage bucket read or write failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readHomeDocument",
+				"inputs": [
+					{
+						"name": "readHomeDocument.bucket",
+						"type": "OverviewBucket",
+						"required": true,
+						"description": "The cache bucket that holds the documents."
+					},
+					{
+						"name": "readHomeDocument.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id the document belongs to."
+					},
+					{
+						"name": "readHomeDocument.id",
+						"type": "string",
+						"required": true,
+						"description": "The document id (SHA-256 hex of its text)."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHomeDocument",
+						"type": "Promise<TrackerAttachmentDocument | null>",
+						"description": "The stored document parsed with the attachment document schema, or null when none is stored."
+					}
+				],
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "The stored text is not valid JSON or fails the attachment document schema."
+					},
+					{
+						"name": "BucketError",
+						"type": "propagated",
+						"description": "A storage bucket read or write failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-attachment-document-bytes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/homeDocumentStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/homeDocumentStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
