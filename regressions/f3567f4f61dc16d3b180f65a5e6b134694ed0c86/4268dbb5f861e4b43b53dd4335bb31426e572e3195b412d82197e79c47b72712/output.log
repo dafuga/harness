@@ -1,0 +1,20 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp-abort/harness-snapshot-ByjMpz/source
+
+ ✓ test/design-references.test.ts (9 tests) 102979ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first  5768ms
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  6385ms
+   ✓ harness design page climbs when a region of the drawing differs from its reference  6488ms
+   ✓ harness design page climbs when text runs out of its box  6549ms
+   ✓ harness design page takes the look from style pictures and only the content from the old screen  8410ms
+   ✓ harness design page takes its style from the approved designs saved in designs/pages  10166ms
+   ✓ harness design page refuses a wrong reference, style, content or model before any model call  34233ms
+   ✓ harness design page counts a call limit from when the model starts, not while the call is queued  20699ms
+   ✓ harness design page tries no dearer model when a call never starts  4277ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  16:34:29
+   Duration  110.38s (transform 356ms, setup 267ms, collect 261ms, tests 102.98s, environment 0ms, prepare 53ms)
+
