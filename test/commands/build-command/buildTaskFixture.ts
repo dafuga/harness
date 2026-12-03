@@ -93,6 +93,10 @@ export function receiptFixture(
 /** A built part as a worker lands it: props declared in its script, markup below. */
 export function partSourceFixture(path: string) {
 	return [
+		'<script module lang="ts">',
+		"\texport const example = { label: 'Milk', tone: 'ok' as const };",
+		'</script>',
+		'',
 		'<script lang="ts">',
 		`\tlet { label, tone = 'ok' }: { label: string; tone?: 'ok' | 'late' } = $props(); // ${path}`,
 		'</script>',
