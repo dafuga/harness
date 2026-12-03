@@ -200,9 +200,7 @@
 			"TrackerDispatchSchedulerService",
 			"TrackerSupervisorService",
 			"trackerStructuredAsk",
-			"hubSessionMessages",
-			"VaultManagementCommand",
-			"VaultManagementValidator"
+			"hubSessionMessages"
 		]
 	},
 	"contract": {
@@ -297,11 +295,6 @@
 		},
 		{
 			"unit": "adapter.sqlite",
-			"via": "reexport",
-			"origin": "derived"
-		},
-		{
-			"unit": "command.accounts-access-vault-management",
 			"via": "reexport",
 			"origin": "derived"
 		},
@@ -1042,11 +1035,6 @@
 		},
 		{
 			"unit": "template.module-system-standard-code-modules",
-			"via": "reexport",
-			"origin": "derived"
-		},
-		{
-			"unit": "validator.accounts-access-vault-management",
 			"via": "reexport",
 			"origin": "derived"
 		},
