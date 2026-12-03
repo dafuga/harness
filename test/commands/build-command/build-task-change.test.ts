@@ -126,6 +126,27 @@ describe('a change build that must stop', () => {
 		expect(row.detail).toContain('plan a new variant');
 	});
 
+	test('a worker turn that ends failed on a broken user is compat too, not a code failure to retry', async () => {
+		// A worker that cannot resume ends its turn failed when the declared check fails.
+		const error = 'Declared task check failed and the provider did not report a resumable session.';
+		const failed = (module: string) =>
+			module === 'hub.component.pill' ? { status: 'failed', error, checkPassed: false } : {};
+		const fake = changePorts(failed, (component) =>
+			component === 'Pill'
+				? { cause: 'compat' as const, detail: 'prop "label" was removed or renamed', ran: [] }
+				: undefined
+		);
+		const { result, works, part } = await run(fake);
+		expect(result.status).toBe('build-blocked');
+		expect(works).toEqual(['hub.component.pill', 'hub.DueChip']);
+		expect(part('Pill').stages.map((row) => `${row.stage} ${row.result} ${row.cause}`)).toEqual([
+			'contracts pass undefined',
+			'code fail code',
+			'tester fail compat'
+		]);
+		expect(part('Pill').stages.at(-1)!.detail).toContain('plan a new variant');
+	});
+
 	test('a shared edit whose plan row lists no users is refused before any model is called', async () => {
 		const plan = changePlanFixture();
 		delete plan.shared[1].users;
