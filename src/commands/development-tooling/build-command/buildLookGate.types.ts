@@ -14,3 +14,16 @@ export interface LookRead {
 export interface ReadRows {
 	read?: LookRead;
 }
+
+/** What a contract stage is told of its build: the project it writes into, the parts selected. */
+export interface JudgeScope {
+	/** The page target: names the project whose theme the colours are named from. */
+	target?: string;
+	/** Plan names selected with `--parts`: the gates then weigh these and the parts they use. */
+	parts?: string[];
+}
+
+/** What the gates found in parts a run of selected parts leaves out: one plain note a gate. */
+export interface JudgeNotes {
+	notes?: string[];
+}

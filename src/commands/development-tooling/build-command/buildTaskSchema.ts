@@ -98,7 +98,8 @@ export const taskBuildSchema = z.object({
 			rows: z.string(),
 			hash: z.string(),
 			out: z.string(),
-			libs: z.string().optional()
+			libs: z.string().optional(),
+			notes: z.array(z.string()).optional()
 		})
 		.optional(),
 	reuse: z.object({ file: z.string(), units: z.array(reuseUnit) }).optional(),

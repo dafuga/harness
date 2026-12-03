@@ -13,9 +13,9 @@ const everyPart = [...buildPlanFixture().main, ...buildPlanFixture().shared].map
 	(part) => part.name
 );
 
-function judged(outcome: object, pill: Partial<BuildRows['parts'][number]> = {}) {
+function judged(outcome: object, marks: Record<string, Partial<BuildRows['parts'][number]>> = {}) {
 	const plan = buildPlanFixture();
-	const parts = everyPart.map((part) => ({ part, rows: [], ...(part === 'Pill' ? pill : {}) }));
+	const parts = everyPart.map((part) => ({ part, rows: [], ...marks[part] }));
 	const fixed: BuildRows = { parts, page: [] };
 	const fake = fakePorts(outcome);
 	const landed = fake.ports.source;
@@ -74,7 +74,7 @@ describe('rows fixed with a look that was not read', () => {
 		// worker was paid, and 12 of 14 parts passed on a note.
 		const why =
 			'e4 is at 945,22 164x26 in the plan and at 12,18 195x24 in the approved artboard as it renders now';
-		const { fake, run } = judged({}, { unread: { ids: ['e4'], crop: true, why } });
+		const { fake, run } = judged({}, { Pill: { unread: { ids: ['e4'], crop: true, why } } });
 		const receipt = await run();
 		expect(receipt.status).toBe('build-blocked');
 		expect(fake.calls.filter((call) => /^(add|work) /.test(call))).toEqual([]);
@@ -88,6 +88,57 @@ describe('rows fixed with a look that was not read', () => {
 					detail: `The design's look could not be read for 1 of 5 parts of HubListsPage (Pill): ${why}. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubListsPage) and build again.`
 				}
 			]);
+	});
+});
+
+describe('stored rows with an unread look, in a build of selected parts', () => {
+	const why =
+		't85 is at 1314,645 87x25 in the plan and at 1342,650 49x15 in the approved artboard as it renders now';
+	const unread = { unread: { ids: ['t85'], why } };
+	const only = (parts: string) => receiptFixture(buildPlanFixture(), { parts });
+	const refused = (count: string) =>
+		`The design's look could not be read for ${count} parts of HubListsPage (Pill): ${why}.`;
+
+	test('an unread part that is neither selected nor used does not keep a selected part from its task', async () => {
+		// First real build (run-jx0Bhw, --parts "Count badge, Schedule button"): the judge was fixed
+		// with its notes, then both parts were refused at `harness task add` for the Paused badge.
+		const { fake, run } = judged({}, { Header: unread });
+		const built = await run(only('Pill'));
+		expect(fake.calls.filter((call) => /^(add|work) /.test(call))).toHaveLength(2);
+		const stages = built.taskBuild!.parts[0].stages.map((row) => [row.stage, row.result]);
+		expect(stages).toEqual([
+			['contracts', 'pass'],
+			['code', 'pass'],
+			['tester', 'pass']
+		]);
+		expect(built.status).toBe('parts-built');
+	});
+
+	test('a selected part that is unread, or uses an unread part, is still refused', async () => {
+		const own = judged({}, { Pill: unread });
+		const alone = await own.run(only('Pill'));
+		expect(alone.taskBuild!.parts[0].stages).toMatchObject([
+			{ stage: 'contracts', result: 'fail', detail: expect.stringContaining(refused('1 of 1')) }
+		]);
+		const user = judged({}, { Pill: unread });
+		const both = await user.run(only('Pill, List row'));
+		expect(both.taskBuild!.parts[0].stages[0].detail).toContain(refused('1 of 2'));
+		expect(user.fake.calls.filter((call) => /^(add|work) /.test(call))).toEqual([]);
+	});
+});
+
+describe('a build of selected parts', () => {
+	test('tells the contract stage its selection, and queues the selected part', async () => {
+		// Plan run-jx0Bhw: a defect in the Paused badge stopped a build of the Count badge alone.
+		const plan = buildPlanFixture();
+		const fake = fakePorts();
+		const asked: unknown[] = [];
+		fake.ports.judge = async (_plan, scope) => void asked.push(scope);
+		await runTaskBuild(receiptFixture(plan, { parts: 'Pill' }), plan, fake.ports, async () => {});
+		expect(asked).toEqual([
+			{ target: 'packages/hub/src/routes/lists/+page.svelte', parts: ['Pill'] }
+		]);
+		expect(fake.calls.filter((call) => call.startsWith('add '))).toHaveLength(1);
 	});
 });
 

@@ -2,7 +2,7 @@
 import { brokeUser, changeReport, changeWords, compatStop } from './buildChangeCheck';
 import { judgeExistingPart } from './buildExistingPart';
 import { isInfraFailure, maxInfraRetries } from './buildInfraRetry';
-import { unreadLookBlock } from './buildLookGate';
+import { storedRowsBlock } from './buildGateScope';
 import { lostChild, relaunched } from './buildLaunchRetry';
 import { unshownNote } from './buildPartUses';
 import type { JudgedBuildRows } from './buildPartUses.types';
@@ -57,11 +57,12 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 /**
  * The part's rows as the build fixed them; a judged build never queues a part without them, nor
  * any part of rows fixed with a look that was not read: no worker is paid for a plan defect.
+ * A build of selected parts weighs them and the parts they use, as the contract stage did.
  */
 async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
 	const text = await run.ports.source(file);
 	const fixed = text === undefined ? undefined : (JSON.parse(text) as JudgedBuildRows);
-	const block = fixed && unreadLookBlock(fixed, run.plan.name);
+	const block = fixed && storedRowsBlock(fixed, run.plan, run.build.selected);
 	if (block) throw new Error(block);
 	const rows = fixed?.parts.find((row) => row.part === part.name);
 	if (!rows) throw new Error(`The fixed rows in ${file} name no part "${part.name}".`);

@@ -41,7 +41,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		reuse: (input) => listReuse(root, input),
 		land: (parts) => landAndIndex(root, parts),
 		// A MOCK rehearsal reads the design's look too and stops where a real build would.
-		judge: (plan, target) => fixBuildJudge(root, plan, process.env, target),
+		judge: (plan, scope) => fixBuildJudge(root, plan, process.env, scope),
 		verdict: judgeVerdict,
 		judgeExisting: (build, part) => judgeExistingFile(root, build, part),
 		change: changeVerdict,

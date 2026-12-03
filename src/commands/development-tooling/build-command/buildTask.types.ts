@@ -8,6 +8,7 @@ import type {
 } from './buildChange.types';
 import type { PartScaffoldShape } from './buildPartScaffold.types';
 import type { LayoutPort, PartLayout, PlanLayout, PlanLayouts } from './buildLayout.types';
+import type { JudgeNotes, JudgeScope } from './buildLookGate.types';
 import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
 import type { BuildCause, BuildPartKind } from './buildPartKind.types';
 import type { JudgedPartRows } from './buildPartUses.types';
@@ -93,7 +94,7 @@ export interface BuildPart extends PartChange, PartLayout {
 }
 
 /** The build-owned judge of every part, fixed before any worker starts. */
-export interface BuildJudge {
+export interface BuildJudge extends JudgeNotes {
 	/** The committed file of every part's contract rows, read from the plan's design tree. */
 	rows: string;
 	/** SHA-256 over the rows file and the shared tester's files. */
@@ -205,7 +206,7 @@ export interface TaskBuildPorts extends SheetPort, LayoutPort {
 	work(worker: string, module: string, files: string[]): Promise<WorkerOutcome>;
 	retry(task: string): Promise<void>;
 	/** Fix and commit every part's rows; undefined when the plan holds no design tree. */
-	judge(plan: PublishedPlan, target?: string): Promise<BuildJudge | undefined>;
+	judge(plan: PublishedPlan, scope?: JudgeScope): Promise<BuildJudge | undefined>;
 	/** The shared tester's latest verdict on a part, in one line; undefined when it left none. */
 	verdict(judge: BuildJudge, part: BuildPart): Promise<string | undefined>;
 	/** The change check's latest report on an edited part; undefined when it left none. */
