@@ -33,6 +33,8 @@
 		send,
 		receipt,
 		initialPage = 'home',
+		header,
+		status,
 		accountPanel,
 		onOpenVault,
 		vaultPending = 0,
@@ -83,6 +85,8 @@
 	onScopeChange={changeScope}
 	{onOpenVault}
 	{vaultError}
+	{header}
+	{status}
 >
 	{#snippet computers()}
 		{#if scopedReplies.length}

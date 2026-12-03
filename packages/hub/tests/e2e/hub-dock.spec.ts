@@ -8,11 +8,12 @@ import type {
 import { hubHomeFixture } from './hub-home-fixture';
 import { homeClock } from './hub-home-fixture-data';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
+import { checkShell, sizes } from './hub-dock-shell';
+import { liveWorkspaceFixture } from './hub-workspace-fixture';
 
 test.setTimeout(60_000);
 
 const ago = (minutes: number) => new Date(homeClock - minutes * 60_000).toISOString();
-const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 
 function agent(id: string, task: string, more: Partial<HomeAgent> = {}): HomeAgent {
 	return {
@@ -81,6 +82,7 @@ async function dockHome(page: Page, size: keyof typeof sizes, scheme: 'light' | 
 	await chooseTheme(page, scheme);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default');
+	await liveWorkspaceFixture(page);
 	dockData(fixture.snapshot);
 	await page.goto('/');
 	return fixture;
@@ -195,6 +197,7 @@ for (const size of ['desktop', 'phone'] as const)
 		test(`agents dock follows to another page (${size}, ${scheme})`, async ({ page }) => {
 			await dockHome(page, size, scheme);
 			await expect(launcher(page)).toBeVisible();
+			await checkShell(page, size, (name) => shot(page, `shell-${name}-${size}-${scheme}`));
 			await page.goto('/projects');
 			await expect(launcher(page)).toBeVisible();
 			await fits(page);
@@ -208,3 +211,9 @@ for (const size of ['desktop', 'phone'] as const)
 			await shot(page, `dock-projects-open-${size}-${scheme}`);
 		});
 	}
+
+test('agents dock follows to another page (tablet)', async ({ page }) => {
+	await dockHome(page, 'tablet', 'dark');
+	await expect(launcher(page)).toBeVisible();
+	await checkShell(page, 'tablet', (name) => shot(page, `shell-${name}-tablet-dark`));
+});

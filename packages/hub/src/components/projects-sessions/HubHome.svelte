@@ -163,19 +163,32 @@
 	}
 </script>
 
-<hx-div class="home-scheme">
-	<hx-div class="home-page hh-home">
+{#snippet notifications()}
+	{#if view.owner}<HubHomeNotifications />{/if}
+{/snippet}
+{#snippet liveStatus(legacy: boolean)}
+	{#if link === 'live'}
 		<!-- prettier-ignore -->
-		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name}>
-			{#snippet accountMenu()}<AccountMenu />{/snippet}
-			{#snippet notifications()}<HubHomeNotifications />{/snippet}
-		</HubHomeHeader>
-		{#if link === 'live'}
-			<hx-p class="po-page hh-page hh-live" role="status" aria-label="Updates" data-state={link}>
-				Live
-			</hx-p>
+		<hx-p class={legacy ? 'po-page hh-page hh-live' : 'hh-live'} role="status" aria-label="Updates" data-state={link}>Live</hx-p>
+	{/if}
+{/snippet}
+{#snippet header()}
+	<!-- prettier-ignore -->
+	<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name} notifications={needsOnly ? notifications : undefined}>
+		{#snippet accountMenu()}<AccountMenu />{/snippet}
+	</HubHomeHeader>
+{/snippet}
+<hx-div class="home-scheme">
+	<hx-div class={needsOnly ? 'home-page hh-home' : 'home-page hh-home hub-workspace'}>
+		{#if needsOnly}
+			{@render header()}
+			{@render liveStatus(true)}
 		{/if}
-		<hx-main class="po-page hh-page" data-harness-component="hub-home" aria-labelledby="hh-title">
+		<hx-main
+			class={needsOnly ? 'po-page hh-page' : undefined}
+			data-harness-component="hub-home"
+			aria-labelledby={needsOnly ? 'hh-title' : undefined}
+		>
 			{#if needsOnly}<HubHomeCards
 					{view}
 					{open}
@@ -192,7 +205,9 @@
 					send={source.send}
 					receipt={source.receipt}
 					{initialPage}
+					{header}
 				>
+					{#snippet status()}{@render notifications()}{@render liveStatus(false)}{/snippet}
 					{#snippet accountPanel()}<AccountMenu />{/snippet}
 				</HubPersonalWorkspace>{/if}
 		</hx-main>

@@ -143,7 +143,9 @@ test('a change on the Mac shows within one turn, also while change notices are c
 		(answer.openAsks ?? []).map((ask) => ask.itemId)
 	);
 	await expect(columnCount(page, 'In progress')).toHaveText(String(before.length));
-	await expect(page.getByRole('status', { name: 'Updates' })).toHaveText('Live');
+	await expect(page.locator('.hs-topbar').getByRole('status', { name: 'Updates' })).toHaveText(
+		'Live'
+	);
 	await expect(computer).toHaveAttribute('data-state', 'overloaded');
 	const stored = () => requests.filter((entry) => entry.path === '/api/hub-home').length;
 	const projects = () => requests.filter((entry) => entry.path === '/api/projects').length;
