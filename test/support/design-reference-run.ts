@@ -52,8 +52,8 @@ export const tokenStyles = (root: string, canvas: string) =>
 	);
 
 /** Run `harness design page` against the fake provider; the result and each provider call. */
-export async function designPage(root: string, name: string, args: string[]) {
-	const env = await referenceProviders(root);
+export async function designPage(root: string, name: string, args: string[], queue = {}) {
+	const env = { ...(await referenceProviders(root)), ...queue };
 	const run = await runHarness(
 		['design', 'page', name, '--budget-usd', '1', '--json', ...args],
 		root,
@@ -75,9 +75,10 @@ export async function refusals(root: string) {
 }
 
 /** Draw a page from its own desktop and phone reference pictures. */
-export async function draw(root: string, extra: string[] = [], name = 'ExamplePage') {
+export async function draw(root: string, extra: string[] = [], name = 'ExamplePage', queue = {}) {
 	const refs = await seedReferences(root, ['ExampleDesktop.png', 'ExamplePhone.png']);
-	return designPage(root, name, [...extra, ...refs.flatMap((ref) => ['--reference', ref])]);
+	const args = [...extra, ...refs.flatMap((ref) => ['--reference', ref])];
+	return designPage(root, name, args, queue);
 }
 
 /** The screen as it is today: its picture in the old look and a piece of its source. */
@@ -130,10 +131,13 @@ export async function seedSavedDesign({ root, git }: TemporaryRepo) {
 	return saved.artboards.map((board) => board.path);
 }
 
+/** The saved canvas, its pictures, and the evidence kept of the first desktop and phone calls. */
 export async function checkCanvas(
 	root: string,
-	result: { pictures: string[]; artboards: unknown[] }
+	result: { run: string; pictures: string[]; artboards: unknown[] }
 ) {
+	expect(await sentImages(root, result, 'step-desktop-1.json')).toHaveLength(1);
+	expect(await stepIsPng(root, result, 'step-phone-1.png')).toBe(true);
 	const canvas = JSON.parse(await readFile(join(root, 'designs/example-page/canvas.json'), 'utf8'));
 	expect(canvas.artboards).toEqual([
 		{ file: 'Desktop.html', title: 'Example: desktop' },

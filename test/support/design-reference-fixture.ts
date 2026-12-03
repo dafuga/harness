@@ -83,8 +83,9 @@ const oldLook = [
  * label, and Sonnet draws empty boxes where the desktop icons belong and one phone text over
  * another. For SpillPage Sonnet draws a phone caption that runs out of the bottom of its box, and
  * Haiku uses custom properties it never defines: two on the desktop, and one behind a fallback
- * value on the phone. A long answer only reaches the context meter as partial stream events, so it
- * reports them only when asked for them.
+ * value on the phone. For SlowSpillPage it defines them all and Haiku's phone call never answers:
+ * it starts a child, logs both process ids in slow.pids and waits. A long answer only reaches the context meter as
+ * partial stream events, so it reports them only when asked for them.
  *
  * Asked to list what a screen holds, it returns a four-item inventory. Asked for an artboard of a
  * width alone (the look comes from style pictures), it draws the inventory on a card placed
@@ -100,8 +101,7 @@ export async function referenceProviders(root: string) {
 	await writeFile(
 		join(dir, 'claude'),
 		`#!/usr/bin/env bun
-import { appendFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { appendFileSync, writeFileSync } from 'node:fs';import { spawn, spawnSync } from 'node:child_process';
 const raw=await Bun.stdin.text();let msg;try{msg=JSON.parse(raw).message.content}catch{msg=[{type:'text',text:raw}]}
 const prompt=msg[0].text,images=msg.slice(1),model=process.argv[process.argv.indexOf('--model')+1];
 const partial=process.argv.includes('--include-partial-messages');
@@ -117,6 +117,7 @@ console.log(JSON.stringify({type:'system',subtype:'init',model}));
 if(partial)console.log(JSON.stringify({type:'stream_event',event:{type:'message_start',message:{id:'m1',usage:{input_tokens:9000,output_tokens:1}}}}));
 const on=(l,m)=>layout===l&&model.includes(m);
 ${dialogProvider}
+if(prompt.includes('SlowSpillPage')&&on('phone','haiku')){writeFileSync(import.meta.dir+'/slow.pids',process.pid+' '+spawn('sleep',['600'],{stdio:'ignore'}).pid);await Bun.sleep(600000)}
 if(listing){answer({purpose:'Shows how much of the weekly quota is used.',items:items.map((text,i)=>({kind:i===3?'action':i?'text':'heading',text}))});process.exit(0)}
 if(wide){
 const slips=prompt.includes('TokensPage'),old=!slips&&on('desktop','sonnet'),shown=!slips&&on('phone','haiku')?items.filter(t=>!t.startsWith('Resets')):items;
@@ -128,7 +129,7 @@ const spill=prompt.includes('SpillPage'),regions=prompt.includes('RegionsPage')|
 if(!regions&&on('phone','sonnet'))process.exit(1);
 const label=layout==='desktop'?'Desktop':'Phone';
 // The pilot's sign-in phone: tokens used but never defined, one hidden behind a serif fallback.
-const unset=!spill?'':on('desktop','haiku')?';border-radius:var(--hx-radius);padding:var(--hx-space-16)':on('phone','haiku')?';font-family:var(--hx-font-family-body,serif)':'';
+const unset=!spill||prompt.includes('SlowSpillPage')?'':on('desktop','haiku')?';border-radius:var(--hx-radius);padding:var(--hx-space-16)':on('phone','haiku')?';font-family:var(--hx-font-family-body,serif)':'';
 let body='<h1 style="color:var(--ink)'+unset+'">'+label+'</h1><p>An example page drawn from its approved reference picture.</p>';
 if(!regions&&on('desktop','haiku'))body+='<script>1</script>';
 if(!regions&&on('phone','haiku'))body+='<div style="width:900px">A row that is far too wide</div>';

@@ -192,6 +192,8 @@
 			"DrawTools",
 			"StyledSources",
 			"StyledDrawing",
+			"DrawRunTotals",
+			"BlockedDesign",
 			"DrawnDesign",
 			"drawStyled",
 			"formatDesignOnlyPlan",
@@ -4110,14 +4112,14 @@
 					{
 						"name": "designFromReferences",
 						"type": "Promise<DrawnDesign | string>",
-						"description": "Draws each layout, saves the Desktop and Phone artboards to the canvas, renders them in the light theme and writes run.json. Returns the review receipt with JSON or verbose output, otherwise text tables. A styled receipt adds the style and content hashes, the inventory, each layout's scores, where the shared tokens came from and, for a dialog, the page behind it."
+						"description": "Draws each layout, saves the Desktop and Phone artboards to the canvas, renders them in the light theme and writes run.json. Returns the review receipt with JSON or verbose output, otherwise text tables. A styled receipt adds the style and content hashes, the inventory, each layout's scores, where the shared tokens came from and, for a dialog, the page behind it. A run that a refusal ends while drawing or saving writes a blocked receipt to run.json instead (status 'blocked', page, reason, attempts, cost, minutes and run folder) and, with JSON output, returns it; the command prints it and exits 1."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "Mock mode ('Drawing from references needs a live model. Mock mode made none.'), inputs checkSources refuses, or a budget that is not a positive number ('Design budget must be positive.'). Failures of reading the pictures or content, choosing the model and drawing a layout pass through."
+						"description": "Mock mode ('Drawing from references needs a live model. Mock mode made none.'), inputs checkSources refuses, or a budget that is not a positive number ('Design budget must be positive.'). Failures of reading the pictures or content and choosing the model pass through. A refusal while drawing or saving (ExpectedCliError: no model passed, a call that never started, an exhausted budget) passes through after the blocked receipt is written, unless JSON output was asked for; other errors pass through unrecorded."
 					}
 				],
 				"errorStatus": "declared"
@@ -5013,7 +5015,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "No budget is left ('Design budget exhausted before the <layout> artboard.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), or every rung failed ('<layout> artboard: no model passed.' followed by each model's reason). Other errors of the check pass through."
+						"description": "No budget is left ('Design budget exhausted before the <layout> artboard.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), every rung failed ('<layout> artboard: no model passed.' followed by each model's reason), or a call never started ('<layout> artboard: the model call never started.' with the reason). Other errors of the check pass through."
 					}
 				],
 				"errorStatus": "declared"
@@ -5044,14 +5046,14 @@
 					{
 						"name": "climb",
 						"type": "Promise<T>",
-						"description": "The first answer that parses and passes the check. Each attempt climbs one model rung from the stage's first (haiku for content and phone, sonnet for desktop, or --model), logs its receipt and writes step-<stage>-<n>.json."
+						"description": "The first answer that parses and passes the check. Each attempt climbs one model rung from the stage's first (haiku for content and phone, sonnet for desktop, or --model), logs its receipt and writes step-<stage>-<n>.json. A call may run eight minutes (HARNESS_DESIGN_CALL_MS milliseconds), counted from when the model starts: its wait for a resource reservation is recorded as queuedMinutes and not counted."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "No budget is left ('Design budget exhausted before the <stage name>.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), or every rung failed ('<stage name>: no model passed.' with each model's reason). The stage name is 'content inventory' or '<layout> artboard'. Other errors of the check pass through."
+						"description": "No budget is left ('Design budget exhausted before the <stage name>.'), the first model is not a rung ('--model takes haiku, sonnet or opus.'), every rung failed ('<stage name>: no model passed.' with each model's reason), or a call never started, which ends the run without another rung ('<stage name>: the model call never started.' with the reason, outcome 'not started'). The stage name is 'content inventory' or '<layout> artboard'. Other errors of the check pass through."
 					}
 				],
 				"errorStatus": "declared"
