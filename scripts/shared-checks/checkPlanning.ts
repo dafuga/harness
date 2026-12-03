@@ -8,9 +8,7 @@ import { CommitTreeAdapter } from '../../src/adapters/git-source-history/CommitT
 import { SourceIndexService } from '../../src/services/development-tooling/source-index-service/SourceIndexService';
 import { UnitRuntimeService } from '../../src/services/execution-runtimes/UnitRuntimeService';
 import { ImpactService } from '../../src/services/reports-media/impact-service/ImpactService';
-import type { ImpactReport, ImpactSide } from '../../src/core/development-tooling/impactTypes';
-import { classifyPath } from '../../src/utils/accounts-access/classify-path/classifyPath';
-import { graphTests } from '../../src/utils/reports-media/impactReport';
+import type { ImpactReport } from '../../src/core/development-tooling/impactTypes';
 import { loadSide, type RevisionSide } from '../../src/workflows/development-tooling/loadRevisions';
 import {
 	neededBuilds,
@@ -27,7 +25,7 @@ import { treeChanges } from '../../src/services/reports-media/impact-service/tre
 import { unitTestCommand } from './checkUnitWorkers';
 import { changedStaticFiles } from './checkStaticFiles';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
-import { expansionReason, unresolvedImports } from './checkPlanGraph';
+import { checkImpactSides, expansionReason, unresolvedImports } from './checkPlanGraph';
 
 const unitSmoke = 'test/resource-scripts.test.ts';
 const broadBrowser = new Set([
@@ -192,23 +190,6 @@ async function selectedPlan(
 			...(native?.checks ?? [])
 		]
 	};
-}
-
-function checkImpactSides(base: ImpactSide, head: ImpactSide): [ImpactSide, ImpactSide] {
-	const before = new Set(graphTests(base.graph));
-	const after = new Set(graphTests(head.graph));
-	const testOnly = treeChanges(base.entries, head.entries).every(({ path, status }) => {
-		const { classification } = classifyPath(path, status === 'removed' ? base.config : head.config);
-		return (
-			classification === 'ignored' || (status === 'modified' && before.has(path) && after.has(path))
-		);
-	});
-	if (!testOnly) return [base, head];
-	// Existing test entry points select themselves and their known dependents in both graphs.
-	return [
-		{ ...base, graph: { ...base.graph, uncertain: [] } },
-		{ ...head, graph: { ...head.graph, uncertain: [] } }
-	];
 }
 
 function checkSetup(steps: typeof defaultVerifyConfig.setup) {

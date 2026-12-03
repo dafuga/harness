@@ -112,27 +112,7 @@ export class TrackerItemReadRepository {
 
 	/** Build the digest with an explicit clock and the store's configured time zone. */
 	digest(nowMs: number, timeZone: string = defaultTimeZone) {
-		const rows = this.database
-			.prepare(
-				`SELECT ${itemProjection} FROM ${itemChases} WHERE ${visibleItems} AND (
-					chased_count > 0 OR (${activeStatus} AND ${visibleAttention})
-					OR (status <> 'ignored' AND needs_daniel = 1 AND resolved = 0)
-					OR (status IN ('open','in_progress') AND auto IS NOT NULL)
-				)`
-			)
-			.all(new Date(nowMs).toISOString()) as TrackerItemRow[];
-		const digest = buildTrackerDigest(rows, nowMs, timeZone, {
-			runs: new TrackerRunReadRepository(this.database, ''),
-			projects: readTrackerProjectStatuses(this.database, activeItems, nowMs),
-			doneIds: readDoneItemIds(this.database)
-		});
-		const urgent_workstreams = readUrgentTrackerWorkstreams(this.database, nowMs);
-		const for_you = readForYouDigest(this.database);
-		return {
-			...digest,
-			...(urgent_workstreams && { urgent_workstreams }),
-			...(for_you.length && { for_you })
-		};
+		return readDigest(this.database, nowMs, timeZone);
 	}
 
 	/** Build the compact brief digest: project counts, in-progress and flagged items only. */
@@ -182,6 +162,30 @@ export class TrackerItemReadRepository {
 			'SELECT hlc, node, text FROM item_notes WHERE item_id = ? ORDER BY hlc'
 		);
 	}
+}
+
+function readDigest(database: SqliteDatabase, nowMs: number, timeZone: string) {
+	const rows = database
+		.prepare(
+			`SELECT ${itemProjection} FROM ${itemChases} WHERE ${visibleItems} AND (
+				chased_count > 0 OR (${activeStatus} AND ${visibleAttention})
+				OR (status <> 'ignored' AND needs_daniel = 1 AND resolved = 0)
+				OR (status IN ('open','in_progress') AND auto IS NOT NULL)
+			)`
+		)
+		.all(new Date(nowMs).toISOString()) as TrackerItemRow[];
+	const digest = buildTrackerDigest(rows, nowMs, timeZone, {
+		runs: new TrackerRunReadRepository(database, ''),
+		projects: readTrackerProjectStatuses(database, activeItems, nowMs),
+		doneIds: readDoneItemIds(database)
+	});
+	const urgent_workstreams = readUrgentTrackerWorkstreams(database, nowMs);
+	const for_you = readForYouDigest(database);
+	return {
+		...digest,
+		...(urgent_workstreams && { urgent_workstreams }),
+		...(for_you.length && { for_you })
+	};
 }
 
 function readDoneItemIds(database: SqliteDatabase): string[] {

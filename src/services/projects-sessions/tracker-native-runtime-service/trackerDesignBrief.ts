@@ -6,10 +6,10 @@ import { trackerContextCheckpointPrefix } from './trackerWatchdogContext';
 
 const designWorkflowRules = [
 	'## Design kit (read this first)',
-	'Use the checked-in kit at `designs/_kit/`: `README.md` (one-page guide), `tokens.css` (light/dark tokens), `chrome.html` (shared page chrome), and `montage.ts` (contact-sheet builder). Do not search old attempts for tokens or chrome.',
+	'Use the checked-in kit at `designs/kit/`: `README.md` (one-page guide), `tokens.css` (light/dark tokens), `chrome.html` (shared page chrome), and `montage.ts` (contact-sheet builder). Do not search old attempts for tokens or chrome.',
 	'',
 	'## Design workflow (keep cost low)',
-	'- **Fewer, fuller edits**: write each generator file once, render all artboards (`harness design render <canvas>`), inspect 2–3 contact-sheet montages (`bun designs/_kit/montage.ts <canvas>`), then do one fix pass. Keep screenshot review—never skip inspecting renders.',
+	'- **Fewer, fuller edits**: write each generator file once, render all artboards (`harness design render <canvas>`), inspect 2–3 contact-sheet montages (`bun designs/kit/montage.ts <canvas>`), then do one fix pass. Keep screenshot review—never skip inspecting renders.',
 	'- **Fable core, cheaper variants**: on multi-part tasks, design the shared styles, one reference artboard per family, and the spec. Hand off extra states, phone/Mac sizes, and sibling cards to a child tracker item with `design-tier: variant` (routed to Sonnet medium).',
 	'- **Deliver in one command**: when the design is ready, write your flag question/options/summary JSON to a file and run `harness design deliver <canvas> --item <id> --flag-file <path>` (renders, commits, pushes, opens PR, attaches canvas, lands, and flags). Do not run manual CI/land retry loops.',
 	'- **Keep context small**: target <=80,000 active tokens; use grep/head/tail and small file ranges; never paste full logs or HTML dumps.'

@@ -6,10 +6,10 @@ export const designCanvasGuide: Guide = {
 	summary:
 		'Design canvases: folders of fixed-size HTML artboards under designs/, authored by any agent with harness design and reviewed in pull requests.',
 	steps: [
-		'Read designs/_kit/README.md and reuse designs/_kit/tokens.css and chrome.html instead of searching old attempts.',
+		'Read designs/kit/README.md and reuse designs/kit/tokens.css and chrome.html instead of searching old attempts.',
 		'Run harness design list, then harness design new <canvas> --title "<title>" if the screens have no canvas yet.',
 		'Write each generator file once (fewer, fuller edits), then add screens with harness design add <canvas> <Name> --size desktop|tablet|mobile|WIDTHxHEIGHT --title "<title>" [--from page.html, or - for standard input].',
-		'Run harness design render <canvas>, group PNGs with bun designs/_kit/montage.ts <canvas>, inspect the montages, and apply one fix pass before calling a design done.',
+		'Run harness design render <canvas>, group PNGs with bun designs/kit/montage.ts <canvas>, inspect the montages, and apply one fix pass before calling a design done.',
 		'Deliver in one command: write flag question/options/summary JSON to a file and run harness design deliver <canvas> --item <tracker id> --flag-file <path> (renders, commits, pushes, opens PR, attaches canvas, lands, and flags).'
 	],
 	rules: [

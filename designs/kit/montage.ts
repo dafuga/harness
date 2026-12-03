@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
  * Groups rendered PNGs under `output/designs/<canvas>/` into 2-3 HTML contact-sheet montages
  * so an agent can inspect all artboards with minimal screenshot reads.
  *
- * Usage: bun designs/_kit/montage.ts <canvas> [--per-sheet 8]
+ * Usage: bun designs/kit/montage.ts <canvas> [--per-sheet 8]
  */
 const args = process.argv.slice(2);
 const canvas = args.find((arg) => !arg.startsWith('--'));
@@ -13,7 +13,7 @@ const perSheetIndex = args.indexOf('--per-sheet');
 const perSheet = perSheetIndex >= 0 ? Math.max(1, Number(args[perSheetIndex + 1]) || 8) : 8;
 
 if (!canvas) {
-	console.error('Usage: bun designs/_kit/montage.ts <canvas> [--per-sheet 8]');
+	console.error('Usage: bun designs/kit/montage.ts <canvas> [--per-sheet 8]');
 	process.exit(1);
 }
 

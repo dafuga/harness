@@ -43,3 +43,9 @@ export interface DeliverDesignResult {
 	commands: string[];
 	dryRun: boolean;
 }
+
+export interface ExecContext {
+	run: DeliverCommandRunner;
+	cwd: string;
+	log: string[];
+}

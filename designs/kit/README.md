@@ -1,4 +1,4 @@
-# Harness Design Kit (`designs/_kit/`)
+# Harness Design Kit (`designs/kit/`)
 
 Read this one-page guide before generating or editing artboards. Do not search old runs for tokens or chrome.
 
@@ -12,7 +12,7 @@ Read this one-page guide before generating or editing artboards. Do not search o
 
 1. **Write each generator file once.** Avoid small inline patch scripts. Generate all artboards in one pass.
 2. **Render everything.** Run `harness design render <canvas>` (renders light and dark PNGs to `output/designs/<canvas>/`).
-3. **Review in 2–3 montages.** Run `bun designs/_kit/montage.ts <canvas>` and inspect the contact sheets. Never skip screenshot review.
+3. **Review in 2–3 montages.** Run `bun designs/kit/montage.ts <canvas>` and inspect the contact sheets. Never skip screenshot review.
 4. **One fix pass.** Apply all visual fixes together, re-render, and spot-check the changed boards.
 5. **Deliver in one command.** Write your flag question, options, and summary to a JSON file, then run:
    `harness design deliver <canvas> --item <tracker-id> --flag-file <path>`

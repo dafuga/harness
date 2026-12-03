@@ -21,6 +21,7 @@ import {
 	parseOutgoingEditor,
 	parseOutgoingRevision
 } from './tracker-outgoing-draft-service/outgoingDraftInput';
+import { isEditableDraft, sameDraft } from './tracker-outgoing-draft-service/outgoingDraftMatch';
 
 const conversation = 'cos';
 const sendConfirmationWindowMs = 5 * 60_000;
@@ -142,30 +143,6 @@ export class TrackerOutgoingDraftService {
 	}
 }
 
-function sameDraft(
-	existing: TrackerOutgoingDraft,
-	draft: { itemId: string; message: TrackerOutgoingMessage },
-	by: string
-) {
-	return (
-		existing.by === by &&
-		existing.itemId === draft.itemId &&
-		sameDraftMessage(existing.message, draft.message)
-	);
-}
-
-function isEditableDraft(
-	current: TrackerOutgoingDraft | undefined,
-	revision: number
-): current is TrackerOutgoingDraft {
-	return (
-		current?.revision === revision &&
-		current.status === 'draft' &&
-		current.delivery !== 'sending' &&
-		current.delivery !== 'unconfirmed'
-	);
-}
-
 function resolveOutgoingDraft(
 	drafts: TrackerOutgoingDraftRepository,
 	id: string,
@@ -201,21 +178,6 @@ function reviewDraft(
 
 function senderFor(message: TrackerOutgoingMessage, options: TrackerOutgoingDraftServiceOptions) {
 	return message.channelReply ? options.channelReplySender : options.provider?.(message);
-}
-
-function sameDraftMessage(
-	existing: TrackerOutgoingMessage,
-	input: TrackerOutgoingMessage
-): boolean {
-	if (!existing.channelReply || !input.channelReply)
-		return JSON.stringify(existing) === JSON.stringify(input);
-	return (
-		JSON.stringify(existing.channelReply) === JSON.stringify(input.channelReply) &&
-		existing.channel === input.channel &&
-		existing.account === input.account &&
-		existing.to[0] === input.to[0] &&
-		existing.thread?.id === input.thread?.id
-	);
 }
 
 function requireDraft(draft: TrackerOutgoingDraft | undefined) {

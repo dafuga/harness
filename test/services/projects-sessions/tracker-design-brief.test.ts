@@ -16,7 +16,7 @@ test('design items receive a lean brief with design kit, deliver command, and no
 	const codeBrief = formatTrackerHostBrief(codeItem, 'Finish by running tracker done.');
 
 	expect(designBrief.length).toBeLessThan(codeBrief.length * 0.6);
-	expect(designBrief).toContain('designs/_kit/');
+	expect(designBrief).toContain('designs/kit/');
 	expect(designBrief).toContain('harness design deliver');
 	expect(designBrief).toContain('Fewer, fuller edits');
 	expect(designBrief).toContain('Fable core, cheaper variants');

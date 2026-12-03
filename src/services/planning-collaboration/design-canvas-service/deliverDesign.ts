@@ -6,14 +6,9 @@ import type {
 	DeliverDesignDeps,
 	DeliverDesignOptions,
 	DeliverDesignResult,
-	DesignFlagPayload
+	DesignFlagPayload,
+	ExecContext
 } from './deliverDesign.types';
-
-interface ExecContext {
-	run: DeliverCommandRunner;
-	cwd: string;
-	log: string[];
-}
 
 const defaultRunner: DeliverCommandRunner = (command, args, cwd) => {
 	const result = spawnSync(command, args, { cwd, encoding: 'utf8' });

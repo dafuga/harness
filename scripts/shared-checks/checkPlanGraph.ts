@@ -1,5 +1,8 @@
 // @harness-uid u_sbz3zzk4fx
-import type { ImpactReport } from '../../src/core/development-tooling/impactTypes';
+import type { ImpactReport, ImpactSide } from '../../src/core/development-tooling/impactTypes';
+import { classifyPath } from '../../src/utils/accounts-access/classify-path/classifyPath';
+import { graphTests } from '../../src/utils/reports-media/impactReport';
+import { treeChanges } from '../../src/services/reports-media/impact-service/treeChanges';
 import type { RevisionSide } from '../../src/workflows/development-tooling/loadRevisions';
 
 export function unresolvedImports(side: RevisionSide): string[] {
@@ -23,4 +26,21 @@ export function expansionReason(impact: ImpactReport): string {
 			.map(({ reason, node }) => `${reason}: ${node}`)
 			.join(', ') || 'Dependency graph widened test selection.'
 	);
+}
+
+export function checkImpactSides(base: ImpactSide, head: ImpactSide): [ImpactSide, ImpactSide] {
+	const before = new Set(graphTests(base.graph));
+	const after = new Set(graphTests(head.graph));
+	const testOnly = treeChanges(base.entries, head.entries).every(({ path, status }) => {
+		const { classification } = classifyPath(path, status === 'removed' ? base.config : head.config);
+		return (
+			classification === 'ignored' || (status === 'modified' && before.has(path) && after.has(path))
+		);
+	});
+	if (!testOnly) return [base, head];
+	// Existing test entry points select themselves and their known dependents in both graphs.
+	return [
+		{ ...base, graph: { ...base.graph, uncertain: [] } },
+		{ ...head, graph: { ...head.graph, uncertain: [] } }
+	];
 }
