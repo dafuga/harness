@@ -16,7 +16,7 @@ import {
 const { part, props } = fixtureParts.valuePair;
 const target = `packages/hub/src/components/${part[1]}`;
 const library = '../../../../reports/src/components/shared-primitives/atoms';
-let workspace: ReturnType<typeof partTesterWorkspace>;
+let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 let out: string;
 
 /** The fixture part judged on its real rows, as a task whose part began as the atom scaffold. */
@@ -27,8 +27,8 @@ async function judged(stem: string) {
 	return { exit, failures: report.failures };
 }
 
-beforeAll(() => {
-	workspace = partTesterWorkspace();
+beforeAll(async () => {
+	workspace = await partTesterWorkspace();
 	out = join(workspace.root, '.cache/out');
 	fixRealRows(workspace.root);
 });
