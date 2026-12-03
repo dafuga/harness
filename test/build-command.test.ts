@@ -16,7 +16,13 @@ import {
 	checkRejectedCrop,
 	checkSeparatePieces
 } from './support/build-plan-crop-checks';
-import { checkModelReceipts, checkRetry, checkStale } from './support/build-plan-run-checks';
+import {
+	checkModelReceipts,
+	checkNoSynchronousCommands,
+	checkRetry,
+	checkStale,
+	watchSynchronousCommands
+} from './support/build-plan-run-checks';
 import { seedChangedPage } from './support/build-plan-change-fixture';
 import {
 	checkChangeDecisions,
@@ -68,6 +74,7 @@ async function approvedExample(root: string, git: (...args: string[]) => string)
 	const revision = git('rev-parse', 'HEAD'),
 		blob = git('rev-parse', 'HEAD:' + artboard);
 	const env = await seedApproval(root, revision, blob);
+	await watchSynchronousCommands(root);
 	git('add', 'specification');
 	git('commit', '-qm', 'approved design request');
 	const save = await runHarness(['design', 'page', 'ExamplePage'], root, true, env);
@@ -148,8 +155,10 @@ test(
 	() =>
 		withTempRepo(async ({ root, git }) => {
 			const { env, previous } = await seedChangedPage(root, git);
+			await watchSynchronousCommands(root);
 			await checkChangeDecisions(root, env, previous);
 			await checkVariantInsteadOfRename(root, env);
+			await checkNoSynchronousCommands(root);
 		}),
 	180000
 );
