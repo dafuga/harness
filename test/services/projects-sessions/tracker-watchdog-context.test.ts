@@ -145,8 +145,9 @@ async function proveHandoff(sampled: boolean) {
 		store.appendLocal({
 			itemId,
 			fields: {
-				'note+':
-					'stopped: watchdog context handoff; resume from: fixture worktree, feat/fixture, tests pending'
+				'note+': sampled
+					? 'stopped: watchdog context handoff; resume from: fixture worktree, feat/fixture, tests pending'
+					: 'stopped: watchdog context handoff (~150k); resume from: fixture worktree, feat/fixture, tests pending'
 			}
 		});
 		now += 11 * minute;
