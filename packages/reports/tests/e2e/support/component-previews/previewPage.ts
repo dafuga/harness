@@ -2,7 +2,7 @@ import { isHubHomePreview } from './hubHomeCatalogData';
 import { allStatesSnapshot, NOW } from '../projectOverviewFixture';
 import { previewMountMarkup } from './previewMountMarkup';
 import { recordPreviewCapture } from './recordPreviewCapture';
-import { captureClip, requiresCapture, usesNativePopup } from './previewCapturePolicy';
+import { captureClip, requiresCaptureForGeometry, usesNativePopup } from './previewCapturePolicy';
 import { assertHubRouteReady, routeShellCatalog } from './shellCatalogRoutes';
 import type { PreviewCaptureTarget } from './previewPage.types';
 import { expect, type Locator, type Page } from '@playwright/test';
@@ -178,7 +178,12 @@ export async function capturePreview(
 	await assertPreviewCaptureState(page.locator(`[data-preview-unit="${id}"]`), id, interaction);
 	await settlePreviewAudio(page.locator(`[data-preview-unit="${id}"]`), id, variant);
 	await frameDesktopCapture(page, id);
-	if (!evidenceRequested() && !process.env.COMPONENT_PREVIEW_SHOTS && !requiresCapture(id, variant))
+	if (
+		!evidenceRequested() &&
+		!process.env.COMPONENT_PREVIEW_SHOTS &&
+		!nativeOpen &&
+		!requiresCaptureForGeometry(id, interaction)
+	)
 		return;
 	const bounds = await previewCaptureBounds(page, id, variant);
 	// A native popup is captured from the visible viewport, so its declared bounds stop there.

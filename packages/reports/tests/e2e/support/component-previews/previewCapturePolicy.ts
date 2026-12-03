@@ -21,12 +21,9 @@ export function usesNativePopup(id: string, variant: string) {
 	return nativePopups[id]?.includes(variant) ?? false;
 }
 
-/** Some catalog assertions inspect the capture even when evidence output is disabled. */
-export function requiresCapture(id: string, variant: string) {
-	return (
-		usesNativePopup(id, variant) ||
-		(id === 'reports.component.explorer-catalog-items' && variant === 'configs-open')
-	);
+/** Geometry assertions need the same capture in regular checks and evidence runs. */
+export function requiresCaptureForGeometry(id: string, interaction: string) {
+	return id === 'reports.component.explorer-catalog-items' && interaction === 'configs-open';
 }
 
 export function previewCaptureNote(id: string, variant: string) {
