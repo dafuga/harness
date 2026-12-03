@@ -32,6 +32,12 @@ async function codeFinding(c: Context, row: Row) {
 	const problem: CropProblem = blank ? 'empty' : 'clipped';
 	return blank || cuts.length ? { problem, reason } : undefined;
 }
+/** For a section of the page, the boxes cut for the other sections; nothing for a shared part or the page itself. */
+function otherSections(parts: Row[], row: Row) {
+	const section = (part: Row) => part.file.startsWith('main-');
+	if (!section(row)) return undefined;
+	return parts.filter((p) => p !== row && section(p) && p.ids.length).flatMap((p) => p.boxes);
+}
 const unjudged = {
 	problem: 'unchecked' as const,
 	reason: 'The picture check returned no verdict for this crop.'
@@ -40,10 +46,10 @@ async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 	const stage = 'vision-check-' + pass.index + '-' + offset;
 	const pictures = rows.map((r) => r.picture);
 	const images = await modelPictures(c.page, pictures, c.session.run, stage);
-	const labels = rows.map(({ name, description, boxes, ids }, i) => ({
-		name,
-		description,
-		...cropFacts(c.elements, boxes, ids),
+	const labels = rows.map((row, i) => ({
+		name: row.name,
+		description: row.description,
+		...cropFacts(c.elements, row.boxes, row.ids, otherSections(c.parts ?? rows, row)),
 		enlarged: images[i].enlarged
 	}));
 	const enlarged = labels.find((label) => label.enlarged)?.enlarged;

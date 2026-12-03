@@ -44,6 +44,8 @@ export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 	const parts = rows.map((r) => ({
 		name: r.name,
 		description: r.description,
+		// A section of the page is cut whole; only a shared part may be shown by one instance.
+		...(r.file.startsWith('main-') ? { section: true } : {}),
 		priorIds: r.ids,
 		failed: r.priorFailures
 	}));
