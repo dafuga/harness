@@ -43,7 +43,13 @@ export async function checkCropBoundaries(file: (name: string) => string) {
 	const kinds = first.failures.map(
 		(f: { name: string; problem: string }) => f.name + ': ' + f.problem
 	);
-	expect.soft(kinds).toEqual(['Send button: empty', 'Page title: extra', 'Draft list: extra']);
+	const early = [
+		'Note list: clipped',
+		'Send button: empty',
+		'Page title: extra',
+		'Draft list: extra'
+	];
+	expect.soft(kinds).toEqual(early);
 	// A retry that grows beyond a crop rejected for extra content is refused before any picture check.
 	expect
 		.soft((await read('step-elements-2-1.json')).validation)
@@ -204,5 +210,11 @@ export async function checkSeparatePieces(file: (name: string) => string) {
 	// The reviewer is told that the crop holds the whole card and which content the design itself cuts short.
 	const facts = '"holdsWhole":["article"],"clippedByDesign":["span: Late"]';
 	expect.soft(prompts.join('\n')).toContain(facts);
+	// A page section cut as one of its three like notes is rejected on the count left out, then cut whole,
+	// while sections that are each other's like neighbours, and shared parts, leave nothing out.
+	const notes = { verdict: 'fixed', priorFailures: ['clipped: Shows one note of three'] };
+	expect.soft(row('Note list')).toMatchObject({ ...notes, elementIds: [id('|Note list|')] });
+	const lone = /"name":"(First panel|Trimmed card)"[^}]*likeLeftOut/;
+	expect.soft(prompts.join('\n')).not.toMatch(lone);
 	await checkSectionWrappers(file);
 }

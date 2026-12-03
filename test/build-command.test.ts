@@ -109,7 +109,7 @@ test(
 			await checkAutomaticRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 19,
+				pictures: 20,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
@@ -208,7 +208,7 @@ async function checkStale(root: string, env: Record<string, string>) {
 
 async function checkVisualReview(file: (name: string) => string) {
 	const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
-	const sections = ['First panel', 'Second panel', 'Drafts heading', 'Draft field'];
+	const sections = ['First panel', 'Second panel', 'Drafts heading', 'Draft field', 'Note list'];
 	const names = ['ExamplePage', 'Message actions', ...sections, ...sharedParts];
 	expect(check.visual?.map((r: { name: string }) => r.name)).toEqual(names);
 	expect(check.visual.find((r: { name: string }) => r.name === 'Send button')).toMatchObject({
