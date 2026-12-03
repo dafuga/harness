@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { runCommand, runHarness } from './support/cli';
 import { freePort } from './support/workers';
+import { waitForUrl } from './support/waitForUrl';
 import { sqliteRuntimePackage } from './support/sqliteRuntimePackage';
 
 test('CLI scaffolds and checks a lib project', async () => {
@@ -185,23 +186,6 @@ const packageKinds = [
 	'config',
 	'middleware'
 ];
-
-async function waitForUrl(url: string): Promise<void> {
-	const started = Date.now();
-
-	while (Date.now() - started < 30_000) {
-		try {
-			const response = await fetch(url);
-			if (response.ok) return;
-		} catch {
-			// Server is still starting.
-		}
-
-		await new Promise((resolve) => setTimeout(resolve, 250));
-	}
-
-	throw new Error(`Timed out waiting for ${url}`);
-}
 
 test('CLI installs module foundations and generates their declared resources', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'harness-cli-modules-'));
