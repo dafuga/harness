@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubAccountMenuDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Account menu dialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Hub account menu: phone"
+		}
+	]
+}
