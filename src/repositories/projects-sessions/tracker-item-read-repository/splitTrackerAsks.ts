@@ -46,9 +46,11 @@ export function listTrackerUnblocks(groups: TrackerDigestGroups): TrackerDigestI
 	return [
 		...groups.daniel_decisions,
 		...groups.blocked.filter(
+			// A block Chief of Staff answered keeps its reason, but no longer waits on Daniel.
 			(item) =>
 				!item.needs_daniel &&
 				!item.blocker_superseded &&
+				!item.chief_answered &&
 				isTrackerBlockedOnDaniel(item.blocked_reason)
 		)
 	];

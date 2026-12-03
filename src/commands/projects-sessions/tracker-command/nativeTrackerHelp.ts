@@ -29,6 +29,7 @@ export function printNativeTrackerHelp(): number {
 			'Host commands: health [--alert|--recover], supervise, service print|install|uninstall\n' +
 			'Ask review: flag queues a draft with Chief of Staff. Waiting-on-Daniel blocks and alerts go there too.\n' +
 			'Chief of Staff: review [id] --by "Chief of Staff", answer <id> "<answer>" --by "Chief of Staff",\n' +
+			'  review <id> --accept --by "Chief of Staff" (keep a held block as it is),\n' +
 			'  or release <id> "<question>" --option "<label>=<effect>" --option "<label>=<effect>" --recommend N --by "Chief of Staff".\n' +
 			nativeTrackerJobHelp
 	);

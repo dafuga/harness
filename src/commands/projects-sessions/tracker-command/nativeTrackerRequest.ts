@@ -1,5 +1,6 @@
 // @harness-uid u_r7qgepnoax
 import { nativeTrackerDraftRequest } from './nativeTrackerDraftRequest';
+import { nativeTrackerReviewRequest } from './nativeTrackerReviewRequest';
 import { parseArgs } from 'node:util';
 import { nativeTrackerRuleRequest } from './nativeTrackerRule';
 import { nativeTrackerTimedItemRequest } from './nativeTrackerTimedItemRequest';
@@ -45,7 +46,8 @@ export function nativeTrackerArgs(args: string[]) {
 	});
 	if (command === 'agent')
 		return { command, values, words, request: nativeTrackerAgentRequest(words, values) };
-	const request = wordRequest(command, words) ?? nativeTrackerRequest(command, words, values);
+	const request =
+		wordRequest(command, words, values) ?? nativeTrackerRequest(command, words, values);
 	requireTrackerHygiene(command, words[0], request.body);
 	return { command, values, words, request };
 }
@@ -96,10 +98,15 @@ function digestQuery(values: Record<string, string | boolean | undefined>): stri
 	return suffix ? `?${suffix}` : '';
 }
 
-/** Commands that take only words. */
-function wordRequest(command: string, words: string[]): NativeTrackerRequest | undefined {
+/** Commands that take words, not item fields. */
+function wordRequest(
+	command: string,
+	words: string[],
+	values: Record<string, string | boolean | undefined>
+): NativeTrackerRequest | undefined {
 	if (command === 'reply') return replyRequest(words);
-	return command === 'review' ? reviewRequest(words) : undefined;
+	if (command !== 'review') return undefined;
+	return nativeTrackerReviewRequest(words, values.accept === true);
 }
 
 /** Answers one Hub message; the id carries its thread, so nothing else is needed. */
@@ -110,13 +117,6 @@ function replyRequest([id, ...text]: string[]): NativeTrackerRequest {
 		path: '/messages/' + encodeURIComponent(id) + '/reply',
 		body: { text: text.join(' ') }
 	};
-}
-
-/** The review queue, or one item's review and any answer to it. */
-function reviewRequest(words: string[]): NativeTrackerRequest {
-	if (words.length > 1) throw new TypeError('usage: tracker review [id]');
-	const path = words.length ? '/review/' + encodeURIComponent(words[0]) : '/review';
-	return { method: 'GET', path };
 }
 
 function itemQuery(

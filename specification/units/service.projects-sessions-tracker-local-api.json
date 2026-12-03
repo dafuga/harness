@@ -11,6 +11,8 @@
 		"source": [
 			"src/services/projects-sessions/TrackerLocalApiService.ts",
 			"src/services/projects-sessions/TrackerLocalApiService.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/acceptHeldBlock.ts",
+			"src/services/projects-sessions/tracker-local-api-service/keepAnsweredBlockReason.ts",
 			"src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.ts",
 			"src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/planChiefReviewStep.ts",
@@ -44,6 +46,8 @@
 			"TrackerLocalApiService.handle",
 			"TrackerLocalApiOptions",
 			"TrackerLocalApiDependencies",
+			"acceptHeldBlock",
+			"keepAnsweredBlockReason",
 			"mentionsItemId",
 			"notifyBlockedWaitersOnDone",
 			"BlockedWaiterRow",
@@ -114,6 +118,36 @@
 			{
 				"name": "TrackerLocalApiService.handle.request",
 				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "acceptHeldBlock.step",
+				"type": "Step",
+				"required": true
+			},
+			{
+				"name": "acceptHeldBlock.itemStatus",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "acceptHeldBlock.review",
+				"type": "ChiefReview",
+				"required": true
+			},
+			{
+				"name": "keepAnsweredBlockReason.fields",
+				"type": "Fields",
+				"required": true
+			},
+			{
+				"name": "keepAnsweredBlockReason.itemStatus",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "keepAnsweredBlockReason.review",
+				"type": "ChiefReview",
 				"required": true
 			},
 			{
@@ -723,6 +757,62 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "acceptHeldBlock",
+				"inputs": [
+					{
+						"name": "acceptHeldBlock.step",
+						"type": "Step",
+						"required": true
+					},
+					{
+						"name": "acceptHeldBlock.itemStatus",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "acceptHeldBlock.review",
+						"type": "ChiefReview",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "acceptHeldBlock",
+						"type": "Step"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "keepAnsweredBlockReason",
+				"inputs": [
+					{
+						"name": "keepAnsweredBlockReason.fields",
+						"type": "Fields",
+						"required": true
+					},
+					{
+						"name": "keepAnsweredBlockReason.itemStatus",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "keepAnsweredBlockReason.review",
+						"type": "ChiefReview",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "keepAnsweredBlockReason",
+						"type": "Fields & { blocked_reason?: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "mentionsItemId",

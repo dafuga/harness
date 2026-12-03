@@ -1,7 +1,7 @@
 // @harness-uid u_r7qgepnoax
 import { renderNativeTrackerLaunch } from './formatNativeTrackerInspection';
 import { lstatSync } from 'node:fs';
-import { homedir, userInfo } from 'node:os';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { loadTrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
@@ -23,6 +23,7 @@ import { refuseNativeTrackerRequest } from './printNativeTrackerError';
 import { formatNativeTrackerCheck } from './formatNativeTrackerMatches';
 import { runTrackerInstructions } from './runTrackerInstructions';
 import { fetchNativeTracker } from './fetchNativeTracker';
+import { trackerActor } from './trackerActor';
 import { keepRefusedTrackerFlag } from './keepRefusedTrackerFlag';
 import type { TrackerItemMatches } from '../../../utils/projects-sessions/checkTrackerItem.types';
 import { withTrackerAttachments } from './withTrackerAttachments';
@@ -104,32 +105,6 @@ async function sendNativeTracker(
 		if (!values.quiet) await printNativeTrackerAddHint(command, data as NativeTrackerItem, config);
 	}
 	return 0;
-}
-
-function trackerActor(command: string, by: string | boolean | undefined, node: string): string {
-	const humanDecision = ['park', 'move-on', 'reject', 'release', 'inform', 'read'].includes(
-		command
-	);
-	const routesAsk = [
-		'add',
-		'plan',
-		'goal',
-		'update',
-		'flag',
-		'block',
-		'done',
-		'answer',
-		'resolve',
-		'unflag',
-		'unblock',
-		'review'
-	].includes(command);
-	const run = process.env.TRACKER_RUN_ID;
-	const runActor = run && /^[1-9][0-9]{0,15}$/.test(run) ? `tracker-run-${run}@${node}` : undefined;
-	if ((humanDecision || routesAsk) && runActor) return runActor;
-	const claimed = [by, process.env.TRACKER_AS].find(Boolean);
-	const username = routesAsk && !process.stdin.isTTY ? 'tracker-local' : userInfo().username;
-	return String(claimed ?? `${username}@${node}`);
 }
 
 function trackerRequestBody(command: string, { body }: NativeTrackerRequest, actor: string) {

@@ -1,5 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
-import { readChiefReview } from '../../../repositories/projects-sessions/tracker-operation-repository/chiefReviewFields';
+import {
+	isHeldBlockOnly,
+	readChiefReview
+} from '../../../repositories/projects-sessions/tracker-operation-repository/chiefReviewFields';
 import type {
 	ChiefReview,
 	ChiefReviewRow
@@ -40,15 +43,19 @@ function reviewKind({ mode, fields }: ChiefReview) {
 	return mode === 'chief-only' ? 'chief-only-review' : 'chief-review';
 }
 
-function reviewInstruction(id: string, { mode, fields }: ChiefReview) {
-	const next =
-		mode === 'chief-only'
-			? 'This is Tracker plumbing: resolve it there.'
-			: 'Then answer it, or release it to Daniel.';
-	const command = fields.ask_command
+function reviewInstruction(id: string, review: ChiefReview) {
+	const read = `tracker review ${id} --by "Chief of Staff"`;
+	const command = review.fields.ask_command
 		? ' Keep the exact command and host when rewriting the question.'
 		: '';
-	return `Awaiting your review. Read with tracker review ${id} --by "Chief of Staff". ${next}${command}`;
+	return `Awaiting your review. Read with ${read}. ${nextReviewStep(id, review)}${command}`;
+}
+
+function nextReviewStep(id: string, review: ChiefReview) {
+	if (review.mode === 'chief-only') return 'This is Tracker plumbing: resolve it there.';
+	if (!isHeldBlockOnly(review)) return 'Then answer it, or release it to Daniel.';
+	const accept = `tracker review ${id} --accept --by "Chief of Staff"`;
+	return `To keep the block as it is: ${accept}. Otherwise answer it, or release it to Daniel.`;
 }
 
 /** Publish what Chief of Staff or Daniel raised during the night hold. */
