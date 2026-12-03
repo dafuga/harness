@@ -2,7 +2,7 @@
 	"name": "sbk6ze-beside",
 	"goal": "The shared tester fails a part that puts side-by-side or right-end design rows elsewhere",
 	"createdAt": "2026-12-03T07:20:55.900Z",
-	"updatedAt": "2026-12-03T07:20:55.900Z",
+	"updatedAt": "2026-12-03T07:58:03.676Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T07:52:11.429Z",
+			"evidence": "Run 113 clone proof-argv ended BUILT 36/36, yet Settings list (and Tracking card, Tracking, the page) drew the switch under 'Show on Home' and the page drew the alert chips under the title; the design has each on one line, at the right end. Expected: rows the design has side by side or at the right end stay so."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T07:53:08.357Z",
+			"evidence": "part-tester-check.e2e.test.ts judged position only top to bottom (orderFailures), and only for sections and the page; no fixture part put a row beside or at the right end of another, so components were never judged on position. Added fixture SettingsList and LabelAndValuePair cases, each with a wrong and a right build; fixture rows ShownItemRow and SlotToDoList now draw the note beside the checkbox as the design does."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T07:53:45.596Z",
+			"evidence": "046db6148 (test-only): loop record red failed as required; the two new cases fail with 'expected +0 to be 1' (the switch under its label and the value short of the right end both exit 0), the other 10 pass."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T07:57:25.036Z",
+			"evidence": "3f9eb272b (src only): partBeside.ts besideFailures (every part kind) and rightEndFailures (a component at its design width, the page by the box around its rows) in judgePart's example render; partOrder shares placedRows and rowLabel; RowFailure.check gains 'beside'."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T07:58:03.676Z",
+			"evidence": "3f9eb272b: loop record green passed on the same unchanged test file, command and environment (12 of 12)."
 		},
 		{
 			"id": "siblings",
