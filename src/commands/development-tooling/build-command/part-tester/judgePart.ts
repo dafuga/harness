@@ -6,9 +6,9 @@ import { lookFailures } from './partLookChecks';
 import { orderFailures } from './partOrder';
 import { noTextFailures } from './partOwnText';
 import { judgePhone } from './partPhone';
-import { lookGapNote } from './partReport';
 import { slotLook } from './partSlots';
 import { surfaceFailures } from './partSurface';
+import { unreadFailures } from './partUnread';
 import type {
 	LookAt,
 	PartJudgeInput,
@@ -33,14 +33,9 @@ const box = (edges: Edges | null): DesignBox | null =>
 		height: Math.round(edges[3] - edges[1])
 	};
 
-/** What the report notes of a look the contract stage did not read: all of it, or some elements. */
-const unreadNotes = ({ look, rows }: PartJudgeInput) => [
-	...(look ? [`look not judged: ${look}`] : []),
-	...(rows.unread ? [lookGapNote(rows.unread)] : [])
-];
-
 /**
- * Judge one built part against its fixed rows, as a person sees it in Chromium. Example render:
+ * Judge one built part against its fixed rows, as a person sees it in Chromium. A look the
+ * contract stage did not read fails the part before anything is rendered. Example render:
  * every row is visible at the desktop size, a part whose crop shows no text shows none, rows the
  * design has side by side or at the right end stay so, struck text, dashed borders, fills and
  * boxes match what the contract stage read from the approved artboard, and sections and the page
@@ -54,7 +49,7 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 	const { kind, target, rows: wanted } = input;
 	const report: PartReport = {
 		...{ part: wanted.part, kind, target, verdict: 'pass', rows: wanted.rows.length },
-		...{ failures: [], notes: unreadNotes(input), screenshots: [] }
+		...{ failures: unreadFailures(input, size(desktop)), notes: [], screenshots: [] }
 	};
 	try {
 		const part = await tools.renderer.part(target);

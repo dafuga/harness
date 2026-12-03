@@ -4,6 +4,7 @@ import type { DesignBox, DesignElement, MovedElement } from './buildPartRows.typ
 import { renderedCropBoxes } from './designCropCandidates';
 import type { DesignLooks } from './designLook.types';
 import { inspectPlanBoard } from './designPlanArtboard';
+import { savedPlanRender } from './designRender';
 import { readPageDesign } from './pageDesignManifest';
 import type { ElementLook } from './part-tester/partLook.types';
 import { partSightGlobal, partSightScript } from './part-tester/partSightScript';
@@ -36,24 +37,34 @@ export function artboardDrift(
 	});
 }
 
+/** The approved desktop artboard as the design tree holds it. */
+async function approvedArtboard(root: string, name: string) {
+	const design = await readPageDesign(root, name);
+	return design.tree.read(design.artboards[0].path);
+}
+
 /**
  * How the approved desktop artboard draws every element of the plan, read again by script: no
- * model is called. Ids are positions in the document, so the same file gives the same ids. A plan
- * element the artboard does not draw at the plan's rectangle is named as moved: only its own
- * look is left unread. Whatever stops the whole reading is a reason, never an error: a look that
- * was not read is not judged.
+ * model is called. A plan run that saved the render it measured (`folder` holds it) is read from
+ * that exact markup at that exact size; an older plan from the design tree, at the size the
+ * artboard declares. Ids are positions in the document, so the same file gives the same ids. A
+ * plan element the artboard does not draw at the plan's rectangle is named as moved: its own
+ * look is left unread. Whatever stops the whole reading is a reason, never an error; the build
+ * stops on either, for a look that was not read can never pass.
  */
 export async function readDesignLooks(
 	root: string,
 	name: string,
-	plan: DesignElement[]
+	plan: DesignElement[],
+	folder?: string
 ): Promise<DesignLooks> {
 	try {
-		const design = await readPageDesign(root, name);
-		const html = await design.tree.read(design.artboards[0].path);
+		const saved = await savedPlanRender(root, folder);
+		const html = saved?.html ?? (await approvedArtboard(root, name));
 		const script = await partSightScript();
 		return await inspectPlanBoard(root, html, async (page) => {
-			await fitArtboard(page);
+			if (saved) await page.setViewportSize(saved.viewport);
+			else await fitArtboard(page);
 			const moved = artboardDrift(plan, await renderedCropBoxes(page));
 			await page.evaluate(script);
 			const looks = await page.evaluate(

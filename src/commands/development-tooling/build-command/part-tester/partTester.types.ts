@@ -73,7 +73,7 @@ export interface PartJudgeInput {
 	stem: string;
 	/** Library folder Chromium needs on hosts that lack its system libraries. */
 	libs?: string;
-	/** Why the build wrote no look facts beside the rows; every report then says so. */
+	/** Why the build wrote no look facts beside the rows; every part then fails on its look. */
 	look?: string;
 }
 

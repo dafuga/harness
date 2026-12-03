@@ -13,3 +13,9 @@ export type MovedElements = ReadonlyMap<string, MovedElement>;
  * approved artboard could not be read at all.
  */
 export type DesignLooks = { looks: ElementLooks; moved: MovedElement[] } | { reason: string };
+
+/** The render a plan measured its elements in: the exact markup, at the exact size. */
+export interface SavedRender {
+	html: string;
+	viewport: { width: number; height: number };
+}

@@ -91,7 +91,7 @@ export interface MovedElement {
 	now?: DesignBox;
 }
 
-/** What one part is not judged on: the look of its design elements that moved. */
+/** What one part cannot be judged on, and so fails on: the look of its design elements that moved. */
 export interface PartLookGap {
 	/** The moved elements the part draws, in plan order. */
 	ids: string[];
@@ -172,7 +172,7 @@ export interface PartRows extends PartFields, PartLookFacts {
 	phone?: PhoneFacts;
 	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
 	box?: DesignBox;
-	/** The look this part is not judged on, because its elements moved; absent when none did. */
+	/** The look that was not read, because its elements moved: the part fails on it; absent when none did. */
 	unread?: PartLookGap;
 	rows: ContractRow[];
 }
@@ -188,7 +188,7 @@ export interface SlotPlace {
 export interface BuildRows {
 	parts: PartRows[];
 	page: PlanPart[];
-	/** Why no look facts were written: no part is judged on its look, and each report says so. */
+	/** Why no look facts were written: no part can pass, and the build stops before part work. */
 	look?: string;
 	/** Plan elements the artboard draws elsewhere now: only their own look is left unread. */
 	moved?: MovedElement[];
