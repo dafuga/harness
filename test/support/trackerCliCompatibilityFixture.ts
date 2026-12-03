@@ -8,6 +8,7 @@ import { TrackerNativeRuntimeService } from '../../src/services/projects-session
 import { TrackerSupervisorService } from '../../src/services/projects-sessions/TrackerSupervisorService';
 import { fixturePolicy, primary } from './trackerDispatcherFixture';
 import { createTempDirectory } from './temporary';
+import { ladderFrom, parseTrackerModelSpec } from '../../src/utils/agents-providers/parseTrackerModelSpec';
 import { TrackerCommand } from '../../src/commands/projects-sessions/TrackerCommand';
 
 export const fixtureTime = '2026-11-21T12:00:00.000Z';
@@ -82,6 +83,8 @@ export async function compatibilityFixture(
 		...node,
 		now,
 		backupDirectory: directory,
+		manualLaunch: true,
+		validateModel: (model: unknown) => parseTrackerModelSpec(String(model), ladderFrom()),
 		adapter,
 		...(configureDispatch && {
 			dispatch: {

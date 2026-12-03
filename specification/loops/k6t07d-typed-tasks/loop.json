@@ -2,7 +2,7 @@
 	"name": "k6t07d-typed-tasks",
 	"goal": "Prove typed starts persist precedence, route research and build cheaply, and place projectless research through an eligible general workspace.",
 	"createdAt": "2026-12-03T17:36:31.195Z",
-	"updatedAt": "2026-12-03T17:37:27.513Z",
+	"updatedAt": "2026-12-03T17:39:57.211Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:39:57.211Z",
+			"evidence": "Committed red 7c698aa05d. Clean snapshot reproduced expected default to be research and typed start rejected the new option."
 		},
 		{
 			"id": "implement",

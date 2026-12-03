@@ -7,6 +7,7 @@ import {
 import { TrackerRunReadRepository } from '../../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { recoveryRung } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryHistory';
+import { call, exchangeFleetReport, fleet, fleetReport, hubNode, peerNode } from '../../support/trackerFleetFixture';
 import { quotaNode } from '../../support/trackerQuotaPauseFixture';
 import {
 	create,
@@ -92,6 +93,42 @@ test('each launch records its task type and chosen rung', () =>
 		const history = new TrackerRunReadRepository(host.database, quotaNode);
 		expect(history.exportLocal().map((run) => run.task_type)).toContain('coordinator');
 	}));
+
+test('projectless research uses an available general workspace while desktop work uses the Mac', async () => {
+	const nodes = fleet({
+		planLaunch: (fields) => ({
+			...fields,
+			computer: fields.computer ?? hubNode,
+			launch_target: fields.computer ?? hubNode
+		})
+	});
+	try {
+		await nodes.tick();
+		const available = fleetReport(nodes, peerNode, []);
+		// The peer has no project checkout, but its launcher has an isolated workspace.
+		const capacity = { ...available.runner.capacity, generalWorkspace: true };
+		await exchangeFleetReport(nodes, {
+			...available,
+			runner: { ...available.runner, capacity }
+		});
+		const place = async (title: string, type: string) => {
+			const added = await call(nodes.hub, ['add', title]);
+			const { id } = added.data;
+			expect((await call(nodes.hub, ['start', id, '--type', type])).status).toBe(200);
+			return (await call(nodes.hub, ['update', id, '--auto', '--computer', 'auto'])).data;
+		};
+		expect(await place('Open Chrome to summarize the synthetic web page', 'research')).toMatchObject({
+			computer: peerNode,
+			project: null,
+			repo: null
+		});
+		expect(await place('Check the synthetic workspace', 'computer-use')).toMatchObject({
+			computer: hubNode
+		});
+	} finally {
+		nodes.close();
+	}
+});
 
 test('after Opus fails twice the next launch goes to Fable', () =>
 	withHost(async (host) => {
