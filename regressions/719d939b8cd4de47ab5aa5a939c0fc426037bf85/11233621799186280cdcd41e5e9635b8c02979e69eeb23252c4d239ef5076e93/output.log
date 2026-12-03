@@ -1,0 +1,31 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/harness-snapshot-zv2bJ0/source[39m
+
+ [31m❯[39m test/services/projects-sessions/tracker-build-jobs.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 188[2mms[22m[39m
+[31m   [31m×[31m MOCK approval runs plan then build, publishes both and creates no session[39m[32m 58[2mms[22m[39m
+[31m     → expected [ 'build00001' ] to not include 'build00001'[39m
+   [32m✓[39m MOCK changes use the owner’s exact words and a plan refusal returns to design[32m 37[2mms[22m[39m
+   [32m✓[39m MOCK a dead host loses its build lease and the next host continues[32m 27[2mms[22m[39m
+   [32m✓[39m MOCK failed signedIn preflight reopens the card without running a command[32m 21[2mms[22m[39m
+   [32m✓[39m MOCK failed available preflight reopens the card without running a command[32m 20[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-build-jobs.test.ts[2m > [22mMOCK approval runs plan then build, publishes both and creates no session
+[31m[1mAssertionError[22m: expected [ 'build00001' ] to not include 'build00001'[39m
+[36m [2m❯[22m test/services/projects-sessions/tracker-build-jobs.test.ts:[2m104:56[22m[39m
+    [90m102| [39m expect((await f.vote(f.first.question, { option: 1 })).status).toBe(2…
+    [90m103| [39m [35mconst[39m sessions [33m=[39m [35mnew[39m [33mTrackerDispatchRepository[39m(f[33m.[39mhub[33m.[39mstore)[33m;[39m
+    [90m104| [39m [34mexpect[39m(sessions[33m.[39m[34mcandidates[39m()[33m.[39m[34mmap[39m(({ id }) [33m=>[39m id))[33m.[39mnot[33m.[39m[34mtoContain[39m(item)[33m;[39m
+    [90m   | [39m                                                       [31m^[39m
+    [90m105| [39m [35mawait[39m f[33m.[39m[34mtick[39m()[33m;[39m
+    [90m106| [39m [35mconst[39m plan [33m=[39m ([35mawait[39m f[33m.[39m[34mapi[39m())[33m.[39mdata[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 17:41:02
+[2m   Duration [22m 5.78s[2m (transform 1.30s, setup 150ms, collect 1.78s, tests 188ms, environment 0ms, prepare 31ms)[22m
+
