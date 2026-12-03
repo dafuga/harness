@@ -51,3 +51,24 @@ function relativeSpecifier(from: string, source: string): string {
 	const path = posix.relative(from, source);
 	return path.startsWith('../') ? path : './' + path;
 }
+
+/** The markup walker skips expressions. Inspect expression loads in the template separately. */
+export function templateLoads(node: unknown): string[] {
+	const loads: string[] = [];
+	function visit(value: unknown): void {
+		if (!value || typeof value !== 'object') return;
+		if (Array.isArray(value)) {
+			value.forEach(visit);
+			return;
+		}
+		const entry = value as Record<string, unknown>;
+		if (entry.type === 'ImportExpression') loads.push('import()');
+		if (entry.type === 'Identifier' && entry.name === 'require') loads.push('require');
+		if (entry.type === 'MetaProperty') loads.push('import.meta');
+		for (const [name, child] of Object.entries(entry)) {
+			if (!['parent', 'metadata', 'loc'].includes(name)) visit(child);
+		}
+	}
+	visit(node);
+	return loads;
+}
