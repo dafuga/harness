@@ -3,7 +3,9 @@
 export const trackerCosInboxKinds: ReadonlySet<string> = new Set([
 	'alert',
 	'flag-refused',
-	'cos-message'
+	'cos-message',
+	'release-continuity',
+	'release-check-lease'
 ]);
 
 /** How long a message stays in the inbox when its item is finished or unknown. */

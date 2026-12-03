@@ -207,6 +207,6 @@ async function requestHandoff(
 	store.writeMeta({ [key]: String(now) });
 	const lead = reason === 'codex-quota' ? 'Codex quota reached 100% — do not spend credits. ' : '';
 	const next = reason === 'codex-quota' ? 'on the preferred provider' : 'with the same model';
-	const message = `${lead}Save a short checkpoint using tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include completed work, the exact worktree and branch, pending checks and the next step. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item ${next} in a fresh session. Preserve the worktree.`;
+	const message = `${lead}Save a short checkpoint using tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include completed work, the exact worktree, branch and commit SHA, pending check IDs and next step. For an approved rollout, include its remaining targets, current provider authorization and the reference to the latest answer. Keep credentials and private answer text out of the checkpoint. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item ${next} in a fresh session. Preserve the worktree.`;
 	return driver.nudge({ pane, cli, message, id: key, itemId: id }, signal);
 }

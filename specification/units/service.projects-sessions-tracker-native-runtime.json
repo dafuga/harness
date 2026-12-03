@@ -119,6 +119,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchEventBatch.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLegacyExitReceipt.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerNativeContinuity.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.ts",
@@ -408,6 +409,7 @@
 			"trackerLegacyExitReceipt",
 			"legacyTrackerStartupProbe",
 			"trackerLegacySession",
+			"reconcileNativeRollouts",
 			"adoptTrackerHandLaunches",
 			"trackerProviders",
 			"trackerQuotaHold",
@@ -2348,6 +2350,21 @@
 			{
 				"name": "trackerLegacySession.sessions",
 				"type": "readonly TrackerHostSession[]",
+				"required": true
+			},
+			{
+				"name": "reconcileNativeRollouts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "reconcileNativeRollouts.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "reconcileNativeRollouts.enabled",
+				"type": "boolean",
 				"required": true
 			},
 			{
@@ -7286,6 +7303,34 @@
 				"outputs": [
 					{
 						"name": "trackerLegacySession",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reconcileNativeRollouts",
+				"inputs": [
+					{
+						"name": "reconcileNativeRollouts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "reconcileNativeRollouts.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "reconcileNativeRollouts.enabled",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reconcileNativeRollouts",
 						"type": "unknown"
 					}
 				],

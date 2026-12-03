@@ -21,6 +21,7 @@ import {
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert, urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
+import { reconcileNativeRollouts } from './trackerNativeContinuity';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 
 export const launchWithoutRunKind = 'launch-without-run';
@@ -113,6 +114,7 @@ export function watchLaunchRequests(
 	now: number,
 	canAutoLaunch = true
 ): boolean {
+	reconcileNativeRollouts(store, now, canAutoLaunch);
 	const runs = new TrackerRunReadRepository(store.database, store.node);
 	const due = unclaimedRequests(store, now).flatMap((request) => {
 		if (request.source !== 'manual' && !canAutoLaunch && request.priority !== 'urgent') return [];
