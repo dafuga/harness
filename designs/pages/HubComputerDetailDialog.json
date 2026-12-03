@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubComputerDetailDialog",
+  "decision": "approved",
+  "approvalItem": "mq9m5qejv1",
+  "revision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+  "artboards": [
+    {
+      "name": "Hub computer detail: desktop",
+      "path": "designs/hub-computer-detail-dialog/Desktop.html",
+      "blob": "af73d80f3b0534c50d9772269e26fed5e4f202a3"
+    },
+    {
+      "name": "Computer detail: phone",
+      "path": "designs/hub-computer-detail-dialog/Phone.html",
+      "blob": "f85a3315e5d7a0743af13a9e48d263faa47c71c8"
+    }
+  ],
+  "library": []
+}
