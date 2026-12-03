@@ -704,6 +704,14 @@ history and the task status stays available for follow-up. Use an explicit
 launch to start a new run or `tracker launch on ITEM` to allow unattended
 pickup again.
 
+### Blockers older than an answer
+
+An unflagged blocker is listed under "To unblock (Daniel)" only while no answer is newer
+than it. After a later answer the digest keeps it under BLOCKED, marked as older than the
+answer. Writing the blocker again, or releasing a decision, lists it again. A recovery brief
+whose last handoff is older than the latest answer says so above the handoff. A note alone
+does not supersede a blocker: record a new instruction as an answer, or replace the blocker.
+
 ### Reminder items
 
 Use `tracker add --reminder --at <ISO timestamp with a time zone> "Title"`
