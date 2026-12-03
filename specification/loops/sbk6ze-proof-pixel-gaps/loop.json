@@ -2,7 +2,7 @@
 	"name": "sbk6ze-proof-pixel-gaps",
 	"goal": "A part without a design picture never passes, the page is held against the artboard inside the region it draws, a changed crop changes the tester hash, and a crop this computer renders otherwise fails as the plan's defect.",
 	"createdAt": "2026-12-03T21:55:06.134Z",
-	"updatedAt": "2026-12-03T22:00:31.921Z",
+	"updatedAt": "2026-12-03T22:08:26.557Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,17 +25,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:03:41.196Z",
+			"evidence": "Red commit 269c441b6: part-tester-picture-page.e2e.test.ts, part-tester-picture.e2e.test.ts and build-judge-look.e2e.test.ts fail on fb9592f4d (recorded: expected +0 to be 1: the badge the build fixed no picture for passes)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:07:46.634Z",
+			"evidence": "Fix commit c036c2ad0: withCrops marks parts without a held picture and gives the page its region; readDesignProof fails a marked or unreadable crop; judgePicture holds the page inside its region and first checks the crop against the saved artboard rendered here (partPictureBoard.ts, PartPage.board); partTesterHash covers the bytes of every named crop. Red tests unchanged."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:08:26.557Z",
+			"evidence": "loop record --phase green passed at c036c2ad0 with the unchanged red command (three e2e files)."
 		},
 		{
 			"id": "siblings",
