@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="artboard-size" content="1440x1060"><title>HubQuotaDialog</title>
+<style>
+:root{--bg:#f2efe3;--bg-alt:#f2f5fa;--bg-soft:#f2efe5;--card:#fafcfe;--bg-tint:#f2eee0;--accent-soft:#f1e9cf;--text:#0d1a26;--text-2:#33414f;--muted:#505c69;--border:#d9d4bf;--track:#e6e1cc;--ok:#0c6645;--ok-soft:#d7eadf;--warn:#8f4300;--warn-soft:#f6dfc2;--bar:#755200;--shadow:rgba(13,26,38,.25)}
+:root[data-theme="dark"]{--bg:#0d1a26;--bg-alt:#101f2d;--bg-soft:#0d1a26;--card:#14273a;--bg-tint:#101f2d;--accent-soft:#2c4259;--text:#f2f5fa;--text-2:#cbd5e1;--muted:#8fa1b8;--border:#1f3144;--track:#1f3144;--ok:#34d399;--ok-soft:#14352f;--warn:#f3ad41;--warn-soft:#3a2f1a;--bar:#f3c33b;--shadow:rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+body{margin:0;width:1440px;min-height:1060px;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:40px 0}
+.dlg{width:1180px;background:var(--bg-alt);border:1px solid var(--border);border-radius:16px;box-shadow:0 24px 80px var(--shadow);overflow:hidden}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border);background:var(--bg-soft)}
+h1{margin:0;font-size:20px;line-height:1.2}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.x{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0}
+.body{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h2{margin:0;font-size:18px;line-height:1.2}
+.plan{font-weight:600;margin-top:4px}
+.meta{color:var(--muted);font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.low{background:var(--warn-soft);color:var(--warn)}
+.lim{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lab{font-weight:600;display:flex;align-items:center;gap:8px}
+.pct{font-weight:700;font-variant-numeric:tabular-nums}
+.pct.low{color:var(--warn)}
+.tr{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.fl{height:100%;border-radius:999px;background:var(--ok)}
+.fl.low{background:var(--warn)}
+.rs{color:var(--muted);font-size:12px}
+.cr{background:var(--bg-tint);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.cr .big{font-weight:700;font-size:16px}
+.sec{background:var(--bg-tint);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+h3{margin:0;font-size:11px;letter-spacing:.08em;color:var(--muted)}
+svg text{font:11px Inter,system-ui,sans-serif;fill:var(--muted)}
+.ag{display:flex;flex-direction:column;gap:6px}
+.ag .row{font-size:13px}
+.ag .row span:last-child{color:var(--muted)}
+.act{display:flex;gap:10px;margin-top:auto}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);font:600 13px inherit;font-family:inherit;text-decoration:none}
+.btn.p{background:var(--bar);color:var(--card);border-color:var(--bar)}
+.add{background:var(--card);border:1px dashed var(--border);border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.add p{margin:2px 0 0;color:var(--text-2)}
+.g{stroke:var(--border)}
+.b{fill:var(--bar)}
+</style></head><body>
+<div class="dlg" role="dialog" aria-label="Quota">
+<div class="hd"><div><h1>Quota</h1><div class="sub">2 subscriptions · 1 running low</div></div>
+<button class="x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+<div class="body">
+<div class="cols">
+
+<section class="sc">
+<div class="top"><div><h2>Claude Code</h2><div class="plan">Max 20x</div><div class="meta">personal account · read 2m ago</div></div>
+<span class="chip ok"><svg width="8" height="8"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg>OK</span></div>
+<div class="lim"><div class="row"><span class="lab">5-hour session</span><span class="pct">64% left</span></div><div class="tr"><div class="fl" style="width:64%"></div></div><div class="rs">resets 01:10 · in 2h 40m</div></div>
+<div class="lim"><div class="row"><span class="lab">Weekly - all models</span><span class="pct">41% left</span></div><div class="tr"><div class="fl" style="width:41%"></div></div><div class="rs">resets Mon 09:00 · in 2d 10h</div></div>
+<div class="lim"><div class="row"><span class="lab">Weekly - Fable</span><span class="pct">72% left</span></div><div class="tr"><div class="fl" style="width:72%"></div></div><div class="rs">resets Mon 09:00 · in 2d 10h</div></div>
+<div class="sec"><h3>WEEKLY LIMIT USED PER DAY</h3>
+<svg viewBox="0 0 400 120" width="100%" role="img" aria-label="Bar chart">
+<line class="g" x1="36" x2="396" y1="16" y2="16"/><line class="g" x1="36" x2="396" y1="56" y2="56"/><line class="g" x1="36" x2="396" y1="96" y2="96"/>
+<text x="30" y="20" text-anchor="end">20%</text><text x="30" y="60" text-anchor="end">10%</text><text x="30" y="100" text-anchor="end">0%</text>
+<rect class="b" x="47.5" y="72" width="28" height="24" rx="3"/><rect class="b" x="98.5" y="52" width="28" height="44" rx="3"/><rect class="b" x="149.5" y="60" width="28" height="36" rx="3"/><rect class="b" x="200.5" y="40" width="28" height="56" rx="3"/><rect class="b" x="251.5" y="64" width="28" height="32" rx="3"/><rect class="b" x="302.5" y="68" width="28" height="28" rx="3"/><rect class="b" x="353.5" y="80" width="28" height="16" rx="3"/>
+<text x="367.5" y="75" text-anchor="middle" style="font-weight:700;fill:var(--text)">4%</text>
+<text x="61.5" y="113" text-anchor="middle">Sun</text><text x="112.5" y="113" text-anchor="middle">Mon</text><text x="163.5" y="113" text-anchor="middle">Tue</text><text x="214.5" y="113" text-anchor="middle">Wed</text><text x="265.5" y="113" text-anchor="middle">Thu</text><text x="316.5" y="113" text-anchor="middle">Fri</text><text x="367.5" y="113" text-anchor="middle">Today</text>
+</svg></div>
+<div class="sec"><h3>USED MOST THIS WEEK</h3><div class="ag">
+<div class="row"><span>Harness builder</span><span>31% of this week</span></div>
+<div class="row"><span>Chief of Staff</span><span>22% of this week</span></div>
+<div class="row"><span>Research</span><span>9% of this week</span></div></div></div>
+<div class="act"><button class="btn">Warn me at 25% left <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5l3 3 3-3"/></svg></button>
+<a class="btn">Open Claude Code usage <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 2H2v8h8V7M7 2h3v3M10 2L5.5 6.5"/></svg></a></div>
+</section>
+
+<section class="sc">
+<div class="top"><div><h2>Codex</h2><div class="plan">ChatGPT Pro</div><div class="meta">OpenAI account · read 4m ago</div></div>
+<span class="chip low"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1l4.5 8h-9z" fill="currentColor"/></svg>Low</span></div>
+<div class="lim"><div class="row"><span class="lab">5-hour session</span><span class="pct">85% left</span></div><div class="tr"><div class="fl" style="width:85%"></div></div><div class="rs">resets 23:55 · in 1h 25m</div></div>
+<div class="lim"><div class="row"><span class="lab">Weekly <span class="chip low"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1l4.5 8h-9z" fill="currentColor"/></svg>Low</span></span><span class="pct low">18% left</span></div><div class="tr"><div class="fl low" style="width:18%"></div></div><div class="rs">resets Tue 00:00 · in 3d 7h</div></div>
+<div class="cr"><div class="row"><span class="lab">Credits</span><span class="big">1,240 credits</span></div><div class="rs">of 2,000 · renews 1 Dec</div></div>
+<div class="sec"><h3>WEEKLY LIMIT USED PER DAY</h3>
+<svg viewBox="0 0 400 120" width="100%" role="img" aria-label="Bar chart">
+<line class="g" x1="36" x2="396" y1="16" y2="16"/><line class="g" x1="36" x2="396" y1="56" y2="56"/><line class="g" x1="36" x2="396" y1="96" y2="96"/>
+<text x="30" y="20" text-anchor="end">20%</text><text x="30" y="60" text-anchor="end">10%</text><text x="30" y="100" text-anchor="end">0%</text>
+<rect class="b" x="47.5" y="60" width="28" height="36" rx="3"/><rect class="b" x="98.5" y="32" width="28" height="64" rx="3"/><rect class="b" x="149.5" y="40" width="28" height="56" rx="3"/><rect class="b" x="200.5" y="48" width="28" height="48" rx="3"/><rect class="b" x="251.5" y="36" width="28" height="60" rx="3"/><rect class="b" x="302.5" y="52" width="28" height="44" rx="3"/><rect class="b" x="353.5" y="76" width="28" height="20" rx="3"/>
+<text x="367.5" y="71" text-anchor="middle" style="font-weight:700;fill:var(--text)">5%</text>
+<text x="61.5" y="113" text-anchor="middle">Sun</text><text x="112.5" y="113" text-anchor="middle">Mon</text><text x="163.5" y="113" text-anchor="middle">Tue</text><text x="214.5" y="113" text-anchor="middle">Wed</text><text x="265.5" y="113" text-anchor="middle">Thu</text><text x="316.5" y="113" text-anchor="middle">Fri</text><text x="367.5" y="113" text-anchor="middle">Today</text>
+</svg></div>
+<div class="sec"><h3>USED MOST THIS WEEK</h3><div class="ag">
+<div class="row"><span>Grok Bot</span><span>41% of this week</span></div>
+<div class="row"><span>Codex reviewer</span><span>28% of this week</span></div>
+<div class="row"><span>Tracker keeper</span><span>13% of this week</span></div></div></div>
+<div class="act"><button class="btn">Warn me at 25% left <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5l3 3 3-3"/></svg></button>
+<a class="btn">Open Codex usage <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 2H2v8h8V7M7 2h3v3M10 2L5.5 6.5"/></svg></a></div>
+</section>
+</div>
+
+<section class="add"><div><h2>Add a subscription</h2><p>Another Claude or OpenAI account, or a new provider when it is supported.</p></div>
+<button class="btn p">Connect</button></section>
+</div></div>
+</body></html>

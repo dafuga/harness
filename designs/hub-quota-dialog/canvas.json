@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubQuotaDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Quota dialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Quota dialog: phone"
+		}
+	]
+}
