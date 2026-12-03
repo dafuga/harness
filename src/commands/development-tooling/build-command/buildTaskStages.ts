@@ -111,7 +111,8 @@ async function prepare(run: TaskRun, scope: BuildPart[]) {
 		}
 		if (pending.length) await register(run, pending, started);
 		// Rows and tester are fixed here, before any worker starts; a resumed build keeps them.
-		build.judge ??= await ports.judge(plan, build.target);
+		// A build of selected parts is gated on them and on what they use, not on the whole page.
+		build.judge ??= await ports.judge(plan, { target: build.target, parts: build.selected });
 		build.reuse ??= await reusable(run);
 		await land(run, scope.filter(built));
 	} catch (error) {

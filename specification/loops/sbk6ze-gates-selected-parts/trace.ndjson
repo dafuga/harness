@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T22:47:34.800Z","name":"sbk6ze-gates-selected-parts","goal":"A build of selected parts is gated on those parts and what they use; a defect in another part is noted, not a refusal.","template":"bug-fix","templateLineage":["bug-fix"]}

@@ -91,6 +91,21 @@ describe('rows fixed with a look that was not read', () => {
 	});
 });
 
+describe('a build of selected parts', () => {
+	test('tells the contract stage its selection, and queues the selected part', async () => {
+		// Plan run-jx0Bhw: a defect in the Paused badge stopped a build of the Count badge alone.
+		const plan = buildPlanFixture();
+		const fake = fakePorts();
+		const asked: unknown[] = [];
+		fake.ports.judge = async (_plan, scope) => void asked.push(scope);
+		await runTaskBuild(receiptFixture(plan, { parts: 'Pill' }), plan, fake.ports, async () => {});
+		expect(asked).toEqual([
+			{ target: 'packages/hub/src/routes/lists/+page.svelte', parts: ['Pill'] }
+		]);
+		expect(fake.calls.filter((call) => call.startsWith('add '))).toHaveLength(1);
+	});
+});
+
 describe('wave runner infra retries', () => {
 	test('infra failures retry without spending either of the two part tries and record queuedMinutes', async () => {
 		let calls = 0;
