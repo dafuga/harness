@@ -1,9 +1,9 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { checkDesignPlan } from '../../src/commands/development-tooling/build-command/checkDesignPlan';
 import type { Receipt, Saved } from './build-plan-instance-checks.types';
+import { createTempDirectory } from './temporary';
 
 /** The shared parts the example board draws in several places: how often, and the size of the first one. */
 const repeated = [
@@ -58,7 +58,7 @@ async function checkSpreadRefused(run: string, saved: Saved, ids: (label: string
 }
 /** The scripted plan check refuses a shared part whose picture is most of the artboard; the page's own row is all of it. */
 async function checkOversizedRefused(run: string, { plan, table, visual }: Saved) {
-	const copy = await mkdtemp(join(tmpdir(), 'plan-oversized-'));
+	const copy = await createTempDirectory('plan-oversized-');
 	try {
 		await cp(run, copy, { recursive: true });
 		const pictures = plan.pictures.map((p) => ({ ...p }));
