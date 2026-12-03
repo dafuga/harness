@@ -13,10 +13,21 @@ import {
 	type ProposalInput
 } from './designPlanProposal';
 import { elementText } from './designCropCandidates';
+import type { Elements } from './designCropCandidates.types';
 import { settleSharedParts } from './settleSharedParts';
 import type { SharedPart } from './settleSharedParts.types';
 import { redrawnLayoutNameFault } from './layoutPlanFault';
-import type { PlannedLayout } from './layoutParts.types';
+import type { LayoutRole, PlannedLayout } from './layoutParts.types';
+const contentHoldingLayouts = new Set<LayoutRole>(['dialog-frame', 'app-shell']);
+function elementsOutsideLayouts(elements: Elements, layouts: PlannedLayout[]) {
+	const excluded = new Set(
+		layouts.filter((l) => !contentHoldingLayouts.has(l.layoutRole)).map((l) => l.elementId)
+	);
+	if (!excluded.size) return elements;
+	const hidden = new Set(excluded);
+	for (const el of elements) if (hidden.has(el.parent)) hidden.add(el.id);
+	return elements.filter((el) => !hidden.has(el.id));
+}
 const baseGuidance =
 	'Use plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.';
 function stageGuidance(layouts: PlannedLayout[]) {
@@ -44,7 +55,7 @@ function distinct(names: string[]) {
 			'Give distinct names for distinct parts. Rename: ' + [...new Set(twice)].join(', ')
 		);
 }
-function boardInventory(name: string, boards: BoardDesign[]) {
+function boardInventory(name: string, boards: BoardDesign[], primaryElements?: Elements) {
 	const alternates = boards
 		.slice(1)
 		.map((b) => ({ name: b.picture.name, elements: elementText(b.elements) }));
@@ -52,7 +63,7 @@ function boardInventory(name: string, boards: BoardDesign[]) {
 		'Approved primary design for ' +
 		name +
 		'\n' +
-		elementText(boards[0].elements) +
+		elementText(primaryElements ?? boards[0].elements) +
 		'\nAlternate approved designs (include only parts visible on the primary): ' +
 		JSON.stringify(alternates)
 	);
@@ -67,7 +78,12 @@ export async function runDesignStages(
 		name = input.name,
 		layouts = boards[0].layouts ?? [],
 		guidance = stageGuidance(layouts),
-		inventory = boardInventory(name, boards);
+		inventory = boardInventory(name, boards),
+		sectionInventory = boardInventory(
+			name,
+			boards,
+			elementsOutsideLayouts(boards[0].elements, layouts)
+		);
 	const data = await proposeDesignPlan(
 		session,
 		{
@@ -82,18 +98,16 @@ export async function runDesignStages(
 		},
 		(r) => distinct(r.data.map((x) => x.name))
 	);
+	const mainStep = layouts.length
+		? 'Step 2. Identify the main page-specific content sections. One section per contiguous group. Group repeated instances. Exclude the root, shared controls, and anything inside the shared layout components.'
+		: 'Step 2. Identify the main page-specific sections, including distinct sidebar sections. One section per contiguous group. Group repeated instances. Exclude the root and shared controls.';
 	const main = await proposeDesignPlan(
 		session,
 		{
 			stage: 'main',
 			schema: mainStage,
 			images: [],
-			prompt: [
-				'Step 2. Identify the main page-specific sections, including distinct sidebar sections. One section per contiguous group. Group repeated instances. Exclude the root and shared controls.',
-				guidance,
-				inventory,
-				JSON.stringify(data.data)
-			].join('\n')
+			prompt: [mainStep, guidance, sectionInventory, JSON.stringify(data.data)].join('\n')
 		},
 		(r) => {
 			const sectionNames = r.sections.map((x) => x.name);

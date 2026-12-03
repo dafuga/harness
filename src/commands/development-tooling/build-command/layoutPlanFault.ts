@@ -1,7 +1,10 @@
 // @harness-uid u_kw7hf3onif
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { CropRect } from './designCropCandidates.types';
+import { cropInside } from './designCropFacts';
 import type { LayoutRole } from './layoutParts.types';
+
+const containerRoles = new Set<LayoutRole>(['dialog-frame', 'app-shell']);
 
 const rolePatterns: [LayoutRole, RegExp][] = [
 	['sidebar', /\b(sidebar|side\s*bar|side\s*nav|navigation\s*rail|app\s*nav)\b/i],
@@ -65,23 +68,33 @@ function decisionFault(plan: CheckInput): string | undefined {
 
 function hitsLayout(
 	l: NonNullable<CheckInput['layout']>[number],
-	pBox: CropRect | undefined,
-	pIds: string[],
+	part: { box: CropRect | undefined; ids: string[]; isMain: boolean },
 	lBox: CropRect | undefined
 ) {
-	const sameEl = Boolean(l.elementId && pIds.length === 1 && pIds[0] === l.elementId);
-	return sameEl || Boolean(pBox && lBox && boxIou(pBox, lBox) >= 0.85);
+	const sameEl = Boolean(l.elementId && part.ids.length === 1 && part.ids[0] === l.elementId);
+	const sameBox = Boolean(part.box && lBox && boxIou(part.box, lBox) >= 0.85);
+	const insideChrome = Boolean(
+		part.isMain &&
+		!containerRoles.has(l.layoutRole) &&
+		part.box &&
+		lBox &&
+		cropInside(part.box, lBox)
+	);
+	return sameEl || sameBox || insideChrome;
 }
 
 function matchesLayoutBox(
-	part: { name?: string; image: string },
+	part: { name?: string; image: string; isMain: boolean },
 	layouts: NonNullable<CheckInput['layout']>,
 	picByFile: Map<string, CropRect>,
 	visByFile: Map<string, Visual>
 ): string | undefined {
-	const pBox = picByFile.get(part.image);
-	const pIds = visByFile.get(part.image)?.elementIds ?? [];
-	const hit = layouts.find((l) => hitsLayout(l, pBox, pIds, picByFile.get(l.image)));
+	const probe = {
+		box: picByFile.get(part.image),
+		ids: visByFile.get(part.image)?.elementIds ?? [],
+		isMain: part.isMain
+	};
+	const hit = layouts.find((l) => hitsLayout(l, probe, picByFile.get(l.image)));
 	if (!hit) return undefined;
 	return `Page redraws layout component ${hit.id} as "${part.name ?? part.image}": use the shared layout component instead.`;
 }
@@ -91,7 +104,11 @@ function overlapFault(plan: CheckInput, visual: Visual[]): string | undefined {
 	if (!layouts.length) return undefined;
 	const picByFile = new Map(plan.pictures.map((p) => [p.file, p]));
 	const visByFile = new Map(visual.map((v) => [v.image, v]));
-	for (const part of [...plan.main.slice(1), ...plan.shared]) {
+	const parts = [
+		...plan.main.slice(1).map((p) => ({ ...p, isMain: true })),
+		...plan.shared.map((p) => ({ ...p, isMain: false }))
+	];
+	for (const part of parts) {
 		const byName = part.name ? redrawnLayoutNameFault(part.name, layouts) : undefined;
 		const fault = byName ?? matchesLayoutBox(part, layouts, picByFile, visByFile);
 		if (fault) return fault;
