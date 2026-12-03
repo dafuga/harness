@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync }
 import { rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
 import type { PublishedPlan } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 
 const fixtures = resolve('test/commands/build-command/part-tester-fixtures');
@@ -86,3 +87,47 @@ export function partTesterWorkspace() {
 }
 
 export const fixtureFile = (path: string) => join(dirname(fixtures), 'part-tester-fixtures', path);
+
+/** Fix the real plan's rows in a workspace, as the build does before any worker starts. */
+export function fixRealRows(root: string) {
+	const { check, elements, run } = realPlanFiles();
+	const fixed = buildPartRows({ ...run, visual: check.visual, elements: elements as never });
+	writeFileSync(join(root, realPlanFolder, 'part-rows.json'), JSON.stringify(fixed));
+}
+
+/** Write a fixture part's props and give the arguments of its check on its plan part's real rows. */
+export function fixtureCheckArgv(
+	out: string,
+	[part, file, kind]: string[],
+	stem: string,
+	example: object
+) {
+	const props = join(out, `${stem}.props.json`);
+	mkdirSync(out, { recursive: true });
+	writeFileSync(props, JSON.stringify(example));
+	const target = `packages/hub/src/components/${file}`;
+	const rows = `${realPlanFolder}/part-rows.json`;
+	return [
+		...['--part', part, '--kind', kind, '--target', target, '--rows', rows],
+		...['--out', out, '--stem', stem, '--props', props]
+	];
+}
+
+const component = (part: string, file: string) => [part, `shared-primitives/${file}`, 'component'];
+
+/** Fixture parts of the Tracking card's settings: plan part, file and kind, and example props. */
+export const fixtureParts = {
+	settingsList: {
+		part: component('Settings list', 'SettingsList.svelte'),
+		props: {
+			rows: [
+				{ label: 'Show on Home', detail: 'Progress in the Lists card on Home', checked: true },
+				{ label: 'Reminder', detail: 'In Hub and on iPhone', value: 'Fri 4 Dec, 18:00' }
+			]
+		}
+	},
+	valuePair: {
+		part: component('Label and value pair', 'LabelAndValuePair.svelte'),
+		props: { label: 'Due', detail: 'On Reminders and the calendar', value: 'Sat 5 Dec, 10:00' }
+	}
+};

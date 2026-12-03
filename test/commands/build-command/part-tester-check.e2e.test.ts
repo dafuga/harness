@@ -1,14 +1,15 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import {
+	fixRealRows,
+	fixtureCheckArgv,
 	fixtureFile,
+	fixtureParts,
 	partTesterWorkspace,
-	realPlanFiles,
 	realPlanFolder
 } from './partTesterFixture';
 
@@ -26,16 +27,8 @@ const report = (stem: string) =>
 	JSON.parse(readFileSync(join(out, `${stem}.json`), 'utf8')) as PartReport;
 
 /** A fixture part judged on the real rows of its plan part, with the props given. */
-async function judged([part, file, kind]: string[], stem: string, example: object) {
-	const props = join(out, `${stem}.props.json`);
-	mkdirSync(out, { recursive: true });
-	writeFileSync(props, JSON.stringify(example));
-	const target = `packages/hub/src/components/${file}`;
-	const argv = ['--part', part, '--kind', kind, '--target', target, '--rows', rows];
-	const exit = await partTesterCheck(
-		[...argv, '--out', out, '--stem', stem, '--props', props],
-		workspace.root
-	);
+async function judged(part: string[], stem: string, example: object) {
+	const exit = await partTesterCheck(fixtureCheckArgv(out, part, stem, example), workspace.root);
 	const { failures, screenshots } = report(stem);
 	return { exit, failures, shots: screenshots.map((path) => path.split('/').at(-1)) };
 }
@@ -54,9 +47,7 @@ const cardFrame = (stem: string, wrong: Record<string, boolean> = {}) =>
 beforeAll(() => {
 	workspace = partTesterWorkspace();
 	out = join(workspace.root, '.cache/out');
-	const { check: crops, elements, run } = realPlanFiles();
-	const fixed = buildPartRows({ ...run, visual: crops.visual, elements: elements as never });
-	writeFileSync(join(workspace.root, rows), JSON.stringify(fixed));
+	fixRealRows(workspace.root);
 });
 afterAll(() => workspace?.remove());
 
@@ -70,9 +61,7 @@ describe('the shared tester run as a part task check', () => {
 	}, 120_000);
 
 	test('a section is pictured at both sizes; the phone is looked at, not judged', async () => {
-		const { check: crops, elements, run } = realPlanFiles();
-		const fixed = buildPartRows({ ...run, visual: crops.visual, elements: elements as never });
-		writeFileSync(join(workspace.root, rows), JSON.stringify(fixed));
+		fixRealRows(workspace.root);
 		expect(await check('--stem', 'section', '--kind', 'section')).toBe(0);
 		const seen = report('section');
 		expect(seen).toMatchObject({ verdict: 'pass', rows: 5, failures: [] });
@@ -201,4 +190,30 @@ describe('a part whose crop shows no text', () => {
 	test('a bar named only for assistive technology shows no text and passes', async () => {
 		expect(await progressBar('bar-plain')).toMatchObject({ exit: 0, failures: [] });
 	}, 120_000);
+});
+
+describe('rows the design draws side by side, or at the right end of the part', () => {
+	const beside = { check: 'beside', viewport: '1440x900' };
+	const oneLine = 'left of switch "Show on Home", on one line as the design has them';
+	const built = (name: keyof typeof fixtureParts, stem: string, wrong: object = {}) =>
+		judged(fixtureParts[name].part, stem, { ...fixtureParts[name].props, ...wrong });
+
+	test('a switch drawn under its label cannot pass: the design has them on one line', async () => {
+		// Run 113: Settings list drew the switch under "Show on Home"; every row was seen, so it passed.
+		const below = await built('settingsList', 'switch-below', { switchBelow: true });
+		expect(below.exit).toBe(1);
+		expect(below.failures).toMatchObject([
+			{ ...beside, row: 'e214|e216', expected: `"Show on Home" ${oneLine}` },
+			{ ...beside, row: 'e215|e216', expected: `"Progress in the Lists card on Home" ${oneLine}` }
+		]);
+		expect(await built('settingsList', 'switch-beside')).toMatchObject({ exit: 0, failures: [] });
+	}, 180_000);
+
+	test('a value that follows its label, short of the right end, cannot pass', async () => {
+		const near = await built('valuePair', 'value-near', { valueNear: true });
+		expect(near.exit).toBe(1);
+		const expected = '"Sat 5 Dec, 10:00" at the right end, as the design has it';
+		expect(near.failures).toMatchObject([{ ...beside, row: 'e221', expected }]);
+		expect(await built('valuePair', 'value-end')).toMatchObject({ exit: 0, failures: [] });
+	}, 180_000);
 });

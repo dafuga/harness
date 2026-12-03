@@ -37,11 +37,9 @@
 		{#each items as item (item.name)}
 			<li class="to-do-row">
 				<button type="button" aria-label={item.dragLabel}>⋮⋮</button>
+				<input type="checkbox" aria-label={item.name} />
 				<div class="to-do-body">
-					<label>
-						<input type="checkbox" />
-						<span>{item.name}</span>
-					</label>
+					<span>{item.name}</span>
 					{#if item.note}<span class="to-do-note">{item.note}</span>{/if}
 				</div>
 				{#if item.badge}<span>{item.badge}</span>{/if}

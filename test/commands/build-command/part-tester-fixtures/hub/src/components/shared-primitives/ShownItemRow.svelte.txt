@@ -26,11 +26,9 @@
 
 <div class="item-row">
 	<button type="button" class="drag-handle" aria-label={dragLabel}>⋮⋮</button>
+	<input type="checkbox" aria-label={name} {checked} />
 	<div class="item-body">
-		<label class="item-name">
-			<input type="checkbox" {checked} />
-			<span>{name}</span>
-		</label>
+		<span class="item-name">{name}</span>
 		<span class="item-note">{note}</span>
 	</div>
 	<span class="new-badge">{newLabel}</span>
