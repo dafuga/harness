@@ -86,6 +86,13 @@ test('unitIdentity prefixes named workspaces and skips tests and unknown files',
 	);
 	expect(unitIdentity('test/services/analytics.test.ts')).toBeUndefined();
 	expect(unitIdentity('README.md')).toBeUndefined();
+	for (const file of ['HubAccountChecks.swift', 'Support.swift']) {
+		expect(unitIdentity(`ios/Checks/Native/${file}`, 'desktop')?.id).toBe(
+			'desktop.script.check-ios-native'
+		);
+	}
+	expect(unitIdentity('ios/Checks/Native/fixture.json', 'desktop')).toBeUndefined();
+	expect(unitIdentity('ios/Checks/Native/Support.swift', 'reports')).toBeUndefined();
 });
 
 /** Classify representative visual, support, service and route paths without filesystem I/O. */
