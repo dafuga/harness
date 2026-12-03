@@ -29,16 +29,15 @@ const ports: TrackerHostInstallPorts = {
 export class TrackerServiceCommand {
 	run(args: string[]): number {
 		const input = parseServiceArgs(args);
-		if (!input) {
-			console.error(usage);
-			return 2;
-		}
-		if (isTrackerWorkerClient(input.install)) {
-			console.error(trackerWorkerClientRefusal);
-			return 2;
-		}
+		if (!input) return invalidServiceArgs();
 		try {
-			const service = new TrackerHostInstallService(input.install, ports);
+			const install = installInput(input.values);
+			if (!install) return invalidServiceArgs();
+			if (isTrackerWorkerClient(install)) {
+				console.error(trackerWorkerClientRefusal);
+				return 2;
+			}
+			const service = new TrackerHostInstallService(install, ports);
 			const kind = TrackerHostInstallService.detect(process.platform, ports);
 			const lines =
 				input.action === 'print'
@@ -61,11 +60,15 @@ function parseServiceArgs(args: string[]) {
 			options: { config: { type: 'string' }, executable: { type: 'string' } }
 		});
 		const action = serviceAction(positionals);
-		const install = action && installInput(values);
-		return action && install ? { action, install } : null;
+		return action ? { action, values } : null;
 	} catch {
 		return null;
 	}
+}
+
+function invalidServiceArgs(): number {
+	console.error(usage);
+	return 2;
 }
 
 function serviceAction([action, ...extra]: string[]): 'print' | 'install' | 'uninstall' | null {

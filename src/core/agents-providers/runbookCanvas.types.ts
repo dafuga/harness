@@ -8,6 +8,7 @@ export interface RunbookSource {
 export interface RunbookCanvasState {
 	canvasId: string;
 	digest: string;
+	pendingShare?: true;
 }
 
 export interface RunbookCanvasPorts {
