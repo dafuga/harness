@@ -22,7 +22,7 @@
 			"scripts/shared-checks/checkLease.ts",
 			"scripts/shared-checks/checkPlanning.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
-			"scripts/shared-checks/checkPrimaryShard.ts",
+			"scripts/shared-checks/checkPrimaryUnit.ts",
 			"scripts/shared-checks/checkProof.ts",
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
@@ -70,8 +70,8 @@
 			"installCheckChromium",
 			"checkPlan",
 			"runUnitAcrossHosts",
-			"runSplitUnitCheck",
-			"primaryShardBootstrap",
+			"runPreferredUnitCheck",
+			"primaryUnitBootstrap",
 			"existingProof",
 			"refreshSharedProof",
 			"sharedCheckHome",
@@ -99,7 +99,6 @@
 			"unitTestCommand",
 			"isRootUnitCheck",
 			"unitWorkerArguments",
-			"unitShard",
 			"preferredUnitWorkers",
 			"unitWorkerBudget",
 			"workCheckQueue",
@@ -392,31 +391,28 @@
 				"required": true
 			},
 			{
-				"name": "runSplitUnitCheck.check",
+				"name": "runPreferredUnitCheck.check",
 				"type": "SharedCheck",
-				"required": true
+				"required": true,
+				"description": "Root unit check selected by the shared verification plan."
 			},
 			{
-				"name": "runSplitUnitCheck.signal",
+				"name": "runPreferredUnitCheck.signal",
 				"type": "AbortSignal",
-				"required": true
+				"required": true,
+				"description": "Shared check cancellation signal, checked again before falling back to the local runner."
 			},
 			{
-				"name": "runSplitUnitCheck.runners",
+				"name": "runPreferredUnitCheck.runners",
 				"type": "{ local: (check: SharedCheck) => Promise<IsolatedResult>; primary: () => Promise<IsolatedResult>; }",
-				"required": true
+				"required": true,
+				"description": "Primary exact-SHA runner and local runner for the same whole unit check."
 			},
 			{
-				"name": "primaryShardBootstrap.commit",
-				"type": "string",
+				"name": "primaryUnitBootstrap.candidate",
+				"type": "CandidateTree",
 				"required": true,
-				"description": "Commit of the exact release candidate assigned to the primary Mac."
-			},
-			{
-				"name": "primaryShardBootstrap.tree",
-				"type": "string",
-				"required": true,
-				"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
+				"description": "Trusted release candidate commit and tree to verify before creating a disposable worktree on the primary Mac."
 			},
 			{
 				"name": "existingProof.cache",
@@ -581,16 +577,6 @@
 			{
 				"name": "unitWorkerArguments.workers",
 				"type": "number",
-				"required": true
-			},
-			{
-				"name": "unitShard.check",
-				"type": "SharedCheck",
-				"required": true
-			},
-			{
-				"name": "unitShard.index",
-				"type": "1 | 2",
 				"required": true
 			},
 			{
@@ -1333,57 +1319,62 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "runSplitUnitCheck",
+				"name": "runPreferredUnitCheck",
 				"inputs": [
 					{
-						"name": "runSplitUnitCheck.check",
+						"name": "runPreferredUnitCheck.check",
 						"type": "SharedCheck",
-						"required": true
+						"required": true,
+						"description": "Root unit check selected by the shared verification plan."
 					},
 					{
-						"name": "runSplitUnitCheck.signal",
+						"name": "runPreferredUnitCheck.signal",
 						"type": "AbortSignal",
-						"required": true
+						"required": true,
+						"description": "Shared check cancellation signal, checked again before falling back to the local runner."
 					},
 					{
-						"name": "runSplitUnitCheck.runners",
+						"name": "runPreferredUnitCheck.runners",
 						"type": "{ local: (check: SharedCheck) => Promise<IsolatedResult>; primary: () => Promise<IsolatedResult>; }",
-						"required": true
+						"required": true,
+						"description": "Primary exact-SHA runner and local runner for the same whole unit check."
 					}
 				],
 				"outputs": [
 					{
-						"name": "runSplitUnitCheck",
-						"type": "Promise<IsolatedResult & { shardLogs?: string[] }>"
+						"name": "runPreferredUnitCheck",
+						"type": "Promise<IsolatedResult & { shardLogs?: string[] }>",
+						"description": "Observation and logs from a conclusive primary run, or from running the entire check locally when the primary cannot admit it."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Local check or cancellation error",
+						"type": "thrown",
+						"description": "A local runner rejection or an aborted signal is propagated to the shared check."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
-				"name": "primaryShardBootstrap",
+				"name": "primaryUnitBootstrap",
 				"inputs": [
 					{
-						"name": "primaryShardBootstrap.commit",
-						"type": "string",
+						"name": "primaryUnitBootstrap.candidate",
+						"type": "CandidateTree",
 						"required": true,
-						"description": "Commit of the exact release candidate assigned to the primary Mac."
-					},
-					{
-						"name": "primaryShardBootstrap.tree",
-						"type": "string",
-						"required": true,
-						"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
+						"description": "Trusted release candidate commit and tree to verify before creating a disposable worktree on the primary Mac."
 					}
 				],
 				"outputs": [
 					{
-						"name": "primaryShardBootstrap",
-						"type": "string"
+						"name": "primaryUnitBootstrap",
+						"type": "string",
+						"description": "Remote shell program for verifying and testing the candidate, or an immediate unavailable exit for invalid commit or tree identifiers."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "existingProof",
@@ -1839,29 +1830,6 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
-			},
-			{
-				"name": "unitShard",
-				"inputs": [
-					{
-						"name": "unitShard.check",
-						"type": "SharedCheck",
-						"required": true
-					},
-					{
-						"name": "unitShard.index",
-						"type": "1 | 2",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "unitShard",
-						"type": "SharedCheck"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
 			},
 			{
 				"name": "preferredUnitWorkers",

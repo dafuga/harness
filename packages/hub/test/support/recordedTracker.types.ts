@@ -41,6 +41,11 @@ export interface RecordedTracker {
 		status: string;
 		remote_runs?: number;
 		reasons?: string[];
+		concurrency?: {
+			sessions: { current: number; target: number };
+			checks: { current: number; target: number };
+			reason?: string;
+		};
 		remote_run_refs?: { node: string; id: number }[];
 		cores?: number;
 		load?: number[];

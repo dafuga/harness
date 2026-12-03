@@ -77,7 +77,12 @@ function planTrackerExplicitLaunch(
 	);
 	if (plan.fields.auto === item.auto) return { itemId: item.id, fields: null };
 	const modelLabel = model ? ` (model ${model})` : '';
-	plan.fields['note+'] = `auto-launch requested on ${plan.fields.launch_target}${modelLabel}`;
+	plan.fields['note+'] = [
+		`auto-launch requested on ${plan.fields.launch_target}${modelLabel}`,
+		plan.fields['note+']
+	]
+		.filter(Boolean)
+		.join('\n');
 	if (reset)
 		Object.assign(
 			plan.fields,

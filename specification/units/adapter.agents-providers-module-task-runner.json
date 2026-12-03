@@ -1613,6 +1613,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.execution-runtimes-host-concurrency-service-with-module-model-turn",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
