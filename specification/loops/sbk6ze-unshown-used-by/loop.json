@@ -2,7 +2,7 @@
 	"name": "sbk6ze-unshown-used-by",
 	"goal": "A used-by the design tree disproves is not asked of the part: no --uses, no Composes line, named on the task row",
 	"createdAt": "2026-12-03T05:21:09.078Z",
-	"updatedAt": "2026-12-03T05:21:09.078Z",
+	"updatedAt": "2026-12-03T05:34:49.018Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T05:32:28.468Z",
+			"evidence": "Plan run-Nbcfil names To do list in Text action button's used by; the design draws no link there, so check 'compose' failed 4 rounds in run 112 and the build blocked."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T05:32:57.445Z",
+			"evidence": "build-task-input.test.ts and build-judge.e2e.test.ts asserted --uses for every planned child and never compared a used-by with the design tree."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T05:33:32.841Z",
+			"evidence": "At e180f156f: expected [ 'bun', 'run', ...(19) ] to not include '--uses' (3 of 11 failed)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T05:34:13.457Z",
+			"evidence": "9afe39de9: buildPartUses.ts leaves a child the design does not draw out of --uses and Composes and reports it."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T05:34:49.018Z",
+			"evidence": "At 9afe39de9 the same unchanged tests pass; test/commands/build-command 14 files, 113 of 113 on the merged branch."
 		},
 		{
 			"id": "siblings",
