@@ -3109,6 +3109,14 @@
             "result": "pass",
             "costUsd": 0.10674872000000002,
             "minutes": 12.949108329849999
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge bf2f74b42313e85fe230e33c8ef7b1ce242dd8685cac7da71df48a6db37c84c7: 21 rows seen; look not judged on 11 of this part's design elements (e82, e83, e96, e97, e111, e125, and 5 more)",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 1.3749999925494194e-7
           }
         ],
         "module": "hub.component.shared-primitives-reminder-list",
