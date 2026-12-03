@@ -26,6 +26,8 @@ export interface BuildOptions {
 	reference?: string[];
 	style?: string[];
 	content?: string[];
+	/** One change to draw on the approved design, in words. */
+	change?: string;
 	model?: string;
 }
 
