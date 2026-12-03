@@ -193,6 +193,9 @@ export async function checkSeparatePieces(file: (name: string) => string) {
 	// So small a crop reaches the reviewer enlarged by a stated whole number; the saved crop above stays exact.
 	const shown = { size: [480, 64], enlarged: 8, told: true };
 	expect.soft(await reviewPicture(file, 'Send progress bar')).toEqual(shown);
+	// A crop of fine detail reaches the reviewer at its design size, not shrunk to an even share of the call's bytes.
+	const detailed = await cropSize(file, visual, 'Detailed card');
+	expect.soft((await reviewPicture(file, 'Detailed card')).size).toEqual(detailed);
 	// A card that hides its own overflow is cut whole first try: what the design clips is no crop fault.
 	const refused: string = (await read('step-elements-0-1.json')).validation;
 	expect.soft(refused).not.toContain('Trimmed card slices through');
