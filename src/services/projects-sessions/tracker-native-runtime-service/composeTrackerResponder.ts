@@ -40,6 +40,7 @@ export function composeTrackerResponder(
 			claimAreas: trackerAreaAuthority(store)
 		}),
 		outgoingDrafts: runtime.outgoingDrafts.service,
+		agentChannelManagement: runtime.outgoingDrafts.management,
 		machines:
 			syncResponder.machines &&
 			trackerHubMachines(syncResponder.machines, runs, options, { machines, scheduler }),
