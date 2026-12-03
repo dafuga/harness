@@ -96,7 +96,7 @@ export async function referencePrompt(
 			'Measured on the picture of this layout, its largest flat colours by share of its area: ' +
 				fills.join('; ') +
 				'. Give each surface exactly the colour it has there; where a project token has another value, the picture wins.',
-		'Draw every icon as an inline SVG shape, never as an empty box. Leave at least 6px between a chip or badge and the text beside it.',
+		'Draw every icon as an inline SVG shape, never as an empty box. Leave at least 6px between a chip or badge and the text beside it. Lay rows out in normal flow or flex, never at fixed top offsets or heights, so no text is drawn over another or cut off.',
 		'The artboard is one complete HTML document with <meta name="artboard-size" content="' +
 			box +
 			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',

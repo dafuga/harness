@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
 import type { ChipLabel, ChipNeighbours } from './designReferenceDefects.types';
+import { coveredTexts } from './designReferenceOverlaps';
 
 const fewBoxes = 3;
 
@@ -153,11 +154,22 @@ export async function defectFailure(page: Page): Promise<string | undefined> {
 	if (boxes >= fewBoxes)
 		return boxes + ' empty boxes stand where icons belong: draw each icon as an inline SVG shape.';
 	const pair = touchingPair(await chipNeighbours(page));
-	return pair
+	if (pair)
+		return (
+			'"' +
+			pair[0] +
+			'" touches "' +
+			pair[1] +
+			'"' +
+			': leave at least 6px between a chip and the text beside it.'
+		);
+	const [covered] = await coveredTexts(page);
+	return covered
 		? '"' +
-				pair[0] +
-				'" touches "' +
-				pair[1] +
-				'": leave at least 6px between a chip and the text beside it.'
+				covered[0] +
+				'" lies under "' +
+				covered[1] +
+				'"' +
+				': give each text its own space, and no box a fixed height or offset its text outgrows.'
 		: undefined;
 }
