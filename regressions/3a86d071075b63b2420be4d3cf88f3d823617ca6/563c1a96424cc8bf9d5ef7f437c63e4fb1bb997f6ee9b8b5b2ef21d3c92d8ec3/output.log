@@ -1,0 +1,36 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-pixel/harness-snapshot-BDiKlq/source
+
+stdout | test/commands/build-command/part-tester-layout-use.e2e.test.ts > a page that must use a shared layout part > a page that imports and renders the shared sidebar, and draws no other, passes
+PART TESTER PASS: Proof shell (8 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 800x600, 0 are not seen there.
+note: picture not judged: no design crop shell-shared.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-layout-use.e2e.test.ts > a page that must use a shared layout part > a page that draws the sidebar itself fails: by its source and by what it renders
+PART TESTER FAIL: Proof shell (2 failed checks on 8 rows)
+- packages/hub/src/components/shared-primitives/ProofSidebar.svelte [compose 800x600] expected: the shared layout component ProofSidebar.svelte draws Proof sidebar, once: every page uses the same one and none draws a copy of it; seen: 6 of 6 rows of Proof sidebar are drawn outside the shared component: "Home" in <a.own-link> ...
+- packages/hub/src/components/shared-primitives/ProofSidebar.svelte [compose source] expected: the shared layout component ProofSidebar.svelte is imported and rendered: every page uses the same one and none draws its own; seen: no import of it: drawn again inline or left out
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 800x600, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop shell-redrawn.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-layout-use.e2e.test.ts > a page that must use a shared layout part > a page that uses the shared sidebar and draws a copy of it beside it fails too
+PART TESTER FAIL: Proof shell (2 failed checks on 8 rows)
+- packages/hub/src/components/shared-primitives/ProofSidebar.svelte [compose 800x600] expected: the shared layout component ProofSidebar.svelte draws Proof sidebar, once: every page uses the same one and none draws a copy of it; seen: 6 of 6 rows of Proof sidebar are drawn outside the shared component: "Home" in <a.own-link> ...
+- packages/hub/src/components/planning-collaboration/ProofShell.svelte [phone 390x844] expected: no sideways scroll at 390px wide; seen: the page is 424px wide: "HomeTasksAgents" ends at x 424
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 800x600, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop shell-copied.png beside the rows.
+
+ ✓ test/commands/build-command/part-tester-layout-use.e2e.test.ts (3 tests) 3865ms
+   ✓ a page that must use a shared layout part > a page that imports and renders the shared sidebar, and draws no other, passes  1642ms
+   ✓ a page that must use a shared layout part > a page that draws the sidebar itself fails: by its source and by what it renders  976ms
+   ✓ a page that must use a shared layout part > a page that uses the shared sidebar and draws a copy of it beside it fails too  901ms
+ ✓ test/commands/build-command/build-layout-use.test.ts (2 tests) 30ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  23:15:19
+   Duration  14.20s (transform 824ms, setup 418ms, collect 2.23s, tests 3.90s, environment 0ms, prepare 133ms)
+
