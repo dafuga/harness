@@ -2,7 +2,7 @@
 	"name": "sbk6ze-build-change",
 	"goal": "harness build page edits an existing page through edit tasks: existing and user tests read-only and run, compat cause, landing and receipt",
 	"createdAt": "2026-12-03T12:00:15.667Z",
-	"updatedAt": "2026-12-03T12:00:15.667Z",
+	"updatedAt": "2026-12-03T12:29:35.051Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -12,17 +12,23 @@
 		{
 			"id": "spec",
 			"title": "Confirm scope, success criteria, constraints, and proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:27:37.483Z",
+			"evidence": "Approved spec PR #797 (a7956544c) section 3, milestone 3: edit tasks, existing and user tests read-only and run, compat cause, landing, receipt. M1 and M2 belong to ex5yh1 and bwstjg; the plan row fields are consumed through fixtures."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:28:50.675Z",
+			"evidence": "Fix commit 0e2ee2bca: buildChangeParts, buildChangeBrief, buildChangeCheck, buildChangeLookup, change-check/changeCheckEntry and propCompat; edit tasks wired into order, input, brief, stages, schema, ports and the MOCK runner."
 		},
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:29:35.051Z",
+			"evidence": "Red 2cee3dead: 6 of 10 fail (expected 'built' to be 'build-blocked'); green 0e2ee2bca: 10 of 10 on the same two files. 6fa4a1b50 adds 11 unit cases for the change check, prop compatibility and MOCK edits."
 		},
 		{
 			"id": "verify",
