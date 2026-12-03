@@ -6,7 +6,7 @@ import {
 	trackerStageSchema
 } from '../../../../../../src/utils/projects-sessions/trackerPlanning';
 import { trackerUpcomingReminder } from '../../../../../../src/utils/projects-sessions/trackerUpcomingReminder';
-import { isTrackerParked } from '../../../../../../src/utils/projects-sessions/trackerBlockedState';
+import { isTrackerParked } from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel';
 import { trackerPersonalAgent } from '../../../../../../src/utils/projects-sessions/trackerUnattendedHold';
 import { trackerStructuredAsk } from '../../../../../../src/utils/projects-sessions/trackerStructuredAsk';
 import { sanitizeTrackerText } from '../../../../../../src/utils/projects-sessions/sanitizeTrackerText';

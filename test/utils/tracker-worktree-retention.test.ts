@@ -3,8 +3,8 @@ import { expect } from '../verificationExpect';
 import {
 	recreatableIgnoredPath,
 	trackerWorktreeHold
-} from '../../src/utils/projects-sessions/trackerWorktreeRetention';
-import type { TrackerWorktreeItem } from '../../src/utils/projects-sessions/trackerWorktreeRetention.types';
+} from '../../src/utils/projects-sessions/trackerWorktreeHold';
+import type { TrackerWorktreeItem } from '../../src/utils/projects-sessions/trackerWorktreeHold.types';
 
 const hour = 3_600_000;
 const ended = Date.parse('2026-07-01T10:00:00Z');

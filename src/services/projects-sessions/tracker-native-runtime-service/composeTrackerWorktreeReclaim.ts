@@ -9,7 +9,7 @@ import type { TrackerRemoteCache } from '../../../adapters/projects-sessions/tra
 import { controlledTrackerExecutable } from '../../../adapters/projects-sessions/tracker-host-process-adapter/trackerHostCommand';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
-import { trackerWorktreeHold } from '../../../utils/projects-sessions/trackerWorktreeRetention';
+import { trackerWorktreeHold } from '../../../utils/projects-sessions/trackerWorktreeHold';
 import { attemptKey } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';

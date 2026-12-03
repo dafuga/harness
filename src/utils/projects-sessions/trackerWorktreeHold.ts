@@ -1,5 +1,5 @@
 // @harness-uid u_5kqddsyad7
-import type { TrackerWorktreeAttempt, TrackerWorktreeItem } from './trackerWorktreeRetention.types';
+import type { TrackerWorktreeAttempt, TrackerWorktreeItem } from './trackerWorktreeHold.types';
 
 const hour = 3_600_000;
 

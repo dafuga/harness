@@ -26,7 +26,7 @@ import { isIncludedItem, sanitizeText } from './projectOverviewPrivacy';
 import {
 	isBlockedOnDaniel,
 	isTrackerParked
-} from '../../../../../../src/utils/projects-sessions/trackerBlockedState';
+} from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel';
 import { trackerStructuredAsk } from '../../../../../../src/utils/projects-sessions/trackerStructuredAsk';
 
 const STATE_RANK: Record<ProjectState, number> = {

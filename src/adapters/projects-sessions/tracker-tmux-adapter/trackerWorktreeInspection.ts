@@ -1,7 +1,7 @@
 // @harness-uid u_pxxv6wmbyf
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { recreatableIgnoredPath } from '../../../utils/projects-sessions/trackerWorktreeRetention';
+import { recreatableIgnoredPath } from '../../../utils/projects-sessions/trackerWorktreeHold';
 import { readTrackerWorktreeGit } from './trackerWorktreeGit';
 import { trackerWorktreePublished } from './trackerWorktreePublication';
 import type { TrackerRemoteCache } from './trackerWorktreeReclaim.types';

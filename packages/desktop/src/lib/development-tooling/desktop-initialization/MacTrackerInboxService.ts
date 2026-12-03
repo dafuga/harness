@@ -1,6 +1,6 @@
 // @harness-uid u_dpbqtddngd
 import type { TrackerItem } from '../../../../../../src/repositories/projects-sessions/TrackerItemReadRepository.types';
-import { isTrackerParked } from '../../../../../../src/utils/projects-sessions/trackerBlockedState';
+import { isTrackerParked } from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel';
 import type {
 	ConfirmedWrite,
 	InboxDetail,
