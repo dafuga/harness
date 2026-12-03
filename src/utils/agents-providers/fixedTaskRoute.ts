@@ -1,6 +1,7 @@
 // @harness-uid u_gs5pnxnxt4
 import { projectOf } from './classifyTrackerTask';
 import type { TrackerModelItem, TrackerTaskType } from './classifyTrackerTask.types';
+import { designRouteChoice } from './designTaskRoute';
 import { parseTrackerModelSpec } from './parseTrackerModelSpec';
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
@@ -32,9 +33,15 @@ export function fixedTaskRoute(
 	table: TrackerTaskTable = {}
 ): ClaudeRoute | undefined {
 	if (type === 'deploy') return deployRoute(item, ladder, table);
-	if (type !== 'coordinator' && type !== 'design') return undefined;
-	const builtIn = { coordinator: 'opus:high', design: 'fable:high' }[type];
-	return routeFrom(table[type] ?? builtIn, ladder, type);
+	if (type === 'design') return designRoute(item, ladder, table);
+	if (type !== 'coordinator') return undefined;
+	return routeFrom(table.coordinator ?? 'opus:high', ladder, type);
+}
+
+function designRoute(item: TrackerModelItem, ladder: TrackerModelRung[], table: TrackerTaskTable) {
+	const choice = designRouteChoice(item, table);
+	const retry = choice.retry.map((spec) => parseUnpinned(spec, ladder));
+	return routeFrom(choice.spec, ladder, choice.label, retry);
 }
 
 // BuildFlexity deploys stay on one model; other projects' deploys retry on Opus.
@@ -47,7 +54,7 @@ function deployRoute(item: TrackerModelItem, ladder: TrackerModelRung[], table: 
 function routeFrom(
 	spec: string,
 	ladder: TrackerModelRung[],
-	type: TrackerTaskType,
+	type: string,
 	retry: TrackerModelRung[] = []
 ) {
 	const first = parseUnpinned(spec, ladder);

@@ -3,6 +3,7 @@ import { InvalidArgumentError, type Command } from 'commander';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { trackerStage } from '../../../utils/projects-sessions/trackerPlanning';
 import { listDesigns } from './listDesigns';
+import { registerDesignDeliver } from './registerDesignDeliver';
 import { renderDesign } from './renderDesign';
 
 /** `list`, `render` and `attach`: reading a canvas, proving it and showing it on a plan. */
@@ -43,6 +44,7 @@ export function registerDesignOutput(design: Command): void {
 			});
 			console.log(`Attached ${canvas} to ${options.item} (${artifact.pages?.length} pages).`);
 		});
+	registerDesignDeliver(design);
 }
 
 function themeOption(value: string): string {
