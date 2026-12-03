@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { expect } from 'vitest';
 import { join } from 'node:path';
 import { trackerManagedHostLauncher } from '../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
@@ -15,7 +15,13 @@ export function inPlaceLaunch(root: string, options: { git?: string } = {}) {
 	const source = options.git ?? join(root, 'plain-project');
 	mkdirSync(source, { recursive: true });
 	const launcher = trackerManagedHostLauncher(config, {
-		client: { node, role: 'hub', apiPort: 49281, syncPort: 49282, writeGuestAuth: () => {} },
+		client: {
+			node,
+			role: 'hub',
+			apiPort: 49281,
+			syncPort: 49282,
+			writeGuestAuth: ({ path }) => writeFileSync(path, 'synthetic signer fixture', { mode: 0o600 })
+		},
 		platform: 'darwin'
 	});
 	const input = {
