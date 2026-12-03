@@ -130,6 +130,21 @@ describe('what the decision is told apart from', () => {
 	});
 });
 
+describe('what a field shows', () => {
+	test('the value a checkbox, radio or slider holds is not a text a person sees', async () => {
+		// A native checkbox holds the value "on": the no-text check read it as a caption.
+		const on = { kind: 'text', value: 'on' };
+		for (const type of ['checkbox', 'radio'])
+			expect(await sight(`<input type="${type}" aria-label="Oat milk" />`, on)).toMatchObject({
+				ok: false,
+				seen: 'not in the page'
+			});
+		const half = await sight('<input type="range" value="50" />', { kind: 'text', value: '50' });
+		expect(half.ok).toBe(false);
+		expect((await sight('<input value="on" />', on)).ok).toBe(true);
+	});
+});
+
 describe('controls by role and accessible name', () => {
 	const checkbox = { kind: 'control', role: 'checkbox', value: 'Oat milk' };
 
