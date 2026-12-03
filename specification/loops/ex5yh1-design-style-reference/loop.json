@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-style-reference",
 	"goal": "harness design page takes its look from approved style pictures and only its content from the old screen, instead of redrawing the picture it is given",
 	"createdAt": "2026-12-03T10:27:23.558Z",
-	"updatedAt": "2026-12-03T10:27:23.558Z",
+	"updatedAt": "2026-12-03T11:05:00.742Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:01:55.026Z",
+			"evidence": "harness design page --reference tells the model 'Match them closely' and fails a drawing whose fills differ per region from that picture, so an old screen given as the picture is redrawn as it is. Expected: approved pictures set the look only (--style), the old screen gives the content only (--content), and the check scores palette match and content shown."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:02:42.134Z",
+			"evidence": "test/design-references.test.ts only gave a page its own pictures: the fake model was never shown a style picture of another screen with an old screen as content, no case had the old look differ from the approved one, and every assertion measured likeness to the given picture. Reusable change: an old-look picture, a saved approved design and an inventory answer in the shared fixture, with a QuotaDialog case."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:03:12.906Z",
+			"evidence": "8a773c6bf: bun x vitest run test/design-references.test.ts fails 3 of 7 with error: unknown option '--style' and expected 'error: unknown option --style' to contain '--style needs --content' (loop record red)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:04:24.267Z",
+			"evidence": "722487601 adds --style (look only: PNGs or saved approved pages, default every design in designs/pages) and --content (old screenshots or source read once into a text inventory); the drawing model never gets the old picture; the check scores palette match and inventory texts shown."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:05:00.742Z",
+			"evidence": "722487601: same unchanged test passes 7/7 (loop record green)."
 		},
 		{
 			"id": "siblings",
