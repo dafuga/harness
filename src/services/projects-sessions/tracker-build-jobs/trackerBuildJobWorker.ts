@@ -35,11 +35,20 @@ async function tickJob(
 	if (!job) return;
 	const lease = new AbortController();
 	const lifetime = AbortSignal.any([signal, lease.signal]);
-	const heartbeats = renewWhileRunning(exchange, job.token, lifetime).catch((error) =>
+	let runningIn: string | undefined;
+	let publishing: Promise<void> | undefined;
+	const checkpoint = () => {
+		if (runningIn) publishing = runner.checkpoint?.(job, runningIn, lifetime);
+		return publishing;
+	};
+	const heartbeats = renewWhileRunning(exchange, job.token, lifetime, checkpoint).catch((error) =>
 		lease.abort(error)
 	);
 	try {
-		const outcome = await runJob(job, runner, lifetime);
+		const outcome = await runJob(job, runner, lifetime, async (cwd) => {
+			runningIn = cwd;
+			if (!cwd) await publishing?.catch(() => undefined);
+		});
 		lifetime.throwIfAborted();
 		receipt.parse(await exchange({ action: 'finish', token: job.token, outcome }, signal));
 	} finally {
@@ -51,16 +60,23 @@ async function tickJob(
 async function renewWhileRunning(
 	exchange: TrackerBuildJobExchange,
 	token: string,
-	signal: AbortSignal
+	signal: AbortSignal,
+	checkpoint: () => unknown
 ) {
 	while (!signal.aborted) {
 		await delay(trackerBuildJobLeaseMs / 3, undefined, { signal });
 		const renewed = receipt.parse(await exchange({ action: 'renew', token }, signal));
 		if (!renewed.accepted) throw new Error('Tracker job lease expired');
+		await checkpoint();
 	}
 }
 
-async function runJob(job: TrackerBuildJob, runner: TrackerBuildJobRunner, signal: AbortSignal) {
+async function runJob(
+	job: TrackerBuildJob,
+	runner: TrackerBuildJobRunner,
+	signal: AbortSignal,
+	setCheckout: (cwd: string | undefined) => Promise<void>
+) {
 	const checkout = await runner.prepare(job, signal).catch(() => undefined);
 	signal.throwIfAborted();
 	if (!checkout) return { error: 'the project folder is unavailable' } as const;
@@ -72,6 +88,7 @@ async function runJob(job: TrackerBuildJob, runner: TrackerBuildJobRunner, signa
 		if (!command || (runner.available && !(await runner.available(job, cwd, signal))))
 			return { error: 'step not available on this CLI' } as const;
 		signal.throwIfAborted();
+		await setCheckout(cwd);
 		const output = await runner.run(command, cwd, signal);
 		signal.throwIfAborted();
 		return { artifact: await runner.publish(job, output, cwd, signal) };
@@ -79,6 +96,7 @@ async function runJob(job: TrackerBuildJob, runner: TrackerBuildJobRunner, signa
 		signal.throwIfAborted();
 		return { error: 'the command failed' } as const;
 	} finally {
+		await setCheckout(undefined);
 		await checkout.close?.();
 	}
 }
@@ -96,4 +114,5 @@ function argv(job: TrackerBuildJob, resume: boolean): string[] | undefined {
 				? ['design', 'page', job.page, '--change', job.feedback, '--json']
 				: undefined;
 	}
+	return undefined;
 }

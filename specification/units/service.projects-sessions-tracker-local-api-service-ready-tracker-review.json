@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/services/projects-sessions/tracker-local-api-service/readyTrackerReview.ts"],
-		"symbols": ["readyTrackerReview"]
+		"symbols": ["readyTrackerReview", "trackerReviewQuestion"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -31,6 +31,18 @@
 				"type": "string | null",
 				"required": true,
 				"description": "The validated, encoded artifact, or null when the artifact is cleared."
+			},
+			{
+				"name": "trackerReviewQuestion.kind",
+				"type": "'design' | 'plan'",
+				"required": true,
+				"description": "The stage being reviewed, design or plan."
+			},
+			{
+				"name": "trackerReviewQuestion.artifact",
+				"type": "string",
+				"required": true,
+				"description": "Exact encoded artifact bytes used to identify this review version."
 			}
 		],
 		"outputs": [
@@ -74,6 +86,32 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerReviewQuestion",
+				"inputs": [
+					{
+						"name": "trackerReviewQuestion.kind",
+						"type": "'design' | 'plan'",
+						"required": true,
+						"description": "The stage being reviewed, design or plan."
+					},
+					{
+						"name": "trackerReviewQuestion.artifact",
+						"type": "string",
+						"required": true,
+						"description": "Exact encoded artifact bytes used to identify this review version."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerReviewQuestion",
+						"type": "string",
+						"description": "Human-readable question containing the first twelve characters of the artifact SHA-256 digest."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []

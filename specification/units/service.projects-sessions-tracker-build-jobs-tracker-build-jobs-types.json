@@ -1,0 +1,55 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-build-jobs-tracker-build-jobs-types",
+	"kind": "service",
+	"title": "trackerBuildJobs",
+	"responsibility": "Define the typed exchange and execution port between the Tracker build worker and its installed or test runner.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-build-jobs/trackerBuildJobs.types.ts"],
+		"symbols": [
+			"TrackerBuildJob",
+			"TrackerBuildJobRequest",
+			"TrackerBuildJobExchange",
+			"TrackerBuildJobRunner"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-planning",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-job-wire",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-build-jobs/trackerBuildJobs.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-build-jobs/trackerBuildJobs.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,252 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-build-job-runner-prepare-tracker-build-checkout",
+	"kind": "adapter",
+	"title": "prepareTrackerBuildCheckout",
+	"responsibility": "Open an isolated Git worktree at the pinned design or reviewed plan and recover published build progress for a retry.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/tracker-build-job-runner/prepareTrackerBuildCheckout.ts"
+		],
+		"symbols": [
+			"trackerBuildGitOptions",
+			"trackerBuildRef",
+			"trackerBuildStepRef",
+			"publishedPlanCommit",
+			"prepareTrackerBuildCheckout"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerBuildGitOptions.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancellation signal from the job lease or host shutdown."
+			},
+			{
+				"name": "trackerBuildRef.job",
+				"type": "TrackerBuildJob",
+				"required": true,
+				"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+			},
+			{
+				"name": "trackerBuildStepRef.job",
+				"type": "TrackerBuildJob",
+				"required": true,
+				"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+			},
+			{
+				"name": "publishedPlanCommit.job",
+				"type": "TrackerBuildJob",
+				"required": true,
+				"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+			},
+			{
+				"name": "prepareTrackerBuildCheckout.job",
+				"type": "TrackerBuildJob",
+				"required": true,
+				"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+			},
+			{
+				"name": "prepareTrackerBuildCheckout.root",
+				"type": "string",
+				"required": true,
+				"description": "Configured local root of the approved project repository."
+			},
+			{
+				"name": "prepareTrackerBuildCheckout.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancellation from the lease heartbeat or host shutdown."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerBuildGitOptions",
+				"type": "{ signal: AbortSignal; timeoutMs: number }",
+				"description": "The abort signal and timeout forwarded to each Git child process."
+			},
+			{
+				"name": "trackerBuildRef",
+				"type": "string",
+				"description": "Full Git ref for the Harness build receipt branch."
+			},
+			{
+				"name": "trackerBuildStepRef",
+				"type": "string",
+				"description": "Full Git ref determined by the item, step and approved review version."
+			},
+			{
+				"name": "publishedPlanCommit",
+				"type": "string | undefined",
+				"description": "The immutable Git commit in the reviewed plan run link, if there is one."
+			},
+			{
+				"name": "prepareTrackerBuildCheckout",
+				"type": "Promise<{ cwd: string; resume: boolean; close: () => Promise<void> }>",
+				"description": "A detached checkout, resume indicator and cleanup callback for the leased step."
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown",
+				"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "trackerBuildGitOptions",
+				"inputs": [
+					{
+						"name": "trackerBuildGitOptions.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancellation signal from the job lease or host shutdown."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBuildGitOptions",
+						"type": "{ signal: AbortSignal; timeoutMs: number }",
+						"description": "The abort signal and timeout forwarded to each Git child process."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "trackerBuildRef",
+				"inputs": [
+					{
+						"name": "trackerBuildRef.job",
+						"type": "TrackerBuildJob",
+						"required": true,
+						"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBuildRef",
+						"type": "string",
+						"description": "Full Git ref for the Harness build receipt branch."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "trackerBuildStepRef",
+				"inputs": [
+					{
+						"name": "trackerBuildStepRef.job",
+						"type": "TrackerBuildJob",
+						"required": true,
+						"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBuildStepRef",
+						"type": "string",
+						"description": "Full Git ref determined by the item, step and approved review version."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "publishedPlanCommit",
+				"inputs": [
+					{
+						"name": "publishedPlanCommit.job",
+						"type": "TrackerBuildJob",
+						"required": true,
+						"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishedPlanCommit",
+						"type": "string | undefined",
+						"description": "The immutable Git commit in the reviewed plan run link, if there is one."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "prepareTrackerBuildCheckout",
+				"inputs": [
+					{
+						"name": "prepareTrackerBuildCheckout.job",
+						"type": "TrackerBuildJob",
+						"required": true,
+						"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+					},
+					{
+						"name": "prepareTrackerBuildCheckout.root",
+						"type": "string",
+						"required": true,
+						"description": "Configured local root of the approved project repository."
+					},
+					{
+						"name": "prepareTrackerBuildCheckout.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancellation from the lease heartbeat or host shutdown."
+					}
+				],
+				"outputs": [
+					{
+						"name": "prepareTrackerBuildCheckout",
+						"type": "Promise<{ cwd: string; resume: boolean; close: () => Promise<void> }>",
+						"description": "A detached checkout, resume indicator and cleanup callback for the leased step."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-jobs-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-build-job-runner/prepareTrackerBuildCheckout.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-build-job-runner/prepareTrackerBuildCheckout.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -5,6 +5,7 @@ import type { TrackerSyncAuthService } from '../networking-security/TrackerSyncA
 
 import type { TrackerOutgoingDraftService } from './TrackerOutgoingDraftService';
 import type { TrackerBuildJobService } from './TrackerBuildJobService';
+import type { TrackerBuildJobResponse } from './TrackerBuildJobService.types';
 import type { z } from 'zod';
 
 export type TrackerWireValue = z.infer<ReturnType<typeof z.json>>;
@@ -34,6 +35,7 @@ export interface TrackerHubJournalEntry extends TrackerHubOperation {
 }
 
 export type TrackerHubPayload =
+	| TrackerBuildJobResponse
 	| { error: string }
 	| { ok: true; applied: number; db_id: string; last: number }
 	| {

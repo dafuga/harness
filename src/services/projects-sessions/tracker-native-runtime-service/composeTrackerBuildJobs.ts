@@ -37,7 +37,7 @@ function remoteBuildJobs(
 	options: TrackerNativeRuntimeOptions
 ): TrackerBuildJobExchange | undefined {
 	const link = options.links?.find((entry) => (entry.link ?? 'hub') === 'hub');
-	if (!link) return;
+	if (!link) return undefined;
 	return (input, signal) =>
 		createTrackerSpokeRequester({
 			...link,

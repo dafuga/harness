@@ -46,11 +46,7 @@ export function trackerLaunchPlacement(
 	if (item.repo) return undefined;
 	const project = (item.project ?? item.agent)?.toLowerCase();
 	if (!project) return undefined;
-	const sessionSlots = launcherNodes(
-		view,
-		{ project, job, onlyNode: job ? undefined : trackerDesktopLaunchHost(item) },
-		reserved
-	);
+	const sessionSlots = launcherNodes(view, { project, job, item }, reserved);
 	if (!sessionSlots.size) return undefined;
 	const work = job ? jobWork(job) : sessionWork(item, view.now());
 	if (!work) return undefined;
@@ -90,9 +86,10 @@ function sessionWork(item: TrackerModelItem, now: number) {
 
 function launcherNodes(
 	view: TrackerFleetView,
-	{ project, onlyNode, job }: { project: string; onlyNode?: string; job?: TrackerBuildJobKind },
+	{ project, item, job }: { project: string; item: TrackerModelItem; job?: TrackerBuildJobKind },
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): Map<string, number> {
+	const onlyNode = job ? undefined : trackerDesktopLaunchHost(item);
 	const now = view.now();
 	const fresh = (at?: string | null) => Boolean(at) && Math.abs(now - Date.parse(at!)) <= runnerAge;
 	return new Map(
@@ -101,9 +98,9 @@ function launcherNodes(
 			.map((value) => trackerMachineSample.safeParse(value).data)
 			.filter((sample) => sample !== undefined)
 			.filter(({ node, at }) => fresh(at) && (!onlyNode || node === onlyNode))
-			.flatMap(({ node, runner: { enabled, last_error, last_tick_at, capacity } }) => {
-				if (!capacity?.projects[project] || !enabled || last_error || !fresh(last_tick_at))
-					return [];
+			.filter(({ runner }) => runner.enabled && !runner.last_error && fresh(runner.last_tick_at))
+			.flatMap(({ node, runner: { capacity } }) => {
+				if (!capacity?.projects[project]) return [];
 				if (job) return [[node, 1] as const];
 				const slots = capacity.freeSlots - (reserved?.get(node)?.sessions ?? 0);
 				return slots > 0 ? [[node, slots] as const] : [];

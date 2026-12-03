@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-build-job-runner-configured-tracker-build-runner",
+	"kind": "adapter",
+	"title": "configuredTrackerBuildRunner",
+	"responsibility": "Wire a Tracker worker to the installed Harness CLI, with repository, provider sign-in, and command compatibility preflight.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/tracker-build-job-runner/configuredTrackerBuildRunner.ts"
+		],
+		"symbols": ["configuredTrackerBuildRunner"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "configuredTrackerBuildRunner.effects",
+				"type": "TrackerHostEffects | undefined",
+				"required": true,
+				"description": "Active host effects and trusted repository mappings. No launch configuration yields no runner."
+			}
+		],
+		"outputs": [
+			{
+				"name": "configuredTrackerBuildRunner",
+				"type": "TrackerBuildJobRunner | undefined",
+				"description": "The host command runner, or undefined when host launches are unavailable."
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown",
+				"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "configuredTrackerBuildRunner",
+				"inputs": [
+					{
+						"name": "configuredTrackerBuildRunner.effects",
+						"type": "TrackerHostEffects | undefined",
+						"required": true,
+						"description": "Active host effects and trusted repository mappings. No launch configuration yields no runner."
+					}
+				],
+				"outputs": [
+					{
+						"name": "configuredTrackerBuildRunner",
+						"type": "TrackerBuildJobRunner | undefined",
+						"description": "The host command runner, or undefined when host launches are unavailable."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.execution-runtimes-bounded-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-build-job-runner-prepare-tracker-build-checkout",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-build-job-runner-publish-tracker-build-job",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-jobs-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-build-job-runner/configuredTrackerBuildRunner.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-build-job-runner/configuredTrackerBuildRunner.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

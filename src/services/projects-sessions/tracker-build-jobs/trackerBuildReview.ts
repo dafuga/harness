@@ -20,8 +20,31 @@ import type { TrackerBuildJobDecision } from './trackerBuildReview.types';
 import { trackerBuildApproval } from './trackerBuildJobWire';
 
 const changePrefix = 'Request changes\n';
+const deliveryStage = { plan: 'design', 'design-change': 'detail', build: 'build' } as const;
 
 export function trackerBuildReview(item: TrackerItemRow): TrackerBuildJobDecision | undefined {
+	const type = buildReviewType(item);
+	const vote = buildReviewVote(item);
+	if (!type || !vote) return undefined;
+	const stage = type === 'plan' ? matchingPlanStage(item) : matchingDesignStage(item);
+	if (!stage) return undefined;
+	const source = trackerPlanning(item).artifacts;
+	const designArtifact = source[type === 'design' ? stage : 'detail'];
+	if (!designArtifact) return undefined;
+	const approval = trackerBuildApproval.safeParse({
+		item: item.id,
+		project: item.project ?? item.agent,
+		page: singlePage(designArtifact),
+		question: item.question,
+		design: canvasSource(designArtifact),
+		input: source[stage]
+	});
+	if (!approval.success) return undefined;
+	const action = reviewAction(item, type, vote.freshOption);
+	return action && { ...approval.data, vote: vote.id, designArtifact, stage, ...action };
+}
+
+function buildReviewType(item: TrackerItemRow) {
 	const { question, task_type, kind, resolved, needs_daniel, answered_by, status } = item;
 	const type = deliveryReviewKind(question);
 	if (
@@ -33,29 +56,15 @@ export function trackerBuildReview(item: TrackerItemRow): TrackerBuildJobDecisio
 		!['open', 'in_progress'].includes(status ?? '') ||
 		!/^(?:Daniel|Daniel via Hub)$/i.test(answered_by ?? '')
 	)
-		return;
+		return undefined;
+	return type;
+}
+
+function buildReviewVote(item: TrackerItemRow) {
 	const clocks = JSON.parse(item.clocks) as Record<string, string>;
 	const vote = clocks.answered_at;
-	if (!vote || clocks.answer !== vote || vote <= (clocks.question ?? '')) return;
-	const stage = type === 'plan' ? 'design' : matchingDesignStage(item);
-	if (!stage) return;
-	const source = trackerPlanning(item).artifacts;
-	const input = source[stage];
-	const designArtifact = source[type === 'design' ? stage : 'detail'];
-	const design = canvasSource(designArtifact);
-	const raw = item[`planning_artifact_${stage}`];
-	if (!design || !designArtifact || !raw || question !== trackerReviewQuestion(type, raw)) return;
-	const approval = trackerBuildApproval.safeParse({
-		item: item.id,
-		project: item.project ?? item.agent,
-		page: singlePage(designArtifact),
-		question,
-		design,
-		input
-	});
-	if (!approval.success) return;
-	const action = reviewAction(item, type, vote === clocks.answer_option);
-	return action && { ...approval.data, vote, designArtifact, stage, ...action };
+	if (!vote || clocks.answer !== vote || vote <= (clocks.question ?? '')) return undefined;
+	return { id: vote, freshOption: vote === clocks.answer_option };
 }
 
 function matchingDesignStage(item: TrackerItemRow) {
@@ -63,6 +72,11 @@ function matchingDesignStage(item: TrackerItemRow) {
 		const raw = item[`planning_artifact_${stage}`];
 		return raw && item.question === trackerReviewQuestion('design', raw);
 	});
+}
+
+function matchingPlanStage(item: TrackerItemRow) {
+	const raw = item.planning_artifact_design;
+	return raw && item.question === trackerReviewQuestion('plan', raw) ? 'design' : undefined;
 }
 
 function singlePage(artifact: TrackerArtifact) {
@@ -84,8 +98,9 @@ function reviewAction(item: TrackerItemRow, type: 'design' | 'plan', freshOption
 		const kind: TrackerBuildJobKind = type === 'plan' ? 'build' : 'plan';
 		return { kind };
 	}
-	const feedback = answer?.startsWith(changePrefix) ? answer.slice(changePrefix.length) : undefined;
-	if (!feedback?.trim() || feedback.length > 2_000) return;
+	if (!answer?.startsWith(changePrefix)) return undefined;
+	const feedback = answer.slice(changePrefix.length);
+	if (!feedback.trim() || feedback.length > 2_000) return undefined;
 	const kind = type === 'design' ? 'design-change' : 'return-design';
 	return { kind, feedback } as const;
 }
@@ -109,13 +124,11 @@ export function buildJobDelivery(
 	decision: TrackerBuildJobDecision,
 	output: TrackerArtifact
 ) {
-	const stage =
-		decision.kind === 'plan' ? 'design' : decision.kind === 'design-change' ? 'detail' : 'build';
+	if (decision.kind === 'return-design') return undefined;
+	const stage = deliveryStage[decision.kind];
 	const raw = encodeTrackerArtifact(output);
 	const review = readyTrackerReview(item, stage, raw);
-	if (stage !== 'build' && !('question' in review)) return;
-	if (stage === 'detail' && !canvasSource(output)) return;
-	if (stage === 'design' && canvasSource(output)) return;
+	if (!isReviewableStage(stage, output, review)) return undefined;
 	return {
 		...review,
 		...(stage === 'build' && {
@@ -130,6 +143,15 @@ export function buildJobDelivery(
 		...(stage === 'detail' && { planning_artifact_design: null }),
 		[`planning_artifact_${stage}`]: raw
 	};
+}
+
+function isReviewableStage(
+	stage: (typeof deliveryStage)[keyof typeof deliveryStage],
+	output: TrackerArtifact,
+	review: ReturnType<typeof readyTrackerReview>
+) {
+	if (stage === 'build') return true;
+	return 'question' in review && Boolean(canvasSource(output)) === (stage === 'detail');
 }
 
 export function buildJobFailure(item: TrackerItemRow, message: string) {

@@ -8,7 +8,7 @@ export const trackerBuildApproval = z.object({
 	item: z.string().regex(/^[a-z0-9]{6,32}$/),
 	project: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/i),
 	page: z.string().regex(/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,119}$/u),
-	question: z.string().max(100),
+	question: z.string().regex(/^Review the (design|plan) \([a-f0-9]{12}\)\?$/),
 	design: z.object({
 		repo: z.string().max(200),
 		commit: z.string().regex(/^[a-f0-9]{40}$/),

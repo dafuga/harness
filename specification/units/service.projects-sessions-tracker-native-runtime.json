@@ -32,6 +32,7 @@
 			"src/services/projects-sessions/TrackerNativeRuntimeService.ts",
 			"src/services/projects-sessions/TrackerNativeRuntimeService.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/composeOutgoingDrafts.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/composeTrackerBuildJobs.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/composeTrackerResponder.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/configuredTrackerDestinations.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/configuredTrackerReminderHost.ts",
@@ -175,6 +176,7 @@
 			"TrackerNativeNotificationOptions",
 			"TrackerNativeRuntimeOptions",
 			"composeOutgoingDrafts",
+			"composeTrackerBuildJobs",
 			"composeTrackerResponder",
 			"configuredTrackerDestinations",
 			"configuredTrackerReminderHost",
@@ -539,8 +541,44 @@
 				"required": true
 			},
 			{
+				"name": "composeTrackerBuildJobs.role",
+				"type": "unknown",
+				"required": true,
+				"description": "Hub or spoke role, used to select a local or signed remote authority."
+			},
+			{
+				"name": "composeTrackerBuildJobs.store",
+				"type": "unknown",
+				"required": true,
+				"description": "Local Tracker store and node identity."
+			},
+			{
+				"name": "composeTrackerBuildJobs.machines",
+				"type": "unknown",
+				"required": true,
+				"description": "Machine placement service for fleet resource admission."
+			},
+			{
+				"name": "composeTrackerBuildJobs.now",
+				"type": "unknown",
+				"required": true,
+				"description": "Clock used to evaluate leases and telemetry freshness."
+			},
+			{
+				"name": "composeTrackerBuildJobs.fleetSamples",
+				"type": "unknown",
+				"required": true,
+				"description": "Fleet reports consumed by the hub authority when available."
+			},
+			{
+				"name": "composeTrackerBuildJobs.options",
+				"type": "TrackerNativeRuntimeOptions",
+				"required": true,
+				"description": "Node options including upstream links, host hold mode and the optional runner."
+			},
+			{
 				"name": "composeTrackerResponder.runtime",
-				"type": "Pick<TrackerNativeRuntimeService, 'store' | 'machines' | 'outgoingDrafts'>",
+				"type": "TrackerNativeRuntimeService",
 				"required": true
 			},
 			{
@@ -3617,11 +3655,61 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "composeTrackerBuildJobs",
+				"inputs": [
+					{
+						"name": "composeTrackerBuildJobs.role",
+						"type": "unknown",
+						"required": true,
+						"description": "Hub or spoke role, used to select a local or signed remote authority."
+					},
+					{
+						"name": "composeTrackerBuildJobs.store",
+						"type": "unknown",
+						"required": true,
+						"description": "Local Tracker store and node identity."
+					},
+					{
+						"name": "composeTrackerBuildJobs.machines",
+						"type": "unknown",
+						"required": true,
+						"description": "Machine placement service for fleet resource admission."
+					},
+					{
+						"name": "composeTrackerBuildJobs.now",
+						"type": "unknown",
+						"required": true,
+						"description": "Clock used to evaluate leases and telemetry freshness."
+					},
+					{
+						"name": "composeTrackerBuildJobs.fleetSamples",
+						"type": "unknown",
+						"required": true,
+						"description": "Fleet reports consumed by the hub authority when available."
+					},
+					{
+						"name": "composeTrackerBuildJobs.options",
+						"type": "TrackerNativeRuntimeOptions",
+						"required": true,
+						"description": "Node options including upstream links, host hold mode and the optional runner."
+					}
+				],
+				"outputs": [
+					{
+						"name": "composeTrackerBuildJobs",
+						"type": "unknown",
+						"description": "Optional hub authority and host worker, absent when host effects are held."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "composeTrackerResponder",
 				"inputs": [
 					{
 						"name": "composeTrackerResponder.runtime",
-						"type": "Pick<TrackerNativeRuntimeService, 'store' | 'machines' | 'outgoingDrafts'>",
+						"type": "TrackerNativeRuntimeService",
 						"required": true
 					},
 					{
@@ -9259,6 +9347,26 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-backup-service-compose-tracker-backups",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-job",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-job-wire",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-job-worker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-jobs-types",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -21,7 +21,10 @@ import type {
 } from './tracker-machine-service/trackerLaunchPlacement.types';
 import { trackerLaunchPlacement } from './tracker-machine-service/trackerLaunchPlacement';
 
-import type { TrackerBuildJobFinish } from './TrackerBuildJobService.types';
+import type {
+	TrackerBuildJobFinish,
+	TrackerBuildJobResponse
+} from './TrackerBuildJobService.types';
 
 /** Serializes approved commands on the hub and fences work using expiring, host-bound leases. */
 export class TrackerBuildJobService {
@@ -35,14 +38,13 @@ export class TrackerBuildJobService {
 	}
 
 	exchange(host: string, request: TrackerBuildJobRequest) {
-		return this.store.commitLocal<unknown>(() => {
+		return this.store.commitLocal<TrackerBuildJobResponse>(() => {
 			const now = this.view.now();
 			if (request.action === 'claim') return this.claim(host, now);
 			const lease = this.jobs.leased(request.token, host, now);
 			const item = lease && this.jobs.item(lease.item);
 			const decision = item && trackerBuildReview(item);
-			if (!lease || !item || !decision || decision.vote !== lease.vote)
-				return { result: { accepted: false } };
+			if (!lease || !item || decision?.vote !== lease.vote) return { result: { accepted: false } };
 			if (request.action === 'renew') {
 				this.jobs.renew(lease.token, now + trackerBuildJobLeaseMs);
 				return { result: { accepted: true } };
@@ -73,21 +75,16 @@ export class TrackerBuildJobService {
 			const token = randomUUID();
 			const attempt = (item.attempt ?? 0) + 1;
 			const job = trackerBuildJob.parse({ ...decision, token, attempt });
-			if (
-				this.jobs.reserve(
-					{
-						item: item.id,
-						vote: decision.vote,
-						host,
-						token,
-						attempt,
-						expires: now + trackerBuildJobLeaseMs,
-						...placed.demand
-					},
-					now
-				)
-			)
-				return { result: { job } };
+			const lease = {
+				item: item.id,
+				vote: decision.vote,
+				host,
+				token,
+				attempt,
+				expires: now + trackerBuildJobLeaseMs,
+				...placed.demand
+			};
+			if (this.jobs.reserve(lease, now)) return { result: { job } };
 		}
 		return { result: { job: null } };
 	}

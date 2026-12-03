@@ -1,4 +1,5 @@
 import { expect, onTestFinished, test, vi } from 'vitest';
+import { BoundedCommandAdapter } from '../../../src/adapters/execution-runtimes/BoundedCommandAdapter';
 import { TrackerDispatchRepository } from '../../../src/repositories/projects-sessions/TrackerDispatchRepository';
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
 import type { TrackerBuildJobRunner } from '../../../src/services/projects-sessions/tracker-build-jobs/trackerBuildJobs.types';
@@ -27,6 +28,13 @@ const design = (revision: string) => ({
 });
 
 async function buildFixture() {
+	const processRunner = vi
+		.spyOn(BoundedCommandAdapter.prototype, 'run')
+		.mockRejectedValue(new Error('A MOCK job must never start a host process'));
+	onTestFinished(() => {
+		expect(processRunner).not.toHaveBeenCalled();
+		processRunner.mockRestore();
+	});
 	const prepare = vi.fn<TrackerBuildJobRunner['prepare']>(async (job) => ({
 		cwd: '/fixture/project',
 		resume: job.attempt > 1
@@ -119,6 +127,7 @@ test('MOCK approval runs plan then build, publishes both and creates no session'
 		url: picture
 	});
 	expect(f.hub.store.database.prepare('SELECT id FROM runs').all()).toEqual([]);
+	expect(sessions.candidates().map(({ id }) => id)).toContain(item);
 });
 
 test('MOCK changes use the owner’s exact words and a plan refusal returns to design', async () => {
@@ -153,6 +162,16 @@ test('MOCK a dead host loses its build lease and the next host continues', async
 	await f.hub.telemetry!(new AbortController().signal);
 	const backup = fleetReport(f, hubNode, ['project']);
 	await requestWire(f, hubNode, '/sync/machine', { sample: backup });
+	expect(await requestJob(f, peerNode, { action: 'renew', token: dead.job.token })).toEqual({
+		accepted: false
+	});
+	expect(
+		await requestJob(f, peerNode, {
+			action: 'finish',
+			token: dead.job.token,
+			outcome: { error: 'the command failed' }
+		})
+	).toEqual({ accepted: false });
 	await f.tick(f.hub);
 	expect(f.run.mock.calls[1][0]).toEqual(['build', 'continue', item]);
 	expect(await f.claim()).toEqual({ job: null });

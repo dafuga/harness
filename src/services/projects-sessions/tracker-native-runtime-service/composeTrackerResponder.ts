@@ -9,31 +9,31 @@ import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService
 import { trackerHubMachines } from './nativeTrackerLinks';
 import { trackerHubDuePolicy } from './trackerAutolaunchAdmin';
 import type { composeTrackerDispatch } from './nativeTrackerDispatch';
-import type { TrackerBuildJobService } from '../TrackerBuildJobService';
+import { composeTrackerBuildJobs } from './composeTrackerBuildJobs';
 
 export function composeTrackerResponder(
-	runtime: Pick<TrackerNativeRuntimeService, 'store' | 'machines' | 'outgoingDrafts'>,
+	runtime: TrackerNativeRuntimeService,
 	runs: TrackerRunReadRepository,
 	options: TrackerNativeRuntimeOptions,
 	composed: Pick<
 		ReturnType<typeof composeTrackerDispatch>,
 		'permitAutomatic' | 'permitDue' | 'scheduler'
-	>,
-	buildJobs?: TrackerBuildJobService
+	>
 ) {
 	const { store, machines } = runtime;
 	const { syncResponder, role, now = Date.now } = options;
-	if (!syncResponder) return undefined;
+	const { authority, worker: buildJobs } = composeTrackerBuildJobs(runtime, options);
+	if (!syncResponder) return { buildJobs, sync: undefined };
 	const modelStatusFile = options.ladderConfig?.autolaunch?.modelStatusFile;
 	const duePolicy = role === 'hub' ? trackerHubDuePolicy(store, now, modelStatusFile) : undefined;
 	const { scheduler, ...permits } = composed;
-	return new TrackerHubSyncService({
+	const sync = new TrackerHubSyncService({
 		// A spoke's responder serves its Mac peer, which exchanges run history while the hub is down.
 		runs: () => runs,
 		duePolicy,
 		...permits,
 		...syncResponder,
-		buildJobs,
+		buildJobs: authority,
 		reviewIncomingAdds: role === 'hub' ? (ids) => reviewIncomingAdds(store, ids, now) : undefined,
 		landing: role === 'hub' ? trackerLandingAuthority(store, now) : undefined,
 		claimAreas: role === 'hub' ? trackerAreaAuthority(store) : undefined,
@@ -43,4 +43,5 @@ export function composeTrackerResponder(
 			trackerHubMachines(syncResponder.machines, runs, options, { machines, scheduler }),
 		store
 	});
+	return { buildJobs, sync };
 }

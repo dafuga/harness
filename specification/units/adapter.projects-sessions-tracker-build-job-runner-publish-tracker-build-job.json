@@ -1,0 +1,197 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-build-job-runner-publish-tracker-build-job",
+	"kind": "adapter",
+	"title": "publishTrackerBuildJob",
+	"responsibility": "Publish validated design, plan and build receipts to Git and return immutable artifact links for Tracker reviews.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-build-job-runner/publishTrackerBuildJob.ts"],
+		"symbols": ["publishTrackerBuildJob", "checkpointTrackerBuildJob"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "publishTrackerBuildJob.job",
+				"type": "TrackerBuildJob",
+				"required": true,
+				"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+			},
+			{
+				"name": "publishTrackerBuildJob.value",
+				"type": "unknown",
+				"required": true,
+				"description": "The parsed JSON emitted by the approved Harness step."
+			},
+			{
+				"name": "publishTrackerBuildJob.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Path to the task-owned worktree."
+			},
+			{
+				"name": "publishTrackerBuildJob.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancellation from the lease heartbeat or host shutdown."
+			},
+			{
+				"name": "checkpointTrackerBuildJob.job",
+				"type": "TrackerBuildJob",
+				"required": true,
+				"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+			},
+			{
+				"name": "checkpointTrackerBuildJob.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Path to the task-owned worktree."
+			},
+			{
+				"name": "checkpointTrackerBuildJob.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancellation from the lease heartbeat or host shutdown."
+			}
+		],
+		"outputs": [
+			{
+				"name": "publishTrackerBuildJob",
+				"type": "Promise<TrackerArtifact>",
+				"description": "A Tracker artifact with links pinned to the published commit or receipt."
+			},
+			{
+				"name": "checkpointTrackerBuildJob",
+				"type": "Promise<void>",
+				"description": "Completes after attempting to publish a resumable build checkpoint."
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown",
+				"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "publishTrackerBuildJob",
+				"inputs": [
+					{
+						"name": "publishTrackerBuildJob.job",
+						"type": "TrackerBuildJob",
+						"required": true,
+						"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+					},
+					{
+						"name": "publishTrackerBuildJob.value",
+						"type": "unknown",
+						"required": true,
+						"description": "The parsed JSON emitted by the approved Harness step."
+					},
+					{
+						"name": "publishTrackerBuildJob.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Path to the task-owned worktree."
+					},
+					{
+						"name": "publishTrackerBuildJob.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancellation from the lease heartbeat or host shutdown."
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishTrackerBuildJob",
+						"type": "Promise<TrackerArtifact>",
+						"description": "A Tracker artifact with links pinned to the published commit or receipt."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkpointTrackerBuildJob",
+				"inputs": [
+					{
+						"name": "checkpointTrackerBuildJob.job",
+						"type": "TrackerBuildJob",
+						"required": true,
+						"description": "Leased Tracker job identifying the step, input artifact and pinned design revision."
+					},
+					{
+						"name": "checkpointTrackerBuildJob.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Path to the task-owned worktree."
+					},
+					{
+						"name": "checkpointTrackerBuildJob.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancellation from the lease heartbeat or host shutdown."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkpointTrackerBuildJob",
+						"type": "Promise<void>",
+						"description": "Completes after attempting to publish a resumable build checkpoint."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-build-job-runner-prepare-tracker-build-checkout",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-planning",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-jobs-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-build-job-runner/publishTrackerBuildJob.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-build-job-runner/publishTrackerBuildJob.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,77 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-build-jobs-tracker-build-job-wire",
+	"kind": "service",
+	"title": "trackerBuildJobWire",
+	"responsibility": "Validate the signed Tracker build job exchange, including its approved input, lease actions and allowed outcomes.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-build-jobs/trackerBuildJobWire.ts"],
+		"symbols": [
+			"trackerBuildJobPath",
+			"trackerBuildJobLeaseMs",
+			"trackerBuildApproval",
+			"trackerBuildJob",
+			"trackerBuildJobOutcome",
+			"trackerBuildJobRequest"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "trackerBuildJobPath",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerBuildJobLeaseMs",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerBuildApproval",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerBuildJob",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerBuildJobOutcome",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerBuildJobRequest",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-planning",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-build-jobs/trackerBuildJobWire.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-build-jobs/trackerBuildJobWire.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

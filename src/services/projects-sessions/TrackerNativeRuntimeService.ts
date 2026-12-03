@@ -44,7 +44,6 @@ import { composeTrackerFleet } from './tracker-native-runtime-service/composeTra
 import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
 import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
-import { composeTrackerBuildJobs } from './tracker-native-runtime-service/composeTrackerBuildJobs';
 
 /** Composes the Tracker node's API, delivery and link workers over one SQLite journal. */
 export class TrackerNativeRuntimeService {
@@ -69,7 +68,7 @@ export class TrackerNativeRuntimeService {
 	readonly telemetry?: (signal: AbortSignal) => Promise<void>;
 	readonly fleetSamples?: () => readonly unknown[];
 	readonly machines: TrackerMachineService;
-	readonly buildJobs: ReturnType<typeof composeTrackerBuildJobs>['worker'];
+	readonly buildJobs: ReturnType<typeof composeTrackerResponder>['buildJobs'];
 	readonly now: () => number;
 	private readonly links: TrackerSpokeLoopService[];
 	constructor(database: SqliteDatabase, options: TrackerNativeRuntimeOptions) {
@@ -103,9 +102,9 @@ export class TrackerNativeRuntimeService {
 		this.watchdog = configuredHostWatchdog(this, hostEffects, options.automaticEnabled);
 		this.items = composeItemApi(this, runs, fleet.apiOptions(options), recurring);
 		this.backups = composeTrackerBackups(this, options);
-		const jobs = composeTrackerBuildJobs(this, options);
-		this.buildJobs = jobs.worker;
-		this.sync = composeTrackerResponder(this, runs, fleet.syncOptions, composed, jobs.authority);
+		const delivery = composeTrackerResponder(this, runs, fleet.syncOptions, composed);
+		this.buildJobs = delivery.buildJobs;
+		this.sync = delivery.sync;
 	}
 	get admin() {
 		return trackerAutolaunchAdmin(this.store, this);

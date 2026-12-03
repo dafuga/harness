@@ -1,0 +1,306 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-build-jobs-tracker-build-review",
+	"kind": "service",
+	"title": "trackerBuildReview",
+	"responsibility": "Bind Tracker build votes to versioned artifacts and project results into the next review or an actionable failure attachment.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-build-jobs/trackerBuildReview.ts",
+			"src/services/projects-sessions/tracker-build-jobs/trackerBuildReview.types.ts"
+		],
+		"symbols": [
+			"trackerBuildReview",
+			"canvasSource",
+			"returnToDesign",
+			"buildJobDelivery",
+			"buildJobFailure",
+			"TrackerBuildJobDecision"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerBuildReview.item",
+				"type": "TrackerItemRow",
+				"required": true,
+				"description": "Current persisted Tracker row containing the review question, vote and planning artifacts."
+			},
+			{
+				"name": "canvasSource.artifact",
+				"type": "TrackerArtifact | undefined",
+				"required": true,
+				"description": "Optional Tracker artifact with a versioned GitHub canvas link."
+			},
+			{
+				"name": "returnToDesign.item",
+				"type": "TrackerItemRow",
+				"required": true,
+				"description": "Current persisted Tracker row containing the review question, vote and planning artifacts."
+			},
+			{
+				"name": "returnToDesign.decision",
+				"type": "TrackerBuildJobDecision",
+				"required": true,
+				"description": "Validated build review action and its immutable input."
+			},
+			{
+				"name": "buildJobDelivery.item",
+				"type": "TrackerItemRow",
+				"required": true,
+				"description": "Current persisted Tracker row containing the review question, vote and planning artifacts."
+			},
+			{
+				"name": "buildJobDelivery.decision",
+				"type": "TrackerBuildJobDecision",
+				"required": true,
+				"description": "Validated build review action and its immutable input."
+			},
+			{
+				"name": "buildJobDelivery.output",
+				"type": "TrackerArtifact",
+				"required": true,
+				"description": "Published artifact projected into the next step of the build."
+			},
+			{
+				"name": "buildJobFailure.item",
+				"type": "TrackerItemRow",
+				"required": true,
+				"description": "Current persisted Tracker row containing the review question, vote and planning artifacts."
+			},
+			{
+				"name": "buildJobFailure.message",
+				"type": "string",
+				"required": true,
+				"description": "Concise job outcome displayed in the review attachment."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerBuildReview",
+				"type": "TrackerBuildJobDecision | undefined",
+				"description": "The action, pinned canvas, input artifact and vote identity when the current review authorizes a build step."
+			},
+			{
+				"name": "canvasSource",
+				"type": "unknown",
+				"description": "A single pinned canvas source, or undefined when the artifact lacks an unambiguous design."
+			},
+			{
+				"name": "returnToDesign",
+				"type": "unknown",
+				"description": "Atomic item updates reopening the detail-stage design review and retaining the feedback."
+			},
+			{
+				"name": "buildJobDelivery",
+				"type": "unknown",
+				"description": "Atomic item updates for a published step, or undefined when its output cannot open the expected review."
+			},
+			{
+				"name": "buildJobFailure",
+				"type": "unknown",
+				"description": "Stored attachment fields containing the failure and retained review documents."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerBuildReview",
+				"inputs": [
+					{
+						"name": "trackerBuildReview.item",
+						"type": "TrackerItemRow",
+						"required": true,
+						"description": "Current persisted Tracker row containing the review question, vote and planning artifacts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBuildReview",
+						"type": "TrackerBuildJobDecision | undefined",
+						"description": "The action, pinned canvas, input artifact and vote identity when the current review authorizes a build step."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "canvasSource",
+				"inputs": [
+					{
+						"name": "canvasSource.artifact",
+						"type": "TrackerArtifact | undefined",
+						"required": true,
+						"description": "Optional Tracker artifact with a versioned GitHub canvas link."
+					}
+				],
+				"outputs": [
+					{
+						"name": "canvasSource",
+						"type": "unknown",
+						"description": "A single pinned canvas source, or undefined when the artifact lacks an unambiguous design."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "returnToDesign",
+				"inputs": [
+					{
+						"name": "returnToDesign.item",
+						"type": "TrackerItemRow",
+						"required": true,
+						"description": "Current persisted Tracker row containing the review question, vote and planning artifacts."
+					},
+					{
+						"name": "returnToDesign.decision",
+						"type": "TrackerBuildJobDecision",
+						"required": true,
+						"description": "Validated build review action and its immutable input."
+					}
+				],
+				"outputs": [
+					{
+						"name": "returnToDesign",
+						"type": "unknown",
+						"description": "Atomic item updates reopening the detail-stage design review and retaining the feedback."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildJobDelivery",
+				"inputs": [
+					{
+						"name": "buildJobDelivery.item",
+						"type": "TrackerItemRow",
+						"required": true,
+						"description": "Current persisted Tracker row containing the review question, vote and planning artifacts."
+					},
+					{
+						"name": "buildJobDelivery.decision",
+						"type": "TrackerBuildJobDecision",
+						"required": true,
+						"description": "Validated build review action and its immutable input."
+					},
+					{
+						"name": "buildJobDelivery.output",
+						"type": "TrackerArtifact",
+						"required": true,
+						"description": "Published artifact projected into the next step of the build."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildJobDelivery",
+						"type": "unknown",
+						"description": "Atomic item updates for a published step, or undefined when its output cannot open the expected review."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildJobFailure",
+				"inputs": [
+					{
+						"name": "buildJobFailure.item",
+						"type": "TrackerItemRow",
+						"required": true,
+						"description": "Current persisted Tracker row containing the review question, vote and planning artifacts."
+					},
+					{
+						"name": "buildJobFailure.message",
+						"type": "string",
+						"required": true,
+						"description": "Concise job outcome displayed in the review attachment."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildJobFailure",
+						"type": "unknown",
+						"description": "Stored attachment fields containing the failure and retained review documents."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-stored-tracker-attachments",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-attachment-limits",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-attachments",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-delivery-review",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-planning",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-job-wire",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-jobs-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api-service-ready-tracker-review",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-machine-service-tracker-launch-placement",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-build-jobs/trackerBuildReview.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-build-jobs/trackerBuildReview.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
