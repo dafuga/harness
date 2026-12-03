@@ -2,11 +2,9 @@
 	"name": "agm4ca-live-completion-proof",
 	"goal": "Reject Tracker completion before any journal change when a site named for live verification has no per-site observation; require Chief of Staff to review the observations.",
 	"createdAt": "2026-12-03T17:32:56.027Z",
-	"updatedAt": "2026-12-03T17:34:24.568Z",
+	"updatedAt": "2026-12-03T17:37:40.515Z",
 	"template": "regression-prevention",
-	"templateLineage": [
-		"regression-prevention"
-	],
+	"templateLineage": ["regression-prevention"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -27,17 +25,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:36:20.439Z",
+			"evidence": "Committed d22ca7c459 fixture returned HTTP 200 where HTTP 409 is required; immutable red proof recorded."
 		},
 		{
 			"id": "propose",
 			"title": "Propose a root-cause repair and an automated guard for the identified failure.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:36:21.678Z",
+			"evidence": "Guard the pending transition to done in the shared item planner and supply persisted notes from local API and phone writers. Chief of Staff checks actual artifacts and named behavior before closing."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the repair and wire the prevention test or guard into normal project verification.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:37:40.515Z",
+			"evidence": "Shared item planner checks persisted live requirements and latest evidence before a done status can be committed. Local and phone writers read the journal and the launch brief specifies the CoS check."
 		},
 		{
 			"id": "green",

@@ -10,6 +10,7 @@ import type {
 } from './planTrackerItemMutation.types';
 import { trackerIsoTime } from './normalizeTrackerDue';
 import { trackerItemError } from './trackerItemError';
+import { guardTrackerLiveCompletion } from './guardTrackerLiveCompletion';
 import { trackerItemInput } from './trackerItemInput';
 import { trackerItemTransitions } from './trackerItemTransitions';
 
@@ -31,7 +32,24 @@ export function planTrackerItemMutation<Receipt extends object>(
 		request.action === 'add'
 			? createFields(body, context)
 			: updateFields(request.action, request.item, body, context);
+	const current = request.action === 'add' ? undefined : request.item;
+	guardCompletion(fields, context, current);
 	return { itemId, fields, ...(request.receipt === undefined ? {} : { receipt: request.receipt }) };
+}
+
+function guardCompletion(
+	fields: TrackerItemFields,
+	context: TrackerItemMutationContext,
+	item?: TrackerItemSnapshot
+) {
+	if (fields.status !== 'done' || item?.status === 'done') return;
+	const titles: unknown[] = [fields.title];
+	const notes: unknown[] = [fields.notes, fields['note+']];
+	if (item) {
+		titles.unshift(item.submitted_title ?? item.title);
+		notes.unshift(item.notes, ...(context.readJournalNotes?.(item.id) ?? []));
+	}
+	guardTrackerLiveCompletion(titles, notes);
 }
 
 function updateFields(

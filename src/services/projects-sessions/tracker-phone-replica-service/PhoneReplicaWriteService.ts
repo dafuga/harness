@@ -105,7 +105,12 @@ export class PhoneReplicaWriteService {
 		try {
 			return planTrackerItemMutation(
 				{ action, item: this.items.resolve(itemId), body },
-				{ now, node: this.store.node, candidates: asksDaniel ? this.items.candidates() : [] }
+				{
+					now,
+					node: this.store.node,
+					candidates: asksDaniel ? this.items.candidates() : [],
+					readJournalNotes: (id) => this.items.getStored(id).notes_log.map(({ text }) => text)
+				}
 			);
 		} catch (error) {
 			if (error instanceof Error && 'status' in error && error.status === 409) return undefined;
