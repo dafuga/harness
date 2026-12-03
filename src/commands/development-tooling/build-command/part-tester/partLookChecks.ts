@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, PartRows } from '../buildPartRows.types';
 import { hueFamily, hueGap, hueName } from './lookHue';
+import { iconFailures, tokenSaid } from './partIconChecks';
 import type { LookSaid, SeenLook } from './partLook.types';
 import { rowLabel } from './partOrder';
 import { linesSaid, shapeSaid, sizeSaid } from './partShapeChecks';
@@ -73,7 +74,7 @@ export function lookFailures(wanted: PartRows, sight: PageSight, viewport: strin
 	wanted.rows.forEach((row, index) => {
 		const { ok, count, look } = sight.rows[index];
 		if (!ok || count !== 1 || !look) return;
-		const checks = [struckSaid, borderSaid, fillSaid, sizeSaid, linesSaid, shapeSaid];
+		const checks = [struckSaid, borderSaid, fillSaid, tokenSaid, sizeSaid, linesSaid, shapeSaid];
 		for (const said of checks) tell(row.id, said(row, look));
 	});
 	(wanted.struck ?? []).forEach(({ id, value }, index) => {
@@ -84,5 +85,6 @@ export function lookFailures(wanted: PartRows, sight: PageSight, viewport: strin
 	const told = new Set(failures.map((failure) => failure.row));
 	for (const paint of wanted.paints ?? [])
 		if (sight.fills && !told.has(paint.id)) tell(paint.id, paintSaid(paint.hue, sight.fills));
-	return failures.slice(0, most);
+	const icons = iconFailures(wanted.icons, sight.icons, { check: 'look', viewport });
+	return [...failures, ...icons].slice(0, most);
 }

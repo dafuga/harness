@@ -3,29 +3,90 @@ import { designTree } from './buildDesignTree';
 import type {
 	BuildRows,
 	ContractRow,
+	DesignBox,
 	DesignElement,
+	MovedElement,
 	PartLookFacts,
+	PartLookGap,
 	PartPaint,
 	PartRows
 } from './buildPartRows.types';
 import { partRegions } from './buildPartSlots';
 import type { PartUsesInput } from './buildPartUses.types';
-import type { ElementLooks as Looks } from './designLook.types';
+import type { DesignLooks, ElementLooks as Looks, MovedElements } from './designLook.types';
 import { hueFamily, hueGap } from './part-tester/lookHue';
+import type { PartIcon } from './part-tester/partIcon.types';
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
+const place = (rect: DesignBox) => `${rect.x},${rect.y} ${rect.width}x${rect.height}`;
+
+/** Pure: one moved element in words: where the plan has it and where the artboard draws it. */
+export const movedWords = ({ id, plan, now }: MovedElement) =>
+	now
+		? `${id} is at ${place(plan)} in the plan and at ${place(now)} in the approved artboard as it renders now`
+		: `the plan's ${id} is not in the approved artboard as it renders now`;
 const area = (element: DesignElement) => element.rect.width * element.rect.height;
 
+/** The words an element and everything under it draw. */
+const wordsOf = (tree: ReturnType<typeof designTree>, id: string) =>
+	tidy(
+		tree
+			.under(id)
+			.map((element) => element.text)
+			.join(' ')
+	);
+/**
+ * The tokens behind an element: its own, or those of a box that holds its words and no others.
+ * A box that moved ends the search: a box further out is not the chip.
+ */
+function chipPaint(
+	id: string,
+	looks: Looks,
+	tree: ReturnType<typeof designTree>,
+	gone: MovedElements
+) {
+	const words = wordsOf(tree, id);
+	for (let at = tree.byId.get(id); at; at = tree.byId.get(at.parent)) {
+		if (gone.has(at.id)) return undefined;
+		if (at.id !== id && (!words || wordsOf(tree, at.id) !== words)) return undefined;
+		const paint = looks.get(at.id)?.paint;
+		if (paint?.length) return paint.slice(0, 3);
+	}
+	return undefined;
+}
 /** One row with what the artboard shows of its element: a text's line, a control's edge and fill. */
-function rowLook(row: ContractRow, looks: Looks): ContractRow {
+function rowLook(
+	row: ContractRow,
+	looks: Looks,
+	tree: ReturnType<typeof designTree>,
+	gone: MovedElements
+): ContractRow {
 	const seen = looks.get(row.id);
 	if (!seen) return row;
 	const { struck, border, fill, size, lines, shape } = seen;
 	const text = { struck, ...(size ? { size } : {}), ...(lines === 1 ? { lines } : {}) };
 	const control = { border, ...(fill ? { fill } : {}), ...(shape ? { shape } : {}) };
-	return { ...row, look: row.kind === 'text' ? text : control };
+	const paint = chipPaint(row.id, looks, tree, gone);
+	const look = { ...(row.kind === 'text' ? text : control), ...(paint ? { paint } : {}) };
+	return { ...row, look };
 }
-
+/** The icons of a region, each with the words of the nearest box under the part's roots. */
+function icons(
+	region: DesignElement[],
+	looks: Looks,
+	tree: ReturnType<typeof designTree>,
+	roots: string[]
+): PartIcon[] {
+	return region.flatMap((element) => {
+		const icon = looks.get(element.id)?.icon;
+		if (!icon) return [];
+		let words = '';
+		for (let at = tree.byId.get(element.parent); at && !words && !roots.includes(at.id); )
+			[words, at] = [wordsOf(tree, at.id), tree.byId.get(at.parent)];
+		const said = words.length > 48 ? `${words.slice(0, 45)}...` : words;
+		return [{ id: element.id, box: element.rect, ...icon, ...(said ? { by: said } : {}) }];
+	});
+}
 /** The strong fills of a region, the largest first, one for each family of hues. */
 function paints(region: DesignElement[], looks: Looks): PartPaint[] {
 	const kept: PartPaint[] = [];
@@ -48,18 +109,39 @@ function struckTexts(region: DesignElement[], rows: ContractRow[], looks: Looks)
 }
 
 /**
+ * What a part is not judged on: the moved elements under its crop roots or behind its rows (for
+ * the page, every moved element), and whether a root of its own crop is one of them.
+ */
+function lookGap(
+	part: PartRows,
+	roots: string[],
+	tree: ReturnType<typeof designTree>,
+	gone: MovedElements
+): PartLookGap | undefined {
+	const drawn = new Set([...roots.flatMap(tree.under), ...part.rows].map(({ id }) => id));
+	const ids = [...gone.keys()].filter((id) => !roots.length || drawn.has(id));
+	if (!ids.length) return undefined;
+	const crop = roots.some((id) => gone.has(id));
+	return { ids, ...(crop ? { crop } : {}), why: movedWords(gone.get(ids[0])!) };
+}
+
+/**
  * Pure: every part's rows with the look facts of the approved artboard. A row gets its element's
  * look. A part cropped at an element gets the strong colours its region paints and the boxes the
  * design draws, at or under its crop, around two or more of its rows. A part without a crop (the
  * page) takes the boxes from the whole artboard and paints nothing of its own: the artboard
  * also draws the app around it. Struck texts that are no row come from the part's region, or for
  * the page from the regions of the parts built into it. A frame shows only what it is passed.
+ * An element the rows name as moved gives no fact, a part whose crop root moved keeps no fact of
+ * its crop, and each part names what it is therefore not judged on.
  */
 export function withLooks<Rows extends BuildRows>(
 	rows: Rows,
 	input: PartUsesInput,
-	looks: Looks
+	all: Looks
 ): Rows {
+	const gone: MovedElements = new Map((rows.moved ?? []).map((element) => [element.id, element]));
+	const looks: Looks = new Map([...all].filter(([id]) => !gone.has(id)));
 	const tree = designTree(input.elements);
 	const region = partRegions(input);
 	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
@@ -78,16 +160,32 @@ export function withLooks<Rows extends BuildRows>(
 			}))
 			.filter((surface) => surface.rows.length > 1);
 		const found = {
+			icons: icons([...new Set(own)], looks, tree, roots.get(part.part) ?? []),
 			struck: struckTexts([...new Set(own)], part.rows, looks),
 			paints: rooted ? paints(own, looks) : [],
 			surfaces
 		};
 		return Object.fromEntries(Object.entries(found).filter(([, list]) => list.length));
 	};
-	const parts = rows.parts.map((part) => ({
-		...part,
-		rows: part.rows.map((row) => rowLook(row, looks)),
-		...(part.slots?.some((slot) => slot.frame) ? {} : facts(part))
-	}));
+	const parts = rows.parts.map((part) => {
+		const gap = lookGap(part, roots.get(part.part) ?? [], tree, gone);
+		return {
+			...part,
+			rows: part.rows.map((row) => rowLook(row, looks, tree, gone)),
+			...(part.slots?.some((slot) => slot.frame) || gap?.crop ? {} : facts(part)),
+			...(gap ? { unread: gap } : {})
+		};
+	});
 	return { ...rows, parts };
+}
+
+/** Pure: the rows with what the artboard reading gave: looks and moved elements, or why none. */
+export function withDesignLooks<Rows extends BuildRows>(
+	rows: Rows,
+	input: PartUsesInput,
+	design: DesignLooks
+): Rows {
+	if ('reason' in design) return { ...rows, look: design.reason };
+	const named = design.moved.length ? { ...rows, moved: design.moved } : rows;
+	return withLooks(named, input, design.looks);
 }

@@ -1,8 +1,15 @@
 // @harness-uid u_kw7hf3onif
+import type { MovedElement } from './buildPartRows.types';
 import type { ElementLook } from './part-tester/partLook.types';
 
 /** How the approved artboard draws each plan element, by element id. */
 export type ElementLooks = Map<string, ElementLook>;
 
-/** The look of every plan element, or why the approved artboard could not give it. */
-export type DesignLooks = { looks: ElementLooks } | { reason: string };
+/** The plan elements the artboard draws elsewhere now, by element id, in plan order. */
+export type MovedElements = ReadonlyMap<string, MovedElement>;
+
+/**
+ * The look of every plan element with the elements the artboard draws elsewhere now, or why the
+ * approved artboard could not be read at all.
+ */
+export type DesignLooks = { looks: ElementLooks; moved: MovedElement[] } | { reason: string };

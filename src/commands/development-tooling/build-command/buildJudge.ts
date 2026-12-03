@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { partFactFiles } from './buildPartFacts';
-import { withLooks } from './buildPartLooks';
+import { withDesignLooks } from './buildPartLooks';
 import { buildPartRows } from './buildPartRows';
 import { withUnshownUses } from './buildPartUses';
 import { partStem } from './buildTaskInput';
@@ -59,9 +59,7 @@ export async function fixBuildJudge(
 	const read = { main, shared, data, visual: crops.visual, elements: tree };
 	const base = withUnshownUses(buildPartRows(read), read);
 	// The plan holds rectangles only: how each element looks is read again from the artboard.
-	const design = await readDesignLooks(root, plan.name, tree);
-	const looked =
-		'looks' in design ? withLooks(base, read, design.looks) : { ...base, look: design.reason };
+	const looked = withDesignLooks(base, read, await readDesignLooks(root, plan.name, tree));
 	// The page has no crop: at the phone size it is the phone artboard, read whole; each
 	// section is its share of that artboard and is judged on it before the page.
 	const cropped = new Set(crops.visual.filter((crop) => crop.elementIds.length).map((c) => c.name));

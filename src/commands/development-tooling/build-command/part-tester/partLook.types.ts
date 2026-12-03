@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { IconLook, PaintSeen, SeenIcon } from './partIcon.types';
 import type { Edges } from './partVisibility.types';
 
 /** A border as a person sees it: on at least three sides, dashed (or dotted) or solid. */
@@ -31,6 +32,10 @@ export interface ElementLook extends TextShape {
 	fill?: LookFill;
 	/** It draws a box around what it holds: a border on three sides or more, or a shadow. */
 	surface: boolean;
+	/** An artboard's svg: the icon it draws. */
+	icon?: IconLook;
+	/** An artboard's element: the design tokens whose colour is exactly its background. */
+	paint?: string[];
 }
 
 /** What the built part shows for one wanted row. */
@@ -44,6 +49,8 @@ export interface SeenLook extends TextShape {
 	fill?: LookFill;
 	/** A control row: the hue of every strong fill on the control, around it or inside it. */
 	hues?: number[];
+	/** A row the design paints with a token: which of its tokens the build paints behind it. */
+	paint?: PaintSeen;
 }
 
 /** What the built part shows as a whole. */
@@ -52,6 +59,8 @@ export interface PartLookSight {
 	surfaces: Edges[];
 	/** The hue of every visible strong fill of at least 16 square pixels. */
 	fills: number[];
+	/** Every icon a person can see. */
+	icons?: SeenIcon[];
 }
 
 /** What a look check expected and what the browser showed; nothing when the two agree. */

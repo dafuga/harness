@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { designPaints, iconLook, isIcon, paintSeen, seenIcons } from './partIcon';
 import type { ElementLook, LookBorder, LookFill, PartLookSight, SeenLook } from './partLook.types';
 import { drawnShape, textShape } from './partShape';
 import { clippedEdges, valuePattern } from './partVisibility';
@@ -78,8 +79,14 @@ export function elementLook(el: Element, root: Element): ElementLook {
 }
 
 /** The approved artboard: every element under the body in document order, as `e<index + 1>`. */
-export const designLooks = (): ElementLook[] =>
-	[...document.body.querySelectorAll('*')].map((el) => elementLook(el, document.body));
+export function designLooks(): ElementLook[] {
+	const paints = designPaints(colourParts);
+	return [...document.body.querySelectorAll('*')].map((el) => {
+		const [icon, paint] = [isIcon(el) ? iconLook(el) : undefined, paints(el)];
+		const more = { ...(icon ? { icon } : {}), ...(paint.length ? { paint } : {}) };
+		return { ...elementLook(el, document.body), ...more };
+	});
+}
 
 /** The box of an element a person can see, or null: laid out, not clipped away, not see-through. */
 function shownBox(el: Element): Edges | null {
@@ -95,7 +102,11 @@ function shownBox(el: Element): Edges | null {
 const tidy = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
 
 /** The look of a wanted text: of the deepest element a person can see that holds all of it. */
-export function textLook(root: Element, { value }: { value: string }): { look?: SeenLook } {
+export function textLook(
+	root: Element,
+	{ value }: { value: string },
+	paint?: string[]
+): { look?: SeenLook } {
 	const pattern = valuePattern(value);
 	let found: Element | undefined;
 	for (const el of root.querySelectorAll('*')) {
@@ -106,7 +117,23 @@ export function textLook(root: Element, { value }: { value: string }): { look?: 
 	if (!found) return {};
 	// Size and lines are this text's only when the element holds nothing but it.
 	const whole = new RegExp(`^${pattern.source}$`, 'iu').test(tidy(found.textContent));
-	return { look: { struck: struckThrough(found, root), ...(whole ? textShape(found) : {}) } };
+	const shape = { struck: struckThrough(found, root), ...(whole ? textShape(found) : {}) };
+	return { look: { ...shape, ...paintLook([found], root, paint) } };
+}
+
+/**
+ * The tokens painted behind a row: on its element, on a box that holds its words and no others,
+ * or on one of the other boxes given.
+ */
+export function paintLook(boxes: Element[], root: Element, wanted?: string[]) {
+	if (!wanted?.length) return {};
+	const words = tidy(boxes[0].textContent);
+	const around: Element[] = [];
+	for (let el = boxes[0].parentElement; el && root.contains(el); el = el.parentElement) {
+		if (!words || tidy(el.textContent) !== words) break;
+		around.push(el);
+	}
+	return { paint: paintSeen([...boxes, ...around], wanted, colourParts) };
 }
 
 const strong = (fill?: LookFill): fill is { hue: number } => typeof fill === 'object';
@@ -122,7 +149,7 @@ function withShape(look: SeenLook, candidates: Element[]): SeenLook {
  * it or inside it (a hit area around a chip, a chip inside a hit area). `hues` also holds every
  * strong fill inside it, such as the track of a switch.
  */
-export function controlLook(control: Element, root: Element): SeenLook {
+export function controlLook(control: Element, root: Element, wanted?: string[]): SeenLook {
 	const box = control.getBoundingClientRect();
 	const near = (el: Element) => {
 		const other = el.getBoundingClientRect();
@@ -142,7 +169,12 @@ export function controlLook(control: Element, root: Element): SeenLook {
 	const none = fills.every((own) => own === 'none') ? ('none' as const) : undefined;
 	const fill = fills.find(strong) ?? none;
 	const drawn = { border: border?.border ?? 'none', ...(fill ? { fill } : {}) };
-	return withShape({ ...drawn, hues: [...new Set(hues)] }, [control, ...inside, ...around]);
+	const paint = paintLook([control, ...around, ...inside.filter(near)], root, wanted);
+	return withShape({ ...drawn, hues: [...new Set(hues)], ...paint }, [
+		control,
+		...inside,
+		...around
+	]);
 }
 
 /** The boxes and strong fills of everything a person can see in the part. */
@@ -159,5 +191,5 @@ export function partLook(root: Element): PartLookSight {
 		const fill = style.backgroundImage === 'none' ? fillOf(colour) : undefined;
 		if (strong(fill) && (edges[2] - edges[0]) * (edges[3] - edges[1]) >= 16) fills.add(fill.hue);
 	}
-	return { surfaces, fills: [...fills] };
+	return { surfaces, fills: [...fills], icons: seenIcons(root, shownBox) };
 }

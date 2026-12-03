@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { PlanPart } from './buildTask.types';
+import type { PartIcon } from './part-tester/partIcon.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 
 export interface DesignBox {
@@ -41,6 +42,8 @@ export interface ContractRow {
 	data?: string[];
 	/** How the approved artboard draws it; absent when the artboard could not be read again. */
 	look?: RowLook;
+	/** A phone row: how many times the phone artboard shows it, when more than once. */
+	times?: number;
 }
 
 /** How the artboard draws one row: a text struck through or not, a control's border and fill. */
@@ -54,6 +57,8 @@ export interface RowLook {
 	lines?: number;
 	/** A control: the box the design draws for it, such as the square of a tick box. */
 	shape?: LookShape;
+	/** The design tokens whose colour is the background of the row or of the chip around it. */
+	paint?: string[];
 }
 
 /** A text the crop shows struck through that is no row: drawn between the crop's pieces. */
@@ -77,11 +82,32 @@ export interface PartSurface {
 	rows: string[];
 }
 
+/** A plan element the approved artboard does not draw where the plan read it. */
+export interface MovedElement {
+	id: string;
+	/** Its box in the plan. */
+	plan: DesignBox;
+	/** Its box in the artboard as it renders now; absent when the artboard no longer shows it. */
+	now?: DesignBox;
+}
+
+/** What one part is not judged on: the look of its design elements that moved. */
+export interface PartLookGap {
+	/** The moved elements the part draws, in plan order. */
+	ids: string[];
+	/** A root of the part's own crop is one of them: no fact of that crop was read. */
+	crop?: true;
+	/** The first of them, in words: where the plan has it and where the artboard draws it. */
+	why: string;
+}
+
 /** One part's look facts, read from the approved artboard at the contract stage. */
 export interface PartLookFacts {
 	struck?: StruckText[];
 	paints?: PartPaint[];
 	surfaces?: PartSurface[];
+	/** The icons the crop draws. */
+	icons?: PartIcon[];
 }
 
 /** A place a part leaves open: the design draws another part there, between its crop's pieces. */
@@ -136,6 +162,8 @@ export interface PhoneFacts {
 	absent: string[];
 	/** The page only: the sections that own some of its rows. */
 	shares?: PhoneShare[];
+	/** The icons the phone artboard draws, as `pi<n>`. */
+	icons?: PartIcon[];
 }
 
 export interface PartRows extends PartFields, PartLookFacts {
@@ -144,6 +172,8 @@ export interface PartRows extends PartFields, PartLookFacts {
 	phone?: PhoneFacts;
 	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
 	box?: DesignBox;
+	/** The look this part is not judged on, because its elements moved; absent when none did. */
+	unread?: PartLookGap;
 	rows: ContractRow[];
 }
 
@@ -160,6 +190,8 @@ export interface BuildRows {
 	page: PlanPart[];
 	/** Why no look facts were written: no part is judged on its look, and each report says so. */
 	look?: string;
+	/** Plan elements the artboard draws elsewhere now: only their own look is left unread. */
+	moved?: MovedElement[];
 	/** Why the page has no phone facts: no phone artboard, or it could not be read. */
 	phone?: string;
 }

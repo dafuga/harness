@@ -195,5 +195,17 @@ describe('rows the build fixed without look facts', () => {
 		writeFileSync(join(workspace.root, rows), JSON.stringify({ ...fixed, look: reason }));
 		const noted = await judged('toggle', 'noted-brown', { brown: true });
 		expect(noted).toMatchObject({ ...passed, notes: [`look not judged: ${reason}`] });
+		// Run 132: elements that moved cost only their own look; the part is judged on the rest.
+		const gap = { ids: ['e83'], crop: true, why: reason };
+		const real = realLookRows() as { parts: { part: string }[] };
+		const parts = real.parts.map((part) =>
+			part.part === 'Toggle switch' ? { ...part, unread: gap } : part
+		);
+		writeFileSync(join(workspace.root, rows), JSON.stringify({ ...real, parts }));
+		const kept = await judged('toggle', 'partly-brown', { brown: true });
+		expect(kept.exit).toBe(1);
+		expect(kept.notes).toEqual([
+			`look not judged on 1 of this part's design elements (e83): ${reason}; its own crop is one of them, so the icons, colours, boxes and struck texts of the crop were not read`
+		]);
 	}, 180_000);
 });

@@ -109,6 +109,16 @@ describe('the verdict as a retry reads it', () => {
 			'e0 expected text "Row 0" visible to a person; seen not in the page (+29 more)'
 		);
 		expect(partReportSummary({ ...report, verdict: 'pass', failures: [] })).toBe('40 rows seen');
+		// Run 132: what a part was not judged on is said with its verdict, passed or not.
+		const unread = "look not judged on 2 of this part's design elements (e56, e60)";
+		const moved = `${unread}: e56 is at 833,15 161x32 in the plan and at 867,22 114x18 in the approved artboard as it renders now`;
+		const partly = { ...report, verdict: 'pass' as const, failures: [], notes: [moved] };
+		expect(partReportSummary(partly)).toBe(`40 rows seen; ${unread}`);
+		expect(partReportSummary({ ...report, notes: [moved] })).toBe(
+			`e0 expected text "Row 0" visible to a person; seen not in the page (+29 more); ${unread}`
+		);
+		const none = 'look not judged: No approved design is available for HubListDetailPage';
+		expect(partReportSummary({ ...partly, notes: [none] })).toBe(`40 rows seen; ${none}`);
 	});
 });
 
