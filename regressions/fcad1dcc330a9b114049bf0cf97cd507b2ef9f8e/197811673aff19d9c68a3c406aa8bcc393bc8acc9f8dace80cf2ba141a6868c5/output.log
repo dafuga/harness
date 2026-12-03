@@ -1,0 +1,69 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-5Qdxn2/source
+
+ ❯ test/commands/build-command/build-task-diagnostics.test.ts (7 tests | 2 failed) 35ms
+   ✓ build failure diagnostics > a worker that fails after check rounds keeps the shared tester last verdict in the receipt 10ms
+   ✓ build failure diagnostics > a zero-cost login error records cause auth and stops starting more parts in the wave 3ms
+   ✓ rows fixed with a look that was not read > queue no part task: no worker is paid for a plan defect 1ms
+   × stored rows with an unread look, in a build of selected parts > an unread part that is neither selected nor used does not keep a selected part from its task 8ms
+     → expected [] to have a length of 2 but got +0
+   × stored rows with an unread look, in a build of selected parts > a selected part that is unread, or uses an unread part, is still refused 3ms
+     → expected [ { stage: 'contracts', …(6) } ] to match object [ { stage: 'contracts', …(2) } ]
+(4 matching properties omitted from actual)
+   ✓ a build of selected parts > tells the contract stage its selection, and queues the selected part 2ms
+   ✓ wave runner infra retries > infra failures retry without spending either of the two part tries and record queuedMinutes 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-task-diagnostics.test.ts > stored rows with an unread look, in a build of selected parts > an unread part that is neither selected nor used does not keep a selected part from its task
+AssertionError: expected [] to have a length of 2 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 0[39m
+
+ ❯ test/commands/build-command/build-task-diagnostics.test.ts:107:66
+    105|   const { fake, run } = judged({}, { Header: unread });
+    106|   const built = await run(only('Pill'));
+    107|   expect(fake.calls.filter((call) => /^(add|work) /.test(call))).toHav…
+       |                                                                  ^
+    108|   const stages = built.taskBuild!.parts[0].stages.map((row) => [row.st…
+    109|   expect(stages).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/commands/build-command/build-task-diagnostics.test.ts > stored rows with an unread look, in a build of selected parts > a selected part that is unread, or uses an unread part, is still refused
+AssertionError: expected [ { stage: 'contracts', …(6) } ] to match object [ { stage: 'contracts', …(2) } ]
+(4 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "detail": StringContaining "The design's look could not be read for 1 of 1 parts of HubListsPage (Pill): t85 is at 1314,645 87x25 in the plan and at 1342,650 49x15 in the approved artboard as it renders now.",[39m
+[31m+     "detail": "The design's look could not be read for 1 of 5 parts of HubListsPage (Pill): t85 is at 1314,645 87x25 in the plan and at 1342,650 49x15 in the approved artboard as it renders now. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubListsPage) and build again.",[39m
+[2m      "result": "fail",[22m
+[2m      "stage": "contracts",[22m
+[2m    },[22m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-diagnostics.test.ts:120:44
+    118|   const own = judged({}, { Pill: unread });
+    119|   const alone = await own.run(only('Pill'));
+    120|   expect(alone.taskBuild!.parts[0].stages).toMatchObject([
+       |                                            ^
+    121|    { stage: 'contracts', result: 'fail', detail: expect.stringContaini…
+    122|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  22:59:47
+   Duration  7.72s (transform 498ms, setup 294ms, collect 965ms, tests 35ms, environment 0ms, prepare 53ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
