@@ -12,6 +12,10 @@ export const reviewChecklist: readonly ReviewItem[] = [
 		rule: 'No placeholder text: nothing in {braces}, [square brackets] or <angle brackets> standing in for a value, no lorem ipsum, no "Example ...", "Title here", "Question text" or "(for example, ...)" label. Every text reads as the real content a person would see.'
 	},
 	{
+		id: 'no-fixture-content',
+		rule: 'No obvious test or fixture content: no synthetic-, fixture-, mock-, sample-, dummy-, test- or example- prefixed names (like "synthetic-sync" or "test-repo"), no placeholder person names (like "Ada Example" or "Test User"), no identical timestamp repeated across separate cards or rows (like every item showing "20 Nov, 10:00"), and no filler commit hashes or IDs (like "aaaaaa", "000000" or "abcdef").'
+	},
+	{
 		id: 'no-clipping',
 		rule: 'No text or control is cut off by its box or by the edge of the artboard.'
 	},

@@ -27,6 +27,21 @@ bad.set('options-grid','Choices sit in full-width stacked rows instead of a 2 to
 answer({items:ids.map(id=>({id,pass:!bad.has(id),reason:bad.get(id)??''}))});
 process.exit(0);
 }
+if(listing&&prompt.includes('FixtureContentPage')){
+const clean=prompt.includes('Correct the measured validation failure');
+const list=clean?['Atlas Sync','updated 12 min ago','updated 1 h ago','updated 3 h ago','8f3c21a','Raise limit']:['synthetic-sync','example-repo','test-runner','Ada Example','aaaaaa','updated 20 Nov, 10:00','updated 20 Nov, 10:00','updated 20 Nov, 10:00'];
+answer({purpose:'Shows active projects and recent updates.',items:list.map((text,i)=>({kind:i===list.length-1?'action':i?'text':'heading',text}))});
+process.exit(0);
+}
+if(wide&&prompt.includes('FixtureContentPage')){
+const dirtyInv=prompt.includes('synthetic-sync');
+const leak=!dirtyInv&&layout==='desktop'&&!prompt.includes('Correct the measured validation failure')?'<p>synthetic-relay</p><p>aaaaaa</p><p>20 Nov, 10:00</p><p>20 Nov, 10:00</p><p>20 Nov, 10:00</p>':'';
+const shown=dirtyInv?['synthetic-sync','example-repo','test-runner','Ada Example','aaaaaa','updated 20 Nov, 10:00','updated 20 Nov, 10:00','updated 20 Nov, 10:00']:['Atlas Sync','updated 12 min ago','updated 1 h ago','updated 3 h ago','8f3c21a','Raise limit'];
+const own=':root{--ink:#111;--paper:#eeeeee;--card:rgb(200,220,250);--primary:#f3c33b}:root[data-theme="dark"]{--ink:#eee}';
+const tokens=owned?'':own;
+const html='<!doctype html><html><head><meta name="artboard-size" content="'+wide+'x'+(layout==='desktop'?1100:900)+'"><style>'+tokens+'body{background:var(--paper);color:var(--ink)}.card{position:absolute;box-sizing:border-box;left:45%;top:60%;width:50%;padding:24px;background:var(--card)}button{border:0;background:var(--primary)}</style></head><body><div class="card">'+shown.map((t,i)=>i===shown.length-1?'<button>'+t+'</button>':'<p>'+t+'</p>').join('')+leak+'</div></body></html>';
+answer({title:'Projects: '+layout,html});process.exit(0);
+}
 if(wide&&/Review(Gate|Override|Blocked)Page/.test(prompt)){
 const banner=layout==='desktop'&&prompt.includes('ReviewGatePage')&&!prompt.includes('review failed: no-banner')?'<div class="banner">Source not provided</div>':'';
 const own=':root{--ink:#111;--paper:#eeeeee;--card:rgb(200,220,250);--primary:#f3c33b}:root[data-theme="dark"]{--ink:#eee}';

@@ -5,6 +5,7 @@ import type { ReferenceLayout } from './designReferenceArtboards.types';
 export type ReviewItemId =
 	| 'no-banner'
 	| 'no-placeholder'
+	| 'no-fixture-content'
 	| 'no-clipping'
 	| 'no-overlap'
 	| 'no-empty-region'

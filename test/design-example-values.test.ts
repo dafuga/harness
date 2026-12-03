@@ -67,3 +67,55 @@ test('checkNoPlaceholders refuses a slot the drawing shows unless the inventory 
 		)
 	).toThrow('desktop artboard: the drawing shows 3 placeholders: "{a}"; "<broker name>"; "[b]".');
 });
+
+test('checkExamples refuses fixture prefixes, placeholder names, repeated timestamps and filler hashes', () => {
+	const realistic = [
+		item('Atlas Sync'),
+		item('updated 12 min ago'),
+		item('updated 1 h ago'),
+		item('updated 3 h ago'),
+		item('8f3c21a'),
+		item('Daniel')
+	];
+	expect(() => checkExamples(realistic)).not.toThrow();
+	expect(() =>
+		checkExamples([
+			item('synthetic-sync'),
+			item('example-project'),
+			item('test-repo'),
+			item('Ada Example'),
+			item('aaaaaa')
+		])
+	).toThrow(
+		/fixture content.*"synthetic-sync".*"example-project".*"test-repo".*"Ada Example".*"aaaaaa"/
+	);
+	expect(() =>
+		checkExamples([
+			item('updated 20 Nov, 10:00'),
+			item('updated 20 Nov, 10:00'),
+			item('updated 20 Nov, 10:00')
+		])
+	).toThrow(/fixture content.*20 Nov, 10:00 \(x3\)/i);
+});
+
+test('checkNoPlaceholders refuses fixture content in artboards while allowing realistic data', () => {
+	const page = (body: string) =>
+		'<style>:root{--paper:#ffffff}p{margin:0}</style><body>' + body + '</body>';
+	expect(() =>
+		checkNoPlaceholders(
+			'desktop',
+			page('<p>Atlas Sync</p><p>12 min ago</p><p>1 h ago</p><p>3 h ago</p><p>8f3c21a</p>'),
+			['Atlas Sync']
+		)
+	).not.toThrow();
+	expect(() =>
+		checkNoPlaceholders(
+			'desktop',
+			page(
+				'<p>synthetic-computer</p><p>Ada Example</p><p>aaaaaa</p>' +
+					'<p>20 Nov, 10:00</p><p>20 Nov, 10:00</p><p>20 Nov, 10:00</p>'
+			),
+			['synthetic-computer', 'Ada Example', 'aaaaaa', '20 Nov, 10:00']
+		)
+	).toThrow(/fixture content.*"synthetic-computer".*"Ada Example".*"aaaaaa"/);
+});

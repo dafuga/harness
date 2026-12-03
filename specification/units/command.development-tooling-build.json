@@ -290,6 +290,8 @@
 			"DrawingReview",
 			"ReviewStep",
 			"placeholders",
+			"fixtureContent",
+			"checkNoFixtureItems",
 			"checkExamples",
 			"readableText",
 			"checkNoPlaceholders",
@@ -1613,6 +1615,18 @@
 				"type": "string",
 				"required": true,
 				"description": "A text of an inventory item, or the readable text of a drawing."
+			},
+			{
+				"name": "fixtureContent.text",
+				"type": "string",
+				"required": true,
+				"description": "Plain text extracted from a content inventory or rendered artboard to inspect for obvious test fixture data."
+			},
+			{
+				"name": "checkNoFixtureItems.items",
+				"type": "ContentItem[]",
+				"required": true,
+				"description": "Content inventory items produced by the inventory reader (from screenshots or source) to verify free of fixture content."
 			},
 			{
 				"name": "checkExamples.items",
@@ -5145,7 +5159,7 @@
 					{
 						"name": "inventoryPrompt",
 						"type": "string",
-						"description": "The inventory request: list the screen's purpose and everything a person reads or uses, with exact texts, groups and drawing notes, and report nothing about its look. It asks for one text an item, never two joined, with descriptions only in notes and chart elements as separate items. With no picture among the content it asks for one realistic example value wherever source fills text from data, and forbids braces, square brackets and angle brackets in place of a value."
+						"description": "The inventory request: list the screen's purpose and everything a person reads or uses, with exact texts, groups and drawing notes, and report nothing about its look. Asks for one text an item, never two joined, with descriptions only in notes, and always asks to replace obvious test fixture data (synthetic-/example-/test- prefixes, placeholder names, identical repeated timestamps, filler hashes) with varied realistic values. With no picture among the content it also asks for one realistic example value wherever source fills text from data, forbidding braces, square brackets and angle brackets."
 					}
 				],
 				"errors": [],
@@ -5690,6 +5704,52 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "fixtureContent",
+				"inputs": [
+					{
+						"name": "fixtureContent.text",
+						"type": "string",
+						"required": true,
+						"description": "Plain text extracted from a content inventory or rendered artboard to inspect for obvious test fixture data."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fixtureContent",
+						"type": "string[]",
+						"description": "Distinct obvious fixture hits found in text: fixture-prefixed names (synthetic-/fixture-/mock-/sample-/dummy-/example-/test-), placeholder person/entity names (Ada Example, Test User), filler commit hashes (aaaaaa, 000000, deadbeef, abcdef), and identical timestamps repeated 3 or more times (formatted as \"<ts> (xN)\")."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkNoFixtureItems",
+				"inputs": [
+					{
+						"name": "checkNoFixtureItems.items",
+						"type": "ContentItem[]",
+						"required": true,
+						"description": "Content inventory items produced by the inventory reader (from screenshots or source) to verify free of fixture content."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkNoFixtureItems",
+						"type": "void",
+						"description": "Resolves silently when the content inventory holds no fixture-prefixed names, placeholder names, repeated identical timestamps or filler hashes."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown naming up to 12 fixture hits when the content inventory holds synthetic/example/test prefixes, placeholder names, identical repeated timestamps or filler hashes."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "checkExamples",
 				"inputs": [
 					{
@@ -5703,7 +5763,7 @@
 					{
 						"name": "checkExamples",
 						"type": "void",
-						"description": "Nothing, when no item text holds a template slot."
+						"description": "Resolves silently when a source-only content inventory holds neither bracketed template slots nor obvious fixture content."
 					}
 				],
 				"errors": [
@@ -5761,7 +5821,7 @@
 					{
 						"name": "checkNoPlaceholders",
 						"type": "void",
-						"description": "Resolves silently when the drawing shows no brace, square-bracket or angle-bracket template slot outside the inventory texts."
+						"description": "Resolves silently when the drawing shows no brace, square-bracket or angle-bracket template slot outside the inventory texts and no obvious fixture content."
 					}
 				],
 				"errors": [
