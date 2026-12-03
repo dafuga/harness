@@ -1,3 +1,4 @@
+// @harness-uid u_6uifiiir33
 import { readFile } from 'node:fs/promises';
 import { delimiter, dirname, join } from 'node:path';
 import { z } from 'zod';

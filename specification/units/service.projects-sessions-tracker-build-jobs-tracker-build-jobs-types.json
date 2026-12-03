@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-tracker-build-jobs-tracker-build-jobs-types",
+	"uid": "u_eoir6uobpv",
 	"kind": "service",
 	"title": "trackerBuildJobs",
 	"responsibility": "Define the typed exchange and execution port between the Tracker build worker and its installed or test runner.",

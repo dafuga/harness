@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "adapter.projects-sessions-tracker-build-job-runner-publish-tracker-build-job",
+	"uid": "u_6ql775ifts",
 	"kind": "adapter",
 	"title": "publishTrackerBuildJob",
 	"responsibility": "Publish validated design, plan and build receipts to Git and return immutable artifact links for Tracker reviews.",
@@ -23,7 +24,8 @@
 				"name": "publishTrackerBuildJob.value",
 				"type": "unknown",
 				"required": true,
-				"description": "The parsed JSON emitted by the approved Harness step."
+				"description": "The parsed JSON emitted by the approved Harness step.",
+				"unknownReason": "CLI stdout is parsed before it crosses this boundary, but has no trusted shape until the job-specific receipt validation succeeds."
 			},
 			{
 				"name": "publishTrackerBuildJob.cwd",
@@ -70,9 +72,14 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
-				"type": "thrown",
-				"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
+				"name": "InvalidBuildReceipt",
+				"type": "rejection",
+				"description": "The CLI returned an invalid receipt, changed the approved target, or named a file outside the job worktree."
+			},
+			{
+				"name": "ArtifactPublicationFailure",
+				"type": "rejection",
+				"description": "Git rejected the source or receipt ref update, or the expected output could not be read."
 			}
 		],
 		"errorStatus": "declared",
@@ -90,7 +97,8 @@
 						"name": "publishTrackerBuildJob.value",
 						"type": "unknown",
 						"required": true,
-						"description": "The parsed JSON emitted by the approved Harness step."
+						"description": "The parsed JSON emitted by the approved Harness step.",
+						"unknownReason": "CLI stdout is parsed before it crosses this boundary, but has no trusted shape until the job-specific receipt validation succeeds."
 					},
 					{
 						"name": "publishTrackerBuildJob.cwd",
@@ -114,9 +122,14 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
-						"type": "thrown",
-						"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
+						"name": "InvalidBuildReceipt",
+						"type": "rejection",
+						"description": "The CLI returned an invalid receipt, changed the approved target, or named a file outside the job worktree."
+					},
+					{
+						"name": "ArtifactPublicationFailure",
+						"type": "rejection",
+						"description": "Git rejected the source or receipt ref update, or the expected output could not be read."
 					}
 				],
 				"errorStatus": "declared"

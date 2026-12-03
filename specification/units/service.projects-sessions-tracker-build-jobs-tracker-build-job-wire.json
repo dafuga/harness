@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-tracker-build-jobs-tracker-build-job-wire",
+	"uid": "u_vy7o36lhk4",
 	"kind": "service",
 	"title": "trackerBuildJobWire",
 	"responsibility": "Validate the signed Tracker build job exchange, including its approved input, lease actions and allowed outcomes.",

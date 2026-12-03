@@ -1,3 +1,4 @@
+// @harness-uid u_s4rvfly4k6
 import { mkdtemp, realpath, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

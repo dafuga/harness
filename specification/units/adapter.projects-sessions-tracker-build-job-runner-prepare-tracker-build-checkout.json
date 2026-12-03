@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "adapter.projects-sessions-tracker-build-job-runner-prepare-tracker-build-checkout",
+	"uid": "u_s4rvfly4k6",
 	"kind": "adapter",
 	"title": "prepareTrackerBuildCheckout",
 	"responsibility": "Open an isolated Git worktree at the pinned design or reviewed plan and recover published build progress for a retry.",
@@ -93,9 +94,14 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
-				"type": "thrown",
-				"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
+				"name": "ProjectCheckoutUnavailable",
+				"type": "rejection",
+				"description": "The configured project directory is unavailable or its fetch or push origin differs from the approved repository."
+			},
+			{
+				"name": "GitCheckoutFailure",
+				"type": "rejection",
+				"description": "Git cannot fetch the approved revision, recover compatible progress, or create the task worktree."
 			}
 		],
 		"errorStatus": "declared",
@@ -211,9 +217,14 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
-						"type": "thrown",
-						"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
+						"name": "ProjectCheckoutUnavailable",
+						"type": "rejection",
+						"description": "The configured project directory is unavailable or its fetch or push origin differs from the approved repository."
+					},
+					{
+						"name": "GitCheckoutFailure",
+						"type": "rejection",
+						"description": "Git cannot fetch the approved revision, recover compatible progress, or create the task worktree."
 					}
 				],
 				"errorStatus": "declared"

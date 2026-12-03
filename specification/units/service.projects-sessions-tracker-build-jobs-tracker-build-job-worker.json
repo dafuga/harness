@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "service.projects-sessions-tracker-build-jobs-tracker-build-job-worker",
+	"uid": "u_c6kh6dlxpk",
 	"kind": "service",
 	"title": "trackerBuildJobWorker",
 	"responsibility": "Run a single leased Tracker build command with preflight, periodic renewal, artifact publication and checkout teardown.",
@@ -35,9 +36,9 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
-				"type": "thrown",
-				"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
+				"name": "LeaseExchangeFailure",
+				"type": "rejection",
+				"description": "The returned tick rejects on shutdown, loss of lease, or an invalid reply from the job authority."
 			}
 		],
 		"errorStatus": "declared",

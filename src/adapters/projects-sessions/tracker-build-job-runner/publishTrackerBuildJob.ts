@@ -1,3 +1,4 @@
+// @harness-uid u_6ql775ifts
 import { readFile, realpath } from 'node:fs/promises';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { z } from 'zod';

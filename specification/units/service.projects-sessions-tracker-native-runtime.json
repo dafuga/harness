@@ -542,31 +542,31 @@
 			},
 			{
 				"name": "composeTrackerBuildJobs.role",
-				"type": "unknown",
+				"type": "'hub' | 'spoke'",
 				"required": true,
 				"description": "Hub or spoke role, used to select a local or signed remote authority."
 			},
 			{
 				"name": "composeTrackerBuildJobs.store",
-				"type": "unknown",
+				"type": "TrackerPersistenceService",
 				"required": true,
 				"description": "Local Tracker store and node identity."
 			},
 			{
 				"name": "composeTrackerBuildJobs.machines",
-				"type": "unknown",
+				"type": "TrackerMachineService",
 				"required": true,
 				"description": "Machine placement service for fleet resource admission."
 			},
 			{
 				"name": "composeTrackerBuildJobs.now",
-				"type": "unknown",
+				"type": "() => number",
 				"required": true,
 				"description": "Clock used to evaluate leases and telemetry freshness."
 			},
 			{
 				"name": "composeTrackerBuildJobs.fleetSamples",
-				"type": "unknown",
+				"type": "TrackerNativeRuntimeService['fleetSamples']",
 				"required": true,
 				"description": "Fleet reports consumed by the hub authority when available."
 			},
@@ -3659,31 +3659,31 @@
 				"inputs": [
 					{
 						"name": "composeTrackerBuildJobs.role",
-						"type": "unknown",
+						"type": "'hub' | 'spoke'",
 						"required": true,
 						"description": "Hub or spoke role, used to select a local or signed remote authority."
 					},
 					{
 						"name": "composeTrackerBuildJobs.store",
-						"type": "unknown",
+						"type": "TrackerPersistenceService",
 						"required": true,
 						"description": "Local Tracker store and node identity."
 					},
 					{
 						"name": "composeTrackerBuildJobs.machines",
-						"type": "unknown",
+						"type": "TrackerMachineService",
 						"required": true,
 						"description": "Machine placement service for fleet resource admission."
 					},
 					{
 						"name": "composeTrackerBuildJobs.now",
-						"type": "unknown",
+						"type": "() => number",
 						"required": true,
 						"description": "Clock used to evaluate leases and telemetry freshness."
 					},
 					{
 						"name": "composeTrackerBuildJobs.fleetSamples",
-						"type": "unknown",
+						"type": "TrackerNativeRuntimeService['fleetSamples']",
 						"required": true,
 						"description": "Fleet reports consumed by the hub authority when available."
 					},

@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "adapter.projects-sessions-tracker-build-job-runner-configured-tracker-build-runner",
+	"uid": "u_6uifiiir33",
 	"kind": "adapter",
 	"title": "configuredTrackerBuildRunner",
 	"responsibility": "Wire a Tracker worker to the installed Harness CLI, with repository, provider sign-in, and command compatibility preflight.",
@@ -29,13 +30,7 @@
 				"description": "The host command runner, or undefined when host launches are unavailable."
 			}
 		],
-		"errors": [
-			{
-				"name": "Error",
-				"type": "thrown",
-				"description": "The configured checkout or command receipt is invalid, Git publication fails, or the job is cancelled."
-			}
-		],
+		"errors": [],
 		"errorStatus": "declared",
 		"operations": [
 			{
