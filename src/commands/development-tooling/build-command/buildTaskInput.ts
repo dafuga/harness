@@ -38,6 +38,8 @@ export const partStem = (part: Pick<BuildPart, 'image' | 'component'>) =>
  */
 export function partJudgeArgv(build: TaskBuild, part: BuildPart, judge: BuildJudge) {
 	const used = build.parts.filter((child) => part.uses.includes(child.name));
+	const layouts = used.filter((child) => child.kind === 'layout');
+	const shells = layouts.map((child) => [child.name, child.target]);
 	return [
 		...['bun', 'run', partTesterEntry, '--part', part.name, '--kind', part.kind],
 		...['--target', part.target, ...(part.existing ? [] : ['--test', part.test])],
@@ -46,7 +48,9 @@ export function partJudgeArgv(build: TaskBuild, part: BuildPart, judge: BuildJud
 		...(judge.libs ? ['--libs', judge.libs] : []),
 		...(part.scaffold ? ['--scaffold', part.scaffold] : []),
 		// One argument for them all: the task queue takes at most 32, and a page composes many parts.
-		...(used.length ? ['--uses', used.map((child) => child.target).join(',')] : [])
+		...(used.length ? ['--uses', used.map((child) => child.target).join(',')] : []),
+		// The shared layout parts among them: used as they are, and never drawn again.
+		...(shells.length ? ['--layouts', JSON.stringify(shells)] : [])
 	];
 }
 

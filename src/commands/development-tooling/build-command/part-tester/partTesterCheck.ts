@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import type { BuildRows } from '../buildPartRows.types';
 import { judgePart } from './judgePart';
 import { askedKind } from './partContainer';
+import { askedLayouts } from './partLayoutUse';
 import { openPartPage } from './partPage';
 import { askedCrop, unjudgedPicture } from './partPicture';
 import { partReportLines } from './partReport';
@@ -22,7 +23,7 @@ import { workerTestArgv } from './workerTestArgv';
 const text = { type: 'string' } as const;
 const options = {
 	...{ part: text, kind: text, target: text, rows: text, hash: text, test: text },
-	...{ props: text, out: text, stem: text, libs: text, scaffold: text },
+	...{ props: text, out: text, stem: text, libs: text, scaffold: text, layouts: text },
 	selftest: { type: 'boolean' },
 	uses: { type: 'string', multiple: true }
 } as const;
@@ -31,7 +32,8 @@ const options = {
  * The check of one part task, run in the task's working folder at the worker's files: the
  * part's own test, then the build's shared tester against the rows the build fixed. Only this
  * verdict lets a part pass. --uses names the built parts the plan composes it from, comma-separated.
- * The built part is pictured and held against the design crop its fixed rows name; a part tried
+ * --layouts names the shared layout parts it must use and may draw no copy of, as JSON pairs of
+ * plan name and file. The built part is pictured and held against the design crop its fixed rows name; a part tried
  * by hand is held against the crop named as the stem, when one lies beside the rows. By hand,
  * leave out --hash and --test and give --props to try a part. --selftest only starts the browser.
  */
@@ -66,11 +68,14 @@ async function verdict(
 	const { viewport } = fixed;
 	const look = lookReason(fixed);
 	const picture = askedCrop(resolve(repo, dirname(values.rows)), rows, stem);
-	const part = { repo, kind, layout, target, rows, props, out, stem, look, viewport, picture };
+	const layouts = askedLayouts(values.layouts, fixed);
+	const shown = { rows, props, out, stem, look, viewport, picture, layouts };
+	const part = { repo, kind, layout, target, ...shown };
 	const report = await judged(part, libs);
 	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
 	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
-	report.failures.push(...composeFailures(source, target, usedFiles(values.uses)));
+	const shared = layouts.map((used) => used.target);
+	report.failures.push(...composeFailures(source, target, usedFiles(values.uses), shared));
 	// A part that began as the project's scaffold keeps it: the registry's own rule, before landing.
 	report.failures.push(...scaffoldFailures(source, target, values.scaffold));
 	if (report.failures.length) report.verdict = 'fail';
