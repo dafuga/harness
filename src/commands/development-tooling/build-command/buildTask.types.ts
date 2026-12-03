@@ -157,6 +157,8 @@ export interface WorkerOutcome {
 	model?: string;
 	costUsd: number;
 	checkPassed: boolean;
+	/** Admission wait before the worker started, recorded separately from work time. */
+	queuedMinutes?: number;
 }
 
 export interface BuildTargetInput {

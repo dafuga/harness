@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { brokeUser, changeReport, changeWords, compatStop } from './buildChangeCheck';
+import { isInfraFailure, maxInfraRetries } from './buildInfraRetry';
 import { lostChild, relaunched } from './buildLaunchRetry';
 import { unshownNote } from './buildPartUses';
 import type { JudgedBuildRows } from './buildPartUses.types';
@@ -63,13 +64,21 @@ async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
 /** Code and tester for one part. Each attempt reserves its spend before the worker is called. */
 export async function codePart(run: TaskRun, part: BuildPart) {
 	if (run.stopped) return false;
-	// Haiku gets one automatic retry per run; a second failed tester points at the contract or test.
+	// Haiku gets one automatic retry per run; infra failures retry without spending a part try.
 	for (let attempt = 1; attempt <= 2; attempt++) {
+		const outcome = await attemptPart(run, part, attempt === 2 ? 'contract' : 'code');
+		if (outcome !== 'retry') return outcome;
+	}
+	return false;
+}
+
+async function attemptPart(run: TaskRun, part: BuildPart, cause: BuildCause) {
+	for (let infra = 0; infra <= maxInfraRetries; infra++) {
 		if (run.stopped) return false;
 		if (!(await run.budget.reserve())) return refuse(run, part);
 		try {
-			const result = await code(run, part, attempt === 2 ? 'contract' : 'code');
-			if (result !== 'retry') return result;
+			const result = await code(run, part, cause);
+			if (result !== 'infra-retry') return result;
 		} finally {
 			run.budget.release();
 		}
@@ -111,6 +120,7 @@ async function code(run: TaskRun, part: BuildPart, cause: BuildCause) {
 		run.stopped = true;
 		return false;
 	}
+	if (row.cause === 'infra') return 'infra-retry' as const;
 	const ok = wrote && outcome.checkPassed;
 	// A worker that cannot resume ends its turn failed on a failed check: compat is read either way.
 	if (!ok && brokeUser(change)) return compatStop(run, part, change);
@@ -118,10 +128,22 @@ async function code(run: TaskRun, part: BuildPart, cause: BuildCause) {
 		await failedVerdict(run, part, cause, change);
 		return false;
 	}
+	return finishTested(run, part, { ok, cause, change });
+}
+
+async function finishTested(
+	run: TaskRun,
+	part: BuildPart,
+	{
+		ok,
+		cause,
+		change
+	}: { ok: boolean; cause: BuildCause; change: Awaited<ReturnType<typeof changeReport>> }
+) {
 	const tested = { stage: 'tester' as const, ...(await testerWords(run, part, ok)), costUsd: 0 };
-	if (ok) return run.record(part, { ...tested, result: 'pass' }, ports.now());
+	if (ok) return run.record(part, { ...tested, result: 'pass' }, run.ports.now());
 	tested.detail += changeWords(change);
-	await run.record(part, { ...tested, result: 'fail', cause }, ports.now());
+	await run.record(part, { ...tested, result: 'fail', cause }, run.ports.now());
 	return cause === 'code' ? ('retry' as const) : false;
 }
 
@@ -163,8 +185,14 @@ function codeRow(model: string, outcome: WorkerOutcome): TaskBuildRow {
 	const detail = wrote
 		? `worker committed ${outcome.checkpoint ?? '(no checkpoint)'}`
 		: `worker ${outcome.status}: ${outcome.error ?? 'no result'}`;
-	const row = { stage: 'code' as const, actor: outcome.model ?? model, detail };
+	const queued =
+		outcome.queuedMinutes !== undefined ? { queuedMinutes: outcome.queuedMinutes } : {};
+	const row = { stage: 'code' as const, actor: outcome.model ?? model, detail, ...queued };
 	if (wrote) return { ...row, result: 'pass', costUsd: outcome.costUsd };
-	const cause: BuildCause = outcome.costUsd === 0 && authError(outcome.error) ? 'auth' : 'code';
-	return { ...row, result: 'fail', costUsd: outcome.costUsd, cause };
+	return { ...row, result: 'fail', costUsd: outcome.costUsd, cause: failCause(outcome) };
+}
+
+function failCause(outcome: WorkerOutcome): BuildCause {
+	if (outcome.costUsd === 0 && authError(outcome.error)) return 'auth';
+	return isInfraFailure(outcome.error) ? 'infra' : 'code';
 }

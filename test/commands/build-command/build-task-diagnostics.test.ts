@@ -65,7 +65,9 @@ describe('build failure diagnostics', () => {
 			costUsd: 0
 		});
 	});
+});
 
+describe('wave runner infra retries', () => {
 	test('infra failures retry without spending either of the two part tries and record queuedMinutes', async () => {
 		let calls = 0;
 		const plan = buildPlanFixture();
