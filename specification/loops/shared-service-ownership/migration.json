@@ -6644,14 +6644,21 @@
 			"unit": "adapter.process-identity",
 			"from": "src/adapters/ProcessIdentityAdapter.ts",
 			"to": "src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter.ts",
-			"definition": "91e5d5b34d60b4e0258dcfbdc5acc462f1384d61c61d28fa30aa7177714eed0c",
+			"definition": "0f37b2e95175197310acb2e346a4c96914c8381ab9951f0fe85b711d01e23c67",
 			"relocationDefinition": "701a93dbb22fb057e90f4970af7fbf8f73c265eb5a995dd00c1d769686855106",
-			"previousReviews": [],
+			"previousReviews": [
+				{
+					"commit": "c6a4638b0a08fbe29eca98109a3fcfee60d2d245",
+					"path": "src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter.ts",
+					"definition": "91e5d5b34d60b4e0258dcfbdc5acc462f1384d61c61d28fa30aa7177714eed0c",
+					"reason": "Retain intentional local command bounds, safe environments and scoped scenario diagnostics."
+				}
+			],
 			"review": {
-				"commit": "c6a4638b0a08fbe29eca98109a3fcfee60d2d245",
+				"commit": "c21b28e914a144c379f1adadd0f829ab1a84ce58",
 				"path": "src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter.ts",
-				"definition": "91e5d5b34d60b4e0258dcfbdc5acc462f1384d61c61d28fa30aa7177714eed0c",
-				"reason": "Retain intentional local command bounds, safe environments and scoped scenario diagnostics."
+				"definition": "0f37b2e95175197310acb2e346a4c96914c8381ab9951f0fe85b711d01e23c67",
+				"reason": "Add an asynchronous read of process identity so work with other commands running never awaits ps synchronously inside an event-loop callback; the synchronous lookup keeps its answer."
 			}
 		},
 		{

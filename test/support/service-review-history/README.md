@@ -134,3 +134,6 @@ The ewbxdf landing batch retains the merged sources of the desktop initializer (
 dictation), the loop command (`ab4a7f3a18`, red-only fix inputs) and the kernel benchmark service
 (`8bcf256c21`, memory sample counts), plus implementation commits `9b1c196814` (regression proof
 scenario loading) and `fe3af9493a` (audit directory check). The earlier reviews remain present.
+
+Process identity admission retains implementation commit `c21b28e914` for the asynchronous `ps`
+read that keeps the event loop free; the earlier command-bounds review remains present.
