@@ -5,7 +5,7 @@ unitIds: []
 owner: ex5yh1g1nn
 reviewedAt: null
 approvalItem: ex5yh1g1nn
-designRevision: f5512a66add9deac65af7989dfec725de9a887ae
+designRevision: 896c1ab5e6f137256baa38a415530048a4e3c703
 designCanvas: hub-drawn-pages
 reviewArtboard: designs/hub-drawn-pages/TaskDetailDesktop.html
 buildTarget: HubTaskDetailPage
@@ -18,5 +18,5 @@ One task opened over the Tasks board: the question a subsession asks with its an
 
 | File | Visible content | Git blob |
 | --- | --- | --- |
-| TaskDetailDesktop.html | A task opened in a drawer over the board | 5bc3ce6e2a2d7b597d8c7f8f57ca0432fa006e51 |
+| TaskDetailDesktop.html | A task opened in a drawer over the board | 5f1057a81f3279674327e11ddad3c3c9adb5a012 |
 | TaskDetailPhone.html | A task opened as a full phone page | 379e1bd150c9e2bacff053c909836857acd13fe5 |

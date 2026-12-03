@@ -5,7 +5,7 @@ unitIds: []
 owner: ex5yh1g1nn
 reviewedAt: null
 approvalItem: ex5yh1g1nn
-designRevision: f5512a66add9deac65af7989dfec725de9a887ae
+designRevision: 896c1ab5e6f137256baa38a415530048a4e3c703
 designCanvas: hub-drawn-pages
 reviewArtboard: designs/hub-drawn-pages/HomeDesktop.html
 buildTarget: HubHomePage
