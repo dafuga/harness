@@ -2,9 +2,7 @@ import { test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { TrackerIgnoreExpiryRepository } from '../../src/repositories/projects-sessions/TrackerIgnoreExpiryRepository';
-
-type Row = { id: string; title: string; status: string; ignored_until: string };
-type Outcome = { result: unknown; operation: unknown };
+import type { Outcome, Row } from './repository.projects-sessions-tracker-ignore-expiry.test.types';
 
 const unitId = 'repository.projects-sessions-tracker-ignore-expiry';
 const symbol = 'TrackerIgnoreExpiryRepository';

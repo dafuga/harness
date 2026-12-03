@@ -9,10 +9,10 @@ import {
 	manifestDigest,
 	type DeployRegistry
 } from '../../src/validators/execution-runtimes/DeployManifestValidator';
+import type { Cases } from './validator.execution-runtimes-deploy-manifest.test.types';
 
 const unit = 'validator.execution-runtimes-deploy-manifest';
 const readSymbol = 'DeployManifestValidator.read';
-type Cases = Parameters<typeof recordExampleCases>[1];
 
 function record(symbol: string, state: string, cases: Cases): boolean {
 	return recordExampleCases(

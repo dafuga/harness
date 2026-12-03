@@ -3,12 +3,11 @@ import { execFile } from 'node:child_process';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { runProcess } from '../../src/core/execution-runtimes/scripted-deploy/runProcess';
+import type { ExecCallback } from './function.execution-runtimes-scripted-deploy-run-process.test.types';
 
 vi.mock('node:child_process', () => ({ execFile: vi.fn() }));
 
 const UNIT = 'function.execution-runtimes-scripted-deploy-run-process';
-
-type ExecCallback = (error: unknown, stdout?: unknown) => void;
 
 function stubExec() {
 	let callback: ExecCallback = () => {};

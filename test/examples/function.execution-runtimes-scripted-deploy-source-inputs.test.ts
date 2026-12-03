@@ -7,6 +7,7 @@ import { recordExampleCases } from '../support/recordExampleCases';
 import { withTempDir } from '../support/temporary';
 import { prepareDeployInputs } from '../../src/core/execution-runtimes/scripted-deploy/sourceInputs';
 import { runProcess } from '../../src/core/execution-runtimes/scripted-deploy/runProcess';
+import type { Cases } from './function.execution-runtimes-scripted-deploy-source-inputs.test.types';
 
 vi.mock('../../src/core/execution-runtimes/scripted-deploy/runProcess');
 
@@ -19,8 +20,6 @@ const dep = {
 	revision: REV
 };
 const run = vi.mocked(runProcess);
-
-type Cases = Parameters<typeof recordExampleCases>[1];
 
 beforeEach(() => {
 	run.mockReset();

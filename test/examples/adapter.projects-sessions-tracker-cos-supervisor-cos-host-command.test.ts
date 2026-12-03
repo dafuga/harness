@@ -3,11 +3,12 @@ import { afterEach, test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { cosHostCommand } from '../../src/adapters/projects-sessions/tracker-cos-supervisor/cosHostCommand';
+import type {
+	ExecCall,
+	ExecCallback
+} from './adapter.projects-sessions-tracker-cos-supervisor-cos-host-command.test.types';
 
 vi.mock('node:child_process', () => ({ execFile: vi.fn() }));
-
-type ExecCallback = (error: unknown, stdout: string, stderr: string) => void;
-type ExecCall = [string, string[], { env: Record<string, string>; signal: AbortSignal }];
 
 const execFileMock = vi.mocked(execFile);
 

@@ -3,21 +3,12 @@ import { afterEach, expect, test } from 'vitest';
 import { WebSocketServer } from 'ws';
 import { VaultCdpPasswordFillAdapter } from '../../../src/adapters/accounts-access/VaultCdpPasswordFillAdapter';
 import { resolveCdpPageTarget } from '../../../src/adapters/accounts-access/vault-cdp-password-fill-adapter/cdpClient';
+import type { MockCdpOptions } from './vault-cdp-password-fill.test.types';
 
 const closers: (() => Promise<void>)[] = [];
 afterEach(async () => {
 	await Promise.all(closers.splice(0).map((close) => close()));
 });
-
-interface MockCdpOptions {
-	tabUrl: string;
-	domHostname: string;
-	debuggerUrl?: string;
-	redirectDiscovery?: boolean;
-	domOk?: boolean;
-	domReason?: string;
-	fieldCount?: number;
-}
 
 function evalReply(expr: string, options: MockCdpOptions) {
 	const simpleTrue =

@@ -4,9 +4,7 @@ import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { withTempDir } from '../../support/temporary';
 import { hour, start, worktreeNode } from '../../support/trackerWorktreeFixture';
-
-type Node = ReturnType<typeof worktreeNode>;
-type Attempt = ReturnType<Node['attempt']>;
+import type { Attempt, Node } from './tracker-worktree-reclaim.test.types';
 
 const withNode = (use: (node: Node) => Promise<void>) =>
 	withTempDir('hnt-reclaim-', async (root) => {

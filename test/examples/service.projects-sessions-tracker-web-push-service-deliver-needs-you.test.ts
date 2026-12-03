@@ -6,6 +6,7 @@ import {
 	sendWebPush,
 	reportPushDelivery
 } from '../../src/services/projects-sessions/tracker-web-push-service/webPushTransport';
+import type { Attempt } from './service.projects-sessions-tracker-web-push-service-deliver-needs-you.test.types';
 
 vi.mock('../../src/services/projects-sessions/tracker-web-push-service/webPushTransport', () => ({
 	sendWebPush: vi.fn(),
@@ -27,8 +28,6 @@ function makeView() {
 		]
 	};
 }
-
-type Attempt = Parameters<typeof deliverNeedsYou>[2];
 
 function makeAttempt(overrides: Record<string, unknown> = {}): Attempt {
 	return {
