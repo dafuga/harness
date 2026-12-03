@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { PartRows } from '../buildPartRows.types';
 import { besideFailures } from './partBeside';
+import { iconFailures } from './partIconChecks';
 import { orderFailures, rowLabel } from './partOrder';
 import type { LookAt, PartProps, PartReport, RowFailure, Viewport } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
@@ -48,6 +49,13 @@ export function phoneFailures(
 					}
 				]
 	);
+	const once = (shown: number) => (shown === 1 ? 'shown once' : `shown ${shown} times`);
+	const fewer = rows.flatMap((row, index) => {
+		const { ok, count } = shown.rows[index];
+		if (!ok || !row.times || count >= row.times) return [];
+		const expected = `${rowLabel(row)} shown ${row.times} times at the phone size, as the phone design has it`;
+		return [{ ...{ row: row.id, check, viewport }, expected, seen: once(count) }];
+	});
 	const told = new Set<string>();
 	const extra = wanted.rows.flatMap((row, index) => {
 		if (!absent.includes(row.id) || !stacked.rows[index].ok || told.has(row.id)) return [];
@@ -57,6 +65,8 @@ export function phoneFailures(
 	});
 	return [
 		...missing.slice(0, most),
+		...fewer.slice(0, most),
+		...iconFailures(wanted.phone.icons, shown.icons, { check, viewport }),
 		...extra.slice(0, most),
 		...orderFailures(rows, shown.rows, viewport),
 		...besideFailures({ part: wanted.part, rows }, shown, viewport)

@@ -12,20 +12,57 @@ import { partRegions } from './buildPartSlots';
 import type { PartUsesInput } from './buildPartUses.types';
 import type { ElementLooks as Looks } from './designLook.types';
 import { hueFamily, hueGap } from './part-tester/lookHue';
+import type { PartIcon } from './part-tester/partIcon.types';
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 const area = (element: DesignElement) => element.rect.width * element.rect.height;
 
+/** The words an element and everything under it draw. */
+const wordsOf = (tree: ReturnType<typeof designTree>, id: string) =>
+	tidy(
+		tree
+			.under(id)
+			.map((element) => element.text)
+			.join(' ')
+	);
+/** The tokens behind an element: its own, or those of a box that holds its words and no others. */
+function chipPaint(id: string, looks: Looks, tree: ReturnType<typeof designTree>) {
+	const words = wordsOf(tree, id);
+	for (let at = tree.byId.get(id); at; at = tree.byId.get(at.parent)) {
+		if (at.id !== id && (!words || wordsOf(tree, at.id) !== words)) return undefined;
+		const paint = looks.get(at.id)?.paint;
+		if (paint?.length) return paint.slice(0, 3);
+	}
+	return undefined;
+}
 /** One row with what the artboard shows of its element: a text's line, a control's edge and fill. */
-function rowLook(row: ContractRow, looks: Looks): ContractRow {
+function rowLook(row: ContractRow, looks: Looks, tree: ReturnType<typeof designTree>): ContractRow {
 	const seen = looks.get(row.id);
 	if (!seen) return row;
 	const { struck, border, fill, size, lines, shape } = seen;
 	const text = { struck, ...(size ? { size } : {}), ...(lines === 1 ? { lines } : {}) };
 	const control = { border, ...(fill ? { fill } : {}), ...(shape ? { shape } : {}) };
-	return { ...row, look: row.kind === 'text' ? text : control };
+	const paint = chipPaint(row.id, looks, tree);
+	const look = { ...(row.kind === 'text' ? text : control), ...(paint ? { paint } : {}) };
+	return { ...row, look };
 }
-
+/** The icons of a region, each with the words of the nearest box under the part's roots. */
+function icons(
+	region: DesignElement[],
+	looks: Looks,
+	tree: ReturnType<typeof designTree>,
+	roots: string[]
+): PartIcon[] {
+	return region.flatMap((element) => {
+		const icon = looks.get(element.id)?.icon;
+		if (!icon) return [];
+		let words = '';
+		for (let at = tree.byId.get(element.parent); at && !words && !roots.includes(at.id); )
+			[words, at] = [wordsOf(tree, at.id), tree.byId.get(at.parent)];
+		const said = words.length > 48 ? `${words.slice(0, 45)}...` : words;
+		return [{ id: element.id, box: element.rect, ...icon, ...(said ? { by: said } : {}) }];
+	});
+}
 /** The strong fills of a region, the largest first, one for each family of hues. */
 function paints(region: DesignElement[], looks: Looks): PartPaint[] {
 	const kept: PartPaint[] = [];
@@ -78,6 +115,7 @@ export function withLooks<Rows extends BuildRows>(
 			}))
 			.filter((surface) => surface.rows.length > 1);
 		const found = {
+			icons: icons([...new Set(own)], looks, tree, roots.get(part.part) ?? []),
 			struck: struckTexts([...new Set(own)], part.rows, looks),
 			paints: rooted ? paints(own, looks) : [],
 			surfaces
@@ -86,7 +124,7 @@ export function withLooks<Rows extends BuildRows>(
 	};
 	const parts = rows.parts.map((part) => ({
 		...part,
-		rows: part.rows.map((row) => rowLook(row, looks)),
+		rows: part.rows.map((row) => rowLook(row, looks, tree)),
 		...(part.slots?.some((slot) => slot.frame) ? {} : facts(part))
 	}));
 	return { ...rows, parts };

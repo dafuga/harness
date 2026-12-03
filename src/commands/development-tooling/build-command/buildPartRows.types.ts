@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { PlanPart } from './buildTask.types';
+import type { PartIcon } from './part-tester/partIcon.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 
 export interface DesignBox {
@@ -41,6 +42,8 @@ export interface ContractRow {
 	data?: string[];
 	/** How the approved artboard draws it; absent when the artboard could not be read again. */
 	look?: RowLook;
+	/** A phone row: how many times the phone artboard shows it, when more than once. */
+	times?: number;
 }
 
 /** How the artboard draws one row: a text struck through or not, a control's border and fill. */
@@ -54,6 +57,8 @@ export interface RowLook {
 	lines?: number;
 	/** A control: the box the design draws for it, such as the square of a tick box. */
 	shape?: LookShape;
+	/** The design tokens whose colour is the background of the row or of the chip around it. */
+	paint?: string[];
 }
 
 /** A text the crop shows struck through that is no row: drawn between the crop's pieces. */
@@ -82,6 +87,8 @@ export interface PartLookFacts {
 	struck?: StruckText[];
 	paints?: PartPaint[];
 	surfaces?: PartSurface[];
+	/** The icons the crop draws. */
+	icons?: PartIcon[];
 }
 
 /** A place a part leaves open: the design draws another part there, between its crop's pieces. */
@@ -128,6 +135,8 @@ export interface PhoneFacts {
 	rows: ContractRow[];
 	/** Design elements of the part's desktop rows that the phone artboard shows nowhere. */
 	absent: string[];
+	/** The icons the phone artboard draws, as `pi<n>`. */
+	icons?: PartIcon[];
 }
 
 export interface PartRows extends PartFields, PartLookFacts {

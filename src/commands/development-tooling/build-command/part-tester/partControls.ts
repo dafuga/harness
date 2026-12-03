@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignSight } from './designSight.types';
+import { seenIcons } from './partIcon';
 import { controlLook, designLooks, partLook, textLook } from './partLook';
 import { sideways } from './partSideways';
 import {
@@ -111,9 +112,12 @@ export function sightPage(rows: WantedRow[], values: string[], loose: string[] =
 	const boxes = [...root.children].map((child) => child.getBoundingClientRect());
 	return {
 		rows: rows.map((row) => {
-			if (row.kind === 'text') return { ...sightText(texts, row.value), ...textLook(root, row) };
+			const paint = row.look?.paint;
+			if (row.kind === 'text')
+				return { ...sightText(texts, row.value), ...textLook(root, row, paint) };
 			const el = metBy(controls, row)[0]?.el;
-			return { ...sightControl(controls, row), ...(el ? { look: controlLook(el, root) } : {}) };
+			const look = el ? { look: controlLook(el, root, paint) } : {};
+			return { ...sightControl(controls, row), ...look };
 		}),
 		values: values.map((value) => {
 			if (findText(shown, value)) return 'text';
@@ -152,7 +156,12 @@ export function designSight(): DesignSight {
 			? [{ role, text: name, edges: round(edges) }]
 			: []
 	);
-	return { texts, controls };
+	const drawn = (el: Element) => {
+		const edges = clippedEdges([el.getBoundingClientRect()], el);
+		return edges && onTop(el, edges) ? edges : null;
+	};
+	const icons = seenIcons(document.body, drawn, true).filter((icon) => icon.points);
+	return { texts, controls, icons };
 }
 
 export { designLooks, seenTexts, sightText, textHidden };

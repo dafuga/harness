@@ -38,6 +38,8 @@ export interface WantedRow {
 	kind: 'text' | 'control';
 	role?: string;
 	value: string;
+	/** The design tokens the row is painted with, when the contract stage read any. */
+	look?: { paint?: string[] };
 }
 
 /** The page's answer for a list of rows and a list of loose values. */

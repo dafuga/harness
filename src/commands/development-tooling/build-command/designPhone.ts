@@ -67,13 +67,16 @@ export async function readPhoneDesign(root: string, name: string): Promise<Phone
  */
 export function phoneRows(sight: DesignSight): ContractRow[] {
 	const rows: ContractRow[] = [];
-	const held = new Set<string>();
+	const held = new Map<string, ContractRow>();
 	const add = ({ role, text, edges }: DesignSeen, id: string) => {
 		const key = `${role ?? ''}|${fold(text)}`;
-		if (held.has(key)) return;
-		held.add(key);
+		const first = held.get(key);
+		// A badge drawn twice is one row shown twice: the build shows it as often.
+		if (first && !role) first.times = (first.times ?? 1) + 1;
+		if (first) return;
 		const kind = role ? { kind: 'control' as const, role } : { kind: 'text' as const };
 		rows.push({ id, ...kind, value: tidy(text), box: boxOf(edges) });
+		held.set(key, rows.at(-1)!);
 	};
 	sight.texts.forEach((seen, index) => add(seen, `p${index + 1}`));
 	const inside = (text: DesignBox, { edges: [left, top, right, bottom] }: DesignSeen) =>
@@ -98,7 +101,11 @@ export function phoneFacts(part: PartRows, phone: Exclude<PhoneDesign, { reason:
 		part.rows.filter((row) => shown.includes(fold(row.value))).map((row) => row.id)
 	);
 	const absent = [...new Set(part.rows.map((row) => row.id))].filter((id) => !kept.has(id));
-	const facts: PhoneFacts = { width: phone.width, height: phone.height, rows, absent };
+	const icons = (phone.sight.icons ?? []).flatMap(({ edges, points, mark, by }, index) =>
+		points ? [{ id: `pi${index + 1}`, box: boxOf(edges), points, mark, by }] : []
+	);
+	const drawn = icons.length ? { icons } : {};
+	const facts: PhoneFacts = { width: phone.width, height: phone.height, rows, absent, ...drawn };
 	return facts;
 }
 
