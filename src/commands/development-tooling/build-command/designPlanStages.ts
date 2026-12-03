@@ -47,6 +47,12 @@ function checkNotRedrawn(names: string[], layouts: PlannedLayout[]) {
 }
 const sharedPrompt =
 	'Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.';
+const dialogSurfaceClause =
+	'a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; ';
+function buildSharedPrompt(layouts: PlannedLayout[]) {
+	const hasDialogLayout = layouts.some((l) => l.layoutRole === 'dialog-frame');
+	return hasDialogLayout ? sharedPrompt.replace(dialogSurfaceClause, '') : sharedPrompt;
+}
 function distinct(names: string[]) {
 	const seen = new Set<string>();
 	const twice = names.filter((n) => seen.size === seen.add(n.toLowerCase()).size);
@@ -99,7 +105,7 @@ export async function runDesignStages(
 		(r) => distinct(r.data.map((x) => x.name))
 	);
 	const mainStep = layouts.length
-		? 'Step 2. Identify the main page-specific content sections. One section per contiguous group. Group repeated instances. Exclude the root, shared controls, and anything inside the shared layout components.'
+		? 'Step 2. Identify the main page-specific content sections using ONLY elements present in the inventory below. One section per contiguous group. Group repeated instances. Exclude the root, shared controls, and anything inside the shared layout components (never create a section for a header title, header button/action, close button, sidebar nav, or top-bar chip).'
 		: 'Step 2. Identify the main page-specific sections, including distinct sidebar sections. One section per contiguous group. Group repeated instances. Exclude the root and shared controls.';
 	const main = await proposeDesignPlan(
 		session,
@@ -140,7 +146,7 @@ async function sharedComponents(
 			schema: sharedStage,
 			images: [],
 			prompt: [
-				sharedPrompt,
+				buildSharedPrompt(ctx.layouts),
 				ctx.guidance,
 				ctx.inventory,
 				'Page sections ' + JSON.stringify(ctx.owners)
