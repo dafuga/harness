@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
@@ -18,6 +18,8 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 	return {
 		registerTargets: (targets) => registerTargets(root, targets),
 		land: (parts) => landBuiltParts(root, parts),
+		source: async (path) =>
+			existsSync(join(root, path)) ? readFile(join(root, path), 'utf8') : undefined,
 		note: async (text) => void (await trackerBuildCall(['note', tracker, text])),
 		feature: async (input) => void (await service.feature(input)),
 		add: async (input) => void (await service.add(input)),

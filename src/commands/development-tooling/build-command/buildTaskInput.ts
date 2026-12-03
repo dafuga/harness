@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { declaredProps } from './partProps';
 import type { BuildPart, PlanPart, PublishedPlan, TaskBuild } from './buildTask.types';
 
 const field = (part: PlanPart) => ({
@@ -22,24 +23,42 @@ export function checkArgv(test: string) {
 		: ['bun', 'x', 'vitest', 'run', test];
 }
 
-/** Pure: the module task that asks the code worker to build one planned part from its contract. */
+/** A part is used by other parts: the plan lists data by element, so its content is props. */
+const propsInput = {
+	name: 'props',
+	type: 'unknown',
+	required: true,
+	description:
+		'Every text, count and state the design crop shows, passed in by the part that composes it.',
+	unknownReason: 'The published plan lists page data by element, not by part.'
+};
+
+const propsRule =
+	'Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.';
+
+/**
+ * Pure: the module task that asks the code worker to build one planned part from its contract.
+ * `landed` holds the source of each composed part's file on the build branch, by path.
+ */
 export function buildTaskInput(
 	plan: PublishedPlan,
 	build: TaskBuild,
 	part: BuildPart,
-	{ module }: { module: string }
+	{ module, landed = {} }: { module: string; landed?: Record<string, string | undefined> }
 ) {
-	const data = plan.data.filter((row) => part.kind === 'page' || row.usedBy.includes(part.name));
+	const page = part.kind === 'page';
 	const instructions = [
 		`Build the ${part.kind} ${part.component} ("${part.name}") in ${part.target} for the approved ${plan.name} design.`,
 		`What it shows: ${part.description}`,
 		...(part.decision ? [`Plan decision: ${part.decision}`] : []),
 		...(part.image ? [`Design crop: ${plan.folder}/${part.image}`] : []),
 		...layoutTargets(plan, part),
-		`Composes: ${composes(build, part)}`,
-		`Data it shows:\n${list(data)}`,
-		'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and read only their props.',
-		`Write ${part.test}: render it with svelte/server and assert its visible text.`,
+		`Composes: ${composes(build, part, landed)}`,
+		page ? `Data it shows:\n${list(plan.data)}` : propsRule,
+		'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.',
+		page
+			? `Write ${part.test}: render it with svelte/server and assert its visible text.`
+			: `Write ${part.test}: render it with svelte/server with two different sets of props and assert the visible text of each.`,
 		'Use the shared --hx-* tokens; no literal colours.',
 		`Write only ${part.target} and ${part.test}; the task refuses any other file.`
 	].join('\n\n');
@@ -54,7 +73,7 @@ export function buildTaskInput(
 		check: { argv: checkArgv(part.test), timeoutMs: 300000 },
 		wantedContract: {
 			responsibility: `${part.name}: ${part.description}`,
-			inputs: data.map(field),
+			inputs: page ? plan.data.map(field) : [propsInput],
 			outputs: [
 				{ name: 'markup', type: 'Svelte component', description: `The ${part.name} markup.` }
 			],
@@ -67,11 +86,11 @@ export function buildTaskInput(
 	};
 }
 
-function composes(build: TaskBuild, part: BuildPart) {
+function composes(build: TaskBuild, part: BuildPart, landed: Record<string, string | undefined>) {
 	const used = build.parts.filter((child) => part.uses.includes(child.name));
-	return used.length
-		? '\n' + used.map((child) => `- ${child.component}: ${child.target}`).join('\n')
-		: 'none';
+	const line = (child: BuildPart) =>
+		`- ${child.component}: ${child.target}\n  Props: ${declaredProps(landed[child.target])}`;
+	return used.length ? '\n' + used.map(line).join('\n') : 'none';
 }
 
 /** Sections and the page match the desktop artboard and, separately, the phone one. */

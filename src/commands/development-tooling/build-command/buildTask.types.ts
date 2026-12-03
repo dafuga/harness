@@ -111,6 +111,8 @@ export interface TaskBuildPorts {
 	registerTargets(targets: BuildTargetInput[]): Promise<{ module: string; commit: string }[]>;
 	feature(input: { id: string; goal: string; tldr: string }): Promise<void>;
 	add(input: Record<string, unknown>): Promise<void>;
+	/** The source of a part's file on the build branch, once its wave has landed. */
+	source(path: string): Promise<string | undefined>;
 	work(worker: string, module: string, files: string[]): Promise<WorkerOutcome>;
 	retry(task: string): Promise<void>;
 	/** Commit the passed parts' files on the build branch; returns that commit. */

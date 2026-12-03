@@ -14,7 +14,10 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 	const { build, plan, ports } = run;
 	const started = ports.now();
 	try {
-		await ports.add(buildTaskInput(plan, build, part, { module: part.module! }));
+		const used = build.parts.filter((child) => part.uses.includes(child.name));
+		const sources = await Promise.all(used.map((child) => ports.source(child.target)));
+		const landed = Object.fromEntries(used.map((child, index) => [child.target, sources[index]]));
+		await ports.add(buildTaskInput(plan, build, part, { module: part.module!, landed }));
 	} catch (error) {
 		return run.record(part, failure('contracts', 'harness task add', error), started);
 	}
