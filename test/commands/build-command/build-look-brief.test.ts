@@ -79,6 +79,31 @@ describe('what a worker is told of the look the shared tester judges', () => {
 		expect(brief({ rows: older })).not.toContain('Look, read from the approved design');
 		expect(brief({ rows: older })).toContain('- e68 link "Edit list"');
 	});
+
+	test('unread look elements are named in the brief so the worker matches the crop directly', () => {
+		const plain = [row('text', 'e77', 'To do')];
+		const moved = brief({
+			rows: plain,
+			unread: {
+				ids: ['e50', 'e51'],
+				why: 'e50 is at 10,20 107x21 in the plan and at 10,20 89x18 in the approved artboard as it renders now'
+			}
+		});
+		expect(moved).toContain(
+			'Look not read by script: look was not read by script for e50, e51 (e50 is at 10,20 107x21 in the plan and at 10,20 89x18 in the approved artboard as it renders now). Match the design crop image directly for those elements.'
+		);
+		const cropMoved = brief({
+			rows: plain,
+			unread: {
+				ids: ['e10'],
+				crop: true,
+				why: 'e10 is at 0,0 100x40 in the plan and at 0,0 80x40 in the approved artboard as it renders now'
+			}
+		});
+		expect(cropMoved).toContain(
+			"Look not read by script: this part's crop moved, so its look was not read by script"
+		);
+	});
 });
 
 describe('what a worker is told of the phone size', () => {

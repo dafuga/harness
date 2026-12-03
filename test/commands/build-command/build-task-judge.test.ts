@@ -201,6 +201,27 @@ describe('what the judge tells the worker and the receipt', () => {
 		expect(rows[0].detail).toBe(`judge ${judge.hash}: verdict on Pill`);
 	});
 
+	test('a worker that fails after check rounds keeps the shared tester last verdict in the receipt', async () => {
+		const { run } = judged(everyPart, {
+			status: 'failed',
+			error: 'Declared task check failed after 4 rounds.',
+			checkPassed: false
+		});
+		const receipt = await run();
+		const stages = receipt.taskBuild!.parts[0].stages;
+		expect(stages.filter((row) => row.stage === 'code')).toMatchObject([
+			{ result: 'fail', detail: 'worker failed: Declared task check failed after 4 rounds.' }
+		]);
+		expect(stages.filter((row) => row.stage === 'tester')).toMatchObject([
+			{
+				actor: 'harness part tester',
+				result: 'fail',
+				cause: 'code',
+				detail: `judge ${judge.hash}: verdict on Pill`
+			}
+		]);
+	});
+
 	test('a part the fixed rows do not name is not queued: no worker runs without its rows', async () => {
 		const { fake, run } = judged(everyPart.filter((name) => name !== 'Pill'));
 		const receipt = await run();
