@@ -2,7 +2,7 @@
 	"name": "sbk6ze-field-value-text",
 	"goal": "The value a checkbox, radio or slider holds is not read as text a person sees",
 	"createdAt": "2026-12-03T06:00:08.276Z",
-	"updatedAt": "2026-12-03T06:00:08.276Z",
+	"updatedAt": "2026-12-03T06:09:39.954Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T06:07:06.280Z",
+			"evidence": "Judging the parts landed in run 113 with the no-text check refused a correct Tick checkbox for 'its own text on': seenTexts read a native checkbox's value as text a person sees."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T06:07:43.707Z",
+			"evidence": "part-visibility.e2e.test.ts covered a field's value and placeholder only for text inputs; no case held a checkbox, radio or slider. Added one."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T06:08:20.960Z",
+			"evidence": "5a8c06eb9 (test-only): loop record red failed as required; output holds to match object { ok: false, seen: 'not in the page' }."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T06:08:59.775Z",
+			"evidence": "39e3ea826 (src only): partVisibility.ts fieldTexts skips checkbox, radio, range, color, file and image inputs."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T06:09:39.954Z",
+			"evidence": "39e3ea826: loop record green passed on the same unchanged test file, command and environment."
 		},
 		{
 			"id": "siblings",
