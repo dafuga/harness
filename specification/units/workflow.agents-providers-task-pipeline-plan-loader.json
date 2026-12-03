@@ -21,7 +21,7 @@
 			},
 			{
 				"name": "parsePipelinePlan.input",
-				"type": "unknown",
+				"type": "UntrustedValue",
 				"required": true
 			},
 			{
@@ -80,7 +80,7 @@
 				"inputs": [
 					{
 						"name": "parsePipelinePlan.input",
-						"type": "unknown",
+						"type": "UntrustedValue",
 						"required": true
 					}
 				],
@@ -120,6 +120,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "function.agents-providers-project-assistant-types",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "function.errors",
 			"via": "import",

@@ -9,7 +9,7 @@ export const DEFAULT_QUOTA_STOP_PERCENT = 97;
 
 export function evaluateQuotaGate(
 	reading: PipelineQuotaReading,
-	stopPercent = DEFAULT_QUOTA_STOP_PERCENT
+	stopPercent: number = DEFAULT_QUOTA_STOP_PERCENT
 ): QuotaGateDecision {
 	if (reading.held) {
 		const suffix = reading.resetsAt ? ` (resets ${reading.resetsAt})` : '';

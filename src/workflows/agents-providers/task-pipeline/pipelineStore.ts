@@ -2,6 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { openSqlite } from '../../../adapters/development-tooling/openSqlite';
+import type { UntrustedValue } from '../../../core/agents-providers/projectAssistant.types';
 import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
 import type {
 	CreateRunInput,
@@ -12,6 +13,7 @@ import type {
 	PipelineRunStatus,
 	RecordAttemptInput
 } from './taskPipeline.types';
+import type { PipelineRow } from './taskPipelineAdapters.types';
 import {
 	initPipelineSchema,
 	insertPipelineAttempt,
@@ -43,7 +45,7 @@ export class PipelineStore {
 
 	getRun(runId: string): PipelineRunRecord | null {
 		const row = this.db.prepare('SELECT * FROM pipeline_runs WHERE id = ?').get(runId);
-		return row ? mapRunRow(row as Record<string, unknown>) : null;
+		return row ? mapRunRow(row as PipelineRow) : null;
 	}
 
 	listRunIds(): string[] {
@@ -78,7 +80,7 @@ export class PipelineStore {
 		const rows = this.db
 			.prepare('SELECT * FROM pipeline_modules WHERE run_id = ? ORDER BY module_number ASC')
 			.all(runId);
-		return (rows as Record<string, unknown>[]).map(mapModuleRow);
+		return (rows as PipelineRow[]).map(mapModuleRow);
 	}
 
 	updateModule(runId: string, moduleId: string, patch: ModuleStatePatch): void {
@@ -112,10 +114,10 @@ export class PipelineStore {
 		const rows = this.db
 			.prepare('SELECT * FROM pipeline_attempts WHERE run_id = ? ORDER BY id ASC')
 			.all(runId);
-		return (rows as Record<string, unknown>[]).map(mapAttemptRow);
+		return (rows as PipelineRow[]).map(mapAttemptRow);
 	}
 
-	recordEvent(runId: string, actionKey: string, kind: string, payload: unknown): boolean {
+	recordEvent(runId: string, actionKey: string, kind: string, payload: UntrustedValue): boolean {
 		const result = this.db
 			.prepare(
 				`INSERT OR IGNORE INTO pipeline_events (run_id, action_key, kind, payload, created_at)

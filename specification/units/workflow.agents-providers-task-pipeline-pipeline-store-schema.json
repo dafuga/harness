@@ -48,17 +48,17 @@
 			},
 			{
 				"name": "mapRunRow.row",
-				"type": "Record<string, unknown>",
+				"type": "PipelineRow",
 				"required": true
 			},
 			{
 				"name": "mapModuleRow.row",
-				"type": "Record<string, unknown>",
+				"type": "PipelineRow",
 				"required": true
 			},
 			{
 				"name": "mapAttemptRow.row",
-				"type": "Record<string, unknown>",
+				"type": "PipelineRow",
 				"required": true
 			}
 		],
@@ -160,7 +160,7 @@
 				"inputs": [
 					{
 						"name": "mapRunRow.row",
-						"type": "Record<string, unknown>",
+						"type": "PipelineRow",
 						"required": true
 					}
 				],
@@ -178,7 +178,7 @@
 				"inputs": [
 					{
 						"name": "mapModuleRow.row",
-						"type": "Record<string, unknown>",
+						"type": "PipelineRow",
 						"required": true
 					}
 				],
@@ -196,7 +196,7 @@
 				"inputs": [
 					{
 						"name": "mapAttemptRow.row",
-						"type": "Record<string, unknown>",
+						"type": "PipelineRow",
 						"required": true
 					}
 				],
@@ -215,6 +215,11 @@
 	"dependencies": [
 		{
 			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-adapters-types",
 			"via": "import",
 			"origin": "derived"
 		},

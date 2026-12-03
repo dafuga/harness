@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { request, type IncomingMessage } from 'node:http';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
-import type { VaultPinnedDevice } from '../VaultPasswordBrokerAdapter.types';
+import type { VaultBrokerSocketCall, VaultPinnedDevice } from '../VaultPasswordBrokerAdapter.types';
 
 const b64u = z.string().regex(/^[A-Za-z0-9_-]+$/u);
 const hexId = z.string().regex(/^[0-9a-f]{32}$/u);
@@ -83,13 +83,7 @@ export function loadVaultDevicePins(devicesFile: string): Map<string, VaultPinne
 }
 
 /** Sends a JSON POST request over the credential-broker owner-only Unix socket. */
-export function brokerSocketPost<T>(call: {
-	socketPath: string;
-	endpoint: string;
-	payload: Record<string, unknown>;
-	schema: z.ZodType<T>;
-	signal?: AbortSignal;
-}): Promise<T> {
+export function brokerSocketPost<T>(call: VaultBrokerSocketCall<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
 		const body = Buffer.from(JSON.stringify(call.payload), 'utf8');
 		const req = request(

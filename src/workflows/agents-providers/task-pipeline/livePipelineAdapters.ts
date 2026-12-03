@@ -13,6 +13,7 @@ import {
 	runLiveTriage
 } from './claudeOneShot';
 import { buildModulePrompt, capText } from './escalationPolicy';
+import { PipelineError } from './PipelineError';
 import { readLiveQuota } from './quotaGuard';
 import type {
 	ModuleExecutionInput,
@@ -157,7 +158,7 @@ async function landLiveModule(
 	execution: ModuleExecutionResult,
 	targetBranch: string
 ): Promise<{ landedCommit: string }> {
-	if (!execution.commit) throw new Error(`Cannot land ${module.id}: missing commit SHA.`);
+	if (!execution.commit) throw new PipelineError(`Cannot land ${module.id}: missing commit SHA.`);
 	const currentBranch = (await git.run(['rev-parse', '--abbrev-ref', 'HEAD'])).trim();
 	if (currentBranch !== targetBranch) await git.run(['checkout', targetBranch]);
 	const hasCommit = await git

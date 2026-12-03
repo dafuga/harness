@@ -34,7 +34,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "PipelineError",
 				"type": "thrown"
 			}
 		],
@@ -85,6 +85,11 @@
 		},
 		{
 			"unit": "workflow.agents-providers-task-pipeline-escalation-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-pipeline-error",
 			"via": "import",
 			"origin": "derived"
 		},

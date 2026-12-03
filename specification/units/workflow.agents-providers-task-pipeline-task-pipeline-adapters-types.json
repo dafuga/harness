@@ -21,7 +21,8 @@
 			"EnvRecord",
 			"PipelineRunFlags",
 			"PipelineResumeFlags",
-			"TrackerShowPayload"
+			"TrackerShowPayload",
+			"PipelineRow"
 		]
 	},
 	"contract": {
@@ -34,6 +35,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "function.agents-providers-project-assistant-types",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
 			"via": "import",
