@@ -6,7 +6,9 @@ import type {
 	PartRows,
 	PhoneFacts
 } from './buildPartRows.types';
+import type { PlanPart } from './buildTask.types';
 import type { PhoneDesign } from './designPhone.types';
+import { pageShares, phoneOwners, sectionShare } from './designPhoneShares';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { readPageDesign } from './pageDesignManifest';
 import type { DesignSeen, DesignSight } from './part-tester/designSight.types';
@@ -102,15 +104,30 @@ export function phoneFacts(part: PartRows, phone: Exclude<PhoneDesign, { reason:
 	return facts;
 }
 
-/** Pure: the build's rows with the phone facts of each page, or with why there are none. */
+/**
+ * Pure: the build's rows with the phone facts of each page and the share of each section, or
+ * with why there are none. A section is judged on the rows it owns before the page is built;
+ * the page keeps the whole artboard, where alone the order across sections can be seen.
+ */
 export function withPhone<Rows extends BuildRows>(
 	rows: Rows,
 	pages: string[],
-	phone: PhoneDesign
+	phone: PhoneDesign,
+	sections: PlanPart[] = []
 ): Rows {
 	if ('reason' in phone) return { ...rows, phone: phone.reason };
-	const parts = rows.parts.map((part) =>
-		pages.includes(part.part) ? { ...part, phone: phoneFacts(part, phone) } : part
-	);
+	const { width, height } = phone;
+	const drawn = phoneRows(phone.sight);
+	const owners = phoneOwners(rows.parts, sections, drawn);
+	const shares = pageShares(sections, drawn, owners);
+	const named = new Set(sections.map((section) => section.name));
+	const parts = rows.parts.map((part) => {
+		if (pages.includes(part.part)) {
+			const whole = phoneFacts(part, phone);
+			return { ...part, phone: shares.length ? { ...whole, shares } : whole };
+		}
+		if (!named.has(part.part)) return part;
+		return { ...part, phone: { width, height, ...sectionShare(part, drawn, owners) } };
+	});
 	return { ...rows, parts };
 }

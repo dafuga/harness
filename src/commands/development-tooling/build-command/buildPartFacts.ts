@@ -36,10 +36,14 @@ export const partFactsPath = (folder: string, part: string) =>
  * that would pass the task limit names its file, so a page of any size is told all of its facts.
  */
 export function partFactFiles(plan: PublishedPlan, fixed: Pick<BuildRows, 'parts'>) {
-	// Only a component is told nothing of the phone; a section and the page read alike.
+	// A component is told nothing of the phone, a section its share, the page the whole artboard.
 	const shared = new Set(plan.shared.map((part) => part.name));
+	const kind = ({ part }: PartRows): BuildPartKind => {
+		if (shared.has(part)) return 'component';
+		return part === plan.name ? 'page' : 'section';
+	};
 	return fixed.parts.map((rows) => ({
 		path: partFactsPath(plan.folder, rows.part),
-		text: partFacts(shared.has(rows.part) ? 'component' : 'section', rows).join('\n\n') + '\n'
+		text: partFacts(kind(rows), rows).join('\n\n') + '\n'
 	}));
 }

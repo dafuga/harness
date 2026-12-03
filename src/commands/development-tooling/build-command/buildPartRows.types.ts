@@ -116,23 +116,31 @@ export interface PartFields {
 	passes?: PartPass[];
 }
 
+/** A section that draws rows of the phone artboard, and the rows it is judged on first. */
+export interface PhoneShare {
+	part: string;
+	rows: string[];
+}
+
 /**
  * What the approved phone artboard shows, read by script at the contract stage: the page at the
- * phone size is that artboard, not the desktop layout stacked.
+ * phone size is that artboard, not the desktop layout stacked, and a section is its share of it.
  */
 export interface PhoneFacts {
 	/** The size the phone artboard declares. */
 	width: number;
 	height: number;
-	/** Every text and control it shows, as `p<n>`, with the box it has there. */
+	/** The texts and controls it shows, as `p<n>`, with their boxes there: all, or a section's. */
 	rows: ContractRow[];
-	/** Design elements of the part's desktop rows that the phone artboard shows nowhere. */
+	/** Design elements of the part's desktop rows that the phone artboard does not show in it. */
 	absent: string[];
+	/** The page only: the sections that own some of its rows. */
+	shares?: PhoneShare[];
 }
 
 export interface PartRows extends PartFields, PartLookFacts {
 	part: string;
-	/** The page only: what the approved phone artboard shows; absent when none was read. */
+	/** A page or section: what the approved phone artboard shows of it; absent when none was read. */
 	phone?: PhoneFacts;
 	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
 	box?: DesignBox;

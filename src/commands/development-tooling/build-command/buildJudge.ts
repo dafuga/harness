@@ -62,13 +62,15 @@ export async function fixBuildJudge(
 	const design = await readDesignLooks(root, plan.name, tree);
 	const looked =
 		'looks' in design ? withLooks(base, read, design.looks) : { ...base, look: design.reason };
-	// The page has no crop: at the phone size it is the phone artboard, read whole.
+	// The page has no crop: at the phone size it is the phone artboard, read whole; each
+	// section is its share of that artboard and is judged on it before the page.
 	const cropped = new Set(crops.visual.filter((crop) => crop.elementIds.length).map((c) => c.name));
 	const pages = main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
 	const fixed = withPhone(
 		looked,
 		pages.map((part) => part.name),
-		await readPhoneDesign(root, plan.name)
+		await readPhoneDesign(root, plan.name),
+		main.filter((part) => !pages.includes(part))
 	);
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
