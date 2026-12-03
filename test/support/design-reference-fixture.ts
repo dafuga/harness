@@ -4,6 +4,7 @@ import { deflateSync } from 'node:zlib';
 import { chartProvider } from './design-chart-fixture';
 import { dialogProvider } from './design-dialog-fixture';
 import { exampleProvider } from './design-example-fixture';
+import { reviewProvider } from './design-review-fixture';
 
 const crcTable = Array.from({ length: 256 }, (_, n) => {
 	let c = n;
@@ -76,7 +77,7 @@ const oldLook = [
 ];
 
 /** What the fake `claude` does for the pages that have a fixture file of their own. */
-const pages = dialogProvider + '\n' + chartProvider;
+const pages = [reviewProvider, dialogProvider, exampleProvider, chartProvider].join('\n');
 
 /**
  * A fake `claude` that draws one artboard per call and logs each call for the test. It fails the
@@ -118,11 +119,11 @@ const cost=model.includes('haiku')?0.01:model.includes('sonnet')?0.05:0.2;
 const answer=(structured_output)=>console.log(JSON.stringify({type:'result',structured_output,total_cost_usd:cost,modelUsage:{[model]:{}}}));
 const owned=prompt.includes('The tool writes these design tokens');
 const styled=wide?{width:wide,owned,look:prompt.includes('look only'),closely:prompt.includes('Match them closely'),inventory:items.every(t=>prompt.includes(t))}:{};
-appendFileSync(import.meta.dir+'/calls.log',JSON.stringify({model,layout:listing?'content':layout,size,partial,browser,images:images.map(i=>i.source.media_type),page:prompt.includes('ExamplePage'),tokens:prompt.includes('--fixture-token'),feedback:prompt.includes('Correct the measured validation failure'),source:prompt.includes('quota-source-marker'),examples:prompt.includes('example value'),...styled})+'\\n');
+if(!prompt.startsWith('Review the rendered '))appendFileSync(import.meta.dir+'/calls.log',JSON.stringify({model,layout:listing?'content':layout,size,partial,browser,images:images.map(i=>i.source.media_type),page:prompt.includes('ExamplePage'),tokens:prompt.includes('--fixture-token'),feedback:prompt.includes('Correct the measured validation failure'),source:prompt.includes('quota-source-marker'),examples:prompt.includes('example value'),...styled})+'\\n');
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
 if(partial)console.log(JSON.stringify({type:'stream_event',event:{type:'message_start',message:{id:'m1',usage:{input_tokens:9000,output_tokens:1}}}}));
 const on=(l,m)=>layout===l&&model.includes(m);
-${dialogProvider}${exampleProvider}${chartProvider}
+${pages}
 if(prompt.includes('SlowSpillPage')&&on('phone','haiku')){writeFileSync(import.meta.dir+'/slow.pids',process.pid+' '+spawn('sleep',['600'],{stdio:'ignore'}).pid);await Bun.sleep(600000)}
 if(listing){answer({purpose:'Shows how much of the weekly quota is used.',items:items.map((text,i)=>({kind:i===3?'action':i?'text':'heading',text}))});process.exit(0)}
 if(wide){

@@ -12,6 +12,7 @@ test('placeholders reads every way source writes a template slot, each once', ()
 	expect(placeholders('{computer name}')).toEqual(['{computer name}']);
 	expect(placeholders('CPU {cpu}% / {cpu target}% · {cpu}%')).toEqual(['{cpu}', '{cpu target}']);
 	expect(placeholders('Steps · [done] of [total] complete')).toEqual(['[done]', '[total]']);
+	expect(placeholders('<broker name> · <count> saved')).toEqual(['<broker name>', '<count>']);
 	expect(placeholders('Hello ${user.name}, {{ count }} left')).toEqual([
 		'${user.name}',
 		'{ count }}'
@@ -42,11 +43,11 @@ test('checkExamples refuses an inventory that lists slots and names each held it
 test('readableText keeps what a person reads or hears and drops style, script and comments', () => {
 	const html =
 		'<!-- {note} --><style>:root{--ink:#111}body{margin:0}</style><script>var a={b:1}</script>' +
-		'<template>{hidden}</template><body><h1 title="{tip}">Mac Studio</h1>' +
+		'<template>{hidden}</template><body><h1 title="{tip}">Mac Studio</h1><p>&lt;broker name&gt;</p>' +
 		'<button aria-label=\'Stop {name}\'>Stop</button><input placeholder="[search]" value="42"></body>';
 	const text = readableText(html);
 	expect(text).toContain('Mac Studio');
-	expect(placeholders(text)).toEqual(['{tip}', '{name}', '[search]']);
+	expect(placeholders(text)).toEqual(['<broker name>', '{tip}', '{name}', '[search]']);
 });
 
 test('checkNoPlaceholders refuses a slot the drawing shows unless the inventory holds that text', () => {
@@ -59,6 +60,10 @@ test('checkNoPlaceholders refuses a slot the drawing shows unless the inventory 
 		'phone artboard: the drawing shows 1 placeholder: "{origin}".'
 	);
 	expect(() =>
-		checkNoPlaceholders('desktop', page('<p>{a}</p><i aria-label="[b]"></i>'), texts)
-	).toThrow('desktop artboard: the drawing shows 2 placeholders: "{a}"; "[b]".');
+		checkNoPlaceholders(
+			'desktop',
+			page('<p>{a}</p><i aria-label="[b]"></i><p>&lt;broker name&gt;</p>'),
+			texts
+		)
+	).toThrow('desktop artboard: the drawing shows 3 placeholders: "{a}"; "<broker name>"; "[b]".');
 });
