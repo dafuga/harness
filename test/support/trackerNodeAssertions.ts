@@ -4,17 +4,10 @@ import { verifyDraftAndTrackerWire } from './trackerOutgoingDraftAssertions';
 import { verifySessionRuleSync } from './trackerNodeSessionRules';
 import { qualifyPlanningStages } from './trackerPlanningAssertions';
 import { verifyLaunchCliOptions } from './trackerLaunchCliAssertions';
-import { createServer } from 'node:http';
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { once } from 'node:events';
 import { expect } from 'vitest';
-import {
-	fixtureTrackerJson,
-	loopback,
-	startTrackerFixture,
-	trackerProcess
-} from './trackerNodeProcess';
-import type { TrackerFixtureReceipts, TrackerNodeFixture } from './trackerNodeProcess.types';
+import { fixtureTrackerJson, startTrackerFixture, trackerProcess } from './trackerNodeProcess';
+import type { TrackerNodeFixture } from './trackerNodeProcess.types';
+import type { notificationSink } from './trackerNotificationSink';
 import { verifyCosDryRun } from './verifyCosDryRun';
 import {
 	verifyIgnoreExpiry,
@@ -32,15 +25,7 @@ export async function proveForegroundSync(
 	try {
 		const spokeOwner = await startTrackerFixture(spoke);
 		try {
-			expect(hubOwner.ready).toMatchObject({
-				node: 'synthetic-hub',
-				syncPort,
-				checkpoint: 'fixture-migration-01'
-			});
-			expect(await fixtureTrackerJson(hub, ['ensure'])).toMatchObject({
-				version: 'harness-native',
-				role: 'hub'
-			});
+			await expectHubReady(hub, hubOwner.ready, syncPort);
 			const { id } = await fixtureTrackerJson(spoke, [
 				'add',
 				'Synthetic loopback qualification',
@@ -78,6 +63,13 @@ export async function proveForegroundSync(
 		expect((await hubOwner.stop()).code).toBe(0);
 	}
 	expect((await trackerProcess(spoke, ['ensure']).exited).code).toBe(3);
+}
+
+async function expectHubReady(hub: TrackerNodeFixture, ready: unknown, syncPort: number) {
+	const checkpoint = 'fixture-migration-01';
+	expect(ready).toMatchObject({ node: 'synthetic-hub', syncPort, checkpoint });
+	const ensured = await fixtureTrackerJson(hub, ['ensure']);
+	expect(ensured).toMatchObject({ version: 'harness-native', role: 'hub' });
 }
 
 async function verifySpokePublication(hub: TrackerNodeFixture) {
@@ -189,35 +181,4 @@ async function verifyCompletionCallback(
 				})
 			])
 		);
-}
-export async function notificationSink(port: number) {
-	const receipts: TrackerFixtureReceipts = new Map();
-	const server = createServer((request, response) => {
-		void collectReceipt(request, response, receipts).catch(() => response.writeHead(500).end());
-	});
-	server.listen(port, '127.0.0.1');
-	await once(server, 'listening');
-	return {
-		base: loopback(port),
-		receipts,
-		close: () => new Promise<void>((resolve) => server.close(() => resolve()))
-	};
-}
-
-async function collectReceipt(
-	request: IncomingMessage,
-	response: ServerResponse,
-	receipts: TrackerFixtureReceipts
-) {
-	const key = request.headers['idempotency-key'];
-	const path = request.url ?? '';
-	const chunks: Buffer[] = [];
-	for await (const chunk of request) chunks.push(chunk);
-	if (typeof key !== 'string') {
-		response.writeHead(400).end();
-		return;
-	}
-	if (!receipts.has(key))
-		receipts.set(key, { path, body: JSON.parse(Buffer.concat(chunks).toString()) });
-	response.writeHead(204).end();
 }

@@ -6,7 +6,8 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { expect, test } from 'vitest';
 import { measureWorkload } from './support/measureWorkload';
-import { notificationSink, proveForegroundSync } from './support/trackerNodeAssertions';
+import { proveForegroundSync } from './support/trackerNodeAssertions';
+import { notificationSink } from './support/trackerNotificationSink';
 import {
 	fixtureConfig,
 	fixtureTrackerJson,
