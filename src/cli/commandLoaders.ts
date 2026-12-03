@@ -112,6 +112,11 @@ export const commandLoaders = {
 		const m = await import('../commands/execution-runtimes/DeployCommand');
 		new m.DeployCommand().register(program);
 	},
+	modules: async (program: Command) => {
+		const { ModulesStatusCommand } =
+			await import('../commands/projects-sessions/ModulesStatusCommand');
+		new ModulesStatusCommand().register(program);
+	},
 	module: async (program: Command) => {
 		const m = await import('./../commands/module-system/ModuleCommand');
 		new m.ModuleCommand().register(program);

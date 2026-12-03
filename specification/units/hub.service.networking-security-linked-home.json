@@ -20,6 +20,7 @@
 			"LinkedHomeService.chat",
 			"LinkedHomeService.readDocument",
 			"LinkedHomeService.close",
+			"HomeLiveOverview",
 			"LinkedHome",
 			"Connect"
 		]
@@ -227,6 +228,11 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-module-status-schema",
 			"via": "import",
 			"origin": "derived"
 		}

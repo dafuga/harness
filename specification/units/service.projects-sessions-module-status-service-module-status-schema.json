@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-module-status-service-module-status-schema",
+	"uid": "u_mpqn6idzuo",
+	"kind": "service",
+	"title": "moduleStatusSchema",
+	"responsibility": "Validates and bounds module progress received from the encrypted linked-computer Home response.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/module-status-service/moduleStatusSchema.ts"],
+		"symbols": ["moduleStatusSchema"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "moduleStatusSchema",
+				"type": "unknown",
+				"description": "Zod schema for a timestamp and two distinct, bounded project reports."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/module-status-service/moduleStatusSchema.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/module-status-service/moduleStatusSchema.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
