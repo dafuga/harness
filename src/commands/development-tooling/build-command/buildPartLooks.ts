@@ -170,14 +170,15 @@ export function withLooks<Rows extends BuildRows>(
 		return Object.fromEntries(Object.entries(found).filter(([, list]) => list.length));
 	};
 	const parts = rows.parts.map((part) => {
-		const gap = lookGap(part, roots.get(part.part) ?? [], tree, gone);
+		const crop = roots.get(part.part) ?? [];
+		const gap = lookGap(part, crop, tree, gone);
 		const looked = {
 			...part,
 			rows: part.rows.map((row) => rowLook(row, looks, tree, gone)),
 			...(part.slots?.some((slot) => slot.frame) || gap?.crop ? {} : facts(part)),
 			...(gap ? { unread: gap } : {})
 		};
-		return partStyles(looked, roots.get(part.part) ?? [], { looks, tree, gone });
+		return partStyles(looked, crop, { looks, tree, gone });
 	});
 	return { ...rows, parts };
 }
