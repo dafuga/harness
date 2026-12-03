@@ -70,19 +70,19 @@ function attentionReason(item: CommentTarget, comment: QaHumanComment): string |
 	const active = item.runs.some(
 		(run) => run.state === 'running' && run.ended_at === null && run.node && run.tmux
 	);
-	const block =
-		item.status === 'blocked' &&
-		[...item.notes_log].reverse().find((note) => note.text === `blocked: ${item.blocked_reason}`);
-	const stale = block && Date.parse(block.at) < comment.at;
-	if (item.status !== 'blocked' && item.status !== 'done' && active && !comment.failedRetest)
-		return undefined;
+	const state = attentionState(item, comment.at, active);
+	if (!state && !comment.failedRetest) return undefined;
 	const event = comment.failedRetest ? 'Failed retest' : 'New human reply';
-	const state = stale
-		? 'stale block reason'
-		: item.status === 'blocked' || item.status === 'done'
-			? `item is ${item.status}`
-			: active
-				? 'owner is running'
-				: 'no live owner run';
-	return `${event} (${state})`;
+	return `${event} (${state ?? 'owner is running'})`;
+}
+
+function attentionState(item: CommentTarget, at: number, active: boolean): string | undefined {
+	if (item.status === 'blocked') {
+		const block = [...item.notes_log]
+			.reverse()
+			.find((note) => note.text === `blocked: ${item.blocked_reason}`);
+		return block && Date.parse(block.at) < at ? 'stale block reason' : 'item is blocked';
+	}
+	if (item.status === 'done') return 'item is done';
+	return active ? undefined : 'no live owner run';
 }
