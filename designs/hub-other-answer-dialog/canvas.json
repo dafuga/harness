@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubOtherAnswerDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "HubOtherAnswerDialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "HubOtherAnswerDialog: phone"
+		}
+	]
+}
