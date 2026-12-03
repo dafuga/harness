@@ -20,7 +20,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "VaultManagementValidator.request.requestId",
@@ -35,7 +35,8 @@
 			{
 				"name": "VaultManagementValidator.response.data",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"unknownReason": "The broker reply is untrusted JSON. The operation schema selects the public fields before printing."
 			}
 		],
 		"outputs": [
@@ -45,7 +46,7 @@
 			},
 			{
 				"name": "VaultManagementValidator.response",
-				"type": "unknown"
+				"type": "VaultManagementResponse"
 			}
 		],
 		"errors": [
@@ -90,13 +91,14 @@
 					{
 						"name": "VaultManagementValidator.response.data",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"unknownReason": "The broker reply is untrusted JSON. The operation schema selects the public fields before printing."
 					}
 				],
 				"outputs": [
 					{
 						"name": "VaultManagementValidator.response",
-						"type": "unknown"
+						"type": "VaultManagementResponse"
 					}
 				],
 				"errors": [

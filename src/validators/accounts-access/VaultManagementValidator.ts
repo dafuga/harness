@@ -37,6 +37,8 @@ const responses = {
 	})
 };
 
+type VaultManagementResponse = z.output<(typeof responses)[VaultManagementOperation]>;
+
 /** Validate broker replies and serialize only the public fields defined by the management protocol. */
 export class VaultManagementValidator {
 	request(requestId?: string): { requestId?: string } {
@@ -46,7 +48,7 @@ export class VaultManagementValidator {
 		return { requestId };
 	}
 
-	response(operation: VaultManagementOperation, data: unknown): unknown {
+	response(operation: VaultManagementOperation, data: unknown): VaultManagementResponse {
 		const result = responses[operation].safeParse(data);
 		if (!result.success)
 			throw new ExpectedCliError('The Vault broker returned an invalid management response.');
