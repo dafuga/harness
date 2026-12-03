@@ -126,3 +126,7 @@ The app theme retains its implementation commit for the Mac window that follows 
 
 Home answer attribution retains implementation commit `1e44ed4e40` for the device session that
 passes the paired platform to the shared Home chat; the earlier reviews remain present.
+
+Hub Lists native wiring retains implementation commit `730e65be5b` for the desktop local client,
+operations, preload, native auth, and Capacitor account/projects services that expose the
+owner-only `homeLists` route; earlier reviews remain present.
