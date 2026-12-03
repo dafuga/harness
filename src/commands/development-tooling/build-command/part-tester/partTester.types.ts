@@ -29,6 +29,7 @@ export interface RowFailure {
 		| 'beside'
 		| 'look'
 		| 'surface'
+		| 'phone'
 		| 'slot'
 		| 'render'
 		| 'compose';

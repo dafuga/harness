@@ -111,8 +111,24 @@ export interface PartFields {
 	passes?: PartPass[];
 }
 
+/**
+ * What the approved phone artboard shows, read by script at the contract stage: the page at the
+ * phone size is that artboard, not the desktop layout stacked.
+ */
+export interface PhoneFacts {
+	/** The size the phone artboard declares. */
+	width: number;
+	height: number;
+	/** Every text and control it shows, as `p<n>`, with the box it has there. */
+	rows: ContractRow[];
+	/** Design elements of the part's desktop rows that the phone artboard shows nowhere. */
+	absent: string[];
+}
+
 export interface PartRows extends PartFields, PartLookFacts {
 	part: string;
+	/** The page only: what the approved phone artboard shows; absent when none was read. */
+	phone?: PhoneFacts;
 	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
 	box?: DesignBox;
 	rows: ContractRow[];
@@ -131,6 +147,8 @@ export interface BuildRows {
 	page: PlanPart[];
 	/** Why no look facts were written: no part is judged on its look, and each report says so. */
 	look?: string;
+	/** Why the page has no phone facts: no phone artboard, or it could not be read. */
+	phone?: string;
 }
 
 export interface PartRowsInput {

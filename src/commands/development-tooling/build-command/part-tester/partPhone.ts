@@ -1,0 +1,94 @@
+// @harness-uid u_kw7hf3onif
+import type { PartRows } from '../buildPartRows.types';
+import { besideFailures } from './partBeside';
+import { orderFailures, rowLabel } from './partOrder';
+import type { LookAt, PartProps, PartReport, RowFailure, Viewport } from './partTester.types';
+import type { PageSight } from './partVisibility.types';
+
+const most = 12;
+const phone: Viewport = { width: 390, height: 844 };
+const check = 'phone' as const;
+const size = (view: Viewport) => `${view.width}x${view.height}`;
+
+/** Pure: a document wider than the phone makes a person scroll sideways. */
+export function sidewaysFailures(target: string, sight: PageSight, view: Viewport): RowFailure[] {
+	if (sight.wide === undefined || sight.wide <= view.width + 1) return [];
+	const over = sight.over ? `: ${sight.over}` : '';
+	return [
+		{
+			...{ row: target, check, viewport: size(view) },
+			expected: `no sideways scroll at ${view.width}px wide`,
+			seen: `the page is ${sight.wide}px wide${over}`
+		}
+	];
+}
+
+/**
+ * Pure: the page at the phone size against the approved phone artboard. Every row of that
+ * artboard is shown, a desktop row it leaves out is not, and its rows keep its order from top to
+ * bottom and side by side. `stacked` is the sight of the desktop rows at the phone size.
+ */
+export function phoneFailures(
+	wanted: PartRows,
+	stacked: PageSight,
+	shown: PageSight,
+	view: Viewport
+): RowFailure[] {
+	if (!wanted.phone) return [];
+	const { rows, absent } = wanted.phone;
+	const viewport = size(view);
+	const missing = rows.flatMap((row, index) =>
+		shown.rows[index].ok
+			? []
+			: [
+					{
+						...{ row: row.id, check, viewport },
+						expected: `${rowLabel(row)} shown at the phone size, as the phone design has it`,
+						seen: shown.rows[index].seen
+					}
+				]
+	);
+	const told = new Set<string>();
+	const extra = wanted.rows.flatMap((row, index) => {
+		if (!absent.includes(row.id) || !stacked.rows[index].ok || told.has(row.id)) return [];
+		told.add(row.id);
+		const expected = `${rowLabel(row)} not shown at the phone size: the phone design leaves it out`;
+		return [{ ...{ row: row.id, check, viewport }, expected, seen: 'shown, as on the desktop' }];
+	});
+	return [
+		...missing.slice(0, most),
+		...extra.slice(0, most),
+		...orderFailures(rows, shown.rows, viewport),
+		...besideFailures({ part: wanted.part, rows }, shown, viewport)
+	];
+}
+
+/**
+ * A section or the page at the phone size: it never scrolls sideways, and a page whose phone
+ * artboard the contract stage read is judged against it. Without phone facts the desktop rows
+ * are only looked at there: the phone artboard is its own layout and may leave them out.
+ */
+export async function judgePhone(
+	{ target, rows: wanted }: { target: string; rows: PartRows },
+	report: PartReport,
+	{ example, at, desk }: { example: PartProps; at: (rows?: PartRows) => LookAt; desk: PageSight }
+) {
+	const facts = wanted.phone;
+	const view = facts ? { width: facts.width, height: facts.height } : phone;
+	const small = await at()(example, view, 'example', []);
+	report.failures.push(...sidewaysFailures(target, small, view));
+	if (facts) {
+		const part = { part: wanted.part, rows: facts.rows };
+		const shown = await at(part)(example, view, 'phone', []);
+		report.failures.push(...phoneFailures(wanted, small, shown, view));
+		report.notes.push(
+			`At ${size(view)} the ${facts.rows.length} rows of the approved phone artboard were judged; ${facts.absent.length} desktop elements it leaves out must not be shown there.`
+		);
+		return;
+	}
+	const gone = wanted.rows.filter((_, index) => desk.rows[index].ok && !small.rows[index].ok);
+	const ids = gone.map((row) => row.id).join(', ');
+	report.notes.push(
+		`At ${size(view)} rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, ${gone.length} are not seen there${ids && ': ' + ids}.`
+	);
+}

@@ -9,6 +9,8 @@ export interface SeenText {
 	text: string;
 	hidden: string;
 	edges: Edges | null;
+	/** The element that holds the text: only inside the page, never part of an answer. */
+	el?: Element;
 }
 
 /** One control in the page, by its role and accessible name. */
@@ -49,4 +51,8 @@ export interface PageSight extends Partial<PartLookSight> {
 	texts: string[];
 	/** Per loose text: whether it is struck through, or null unless the part shows it exactly once. */
 	struck?: (boolean | null)[];
+	/** How wide the document is, in pixels: wider than the viewport, it scrolls sideways. */
+	wide?: number;
+	/** What reaches furthest past the right edge of the viewport, in words; '' when nothing does. */
+	over?: string;
 }

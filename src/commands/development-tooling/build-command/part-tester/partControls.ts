@@ -1,5 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import type { DesignSight } from './designSight.types';
 import { controlLook, designLooks, partLook, textLook } from './partLook';
+import { sideways } from './partSideways';
 import {
 	boxesHidden,
 	clippedEdges,
@@ -9,7 +11,7 @@ import {
 	textHidden,
 	valuePattern
 } from './partVisibility';
-import type { PageSight, SeenControl, Sighting, WantedRow } from './partVisibility.types';
+import type { Edges, PageSight, SeenControl, Sighting, WantedRow } from './partVisibility.types';
 
 /* global document */
 /* In-page functions, like partVisibility: bundled into one script and run inside Chromium. */
@@ -123,8 +125,34 @@ export function sightPage(rows: WantedRow[], values: string[], loose: string[] =
 			const once = sightText(texts, value).count === 1;
 			return (once && textLook(root, { value }).look?.struck) ?? null;
 		}),
-		...partLook(root)
+		...partLook(root),
+		...sideways(root)
 	};
+}
+
+/** Nothing is drawn over the middle of the element: a person sees it, not what covers it. */
+function onTop(el: Element | undefined, [left, top, right, bottom]: Edges): boolean {
+	const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+	// Outside the viewport nothing answers: the artboard is read at the size it declares.
+	return !hit || !el || el.contains(hit) || hit.contains(el);
+}
+
+/**
+ * An approved artboard as the tester reads a built part: its visible texts and its controls,
+ * without those another layer covers, such as the app's bars under a full-screen page.
+ */
+export function designSight(): DesignSight {
+	const worded = /[\p{L}\p{N}]/u;
+	const round = (edges: Edges) => edges.map((edge) => Math.round(edge)) as Edges;
+	const texts = seenTexts(document.body).flatMap(({ text, hidden, edges, el }) =>
+		!hidden && edges && worded.test(text) && onTop(el, edges) ? [{ text, edges: round(edges) }] : []
+	);
+	const controls = seenControls(document.body).flatMap(({ role, name, hidden, edges, el }) =>
+		!hidden && edges && worded.test(name) && onTop(el, edges)
+			? [{ role, text: name, edges: round(edges) }]
+			: []
+	);
+	return { texts, controls };
 }
 
 export { designLooks, seenTexts, sightText, textHidden };

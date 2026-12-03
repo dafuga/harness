@@ -149,7 +149,8 @@ export function seenTexts(root: Element): SeenText[] {
 		const range = document.createRange();
 		range.selectNodeContents(node);
 		const rects = [...range.getClientRects()];
-		texts.push({ text, hidden: textHidden(node), edges: clippedEdges(rects, parent) });
+		const edges = clippedEdges(rects, parent);
+		texts.push({ text, hidden: textHidden(node), edges, el: parent });
 	}
 	return [...texts, ...fieldTexts(root)];
 }

@@ -1,10 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import { join } from 'node:path';
-import type { ContractRow, DesignBox } from '../buildPartRows.types';
+import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import { besideFailures, rightEndFailures } from './partBeside';
 import { lookFailures } from './partLookChecks';
 import { orderFailures } from './partOrder';
 import { noTextFailures } from './partOwnText';
+import { judgePhone } from './partPhone';
 import { slotLook } from './partSlots';
 import { surfaceFailures } from './partSurface';
 import type {
@@ -20,7 +21,6 @@ import type { Edges, PageSight } from './partVisibility.types';
 import { propLeaves, swapProps } from './swapProps';
 
 const desktop: Viewport = { width: 1440, height: 900 };
-const phone: Viewport = { width: 390, height: 844 };
 const size = (view: Viewport) => `${view.width}x${view.height}`;
 const label = (row: ContractRow) =>
 	row.kind === 'text' ? `text "${row.value}"` : `${row.role} "${row.value}"`;
@@ -37,7 +37,8 @@ const box = (edges: Edges | null): DesignBox | null =>
  * every row is visible at the desktop size, a part whose crop shows no text shows none, rows the
  * design has side by side or at the right end stay so, struck text, dashed borders, fills and
  * boxes match what the contract stage read from the approved artboard, and sections and the page
- * keep the design's order from top to bottom there; they are also pictured at phone size.
+ * keep the design's order from top to bottom there. At phone size they never scroll sideways,
+ * and the page is judged against the approved phone artboard when the contract stage read it.
  * Swap render: every example value that was shown is replaced by a marker; each marker must show
  * and no row may remain, so content is props all the way down. Slot render: a part that leaves a
  * place open shows what it is passed there.
@@ -55,7 +56,7 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 		if (!example && kind !== 'page' && wanted.rows.length) report.failures.push(noExample(target));
 		else {
 			const look = (rows = wanted) => looker({ ...input, rows }, tools, part.html, report);
-			await judgeRenders(input, report, example, look());
+			await judgeRenders(input, report, example, look);
 			const slot = { look, snippet: tools.renderer.snippet };
 			report.failures.push(...(await slotLook(wanted, example ?? {}, desktop, slot)));
 		}
@@ -69,11 +70,13 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 }
 
 async function judgeRenders(
-	{ kind, rows: wanted }: PartJudgeInput,
+	input: PartJudgeInput,
 	report: PartReport,
 	example: PartProps | undefined,
-	look: LookAt
+	at: (rows?: PartRows) => LookAt
 ) {
+	const { kind, rows: wanted } = input;
+	const look = at();
 	const rows = wanted.rows;
 	const values = propLeaves(example).map((leaf) => leaf.value);
 	const shown = await look(example ?? {}, desktop, 'example', values);
@@ -86,13 +89,7 @@ async function judgeRenders(
 	if (wanted.box) report.advisory = { design: wanted.box, built: box(shown.built) };
 	if (kind !== 'component') {
 		report.failures.push(...orderFailures(rows, shown.rows, size(desktop)));
-		// The phone artboard is its own layout and may leave desktop rows out: looked at, not judged.
-		const small = await look(example ?? {}, phone, 'example', []);
-		const gone = rows.filter((_, index) => shown.rows[index].ok && !small.rows[index].ok);
-		const ids = gone.map((row) => row.id).join(', ');
-		report.notes.push(
-			`At ${size(phone)} rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at ${size(desktop)}, ${gone.length} are not seen there${ids && ': ' + ids}.`
-		);
+		await judgePhone(input, report, { example: example ?? {}, at, desk: shown });
 	}
 	if (example) report.failures.push(...(await swapFailures(rows, example, shown, look)));
 	else report.notes.push('No example props: the swap render was not run.');

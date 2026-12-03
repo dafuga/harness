@@ -12,6 +12,7 @@ import { buildPartRows } from './buildPartRows';
 import { withUnshownUses } from './buildPartUses';
 import { partStem } from './buildTaskInput';
 import { readDesignLooks } from './designLook';
+import { readPhoneDesign, withPhone } from './designPhone';
 import { commitPaths } from './landBuiltParts';
 import { partReportSummary } from './part-tester/partReport';
 import { partTesterEntry, partTesterFolder, partTesterHash } from './part-tester/partTesterHash';
@@ -58,8 +59,16 @@ export async function fixBuildJudge(
 	const base = withUnshownUses(buildPartRows(read), read);
 	// The plan holds rectangles only: how each element looks is read again from the artboard.
 	const design = await readDesignLooks(root, plan.name, tree);
-	const fixed =
+	const looked =
 		'looks' in design ? withLooks(base, read, design.looks) : { ...base, look: design.reason };
+	// The page has no crop: at the phone size it is the phone artboard, read whole.
+	const cropped = new Set(crops.visual.filter((crop) => crop.elementIds.length).map((c) => c.name));
+	const pages = main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
+	const fixed = withPhone(
+		looked,
+		pages.map((part) => part.name),
+		await readPhoneDesign(root, plan.name)
+	);
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	await commitPaths(new GitAdapter(root), `chore: fix the part rows of ${plan.name}`, [rows]);
