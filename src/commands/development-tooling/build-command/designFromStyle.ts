@@ -13,11 +13,13 @@ import type { Drawn, DrawTools, StyledDrawing } from './designFromReferences.typ
 import {
 	checkArtboard,
 	layoutPictures,
+	layoutReference,
 	layoutSize,
 	referenceLayouts
 } from './designReferenceArtboards';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
-import { checkExamples, checkNoPlaceholders } from './designExampleValues';
+import { checkExamples, checkNoFixtureItems, checkNoPlaceholders } from './designExampleValues';
+import { drawingReviewer } from './designDrawingReview';
 import { climb, drawArtboard } from './designReferenceDrawing';
 import { tokenBlock } from './designArtboardTokens';
 import type { TokenBlock } from './designArtboardTokens.types';
@@ -56,8 +58,7 @@ export async function drawStyled(
 	sources: StyleSources,
 	tools: DrawTools
 ): Promise<StyledDrawing> {
-	const { session, browser } = tools;
-	const { run } = session;
+	const { browser } = tools;
 	const style = await stylePictures(browser, sources.style);
 	const inventory = await readInventory(target, sources, tools);
 	const texts = itemTexts(inventory.items);
@@ -65,33 +66,20 @@ export async function drawStyled(
 	const palette = await Promise.all(style.map((p) => pictureFills(browser, p.bytes, p)));
 	const drawn: Drawn = {};
 	const scores: StyledDrawing['scores'] = {};
+	const beside = {
+		style: layoutReference(style, 'desktop')?.bytes,
+		dialog: Boolean(behind.receipt)
+	};
+	const review = drawingReviewer(tools, { target, ...beside });
 	const saved = savedTokens(sources);
 	let tokens = saved;
 	for (const layout of referenceLayouts) {
-		const shown = layoutPictures(style, layout).slice(0, shownStyles);
-		const { width } = layoutSize(style, layout);
-		const fills = largestFills(palette[style.indexOf(shown[0])]);
-		const asked = { layout, width, inventory, fills, tokens };
-		const styled = await stylePrompt(root, target, shown, asked);
-		const images = await shrunkPictures(browser, shown, { run, prefix: 'style-' + layout });
-		const step = { stage: layout, prompt: styled + behind.prompt(layout, width), images };
-		let own = '';
-		const artboard = await drawArtboard(session, step, async (answer, n) => {
-			// The tool writes the shared tokens into the answer before anything is laid or measured.
-			const checked = tokenChecked(layout, answer, tokens);
-			checkNoPlaceholders(layout, checked.html, texts);
-			const made = behind.compose(layout, checked);
-			own = checked.html;
-			const size = declaredSize(layout, width, made.html);
-			checkArtboard(layout, size)(made);
-			const record = (measured: NonNullable<StyledDrawing['scores'][ReferenceLayout]>) => {
-				scores[layout] = measured;
-			};
-			const compare = behind.check(layout, styleCheck(browser, { size, palette, texts, record }));
-			await renderedCheck(browser, made, { size, run, file: `step-${layout}-${n}.png`, compare });
-			drawn[layout] = { ...made, size };
-		});
-		drawn[layout] = { ...artboard, ...drawn[layout]! };
+		const { artboard, own } = await drawStyledLayout(
+			{ root, target, layout, style, palette, inventory, texts, behind, tokens, scores },
+			tools,
+			review
+		);
+		drawn[layout] = artboard;
 		// With no saved design to take tokens from, the first layout's own are given to the next.
 		tokens ??= tokenBlock([own]);
 	}
@@ -104,6 +92,63 @@ export async function drawStyled(
 		tokens: tokenReceipt(tokens, Boolean(saved)),
 		behind: behind.receipt
 	};
+}
+
+/** Draw, measure and review one styled layout, returning the accepted artboard and its raw HTML. */
+async function drawStyledLayout(
+	ctx: {
+		root: string;
+		target: string;
+		layout: ReferenceLayout;
+		style: Awaited<ReturnType<typeof stylePictures>>;
+		palette: Awaited<ReturnType<typeof pictureFills>>[];
+		inventory: Awaited<ReturnType<typeof readInventory>>;
+		texts: string[];
+		behind: ReturnType<typeof pageBehind>;
+		tokens: TokenBlock | undefined;
+		scores: StyledDrawing['scores'];
+	},
+	{ session, browser }: DrawTools,
+	review: ReturnType<typeof drawingReviewer>
+) {
+	const { root, target, layout, style, palette, inventory, texts, behind, tokens, scores } = ctx;
+	const { run } = session;
+	const shown = layoutPictures(style, layout).slice(0, shownStyles);
+	const { width } = layoutSize(style, layout);
+	const fills = largestFills(palette[style.indexOf(shown[0])]);
+	const styled = await stylePrompt(root, target, shown, {
+		layout,
+		width,
+		inventory,
+		fills,
+		tokens
+	});
+	const images = await shrunkPictures(browser, shown, { run, prefix: 'style-' + layout });
+	const step = { stage: layout, prompt: styled + behind.prompt(layout, width), images };
+	let own = '';
+	let accepted: Drawn[ReferenceLayout];
+	const artboard = await drawArtboard(session, step, async (answer, n) => {
+		const checked = tokenChecked(layout, answer, tokens);
+		checkNoPlaceholders(layout, checked.html, texts);
+		const made = behind.compose(layout, checked);
+		own = checked.html;
+		const size = declaredSize(layout, width, made.html);
+		checkArtboard(layout, size)(made);
+		const record = (measured: NonNullable<StyledDrawing['scores'][ReferenceLayout]>) => {
+			scores[layout] = measured;
+		};
+		const compare = behind.check(layout, styleCheck(browser, { size, palette, texts, record }));
+		const shot = await renderedCheck(browser, made, {
+			size,
+			run,
+			file: `step-${layout}-${n}.png`,
+			compare
+		});
+		const halt = await review(layout, n, shot);
+		if (!halt) accepted = { ...made, size };
+		return halt;
+	});
+	return { artboard: { ...artboard, ...accepted! }, own };
 }
 
 /**
@@ -125,7 +170,7 @@ async function readInventory(
 			images: old.length ? await shrunkPictures(browser, old, prefix) : [],
 			schema: contentInventory
 		},
-		(made) => (old.length ? undefined : checkExamples(made.items))
+		(made) => (old.length ? checkNoFixtureItems(made.items) : checkExamples(made.items))
 	);
 }
 

@@ -36,17 +36,30 @@ test(
 				'desktop opus passed',
 				'phone haiku check failed, passed'
 			]);
-			expect(calls.slice(4).map(({ model, feedback }) => [model.split('-')[1], feedback])).toEqual([
+			const drawCalls = calls.filter((call) => !call.review);
+			expect(
+				drawCalls.slice(4).map(({ model, feedback }) => [model.split('-')[1], feedback])
+			).toEqual([
 				['haiku', false],
 				['haiku', true]
 			]);
-			expect(result.costUsd).toBeCloseTo(0.33);
+			expect(result.costUsd).toBeCloseTo(0.35);
 			// The old screen is read once, for what it holds: its picture and its source.
-			expect(calls[0]).toMatchObject({ layout: 'content', images: ['image/jpeg'], source: true });
-			expect(calls[0].examples).toBe(false);
-			await checkStyledCalls(root, result, calls);
+			expect(drawCalls[0]).toMatchObject({
+				layout: 'content',
+				images: ['image/jpeg'],
+				source: true
+			});
+			expect(drawCalls[0].examples).toBe(false);
+			await checkStyledCalls(root, result, drawCalls);
 			// With no saved design the phone is given the desktop's :root tokens and defines none.
-			expect(calls.slice(1).map((call) => call.owned)).toEqual([false, false, false, true, true]);
+			expect(drawCalls.slice(1).map((call) => call.owned)).toEqual([
+				false,
+				false,
+				false,
+				true,
+				true
+			]);
 			const [, phone] = await tokenStyles(root, 'quota-dialog');
 			expect(phone).toContain('--card:rgb(200,220,250);--primary:#f3c33b}');
 			// A drawing in the old screen's colours fails on style; one that drops an item on content.
@@ -84,8 +97,9 @@ test(
 			expect(reasons(result)[1]).toContain('redefines the design token --primary');
 			expect(reasons(result)[3]).toContain('2 literal colours outside the design tokens: #755200');
 			expect(paths(result.style)).toEqual(saved);
-			expect(calls[1]).toMatchObject({ width: '1440', images: ['image/jpeg'], look: true });
-			expect(calls[4]).toMatchObject({ width: '390', images: ['image/jpeg'], owned: true });
+			const drawCalls = calls.filter((call) => !call.review);
+			expect(drawCalls[1]).toMatchObject({ width: '1440', images: ['image/jpeg'], look: true });
+			expect(drawCalls[4]).toMatchObject({ width: '390', images: ['image/jpeg'], owned: true });
 			expect(result.scores.phone.style).toBeGreaterThan(0.95);
 			// The primary button is one colour on both layouts: the saved design's, written by the tool.
 			const [desktop, phone] = await tokenStyles(repo.root, 'tokens-page');
@@ -127,7 +141,7 @@ test(
 				for (const text of example) expect(html).toContain('<p>' + text + '</p>');
 				expect(html.slice(html.indexOf('<body'))).not.toMatch(/[{}[\]]/);
 			}
-			expect(result.costUsd).toBeCloseTo(0.05);
+			expect(result.costUsd).toBeCloseTo(0.07);
 		}),
 	150000
 );

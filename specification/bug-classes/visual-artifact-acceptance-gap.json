@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"revision": "add2c84da20179c3ed6e0e307ee546b8f6f24580",
+	"bugClass": {
+		"id": "visual-artifact-acceptance-gap",
+		"title": "Visual generation accepted without semantic review",
+		"cause": "Generated design artifacts are accepted using only low-level pixel, token, or content heuristics, with no independent vision review gate and no structural or placeholder checks. In some flows, relevant layout constraints are also omitted from the style prompt, allowing unusable list cards, options grids, or sidebars to pass.",
+		"criteria": "A site exhibits this cause when generated visual artifacts can pass acceptance based on pixel/text metrics despite visible or semantic defects, because an independent vision review gate or explicit placeholder/structure validation is absent. Also include cases where layout defects pass because required layout rules are missing from the generation prompt; either path qualifies independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "<broker name>",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "stylePrompt",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "visionReview",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "similarityScore",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "all",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "toHaveScreenshot",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "evaluate",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "generateImage",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"artboard",
+			"styleprompt",
+			"vision",
+			"placeholder",
+			"sidebar",
+			"optionsgrid",
+			"listcard",
+			"similarityscore"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			}
+		]
+	}
+}

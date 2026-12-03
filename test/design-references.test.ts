@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempRepo } from './support/temporary';
-import { designCallCases } from './support/design-call-cases';
+import { designPageCases } from './support/design-check-cases';
 import { seedReferences } from './support/design-reference-fixture';
 import {
 	checkCanvas,
@@ -18,14 +18,15 @@ test(
 	() =>
 		withTempRepo(async ({ root }) => {
 			const { result, calls } = await draw(root);
+			const drawCalls = calls.filter((call) => !call.review);
 			// A provider request made after the browser closed in this process never arrives.
 			expect(calls.map((call) => call.browser)).toEqual(calls.map(() => true));
-			expect(calls).toHaveLength(8);
-			for (const call of calls)
+			expect(drawCalls).toHaveLength(8);
+			for (const call of drawCalls)
 				expect(call).toMatchObject({ page: true, tokens: true, partial: true });
 			// Each layout is drawn from its own picture, at that picture's size.
-			expect(calls[0]).toMatchObject({ size: '1440x960', images: ['image/jpeg'] });
-			expect(calls[3]).toMatchObject({ size: '390x844', images: ['image/jpeg'] });
+			expect(drawCalls[0]).toMatchObject({ size: '1440x960', images: ['image/jpeg'] });
+			expect(drawCalls[3]).toMatchObject({ size: '390x844', images: ['image/jpeg'] });
 			expect(result).toMatchObject({ mode: 'design', status: 'review', canvas: 'example-page' });
 			// A light reference drawn dark, or a call that ends without a result, is tried once more
 			// on the same model and only then climbs a rung.
@@ -44,7 +45,7 @@ test(
 				{ attempt: 2, try: 2, reason: result.attempts[0].reason },
 				{ attempt: 3, try: 1, outcome: 'passed' }
 			]);
-			expect(result.costUsd).toBeCloseTo(0.52);
+			expect(result.costUsd).toBeCloseTo(0.54);
 			await checkCanvas(root, result);
 			const sent = await readFile(join(root, result.run, 'reference-desktop-0.jpg'));
 			expect([...sent.subarray(0, 2)]).toEqual([0xff, 0xd8]);
@@ -68,11 +69,11 @@ test(
 			expect(reasons(result)[0]).toContain('script');
 			expect(reasons(result)[3]).toContain('wider than the 390px artboard');
 			// Every call after the first failed check of its layout is told that measured failure.
-			expect(calls.map((call) => call.feedback)).toEqual([
+			expect(calls.filter((call) => !call.review).map((call) => call.feedback)).toEqual([
 				...[false, true, true, true, true],
 				...[false, true, true, true, true]
 			]);
-			expect(result.costUsd).toBeCloseTo(0.54);
+			expect(result.costUsd).toBeCloseTo(0.56);
 			expect(await stepIsPng(root, result, 'step-phone-2.png')).toBe(true);
 			await checkCanvas(root, result);
 		}),
@@ -151,4 +152,4 @@ test(
 	60000
 );
 
-test.each(designCallCases)('harness design page %s', (_, run) => withTempRepo(run), 90000);
+test.each(designPageCases)('harness design page %s', (_, run) => withTempRepo(run), 90000);

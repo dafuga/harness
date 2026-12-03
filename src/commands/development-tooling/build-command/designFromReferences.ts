@@ -5,6 +5,9 @@ import { join, relative } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { renderDesign } from '../../planning-collaboration/design-command/renderDesign';
+import { drawingReviewer, reviewRows } from './designDrawingReview';
+import type { DrawingReview } from './designDrawingReview.types';
+import { spentUsd } from './designMeasuredCall';
 import { drawArtboard, rungsFrom } from './designReferenceDrawing';
 import { largestFills, pictureFills } from './designReferenceFills';
 import { referenceFailure, renderedCheck, shrunkPictures } from './designReferenceRender';
@@ -61,10 +64,12 @@ export async function designFromReferences(kind: BuildKind, name: string, option
 	// One browser stays open until the last model call ends: a provider request made after a
 	// browser closed in this process never reaches the provider.
 	const browser = await (await loadChromium(root)).launch();
-	const session: DrawSession = { cwd, run, budget, model: options.model, attempts: [] };
+	const reviews: DrawingReview[] = [];
+	const session: DrawSession = { cwd, run, budget, model: options.model, attempts: [], reviews };
 	const totals = (): DrawRunTotals => ({
 		attempts: session.attempts,
-		costUsd: session.attempts.reduce((sum, a) => sum + a.costUsd, 0),
+		reviews,
+		costUsd: spentUsd(session),
 		minutes: (performance.now() - started) / 60000,
 		run: relative(root, run)
 	});
@@ -122,10 +127,13 @@ async function drawLayouts(
 	root: string,
 	target: string,
 	pictures: ReferencePicture[],
-	{ session, browser }: DrawTools
+	tools: DrawTools
 ) {
 	const drawn: Drawn = {};
+	const { session, browser } = tools;
 	const { run } = session;
+	const style = layoutReference(pictures, 'desktop')?.bytes;
+	const review = drawingReviewer(tools, { target, style });
 	for (const layout of referenceLayouts) {
 		const size = layoutSize(pictures, layout);
 		const shown = layoutPictures(pictures, layout);
@@ -142,7 +150,7 @@ async function drawLayouts(
 		const artboard = await drawArtboard(session, step, async (made, n) => {
 			checkArtboard(layout, size)(made);
 			const file = 'step-' + layout + '-' + n + '.png';
-			await renderedCheck(browser, made, { size, run, file, compare });
+			return review(layout, n, await renderedCheck(browser, made, { size, run, file, compare }));
 		});
 		drawn[layout] = { ...artboard, size };
 	}
@@ -188,6 +196,7 @@ function formatDrawn(receipt: DrawnDesign) {
 		...receipt.attempts.map((a) =>
 			[a.stage, a.model, a.try, a.outcome, a.costUsd.toFixed(3), a.minutes.toFixed(1)].join(' | ')
 		),
+		...reviewRows(receipt.reviews),
 		'',
 		'Artboard | Source | Picture',
 		'--- | --- | ---',

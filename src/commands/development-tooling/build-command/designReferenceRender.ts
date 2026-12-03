@@ -7,6 +7,7 @@ import type { ArtboardSize } from '../../../../packages/reports/src/utils/planni
 import { defectFailure } from './designReferenceDefects';
 import { modelPictures } from './designPlanPictures';
 import type { ReferencePicture } from './designReferenceArtboards.types';
+import type { RenderedShot } from './designDrawingReview.types';
 import type { DrawnArtboard, PictureCheck } from './designReferenceDrawing.types';
 import { fillFailure, fillGaps, pictureFills } from './designReferenceFills';
 import type { ReferenceShot } from './designReferenceFills.types';
@@ -42,20 +43,23 @@ export async function withArtboardPage<T>(
  * Render a drawn artboard at its size and measure it; the picture is kept beside the step. It
  * fails when wider than its size or almost empty, when `compare` finds its picture unlike what
  * it was drawn from, when boxes stand where icons belong, or when a chip touches the text
- * beside it.
+ * beside it. A drawing that passes is returned as rendered: that picture and the text it shows.
  */
 export async function renderedCheck(
 	browser: Browser,
 	drawn: DrawnArtboard,
 	shot: { size: ArtboardSize; run: string; file: string; compare?: PictureCheck }
-) {
-	await withArtboardPage(browser, { html: drawn.html, size: shot.size }, async (page) => {
+): Promise<RenderedShot> {
+	return withArtboardPage(browser, { html: drawn.html, size: shot.size }, async (page) => {
 		const picture = await page.screenshot({ path: join(shot.run, shot.file) });
+		// Read before the checks: one of them hides the page behind a dialog to measure the dialog.
+		const text = await page.evaluate(() => globalThis.document.body?.innerText ?? '');
 		const failure =
 			(await sizeFailure(page, shot.size.width)) ??
 			(await shot.compare?.(page, picture)) ??
 			(await defectFailure(page));
 		if (failure) throw new ExpectedCliError(failure);
+		return { picture, text };
 	});
 }
 
