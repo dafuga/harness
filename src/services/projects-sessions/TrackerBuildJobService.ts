@@ -11,6 +11,7 @@ import type {
 import { trackerBuildJob, trackerBuildJobLeaseMs } from './tracker-build-jobs/trackerBuildJobWire';
 import {
 	buildJobDelivery,
+	buildJobFailure,
 	returnToDesign,
 	trackerBuildReview
 } from './tracker-build-jobs/trackerBuildReview';
@@ -140,11 +141,13 @@ function finishBuildJob(
 		return { ...delivery, 'note+': `Tracker ${decision.kind} job published on ${host}.` };
 	const error =
 		'error' in outcome ? outcome.error : 'the command did not publish a reviewable result';
+	const message = `Tracker ${decision.kind} job on ${host}: ${error}.`;
 	return {
 		needs_daniel: 1,
 		resolved: 0,
 		answer_option: null,
 		chief_review: null,
-		'note+': `Tracker ${decision.kind} job on ${host}: ${error}.`
+		...buildJobFailure(item, message),
+		'note+': message
 	};
 }

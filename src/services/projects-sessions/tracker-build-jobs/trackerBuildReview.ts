@@ -1,4 +1,7 @@
 import type { TrackerItemRow } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
+import { storedTrackerAttachments } from '../../../utils/projects-sessions/storedTrackerAttachments';
+import { trackerAttachmentLimits } from '../../../utils/projects-sessions/trackerAttachmentLimits';
+import { trackerAttachments } from '../../../utils/projects-sessions/trackerAttachments';
 import {
 	deliveryReviewKind,
 	pinnedDesignSource
@@ -120,5 +123,32 @@ export function buildJobDelivery(
 		}),
 		...(stage === 'detail' && { planning_artifact_design: null }),
 		[`planning_artifact_${stage}`]: raw
+	};
+}
+
+export function buildJobFailure(item: TrackerItemRow, message: string) {
+	const title = 'Tracker job status';
+	const status = storedTrackerAttachments([{ kind: 'doc', title, markdown: message }]);
+	const additions = trackerAttachments(status.attachments);
+	let bytes = additions[0].bytes;
+	const retained = trackerAttachments(item.attachments)
+		.filter((attachment) => attachment.title !== title)
+		.slice(0, trackerAttachmentLimits.count - 1)
+		.filter((attachment) => {
+			if (bytes + attachment.bytes > trackerAttachmentLimits.askBytes) return false;
+			bytes += attachment.bytes;
+			return true;
+		});
+	const documents = JSON.parse(item.attachment_docs ?? '{}') as Record<string, string>;
+	return {
+		attachments: JSON.stringify([...additions, ...retained]),
+		attachment_docs: JSON.stringify({
+			...JSON.parse(status.attachment_docs ?? '{}'),
+			...Object.fromEntries(
+				retained
+					.filter(({ id }) => Object.hasOwn(documents, id))
+					.map(({ id }) => [id, documents[id]])
+			)
+		})
 	};
 }
