@@ -10,7 +10,7 @@ import type { LiveReceipt } from '../../../src/commands/development-tooling/buil
 import { itemRowPlan, partTesterWorkspace } from './partTesterFixture';
 
 const target = 'packages/hub/src/routes/lists/[listId]/+page.svelte';
-let workspace: ReturnType<typeof partTesterWorkspace>;
+let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 const output = new Map<string, string>();
 let built: LiveReceipt;
 
@@ -81,7 +81,7 @@ const tester = (name: string) =>
 
 describe('the tester stage of a part, on the real Item row of build 9b01f29ba', () => {
 	beforeAll(async () => {
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		const ports = fixturePorts(workspace.root);
 		built = await runTaskBuild(receipt(), itemRowPlan(), ports, async () => undefined);
 	}, 480_000);

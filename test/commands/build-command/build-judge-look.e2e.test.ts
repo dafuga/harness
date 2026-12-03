@@ -5,7 +5,7 @@ import { fixBuildJudge } from '../../../src/commands/development-tooling/build-c
 import { planLookArtboard } from './partLookFixture';
 import { partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 
-let workspace: ReturnType<typeof partTesterWorkspace>;
+let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 const rows = `${realPlanFolder}/part-rows.json`;
 const env = () => ({ PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR });
 const libs = process.env.LD_LIBRARY_PATH;
@@ -22,7 +22,7 @@ describe('the guard of the look facts', () => {
 
 	test('a plan element the artboard draws elsewhere costs its own look, not the whole reading', async () => {
 		// Run 132 (Reminders, plan WL11T6): 5 of 181 elements moved and no part was judged on a look.
-		workspace = partTesterWorkspace();
+		workspace = await partTesterWorkspace();
 		const plan = await planLookArtboard(workspace.root);
 		const tree = join(workspace.root, realPlanFolder, 'elements.json');
 		const elements = JSON.parse(readFileSync(tree, 'utf8')) as { rect: { x: number } }[];

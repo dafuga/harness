@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createTempDirectory } from '../../support/temporary';
 import type { ChangeVerdict } from '../../../src/commands/development-tooling/build-command/buildChange.types';
 import type {
 	PlanPart,
@@ -161,8 +161,8 @@ export function savedChangePlanFixture(
 }
 
 /** A repository whose one commit holds the approved design and the saved change plan run. */
-export function savedChangePlanRepo() {
-	const root = mkdtempSync(join(tmpdir(), 'saved-change-plan-'));
+export async function savedChangePlanRepo() {
+	const root = await createTempDirectory('saved-change-plan-');
 	const plan = savedChangePlanFixture();
 	const result = { ...plan, folder: undefined, artboards: undefined };
 	const approved = { decision: 'approved', artboards: [{ path: 'designs/lists/A.html' }] };

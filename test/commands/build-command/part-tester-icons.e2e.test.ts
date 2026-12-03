@@ -15,7 +15,7 @@ const texts = {
 	...{ chip: 'Laptop overloaded', title: 'Run the weekly approvals', due: 'Due now' },
 	...{ today: 'Today 18:00', tab: 'Tasks', count: '3' }
 };
-let workspace: ReturnType<typeof partTesterWorkspace>;
+let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 let out: string;
 let fixed: { parts: Record<string, never>[] };
 const named = (name: string) => fixed.parts.find((entry) => entry.part === name)!;
@@ -40,7 +40,7 @@ const small = '390x844';
  * of the icon fixture here, by script, and the tester judges one built card on what it fixed.
  */
 beforeAll(async () => {
-	workspace = partTesterWorkspace();
+	workspace = await partTesterWorkspace();
 	out = join(workspace.root, '.cache/out');
 	const plan = await planLookArtboard(workspace.root, { phone: true }, reminderSheet);
 	await fixBuildJudge(workspace.root, plan, { PATH, HOME, TMPDIR, LD_LIBRARY_PATH });

@@ -16,7 +16,7 @@ const example = {
 	...{ name: 'Oat milk', note: 'Family added · 18:36', newLabel: 'New' },
 	...{ dragLabel: 'Drag to reorder', checked: false }
 };
-let workspace: ReturnType<typeof partTesterWorkspace>;
+let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 let out: string;
 
 /** How the approved artboard draws the item row: a 22px tick box and a 14px name on one line. */
@@ -37,8 +37,8 @@ async function judged(stem: string, wrong = '') {
 	return { exit, failures };
 }
 
-beforeAll(() => {
-	workspace = partTesterWorkspace();
+beforeAll(async () => {
+	workspace = await partTesterWorkspace();
 	out = join(workspace.root, '.cache/out');
 	fixRealRows(workspace.root);
 	const path = join(workspace.root, rows);

@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { createTempDirectory } from '../../support/temporary';
 import {
 	indexBuiltUnits,
 	landBuiltParts
@@ -22,8 +22,8 @@ function checkpoint(files: Record<string, string>) {
 	return commit;
 }
 
-beforeEach(() => {
-	root = mkdtempSync(join(tmpdir(), 'harness-build-land-'));
+beforeEach(async () => {
+	root = await createTempDirectory('harness-build-land-');
 	git('init', '-q');
 	git('config', 'user.name', 'Test');
 	git('config', 'user.email', 'test@example.invalid');

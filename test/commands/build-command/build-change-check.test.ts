@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { createTempDirectory } from '../../support/temporary';
 import { changeCheck } from '../../../src/commands/development-tooling/build-command/change-check/changeCheckEntry';
 import { mockTaskRunner } from '../../../src/commands/development-tooling/build-command/mockTaskRunner';
 import type { ChangeVerdict } from '../../../src/commands/development-tooling/build-command/buildChange.types';
@@ -24,8 +24,8 @@ const write = (path: string, content: string) => {
 	writeFileSync(join(repo, path), content);
 };
 
-beforeEach(() => {
-	repo = mkdtempSync(join(tmpdir(), 'harness-change-check-'));
+beforeEach(async () => {
+	repo = await createTempDirectory('harness-change-check-');
 	git('init', '-q');
 	git('config', 'user.name', 'Test');
 	git('config', 'user.email', 'test@example.invalid');

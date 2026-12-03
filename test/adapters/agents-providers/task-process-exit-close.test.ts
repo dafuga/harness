@@ -1,11 +1,10 @@
 import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import { PassThrough } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { describe, expect, it, vi } from 'vitest';
+import { createTempDirectory } from '../../support/temporary';
 import { ModuleTaskRunnerAdapter } from '../../../src/adapters/agents-providers/ModuleTaskRunnerAdapter';
 import { ProviderSessionAdapter } from '../../../src/adapters/agents-providers/ProviderSessionAdapter';
 import { collectTaskProcess } from '../../../src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess';
@@ -123,7 +122,7 @@ describe('collectTaskProcess exit-without-close guard and Gemini meter', () => {
 describe('collectTaskProcess session end', () => {
 	it('ends a Claude session whose result is in, with the commands it left running', async () => {
 		const worker = startWorker('open');
-		const cwd = await mkdtemp(join(tmpdir(), 'task-session-end-'));
+		const cwd = await createTempDirectory('task-session-end-');
 		const controller = new AbortController();
 		const meter = new ProviderSessionAdapter('claude', undefined);
 		const runner = new ModuleTaskRunnerAdapter(async (_command, input) =>
