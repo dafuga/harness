@@ -1,3 +1,11 @@
+---
+status: planned
+shippedIn: null
+unitIds: []
+owner: null
+reviewedAt: null
+---
+
 # Tracker For you
 
 Daniel can find updates and answers on their Tracker item and acknowledge them after reading. A session or Chief of Staff can post an update to a running or finished item with `tracker inform <id> "<text>"`. An update records the author and time and leaves the item's working status and any open decision intact. An update can say that an answer is pending and describe the next step.
