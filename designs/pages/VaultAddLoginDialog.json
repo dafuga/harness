@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "VaultAddLoginDialog",
+  "decision": "approved",
+  "approvalItem": "bh1tqeq907",
+  "revision": "3d71a605622755b385380191585e42c52c68ab42",
+  "artboards": [
+    {
+      "name": "Add login: desktop",
+      "path": "designs/vault-add-login-dialog/Desktop.html",
+      "blob": "54e1987b8aaf73b036d2ff00385b4c14f615864c"
+    },
+    {
+      "name": "Add login: phone",
+      "path": "designs/vault-add-login-dialog/Phone.html",
+      "blob": "91b02a5a8f816fc73da9fd664565bc7f8bd2d239"
+    }
+  ],
+  "library": []
+}
