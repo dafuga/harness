@@ -2,12 +2,27 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 export const artboard = 'designs/example/Example.html';
+/** The shared parts of the example page, in the order the first model lists them. */
+export const sharedParts = [
+	'Send button',
+	'Page title',
+	'Unread count',
+	'Message actions component',
+	'Draft list',
+	'Send progress bar',
+	'Draft card',
+	'Draft tag',
+	'Draft chip',
+	'Panel frame',
+	'Drafts block',
+	'Trimmed card'
+];
 export async function seedArtboard(root: string) {
 	const dir = join(root, 'designs/example');
 	await mkdir(dir, { recursive: true });
 	await writeFile(
 		join(root, artboard),
-		'<meta name="artboard-size" content="400x240"><main style="width:240px;height:180px;border:2px solid black"><header style="display:flex;gap:8px;margin:8px"><h1 style="margin:0;font-size:16px"><a>Mail /</a> Inbox</h1><button data-unit="SOURCE_CANARY">Send</button></header><p style="margin:4px 8px">Unread <span>7</span></p><div aria-label="Empty sample" style="width:60px;height:20px"></div><nav style="font-size:6px;margin:0 8px"><i>m01</i> <i>m02</i> <i>m03</i> <i>m04</i> <i>m05</i> <i>m06</i> <i>m07</i> <i>m08</i> <i>m09</i> <i>m10</i> <i>m11</i> <i>m12</i> <i>m13</i> <i>m14</i> <i>m15</i> <i>m16</i></nav><section style="margin:4px 8px;font-size:8px"><h2 style="margin:0 0 3px;font-size:8px;line-height:6px">Drafts</h2><input placeholder="Add a draft" style="width:80px;height:10px;font-size:6px"><ol style="margin:0">Draft one</ol><div aria-label="Send progress" style="width:60px;height:8px;background:#ddd"><div style="width:20px;height:8px;background:green"></div></div><small>1 of 3 sent</small></section><aside style="position:absolute;left:300px;top:150px;width:60px;border:1px solid black;font-size:6px"><a aria-label="Open draft card" style="display:block;height:10px">Card</a></aside><em style="position:absolute;left:300px;width:50px;height:10px;padding:2px 4px;font-size:8px;line-height:10px;top:60px;background:#def"><svg width="6" height="6"></svg>Tagged</em><strong style="position:absolute;left:300px;width:50px;height:10px;padding:2px 4px;font-size:8px;line-height:10px;top:90px;border:1px solid #999"><svg width="6" height="6"></svg><b>Chipped</b></strong><div aria-label="Panel wrapper" style="position:absolute;left:300px;top:180px;width:60px;font-size:6px"><p aria-label="First panel" style="margin:0 0 4px;height:10px;border:1px solid black">One</p><p aria-label="Second panel" style="margin:0;height:10px;border:1px solid black">Two</p></div></main>'
+		'<meta name="artboard-size" content="400x240"><main style="width:240px;height:180px;border:2px solid black"><header style="display:flex;gap:8px;margin:8px"><h1 style="margin:0;font-size:16px"><a>Mail /</a> Inbox</h1><button data-unit="SOURCE_CANARY">Send</button></header><p style="margin:4px 8px">Unread <span>7</span></p><div aria-label="Empty sample" style="width:60px;height:20px"></div><nav style="font-size:6px;margin:0 8px"><i>m01</i> <i>m02</i> <i>m03</i> <i>m04</i> <i>m05</i> <i>m06</i> <i>m07</i> <i>m08</i> <i>m09</i> <i>m10</i> <i>m11</i> <i>m12</i> <i>m13</i> <i>m14</i> <i>m15</i> <i>m16</i></nav><section style="margin:4px 8px;font-size:8px"><h2 style="margin:0 0 3px;font-size:8px;line-height:6px">Drafts</h2><input placeholder="Add a draft" style="width:80px;height:10px;font-size:6px"><ol style="margin:0">Draft one</ol><div aria-label="Send progress" style="width:60px;height:8px;background:#ddd"><div style="width:20px;height:8px;background:green"></div></div><small>1 of 3 sent</small></section><aside style="position:absolute;left:300px;top:150px;width:60px;border:1px solid black;font-size:6px"><a aria-label="Open draft card" style="display:block;height:10px">Card</a></aside><em style="position:absolute;left:300px;width:50px;height:10px;padding:2px 4px;font-size:8px;line-height:10px;top:60px;background:#def"><svg width="6" height="6"></svg>Tagged</em><strong style="position:absolute;left:300px;width:50px;height:10px;padding:2px 4px;font-size:8px;line-height:10px;top:90px;border:1px solid #999"><svg width="6" height="6"></svg><b>Chipped</b></strong><div aria-label="Panel wrapper" style="position:absolute;left:300px;top:180px;width:60px;font-size:6px"><p aria-label="First panel" style="margin:0 0 4px;height:10px;border:1px solid black">One</p><p aria-label="Second panel" style="margin:0;height:10px;border:1px solid black">Two</p></div><article aria-label="Trimmed card" style="position:absolute;left:300px;top:20px;width:60px;height:14px;overflow:hidden;border:1px solid black;font-size:6px;line-height:10px"><u style="display:block">Kept</u><span style="display:block">Late</span></article></main>'
 	);
 	await writeFile(
 		join(dir, 'ButtonStates.html'),
@@ -107,7 +122,7 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  output={sections:[{name:'Message actions',description:'Actions for this message.'},{name:'First panel',description:'The first panel.'},{name:'Second panel',description:'The second panel.'},{name:'Drafts heading',description:'The Drafts heading.'},{name:'Draft field',description:'The field that adds a draft.'}]};
 }else if(prompt.startsWith('Step 3.')&&prompt.includes('Message actions')&&prompt.includes('Action button')){
   // Bookkeeping slips that code settles without another model: letter case, a self reference, a missing sheet, a section's name.
- output={components:[{name:'Send button',description:'Send the message.',usedBy:['Message actions'],decision:'reuse',library:'action button'},{name:'Page title',description:'The page heading.',usedBy:['message actions','Page title'],decision:'new',library:''},{name:'Unread count',description:'How many messages are unread.',usedBy:['Missing part'],decision:'adapt',library:''},{name:'Message actions',description:'The strip of actions as a reusable part.',usedBy:['Message actions'],decision:'new',library:''},{name:'Draft list',description:'The Drafts heading and its rows.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Send progress bar',description:'How many drafts are sent: 1 of 3 sent.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Draft card',description:'One draft as a bordered card.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Draft tag',description:'A tag with an icon.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Draft chip',description:'A chip with an icon.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Panel frame',description:'The bordered box of a panel.',usedBy:['First panel'],decision:'new',library:''},{name:'Drafts block',description:'The drafts with their heading and field.',usedBy:['ExamplePage'],decision:'new',library:''}]};
+ output={components:[{name:'Send button',description:'Send the message.',usedBy:['Message actions'],decision:'reuse',library:'action button'},{name:'Page title',description:'The page heading.',usedBy:['message actions','Page title'],decision:'new',library:''},{name:'Unread count',description:'How many messages are unread.',usedBy:['Missing part'],decision:'adapt',library:''},{name:'Message actions',description:'The strip of actions as a reusable part.',usedBy:['Message actions'],decision:'new',library:''},{name:'Draft list',description:'The Drafts heading and its rows.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Send progress bar',description:'How many drafts are sent: 1 of 3 sent.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Draft card',description:'One draft as a bordered card.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Draft tag',description:'A tag with an icon.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Draft chip',description:'A chip with an icon.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Panel frame',description:'The bordered box of a panel.',usedBy:['First panel'],decision:'new',library:''},{name:'Drafts block',description:'The drafts with their heading and field.',usedBy:['ExamplePage'],decision:'new',library:''},{name:'Trimmed card',description:'A card that hides what overflows it.',usedBy:['ExamplePage'],decision:'new',library:''}]};
 }else if(prompt.startsWith('Select rendered elements')){
  const lines=prompt.split('\\n'),rows=JSON.parse(lines.find(s=>s.startsWith('Parts: ')).slice(7));
  // Without a row for the title text alone, the pretend model can only pick the whole heading again.
@@ -132,6 +147,8 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  // Two small sections nested in the page's one large section: the bare block around them is a fair pick.
  pick['Drafts heading']=()=>'h2';pick['Draft field']=()=>'input';pick['Drafts block']=()=>'section';
  pick['Panel frame']=()=>labelled(prompt.includes('holds whole sections')?'First panel':'Panel wrapper');
+ // A card that hides its own overflow: the pretend model picks the card, and once that is refused or rejected only its first line.
+ pick['Trimmed card']=r=>again(r)||prompt.includes('Trimmed card slices')?'u':labelled('Trimmed card');
  const item=(r,p)=>({name:r.name,ids:p.ids??[p.tags??p].flat().map(id),...(p.separate?{separate:true}:{})});
  output={items:rows.map(r=>item(r,pick[r.name]?.(r)??'main'))};
  if(await has('omit-selection')&&rows.some(r=>r.failed.length>1))output={items:[]};
@@ -152,6 +169,7 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
   if(r.name==='Draft list'&&beside('input'))return['extra','Also shows the Add a draft field'];
   if(r.name==='Send progress bar'&&!/complete without the count or caption/.test(prompt)&&!beside('small')&&model.includes('haiku'))return['clipped','Missing its 1 of 3 sent caption'];
   if(r.name==='Send progress bar'&&beside('small')&&/complete without/.test(prompt))return['extra','Also shows the 1 of 3 sent caption'];
+  if(r.name==='Trimmed card'&&beside('span')&&!(r.clippedByDesign?.length&&/clippedByDesign/.test(prompt)))return['clipped','Its last line runs off the bottom edge'];
   if(r.name==='Unread count'&&beside('p'))return['extra','Also shows the Unread label'];
   if(r.name==='Unread count'&&!/bare number/.test(prompt)&&model.includes('haiku'))return['unrelated','No styled chip or heading'];
   return['none',wrong?'Wrong pictured control':'Visible requested design content'];

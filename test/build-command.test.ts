@@ -7,7 +7,8 @@ import {
 	artboard,
 	seedArtboard,
 	seedApproval,
-	seedNoteApproval
+	seedNoteApproval,
+	sharedParts
 } from './support/build-plan-fixture';
 import {
 	checkAutomaticRetry,
@@ -108,7 +109,7 @@ test(
 			await checkAutomaticRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 17,
+				pictures: 18,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
@@ -135,20 +136,6 @@ test(
 	300000
 );
 
-// The shared parts of the example page, in the order the first model lists them.
-const sharedParts = [
-	'Send button',
-	'Page title',
-	'Unread count',
-	'Message actions component',
-	'Draft list',
-	'Send progress bar',
-	'Draft card',
-	'Draft tag',
-	'Draft chip',
-	'Panel frame',
-	'Drafts block'
-];
 // Names, users and library fields the first model got slightly wrong are settled by code.
 function checkSharedBookkeeping(
 	shared: { name: string; decision: string; designMatch: unknown; usedBy: string[] }[]
@@ -160,7 +147,7 @@ function checkSharedBookkeeping(
 	// A user that names no listed part falls back to the page itself.
 	const page = 'ExamplePage';
 	const users = ['Message actions', 'Message actions', page, 'Message actions'];
-	users.push(...Array<string>(5).fill(page), 'First panel', page);
+	users.push(...Array<string>(5).fill(page), 'First panel', page, page);
 	expect(shared.map((s) => s.usedBy.join())).toEqual(users);
 }
 
