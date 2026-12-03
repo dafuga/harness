@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T02:02:30.481Z","name":"sbk6ze-worker-session-end","goal":"A build worker session ends once its final answer is in, with the commands it left running, and each part's worker turn has a wall limit named in its code row","template":"bug-fix","templateLineage":["bug-fix"]}
