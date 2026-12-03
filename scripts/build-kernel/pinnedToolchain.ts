@@ -6,7 +6,7 @@ import {
 } from '../../src/utils/development-tooling/pinnedToolchain';
 import { ExpectedCliError } from '../../src/core/development-tooling/errors';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { delimiter, dirname, join, resolve } from 'node:path';
 
 const pin = 'rust-toolchain.toml';
@@ -24,6 +24,21 @@ function asked(command: string, args: string[], cwd: string, env: PinnedTool['en
 		stderr: result.stderr ?? '',
 		failed
 	};
+}
+
+function findRustTool(args: string[], cwd: string, env: PinnedTool['env'], run: typeof asked) {
+	const result = run('rustup', args, cwd, env);
+	if (!result.failed) return result;
+	const home = env.HOME || env.USERPROFILE;
+	const cargoHome = env.CARGO_HOME || (home ? join(home, '.cargo') : undefined);
+	if (!cargoHome) return result;
+	const fallback = resolve(
+		cwd,
+		cargoHome,
+		'bin',
+		process.platform === 'win32' ? 'rustup.exe' : 'rustup'
+	);
+	return existsSync(fallback) ? run(fallback, args, cwd, env) : result;
 }
 
 function parseChannel(text: string, file: string): string {
@@ -73,7 +88,7 @@ export function pinnedToolchain(tool: string, options: PinnedOptions = {}): Pinn
 		RUSTC_WRAPPER: '',
 		RUSTC_WORKSPACE_WRAPPER: ''
 	};
-	const found = run('rustup', ['which', '--toolchain', channel, tool], cwd, childEnv);
+	const found = findRustTool(['which', '--toolchain', channel, tool], cwd, childEnv, run);
 	if (found.failed) {
 		throw new ExpectedCliError(
 			`rustup was not found, so the toolchain pinned in ${pin} cannot be selected. ` +

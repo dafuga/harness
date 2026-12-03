@@ -2032,6 +2032,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.impact-report",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.impact-types",
 			"via": "import",
 			"origin": "derived"
@@ -2058,6 +2063,11 @@
 		},
 		{
 			"unit": "function.run-isolated",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.tree-changes",
 			"via": "import",
 			"origin": "derived"
 		},
