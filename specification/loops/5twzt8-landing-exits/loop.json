@@ -1,0 +1,76 @@
+{
+	"name": "5twzt8-landing-exits",
+	"goal": "Prove unattended landing reports successful and failed exit codes and preserves useful failed-check diagnostics.",
+	"createdAt": "2026-12-03T19:32:58.866Z",
+	"updatedAt": "2026-12-03T19:40:38.818Z",
+	"template": "regression-prevention",
+	"templateLineage": [
+		"regression-prevention"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the regression, prior working behavior, root cause, and evidence.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:35:24.557Z",
+			"evidence": "MB2 log at 18:52 contains only generic bun run failure; owner reproduced absent node_modules and Bun ResolveMessage ERR_MODULE_NOT_FOUND on typescript. Reproduced that same import error independently with a dependency-free checkout."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the regression; name the coverage gap and reusable test or shared guard change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:35:26.312Z",
+			"evidence": "Existing isolated Tracker node CLI landing case proved the exact receipt and squash tree but covered no failing check output and did not verify exit reporting."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:40:31.190Z",
+			"evidence": "Recorded red 68b6c475d5 on harbor-mbp-2: fixture check detail and both exit reports missing"
+		},
+		{
+			"id": "propose",
+			"title": "Propose a root-cause repair and an automated guard for the identified failure.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:40:32.023Z",
+			"evidence": "Retain bounded sanitized child diagnostics, persist success and failure results, alert Chief of Staff on failure, and load the worker before submitting a request"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the repair and wire the prevention test or guard into normal project verification.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:40:33.374Z",
+			"evidence": "0c305b9b46 strengthens the existing tracker-node CLI case and the shared-check worker startup"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:40:36.058Z",
+			"evidence": "Recorded green 0c305b9b46 on harbor-mbp-2 against the same assertion, fixture and command; existing pinned tree checks still pass"
+		},
+		{
+			"id": "guard",
+			"title": "In an isolated fixture or temporary workspace, prove reintroducing the original failure makes the guard fail; restore and prove it passes.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:40:38.818Z",
+			"evidence": "On harbor-mbp-2 reverted only the three product paths in 0c305b9b46: same case failed with Landing command failed: bun run. Restored product files and case passed (10.26 seconds test, 13.55 seconds command, max RSS 203161600 bytes across the measured runner)."
+		},
+		{
+			"id": "verify",
+			"title": "Repeat until the guard and relevant project checks pass; verify affected UI flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending while proof fails.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
