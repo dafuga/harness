@@ -73,16 +73,21 @@ async function buildFixture() {
 }
 
 async function requestJob(nodes: ReturnType<typeof fleet>, node: string, input: object) {
-	const request = { method: 'POST', pathAndQuery: '/sync/build-jobs', body: JSON.stringify(input) };
-	const response = await nodes.hub.sync!.handle({
+	const response = await requestWire(nodes, node, '/sync/build-jobs', input);
+	expect(response.status).toBe(200);
+	return response.json();
+}
+
+function requestWire(nodes: ReturnType<typeof fleet>, node: string, target: string, input: object) {
+	const request = { method: 'POST', pathAndQuery: target, body: JSON.stringify(input) };
+	return nodes.hub.sync!.handle({
 		...request,
+		body: new Response(request.body).body,
 		headers: new Headers({
 			'x-tracker-node': node,
 			authorization: new TrackerSyncAuthService(fixtureSecret).authorizationHeader(request)
 		})
 	});
-	expect(response.status).toBe(200);
-	return response.json();
 }
 
 test('MOCK approval runs plan then build, publishes both and creates no session', async () => {
@@ -142,8 +147,7 @@ test('MOCK a dead host loses its build lease and the next host continues', async
 	f.clock.at += 3 * minute;
 	await f.hub.telemetry!(new AbortController().signal);
 	const backup = fleetReport(f, hubNode, ['project']);
-	f.hub.machines.ingest([backup]);
-	await exchangeFleetReport(f, backup);
+	await requestWire(f, hubNode, '/sync/machine', { sample: backup });
 	await f.tick(f.hub);
 	expect(f.run.mock.calls[1][0]).toEqual(['build', 'continue', item]);
 	expect(await f.claim()).toEqual({ job: null });
