@@ -8,6 +8,7 @@ import { enlargedNote, modelPictures } from './designPlanPictures';
 import { hasVisibleDetail } from './designCropSheet';
 import { cropCuts, cropFacts, cropProblem, reviewPrompt } from './designCropFacts';
 import { allNames, named, selectElements } from './selectDesignCrops';
+import { partPictureFinding } from './partPictureFault';
 import type { Context, Label, Pass, Row } from './reviewDesignCrops.types';
 import type { CropRect } from './designCropCandidates.types';
 import type { CropProblem } from './designCropFacts.types';
@@ -31,6 +32,15 @@ async function codeFinding(c: Context, row: Row) {
 		: 'The crop edge slices through: ' + cuts.join('; ');
 	const problem: CropProblem = blank ? 'empty' : 'clipped';
 	return blank || cuts.length ? { problem, reason } : undefined;
+}
+/**
+ * What the scripted plan check would refuse in a crop the reviewer passes: the part goes back to the
+ * picker with that reason while models are left to try, instead of ending the finished plan.
+ */
+function placeFinding(c: Context, row: Row) {
+	if (!row.ids.length) return undefined;
+	const part = { ...box(row.picture), name: row.name, ids: row.ids, separate: row.separate };
+	return partPictureFinding(c.elements, part, c.board);
 }
 /** For a section of the page, the boxes cut for the other sections; nothing for a shared part or the page itself. */
 function otherSections(parts: Row[], row: Row) {
@@ -69,7 +79,8 @@ async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 	);
 	for (const [i, item] of named(response.items, rows).entries()) {
 		const row = rows[i],
-			finding = (await codeFinding(c, row)) ?? item ?? unjudged;
+			seen = (await codeFinding(c, row)) ?? item ?? unjudged,
+			finding = (seen.problem === 'none' ? placeFinding(c, row) : undefined) ?? seen;
 		row.problem = finding.problem;
 		row.ok = row.problem === 'none';
 		row.reason = finding.reason;
