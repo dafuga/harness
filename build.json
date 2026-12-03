@@ -2754,7 +2754,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.00829164,
+  "costUsd": 0.025277500000000005,
   "inventoryMinutes": 0.03735193471666667,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-WL11T6",
@@ -2785,10 +2785,19 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.02469657013333332
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 15dc535cdc579a048364024d49be2978604bdfc7",
+            "result": "pass",
+            "costUsd": 0.016985860000000005,
+            "minutes": 6.459896567366666
           }
         ],
         "module": "hub.component.shared-primitives-section-heading",
-        "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869"
+        "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869",
+        "checkpoint": "15dc535cdc579a048364024d49be2978604bdfc7"
       },
       {
         "name": "Attention chip",
