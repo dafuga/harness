@@ -1,6 +1,6 @@
 // @harness-uid u_iuege4bu7o
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { designsRoot } from '../../../../packages/reports/src/utils/planning-collaboration/canvasManifest';
@@ -17,7 +17,7 @@ export function attachCanvas(canvas: DesignCanvasData, { root, item, stage, view
 	const shown = JSON.parse(tracker(['show', item, '--json']));
 	const artifact = canvasArtifact(
 		canvas,
-		{ ...source, viewer },
+		{ ...source, viewer, ...changePictures(join(root, designsRoot, canvas.name)) },
 		shown.planning?.artifacts?.[stage]
 	);
 	const folder = mkdtempSync(join(tmpdir(), 'harness-design-'));
@@ -29,6 +29,23 @@ export function attachCanvas(canvas: DesignCanvasData, { root, item, stage, view
 		rmSync(folder, { recursive: true, force: true });
 	}
 	return artifact;
+}
+
+/** The old | new pictures a change run committed beside the canvas, if it left any. */
+function changePictures(folder: string): { diffs?: string[]; mock?: boolean } {
+	const file = join(folder, 'change.json');
+	if (!existsSync(file)) return {};
+	const { diffs, mock } = JSON.parse(readFileSync(file, 'utf8')) as {
+		diffs?: unknown;
+		mock?: unknown;
+	};
+	const pictures = Array.isArray(diffs) ? diffs.map(String) : [];
+	return {
+		diffs: pictures.filter(
+			(name) => /^diff-[\w-]+\.png$/.test(name) && existsSync(join(folder, name))
+		),
+		mock: mock === true
+	};
 }
 
 function tracker(args: string[]): string {

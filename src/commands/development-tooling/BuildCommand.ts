@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { planTarget, designTarget } from './build-command/designPlanModes';
+import { designChange } from './build-command/designChange';
 import { designFromReferences, drawsDesign } from './build-command/designFromReferences';
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
@@ -87,6 +88,7 @@ export class BuildCommand {
 					.option('--style <picture...>', 'Look only: PNGs or saved approved pages.')
 					.option('--content <file...>', 'Content only: old screenshots or source.')
 					.option('--over <page>', 'Saved approved page a dialog sits over.')
+					.option('--change <text>', 'Redraw the approved design with this one change.')
 					.option('--model <rung>', 'First model for a drawing: haiku, sonnet or opus.');
 			target.action(async (name: string, options: BuildOptions) =>
 				this.print(await this.start(kind, name, { ...options, [mode]: true }))
@@ -96,6 +98,7 @@ export class BuildCommand {
 
 	private async start(kind: BuildKind, name: string, options: BuildOptions) {
 		if (options.plan) return planTarget(kind, name, options);
+		if (options.design && options.change !== undefined) return designChange(kind, name, options);
 		if (this.offline(options)) return startBuild(kind, name, options);
 		if (options.design && drawsDesign(options)) return designFromReferences(kind, name, options);
 		if (options.design) {

@@ -7,6 +7,7 @@ import { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTr
 import { ExpectedCliError } from '../../../core/errors';
 import { canvasManifest } from '../../../../packages/reports/src/utils/planning-collaboration/canvasManifest';
 import type { BuildKind } from './buildStages.types';
+import { approvalLineage, lineageFields } from './designChangeRecord';
 
 const oid = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/);
 const board = z.object({
@@ -21,7 +22,8 @@ const manifest = z.object({
 	approvalItem: z.string().min(1),
 	revision: oid,
 	artboards: z.array(board).min(1),
-	library: z.array(board)
+	library: z.array(board),
+	...lineageFields
 });
 function location(name: string, kind: BuildKind) {
 	if (!/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,119}$/u.test(name))
@@ -64,7 +66,10 @@ export async function savePageDesign(
 		}
 	}
 	artboards.sort((a, b) => Number(b.path === pinned) - Number(a.path === pinned));
+	const path = location(name, kind);
+	const reviewed = { tree, canvas: design.canvas, page: name };
 	const record = manifest.parse({
+		...(await approvalLineage(join(root, path), reviewed)),
 		version: 1,
 		page: name,
 		decision: design.decision,
@@ -73,8 +78,7 @@ export async function savePageDesign(
 		artboards,
 		library: componentSheets
 	});
-	const path = location(name, kind),
-		dir = dirname(join(root, path));
+	const dir = dirname(join(root, path));
 	await mkdir(dir, { recursive: true });
 	const temp = await mkdtemp(join(dir, '.design-'));
 	try {

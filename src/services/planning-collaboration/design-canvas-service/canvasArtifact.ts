@@ -27,6 +27,15 @@ export function canvasArtifact(
 	}));
 	const folderUrl = `${source.repository}/tree/${source.commit}/${folder}`;
 	const links = [{ label: prefix + 'committed canvas', url: folderUrl }];
+	for (const file of source.diffs ?? [])
+		links.push({
+			label:
+				prefix +
+				'old | new: ' +
+				file.replace(/^diff-|\.png$/g, '') +
+				(source.mock ? ' (MOCK)' : ''),
+			url: `${source.repository}/blob/${source.commit}/${folder}/${file}`
+		});
 	if (source.viewer)
 		links.unshift({
 			label: prefix + 'open canvas',
