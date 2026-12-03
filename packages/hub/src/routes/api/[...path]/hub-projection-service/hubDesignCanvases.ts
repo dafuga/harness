@@ -74,15 +74,35 @@ async function manifests(context: HubSourceContext) {
 		.filter((match) => match !== null)
 		.sort((a, b) => a[1].localeCompare(b[1]))
 		.slice(0, maxCanvases);
-	const read = paths.map(async ([path, name]) => {
-		const text = decode(await hubRead(context, path));
-		try {
-			return [name, canvasManifest(text)] as const;
-		} catch {
-			return [name, null] as const;
-		}
-	});
+	const read = paths.map(
+		async ([path, name]) => [name, await readManifest(context, path)] as const
+	);
 	return new Map<string, CanvasManifest | null>(await Promise.all(read));
+}
+
+async function readManifest(
+	context: HubSourceContext,
+	path: string
+): Promise<CanvasManifest | null> {
+	let text: string;
+	try {
+		text = decode(await hubRead(context, path));
+	} catch (error) {
+		if (
+			error instanceof Error &&
+			'code' in error &&
+			(error.code === 'artifact-corrupt' ||
+				error.code === 'blob-integrity' ||
+				error.code === 'not-found')
+		)
+			return null;
+		throw error;
+	}
+	try {
+		return canvasManifest(text);
+	} catch {
+		return null;
+	}
 }
 
 /** Ask previews read one pinned, self-contained canvas from the authorized project. */
