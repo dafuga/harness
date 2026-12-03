@@ -47,7 +47,15 @@ const hosted = {
 };
 export function createDesktopData(id: string) {
 	const workspace = createWorkspaceStore();
-	const entity = desktopData.entities.find((e) => e.id === ids.page)! as unknown as EntityDetail;
+	const orders = desktopData.entities.find((e) => e.id === ids.page)! as unknown as EntityDetail;
+	const entity: EntityDetail =
+		id === 'desktop.component.entity-view'
+			? {
+					...orders,
+					verification: 'verified',
+					verificationNote: 'The recorded checks passed for this revision.'
+				}
+			: orders;
 	const bridge = desktopBridge(entity);
 	configureWorkspace(workspace, entity, bridge, id);
 	const visualEntity = desktopData.entities.find(
