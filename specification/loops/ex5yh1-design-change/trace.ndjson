@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T12:04:58.489Z","name":"ex5yh1-design-change","goal":"harness design page <Name> --change \"<text>\" redraws the approved artboards with only the asked change, checks them, writes old|new pictures and keeps the approval lineage","template":"feature","templateLineage":["feature"]}

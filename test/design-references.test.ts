@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempRepo } from './support/temporary';
+import { changeCases } from './support/design-change-cases';
 import { seedReferences } from './support/design-reference-fixture';
 import {
 	checkCanvas,
@@ -215,3 +216,4 @@ test(
 		}),
 	60000
 );
+for (const [title, run, limit] of changeCases) test(title, () => withTempRepo(run), limit);

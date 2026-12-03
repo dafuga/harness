@@ -1,0 +1,41 @@
+{
+	"name": "ex5yh1-design-change",
+	"goal": "harness design page <Name> --change \"<text>\" redraws the approved artboards with only the asked change, checks them, writes old|new pictures and keeps the approval lineage",
+	"createdAt": "2026-12-03T12:04:58.489Z",
+	"updatedAt": "2026-12-03T12:04:58.489Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
