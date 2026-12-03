@@ -1,0 +1,147 @@
+{
+	"schemaVersion": 1,
+	"revision": "639b47d472f5b25b710804f3ebefc7a15fad97b5",
+	"bugClass": {
+		"id": "single-failure-fallback-and-template-leak",
+		"title": "Single-failure model fallback and unchecked template slots",
+		"cause": "The model ladder advances to a more expensive model after one failed measured check instead of retrying the same model with the failure feedback. Separately, source-derived content inventories accept unresolved template placeholders, causing validation to require or render them as literal content.",
+		"criteria": "Classify another site when either mechanism is present: (1) a measured evaluation failure immediately advances to the next model without a same-model retry that includes the failure details; or (2) source-derived content is accepted without checking for unresolved template slots, which then enter rendering or content validation as literal requirements.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "maxRetries",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "attempts",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "failedChecks",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "nextModel",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "modelFallback",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "{",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{{",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<slot",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "placeholder",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "contentInventory",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "sourceContent",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{@html",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"model",
+			"retry",
+			"fallback",
+			"evaluation",
+			"failure",
+			"inventory",
+			"template",
+			"placeholder",
+			"content",
+			"validation"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "test/services/",
+				"weight": -2
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -2
+			}
+		]
+	}
+}
