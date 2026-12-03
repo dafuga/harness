@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f2521dde9502c64434b1cfcd2d40173799b320ed4bf574b6e9f4fb5c66816fbd/tmp/harness-snapshot-dijlRJ/source
+
+ ✓ test/commands/build-command/build-task-input.test.ts (5 tests) 15ms
+ ✓ test/commands/build-command/build-task-stages.test.ts (8 tests) 19ms
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  00:31:55
+   Duration  6.73s (transform 225ms, setup 360ms, collect 92ms, tests 34ms, environment 0ms, prepare 108ms)
+
