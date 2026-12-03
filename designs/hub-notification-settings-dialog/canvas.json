@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubNotificationSettingsDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Notification settings: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Hub notification settings: phone"
+		}
+	]
+}
