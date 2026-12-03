@@ -5,10 +5,10 @@ import type {
 	ChangePlan,
 	ChangeRow
 } from '../../src/commands/development-tooling/build-command/planChange.types';
-import { changeText } from './build-plan-change-fixture';
+import { changeText, pageSource } from './build-plan-change-fixture';
 import { runHarness } from './cli';
 
-const page = 'component.example-page',
+const page = 'page.example',
 	button = 'component.action-button';
 const args = ['plan', 'page', 'ExamplePage', '--json'];
 const byPart = (plan: ChangePlan) => Object.fromEntries(plan.rows.map((r) => [r.part, r]));
@@ -30,12 +30,16 @@ export async function checkChangeDecisions(
 	// Only the second panel's text differs between the two designs.
 	expect(plan.regions).toHaveLength(1);
 	const rows = byPart(plan);
+	// The page is a route file; its route test names it, and that test is the page's existing test.
 	expect(rows.ExamplePage).toMatchObject({
 		group: 'page',
 		action: 'adapt',
-		tests: ['test/routes/example-page.test.ts'],
-		...unitFields('example-page', 'src/routes/ExamplePage.svelte')
+		unit: page,
+		source: pageSource,
+		contract: 'specification/units/page.example.json',
+		tests: ['test/routes/example-page.test.ts']
 	});
+
 	// A part whose crop holds no changed region keeps its unit; one whose crop changed is edited.
 	const kept = unitFields('first-panel', 'src/routes/example/FirstPanel.svelte');
 	expect(rows['First panel']).toMatchObject({ action: 'keep', changed: false, ...kept });
@@ -59,7 +63,12 @@ export async function checkChangeDecisions(
 		...unitFields('old-banner', 'src/routes/example/OldBanner.svelte')
 	});
 	// A shared unit found by its name, drawn where nothing changed.
-	expect(rows['Page title']).toMatchObject({ action: 'keep', unit: 'component.page-title' });
+	// A library unit only this page uses is not shared: no other user could break.
+	expect(rows['Page title']).toMatchObject({
+		action: 'keep',
+		unit: 'component.page-title',
+		shared: false
+	});
 	checkSharedAdapt(rows['Send button']);
 	expect(plan.rows.every((r) => r.reason.length > 0 && !r.reason.includes('\n'))).toBe(true);
 	const table = await readFile(join(root, result.imageFolder, 'plan.txt'), 'utf8');
@@ -83,7 +92,7 @@ function checkSharedAdapt(row: ChangeRow) {
 	expect(row.users).toEqual([
 		{
 			unit: page,
-			source: 'src/routes/ExamplePage.svelte',
+			source: pageSource,
 			tests: ['test/routes/example-page.test.ts']
 		},
 		{

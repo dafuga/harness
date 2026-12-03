@@ -36,13 +36,16 @@ function unit(
 		budgets: { size: 'frozen', complexity: 'frozen', performance: [] }
 	};
 }
+export const pageSource = 'src/routes/example/+page.svelte';
 const owned = ['message-actions', 'first-panel', 'second-panel', 'draft-summary', 'old-banner'];
 /** The page as already built: five parts of its own, one of them gone from the new design, and two shared units. */
 const units = [
-	unit('example-page', 'ExamplePage', 'src/routes/ExamplePage.svelte', {
-		uses: [...owned, 'action-button', 'page-title'],
-		scenarios: ['example-page']
-	}),
+	// A built page is a route file whose unit carries the route, not the page name.
+	{
+		...unit('example', '/example', pageSource, { uses: [...owned, 'action-button', 'page-title'] }),
+		id: 'page.example',
+		kind: 'page'
+	},
 	unit('message-actions', 'Message actions', 'src/routes/example/MessageActions.svelte'),
 	unit('first-panel', 'First panel', 'src/routes/example/FirstPanel.svelte'),
 	unit('second-panel', 'Second panel', 'src/routes/example/SecondPanel.svelte'),
@@ -82,7 +85,13 @@ async function seedUnits(root: string) {
 		await mkdir(join(root, 'specification', folder), { recursive: true });
 	for (const u of units)
 		await writeFile(join(root, 'specification/units', u.id + '.json'), JSON.stringify(u, null, 2));
-	for (const page of ['example-page', 'other-page'])
+	// Only the page's route test says which file is ExamplePage.
+	await mkdir(join(root, 'test/routes'), { recursive: true });
+	await writeFile(
+		join(root, 'test/routes/example-page.test.ts'),
+		"import ExamplePage from '../../src/routes/example/+page.svelte';\n"
+	);
+	for (const page of ['other-page'])
 		await writeFile(
 			join(root, 'specification/scenarios', page + '.json'),
 			JSON.stringify({
@@ -130,7 +139,7 @@ export async function seedChangedPage(root: string, git: (...args: string[]) => 
 	await writeFile(manifest, JSON.stringify({ ...saved, change: changeText, previous: lineage }));
 	await seedUnits(root);
 	await writeFile(join(root, 'fixture-bin/more-steps.js'), moreSteps);
-	git('add', 'designs', 'specification');
+	git('add', 'designs', 'specification', 'test');
 	git('commit', '-qm', 'existing page code and its changed design');
 	return { env, previous };
 }
