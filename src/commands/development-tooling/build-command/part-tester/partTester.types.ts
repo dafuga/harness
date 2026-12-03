@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
-import type { DesignBox, PartRows } from '../buildPartRows.types';
+import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
-import type { PageSight, WantedRow } from './partVisibility.types';
+import type { Edges, PageSight, WantedRow } from './partVisibility.types';
 
 /** What the tester must know about the project a part is built in. */
 export interface TesterProject {
@@ -22,10 +22,16 @@ export interface Viewport {
 export interface RowFailure {
 	/** The design element id of the row, the example prop of a swapped value, or a planned part's file. */
 	row: string;
-	check: 'example' | 'swap' | 'order' | 'slot' | 'render' | 'compose';
+	check: 'example' | 'swap' | 'order' | 'beside' | 'slot' | 'render' | 'compose';
 	viewport: string;
 	expected: string;
 	seen: string;
+}
+
+/** A row the page shows exactly once, with where it shows it: what position checks compare. */
+export interface PlacedRow {
+	row: ContractRow;
+	edges: Edges;
 }
 
 /** The shared tester's verdict on one part. */

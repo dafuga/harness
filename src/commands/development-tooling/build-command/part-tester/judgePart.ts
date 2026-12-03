@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { join } from 'node:path';
 import type { ContractRow, DesignBox } from '../buildPartRows.types';
+import { besideFailures, rightEndFailures } from './partBeside';
 import { orderFailures } from './partOrder';
 import { noTextFailures } from './partOwnText';
 import { slotLook } from './partSlots';
@@ -31,8 +32,9 @@ const box = (edges: Edges | null): DesignBox | null =>
 
 /**
  * Judge one built part against its fixed rows, as a person sees it in Chromium. Example render:
- * every row is visible at the desktop size, a part whose crop shows no text shows none, and
- * sections and the page keep the design's order there; they are also pictured at phone size.
+ * every row is visible at the desktop size, a part whose crop shows no text shows none, rows the
+ * design has side by side or at the right end stay so, and sections and the page keep the
+ * design's order from top to bottom there; they are also pictured at phone size.
  * Swap render: every example value that was shown is replaced by a marker; each marker must show
  * and no row may remain, so content is props all the way down. Slot render: a part that leaves a
  * place open shows what it is passed there.
@@ -73,6 +75,8 @@ async function judgeRenders(
 	const shown = await look(example ?? {}, desktop, 'example', values);
 	report.failures.push(...missing(rows, shown, size(desktop)));
 	report.failures.push(...noTextFailures(wanted, shown, size(desktop)));
+	report.failures.push(...besideFailures(wanted, shown, size(desktop)));
+	report.failures.push(...rightEndFailures(wanted, shown, size(desktop), kind === 'component'));
 	if (wanted.box) report.advisory = { design: wanted.box, built: box(shown.built) };
 	if (kind !== 'component') {
 		report.failures.push(...orderFailures(rows, shown.rows, size(desktop)));

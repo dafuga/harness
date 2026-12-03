@@ -1,10 +1,18 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow } from '../buildPartRows.types';
-import type { RowFailure } from './partTester.types';
+import type { PlacedRow, RowFailure } from './partTester.types';
 import type { Sighting } from './partVisibility.types';
 
-const label = (row: ContractRow) =>
+/** How a position failure names a row: the text, or the control's role and name. */
+export const rowLabel = (row: ContractRow) =>
 	row.kind === 'text' ? `"${row.value}"` : `${row.role} "${row.value}"`;
+
+/** The rows the page shows exactly once, with edges: a repeated row could stand in for another. */
+export const placedRows = (rows: ContractRow[], sights: Sighting[]): PlacedRow[] =>
+	rows.flatMap((row, index) => {
+		const { ok, count, edges } = sights[index];
+		return ok && count === 1 && edges ? [{ row, edges }] : [];
+	});
 
 /**
  * Pure: top-to-bottom order against the design. Two rows whose design boxes share a column and
@@ -12,10 +20,8 @@ const label = (row: ContractRow) =>
  * shows exactly once take part, so a repeated text never stands in for another row.
  */
 export function orderFailures(rows: ContractRow[], sights: Sighting[], viewport: string) {
-	const placed = rows
-		.map((row, index) => ({ row, sight: sights[index] }))
-		.filter(({ sight }) => sight.ok && sight.count === 1 && sight.edges);
-	const middle = (sight: Sighting) => (sight.edges![1] + sight.edges![3]) / 2;
+	const placed = placedRows(rows, sights);
+	const middle = ({ edges }: PlacedRow) => (edges[1] + edges[3]) / 2;
 	const failures: RowFailure[] = [];
 	const told = new Set<string>();
 	for (const upper of placed)
@@ -24,7 +30,7 @@ export function orderFailures(rows: ContractRow[], sights: Sighting[], viewport:
 			const b = lower.row.box;
 			const column = a.x < b.x + b.width && b.x < a.x + a.width;
 			if (!column || a.y + a.height > b.y) continue;
-			if (middle(upper.sight) < middle(lower.sight)) continue;
+			if (middle(upper) < middle(lower)) continue;
 			// An element can be both a text row and a control row: one pair of elements, one line.
 			if (told.has(upper.row.id + lower.row.id)) continue;
 			told.add(upper.row.id + lower.row.id);
@@ -32,8 +38,8 @@ export function orderFailures(rows: ContractRow[], sights: Sighting[], viewport:
 				row: `${upper.row.id}>${lower.row.id}`,
 				check: 'order',
 				viewport,
-				expected: `${label(upper.row)} above ${label(lower.row)}, as the design has them`,
-				seen: `${label(upper.row)} at y ${Math.round(middle(upper.sight))}, ${label(lower.row)} at y ${Math.round(middle(lower.sight))}`
+				expected: `${rowLabel(upper.row)} above ${rowLabel(lower.row)}, as the design has them`,
+				seen: `${rowLabel(upper.row)} at y ${Math.round(middle(upper))}, ${rowLabel(lower.row)} at y ${Math.round(middle(lower))}`
 			});
 		}
 	return failures.slice(0, 12);
