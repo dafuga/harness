@@ -1,0 +1,17 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b51a9bfe3f7c1abae9cf15d99e61552287b03ea842c4bfe4fc800986b2ed0b2b/tmp/harness-snapshot-tjEJwS/source
+
+ ✓ test/design-change.test.ts (6 tests) 106364ms
+   ✓ harness design page --change redraws every approved artboard with only the asked change, climbing on each failed check  11828ms
+   ✓ harness design page --change lets a named text go; approval keeps the lineage and the review gets old|new pictures  11517ms
+   ✓ harness design page --change refuses a page with no approved design or other drawing inputs before any model call  41499ms
+   ✓ harness design page --change replays a recording in mock mode with no model call; a mock drawing is never approved  20296ms
+   ✓ harness design page --change finds a change that adds and removes no part by its pixels  9036ms
+   ✓ harness design page --change is forgotten by review and approval once its artboards are drawn again  12182ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  14:48:25
+   Duration  114.54s (transform 463ms, setup 411ms, collect 291ms, tests 106.36s, environment 0ms, prepare 95ms)
+
