@@ -2,7 +2,7 @@
 	"name": "ex5yh1-design-joined-texts",
 	"goal": "A drawing that shows a name and its value apart is not refused because the content inventory joined them in one item with a spaced dash, and the inventory request asks for one text an item with descriptions only in notes.",
 	"createdAt": "2026-12-03T17:57:52.108Z",
-	"updatedAt": "2026-12-03T18:02:28.615Z",
+	"updatedAt": "2026-12-03T18:28:32.430Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T18:05:35.343Z",
+			"evidence": "f311a5603 (test only): 'harness resources run --priority agent-test --cpus 2 --memory-mib 4096 -- bunx vitest run test/design-references.test.ts' fails with: expected the one refusal 'phone haiku: the drawing lacks 1 of 10 content items', received 'desktop sonnet: the drawing lacks 1 of 10 content items: \"Harness builder — 31% of this week\": show each with its exact text.' and the same for desktop opus; the inventory request does not contain 'Never join two texts in one item'; and missingTexts returns both dash-joined texts whose parts are shown (loop record red: failed at f311a5603)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T18:06:28.811Z",
+			"evidence": "2f63e1855: missingTexts (designContentInventory.ts) also takes a text as shown when it splits at a spaced em or en dash into two or more parts and every part is shown; commas, hyphens and unspaced dashes are not split. inventoryPrompt gains one paragraph: one item holds one text, two texts are never joined, a description goes only in the note, and a chart's title, axis labels and named values are items of their own."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T18:28:32.430Z",
+			"evidence": "2f63e1855: the same unchanged command passes (loop record red at f311a5603, green at 2f63e1855)."
 		},
 		{
 			"id": "siblings",
