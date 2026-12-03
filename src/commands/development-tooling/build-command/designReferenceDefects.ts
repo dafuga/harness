@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
 import type { ChipLabel, ChipNeighbours } from './designReferenceDefects.types';
-import { coveredTexts } from './designReferenceOverlaps';
+import { coveredTexts, spilledTexts } from './designReferenceOverlaps';
 
 const fewBoxes = 3;
 
@@ -164,12 +164,22 @@ export async function defectFailure(page: Page): Promise<string | undefined> {
 			': leave at least 6px between a chip and the text beside it.'
 		);
 	const [covered] = await coveredTexts(page);
-	return covered
+	if (covered)
+		return (
+			'"' +
+			covered[0] +
+			'" lies under "' +
+			covered[1] +
+			'"' +
+			': give each text its own space, and no box a fixed height or offset its text outgrows.'
+		);
+	const [spilled] = await spilledTexts(page);
+	return spilled
 		? '"' +
-				covered[0] +
-				'" lies under "' +
-				covered[1] +
-				'"' +
-				': give each text its own space, and no box a fixed height or offset its text outgrows.'
+				spilled[0] +
+				'" spills ' +
+				spilled[1] +
+				'px out of its box' +
+				': give the box room for its text, with padding, and no fixed height.'
 		: undefined;
 }
