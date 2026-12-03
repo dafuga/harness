@@ -2818,6 +2818,14 @@
             "result": "pass",
             "costUsd": 0.00829164,
             "minutes": 6.150822489583333
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge bf2f74b42313e85fe230e33c8ef7b1ce242dd8685cac7da71df48a6db37c84c7: 1 rows seen; look not judged on 3 of this part's design elements (e52, e53, e56)",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 9.098333345415692e-8
           }
         ],
         "module": "hub.component.shared-primitives-attention-chip",
