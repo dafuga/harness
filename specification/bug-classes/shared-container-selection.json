@@ -1,0 +1,123 @@
+{
+	"schemaVersion": 1,
+	"revision": "cd76560acbc8ed0bdc8e4278cd04b869c684361c",
+	"bugClass": {
+		"id": "shared-container-selection",
+		"title": "Shared container selected as a part",
+		"cause": "Selection validation judges each candidate independently and does not compare a shared part’s bounding box with the page sections it contains, allowing an unpainted layout wrapper to be selected as a whole part.",
+		"criteria": "Apply when a selector validates candidate elements individually without checking whether a candidate encloses multiple page sections or matches their combined bounds. The cause is present if either the selection targets an unpainted container or its box wraps multiple distinct sections without being rejected.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "querySelector",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "elementFromPoint",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "isPainted",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "getClientRects",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:component",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "querySelector",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getClientRects",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "elementFromPoint",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "matches",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "contains",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"selection",
+			"candidate",
+			"bounds",
+			"container",
+			"section",
+			"frame",
+			"layout",
+			"painted",
+			"element",
+			"rectangle"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -2
+			},
+			{
+				"contains": "server",
+				"weight": -2
+			}
+		]
+	}
+}

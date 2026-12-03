@@ -77,6 +77,7 @@ export class BuildCommand {
 			const target = command
 				.command(kind + ' <name>')
 				.option('--json', 'Print the complete receipt.')
+				.option('--verbose', 'Include the run directory, model, routing and cost receipts.')
 				.option('--budget-usd <amount>', 'Maximum model spend.');
 			if (mode === 'design')
 				target

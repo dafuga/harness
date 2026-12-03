@@ -1,0 +1,69 @@
+{
+	"name": "build-plan-chip-text",
+	"goal": "A chip picked as its text alone is cut as the whole chip, with its icon and pill",
+	"createdAt": "2026-12-02T22:35:30.671Z",
+	"updatedAt": "2026-12-02T23:13:36.404Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-02T22:41:46.211Z",
+			"evidence": "harness plan page at 34f66d911: index-b2 'Category tag' (t77) and 'Home chip' (t80) and detail-b1 'Alert chip' (e55) were cut as the label text alone, without icon and pill; the reviewer passed all three. Expected: the whole chip."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-02T22:42:20.327Z",
+			"evidence": "test/build-command.test.ts planned no pill made of an icon and a label, so a pick of the label alone was never cut. The shared fixture gains a tag (loose text) and a chip (label element) and checkCropBoundaries reads both crop sizes."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-02T22:42:50.292Z",
+			"evidence": "cd0af3974: bun x vitest run test/build-command.test.ts fails with 'expected [ 24, 9 ] to deeply equal [ 58, 14 ]' and 'expected [ 30, 9 ] to deeply equal [ 60, 16 ]'"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-02T22:47:42.719Z",
+			"evidence": "e2f947dcf: in designCropCandidates.ts a label whose painted parent holds only icons beside it takes the parent's box, for loose text and label elements"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T22:48:19.344Z",
+			"evidence": "e2f947dcf: same command and files pass 3/3; the tag is cut 58 by 14 and the chip 60 by 16"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-02T23:13:36.404Z",
+			"evidence": "siblings-d9c9c443-a62f-4355-aefa-dd609348c3cd.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -35,8 +35,9 @@ function location(name: string, kind: BuildKind) {
 		'.json'
 	);
 }
+/** A screen's name without its platform word, so each platform's drawing of one screen shares a stem. */
 const stem = (path: string) =>
-	basename(path, '.html').replace(/(?:Desktop|Web|Phone|Mobile|Tablet|Mac)$/, '');
+	basename(path, '.html').replace(/(?:Desktop|Web|Phone|Mobile|Tablet|Mac)(?=[A-Z]|$)/, '');
 export async function savePageDesign(
 	root: string,
 	name: string,
