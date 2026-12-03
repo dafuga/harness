@@ -1,4 +1,5 @@
 import { setImmediate } from 'node:timers';
+import { BoundedCommandFailure } from '../../../src/adapters/execution-runtimes/bounded-command-adapter/commandFailure';
 import type {
 	PublishedPlan,
 	TaskBuildPorts,
@@ -110,13 +111,38 @@ const noJudge = { judge: async () => undefined, verdict: async () => undefined }
 
 const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
 
+/** What a command gives when the runtime could not start or watch its child: it said nothing. */
+const lostChild = () =>
+	Object.assign(
+		new BoundedCommandFailure('EBADF: bad file descriptor, epoll_ctl', Buffer.alloc(0), ''),
+		{ code: 'EBADF' }
+	);
+
+/** The queue's add: `lost` adds first fail as a lost child, having run or not; an id is added once. */
+function fakeAdd(
+	fail: { add?: string; lost?: number; ran?: boolean },
+	calls: string[],
+	added: Record<string, unknown>[]
+) {
+	let lost = fail.lost ?? 0;
+	return async (input: Record<string, unknown>) => {
+		calls.push(`add ${String(input.id)}`);
+		if (fail.add) throw new Error(fail.add);
+		if (added.some((row) => row.id === input.id))
+			throw new Error('Task id already exists; wanted contracts are immutable.');
+		const lose = lost-- > 0;
+		if (!lose || fail.ran) added.push(input);
+		if (lose) throw lostChild();
+	};
+}
+
 /**
  * Fake task-queue effects that record every call; each clock read advances one minute.
  * A worker turn stays in flight for `ticks(index)` event-loop turns, so parallel turns overlap.
  */
 export function fakePorts(
 	outcome: Partial<WorkerOutcome> | ((module: string) => Partial<WorkerOutcome>) = {},
-	fail: { add?: string } = {},
+	fail: { add?: string; lost?: number; ran?: boolean } = {},
 	ticks: (index: number) => number = () => 1
 ) {
 	const calls: string[] = [];
@@ -138,11 +164,7 @@ export function fakePorts(
 			(await registerTargets([{ target, title }]))[0],
 		retry: async (task: string) => void calls.push(`retry ${task}`),
 		feature: async (input: { id: string }) => void calls.push(`feature ${input.id}`),
-		add: async (input: Record<string, unknown>) => {
-			calls.push(`add ${String(input.id)}`);
-			if (fail.add) throw new Error(fail.add);
-			added.push(input);
-		},
+		add: fakeAdd(fail, calls, added),
 		// A part's file is on the build branch only once its wave has landed.
 		source: async (path: string) => (landed.has(path) ? partSourceFixture(path) : undefined),
 		work: async (worker: string, module: string, files: string[]) => {
