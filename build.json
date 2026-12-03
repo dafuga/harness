@@ -2753,7 +2753,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "registering-target",
+  "status": "queued-task",
   "costUsd": 0,
   "inventoryMinutes": 0.019082567366666664,
   "taskBuild": {
@@ -2777,7 +2777,16 @@
         "task": "build-3ftqh5bz1w-section-heading",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-3ftqh5bz1w-section-heading for hub.component.shared-primitives-section-heading at 88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.012877916666666685
+          }
+        ],
         "module": "hub.component.shared-primitives-section-heading",
         "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb"
       },
@@ -3044,6 +3053,11 @@
       }
     ],
     "reserveUsd": 0.25,
-    "featureAdded": true
+    "featureAdded": true,
+    "judge": {
+      "rows": "output/build-plans/HubRemindersPage/run-WL11T6/part-rows.json",
+      "hash": "bf2f74b42313e85fe230e33c8ef7b1ce242dd8685cac7da71df48a6db37c84c7",
+      "out": "/private/tmp/claude-501/s/002625157016/scratchpad/pilot-3ftqh5-daniel-primary-mbp-1796315753/pilot-3ftqh5/.cache/harness/part-tester/HubRemindersPage/run-WL11T6"
+    }
   }
 }
