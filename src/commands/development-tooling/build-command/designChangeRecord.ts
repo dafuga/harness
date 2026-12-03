@@ -82,7 +82,8 @@ export async function approvalLineage(
 	if (earlier.revision === tree.revision)
 		return { change: earlier.change, previous: earlier.previous };
 	const asked = pending?.page === page && pending.base.revision === earlier.revision;
-	return { change: asked ? pending.change : undefined, previous: lineageWith(earlier) };
+	const previous = lineageWith(earlier);
+	return asked ? { change: pending.change, previous } : { previous };
 }
 
 /** The approvals so far with the one being replaced put first. @pure */
