@@ -12,13 +12,7 @@ import {
 } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 const word = z.string().trim().min(1);
-const box = z.object({
-	left: z.number().int().min(0).max(1000),
-	top: z.number().int().min(0).max(1000),
-	right: z.number().int().min(0).max(1000),
-	bottom: z.number().int().min(0).max(1000)
-});
-const section = z.object({ name: word, description: word, box });
+const section = z.strictObject({ name: word, description: word });
 export const dataStage = z.object({
 	data: z.array(z.object({ name: word, description: word, usedBy: z.array(word).min(1) }))
 });
@@ -26,7 +20,6 @@ export const mainStage = z.object({ sections: z.array(section) });
 export const sharedStage = z.object({
 	components: z.array(
 		section.extend({
-			cropOf: word,
 			usedBy: z.array(word).min(1),
 			decision: z.enum(['reuse', 'adapt', 'new']),
 			library: z.string()
@@ -37,7 +30,6 @@ export function stageSession(input: ProposalInput, run: string) {
 	const attempts: Receipt[] = [];
 	return { input, run, attempts };
 }
-
 async function planningRungs() {
 	const path = process.env.HARNESS_MODEL_STATUS_FILE ?? join(homedir(), 'coding/model-status.md');
 	const status = await readFile(path, 'utf8').catch(() => {
@@ -65,7 +57,8 @@ async function measuredCall(
 
 	const selected = parseTrackerModelSpec(spec, ladderFrom());
 	const started = performance.now();
-	console.error('Plan model: ' + stage + ' ' + selected.model + ' (' + selected.effort + ')');
+	if (input.verbose)
+		console.error('Plan model: ' + stage + ' ' + selected.model + ' (' + selected.effort + ')');
 	const result = await structuredDesignCall(input.cwd, {
 		...selected,
 		budget,
@@ -85,15 +78,15 @@ async function measuredCall(
 		usage: result.usage
 	};
 	attempts.push(receipt);
-	console.error('Plan model receipt: ' + JSON.stringify(receipt));
+	if (input.verbose) console.error('Plan model receipt: ' + JSON.stringify(receipt));
 	return { result, receipt };
 }
 export async function proposeDesignPlan<T extends z.ZodType>(
 	session: Session,
 	step: Step<T>,
-	score: (result: z.output<T>) => void
+	score: (result: z.output<T>, last: boolean) => void
 ) {
-	const rungs = await planningRungs();
+	const rungs = (await planningRungs()).slice(step.rung ?? 0);
 	const { stage, schema } = step;
 	let feedback = '';
 	for (const [i, spec] of rungs.entries()) {
@@ -111,10 +104,15 @@ export async function proposeDesignPlan<T extends z.ZodType>(
 		let accepted;
 		try {
 			accepted = schema.parse(result.data);
-			score(accepted);
+			score(accepted, i === rungs.length - 1);
 		} catch (error) {
 			if (!(error instanceof z.ZodError || error instanceof ExpectedCliError)) throw error;
 			feedback = '\nCorrect the measured validation failure: ' + error.message;
+			if (stage === 'shared')
+				feedback +=
+					'\nPrior shared proposal: ' +
+					JSON.stringify(result.data) +
+					'\nRetain all visually supported parts. Repair the invalid ownership or library fields; do not shorten the inventory to avoid validation.';
 			await writeFile(
 				file,
 				JSON.stringify(
@@ -138,5 +136,4 @@ export async function proposeDesignPlan<T extends z.ZodType>(
 	}
 	throw new ExpectedCliError('No validated model result for ' + stage);
 }
-
 export type { ProposalInput } from './designPlanProposal.types';

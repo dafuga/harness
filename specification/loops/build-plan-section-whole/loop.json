@@ -1,0 +1,67 @@
+{
+	"name": "build-plan-section-whole",
+	"goal": "A page section is cut with every repeated item its description names, never as one representative instance",
+	"createdAt": "2026-12-03T10:48:35.427Z",
+	"updatedAt": "2026-12-03T11:23:08.997Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:55:57.830Z",
+			"evidence": "harness plan page HubAgentsPage (clean checkout 4a42e28b1, run-vKoJEU): the page section 'Agent cards' (six cards) was cut as one card (e70) because the picker is told to take one representative instance of a repeated part, and the reviewer passed it as 'one intact representative card'. Expected: a page section holds every item its description names; only a shared part is shown by one instance."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:56:27.035Z",
+			"evidence": "test/build-command.test.ts with test/support/build-plan-crop-checks.ts had no page section made of repeated like items: the fixture sections were single elements, so the representative-instance rule never met a section. The fixture now has a section of three like notes whose pretend picker takes one note, and the check requires it to be rejected on the count of like notes left out and then cut whole, while First panel beside Second panel stays clean."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:59:01.185Z",
+			"evidence": "bun x vitest run test/build-command.test.ts at 738cd9827: 1 failed, 2 passed; expected { name: 'Note list', …(10) } to match object { verdict: 'fixed', …(2) }: the section of three notes passed as one note, and the first round listed no 'Note list: clipped'."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:59:54.732Z",
+			"evidence": "selectDesignCrops.ts marks the rows of page sections and the selection prompt reserves the representative instance for other parts; designCropFacts.ts counts under likeLeftOut the like elements (same parent, tag and width, held by no section) beside a section's crop, and the review prompt says to answer clipped when the description names them."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:14:28.920Z",
+			"evidence": "bun x vitest run test/build-command.test.ts at edd9dbfa0: 3 of 3 passed with the test files unchanged since 738cd9827; the section of three notes is rejected as clipped on likeLeftOut 2 and then cut whole. A first green record failed only on 'SQLiteError: database is locked' while a real plan run shared the resource database; rerun alone it passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:23:08.997Z",
+			"evidence": "siblings-eea6a07d-4945-4a1b-93e2-8f48cbe685cd.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

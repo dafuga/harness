@@ -1,0 +1,144 @@
+{
+	"schemaVersion": 1,
+	"revision": "d914c3c1cd6d46b4aa92cc694849d8336fce0aca",
+	"bugClass": {
+		"id": "reference-role-conflation",
+		"title": "Reference image conflates style and content",
+		"cause": "A single reference image is treated as both a style guide and a content/layout source. The generation request demands close matching to the image, and validation compares rendered regions or fills against it, so a style-only or content-only reference reproduces the old screen instead of applying only its intended role.",
+		"criteria": "Classify a site when its image-reference flow can independently fail in either of these ways: (1) a reference intended only to guide visual style is also used to reproduce its depicted content or layout; or (2) a reference intended only to provide content is also used to copy its visual style. Evidence may appear in request construction that asks for close image matching, in region-by-region visual checks against the reference, or in both. Mere use of reference images without conflating their roles does not qualify.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "--reference",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "referenceImage",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "reference_image",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "imageReference",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "match the reference",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "referenceImageUrl",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "regionByRegion",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "pixelmatch(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "toHaveScreenshot(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "backgroundColor",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "compareImages",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "matchImageSnapshot",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "toHaveScreenshot",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "generateImage",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "renderImage",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"reference",
+			"style",
+			"content",
+			"layout",
+			"image",
+			"screenshot",
+			"prompt",
+			"region",
+			"fill"
+		],
+		"pathHints": [
+			{
+				"contains": "src/commands/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -4
+			},
+			{
+				"contains": "test/services/",
+				"weight": -4
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -4
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			}
+		]
+	}
+}

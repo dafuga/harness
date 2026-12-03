@@ -1,0 +1,97 @@
+{
+	"schemaVersion": 1,
+	"revision": "fffb9e1e1a0b0e69c4887e8d314786605478a369",
+	"bugClass": {
+		"id": "text-ink-bounds-clipping",
+		"title": "Text capture clips glyphs outside the element box",
+		"cause": "Text measurement or image capture uses an element’s layout bounds, such as getBoundingClientRect(), instead of the rendered text ink bounds. When glyphs extend beyond a tight line box, descenders or other overhanging pixels are cropped.",
+		"criteria": "A site exhibits this cause if it measures, positions, or crops text using the text element’s box while its rendered glyphs can overflow that box; or if it needs text ink bounds but does not measure the text range. For DOM text, Range.getBoundingClientRect() or Range.getClientRects() over the element contents can represent the text bounds. Either the element-box measurement or crop path alone qualifies.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "getClientRects",
+				"weight": 3
+			},
+			{
+				"kind": "construct",
+				"value": "Range",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "document.createRange",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "range.selectNodeContents",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "line-height",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:window",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "bind:this",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"canvas",
+			"crop",
+			"font",
+			"getboundingclientrect",
+			"line-height",
+			"range",
+			"text"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			}
+		]
+	}
+}

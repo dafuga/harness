@@ -1,0 +1,41 @@
+// @harness-uid u_kw7hf3onif
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { ExpectedCliError } from '../../../core/errors';
+import type { TaskRunner } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
+
+const mockTest = "import { test } from 'vitest';\n\ntest('MOCK', () => {});\n";
+
+/** Offline code worker for build tests: writes each verification file and makes no model call. */
+export function mockTaskRunner(
+	files: string[],
+	env: typeof process.env = process.env
+): TaskRunner | undefined {
+	if (env.HARNESS_BUILD_MOCK_RUNNER !== '1') return undefined;
+	if (env.NODE_ENV === 'production')
+		throw new ExpectedCliError('The MOCK build runner is refused in production.');
+	console.error('MOCK build runner: no model is called.');
+	return {
+		run: async (input) => {
+			for (const file of files) {
+				await mkdir(dirname(join(input.cwd, file)), { recursive: true });
+				await writeFile(join(input.cwd, file), mockTest);
+			}
+			return {
+				provider: input.provider,
+				model: input.model,
+				intelligence: input.intelligence,
+				text: 'MOCK build worker',
+				reportedModel: 'MOCK',
+				usage: {
+					inputTokens: 0,
+					outputTokens: 0,
+					cacheReadTokens: 0,
+					cacheWriteTokens: 0,
+					cacheWriteLongTokens: 0,
+					reportedCostUsd: 0
+				}
+			};
+		}
+	};
+}

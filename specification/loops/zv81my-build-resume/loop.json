@@ -1,0 +1,65 @@
+{
+	"name": "zv81my-build-resume",
+	"goal": "Resume of harness build reruns code and tester after a failed tester",
+	"createdAt": "2026-12-02T21:05:14.002Z",
+	"updatedAt": "2026-12-02T21:29:45.337Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:25:38.723Z",
+			"evidence": "runTaskBuild skipped the code stage once code passed, so continue after a failed tester marked the build built without testing."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:27:09.059Z",
+			"evidence": "No test covered runTaskBuild; added build-task-stages.test.ts with fake ports incl. continue after a failed tester."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:28:22.085Z",
+			"evidence": "red at 7174aa891: expected [] to deeply equal [ Array(1) ]"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:29:09.291Z",
+			"evidence": "6c8ae38e5 skips the code stage only once the tester passed"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T21:29:45.337Z",
+			"evidence": "green at 6c8ae38e5, same command"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

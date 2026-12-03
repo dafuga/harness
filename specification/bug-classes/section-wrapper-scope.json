@@ -1,0 +1,98 @@
+{
+	"schemaVersion": 1,
+	"revision": "bbc646ecf140cbe6297cc5eb6164423faf872304",
+	"bugClass": {
+		"id": "section-wrapper-scope",
+		"title": "Wrapper detection counts nested sections",
+		"cause": "A wrapper check treats every section contained by a candidate pick as a separate section, without distinguishing top-level page regions from nested content or sections coincident with the pick’s own bounds. This rejects valid picks and can trigger escalation to a larger model or failure.",
+		"criteria": "Classify another site as exhibiting this cause when wrapper eligibility or pick validation counts contained sections without checking their relationship to the candidate’s bounds or top-level status. Either nested sections are counted as page regions, or a part sharing a section’s bounds is counted separately; either condition can wrongly reject an otherwise fair pick.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "querySelectorAll(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "closest(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "parentElement",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "contains(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "section",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "querySelectorAll",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "contains",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "filter",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "some",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["section", "wrapper", "pick", "bounds", "region", "nested"],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}

@@ -8,3 +8,11 @@ export type CheckInput = {
 	data: unknown[];
 	generation: { steps: { stage: string; costUsd: number }[]; costUsd: number };
 };
+export type Visual = {
+	name: string;
+	image: string;
+	sha256: string;
+	verdict: string;
+	model: string;
+	reason: string;
+};

@@ -1,0 +1,65 @@
+{
+	"name": "build-plan-dialog-surface",
+	"goal": "A screen planned from an open dialog lists the dialog surface itself as a part",
+	"createdAt": "2026-12-03T01:15:08.720Z",
+	"updatedAt": "2026-12-03T01:23:19.429Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T01:17:44.076Z",
+			"evidence": "harness plan page HubListFieldsPage and HubListRowDetailPage at 766460aec published, but neither plan lists the dialog itself: no picture shows the whole dialog or panel with its edge (helpers, 37 crops). Expected: the dialog surface is a part."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T01:18:18.870Z",
+			"evidence": "test/build-command.test.ts read the Step 3 wording only for the meter; checkRetry now also requires it to name a dialog surface."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T01:18:54.351Z",
+			"evidence": "54592746e: bun x vitest run test/build-command.test.ts fails: the Step 3 prompt does not match /a dialog surface.../"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T01:22:41.966Z",
+			"evidence": "f0a6566f7: Step 3 in designPlanStages.ts adds 'a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row'"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T01:23:19.429Z",
+			"evidence": "f0a6566f7: same command and file pass 3/3"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

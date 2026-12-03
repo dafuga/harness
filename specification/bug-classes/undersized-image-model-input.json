@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"revision": "2fcb0fc0848af5ff83cb814c98a9fa2fbc38306e",
+	"bugClass": {
+		"id": "undersized-image-model-input",
+		"title": "Tiny images are sent to vision models without scaling",
+		"cause": "Images are passed to a vision model at their original, very small dimensions, without enlargement or explicit scale information, so the model may interpret valid content as partial or empty.",
+		"criteria": "Classify when source code sends small images to a vision model without first resizing or enlarging them and without stating their scale. Treat either missing enlargement or missing scale information as sufficient when it can cause the reported failure.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "drawImage(",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "resize",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "sharp",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "createImageBitmap",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "toDataURL",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "image_url",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "input_image",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "detail: \"low\"",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "width:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "height:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "pixelWidth",
+				"weight": 2
+			}
+		],
+		"contextTerms": ["image", "vision", "width", "height", "scale", "resize", "pixel"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			}
+		]
+	}
+}

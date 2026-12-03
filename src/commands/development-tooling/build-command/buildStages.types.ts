@@ -23,6 +23,12 @@ export interface BuildOptions {
 	verbose?: boolean;
 	video?: boolean;
 	budgetUsd?: string;
+	style?: string[];
+	content?: string[];
+	model?: string;
+	intelligence?: string;
+	target?: string;
+	reference?: string[];
 }
 
 export interface BuildRequest {
