@@ -102,8 +102,12 @@ for (const width of widths) {
 		page
 	}) => {
 		const refunds = `${scoped}/services/app.service.order-refunds`;
-		// The other tab is answered with an empty page: only its address is asked of it.
-		await page.context().route(`${shellOrigin}/**`, (route) => route.fulfill({ body: '' }));
+		await page.context().route(`${shellOrigin}/**`, (route) =>
+			route.fulfill({
+				contentType: 'text/html',
+				body: '<!doctype html><title>Search result</title>'
+			})
+		);
 		await opened(page, width);
 		await trigger(page).click();
 		await field(page).fill('refunds');
@@ -112,8 +116,7 @@ for (const width of widths) {
 			page.context().waitForEvent('page'),
 			link.click({ modifiers: ['ControlOrMeta'] })
 		]);
-		await tab.waitForLoadState();
-		expect(new URL(tab.url()).pathname).toBe(refunds);
+		await expect(tab).toHaveURL(`${shellOrigin}${refunds}`);
 		await tab.close();
 		await expect(page.getByRole('status', { name: 'Address' })).not.toHaveText(refunds);
 		// Asked again, as one would after looking at the other tab.

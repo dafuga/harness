@@ -84,17 +84,20 @@ test('a result opened with a modifier is its own address in another tab', async 
 	await opened(page, info, 'shell-search-new-tab', {});
 	await field(page).fill('limits');
 	// The other tab is answered by the context: the fixture's own route belongs to this page.
-	await page
-		.context()
-		.route(`${shellOrigin}/**`, (route) => route.fulfill({ body: 'Another tab' }));
+	await page.context().route(`${shellOrigin}/**`, (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: '<!doctype html><title>Search result</title>'
+		})
+	);
 	const link = options(page).first().getByRole('link');
 	await expect(link).toHaveAttribute('href', `${scoped}/configs/app.config.order-limits`);
 	const [tab] = await Promise.all([
 		page.context().waitForEvent('page'),
 		link.click({ modifiers: ['ControlOrMeta'] })
 	]);
-	await tab.waitForLoadState('domcontentloaded');
-	expect(new URL(tab.url()).pathname).toBe(`${scoped}/configs/app.config.order-limits`);
+	await expect(tab).toHaveURL(`${shellOrigin}${scoped}/configs/app.config.order-limits`);
+	await tab.close();
 	await expect(page.getByRole('status', { name: 'Address' })).toHaveText(`${scoped}/pages`);
 });
 
