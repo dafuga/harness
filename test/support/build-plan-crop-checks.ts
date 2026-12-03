@@ -2,6 +2,7 @@ import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { runHarness } from './cli';
+import { checkSingleInstances } from './build-plan-instance-checks';
 import type { Row } from './build-plan-crop-checks.types';
 
 /** The pixel size of the picture cut for one accepted part. */
@@ -214,5 +215,5 @@ export async function checkSeparatePieces(file: (name: string) => string) {
 	expect.soft(row('Note list')).toMatchObject({ ...notes, elementIds: [id('|Note list|')] });
 	const lone = /"name":"(First panel|Trimmed card)"[^}]*likeLeftOut/;
 	expect.soft(prompts.join('\n')).not.toMatch(lone);
-	await checkSectionWrappers(file);
+	await Promise.all([checkSectionWrappers(file), checkSingleInstances(file)]);
 }

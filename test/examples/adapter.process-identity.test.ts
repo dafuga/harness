@@ -30,3 +30,13 @@ test('find reports process start identity for supplied PIDs', () => {
 		cases
 	);
 });
+
+test('read gives the answer of find without holding the event loop', async () => {
+	const adapter = new ProcessIdentityAdapter();
+	for (const pid of [process.pid, 2147483646]) {
+		const pending = adapter.read(pid);
+		expect(pending).toBeInstanceOf(Promise);
+		expect(await pending).toEqual(adapter.find(pid));
+	}
+	expect((await adapter.read(process.pid)).exists).toBe(true);
+});

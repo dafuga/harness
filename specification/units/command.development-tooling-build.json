@@ -4,7 +4,7 @@
 	"uid": "u_kw7hf3onif",
 	"kind": "command",
 	"title": "BuildCommand",
-	"responsibility": "Save approved designs by target name, generate measured plans from pictures, and dispatch tracked builds.",
+	"responsibility": "Save approved designs by target name, generate measured plans from pictures, plan a changed design of an existing page part by part with only additive changes to shared units, and dispatch tracked builds.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -29,8 +29,10 @@
 			"src/commands/development-tooling/build-command/buildTaskStages.ts",
 			"src/commands/development-tooling/build-command/buildTaskStages.types.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
+			"src/commands/development-tooling/build-command/checkChangePlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/designChangeRegions.ts",
 			"src/commands/development-tooling/build-command/designContentInventory.ts",
 			"src/commands/development-tooling/build-command/designContentInventory.types.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
@@ -78,6 +80,11 @@
 			"src/commands/development-tooling/build-command/pageComposition.types.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.types.ts",
+			"src/commands/development-tooling/build-command/planChange.ts",
+			"src/commands/development-tooling/build-command/planChange.types.ts",
+			"src/commands/development-tooling/build-command/planChangeContext.ts",
+			"src/commands/development-tooling/build-command/planChangeFit.ts",
+			"src/commands/development-tooling/build-command/planChangeRows.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
@@ -86,6 +93,8 @@
 			"src/commands/development-tooling/build-command/selectDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
+			"src/commands/development-tooling/build-command/sharedPartCrop.ts",
+			"src/commands/development-tooling/build-command/sharedPartCrop.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -138,9 +147,15 @@
 			"Run",
 			"trackerBuildCall",
 			"resolveBuildItem",
+			"contractBreaks",
+			"editedContract",
+			"checkChangePlan",
 			"checkDesignPlan",
 			"CheckInput",
 			"Visual",
+			"regionsOfCells",
+			"overlaps",
+			"changedRegions",
 			"contentInventory",
 			"styledHeights",
 			"inventoryPrompt",
@@ -182,6 +197,7 @@
 			"drawStyled",
 			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
+			"showArtboard",
 			"planTarget",
 			"designTarget",
 			"reviewScale",
@@ -292,6 +308,34 @@
 			"savePageDesign",
 			"readPageDesign",
 			"Approved",
+			"planChange",
+			"ContractItem",
+			"ContractField",
+			"ContractSides",
+			"ContractEdit",
+			"CompatibleForm",
+			"PartFit",
+			"UnitUser",
+			"ExistingUnit",
+			"ChangeBasis",
+			"ChangeContext",
+			"ChangeAction",
+			"ChangeCounts",
+			"PartChange",
+			"ChangeRow",
+			"ChangePlan",
+			"PlannedPart",
+			"FittedPart",
+			"ChangeFacts",
+			"DifferingCells",
+			"DesignSheet",
+			"SavedDesign",
+			"UnitRegistry",
+			"ChangeRequest",
+			"readChangeContext",
+			"fitParts",
+			"partChange",
+			"decideChangeRows",
 			"previewBuild",
 			"publishedBuildPlan",
 			"reviewDesignCrops",
@@ -305,6 +349,14 @@
 			"Pick",
 			"settleSharedParts",
 			"SharedPart",
+			"leastFilled",
+			"mostOfBoard",
+			"oneInstance",
+			"sharedCropFault",
+			"sharedPickFault",
+			"PartPick",
+			"Size",
+			"PartCrop",
 			"visibleBuildPictures"
 		]
 	},
@@ -640,6 +692,36 @@
 				"description": "Existing tracker item ID. If omitted, match an open build request or create one."
 			},
 			{
+				"name": "contractBreaks.before",
+				"type": "ContractSides",
+				"required": true,
+				"description": "The shared unit's inputs, outputs and errors as registered today."
+			},
+			{
+				"name": "contractBreaks.after",
+				"type": "ContractSides",
+				"required": true,
+				"description": "The same three lists after the proposed change."
+			},
+			{
+				"name": "editedContract.before",
+				"type": "ContractSides",
+				"required": true,
+				"description": "The shared unit's inputs, outputs and errors as registered today."
+			},
+			{
+				"name": "editedContract.edits",
+				"type": "ContractEdit[]",
+				"required": true,
+				"description": "Proposed contract edits, applied in order."
+			},
+			{
+				"name": "checkChangePlan.plan",
+				"type": "ChangePlan",
+				"required": true,
+				"description": "A finished change plan with its decided rows and changed regions."
+			},
+			{
 				"name": "checkDesignPlan.run",
 				"type": "string",
 				"required": true
@@ -658,6 +740,42 @@
 				"name": "checkDesignPlan.visual",
 				"type": "Visual[]",
 				"required": true
+			},
+			{
+				"name": "regionsOfCells.cells",
+				"type": "DifferingCells",
+				"required": true,
+				"description": "Picture size and the squares in which the two designs differ."
+			},
+			{
+				"name": "overlaps.a",
+				"type": "CropRect",
+				"required": true,
+				"description": "One box in artboard pixels."
+			},
+			{
+				"name": "overlaps.b",
+				"type": "CropRect",
+				"required": true,
+				"description": "The other box in artboard pixels."
+			},
+			{
+				"name": "changedRegions.page",
+				"type": "Page",
+				"required": true,
+				"description": "A browser page used to decode and compare the two pictures."
+			},
+			{
+				"name": "changedRegions.before",
+				"type": "Buffer",
+				"required": true,
+				"description": "PNG bytes of the earlier approved artboard."
+			},
+			{
+				"name": "changedRegions.after",
+				"type": "Buffer",
+				"required": true,
+				"description": "PNG bytes of the new approved artboard."
 			},
 			{
 				"name": "inventoryPrompt.target",
@@ -917,7 +1035,7 @@
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
-				"type": "ReturnType<typeof designResult>",
+				"type": "ReturnType<typeof designResult> & { change?: ChangePlan }",
 				"required": true,
 				"description": "Plan generated from approved visual artifacts."
 			},
@@ -944,6 +1062,18 @@
 				"type": "(page: Page) => Promise<T>",
 				"required": true,
 				"description": "Callback receiving the isolated browser page."
+			},
+			{
+				"name": "showArtboard.page",
+				"type": "Page",
+				"required": true,
+				"description": "The browser page that shows the artboard."
+			},
+			{
+				"name": "showArtboard.html",
+				"type": "string",
+				"required": true,
+				"description": "The artboard document, with its size declared in a meta tag."
 			},
 			{
 				"name": "planTarget.kind",
@@ -1769,6 +1899,78 @@
 				"description": "Named target type."
 			},
 			{
+				"name": "planChange.request",
+				"type": "ChangeRequest",
+				"required": true,
+				"description": "The page, its saved design, the final crops of every plan row and the model session of the run."
+			},
+			{
+				"name": "readChangeContext.root",
+				"type": "string",
+				"required": true,
+				"description": "The repository whose registry and saved design are read."
+			},
+			{
+				"name": "readChangeContext.name",
+				"type": "string",
+				"required": true,
+				"description": "The page name as given to the plan command."
+			},
+			{
+				"name": "readChangeContext.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Whether a page, component or feature is planned."
+			},
+			{
+				"name": "readChangeContext.design",
+				"type": "SavedDesign",
+				"required": true,
+				"description": "The saved design: its manifest path and library sheets."
+			},
+			{
+				"name": "fitParts.session",
+				"type": "ReturnType<typeof stageSession>",
+				"required": true,
+				"description": "The plan run's model session, which receives the step receipt."
+			},
+			{
+				"name": "fitParts.parts",
+				"type": "PlannedPart[]",
+				"required": true,
+				"description": "Every plan row with its final crop."
+			},
+			{
+				"name": "fitParts.facts",
+				"type": "ChangeFacts",
+				"required": true,
+				"description": "Existing units and the changed regions of the design."
+			},
+			{
+				"name": "partChange.part",
+				"type": "PlannedPart",
+				"required": true,
+				"description": "One plan row with its final crop and library match."
+			},
+			{
+				"name": "partChange.facts",
+				"type": "ChangeFacts",
+				"required": true,
+				"description": "Existing units, redrawn library sheets and the changed regions."
+			},
+			{
+				"name": "decideChangeRows.fitted",
+				"type": "FittedPart[]",
+				"required": true,
+				"description": "Every plan row with its linked unit and the model's answer about it."
+			},
+			{
+				"name": "decideChangeRows.facts",
+				"type": "ChangeFacts",
+				"required": true,
+				"description": "Existing units and the changed regions of the design."
+			},
+			{
 				"name": "previewBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -1855,6 +2057,46 @@
 			{
 				"name": "settleSharedParts.library",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "oneInstance.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "oneInstance.pick",
+				"type": "PartPick",
+				"required": true
+			},
+			{
+				"name": "sharedCropFault.part",
+				"type": "PartCrop",
+				"required": true
+			},
+			{
+				"name": "sharedCropFault.board",
+				"type": "Size",
+				"required": true
+			},
+			{
+				"name": "sharedCropFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "sharedPickFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "sharedPickFault.pick",
+				"type": "PartPick & { name: string }",
+				"required": true
+			},
+			{
+				"name": "sharedPickFault.board",
+				"type": "Size",
 				"required": true
 			},
 			{
@@ -2686,6 +2928,85 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "contractBreaks",
+				"inputs": [
+					{
+						"name": "contractBreaks.before",
+						"type": "ContractSides",
+						"required": true,
+						"description": "The shared unit's inputs, outputs and errors as registered today."
+					},
+					{
+						"name": "contractBreaks.after",
+						"type": "ContractSides",
+						"required": true,
+						"description": "The same three lists after the proposed change."
+					}
+				],
+				"outputs": [
+					{
+						"name": "contractBreaks",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "editedContract",
+				"inputs": [
+					{
+						"name": "editedContract.before",
+						"type": "ContractSides",
+						"required": true,
+						"description": "The shared unit's inputs, outputs and errors as registered today."
+					},
+					{
+						"name": "editedContract.edits",
+						"type": "ContractEdit[]",
+						"required": true,
+						"description": "Proposed contract edits, applied in order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "editedContract",
+						"type": "ContractSides"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkChangePlan",
+				"inputs": [
+					{
+						"name": "checkChangePlan.plan",
+						"type": "ChangePlan",
+						"required": true,
+						"description": "A finished change plan with its decided rows and changed regions."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkChangePlan",
+						"type": "ChangeCounts"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "checkDesignPlan",
 				"inputs": [
 					{
@@ -2724,6 +3045,81 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "regionsOfCells",
+				"inputs": [
+					{
+						"name": "regionsOfCells.cells",
+						"type": "DifferingCells",
+						"required": true,
+						"description": "Picture size and the squares in which the two designs differ."
+					}
+				],
+				"outputs": [
+					{
+						"name": "regionsOfCells",
+						"type": "CropRect[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "overlaps",
+				"inputs": [
+					{
+						"name": "overlaps.a",
+						"type": "CropRect",
+						"required": true,
+						"description": "One box in artboard pixels."
+					},
+					{
+						"name": "overlaps.b",
+						"type": "CropRect",
+						"required": true,
+						"description": "The other box in artboard pixels."
+					}
+				],
+				"outputs": [
+					{
+						"name": "overlaps",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "changedRegions",
+				"inputs": [
+					{
+						"name": "changedRegions.page",
+						"type": "Page",
+						"required": true,
+						"description": "A browser page used to decode and compare the two pictures."
+					},
+					{
+						"name": "changedRegions.before",
+						"type": "Buffer",
+						"required": true,
+						"description": "PNG bytes of the earlier approved artboard."
+					},
+					{
+						"name": "changedRegions.after",
+						"type": "Buffer",
+						"required": true,
+						"description": "PNG bytes of the new approved artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changedRegions",
+						"type": "Promise<CropRect[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "inventoryPrompt",
@@ -3277,7 +3673,7 @@
 				"inputs": [
 					{
 						"name": "formatDesignOnlyPlan.plan",
-						"type": "ReturnType<typeof designResult>",
+						"type": "ReturnType<typeof designResult> & { change?: ChangePlan }",
 						"required": true,
 						"description": "Plan generated from approved visual artifacts."
 					},
@@ -3335,6 +3731,31 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "showArtboard",
+				"inputs": [
+					{
+						"name": "showArtboard.page",
+						"type": "Page",
+						"required": true,
+						"description": "The browser page that shows the artboard."
+					},
+					{
+						"name": "showArtboard.html",
+						"type": "string",
+						"required": true,
+						"description": "The artboard document, with its size declared in a meta tag."
+					}
+				],
+				"outputs": [
+					{
+						"name": "showArtboard",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "planTarget",
@@ -5175,6 +5596,143 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "planChange",
+				"inputs": [
+					{
+						"name": "planChange.request",
+						"type": "ChangeRequest",
+						"required": true,
+						"description": "The page, its saved design, the final crops of every plan row and the model session of the run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planChange",
+						"type": "Promise<ChangePlan | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readChangeContext",
+				"inputs": [
+					{
+						"name": "readChangeContext.root",
+						"type": "string",
+						"required": true,
+						"description": "The repository whose registry and saved design are read."
+					},
+					{
+						"name": "readChangeContext.name",
+						"type": "string",
+						"required": true,
+						"description": "The page name as given to the plan command."
+					},
+					{
+						"name": "readChangeContext.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Whether a page, component or feature is planned."
+					},
+					{
+						"name": "readChangeContext.design",
+						"type": "SavedDesign",
+						"required": true,
+						"description": "The saved design: its manifest path and library sheets."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readChangeContext",
+						"type": "Promise<ChangeContext | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "fitParts",
+				"inputs": [
+					{
+						"name": "fitParts.session",
+						"type": "ReturnType<typeof stageSession>",
+						"required": true,
+						"description": "The plan run's model session, which receives the step receipt."
+					},
+					{
+						"name": "fitParts.parts",
+						"type": "PlannedPart[]",
+						"required": true,
+						"description": "Every plan row with its final crop."
+					},
+					{
+						"name": "fitParts.facts",
+						"type": "ChangeFacts",
+						"required": true,
+						"description": "Existing units and the changed regions of the design."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fitParts",
+						"type": "Promise<FittedPart[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "partChange",
+				"inputs": [
+					{
+						"name": "partChange.part",
+						"type": "PlannedPart",
+						"required": true,
+						"description": "One plan row with its final crop and library match."
+					},
+					{
+						"name": "partChange.facts",
+						"type": "ChangeFacts",
+						"required": true,
+						"description": "Existing units, redrawn library sheets and the changed regions."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partChange",
+						"type": "PartChange"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "decideChangeRows",
+				"inputs": [
+					{
+						"name": "decideChangeRows.fitted",
+						"type": "FittedPart[]",
+						"required": true,
+						"description": "Every plan row with its linked unit and the model's answer about it."
+					},
+					{
+						"name": "decideChangeRows.facts",
+						"type": "ChangeFacts",
+						"required": true,
+						"description": "Existing units and the changed regions of the design."
+					}
+				],
+				"outputs": [
+					{
+						"name": "decideChangeRows",
+						"type": "ChangeRow[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "previewBuild",
 				"inputs": [
 					{
@@ -5374,6 +5932,85 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "oneInstance",
+				"inputs": [
+					{
+						"name": "oneInstance.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "oneInstance.pick",
+						"type": "PartPick",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "oneInstance",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sharedCropFault",
+				"inputs": [
+					{
+						"name": "sharedCropFault.part",
+						"type": "PartCrop",
+						"required": true
+					},
+					{
+						"name": "sharedCropFault.board",
+						"type": "Size",
+						"required": true
+					},
+					{
+						"name": "sharedCropFault.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedCropFault",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sharedPickFault",
+				"inputs": [
+					{
+						"name": "sharedPickFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "sharedPickFault.pick",
+						"type": "PartPick & { name: string }",
+						"required": true
+					},
+					{
+						"name": "sharedPickFault.board",
+						"type": "Size",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedPickFault",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "visibleBuildPictures",
 				"inputs": [
 					{
@@ -5453,6 +6090,16 @@
 		},
 		{
 			"unit": "command.development-tooling-build-design-input-resolve-tracker-build-design-decision",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-contract-history-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-contract-semantics",
 			"via": "import",
 			"origin": "derived"
 		},

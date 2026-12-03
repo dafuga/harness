@@ -1,0 +1,160 @@
+{
+	"schemaVersion": 1,
+	"revision": "c21b28e914a144c379f1adadd0f829ab1a84ce58",
+	"bugClass": {
+		"id": "bun-sync-child-event-loss",
+		"title": "Synchronous child processes drop pending async child events in Bun",
+		"cause": "In Bun, starting a synchronous child-process operation while other asynchronous child processes are in flight can re-enter the event loop and lose their pending one-shot exit or output-end events. The affected child may already have ended but remain unresolved, leaving the process waiting indefinitely. This can occur in async functions and event-loop callbacks.",
+		"criteria": "Classify when source can run a synchronous child-process operation (such as spawnSync, execSync, or execFileSync) while asynchronous child commands in the same process may still be pending. Each synchronous operation is an independent qualifying path. Give stronger evidence when the sync operation is called from async code or an event callback and the code also starts asynchronous child processes. The runtime-specific failure is most relevant where Bun is used.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "spawnSync",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "execSync",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "execFileSync",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "runSync",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "node:child_process",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "child_process",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "Bun.spawn",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "await Bun.$",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "forEach(async",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "Promise.all",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "on('exit'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "on('close'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "once('exit'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "once('close'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "on('end'",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "once('end'",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"bun",
+			"child_process",
+			"spawn",
+			"spawnSync",
+			"execSync",
+			"execFileSync",
+			"runSync",
+			"exit",
+			"close",
+			"end",
+			"stdout",
+			"stderr",
+			"async",
+			"await",
+			"promise"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 4
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			}
+		]
+	}
+}

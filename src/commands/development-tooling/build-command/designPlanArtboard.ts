@@ -21,3 +21,16 @@ export async function inspectPlanBoard<T>(
 		await browser.close();
 	}
 }
+/** Shows one artboard at the size it declares, or at the desktop size when it declares none. */
+export async function showArtboard(page: Page, html: string): Promise<void> {
+	await page.setContent(html, { waitUntil: 'load' });
+	const size = await page
+		.locator('meta[name="artboard-size"]')
+		.first()
+		.getAttribute('content', { timeout: 1000 })
+		.catch(() => null);
+	const bounds = /^(\d{2,4})x(\d{2,4})$/i.exec(size ?? '');
+	await page.setViewportSize(
+		bounds ? { width: Number(bounds[1]), height: Number(bounds[2]) } : { width: 1440, height: 900 }
+	);
+}
