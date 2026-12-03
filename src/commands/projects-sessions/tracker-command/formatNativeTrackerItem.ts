@@ -13,6 +13,7 @@ export function formatNativeTrackerItem(item: NativeTrackerItem): string {
 	const flags = [
 		itemStatus(item),
 		item.review_status ?? flagLabel(item),
+		Boolean(item.unread_info?.length) && 'FOR YOU',
 		item.resolved && 'resolved',
 		item.chased_count && `CHASED ×${item.chased_count}`
 	].filter(Boolean);

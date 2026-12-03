@@ -20,6 +20,7 @@
 			"src/services/projects-sessions/tracker-local-api-service/recordCosFlag.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerChiefReview.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerChiefReview.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerForYouWrite.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalActor.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalAlert.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalAlert.types.ts",
@@ -54,7 +55,9 @@
 			"recordCosFlag",
 			"writeChiefReview",
 			"ChiefReviewRequest",
+			"writeTrackerForYou",
 			"readActor",
+			"isTrackerDaniel",
 			"isTrackerAlert",
 			"trackerAlertResponse",
 			"TrackerAlertDependencies",
@@ -224,8 +227,33 @@
 				"required": true
 			},
 			{
+				"name": "writeTrackerForYou.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "writeTrackerForYou.[, id, verb]",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "writeTrackerForYou.store",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "writeTrackerForYou.items",
+				"type": "unknown",
+				"required": true
+			},
+			{
 				"name": "readActor.headers",
 				"type": "Headers",
+				"required": true
+			},
+			{
+				"name": "isTrackerDaniel.actor",
+				"type": "string | null",
 				"required": true
 			},
 			{
@@ -911,6 +939,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "writeTrackerForYou",
+				"inputs": [
+					{
+						"name": "writeTrackerForYou.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "writeTrackerForYou.[, id, verb]",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "writeTrackerForYou.store",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "writeTrackerForYou.items",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeTrackerForYou",
+						"type": "Promise<Response | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readActor",
 				"inputs": [
 					{
@@ -923,6 +984,24 @@
 					{
 						"name": "readActor",
 						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isTrackerDaniel",
+				"inputs": [
+					{
+						"name": "isTrackerDaniel.actor",
+						"type": "string | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTrackerDaniel",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

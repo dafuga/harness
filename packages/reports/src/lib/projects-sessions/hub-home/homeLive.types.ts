@@ -1,4 +1,5 @@
 // @harness-uid u_dpe5j4r3is
+import type { HomeInfoCard } from './homeForYou.types';
 import type {
 	OverviewItem,
 	OverviewMachine,
@@ -100,6 +101,8 @@ export interface HomeLiveOverview {
 	runningAgentCount?: number;
 	/** Every task by column with a week of finished ones. Older Mac apps omit it. */
 	board?: HomeBoard;
+	/** Unread information from the encrypted Tracker Home response. */
+	forYou?: HomeInfoCard[];
 	/** Rows left out because a project had more than the list holds. */
 	omittedRows: number;
 }

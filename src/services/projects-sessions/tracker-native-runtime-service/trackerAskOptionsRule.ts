@@ -1,7 +1,8 @@
 // @harness-uid u_77k5lqnq26
 // @harness-uid u_4sk0pt1rul
 export const trackerQuestionRoutingRule = `Send tool or process questions to Chief of Staff first with \`tracker alert <id> "<question>"\`. For peer sessions, add \`--peer\`. Every draft ask goes to Chief of Staff first; Daniel only receives released decisions (held 22:00-08:00 Lisbon).
-Use \`tracker flag\` only for Daniel decisions: write in plain English, say what you want to do and why in one sentence, and omit internal command/field names.`;
+Use \`tracker flag\` only for Daniel decisions: write in plain English, say what you want to do and why in one sentence, and omit internal command/field names.
+Use \`tracker inform <id> "<what Daniel should know>"\` when you have an answer, deliver work Daniel asked about, or find an update he should see. If he asked for information and you need time, record what is pending on the item and follow up with the answer there. It stays in For you until Daniel marks it read.`;
 
 export const trackerAskOptionsRule = `## Asking Daniel
 

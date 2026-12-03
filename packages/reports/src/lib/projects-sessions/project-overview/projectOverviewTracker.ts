@@ -5,6 +5,7 @@ import {
 	trackerPlanningSchema,
 	trackerStageSchema
 } from '../../../../../../src/utils/projects-sessions/trackerPlanning';
+import { trackerInfoMessages } from '../hub-home/homeForYou';
 import { readHomeAskConfirm, readHomeAskOptions } from '../hub-home/homeAskOptions';
 import type { HomeAskInput } from '../hub-home/hubHome.types';
 import { z } from 'zod';
@@ -95,6 +96,7 @@ const scheduleHold = z.object({
 
 function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRecord> {
 	return {
+		unread_info: trackerInfoMessages.safeParse(row.unread_info).data,
 		project: typeof row.project === 'string' ? row.project : null,
 		kind: optionalText(row.kind, 'item kind'),
 		parent: optionalText(row.parent, 'item parent'),
