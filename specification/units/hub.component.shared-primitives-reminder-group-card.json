@@ -1,0 +1,83 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-reminder-group-card",
+	"uid": "u_l3k744lfwo",
+	"kind": "component",
+	"title": "ReminderGroupCard",
+	"responsibility": "Frames one reminder group: renders its children inside the card, or a CardFrame from its own rows.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/built/components/shared-primitives/ReminderGroupCard.svelte"],
+		"symbols": ["ReminderGroupCard", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ReminderGroupCard.heading",
+				"type": "string",
+				"required": true,
+				"description": "The group heading, used when no children are given."
+			},
+			{
+				"name": "ReminderGroupCard.count",
+				"type": "string",
+				"required": true,
+				"description": "The group count, used when no children are given."
+			},
+			{
+				"name": "ReminderGroupCard.rows",
+				"type": "{\n\t\t\ttitle: string;\n\t\t\tdueLabel: string;\n\t\t\tsourceLabel: string;\n\t\t}[]",
+				"required": true,
+				"description": "Rows for the fallback CardFrame when no children are given."
+			},
+			{
+				"name": "ReminderGroupCard.children",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "The card content; when given it replaces the CardFrame."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ReminderGroupCard",
+				"type": "markup",
+				"description": "The group card."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-card-frame",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/shared-primitives/ReminderGroupCard.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/shared-primitives/ReminderGroupCard.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

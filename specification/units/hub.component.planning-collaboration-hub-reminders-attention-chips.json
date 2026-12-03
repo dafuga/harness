@@ -1,0 +1,66 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-reminders-attention-chips",
+	"uid": "u_tmxfhdfwvt",
+	"kind": "component",
+	"title": "HubRemindersAttentionChips",
+	"responsibility": "Shows the Reminders page's attention chips in one row, each with a monitor or dot mark.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/built/components/planning-collaboration/HubRemindersAttentionChips.svelte"
+		],
+		"symbols": ["HubRemindersAttentionChips", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubRemindersAttentionChips.chips",
+				"type": "{ label: string; leading: 'monitor' | 'dot' }[]",
+				"required": true,
+				"description": "The chips to show, in order; each has a label and a monitor or dot leading mark."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubRemindersAttentionChips",
+				"type": "markup",
+				"description": "A row of attention chips."
+			},
+			{
+				"name": "example",
+				"type": "{ chips: { label: string; leading: 'monitor' | 'dot' }[] }",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-attention-chip",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersAttentionChips.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersAttentionChips.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
