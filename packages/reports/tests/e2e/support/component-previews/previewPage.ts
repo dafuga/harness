@@ -195,15 +195,17 @@ export async function capturePreview(
 		animations: 'disabled',
 		caret: 'hide'
 	});
-	const state = previewState(id, variant);
-	if (process.env.COMPONENT_PREVIEW_SHOTS) {
-		mkdirSync(process.env.COMPONENT_PREVIEW_SHOTS, { recursive: true });
-		await import('node:fs/promises').then((fs) =>
-			fs.writeFile(join(process.env.COMPONENT_PREVIEW_SHOTS!, `${state}-${viewport}.png`), bytes)
-		);
-	}
+	await savePreviewShot(bytes, `${previewState(id, variant)}-${viewport}.png`);
 	if (!evidenceRequested()) return { clip, bytes };
 	await recordPreviewCapture(home, { id, variant, viewport, clip, bytes, reportDialog });
 	if (pageUnitIds.has(id)) await previewNavigation(page, id, viewport, variant);
 	return { clip, bytes };
+}
+
+async function savePreviewShot(bytes: Buffer, name: string) {
+	const directory = process.env.COMPONENT_PREVIEW_SHOTS;
+	if (!directory) return;
+	mkdirSync(directory, { recursive: true });
+	const { writeFile } = await import('node:fs/promises');
+	await writeFile(join(directory, name), bytes);
 }
