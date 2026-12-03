@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { missingTokenBlock } from './buildColourTokens';
 import { movedWords } from './buildPartLooks';
 import type { BuildRows } from './buildPartRows.types';
 
@@ -28,3 +29,23 @@ export function unreadLookBlock(
 		moved.length > 1 ? `, and ${moved.length - 1} more of the plan's elements moved` : '';
 	return `The design's look could not be read for ${unread.length} of ${rows.parts.length} parts of ${page} (${names.join(', ')}${more}): ${first}${also}. These parts cannot be judged against the design, so no part work was started. ${cure}`;
 }
+
+/**
+ * Pure: why no part of a build may start for want of a design picture, or nothing when every
+ * part has one. A built part is proven by holding its picture against its design crop: a part
+ * whose rows name no crop, or whose crop the plan folder does not hold, can never be proven.
+ */
+export function unpicturedBlock(rows: Pick<BuildRows, 'parts'>, page: string): string | undefined {
+	const bare = rows.parts.filter((part) => !part.picture).map((part) => part.part);
+	if (!bare.length) return undefined;
+	const more = bare.length > shownParts ? `, and ${bare.length - shownParts} more` : '';
+	const names = bare.slice(0, shownParts).join(', ');
+	return `The plan holds no design picture for ${bare.length} of ${rows.parts.length} parts of ${page} (${names}${more}): its rows name no crop, or the plan folder does not hold the file. A part without its design picture can never be proven, so no part work was started. Re-plan the page (harness plan page ${page}) and build again.`;
+}
+
+/**
+ * Pure: the one refusal of the contract stage, before rows are fixed or a worker is paid: a look
+ * that was not read, a colour no theme token has, or a part without its design picture.
+ */
+export const contractBlock = (rows: Pick<BuildRows, 'parts' | 'look' | 'moved'>, page: string) =>
+	unreadLookBlock(rows, page) ?? missingTokenBlock(rows, page) ?? unpicturedBlock(rows, page);

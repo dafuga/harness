@@ -15,6 +15,7 @@ async function fitArtboard(page: Page) {
 	const bounds = /^(\d{2,4})x(\d{2,4})$/i.exec(size ?? '');
 	const [width, height] = bounds ? [Number(bounds[1]), Number(bounds[2])] : [1440, 900];
 	await page.setViewportSize({ width, height });
+	return { width, height };
 }
 
 const same = (one: DesignBox, other: DesignBox) =>
@@ -47,17 +48,27 @@ export function artboardDrift(
 	});
 }
 
-/** The approved desktop artboard as the design tree holds it. */
+/** The approved desktop artboard as the design tree holds it: its blob, and its markup. */
 async function approvedArtboard(root: string, name: string) {
 	const design = await readPageDesign(root, name);
-	return design.tree.read(design.artboards[0].path);
+	const [board] = design.artboards;
+	return { blob: board.blob, markup: () => design.tree.read(board.path) };
+}
+
+/** A render saved from another version of the design proves nothing of the approved one. */
+function sameDesign(saved: { blob: string } | undefined, approved: string) {
+	if (saved && saved.blob !== approved)
+		throw new Error(
+			`The plan was made from another version of the design: its saved render is of artboard ${saved.blob.slice(0, 8)}, the approved one is ${approved.slice(0, 8)}`
+		);
 }
 
 /**
  * How the approved desktop artboard draws every element of the plan, read again by script: no
  * model is called. A plan run that saved the render it measured (`folder` holds it) is read from
  * that exact markup at that exact size; an older plan from the design tree, at the size the
- * artboard declares. Ids are positions in the document, so the same file gives the same ids. A
+ * artboard declares; a render saved from another version of the approved design is refused.
+ * What was read is recorded for the rows: the artboard's blob, the size, the elements. Ids are positions in the document, so the same file gives the same ids. A
  * plan element the artboard does not draw at the plan's rectangle is named as moved: its own
  * look is left unread. Whatever stops the whole reading is a reason, never an error; the build
  * stops on either, for a look that was not read can never pass.
@@ -70,11 +81,13 @@ export async function readDesignLooks(
 ): Promise<DesignLooks> {
 	try {
 		const saved = await savedPlanRender(root, folder);
-		const html = saved?.html ?? (await approvedArtboard(root, name));
+		const approved = await approvedArtboard(root, name);
+		sameDesign(saved, approved.blob);
+		const html = saved?.html ?? (await approved.markup());
 		const script = await partSightScript();
 		return await inspectPlanBoard(root, html, async (page) => {
 			if (saved) await page.setViewportSize(saved.viewport);
-			else await fitArtboard(page);
+			const viewport = saved?.viewport ?? (await fitArtboard(page));
 			const moved = artboardDrift(plan, await renderedCropBoxes(page));
 			await page.evaluate(script);
 			// One pass in the page: each element's look, with the style it draws when it draws any.
@@ -87,7 +100,8 @@ export async function readDesignLooks(
 				return { looks, tokens: sight.themeTokens() };
 			}, partSightGlobal);
 			const byId = new Map(looks.map((look, index) => [`e${index + 1}`, look]));
-			return { looks: byId, moved, tokens };
+			const read = { blob: approved.blob, viewport, elements: looks.length };
+			return { looks: byId, moved, tokens, read };
 		});
 	} catch (error) {
 		const said = error instanceof Error ? error.message : String(error);

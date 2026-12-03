@@ -7,8 +7,7 @@ import { promisify } from 'node:util';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
-import { missingTokenBlock } from './buildColourTokens';
-import { unreadLookBlock } from './buildLookGate';
+import { contractBlock } from './buildLookGate';
 import { partFactFiles } from './buildPartFacts';
 import { withCrops } from './buildPartCrops';
 import { withDesignLooks } from './buildPartLooks';
@@ -53,7 +52,9 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
  * fixed or a worker is paid: a part without its look can never pass. A MOCK rehearsal stops at
  * the same place, then keeps each part's own test as its check, for its worker writes no part.
  * So does a colour the design draws that no token of the app's theme has (`target` names the
- * project whose theme it is): a worker cannot match it without a literal colour.
+ * project whose theme it is): a worker cannot match it without a literal colour. And so does a
+ * part without its design picture: nothing could prove it. The rows carry the record of what
+ * was read; the tester passes no part of rows without it.
  */
 export async function fixBuildJudge(
 	root: string,
@@ -73,8 +74,11 @@ export async function fixBuildJudge(
 	const design = await readDesignLooks(root, plan.name, tree, plan.folder);
 	// Each colour is named as the app theme's token of that value: a worker writes no literal.
 	const tokens = 'tokens' in design ? design.tokens : undefined;
-	const looked = await withThemeColours(withDesignLooks(base, read, design), root, target, tokens);
-	const block = unreadLookBlock(looked, plan.name) ?? missingTokenBlock(looked, plan.name);
+	const named = await withThemeColours(withDesignLooks(base, read, design), root, target, tokens);
+	// And held against its design crop: the picture the plan folder holds for it.
+	const held = (image: string) => existsSync(join(root, plan.folder, image));
+	const looked = withCrops(named, [...main, ...shared], held);
+	const block = contractBlock(looked, plan.name);
 	if (block) throw new ExpectedCliError(block);
 	if (mockTaskRunner([], env)) return undefined;
 	// The page has no crop: at the phone size it is the phone artboard, read whole; each
@@ -88,10 +92,7 @@ export async function fixBuildJudge(
 		main.filter((part) => !pages.includes(part))
 	);
 	// A built part is pictured in a page of the size the plan measured the design at.
-	const sized = { ...phoned, viewport: await readDesignViewport(root, plan) };
-	// And held against its design crop, when the plan folder holds that picture.
-	const held = (image: string) => existsSync(join(root, plan.folder, image));
-	const fixed = withCrops(sized, [...main, ...shared], held);
+	const fixed = { ...phoned, viewport: await readDesignViewport(root, plan) };
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	// The same facts in the words of a brief: a brief too long for the task queue names its file.

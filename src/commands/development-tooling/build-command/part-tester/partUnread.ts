@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { PartLookGap } from '../buildPartRows.types';
+import type { BuildRows, PartLookGap } from '../buildPartRows.types';
 import type { PartJudgeInput, RowFailure } from './partTester.types';
 
 const shownIds = 6;
@@ -39,3 +39,13 @@ export function unreadFailures(
 /** Pure: whether a failed check is a look that was not read: a plan defect, not the part's. */
 export const isUnread = (failure: RowFailure) =>
 	failure.check === 'look' && failure.seen.startsWith(unreadSeen);
+
+const unstamped =
+	'these rows carry no record that the contract stage read the approved design (rows made by hand or by an older build)';
+
+/**
+ * Pure: why no look of these rows can be judged: the reason the build gave, or that the rows do
+ * not say what was read for them. Not judged is a fail, never a pass.
+ */
+export const lookReason = ({ look, read }: Pick<BuildRows, 'look' | 'read'>) =>
+	look ?? (read?.blob && read.viewport ? undefined : unstamped);

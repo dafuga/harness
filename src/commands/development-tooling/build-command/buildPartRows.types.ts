@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { ReadRows } from './buildLookGate.types';
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
@@ -196,7 +197,7 @@ export interface SlotPlace {
 }
 
 /** Every part's rows, fixed before any worker starts, and the data rows no part holds. */
-export interface BuildRows {
+export interface BuildRows extends ReadRows {
 	parts: PartRows[];
 	page: PlanPart[];
 	/** Why no look facts were written: no part can pass, and the build stops before part work. */

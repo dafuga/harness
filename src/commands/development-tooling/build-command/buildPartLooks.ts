@@ -192,5 +192,9 @@ export function withDesignLooks<Rows extends BuildRows>(
 ): Rows {
 	if ('reason' in design) return { ...rows, look: design.reason };
 	const named = design.moved.length ? { ...rows, moved: design.moved } : rows;
-	return withLooks(named, input, design.looks);
+	// The record of the reading goes with the rows: the tester passes no part of rows without it.
+	return {
+		...withLooks(named, input, design.looks),
+		...(design.read ? { read: design.read } : {})
+	};
 }

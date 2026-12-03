@@ -12,6 +12,7 @@ import { partReportLines } from './partReport';
 import { scaffoldFailures } from './partScaffold';
 import { partSightScript } from './partSightScript';
 import { partTesterHash } from './partTesterHash';
+import { lookReason } from './partUnread';
 import { partTesterProject } from './partTesterProject';
 import type { CheckFlags, PartJudgeInput } from './partTester.types';
 import { composeFailures } from './partUses';
@@ -62,7 +63,8 @@ async function verdict(
 	await rm(file, { force: true });
 	const kind = (values.kind ?? 'component') as BuildPartKind;
 	const props = values.props && JSON.parse(await readFile(values.props, 'utf8'));
-	const { look, viewport } = fixed;
+	const { viewport } = fixed;
+	const look = lookReason(fixed);
 	const picture = askedCrop(resolve(repo, dirname(values.rows)), rows, stem);
 	const part = { repo, kind, target, rows, props, out, stem, look, viewport, picture };
 	const report = await judged(part, libs);
