@@ -53,7 +53,8 @@ export async function seedApprovedLists({ root, git }: TemporaryRepo) {
  * logs each call. It fails the way a model that does more than it was asked does: on the desktop
  * Sonnet also renames a list, on the tablet Sonnet also repaints the cards, on the phone Haiku
  * edits nothing and Sonnet adds the chip as a magenta block over half the screen. Opus adds only
- * the chip row. Asked to remove the Archive button, every model removes just that.
+ * the chip row. Asked to remove the Archive button, every model removes just that; asked to paint
+ * the cards, every model gives them the paper colour and touches no element.
  */
 export async function changeProviders(root: string) {
 	const dir = join(root, 'fixture-bin');
@@ -75,6 +76,7 @@ const on=(b,m)=>board===b&&model.includes(m);
 const chip='<p style="margin:8px 0"><span style="display:inline-block;padding:4px 10px;background:var(--card)">Due this week</span></p>';
 const first='<div class="card"><h2>Groceries</h2>',edits=[];
 if(change.includes('Remove'))edits.push({find:'<button>Archive</button>',replace:''});
+else if(change.includes('Paint'))edits.push({find:'background:var(--card)}',replace:'background:var(--paper)}'});
 else if(on('phone','sonnet'))edits.push({find:'</body>',replace:'<div style="position:absolute;left:0;bottom:0;width:100%;height:50%;background:rgb(255,0,255)">Due this week</div></body>'});
 else if(!on('phone','haiku')){edits.push({find:first,replace:chip+first});
 if(on('desktop','sonnet'))edits.push({find:'<h2>Errands</h2>',replace:'<h2>Chores</h2>'});

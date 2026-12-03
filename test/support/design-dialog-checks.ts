@@ -7,6 +7,7 @@ import {
 	refusals,
 	seedOldScreen,
 	seedSavedDesign,
+	tokenStyles,
 	tried
 } from './design-reference-run';
 import { withTempRepo } from './temporary';
@@ -52,6 +53,11 @@ async function overSavedPage(repo: TemporaryRepo) {
 	expect(desktop).toMatch(
 		/<div data-behind[^>]*>[\s\S]*Tasks[\s\S]*<div data-scrim[\s\S]*Raise limit/
 	);
+	// The shared token block is the saved design's on both layouts; the page laid behind adds
+	// nothing to it.
+	const [wide, narrow] = await tokenStyles(root, result.canvas);
+	expect(wide).toContain('--primary:#f3c33b}');
+	expect(narrow).toBe(wide);
 	// On the phone the dialog is a sheet that fills the artboard: no page is laid behind it.
 	expect(await asked(root, result, 'step-phone-1.json')).toContain('sheet that fills the artboard');
 	expect(await board(root, result, 'Phone.html')).not.toContain('data-behind');
