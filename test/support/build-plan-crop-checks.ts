@@ -144,6 +144,24 @@ export async function checkAutomaticRetry(root: string, env: Record<string, stri
 	expect(table).toContain('| Send button | retry 1 | passed |');
 }
 
+/** The reviewer's picture of one part in the first check: its pixel size and what its row and prompt say. */
+async function reviewPicture(file: (name: string) => string, name: string) {
+	const steps = (await readdir(file('.'))).filter((n) => n.startsWith('step-vision-check-0-'));
+	for (const step of steps.sort()) {
+		const prompt: string = JSON.parse(await readFile(file(step), 'utf8')).inputs.prompt;
+		const line = prompt.split('\n').find((text) => text.startsWith('Rows: '))!;
+		const rows: { name: string; enlarged?: number }[] = JSON.parse(line.slice(6));
+		const at = rows.findIndex((row) => row.name === name);
+		if (at < 0) continue;
+		const jpg = await readFile(file(step.slice(5).replace(/\d+\.json$/, at + '.jpg')));
+		// A JPEG states its height, then its width, five bytes into its frame header.
+		const frame = jpg.indexOf(Buffer.from([0xff, 0xc0])) + 5;
+		const size = [jpg.readUInt16BE(frame + 2), jpg.readUInt16BE(frame)];
+		return { size, enlarged: rows[at].enlarged, told: /enlarged \d+ shows/.test(prompt) };
+	}
+	throw new Error('No reviewer picture of ' + name);
+}
+
 /** A part whose pieces lie apart is cut as separate boxes, and a meter passes as its track alone. */
 export async function checkSeparatePieces(file: (name: string) => string) {
 	const read = async (name: string) => JSON.parse(await readFile(file(name), 'utf8'));
@@ -172,5 +190,8 @@ export async function checkSeparatePieces(file: (name: string) => string) {
 	expect.soft(row('Send progress bar')).toMatchObject(meter);
 	// Picked by its fill, a shape inside a control drawn of plain shapes, it is cut as the whole 60 by 8 track.
 	expect.soft(await cropSize(file, visual, 'Send progress bar')).toEqual([60, 8]);
+	// So small a crop reaches the reviewer enlarged by a stated whole number; the saved crop above stays exact.
+	const shown = { size: [480, 64], enlarged: 8, told: true };
+	expect.soft(await reviewPicture(file, 'Send progress bar')).toEqual(shown);
 	await checkSectionWrappers(file);
 }
