@@ -37,6 +37,23 @@ export function partSlots(
 	});
 }
 
+/**
+ * Pure: each part's region: the design tree under its crop pieces and what the design draws
+ * between them, less the parts it only leaves a slot for.
+ */
+export function partRegions(input: Pick<PartRowsInput, 'main' | 'shared' | 'visual' | 'elements'>) {
+	const tree = designTree(input.elements);
+	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
+	const slots = partSlots(input);
+	return (name: string) => {
+		const pieces = roots.get(name) ?? [];
+		const open = slots.filter((slot) => slot.host === name).map((slot) => slot.part);
+		const left = new Set(open.flatMap((part) => roots.get(part) ?? []).flatMap(tree.under));
+		const held = [...pieces, ...tree.between(pieces)].flatMap(tree.under);
+		return held.filter((element) => !left.has(element));
+	};
+}
+
 /** Pure: one part's share of the slots: the places it leaves open and the parts it passes on. */
 export function slotFields(
 	places: SlotPlace[],

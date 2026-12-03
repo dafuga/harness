@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { designTree, elementRole } from './buildDesignTree';
 import type { BuildRows, DesignElement } from './buildPartRows.types';
-import { partSlots } from './buildPartSlots';
+import { partRegions } from './buildPartSlots';
 import type { JudgedBuildRows, PartUsesInput, UnshownUse } from './buildPartUses.types';
 
 /** Every part that composes the named one, directly or through the parts between them. */
@@ -25,14 +25,7 @@ export function unshownUses(input: PartUsesInput): UnshownUse[] {
 	const tree = designTree(input.elements);
 	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
 	const usedBy = new Map(plan.map((part) => [part.name, part.usedBy]));
-	const slots = partSlots(input);
-	const region = (name: string) => {
-		const pieces = roots.get(name) ?? [];
-		const open = slots.filter((slot) => slot.host === name).map((slot) => slot.part);
-		const left = new Set(open.flatMap((part) => roots.get(part) ?? []).flatMap(tree.under));
-		const held = [...pieces, ...tree.between(pieces)].flatMap(tree.under);
-		return held.filter((element) => !left.has(element));
-	};
+	const region = partRegions(input);
 	return plan.flatMap((part) => {
 		const own = (roots.get(part.name) ?? []).flatMap((id) => tree.byId.get(id) ?? []);
 		const like = new Set(own.map(elementRole).filter(Boolean));

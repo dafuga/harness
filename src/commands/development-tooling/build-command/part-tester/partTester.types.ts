@@ -22,7 +22,16 @@ export interface Viewport {
 export interface RowFailure {
 	/** The design element id of the row, the example prop of a swapped value, or a planned part's file. */
 	row: string;
-	check: 'example' | 'swap' | 'order' | 'beside' | 'slot' | 'render' | 'compose';
+	check:
+		| 'example'
+		| 'swap'
+		| 'order'
+		| 'beside'
+		| 'look'
+		| 'surface'
+		| 'slot'
+		| 'render'
+		| 'compose';
 	viewport: string;
 	expected: string;
 	seen: string;
@@ -62,6 +71,8 @@ export interface PartJudgeInput {
 	stem: string;
 	/** Library folder Chromium needs on hosts that lack its system libraries. */
 	libs?: string;
+	/** Why the build wrote no look facts beside the rows; every report then says so. */
+	look?: string;
 }
 
 export type PartProps = Record<string, unknown>;
@@ -95,6 +106,8 @@ export interface PartLook {
 	/** Where to save the picture; the whole page for sections and pages, else the part alone. */
 	shot: string;
 	whole: boolean;
+	/** Texts that are no row whose look is asked: the ones the design strikes through. */
+	loose?: string[];
 }
 
 export interface PartPage {

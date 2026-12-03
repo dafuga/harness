@@ -7,9 +7,11 @@ import { promisify } from 'node:util';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
+import { withLooks } from './buildPartLooks';
 import { buildPartRows } from './buildPartRows';
 import { withUnshownUses } from './buildPartUses';
 import { partStem } from './buildTaskInput';
+import { readDesignLooks } from './designLook';
 import { commitPaths } from './landBuiltParts';
 import { partReportSummary } from './part-tester/partReport';
 import { partTesterEntry, partTesterFolder, partTesterHash } from './part-tester/partTesterHash';
@@ -37,8 +39,9 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
 }
 
 /**
- * Before the first task: read every part's rows from the plan by script, commit them beside the
- * plan and hash them with the tester. A plan without a design tree gets no judge.
+ * Before the first task: read every part's rows from the plan by script, and how the approved
+ * artboard draws them, commit them beside the plan and hash them with the tester. A plan without
+ * a design tree gets no judge.
  */
 export async function fixBuildJudge(
 	root: string,
@@ -52,7 +55,11 @@ export async function fixBuildJudge(
 	if (!crops || !tree) return undefined;
 	const { main, shared, data } = plan;
 	const read = { main, shared, data, visual: crops.visual, elements: tree };
-	const fixed = withUnshownUses(buildPartRows(read), read);
+	const base = withUnshownUses(buildPartRows(read), read);
+	// The plan holds rectangles only: how each element looks is read again from the artboard.
+	const design = await readDesignLooks(root, plan.name, tree);
+	const fixed =
+		'looks' in design ? withLooks(base, read, design.looks) : { ...base, look: design.reason };
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	await commitPaths(new GitAdapter(root), `chore: fix the part rows of ${plan.name}`, [rows]);

@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import type { PartLookSight, SeenLook } from './partLook.types';
+
 /** Left, top, right and bottom edges in page pixels. */
 export type Edges = [number, number, number, number];
 
@@ -15,6 +17,8 @@ export interface SeenControl {
 	name: string;
 	hidden: string;
 	edges: Edges | null;
+	/** The control itself: only inside the page, never part of an answer. */
+	el?: Element;
 }
 
 /** What the page shows for one wanted text or control. */
@@ -24,6 +28,8 @@ export interface Sighting {
 	edges: Edges | null;
 	/** How many times the page shows it: order is judged only for what is shown once. */
 	count: number;
+	/** How it looks, for the checks against the approved artboard. */
+	look?: SeenLook;
 }
 
 export interface WantedRow {
@@ -33,7 +39,7 @@ export interface WantedRow {
 }
 
 /** The page's answer for a list of rows and a list of loose values. */
-export interface PageSight {
+export interface PageSight extends Partial<PartLookSight> {
 	rows: Sighting[];
 	/** Per value: 'text' when shown as text, 'name' when it names a control, '' when neither. */
 	values: string[];
@@ -41,4 +47,6 @@ export interface PageSight {
 	built: Edges | null;
 	/** Every text of the part a person can see, in page order. */
 	texts: string[];
+	/** Per loose text: whether it is struck through, or null unless the part shows it exactly once. */
+	struck?: (boolean | null)[];
 }

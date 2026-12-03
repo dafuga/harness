@@ -58,7 +58,8 @@ async function verdict(
 	await rm(file, { force: true });
 	const kind = (values.kind ?? 'component') as BuildPartKind;
 	const props = values.props && JSON.parse(await readFile(values.props, 'utf8'));
-	const report = await judged({ repo, kind, target, rows, props, out, stem }, libs);
+	const look = fixed.look;
+	const report = await judged({ repo, kind, target, rows, props, out, stem, look }, libs);
 	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
 	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
 	report.failures.push(...composeFailures(source, target, usedFiles(values.uses)));

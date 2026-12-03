@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { lookBrief } from './buildLookBrief';
 import type { ContractRow, PartRows } from './buildPartRows.types';
 import { slotBrief } from './buildSlotBrief';
 import { showsNoText } from './part-tester/partOwnText';
@@ -52,7 +53,7 @@ export function buildTaskBrief(
 		...(rows ? slotBrief(build, rows) : []),
 		page ? `Data it shows:\n${list(plan.data)}` : propsRule,
 		'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.',
-		...(rows ? rowsBrief(part, rows) : []),
+		...(rows ? [...rowsBrief(part, rows), ...lookBrief(rows)] : []),
 		page
 			? `Write ${part.test}: render it with svelte/server and assert its visible text.`
 			: `Write ${part.test}: render it with svelte/server with two different sets of props and assert the visible text of each.`,

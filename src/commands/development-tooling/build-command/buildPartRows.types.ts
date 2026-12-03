@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { PlanPart } from './buildTask.types';
+import type { LookBorder, LookFill } from './part-tester/partLook.types';
 
 export interface DesignBox {
 	x: number;
@@ -38,6 +39,44 @@ export interface ContractRow {
 	box: DesignBox;
 	/** Names of the plan's data rows that cite this element. */
 	data?: string[];
+	/** How the approved artboard draws it; absent when the artboard could not be read again. */
+	look?: RowLook;
+}
+
+/** How the artboard draws one row: a text struck through or not, a control's border and fill. */
+export interface RowLook {
+	struck?: boolean;
+	border?: LookBorder;
+	/** Left out when the background is neither a strong colour nor clearly none. */
+	fill?: LookFill;
+}
+
+/** A text the crop shows struck through that is no row: drawn between the crop's pieces. */
+export interface StruckText {
+	id: string;
+	value: string;
+}
+
+/** A strong colour the crop paints: one design element for each family of hues. */
+export interface PartPaint {
+	id: string;
+	hue: number;
+	box: DesignBox;
+}
+
+/** A box the design draws around several of the part's rows. */
+export interface PartSurface {
+	id: string;
+	box: DesignBox;
+	/** The design elements of the rows inside it. */
+	rows: string[];
+}
+
+/** One part's look facts, read from the approved artboard at the contract stage. */
+export interface PartLookFacts {
+	struck?: StruckText[];
+	paints?: PartPaint[];
+	surfaces?: PartSurface[];
 }
 
 /** A place a part leaves open: the design draws another part there, between its crop's pieces. */
@@ -72,7 +111,7 @@ export interface PartFields {
 	passes?: PartPass[];
 }
 
-export interface PartRows extends PartFields {
+export interface PartRows extends PartFields, PartLookFacts {
 	part: string;
 	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
 	box?: DesignBox;
@@ -90,6 +129,8 @@ export interface SlotPlace {
 export interface BuildRows {
 	parts: PartRows[];
 	page: PlanPart[];
+	/** Why no look facts were written: no part is judged on its look, and each report says so. */
+	look?: string;
 }
 
 export interface PartRowsInput {

@@ -12,21 +12,21 @@ export async function openPartPage(script: string, libs?: string): Promise<PartP
 	>;
 	const browser = await chromium.launch({ env });
 	return {
-		async look({ html, viewport, rows, values, shot, whole }: PartLook): Promise<PageSight> {
+		async look({ html, viewport, rows, values, shot, whole, loose }: PartLook): Promise<PageSight> {
 			const context = await browser.newContext({ viewport });
 			try {
 				const page = await context.newPage();
 				await page.setContent(html, { waitUntil: 'load' });
 				await page.addScriptTag({ content: script });
 				const sight = await page.evaluate(
-					([name, wanted, loose]) =>
+					([name, wanted, given, texts]) =>
 						(
 							globalThis as unknown as Record<
 								string,
-								{ sightPage(rows: WantedRow[], values: string[]): PageSight }
+								{ sightPage(rows: WantedRow[], values: string[], loose: string[]): PageSight }
 							>
-						)[name].sightPage(wanted, loose),
-					[partSightGlobal, rows, values] as const
+						)[name].sightPage(wanted, given, texts),
+					[partSightGlobal, rows, values, loose ?? []] as const
 				);
 				const picture = whole
 					? page.screenshot({ path: shot, fullPage: true })

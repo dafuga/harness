@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { controlLook, designLooks, partLook, textLook } from './partLook';
 import {
 	boxesHidden,
 	clippedEdges,
@@ -62,17 +63,29 @@ export function seenControls(root: Element): SeenControl[] {
 			role,
 			name: controlName(el),
 			hidden: inert || (shown < 0 ? hidden[0] : ''),
-			edges: clippedEdges([face.getBoundingClientRect()], face)
+			edges: clippedEdges([face.getBoundingClientRect()], face),
+			el
 		});
 	}
 	return found;
 }
 
+const wantedRole = (row: WantedRow) => (row.role === 'link' ? 'button' : (row.role ?? ''));
+
+/** The controls that meet a wanted row: its role, a name that carries its name, and reachable. */
+const metBy = (controls: SeenControl[], row: WantedRow) =>
+	controls.filter(
+		(control) =>
+			valuePattern(row.value).test(control.name) &&
+			control.role === wantedRole(row) &&
+			!control.hidden
+	);
+
 /** A wanted control: one with its role whose name carries the wanted name, and reachable. */
 export function sightControl(controls: SeenControl[], row: WantedRow): Sighting {
-	const role = row.role === 'link' ? 'button' : (row.role ?? '');
+	const role = wantedRole(row);
 	const named = controls.filter((control) => valuePattern(row.value).test(control.name));
-	const matches = named.filter((control) => control.role === role && !control.hidden);
+	const matches = metBy(controls, row);
 	const count = matches.length;
 	if (count) return { ok: true, seen: 'found', edges: matches[0].edges, count };
 	const near = named.find((control) => control.role === role) ?? named[0];
@@ -87,7 +100,7 @@ export function sightControl(controls: SeenControl[], row: WantedRow): Sighting 
 }
 
 /** One look at the page: each wanted row, each loose value, and the box of what was rendered. */
-export function sightPage(rows: WantedRow[], values: string[]): PageSight {
+export function sightPage(rows: WantedRow[], values: string[], loose: string[] = []): PageSight {
 	const root = document.querySelector('#part') ?? document.body;
 	const texts = seenTexts(root);
 	const controls = seenControls(root);
@@ -95,16 +108,23 @@ export function sightPage(rows: WantedRow[], values: string[]): PageSight {
 	const reachable = controls.filter((control) => !control.hidden);
 	const boxes = [...root.children].map((child) => child.getBoundingClientRect());
 	return {
-		rows: rows.map((row) =>
-			row.kind === 'text' ? sightText(texts, row.value) : sightControl(controls, row)
-		),
+		rows: rows.map((row) => {
+			if (row.kind === 'text') return { ...sightText(texts, row.value), ...textLook(root, row) };
+			const el = metBy(controls, row)[0]?.el;
+			return { ...sightControl(controls, row), ...(el ? { look: controlLook(el, root) } : {}) };
+		}),
 		values: values.map((value) => {
 			if (findText(shown, value)) return 'text';
 			return reachable.some((control) => valuePattern(value).test(control.name)) ? 'name' : '';
 		}),
 		built: clippedEdges(boxes, document.documentElement),
-		texts: shown.map((entry) => entry.text)
+		texts: shown.map((entry) => entry.text),
+		struck: loose.map((value) => {
+			const once = sightText(texts, value).count === 1;
+			return (once && textLook(root, { value }).look?.struck) ?? null;
+		}),
+		...partLook(root)
 	};
 }
 
-export { seenTexts, sightText, textHidden };
+export { designLooks, seenTexts, sightText, textHidden };
