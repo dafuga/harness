@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { join } from 'node:path';
 import type { ChangeVerdict } from './buildChange.types';
-import type { BuildPart, PublishedPlan, TaskBuild } from './buildTask.types';
+import type { BuildPart, TaskBuild } from './buildTask.types';
 import type { TaskRun } from './buildTaskRun.types';
 
 /** The file an edit task's check runs, in the task's working folder at the worker's files. */
@@ -41,6 +41,21 @@ export async function changeReport(run: TaskRun, part: BuildPart) {
 	return verdict;
 }
 
-/** A shared edit that breaks a user is not retried and no user is edited: the plan must change. */
-export const compatDetail = (plan: PublishedPlan, part: BuildPart, verdict: ChangeVerdict) =>
-	`compat: ${verdict.detail}. The shared ${part.component} cannot change this way while its users stay as they are: plan a new variant (harness plan page ${plan.name}).`;
+/** The edit broke a user of the shared unit, by its props or by a user's test. */
+export const brokeUser = (verdict?: ChangeVerdict): verdict is ChangeVerdict =>
+	verdict?.cause === 'compat';
+
+/** What the change check said, for the tester row of an edit that failed another way. */
+export const changeWords = (verdict?: ChangeVerdict) =>
+	verdict ? `; change check: ${verdict.detail}` : '';
+
+/**
+ * A shared edit that breaks a user is not retried and no user is edited: the part fails with
+ * cause compat, the build stops after this wave and the plan must name a variant.
+ */
+export function compatStop(run: TaskRun, part: BuildPart, verdict: ChangeVerdict) {
+	run.stopped = true;
+	const detail = `compat: ${verdict.detail}. The shared ${part.component} cannot change this way while its users stay as they are: plan a new variant (harness plan page ${run.plan.name}).`;
+	const row = { stage: 'tester' as const, actor: 'harness change check', detail, costUsd: 0 };
+	return run.record(part, { ...row, result: 'fail', cause: 'compat' }, run.ports.now());
+}
