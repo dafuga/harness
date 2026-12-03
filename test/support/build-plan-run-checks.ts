@@ -38,6 +38,7 @@ export async function checkRetry(root: string, env: Record<string, string>) {
 		await readFile(join(root, run.imageFolder, 'step-vision-check-0-0-1.json'), 'utf8')
 	);
 	expect(review.inputs.prompt).toContain("reading the part's own name belongs to the part");
+	await checkSavedArtboardRender(root, run);
 	const failed = JSON.parse(
 		await readFile(join(root, run.imageFolder, 'step-shared-1.json'), 'utf8')
 	);
@@ -92,4 +93,24 @@ export async function watchSynchronousCommands(root: string) {
 export async function checkNoSynchronousCommands(root: string) {
 	const log = await readFile(join(root, 'fixture-bin', 'synchronous-commands.log'), 'utf8');
 	expect([...new Set(log.trim().split('\n'))]).toEqual(['true']);
+}
+
+/** The plan saves the exact rendered primary artboard HTML and viewport metadata for the part tester. */
+async function checkSavedArtboardRender(
+	root: string,
+	run: { imageFolder: string; generation: { artboard: string; artboardBlob: string } }
+) {
+	const meta = JSON.parse(
+		await readFile(join(root, run.imageFolder, 'artboard-render.json'), 'utf8')
+	);
+	expect(meta).toMatchObject({
+		html: 'artboard-0.html',
+		image: 'artboard-0.png',
+		sourcePath: run.generation.artboard,
+		blob: run.generation.artboardBlob,
+		viewport: { width: 400, height: 484 },
+		elementIdScheme: 'body-document-order'
+	});
+	const savedHtml = await readFile(join(root, run.imageFolder, 'artboard-0.html'), 'utf8');
+	expect(savedHtml).toContain('Inbox');
 }
