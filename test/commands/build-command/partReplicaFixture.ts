@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { realPlanFiles, realPlanFolder } from './partTesterFixture';
+import { holdCrops, realPlanFiles, realPlanFolder } from './partTesterFixture';
 
 const page = 'HubListDetailPage';
 const artboard = 'designs/lists/ListDesktop.html';
@@ -41,6 +41,7 @@ export function replicaArtboard(elements = drawnElements()) {
  * Approve a stand-in for the real list design in a fixture workspace, so the contract stage can
  * read a look for the real plan on any computer: boxes hold no text, so no font moves them. The
  * plan's loose text runs (t ids) are left out of its tree: only a font could draw them in place.
+ * Every part of the plan gets a picture in the plan folder, as a plan run leaves one.
  */
 export function approveRealReplica(root: string) {
 	const git = (...args: string[]) => String(execFileSync('git', args, { cwd: root })).trim();
@@ -56,4 +57,6 @@ export function approveRealReplica(root: string) {
 	mkdirSync(join(root, 'designs/pages'), { recursive: true });
 	writeFileSync(join(root, `designs/pages/${page}.json`), JSON.stringify(approved));
 	writeFileSync(join(root, realPlanFolder, 'elements.json'), JSON.stringify(drawnElements()));
+	const { run } = realPlanFiles();
+	holdCrops(root, [...run.main, ...run.shared]);
 }

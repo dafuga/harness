@@ -7,8 +7,7 @@ import { promisify } from 'node:util';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
-import { missingTokenBlock } from './buildColourTokens';
-import { unreadLookBlock } from './buildLookGate';
+import { contractBlock } from './buildLookGate';
 import { partFactFiles } from './buildPartFacts';
 import { withCrops } from './buildPartCrops';
 import { withDesignLooks } from './buildPartLooks';
@@ -17,6 +16,7 @@ import { withUnshownUses } from './buildPartUses';
 import { partStem } from './buildTaskInput';
 import { readDesignLooks } from './designLook';
 import { readPhoneDesign, withPhone } from './designPhone';
+import { artboardPicture } from './designRender';
 import { readDesignViewport } from './designViewport';
 import { commitPaths } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
@@ -53,7 +53,11 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
  * fixed or a worker is paid: a part without its look can never pass. A MOCK rehearsal stops at
  * the same place, then keeps each part's own test as its check, for its worker writes no part.
  * So does a colour the design draws that no token of the app's theme has (`target` names the
- * project whose theme it is): a worker cannot match it without a literal colour.
+ * project whose theme it is): a worker cannot match it without a literal colour. And so does a
+ * part without its design picture: nothing could prove it. The gates run in the order of what
+ * each needs: the look first (nothing else is known without it), then the colours (named from
+ * the styles that were read), then the pictures (a file each). The rows carry the record of
+ * what was read; the tester passes no part of rows without it.
  */
 export async function fixBuildJudge(
 	root: string,
@@ -73,14 +77,18 @@ export async function fixBuildJudge(
 	const design = await readDesignLooks(root, plan.name, tree, plan.folder);
 	// Each colour is named as the app theme's token of that value: a worker writes no literal.
 	const tokens = 'tokens' in design ? design.tokens : undefined;
-	const looked = await withThemeColours(withDesignLooks(base, read, design), root, target, tokens);
-	const block = unreadLookBlock(looked, plan.name) ?? missingTokenBlock(looked, plan.name);
-	if (block) throw new ExpectedCliError(block);
-	if (mockTaskRunner([], env)) return undefined;
-	// The page has no crop: at the phone size it is the phone artboard, read whole; each
-	// section is its share of that artboard and is judged on it before the page.
+	const named = await withThemeColours(withDesignLooks(base, read, design), root, target, tokens);
+	// The page has no crop of its own: it is held against the whole artboard where its rows lie.
 	const cropped = new Set(crops.visual.filter((crop) => crop.elementIds.length).map((c) => c.name));
 	const pages = main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
+	// Each part is held against its design picture, or marked with why it has none.
+	const held = (image: string) => existsSync(join(root, plan.folder, image));
+	const looked = withCrops(named, await picturedParts(root, plan, pages), held, tree);
+	const block = contractBlock(looked, plan.name);
+	if (block) throw new ExpectedCliError(block);
+	if (mockTaskRunner([], env)) return undefined;
+	// At the phone size the page is the phone artboard, read whole; each section is its share
+	// of that artboard and is judged on it before the page.
 	const phoned = withPhone(
 		looked,
 		pages.map((part) => part.name),
@@ -88,10 +96,7 @@ export async function fixBuildJudge(
 		main.filter((part) => !pages.includes(part))
 	);
 	// A built part is pictured in a page of the size the plan measured the design at.
-	const sized = { ...phoned, viewport: await readDesignViewport(root, plan) };
-	// And held against its design crop, when the plan folder holds that picture.
-	const held = (image: string) => existsSync(join(root, plan.folder, image));
-	const fixed = withCrops(sized, [...main, ...shared], held, tree);
+	const fixed = { ...phoned, viewport: await readDesignViewport(root, plan) };
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	// The same facts in the words of a brief: a brief too long for the task queue names its file.
@@ -105,6 +110,14 @@ export async function fixBuildJudge(
 	const libs = env.LD_LIBRARY_PATH;
 	await testerStarts(root, env, libs);
 	return { rows, hash: await partTesterHash(root, rows), out, ...(libs ? { libs } : {}) };
+}
+
+/** The planned parts with the picture each is held against: a page without one, the whole artboard's. */
+async function picturedParts(root: string, plan: PublishedPlan, pages: PublishedPlan['main']) {
+	const whole = await artboardPicture(root, plan.folder);
+	return [...plan.main, ...plan.shared].map((part) =>
+		pages.includes(part) && !part.image ? { ...part, image: whole } : part
+	);
 }
 
 /**

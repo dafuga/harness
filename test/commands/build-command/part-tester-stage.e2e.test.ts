@@ -102,9 +102,15 @@ describe('the tester stage of a part, on the real Item row of build 9b01f29ba', 
 		expect(output.get('hub.ItemRow')).not.toContain('text "New" visible');
 	});
 
-	test('passes a row that shows the same rows and takes them from its props', () => {
-		expect(output.get('hub.ShownItemRow')).toContain('PART TESTER PASS: Shown item row (5 rows)');
-		expect(tester('Shown item row')).toEqual(['pass']);
+	test('refuses the row that shows the same rows on its picture alone: a dot proves no part', () => {
+		// The stand-in design holds a dot for each crop. Every row and every prop of this row is
+		// right, and still it cannot pass: its picture matches no design, and that is all it is told.
+		const said = output.get('hub.ShownItemRow')!;
+		expect(said).toContain('PART TESTER FAIL: Shown item row (');
+		const checks = [...said.matchAll(/^- \S+ \[(\w+) /gm)].map(([, check]) => check);
+		expect(checks.length).toBeGreaterThan(0);
+		expect(new Set(checks)).toEqual(new Set(['picture']));
+		expect(tester('Shown item row')).toEqual(['fail', 'fail']);
 	});
 
 	test('the receipt names the fixed rows and the hash of rows and tester', () => {

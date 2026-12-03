@@ -6,6 +6,7 @@ import type { SavedRender } from './designLook.types';
 
 const record = z.object({
 	html: z.string().regex(/^[\w.-]+\.html$/),
+	blob: z.string().min(7),
 	viewport: z.object({ width: z.number().int().positive(), height: z.number().int().positive() })
 });
 
@@ -29,10 +30,28 @@ export async function savedPlanRender(
 	try {
 		parsed = record.parse(JSON.parse(text));
 	} catch {
-		throw refuse(`${planRenderFile} does not name its markup and viewport.`);
+		throw refuse(`${planRenderFile} does not name its markup, blob and viewport.`);
 	}
 	const html = await readFile(join(root, folder, parsed.html), 'utf8').catch(() => {
 		throw refuse(`${parsed.html} is not in the plan's run folder.`);
 	});
-	return { html, viewport: parsed.viewport };
+	return { html, blob: parsed.blob, viewport: parsed.viewport };
+}
+
+/**
+ * The picture of the whole artboard a plan run keeps: the one its render record names, else
+ * `artboard-0.png`. A page the plan gives no image of its own is held against it.
+ */
+export async function artboardPicture(root: string, folder: string): Promise<string> {
+	const text = await readFile(join(root, folder, planRenderFile), 'utf8').catch(() => '{}');
+	const named = z.object({ image: z.string().regex(/^[\w.-]+\.png$/) }).safeParse(safeJson(text));
+	return named.success ? named.data.image : 'artboard-0.png';
+}
+
+function safeJson(text: string): unknown {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
 }

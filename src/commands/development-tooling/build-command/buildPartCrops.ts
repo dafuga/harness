@@ -62,6 +62,7 @@ export function noCropBlock(rows: Pick<BuildRows, 'parts'>, page: string): strin
 	if (!bare.length) return undefined;
 	const names = bare.slice(0, shownParts).map((part) => part.part);
 	const more = bare.length > shownParts ? `, and ${bare.length - shownParts} more` : '';
-	const why = bare[0].unpictured ?? 'the plan folder holds no design picture';
+	const said = [...new Set(bare.flatMap((part) => part.unpictured ?? []))];
+	const why = said.join('; ') || 'the plan folder holds no design picture';
 	return `There is no design picture to prove ${bare.length} of ${rows.parts.length} parts of ${page} against (${names.join(', ')}${more}): ${why}. These parts can never pass the shared tester, so no part work was started. Re-plan the page (harness plan page ${page}) and build again.`;
 }

@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { missingTokenBlock } from './buildColourTokens';
+import { noCropBlock } from './buildPartCrops';
 import { movedWords } from './buildPartLooks';
 import type { BuildRows } from './buildPartRows.types';
 
@@ -28,3 +30,10 @@ export function unreadLookBlock(
 		moved.length > 1 ? `, and ${moved.length - 1} more of the plan's elements moved` : '';
 	return `The design's look could not be read for ${unread.length} of ${rows.parts.length} parts of ${page} (${names.join(', ')}${more}): ${first}${also}. These parts cannot be judged against the design, so no part work was started. ${cure}`;
 }
+
+/**
+ * Pure: the one refusal of the contract stage, before rows are fixed or a worker is paid: a look
+ * that was not read, a colour no theme token has, or a part without its design picture.
+ */
+export const contractBlock = (rows: Pick<BuildRows, 'parts' | 'look' | 'moved'>, page: string) =>
+	unreadLookBlock(rows, page) ?? missingTokenBlock(rows, page) ?? noCropBlock(rows, page);

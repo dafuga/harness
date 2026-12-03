@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderedCropBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
 import { inspectPlanBoard } from '../../../src/commands/development-tooling/build-command/designPlanArtboard';
-import { realPlanFolder } from './partTesterFixture';
+import { readProof, realPlanFolder } from './partTesterFixture';
 
 /** The size the fixture artboard declares: not the 1440x900 a plan without a size is read at. */
 export const proofView = { width: 800, height: 600 };
@@ -78,7 +78,7 @@ export async function planProofBadge(root: string) {
 	const parts = [badge, { ...page, picture: 'artboard-0.png' }];
 	writeFileSync(
 		join(plan, 'part-rows.json'),
-		JSON.stringify({ parts, page: [], viewport: proofView })
+		JSON.stringify({ parts, page: [], viewport: proofView, read: readProof })
 	);
 	return box;
 }

@@ -56,7 +56,7 @@ describe('the design picture the build fixes for each part', () => {
 			{ ...parts[2], unpictured: 'the plan names no design crop for this part' }
 		]);
 		expect(noCropBlock(fixed, 'HubScheduledDialog')).toBe(
-			'There is no design picture to prove 2 of 3 parts of HubScheduledDialog against (Badge, Row): the plan folder does not hold shared-5.png. These parts can never pass the shared tester, so no part work was started. Re-plan the page (harness plan page HubScheduledDialog) and build again.'
+			'There is no design picture to prove 2 of 3 parts of HubScheduledDialog against (Badge, Row): the plan folder does not hold shared-5.png; the plan names no design crop for this part. These parts can never pass the shared tester, so no part work was started. Re-plan the page (harness plan page HubScheduledDialog) and build again.'
 		);
 	});
 

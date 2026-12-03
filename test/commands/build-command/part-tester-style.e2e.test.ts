@@ -104,4 +104,23 @@ describe('the style of a part against the approved artboard', () => {
 			failures: [['e95', 'look', painted, 'painted here: rgb(117,82,0)']]
 		});
 	}, 180_000);
+
+	test('rows that carry no record of what the contract stage read grant no pass', async () => {
+		// Build #1: rows without a look passed 12 of 14 parts. Rows made by hand or by an older
+		// build say nothing was read, so nothing was judged: not judged is a fail, never a pass.
+		fix('root');
+		const path = join(workspace.root, rows);
+		const unread = JSON.parse(readFileSync(path, 'utf8')) as { read?: object };
+		delete unread.read;
+		writeFileSync(path, JSON.stringify(unread));
+		const row = `packages/hub/src/components/${part[1]}`;
+		const expected =
+			"the design's look read by script for every design element of this part; when it was not, that is a plan/contract defect the worker cannot fix: re-plan the page";
+		const seen =
+			"the design's look could not be read for any element of this part: these rows carry no record that the contract stage read the approved design (rows made by hand or by an older build)";
+		expect(await judged('badge-unread')).toEqual({
+			exit: 1,
+			failures: [[row, 'look', expected, seen]]
+		});
+	}, 180_000);
 });
