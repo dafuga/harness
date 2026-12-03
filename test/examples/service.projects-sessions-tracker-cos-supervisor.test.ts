@@ -172,7 +172,8 @@ test('restarts by resuming the saved conversation', async () => {
 	expect(hostCommand(0)).toEqual(['tmux', 'kill-session', '-t', '=cos']);
 	const launch = hostCommand(1);
 	const create = ['new-session', '-d', '-s', 'cos', '-c', '/fake/dir', '-e', 'HOME=/fake/home'];
-	expect(launch.slice(0, -1)).toEqual(['tmux', '-u', ...create, '-x', '220', '-y', '50']);
+	const shell = ['/bin/sh', '-c']; // the login shell may be fish
+	expect(launch.slice(0, -1)).toEqual(['tmux', '-u', ...create, '-x', '220', '-y', '50', ...shell]);
 	expect(launch.at(-1)).toContain("'--resume' 'prev' 'R'");
 	expect(mocks.delay).toHaveBeenCalledWith(45_000, undefined, { signal });
 	const saved = { sessionId: 'prev', startedAt: NOW, mode: 'resume', failures: 1, retryAt: NOW };
