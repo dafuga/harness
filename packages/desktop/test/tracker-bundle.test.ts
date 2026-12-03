@@ -12,6 +12,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { installBundledTracker } from '../src/services/development-tooling/tracker-bundle/installBundledTracker';
+import { withNativeActivationLock } from '../src/services/development-tooling/tracker-bundle/nativeActivationLock';
 import { trackerBundleLayout } from '../src/services/development-tooling/tracker-bundle/trackerBundleLayout';
 import {
 	existingAgent,
@@ -44,6 +45,13 @@ darwin(
 	async () => {
 		const { app, home, layout } = fixture();
 		writeTrackerConfig(home, 'spoke');
+		const lockInode = await withNativeActivationLock(layout.lock, async () => {
+			const inode = lstatSync(layout.lock).ino;
+			const contender = await withNativeActivationLock(layout.lock, async () => 'entered');
+			expect(contender).toBeNull();
+			return inode;
+		});
+		expect(lstatSync(layout.lock).ino).toBe(lockInode);
 		const launchd = fakeLaunchd();
 		const outcome = await installBundledTracker({ app, revision, home, host: launchd.host });
 		expect(outcome.status).toBe('installed');
