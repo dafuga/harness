@@ -123,7 +123,7 @@ test(
 			await checkAutomaticRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 20,
+				pictures: 22,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
@@ -173,7 +173,7 @@ function checkSharedBookkeeping(
 	// A user that names no listed part falls back to the page itself.
 	const page = 'ExamplePage';
 	const users = ['Message actions', 'Message actions', page, 'Message actions'];
-	users.push(...Array<string>(5).fill(page), 'First panel', page, page, page);
+	users.push(...Array<string>(5).fill(page), 'First panel', ...Array<string>(5).fill(page));
 	expect(shared.map((s) => s.usedBy.join())).toEqual(users);
 }
 

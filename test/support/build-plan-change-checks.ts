@@ -83,7 +83,7 @@ async function checkSavedPlan(folder: string) {
 		/Shared unit changes[\s\S]*OtherPage \(test\/routes\/other-page\.test\.ts\)/
 	);
 	const saved = JSON.parse(await readFile(join(folder, 'check.json'), 'utf8'));
-	expect(saved.change).toEqual({ keep: 3, adapt: 3, new: 13, replace: 2, sharedAdapt: 1 });
+	expect(saved.change).toEqual({ keep: 3, adapt: 3, new: 15, replace: 2, sharedAdapt: 1 });
 }
 /** A shared unit whose library sheet changed is adapted only in an additive way, with every user listed. */
 function checkSharedAdapt(row: ChangeRow) {

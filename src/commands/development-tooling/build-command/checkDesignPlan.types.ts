@@ -12,6 +12,9 @@ export type Visual = {
 	name: string;
 	image: string;
 	sha256: string;
+	/** The rendered elements the crop was cut from, and whether each was cut on its own. */
+	elementIds?: string[];
+	separate?: boolean;
 	verdict: string;
 	model: string;
 	reason: string;
