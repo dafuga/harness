@@ -71,6 +71,7 @@ test('checkNoPlaceholders refuses a slot the drawing shows unless the inventory 
 test('checkExamples refuses fixture prefixes, placeholder names, repeated timestamps and filler hashes', () => {
 	const realistic = [
 		item('Atlas Sync'),
+		item('Pick a name for the Birch beta'),
 		item('updated 12 min ago'),
 		item('updated 1 h ago'),
 		item('updated 3 h ago'),
@@ -78,6 +79,10 @@ test('checkExamples refuses fixture prefixes, placeholder names, repeated timest
 		item('Daniel')
 	];
 	expect(() => checkExamples(realistic)).not.toThrow();
+	expect(() => checkExamples([item('Alpha'), item('Beta')])).toThrow(
+		/fixture content.*"Alpha".*"Beta"/
+	);
+	expect(() => checkExamples([item('Project Beta')])).toThrow(/fixture content.*"Project Beta"/);
 	expect(() =>
 		checkExamples([
 			item('synthetic-sync'),
@@ -104,10 +109,18 @@ test('checkNoPlaceholders refuses fixture content in artboards while allowing re
 	expect(() =>
 		checkNoPlaceholders(
 			'desktop',
-			page('<p>Atlas Sync</p><p>12 min ago</p><p>1 h ago</p><p>3 h ago</p><p>8f3c21a</p>'),
-			['Atlas Sync']
+			page(
+				'<p>Atlas Sync</p><p>Pick a name for the Birch beta</p><p>12 min ago</p><p>1 h ago</p><p>3 h ago</p><p>8f3c21a</p>'
+			),
+			['Atlas Sync', 'Pick a name for the Birch beta']
 		)
 	).not.toThrow();
+	expect(() =>
+		checkNoPlaceholders('desktop', page('<p>Alpha activity</p><p>Beta</p>'), [
+			'Alpha activity',
+			'Beta'
+		])
+	).toThrow(/fixture content.*"Alpha".*"Beta"/);
 	expect(() =>
 		checkNoPlaceholders(
 			'desktop',

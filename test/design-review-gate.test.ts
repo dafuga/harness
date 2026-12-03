@@ -187,13 +187,16 @@ test(
 			expect(result.attempts[2].reason).toContain('fixture content');
 			const inv = await readStep(root, result.run, 'step-content-1.json');
 			expect(inv.inputs.prompt).toContain('synthetic-');
+			expect(inv.inputs.prompt).toContain('Alpha');
 			const revDesk = await readStep(root, result.run, 'step-review-desktop-1.json');
 			expect(revDesk.inputs.prompt).toContain('- no-fixture-content:');
+			expect(revDesk.inputs.prompt).toContain('Alpha');
 			const desktop = await readFile(
 				join(root, 'designs/fixture-content-page/Desktop.html'),
 				'utf8'
 			);
 			expect(desktop).not.toContain('synthetic-');
+			expect(desktop).not.toContain('Alpha');
 			expect(desktop).not.toContain('aaaaaa');
 			expect(desktop).not.toContain('20 Nov, 10:00');
 		}),

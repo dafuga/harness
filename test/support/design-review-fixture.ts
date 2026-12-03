@@ -29,7 +29,7 @@ process.exit(0);
 }
 if(listing&&prompt.includes('FixtureContentPage')){
 const clean=prompt.includes('Correct the measured validation failure');
-const list=clean?['Atlas Sync','updated 12 min ago','updated 1 h ago','updated 3 h ago','8f3c21a','Raise limit']:['synthetic-sync','example-repo','test-runner','Ada Example','aaaaaa','updated 20 Nov, 10:00','updated 20 Nov, 10:00','updated 20 Nov, 10:00'];
+const list=clean?['Atlas Sync','updated 12 min ago','updated 1 h ago','updated 3 h ago','8f3c21a','Raise limit']:['synthetic-sync','example-repo','test-runner','Alpha','Beta','Ada Example','aaaaaa','updated 20 Nov, 10:00','updated 20 Nov, 10:00','updated 20 Nov, 10:00'];
 answer({purpose:'Shows active projects and recent updates.',items:list.map((text,i)=>({kind:i===list.length-1?'action':i?'text':'heading',text}))});
 process.exit(0);
 }
