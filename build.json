@@ -2754,7 +2754,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.4230513,
+  "costUsd": 0.52980002,
   "inventoryMinutes": 0.03735193471666667,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-WL11T6",
@@ -3101,10 +3101,19 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.018486445833333226
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed b31a5d9bd2d844e223b3ba9800a34be7788216ed",
+            "result": "pass",
+            "costUsd": 0.10674872000000002,
+            "minutes": 12.949108329849999
           }
         ],
         "module": "hub.component.shared-primitives-reminder-list",
-        "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869"
+        "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869",
+        "checkpoint": "b31a5d9bd2d844e223b3ba9800a34be7788216ed"
       },
       {
         "name": "Page title",
