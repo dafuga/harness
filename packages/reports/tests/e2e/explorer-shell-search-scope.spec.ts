@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '../../../../test/support/browserTest';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { sha, shellBranch, shellMount } from './support/shellData';
+import { sha, shellBranch, shellHref, shellMount } from './support/shellData';
 import {
 	buildShellFixture,
 	openShellPage,
@@ -51,19 +51,20 @@ test('while the host still holds the tip, a selected commit offers none of its r
 	page
 }, info) => {
 	await page.setViewportSize({ width: 1440, height: 1000 });
-	await opened(page, info, 'shell-search-commit-change', { __searchLag: 900 });
+	await opened(page, info, 'shell-search-commit-change', { __holdSearch: true });
 	await field(page).fill('order');
 	await expect(options(page)).toHaveCount(6);
 	await page.evaluate(
-		(to) => {
-			history.pushState(to, '', '');
+		(url) => {
+			history.pushState(null, '', url);
 			dispatchEvent(new PopStateEvent('popstate'));
 		},
-		{ branch: shellBranch, commit: sha(3), category: 'functions' }
+		shellHref({ branch: shellBranch, commit: sha(3), category: 'functions' })
 	);
 	await expect(options(page)).toHaveCount(0);
 	await expect(page.getByText('Loading entities…').first()).toBeVisible();
 	await remember(page, info, 'shell-search-commit-loading');
+	await page.evaluate(() => dispatchEvent(new Event('fixture:search-ready')));
 	await expect(options(page)).toHaveText([
 		/Page.*Orders/,
 		/Component.*Order list/,
