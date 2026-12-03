@@ -59,20 +59,21 @@ function pill(items: Measured, index: number) {
 	const single = inside.length + runs === 1 && inside.every((item) => !item.mixed && !item.painted);
 	return shown && painted && single && box.bottom - box.top <= 64;
 }
-/** A box filling its parent to within a border's width takes the parent's box, so the border is cut with it. */
-function framed(items: Measured, index: number): Edges {
-	let box = items[index].box;
-	for (let up = items[index].parent; up >= 0 && items[up].shown; up = items[up].parent) {
-		const outer = items[up].box;
+/** A box filling its parent to within a border's width is cut as that parent, so the border comes with it. */
+function framed(items: Measured, index: number): number {
+	let at = index;
+	for (let up = items[at].parent; up >= 0 && items[up].shown; up = items[up].parent) {
+		const outer = items[up].box,
+			box = items[at].box;
 		const gaps = [box.left - outer.left, box.top - outer.top];
 		gaps.push(outer.right - box.right, outer.bottom - box.bottom);
 		if (gaps.some((gap) => gap < 0 || gap > 2)) break;
-		box = outer;
+		at = up;
 	}
-	return box;
+	return at;
 }
-/** The box an element is cut as: the pill it is the label of, then any frame that box fills. */
-function cutBox(items: Measured, index: number): Edges {
+/** The element whose box one is cut as: the pill it is the label of, then any frame that box fills. */
+function cutFrom(items: Measured, index: number): number {
 	const up = items[index].parent;
 	const label = up >= 0 && !items[index].wordless && pill(items, up);
 	return framed(items, label ? up : index);
@@ -87,14 +88,15 @@ export async function renderedCropBoxes(page: Page) {
 		rows.push({ ...row, size: size.join('x'), rect });
 	};
 	for (const [i, { shown, tag, role, label, loose, ...item }] of items.entries()) {
-		const rect = clip(cutBox(items, i));
+		const cut = items[cutFrom(items, i)];
+		const rect = clip(cut.box);
 		if (!shown || !rect) continue;
 		const id = 'e' + (i + 1);
 		ids.set(i, id);
 		let up = item.parent;
 		while (up >= 0 && !ids.has(up)) up = items[up].parent;
 		const text = clean(loose.map((l) => l.text).join(' '));
-		const row = { id, parent: ids.get(up) ?? '-', tag, role, label, text, painted: item.painted };
+		const row = { id, parent: ids.get(up) ?? '-', tag, role, label, text, painted: cut.painted };
 		add(row, rect);
 		// Text sharing its element with child elements can be selected without them.
 		const runs = loose

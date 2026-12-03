@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
-import { elementBoxes } from './designCropCandidates';
+import { elementBoxes, rectUnion } from './designCropCandidates';
 import type { CropRect, Elements } from './designCropCandidates.types';
 import type { Row } from './reviewDesignCrops.types';
 export const cropProblem = z.enum(['none', 'empty', 'clipped', 'unrelated', 'extra']);
@@ -54,8 +54,14 @@ export function wrapperFault(
 ) {
 	const pick = ids.length === 1 ? elements.find((e) => e.id === ids[0]) : undefined;
 	if (!pick || pick.painted || !row.file.startsWith('shared-')) return undefined;
-	const held = sections.filter((s) => s.boxes.every((b) => cropInside(b, pick.rect)));
-	if (held.length < 2) return undefined;
+	const areas = sections.map((s) => ({ name: s.name, box: rectUnion(s.boxes) }));
+	const within = (a: CropRect, b: CropRect) => cropInside(a, b) && !cropInside(b, a);
+	// A pick that is a section itself is no wrapper, and pieces lying inside a section are not page regions.
+	if (areas.some((a) => cropInside(a.box, pick.rect) && cropInside(pick.rect, a.box)))
+		return undefined;
+	const regions = areas.filter((a) => !areas.some((other) => within(a.box, other.box)));
+	const held = regions.filter((a) => cropInside(a.box, pick.rect));
+	if (new Set(held.map((a) => JSON.stringify(a.box))).size < 2) return undefined;
 	const names = held.map((s) => s.name).join(', ');
 	return (
 		row.name + ' holds whole sections: ' + names + '. Select one component, not their wrapper.'
