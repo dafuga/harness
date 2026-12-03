@@ -125,11 +125,15 @@ function assertPlainSetupImports() {
 }
 
 test('capture readiness runs under the server-free shell config', async () => {
-	const path = 'packages/reports/tests/e2e/explorer-shell-capture-readiness.spec.ts';
-	expect(existsSync(path)).toBe(true);
-	expect(planned(path)[0].command).toBe(
-		'bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts tests/e2e/explorer-shell-capture-readiness.spec.ts'
+	const root = 'packages/reports/tests/e2e';
+	const specs = readdirSync(root, { recursive: true }).filter((path) =>
+		/(^|\/)explorer-shell[^/]*\.spec\.ts$/.test(path)
 	);
+	expect(specs).toContain('explorer-shell-component-catalog.spec.ts');
+	for (const spec of specs)
+		expect(planned(`${root}/${spec}`)[0].command, spec).toContain(
+			'--config src/configs/development-tooling/shellPlaywrightConfig.ts'
+		);
 	try {
 		vi.stubEnv('PLAYWRIGHT_BROWSERS_PATH', '/unavailable-harness-unit-browser');
 		await measureWorkload(
