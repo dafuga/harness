@@ -1,0 +1,318 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/d945e84f5cd7341b263cb7573b47e6da9e7ece33d5b72c310e843c210774d3e6/tmp/harness-snapshot-XUqye3/source
+
+ ❯ test/commands/build-command/build-judge.e2e.test.ts (8 tests | 1 failed) 11838ms
+   ✓ fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once  1150ms
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  1137ms
+   ✓ fixing the judge of a build > a plan without a design tree, or a project without the tester, gets no judge 66ms
+   ✓ fixing the judge of a build > a computer that cannot start Chromium stops the build before any paid turn  1457ms
+   × the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written 2552ms
+     → expected [ [ 'e2', 'text', …(1) ], …(6) ] to deeply equal [ [ 'e2', 'text', { …(3) } ], …(6) ]
+   ✓ the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out  2014ms
+   ✓ the phone facts of a build, read from the approved phone artboard > a design without a phone artboard fixes no phone rows and says why  1629ms
+   ✓ the guard of the look facts > a plan element the artboard no longer draws at the same place stops the reading  1828ms
+stdout | test/commands/build-command/part-tester-shape.e2e.test.ts > sizes of a part against the approved artboard > a row built as the design draws it passes
+PART TESTER PASS: Item row (5 rows)
+
+stdout | test/commands/build-command/part-tester-shape.e2e.test.ts > sizes of a part against the approved artboard > a tick box the design draws square cannot be built as a wide rectangle
+PART TESTER PASS: Item row (5 rows)
+
+stdout | test/commands/build-command/part-tester-shape.e2e.test.ts > sizes of a part against the approved artboard > a text cannot be built larger than the design draws it, or wrapped where it is not
+PART TESTER PASS: Item row (5 rows)
+
+ ❯ test/commands/build-command/part-tester-shape.e2e.test.ts (3 tests | 2 failed) 2717ms
+   ✓ sizes of a part against the approved artboard > a row built as the design draws it passes  1203ms
+   × sizes of a part against the approved artboard > a tick box the design draws square cannot be built as a wide rectangle 716ms
+     → expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+   × sizes of a part against the approved artboard > a text cannot be built larger than the design draws it, or wrapped where it is not 732ms
+     → expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+ ❯ test/commands/build-command/part-tester-shape.test.ts (7 tests | 4 failed) 47ms
+   × the size of a text against the approved artboard > a text is not built larger or smaller than the design draws it 14ms
+     → expected [] to deeply equal [ [ 'e49', …(2) ] ]
+   ✓ the size of a text against the approved artboard > 2px or 15 percent either way is the same size, and a size not read is left alone 2ms
+   × a text on one line against the approved artboard > a text the design draws on one line cannot be wrapped 1ms
+     → expected [] to deeply equal [ [ 'e221', …(2) ] ]
+   ✓ a text on one line against the approved artboard > only a single line is fixed: other texts wrap as they like 1ms
+   × the box of a control against the approved artboard > a small box the design draws keeps its width and height 1ms
+     → expected [] to deeply equal [ [ 'e87', …(2) ] ]
+   ✓ the box of a control against the approved artboard > a box larger than 48px follows its text, and a box not drawn is left alone 0ms
+   × what a worker is told of the sizes the shared tester judges > each text size, the small boxes and the single lines, in plain words 25ms
+     → expected 'Build the component Pill ("Pill") in …' to contain 'Look, read from the approved design b…'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge.e2e.test.ts > the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written
+AssertionError: expected [ [ 'e2', 'text', …(1) ], …(6) ] to deeply equal [ [ 'e2', 'text', { …(3) } ], …(6) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,65 +1,49 @@[39m
+[2m  [[22m
+[2m    [[22m
+[2m      "e2",[22m
+[2m      "text",[22m
+[2m      {[22m
+[32m-       "lines": 1,[39m
+[32m-       "size": 16.4,[39m
+[2m        "struck": false,[22m
+[2m      },[22m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e5",[22m
+[2m      "text",[22m
+[2m      {[22m
+[32m-       "lines": 1,[39m
+[32m-       "size": 14,[39m
+[2m        "struck": true,[22m
+[2m      },[22m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e6",[22m
+[2m      "text",[22m
+[2m      {[22m
+[32m-       "lines": 1,[39m
+[32m-       "size": 14,[39m
+[2m        "struck": false,[22m
+[2m      },[22m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e6",[22m
+[2m      "control",[22m
+[2m      {[22m
+[2m        "border": "dashed",[22m
+[2m        "fill": "none",[22m
+[32m-       "shape": {[39m
+[32m-         "height": 30,[39m
+[32m-         "width": Any<Number>,[39m
+[2m      },[22m
+[32m-     },[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e7",[22m
+[2m      "control",[22m
+[2m      {[22m
+[2m        "border": "none",[22m
+[2m        "fill": {[22m
+[2m          "hue": 158,[22m
+[2m        },[22m
+[32m-       "shape": {[39m
+[32m-         "height": 24,[39m
+[32m-         "width": 44,[39m
+[2m      },[22m
+[32m-     },[39m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e9",[22m
+[2m      "text",[22m
+[2m      {[22m
+[32m-       "lines": 1,[39m
+[32m-       "size": 14,[39m
+[2m        "struck": false,[22m
+[2m      },[22m
+[2m    ],[22m
+[2m    [[22m
+[2m      "e9",[22m
+
+ ❯ test/commands/build-command/build-judge.e2e.test.ts:104:17
+    102|   const one = { struck: false, size: 14, lines: 1 };
+    103|   const chip = { width: expect.any(Number), height: 30 };
+    104|   expect(looks).toEqual([
+       |                 ^
+    105|    ['e2', 'text', { struck: false, size: 16.4, lines: 1 }],
+    106|    ['e5', 'text', { ...one, struck: true }],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-shape.e2e.test.ts > sizes of a part against the approved artboard > a tick box the design draws square cannot be built as a wide rectangle
+AssertionError: expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "failures": [[39m
+[32m-     [[39m
+[32m-       "e87",[39m
+[32m-       "look",[39m
+[32m-       "checkbox \"Oat milk\" drawn as a 22x22px box, as the design has it",[39m
+[32m-       "a 32x22px box",[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[31m+   "exit": 0,[39m
+[31m+   "failures": [],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-shape.e2e.test.ts:66:45
+     64|  test('a tick box the design draws square cannot be built as a wide re…
+     65|   // Run 114: the tick boxes were wide rounded rectangles; no row judg…
+     66|   expect(await judged('item-tick', 'tick')).toEqual({
+       |                                             ^
+     67|    exit: 1,
+     68|    failures: [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-shape.e2e.test.ts > sizes of a part against the approved artboard > a text cannot be built larger than the design draws it, or wrapped where it is not
+AssertionError: expected { exit: +0, failures: [] } to deeply equal { exit: 1, failures: [ [ …(4) ] ] }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "failures": [[39m
+[32m-     [[39m
+[32m-       "e92",[39m
+[32m-       "look",[39m
+[32m-       "\"Oat milk\" in 14px text, as the design has it",[39m
+[32m-       "22px text",[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[31m+   "exit": 0,[39m
+[31m+   "failures": [],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-shape.e2e.test.ts:80:47
+     78|  test('a text cannot be built larger than the design draws it, or wrap…
+     79|   // Run 114: the title was larger than the design's and the Due value…
+     80|   expect(await judged('item-large', 'large')).toEqual({
+       |                                               ^
+     81|    exit: 1,
+     82|    failures: [[...['e92', 'look'], `"Oat milk" in 14px text, ${asDesig…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-shape.test.ts > the size of a text against the approved artboard > a text is not built larger or smaller than the design draws it
+AssertionError: expected [] to deeply equal [ [ 'e49', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e49",[39m
+[32m-     "\"Groceries\" in 18px text, as the design has it",[39m
+[32m-     "28px text",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-shape.test.ts:48:70
+     46|  test('a text is not built larger or smaller than the design draws it'…
+     47|   // Run 114: the page title was larger than the design's 18px; no row…
+     48|   expect(await judged([title], [seen({ struck: false, size: 28 })])).t…
+       |                                                                      ^
+     49|    ['e49', `"Groceries" in 18px text, ${asDesigned}`, '28px text']
+     50|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-shape.test.ts > a text on one line against the approved artboard > a text the design draws on one line cannot be wrapped
+AssertionError: expected [] to deeply equal [ [ 'e221', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e221",[39m
+[32m-     "\"Sat 5 Dec, 10:00\" on one line, as the design has it",[39m
+[32m-     "wrapped onto 2 lines",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-shape.test.ts:73:68
+     71|  test('a text the design draws on one line cannot be wrapped', async (…
+     72|   // Run 114: the Due value wrapped onto two lines beside its label.
+     73|   expect(await judged([due], [seen({ struck: false, lines: 2 })])).toE…
+       |                                                                    ^
+     74|    ['e221', `"Sat 5 Dec, 10:00" on one line, ${asDesigned}`, 'wrapped …
+     75|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-shape.test.ts > the box of a control against the approved artboard > a small box the design draws keeps its width and height
+AssertionError: expected [] to deeply equal [ [ 'e87', …(2) ] ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "e87",[39m
+[32m-     "checkbox \"Oat milk\" drawn as a 22x22px box, as the design has it",[39m
+[32m-     "a 32x24px box",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/commands/build-command/part-tester-shape.test.ts:96:40
+     94|   // Run 114: tick boxes were wide rounded rectangles, padded by the a…
+     95|   const wide = seen({ ...look, hues: [], shape: { width: 32, height: 2…
+     96|   expect(await judged([tick], [wide])).toEqual([
+       |                                        ^
+     97|    ['e87', `checkbox "Oat milk" drawn as a 22x22px box, ${asDesigned}`…
+     98|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/commands/build-command/part-tester-shape.test.ts > what a worker is told of the sizes the shared tester judges > each text size, the small boxes and the single lines, in plain words
+AssertionError: expected 'Build the component Pill ("Pill") in …' to contain 'Look, read from the approved design b…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7mLook, read from the approved design by script and judged by the[27m s[7mh[27mared [7mtester:[27m[39m
+[32m- [7m- 18px[27m text[7m:[27m "Groceries"[39m
+[31m+ Build the component Pill ("Pill") in packages/hub/src/components/shared-primitives/Pill.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: Status chip[39m
+[31m+[39m
+[31m+ Design crop: output/build-plans/HubListsPage/run-test/shared-1.png[39m
+[31m+ This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).[39m
+[31m+[39m
+[31m+ Composes: none[39m
+[31m+[39m
+[31m+ Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ [7mContract rows, fixed by the build before you[27m s[7mt[27mar[7mt[27med [7m(design element, kind, example value):[27m[39m
+[31m+ [7m- e49[27m text "Groceries"[39m
+[32m- - [7m14px[27m text[7m:[27m "Oat milk"[7m,[27m "Lemons"[39m
+[31m+ - [7me92[27m text "Oat milk"[39m
+[31m+ [7m- e113 text[27m "Lemons"[39m
+[32m- - checkbox "Oat milk"[7m (e87): its box is drawn 22x22px[27m[39m
+[32m- - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent[39m
+[31m+ -[7m e87[27m checkbox "Oat milk"[39m
+[31m+ - e81 button "Add"[39m
+[31m+[39m
+[31m+ After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.[39m
+[31m+[39m
+[31m+ Example props: export the props that reproduce the design crop from packages/hub/src/components/shared-primitives/Pill.svelte itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/shared-primitives/pill.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ Write only packages/hub/src/components/shared-primitives/Pill.svelte and packages/hub/test/components/shared-primitives/pill.test.ts; the task refuses any other file.[39m
+
+ ❯ test/commands/build-command/part-tester-shape.test.ts:131:16
+    129|    rows: { part: built.parts[0].name, rows } as never
+    130|   }).instructions;
+    131|   expect(told).toContain(
+       |                ^
+    132|    [
+    133|     'Look, read from the approved design by script and judged by the s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  7 failed | 11 passed (18)
+   Start at  11:08:34
+   Duration  23.80s (transform 502ms, setup 515ms, collect 1.13s, tests 14.60s, environment 1ms, prepare 176ms)
+
