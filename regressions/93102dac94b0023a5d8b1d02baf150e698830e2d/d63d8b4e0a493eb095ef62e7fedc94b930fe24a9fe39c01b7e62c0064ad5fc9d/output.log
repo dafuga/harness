@@ -1,0 +1,303 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/536de54c44fafe8e68d7fedcf0568eb35ebe22105dec033c8e753fc38dc7d1a8/tmp/harness-snapshot-hSgmvP/source
+
+ ❯ test/commands/build-command/part-tester-stage.e2e.test.ts (4 tests | 3 failed) 2576ms
+   × the tester stage of a part, on the real Item row of build 9b01f29ba > fails the row whose item name no person can see, on both attempts 9ms
+     → expected [ 'pass' ] to deeply equal [ 'fail', 'fail' ]
+   ✓ the tester stage of a part, on the real Item row of build 9b01f29ba > reports only what is wrong: the note and the badge of that row are visible 1ms
+   × the tester stage of a part, on the real Item row of build 9b01f29ba > passes a row that shows the same rows and takes them from its props 6ms
+     → expected '\n\u001b[1m\u001b[46m RUN \u001b[49m\…' to contain 'PART TESTER PASS: Shown item row (5 r…'
+   × the tester stage of a part, on the real Item row of build 9b01f29ba > the receipt names the fixed rows and the hash of rows and tester 6ms
+     → expected { …(10) } to match object { judge: { …(2) } }
+(10 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/part-tester-stage.e2e.test.ts > the tester stage of a part, on the real Item row of build 9b01f29ba > fails the row whose item name no person can see, on both attempts
+AssertionError: expected [ 'pass' ] to deeply equal [ 'fail', 'fail' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "fail",[39m
+[32m-   "fail",[39m
+[31m+   "pass",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/part-tester-stage.e2e.test.ts:92:30
+     90|  test('fails the row whose item name no person can see, on both attemp…
+     91|   // Its own test passes: it strips the tags from server markup and ca…
+     92|   expect(tester('Item row')).toEqual(['fail', 'fail']);
+       |                              ^
+     93|   expect(output.get('hub.ItemRow')).toMatch(
+     94|    /e92 \[example 1440x900\] expected: text "Oat milk" visible to a pe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/commands/build-command/part-tester-stage.e2e.test.ts > the tester stage of a part, on the real Item row of build 9b01f29ba > passes a row that shows the same rows and takes them from its props
+AssertionError: expected '\n\u001b[1m\u001b[46m RUN \u001b[49m\…' to contain 'PART TESTER PASS: Shown item row (5 r…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- PART TESTER PASS: Shown item row (5 rows)[39m
+[31m+[39m
+[31m+ [1m[46m RUN [49m[22m [36mv3.2.4 [31m[90m/home/harness/.local/state/tracker/managed/536de54c44fafe8e68d7fedcf0568eb35ebe22105dec033c8e753fc38dc7d1a8/tmp/part-tester-CFi2I5/packages/hub[31m[39m
+[31m+[39m
+[31m+  [32m✓[31m test/components/shared-primitives/shown-item-row.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[31m[39m
+[31m+[39m
+[31m+ [2m Test Files [22m [1m[32m1 passed[31m[22m[90m (1)[31m[39m
+[31m+ [2m      Tests [22m [1m[32m1 passed[31m[22m[90m (1)[31m[39m
+[31m+ [2m   Start at [22m 02:23:37[39m
+[31m+ [2m   Duration [22m 577ms[2m (transform 219ms, setup 0ms, collect 310ms, tests 3ms, environment 0ms, prepare 68ms)[22m[39m
+[31m+[39m
+[31m+[39m
+[31m+ $ vitest run test/components/shared-primitives/shown-item-row.test.ts[39m
+[31m+[39m
+
+ ❯ test/commands/build-command/part-tester-stage.e2e.test.ts:104:42
+    102| 
+    103|  test('passes a row that shows the same rows and takes them from its p…
+    104|   expect(output.get('hub.ShownItemRow')).toContain('PART TESTER PASS: …
+       |                                          ^
+    105|   expect(tester('Shown item row')).toEqual(['pass']);
+    106|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/commands/build-command/part-tester-stage.e2e.test.ts > the tester stage of a part, on the real Item row of build 9b01f29ba > the receipt names the fixed rows and the hash of rows and tester
+AssertionError: expected { …(10) } to match object { judge: { …(2) } }
+(10 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "judge": {[39m
+[32m-     "hash": StringMatching /^[0-9a-f]{64}$/,[39m
+[32m-     "rows": "output/build-plans/HubListDetailPage/run-fixture/part-rows.json",[39m
+[31m+   "codeModel": "claude-haiku-5-5",[39m
+[31m+   "concurrency": 12,[39m
+[31m+   "feature": "build-sbk6zejn71",[39m
+[31m+   "featureAdded": true,[39m
+[31m+   "intelligence": "medium",[39m
+[31m+   "parts": [[39m
+[31m+     {[39m
+[31m+       "component": "TickCheckbox",[39m
+[31m+       "decision": undefined,[39m
+[31m+       "description": "Square checkbox with a check icon inside, one per item row.",[39m
+[31m+       "image": "shared-9.png",[39m
+[31m+       "kind": "component",[39m
+[31m+       "name": "Tick checkbox",[39m
+[31m+       "reused": true,[39m
+[31m+       "stages": [],[39m
+[31m+       "target": "packages/hub/src/components/shared-primitives/TickCheckbox.svelte",[39m
+[31m+       "task": "build-sbk6zejn71-tick-checkbox",[39m
+[31m+       "test": "packages/hub/test/components/shared-primitives/tick-checkbox.test.ts",[39m
+[31m+       "uses": [],[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "component": "DragHandleButton",[39m
+[31m+       "decision": undefined,[39m
+[31m+       "description": "Icon-only button labelled Drag to reorder, shown on to-do item rows. Completed rows do not show it.",[39m
+[31m+       "image": "shared-10.png",[39m
+[31m+       "kind": "component",[39m
+[31m+       "name": "Drag handle button",[39m
+[31m+       "reused": true,[39m
+[31m+       "stages": [],[39m
+[31m+       "target": "packages/hub/src/components/shared-primitives/DragHandleButton.svelte",[39m
+[31m+       "task": "build-sbk6zejn71-drag-handle-button",[39m
+[31m+       "test": "packages/hub/test/components/shared-primitives/drag-handle-button.test.ts",[39m
+[31m+       "uses": [],[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "component": "NewBadge",[39m
+[31m+       "decision": undefined,[39m
+[31m+       "description": "Small tag reading New on a to-do item row.",[39m
+[31m+       "image": "shared-12.png",[39m
+[31m+       "kind": "component",[39m
+[31m+       "name": "New badge",[39m
+[31m+       "reused": true,[39m
+[31m+       "stages": [],[39m
+[31m+       "target": "packages/hub/src/components/shared-primitives/NewBadge.svelte",[39m
+[31m+       "task": "build-sbk6zejn71-new-badge",[39m
+[31m+       "test": "packages/hub/test/components/shared-primitives/new-badge.test.ts",[39m
+[31m+       "uses": [],[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "checkpoint": "beef",[39m
+[31m+       "component": "ItemRow",[39m
+[31m+       "decision": undefined,[39m
+[31m+       "description": "Row with a tick checkbox and the item name. To-do rows also show a drag handle, a note line such as Family added and a New badge. Completed rows show the checkbox and name only.",[39m
+[31m+       "image": "shared-8.png",[39m
+[31m+       "kind": "component",[39m
+[31m+       "landed": "f00d",[39m
+[31m+       "module": "hub.ItemRow",[39m
+[31m+       "name": "Item row",[39m
+[31m+       "registered": "c0ffee",[39m
+[31m+       "reused": false,[39m
+[31m+       "stages": [[39m
+[31m+         {[39m
+[31m+           "actor": "harness task add",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "task build-sbk6zejn71-item-row for hub.ItemRow at c0ffee",[39m
+[31m+           "minutes": 0.000025624499999995956,[39m
+[31m+           "result": "pass",[39m
+[31m+           "stage": "contracts",[39m
+[31m+         },[39m
+[31m+         {[39m
+[31m+           "actor": "claude-haiku-5-5",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "worker committed beef",[39m
+[31m+           "minutes": 0.04181506915000001,[39m
+[31m+           "result": "pass",[39m
+[31m+           "stage": "code",[39m
+[31m+         },[39m
+[31m+         {[39m
+[31m+           "actor": "harness task check",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "packages/hub/test/components/shared-primitives/item-row.test.ts passed",[39m
+[31m+           "minutes": 8.68333333225261e-9,[39m
+[31m+           "result": "pass",[39m
+[31m+           "stage": "tester",[39m
+[31m+         },[39m
+[31m+       ],[39m
+[31m+       "target": "packages/hub/src/components/shared-primitives/ItemRow.svelte",[39m
+[31m+       "task": "build-sbk6zejn71-item-row",[39m
+[31m+       "test": "packages/hub/test/components/shared-primitives/item-row.test.ts",[39m
+[31m+       "uses": [[39m
+[31m+         "Tick checkbox",[39m
+[31m+         "Drag handle button",[39m
+[31m+         "New badge",[39m
+[31m+       ],[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "checkpoint": "beef",[39m
+[31m+       "component": "ShownItemRow",[39m
+[31m+       "decision": undefined,[39m
+[31m+       "description": "Row with a tick checkbox and the item name. To-do rows also show a drag handle, a note line such as Family added and a New badge. Completed rows show the checkbox and name only.",[39m
+[31m+       "image": "shared-8.png",[39m
+[31m+       "kind": "component",[39m
+[31m+       "landed": "f00d",[39m
+[31m+       "module": "hub.ShownItemRow",[39m
+[31m+       "name": "Shown item row",[39m
+[31m+       "registered": "c0ffee",[39m
+[31m+       "reused": false,[39m
+[31m+       "stages": [[39m
+[31m+         {[39m
+[31m+           "actor": "harness task add",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "task build-sbk6zejn71-shown-item-row for hub.ShownItemRow at c0ffee",[39m
+[31m+           "minutes": 0.0000011099500000000261,[39m
+[31m+           "result": "pass",[39m
+[31m+           "stage": "contracts",[39m
+[2m          },[22m
+[31m+         {[39m
+[31m+           "actor": "claude-haiku-5-5",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "worker committed beef",[39m
+[31m+           "minutes": 0.020515727066666673,[39m
+[31m+           "result": "pass",[39m
+[31m+           "stage": "code",[39m
+[31m+         },[39m
+[31m+         {[39m
+[31m+           "actor": "harness task check",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "packages/hub/test/components/shared-primitives/shown-item-row.test.ts passed",[39m
+[31m+           "minutes": 5.916666668781545e-9,[39m
+[31m+           "result": "pass",[39m
+[31m+           "stage": "tester",[39m
+[31m+         },[39m
+[31m+       ],[39m
+[31m+       "target": "packages/hub/src/components/shared-primitives/ShownItemRow.svelte",[39m
+[31m+       "task": "build-sbk6zejn71-shown-item-row",[39m
+[31m+       "test": "packages/hub/test/components/shared-primitives/shown-item-row.test.ts",[39m
+[31m+       "uses": [],[39m
+[31m+     },[39m
+[31m+     {[39m
+[31m+       "checkpoint": undefined,[39m
+[31m+       "component": "HubListDetailPage",[39m
+[31m+       "decision": undefined,[39m
+[31m+       "description": "The complete approved page.",[39m
+[31m+       "image": null,[39m
+[31m+       "kind": "page",[39m
+[31m+       "module": "hub.HubListDetailPage",[39m
+[31m+       "name": "HubListDetailPage",[39m
+[31m+       "registered": "c0ffee",[39m
+[31m+       "reused": false,[39m
+[31m+       "stages": [[39m
+[31m+         {[39m
+[31m+           "actor": "harness task add",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "task build-sbk6zejn71-hub-list-detail-page for hub.HubListDetailPage at c0ffee",[39m
+[31m+           "minutes": 0.000014215316666665482,[39m
+[31m+           "result": "pass",[39m
+[31m+           "stage": "contracts",[39m
+[31m+         },[39m
+[31m+         {[39m
+[31m+           "actor": "claude-haiku-5-5",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "worker committed (no checkpoint)",[39m
+[31m+           "minutes": 2.8688333333472355e-7,[39m
+[31m+           "result": "pass",[39m
+[31m+           "stage": "code",[39m
+[31m+         },[39m
+[31m+         {[39m
+[31m+           "actor": "harness task check",[39m
+[31m+           "cause": "code",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "packages/hub/test/routes/hub-list-detail-page.test.ts did not pass",[39m
+[31m+           "minutes": 1.418333332973513e-8,[39m
+[31m+           "result": "fail",[39m
+[31m+           "stage": "tester",[39m
+[31m+         },[39m
+[31m+         {[39m
+[31m+           "actor": "claude-haiku-5-5",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "worker committed (no checkpoint)",[39m
+[31m+           "minutes": 4.5990000000225944e-7,[39m
+[31m+           "result": "pass",[39m
+[31m+           "stage": "code",[39m
+[31m+         },[39m
+[31m+         {[39m
+[31m+           "actor": "harness task check",[39m
+[31m+           "cause": "contract",[39m
+[31m+           "costUsd": 0,[39m
+[31m+           "detail": "packages/hub/test/routes/hub-list-detail-page.test.ts did not pass",[39m
+[31m+           "minutes": 1.4483333325188141e-8,[39m
+[31m+           "result": "fail",[39m
+[31m+           "stage": "tester",[39m
+[31m+         },[39m
+[31m+       ],[39m
+[31m+       "target": "packages/hub/src/routes/lists/[listId]/+page.svelte",[39m
+[31m+       "task": "build-sbk6zejn71-hub-list-detail-page",[39m
+[31m+       "test": "packages/hub/test/routes/hub-list-detail-page.test.ts",[39m
+[31m+       "uses": [[39m
+[31m+         "Item row",[39m
+[31m+         "Shown item row",[39m
+[31m+       ],[39m
+[31m+     },[39m
+[31m+   ],[39m
+[31m+   "plan": "output/build-plans/HubListDetailPage/run-fixture",[39m
+[31m+   "reserveUsd": 0.25,[39m
+[31m+   "target": "packages/hub/src/routes/lists/[listId]/+page.svelte",[39m
+[31m+   "worker": "build-sbk6zejn71",[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-stage.e2e.test.ts:109:27
+    107| 
+    108|  test('the receipt names the fixed rows and the hash of rows and teste…
+    109|   expect(built.taskBuild).toMatchObject({
+       |                           ^
+    110|    judge: {
+    111|     rows: 'output/build-plans/HubListDetailPage/run-fixture/part-rows.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  02:23:27
+   Duration  10.78s (transform 1.45s, setup 257ms, collect 2.25s, tests 2.58s, environment 0ms, prepare 49ms)
+
