@@ -39,6 +39,7 @@ test('infers the task type from the title, and --kind overrides it', () => {
 		['Rebuild the app: Opus orchestrator defines modules and contracts', 'coordinator'],
 		['Deploy to preprod', 'deploy'],
 		['Open the dashboard in Chrome', 'computer-use'],
+		['Read the web page in Chrome and summarize it', 'research'],
 		['Fix a race condition in the queue', 'hard'],
 		['Update the README', 'simple'],
 		['Add CSV export to the report', 'default']
@@ -83,6 +84,20 @@ test('coordinator, design and deploy keep their routes with and without the pref
 });
 
 test('everything else starts on the cheapest rung and climbs one per failed attempt', () => {
+	for (const task_type of ['research', 'build']) {
+		const typed = { title: 'Design mockups for the Hub', task_type };
+		const first = pickTrackerModel(typed, on).rung;
+		expect(first).toMatchObject({ id: 'haiku', effort: 'medium' });
+		expect(retryTrackerModel(typed, { ...first, rung: first.id }, on)).toMatchObject({
+			id: 'sonnet',
+			effort: 'medium'
+		});
+		const manual = { ...typed, model: 'sol:high', explicit_model: 'sol:high' };
+		expect(pickTrackerModel(manual, on)).toMatchObject({
+			taskType: task_type,
+			rung: { id: 'sol', effort: 'high', pinned: true }
+		});
+	}
 	const item = { title: 'Add CSV export' };
 	const failures = [
 		['claude-sonnet-5-5', 'medium'],

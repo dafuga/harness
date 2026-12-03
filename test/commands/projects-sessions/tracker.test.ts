@@ -126,12 +126,23 @@ test('native show prints the full human item and returns the enriched JSON for a
 	});
 	await verifyArtifactCommand(run);
 	vi.stubEnv('TRACKER_RUN_ID', '42');
-	const started = await run('start', 'taskfi', '--json');
+	const started = await run('start', 'taskfi', '--type', 'build', '--model', 'sol:high', '--json');
 	expect(started.code).toBe(0);
-	expect(JSON.parse(started.out)).toMatchObject({ id: fixtureItem, status: 'in_progress' });
-	expect((vi.mocked(fetch).mock.lastCall?.[1] as RequestInit).body).toBe(
-		JSON.stringify({ session_run: '42' })
-	);
+	const typedStart = {
+		id: fixtureItem,
+		status: 'in_progress',
+		task_type: 'build',
+		task_type_inferred: false,
+		model: 'sol:high'
+	};
+	expect(JSON.parse(started.out)).toMatchObject(typedStart);
+	expect(JSON.parse(String((vi.mocked(fetch).mock.lastCall?.[1] as RequestInit).body))).toEqual({
+		session_run: '42',
+		task_type: 'build',
+		model: 'sol:high'
+	});
+	expect((await run('start', 'taskfi', '--type', 'poetry')).code).toBe(1);
+	expect(JSON.parse((await run('start', 'taskfi', '--json')).out)).toMatchObject(typedStart);
 	expect(await run('show', 'absent')).toMatchObject({
 		code: 1,
 		out: '',
@@ -161,6 +172,19 @@ test('native remind holds delivery and keeps the ask visible in the digest', asy
 		resolved: true,
 		remind_at: null
 	});
+
+	const draft = await run('add', 'Synthetic reminder', '--due', at, '--json');
+	const { id } = JSON.parse(draft.out);
+	const reminder = await run('start', id, '--type', 'reminder', '--json');
+	expect(reminder.code).toBe(0);
+	expect(JSON.parse(reminder.out)).toMatchObject({
+		kind: 'reminder',
+		task_type: 'reminder',
+		task_type_inferred: false,
+		remind_at: new Date(at).toISOString(),
+		auto: null
+	});
+	expect((await run('launch', id)).err).toContain('reminders cannot launch');
 });
 
 test('native ignore and unignore restore item state and record the legacy actor and notes', async () => {

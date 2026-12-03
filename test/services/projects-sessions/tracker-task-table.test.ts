@@ -23,6 +23,8 @@ Daniel: "for design tasks, I think we should stick with Fable."
 | --- | --- |
 | Chief of Staff, coordinator and orchestrator sessions (steer other sessions, split work, write contracts, run a pipeline) | Claude Opus 5.5 (\`claude-opus-5-5\`), high |
 | Design (mockups, visual design, dashboard/screen designs, design review) | Claude Fable 5.2 (\`claude-fable-5-2\`), high |
+| Research | Claude Haiku 5.5, medium |
+| Build | Claude Haiku 5.5, medium |
 | Everything else | Cheapest model that works for the task (tables below), then go up one rung at a time on failure |
 | Really difficult tasks Opus is struggling with (failed twice or a model-quality incident) | Try Claude Fable 5.2 high, Codex Astra (\`gpt-6.2-astra\`), or a smarter Gemini model such as Carbon |
 | Deploys (unchanged) | BuildFlexity: Opus 5.5 high. Others: Sonnet 5.5 high |
@@ -35,6 +37,8 @@ Daniel: "for design tasks, I think we should stick with Fable."
 const parsed = {
 	coordinator: 'claude-opus-5-5:high',
 	design: 'claude-fable-5-2:high',
+	research: 'haiku:medium',
+	build: 'haiku:medium',
 	deployBuildflexity: 'opus:high',
 	deploy: 'sonnet:high'
 };
@@ -59,7 +63,7 @@ test('the top-level Neon directive preserves the named task rows and falls back 
 	expect(pickTrackerModel({ title: 'Coordinate the release' }, options).rung.cli).toBe('claude');
 });
 
-test('reads only the coordinator, design and deploy rows of the Task-type rules table', () => {
+test('reads supported rows of the Task-type rules table', () => {
 	expect(parseTrackerModelStatus(rules)).toEqual(parsed);
 	expect(parseTrackerModelStatus('# Notes\n| Design | Claude Fable 5.2 high |')).toEqual({});
 	expect(
