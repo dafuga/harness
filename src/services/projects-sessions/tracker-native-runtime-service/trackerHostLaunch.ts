@@ -17,11 +17,7 @@ import type {
 	TrackerHostRepository,
 	TrackerHostLaunchEffects
 } from './nativeTrackerHostEffects.types';
-import type {
-	TrackerHostDispatchSettings,
-	TrackerHostRouteItem,
-	TrackerHostRunnerOptions
-} from './trackerHostLaunch.types';
+import type { TrackerHostDispatchSettings, TrackerHostRouteItem } from './trackerHostLaunch.types';
 import { approvedRoute, chooseTrackerHost } from './trackerHostRoutes';
 import { configuredTrackerProviderHold } from './trackerProviderHolds';
 import { spokeNucPermit } from './trackerHubPermits';

@@ -63,7 +63,7 @@ export async function trackerManagedProviderCommand(
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
 	const command =
 		selection.provider === 'gemini'
-			? await trackerGeminiCommand(native, input, prompt)
+			? trackerGeminiCommand(native, input, prompt)
 			: await nativeTrackerProviderCommand(
 					native,
 					selection,
