@@ -27,7 +27,7 @@ const options = {
 /**
  * The check of one part task, run in the task's working folder at the worker's files: the
  * part's own test, then the build's shared tester against the rows the build fixed. Only this
- * verdict lets a part pass. --uses names each built part the plan composes it from. By hand, leave out --hash and --test and give --props to try a part.
+ * verdict lets a part pass. --uses names the built parts the plan composes it from, comma-separated. By hand, leave out --hash and --test and give --props to try a part.
  * --selftest only starts the browser.
  */
 export async function partTesterCheck(argv: string[], repo = process.cwd()): Promise<number> {
@@ -61,12 +61,15 @@ async function verdict(
 	const report = await judged({ repo, kind, target, rows, props, out, stem }, libs);
 	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
 	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
-	report.failures.push(...composeFailures(source, target, values.uses ?? []));
+	report.failures.push(...composeFailures(source, target, usedFiles(values.uses)));
 	if (report.failures.length) report.verdict = 'fail';
 	await writeFile(file, JSON.stringify(report, null, '\t') + '\n');
 	console.log(partReportLines(report, file).join('\n'));
 	return report.verdict === 'pass' ? 0 : 1;
 }
+
+/** The files --uses names: the build gives them all in one comma-separated argument. */
+const usedFiles = (uses: string[] = []) => uses.flatMap((list) => list.split(',')).filter(Boolean);
 
 /** Before a build spends anything: can this host start the browser the tester judges in? */
 async function selftest(libs?: string) {
