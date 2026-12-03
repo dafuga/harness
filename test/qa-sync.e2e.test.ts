@@ -15,7 +15,7 @@ const parent = {
 	reactions: [{ name: 'white_check_mark', count: 1, users: ['UJESS'] }],
 	reply_count: 1, latest_reply: '${(now - 30).toFixed(6)}'
 };
-const reply = { ts: parent.latest_reply, user: 'UJESS', text: 'Ready for retest on prod' };
+const reply = { ts: parent.latest_reply, user: 'UJESS', text: 'Ready for retest on prod. Staging verification failed.' };
 globalThis.fetch = async (input, init) => {
 	const url = new URL(String(input));
 	appendFileSync(${JSON.stringify(log)}, (init?.method ?? 'GET') + ' ' + url.pathname + '\\n');
@@ -38,7 +38,11 @@ async function workspace(root: string): Promise<Paths> {
 	await writeFile(path('network.mjs'), network(path('requests.log'), Date.now() / 1000));
 	await writeFile(
 		path('tracker'),
-		`#!/bin/sh\nif [ "$1" = list ]; then echo '[]'; else printf '%s\\n' "$*" >> '${path('notes.log')}'; fi\n`
+		`#!/bin/sh\ncase "$1" in
+list) echo '[{"id":"owner1","title":"BuildFlexity #5","agent":"demo","status":"done"}]' ;;
+show) echo '{"status":"done","runs":[],"notes_log":[]}' ;;
+*) printf '%s\\n' "$*" >> '${path('notes.log')}' ;;
+esac\n`
 	);
 	await chmod(path('tracker'), 0o755);
 	return path;
@@ -65,7 +69,10 @@ const labelsAndRemembers = async (path: Paths) => {
 	const first = JSON.parse((await cli(path, '--backfill-comments')).stdout);
 	expect(first).toMatchObject({ threads: 1, errors: [] });
 	expect(await readFile(path('notes.log'), 'utf8')).toContain(
-		'note inbox1 QA comment on acme/app#5'
+		'note owner1 QA comment on acme/app#5'
+	);
+	expect(await readFile(path('notes.log'), 'utf8')).toContain(
+		'alert owner1 Failed retest (item is done) — QA comment on acme/app#5'
 	);
 	const posts = (await readFile(path('requests.log'), 'utf8')).match(/^POST .*$/gm);
 	expect(posts).toEqual(Array(2).fill('POST /repos/acme/app/issues/5/labels'));
