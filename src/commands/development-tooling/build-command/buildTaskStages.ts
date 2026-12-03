@@ -4,6 +4,7 @@ import { codePart, contracts, failure, refuse } from './buildTaskPart';
 import { buildBudget, pooled } from './buildTaskPool';
 import { activeParts } from './buildTaskSelect';
 import { built, passed, readyParts, taskWaves, waveNote } from './buildTaskWaves';
+import type { BuildSheetRecord } from './buildSheet.types';
 import type { BuildPart, PublishedPlan, TaskBuildPorts } from './buildTask.types';
 import type { SaveReceipt, TaskRun } from './buildTaskRun.types';
 import type { LiveReceipt } from './liveReceipt.types';
@@ -26,8 +27,24 @@ export async function runTaskBuild(
 	const waves = taskWaves(scope);
 	if (await prepare(run, scope)) await runWavesWithRequeue(run, scope, waves);
 	receipt.status = buildOutcome(run.build.parts, scope);
+	const sheet = await buildSheet(run);
+	if (sheet) run.build.sheet = sheet;
 	await run.save();
 	return receipt;
+}
+
+/**
+ * One picture of every part's design crop beside what was built, on a pass and on a blocked
+ * build alike. It is a report: failing to draw it records why and never changes the verdict.
+ */
+async function buildSheet({ build, plan, ports }: TaskRun): Promise<BuildSheetRecord | undefined> {
+	if (!ports.sheet) return undefined;
+	try {
+		return { path: await ports.sheet(build, plan) };
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		return { reason: reason.split('\n')[0].slice(0, 300) };
+	}
 }
 
 async function runWavesWithRequeue(run: TaskRun, scope: BuildPart[], waves: BuildPart[][]) {

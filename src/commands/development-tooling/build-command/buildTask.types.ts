@@ -10,6 +10,7 @@ import type { PartScaffoldShape } from './buildPartScaffold.types';
 import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
 import type { JudgedPartRows } from './buildPartUses.types';
 import type { BuildReuse, ReuseCandidate } from './buildReuse.types';
+import type { SheetedBuild, SheetPort } from './buildSheet.types';
 export interface PlanPart extends PlanChange {
 	name: string;
 	description: string;
@@ -115,7 +116,7 @@ export interface TaskInputOptions {
 }
 
 /** Progress of one page built bottom-up through the Harness task queue, kept in the live receipt. */
-export interface TaskBuild {
+export interface TaskBuild extends SheetedBuild {
 	plan: string;
 	target: string;
 	codeModel: string;
@@ -193,7 +194,7 @@ export interface ReuseListInput {
 }
 
 /** Effects of the task build; the live build uses Harness services and tests use fakes. */
-export interface TaskBuildPorts {
+export interface TaskBuildPorts extends SheetPort {
 	/** Register every target in one index pass and one commit, in the order given. */
 	registerTargets(targets: BuildTargetInput[]): Promise<RegisteredTarget[]>;
 	/** List and commit the registered components the page's package can import; undefined when none. */
