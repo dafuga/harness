@@ -21,11 +21,19 @@ const reviewShortSide = 128;
 /** The most a small crop is enlarged, and the longest side its enlarged picture may have. */
 const reviewMostEnlarged = 8;
 const reviewLongSide = 800;
-/** How many times a crop is enlarged in the reviewer's picture: a whole number, 1 when it is shown as drawn. */
+/** The most pixels a reviewer's picture has: a larger crop, such as a whole page, is reduced to it. */
+const reviewMostPixels = 600_000;
+/** The bytes the pictures of one call may take together, well inside what one model request may carry. */
+const reviewCallBytes = 1024 * 1024;
+/**
+ * The scale of a crop in the reviewer's picture: a whole number when a small crop is enlarged, 1 when
+ * it is shown as drawn, and less only for a crop of more pixels than a picture may have.
+ */
 export function reviewScale(width: number, height: number) {
 	const wanted = Math.ceil(reviewShortSide / Math.max(1, Math.min(width, height)));
 	const room = Math.floor(reviewLongSide / Math.max(1, width, height));
-	return Math.max(1, Math.min(wanted, reviewMostEnlarged, room));
+	const enlarged = Math.max(1, Math.min(wanted, reviewMostEnlarged, room));
+	return Math.min(enlarged, Math.sqrt(reviewMostPixels / Math.max(1, width * height)));
 }
 /** Tells the reviewer what the enlarged mark on a row means, with one row's factor as the example. */
 export const enlargedNote = (n: number) =>
@@ -63,12 +71,13 @@ export async function modelPictures(
 	const inputs = [];
 	for (const [i, p] of pictures.entries()) {
 		const file = prefix + '-' + i + '.jpg';
-		// The saved crop stays as drawn: only this copy for the reviewer is enlarged.
+		// The saved crop stays as drawn: only this copy for the reviewer is enlarged or reduced.
+		// Its size follows its own pixels, never how many pictures share the call.
 		const { bytes, scale } = await imageTransform(
 			page,
 			p.bytes,
 			{ x: 0, y: 0, width: p.width, height: p.height, enlarge: reviewScale(p.width, p.height) },
-			Math.floor((52 * 1024) / pictures.length)
+			Math.floor(reviewCallBytes / pictures.length)
 		);
 		await writeFile(join(run, file), bytes);
 		inputs.push({ name: p.name, file, bytes, enlarged: scale > 1 ? scale : undefined });
