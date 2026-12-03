@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubExplorerPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Hub Explorer: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Hub Explorer: phone"
+		}
+	]
+}
