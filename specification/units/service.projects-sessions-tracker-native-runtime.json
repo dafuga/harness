@@ -63,7 +63,6 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff.ts",
-			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHardStop.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAlertKinds.ts",
@@ -248,8 +247,6 @@
 			"clearContextCompaction",
 			"contextCloseKey",
 			"trackerContextHandoffs",
-			"atHardContextLimit",
-			"hardStopContextHandoff",
 			"trackerAlertAcknowledged",
 			"acknowledgeCosReceipt",
 			"TrackerAcknowledgementRow",
@@ -289,6 +286,8 @@
 			"handLaunchSelection",
 			"handLaunchNode",
 			"trackerHandoffHold",
+			"trackerContextLimit",
+			"trackerHardContextLimit",
 			"trackerContextLimits",
 			"handoffTarget",
 			"belowContextLimit",
@@ -1072,30 +1071,6 @@
 				"name": "trackerContextHandoffs.signal",
 				"type": "AbortSignal",
 				"required": true
-			},
-			{
-				"name": "atHardContextLimit.target",
-				"type": "TrackerHandoffTarget",
-				"required": true,
-				"description": "Current pane snapshot and the context limit of its Tracker item."
-			},
-			{
-				"name": "hardStopContextHandoff.host",
-				"type": "TrackerHardStopHost",
-				"required": true,
-				"description": "Local item store, pane driver, scan time and relaunch availability."
-			},
-			{
-				"name": "hardStopContextHandoff.target",
-				"type": "TrackerHandoffTarget",
-				"required": true,
-				"description": "The item and identified run being considered for a hard stop."
-			},
-			{
-				"name": "hardStopContextHandoff.signal",
-				"type": "AbortSignal",
-				"required": true,
-				"description": "Cancellation signal passed to the pane driver."
 			},
 			{
 				"name": "trackerAlertAcknowledged.store",
@@ -4733,74 +4708,6 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
-			},
-			{
-				"name": "atHardContextLimit",
-				"inputs": [
-					{
-						"name": "atHardContextLimit.target",
-						"type": "TrackerHandoffTarget",
-						"required": true,
-						"description": "Current pane snapshot and the context limit of its Tracker item."
-					}
-				],
-				"outputs": [
-					{
-						"name": "atHardContextLimit",
-						"type": "boolean",
-						"description": "Whether the sampled reading has reached the effective hard cap."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "hardStopContextHandoff",
-				"inputs": [
-					{
-						"name": "hardStopContextHandoff.host",
-						"type": "TrackerHardStopHost",
-						"required": true,
-						"description": "Local item store, pane driver, scan time and relaunch availability."
-					},
-					{
-						"name": "hardStopContextHandoff.target",
-						"type": "TrackerHandoffTarget",
-						"required": true,
-						"description": "The item and identified run being considered for a hard stop."
-					},
-					{
-						"name": "hardStopContextHandoff.signal",
-						"type": "AbortSignal",
-						"required": true,
-						"description": "Cancellation signal passed to the pane driver."
-					}
-				],
-				"outputs": [
-					{
-						"name": "hardStopContextHandoff",
-						"type": "Promise<void>",
-						"description": "Resolves after recording the outcome of the close attempt or alert."
-					}
-				],
-				"errors": [
-					{
-						"name": "TrackerItemReadError",
-						"type": "thrown",
-						"description": "The owning item disappeared during the scan."
-					},
-					{
-						"name": "TrackerHostProcessError",
-						"type": "thrown",
-						"description": "The host could not inspect or close the pane."
-					},
-					{
-						"name": "SQLiteError",
-						"type": "thrown",
-						"description": "Tracker could not read or journal the handoff."
-					}
-				],
-				"errorStatus": "declared"
 			},
 			{
 				"name": "trackerAlertAcknowledged",
