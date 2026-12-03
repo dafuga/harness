@@ -1,12 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import { proveTrackedGithubReconciliation } from '../../support/trackerReconciliationFixture';
+import { adapterFixture, adapterIssue, adapterSourceId } from '../../support/trackerAdapterFixture';
 import {
-	adapterFixture,
 	adapterFollowUpFixture,
-	adapterIssue,
-	adapterSourceId,
 	readFollowUpFixtureItems
-} from '../../support/trackerAdapterFixture';
+} from '../../support/trackerAdapterFollowUpFixture';
 
 test('poll routes missing items to CoS', proveTrackedGithubReconciliation);
 

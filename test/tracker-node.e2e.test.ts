@@ -19,8 +19,8 @@ import {
 	writeTrackerFence,
 	writeTrackerFixture
 } from './support/trackerNodeProcess';
-import type { TrackerNodeFixture } from './support/trackerNodeProcess.types';
 import { withTempDir } from './support/temporary';
+import { verifyCompetingOwners } from './support/trackerNodeOwnership';
 import { qualifyWatchdogInbox, seedSpokeRun } from './support/verifyCosDryRun';
 import { verifyTrackerRollback } from './support/verifyTrackerRollback';
 import { proveTrackerJobCommands } from './support/trackerBoxJobCli';
@@ -169,31 +169,6 @@ test('startup refuses a journal its owner cannot write instead of serving failed
 		expect(readFileSync(hub.config.database).equals(journal)).toBe(true);
 	});
 }, 25_000);
-
-async function verifyCompetingOwners(
-	root: string,
-	hub: TrackerNodeFixture,
-	api: number,
-	sync: number
-) {
-	const { id } = await fixtureTrackerJson(hub, ['add', 'Lease fixture survives native restart']);
-	await fixtureTrackerJson(hub, ['note', id, 'Native note visible after rollback']);
-	for (const collision of [
-		{ apiPort: hub.config.apiPort, syncPort: sync },
-		{ apiPort: api, syncPort: 'syncPort' in hub.config ? hub.config.syncPort : sync },
-		{ apiPort: api, syncPort: sync, database: hub.config.database }
-	]) {
-		const second = writeTrackerFixture(root, {
-			...fixtureConfig(root, 'other-hub', api),
-			role: 'hub',
-			...collision
-		});
-		expect((await finishedTrackerProcess(second, serveTrackerArgs(second))).code).toBe(1);
-	}
-	const status = await fixtureTrackerJson(hub, ['status']);
-	expect(status).toMatchObject({ node: 'fenced-hub', role: 'hub' });
-	return id;
-}
 
 test(
 	'the candidate claims the standalone supervisor socket and refuses a listening predecessor',
