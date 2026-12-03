@@ -1,0 +1,130 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-9aWlXr/source
+
+ ❯ test/design-references.test.ts (4 tests | 2 failed) 31479ms
+   × harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first 6591ms
+     → bun /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-9aWlXr/source/src/index.ts design page ExamplePage --budget-usd 1 --json --reference refs/ExampleDesktop.png --reference refs/ExamplePhone.png failed with 1
+
+Design model: desktop claude-sonnet-5-5 (medium)
+Design model receipt: {"stage":"desktop","attempt":1,"model":"claude-sonnet-5-5","effort":"medium","minutes":0.006725031883333327,"costUsd":0.05,"outcome":"check failed","reason":"the light picture is not in the colours of the reference (likeness 0.27, at least 0.85): put the light theme the reference shows on :root."}
+Design model: desktop claude-opus-5-5 (high)
+Design model receipt: {"stage":"desktop","attempt":2,"model":"claude-opus-5-5","effort":"high","minutes":0.002498000633333322,"costUsd":0.2,"outcome":"passed"}
+Design model: phone claude-haiku-5-5 (high)
+Design model receipt: {"stage":"phone","attempt":1,"model":"claude-haiku-5-5","effort":"high","minutes":0.0020907419666666557,"costUsd":0.01,"outcome":"check failed","reason":"the content is 510px wider than the 390px artboard."}
+Design model: phone claude-sonnet-5-5 (medium)
+Design model receipt: {"stage":"phone","attempt":2,"model":"claude-sonnet-5-5","effort":"medium","minutes":0.006414610933333324,"costUsd":0,"outcome":"call failed","reason":"Claude did not produce a structured result (exit 1)."}
+Design model: phone claude-opus-5-5 (high)
+Design model receipt: {"stage":"phone","attempt":3,"model":"claude-opus-5-5","effort":"high","minutes":0.0021894545666666697,"costUsd":0.2,"outcome":"passed"}
+57707 |     "use strict";
+57708 |     init_rtti();
+57709 |     init_serializers();
+57710 |     PlaywrightError = class extends Error {
+57711 |       constructor() {
+57712 |         super(...arguments);
+                ^
+error: newPage: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /home/harness/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/playwright_chromiumdev_profile-mnu8o5 --remote-debugging-pipe --no-startup-window
+<launched> pid=127331
+[pid=127331][err] [1203/003656.149466:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=127331][err] [1203/003656.161713:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=127331][err] [1203/003656.161822:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=127331][err] [1203/003656.165570:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+[pid=127331][err] [1203/003656.166175:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+ log: [],
+
+      at shoot (/home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/worktree/node_modules/playwright-core/lib/coreBundle.js:57712:9)
+
+Bun v1.2.18 (Linux x64)
+
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  6860ms
+   × harness design page climbs when a region of the drawing differs from its reference 7291ms
+     → expected [ 'desktop haiku check failed', …(4) ] to deeply equal [ 'desktop haiku check failed', …(5) ]
+   ✓ harness design page refuses a wrong reference or model before any model call  10736ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first
+Error: bun /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-9aWlXr/source/src/index.ts design page ExamplePage --budget-usd 1 --json --reference refs/ExampleDesktop.png --reference refs/ExamplePhone.png failed with 1
+
+Design model: desktop claude-sonnet-5-5 (medium)
+Design model receipt: {"stage":"desktop","attempt":1,"model":"claude-sonnet-5-5","effort":"medium","minutes":0.006725031883333327,"costUsd":0.05,"outcome":"check failed","reason":"the light picture is not in the colours of the reference (likeness 0.27, at least 0.85): put the light theme the reference shows on :root."}
+Design model: desktop claude-opus-5-5 (high)
+Design model receipt: {"stage":"desktop","attempt":2,"model":"claude-opus-5-5","effort":"high","minutes":0.002498000633333322,"costUsd":0.2,"outcome":"passed"}
+Design model: phone claude-haiku-5-5 (high)
+Design model receipt: {"stage":"phone","attempt":1,"model":"claude-haiku-5-5","effort":"high","minutes":0.0020907419666666557,"costUsd":0.01,"outcome":"check failed","reason":"the content is 510px wider than the 390px artboard."}
+Design model: phone claude-sonnet-5-5 (medium)
+Design model receipt: {"stage":"phone","attempt":2,"model":"claude-sonnet-5-5","effort":"medium","minutes":0.006414610933333324,"costUsd":0,"outcome":"call failed","reason":"Claude did not produce a structured result (exit 1)."}
+Design model: phone claude-opus-5-5 (high)
+Design model receipt: {"stage":"phone","attempt":3,"model":"claude-opus-5-5","effort":"high","minutes":0.0021894545666666697,"costUsd":0.2,"outcome":"passed"}
+57707 |     "use strict";
+57708 |     init_rtti();
+57709 |     init_serializers();
+57710 |     PlaywrightError = class extends Error {
+57711 |       constructor() {
+57712 |         super(...arguments);
+                ^
+error: newPage: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /home/harness/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/playwright_chromiumdev_profile-mnu8o5 --remote-debugging-pipe --no-startup-window
+<launched> pid=127331
+[pid=127331][err] [1203/003656.149466:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=127331][err] [1203/003656.161713:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=127331][err] [1203/003656.161822:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=127331][err] [1203/003656.165570:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+[pid=127331][err] [1203/003656.166175:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+ log: [],
+
+      at shoot (/home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/worktree/node_modules/playwright-core/lib/coreBundle.js:57712:9)
+
+Bun v1.2.18 (Linux x64)
+
+ ❯ shoot ../../../worktree/node_modules/playwright-core/lib/coreBundle.js:57712:9
+ ❯ runCommand test/support/cli.ts:71:9
+     69| 
+     70|  if (expectSuccess && exitCode !== 0) {
+     71|   throw new Error(`${args.join(' ')} failed with ${exitCode}\n${stdout…
+       |         ^
+     72|  }
+     73| 
+ ❯ draw test/design-references.test.ts:16:14
+ ❯ test/design-references.test.ts:33:30
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/design-references.test.ts > harness design page climbs when a region of the drawing differs from its reference
+AssertionError: expected [ 'desktop haiku check failed', …(4) ] to deeply equal [ 'desktop haiku check failed', …(5) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "desktop haiku check failed",[22m
+[2m    "desktop sonnet check failed",[22m
+[2m    "desktop opus passed",[22m
+[2m    "phone haiku check failed",[22m
+[32m-   "phone sonnet check failed",[39m
+[32m-   "phone opus passed",[39m
+[31m+   "phone sonnet passed",[39m
+[2m  ][22m
+
+ ❯ test/design-references.test.ts:92:26
+     90|   withTempRepo(async ({ root }) => {
+     91|    const { result } = await draw(root, ['--model', 'haiku'], 'RegionsP…
+     92|    expect(tried(result)).toEqual([
+       |                          ^
+     93|     'desktop haiku check failed',
+     94|     'desktop sonnet check failed',
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  00:36:42
+   Duration  38.64s (transform 214ms, setup 284ms, collect 47ms, tests 31.48s, environment 0ms, prepare 68ms)
+
