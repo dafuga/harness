@@ -29,6 +29,7 @@ export interface RowFailure {
 		| 'order'
 		| 'beside'
 		| 'look'
+		| 'style'
 		| 'surface'
 		| 'picture'
 		| 'phone'
@@ -77,7 +78,7 @@ export interface PartJudgeInput {
 	stem: string;
 	/** Library folder Chromium needs on hosts that lack its system libraries. */
 	libs?: string;
-	/** Why the build wrote no look facts beside the rows; every report then says so. */
+	/** Why the build wrote no look facts beside the rows; every part then fails on its look. */
 	look?: string;
 	/** The size the plan measured the design at: the part is rendered in a page of that size. */
 	viewport?: Viewport;

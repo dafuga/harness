@@ -186,26 +186,34 @@ describe('a part with the rows of the approved phone artboard', () => {
 });
 
 describe('rows the build fixed without look facts', () => {
-	test('an older plan judges no look, and a reason not to read it is noted on every report', async () => {
+	const write = (fixed: object) => writeFileSync(join(workspace.root, rows), JSON.stringify(fixed));
+	const expected =
+		"the design's look read by script for every design element of this part; when it was not, that is a plan/contract defect the worker cannot fix: re-plan the page";
+	const unread = "the design's look could not be read for";
+
+	test('an older plan judges no look, and a look that was not read fails a faithful part', async () => {
 		fixRealRows(workspace.root);
 		const older = await judged('agents', 'older-filled', { filledAdd: true });
 		expect(older).toMatchObject({ ...passed, notes: [] });
-		const fixed = JSON.parse(readFileSync(join(workspace.root, rows), 'utf8'));
-		const reason = 'e83 is at 253,261 738x55 in the plan and at 253,262 738x55 in the artboard';
-		writeFileSync(join(workspace.root, rows), JSON.stringify({ ...fixed, look: reason }));
-		const noted = await judged('toggle', 'noted-brown', { brown: true });
-		expect(noted).toMatchObject({ ...passed, notes: [`look not judged: ${reason}`] });
-		// Run 132: elements that moved cost only their own look; the part is judged on the rest.
-		const gap = { ids: ['e83'], crop: true, why: reason };
+		// Build #1 (plan run-Gg8bGp): "look not judged" was a note and 12 of 14 parts passed.
+		const why =
+			'e4 is at 945,22 164x26 in the plan and at 12,18 195x24 in the approved artboard as it renders now';
+		write({ ...JSON.parse(readFileSync(join(workspace.root, rows), 'utf8')), look: why });
+		const whole = await judged('toggle', 'unread-green');
+		const row = `packages/hub/src/components/${parts.toggle.part[1]}`;
+		const none = `${unread} any element of this part: ${why}`;
+		expect(whole).toMatchObject({ exit: 1, notes: [] });
+		expect(whole.failures).toEqual([{ ...look, row, expected, seen: none }]);
 		const real = realLookRows() as { parts: { part: string }[] };
-		const parts = real.parts.map((part) =>
-			part.part === 'Toggle switch' ? { ...part, unread: gap } : part
+		const gap = { unread: { ids: ['e216'], crop: true, why } };
+		const moved = real.parts.map((part) =>
+			part.part === 'Toggle switch' ? { ...part, ...gap } : part
 		);
-		writeFileSync(join(workspace.root, rows), JSON.stringify({ ...real, parts }));
-		const kept = await judged('toggle', 'partly-brown', { brown: true });
-		expect(kept.exit).toBe(1);
-		expect(kept.notes).toEqual([
-			`look not judged on 1 of this part's design elements (e83): ${reason}; its own crop is one of them, so the icons, colours, boxes and struck texts of the crop were not read`
-		]);
+		write({ ...real, parts: moved });
+		const kept = await judged('toggle', 'partly-green');
+		write(realLookRows());
+		const some = `${unread} 1 of this part's design elements (e216): ${why}; its own crop is one of them, so the icons, colours, boxes and struck texts of the crop were not read`;
+		expect(kept).toMatchObject({ exit: 1, notes: [] });
+		expect(kept.failures).toEqual([{ ...look, row: 'e216', expected, seen: some }]);
 	}, 180_000);
 });

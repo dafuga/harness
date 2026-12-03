@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
+import { unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { PublishedPlan } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import { renderedCropBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
@@ -46,6 +47,24 @@ const phone = 'designs/lists/ListPhone.html';
 
 const part = (name: string, usedBy: string[]) => ({ name, description: name, usedBy, image: null });
 
+/** Tokens for the plain colours the small artboards draw in: their text, link, line and switch. */
+const lookTheme =
+	'--hx-fixture-ink: #000000; --hx-fixture-link: #0000ee; --hx-fixture-line: #b2b8bf; --hx-fixture-fill: #34d399;';
+
+/**
+ * Give the workspace's Hub a light theme of its own: the real style sheets, copied, with these
+ * token values declared last. A fixture decides which design colours the theme has a token for.
+ */
+export function fixtureTheme(root: string, tokens: string) {
+	const styles = join(root, 'packages/hub/src/lib/styles');
+	if (lstatSync(styles).isSymbolicLink()) {
+		const real = realpathSync(styles);
+		unlinkSync(styles);
+		cpSync(real, styles, { recursive: true });
+	}
+	appendFileSync(join(styles, 'hub-list.css'), `\n:root[data-theme='light'] { ${tokens} }\n`);
+}
+
 /** The crop roots of that artboard's plan: a card, and a part cropped at its two ends. */
 const visual = [
 	{ name: page, elementIds: [] },
@@ -63,12 +82,14 @@ const listSheet = {
  * Approve the small artboard in a fixture workspace and plan it there: the design is committed
  * and recorded in designs/pages, and the plan's element tree is read from it by the plan's own
  * script on this computer, so the same file renders to the same rectangles whatever its fonts.
+ * The workspace's theme gets a token for each plain colour of the artboard, or the tokens given.
  */
 export async function planLookArtboard(
 	root: string,
-	design = { phone: true },
+	design: { phone: boolean; theme?: string } = { phone: true },
 	sheet = listSheet
 ): Promise<PublishedPlan> {
+	fixtureTheme(root, design.theme ?? lookTheme);
 	const git = (...args: string[]) => String(execFileSync('git', args, { cwd: root })).trim();
 	mkdirSync(join(root, dirname(artboard)), { recursive: true });
 	writeFileSync(join(root, artboard), sheet.desktop);
@@ -104,4 +125,25 @@ export async function planLookArtboard(
 		main: [part(page, []), ...sheet.main.map((name) => part(name, [page]))],
 		shared: sheet.shared.map(([name, usedBy]) => part(name, [usedBy]))
 	};
+}
+
+/**
+ * Save the render a plan measured, as the plan does: the exact markup and viewport in its run
+ * folder, and the element tree read from them on this computer.
+ */
+export async function savePlanRender(
+	root: string,
+	html: string,
+	viewport: { width: number; height: number }
+) {
+	const folder = join(root, realPlanFolder);
+	const elements = await inspectPlanBoard(root, html, async (board) => {
+		await board.setViewportSize(viewport);
+		return renderedCropBoxes(board);
+	});
+	const blob = String(execFileSync('git', ['rev-parse', `HEAD:${artboard}`], { cwd: root })).trim();
+	const render = { html: 'artboard-0.html', blob, viewport };
+	writeFileSync(join(folder, 'artboard-0.html'), html);
+	writeFileSync(join(folder, 'artboard-render.json'), JSON.stringify(render));
+	writeFileSync(join(folder, 'elements.json'), JSON.stringify(elements));
 }

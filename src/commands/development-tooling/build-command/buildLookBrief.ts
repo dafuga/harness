@@ -41,19 +41,22 @@ function iconLines(icons: PartIcon[]): string[] {
 }
 
 const rule =
-	'The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the --hx-* token of its role (green: --hx-color-success, red: --hx-color-error, yellow: --hx-color-primary or --hx-color-warning, blue: --hx-color-info).';
+	'The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token.';
 
 const drawn =
 	'Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.';
 
-/** Elements whose look was not read by script because their plan box moved on the artboard. */
+/**
+ * Elements whose look was not read by script because their plan box moved on the artboard. The
+ * build stops before such a part is briefed; a brief written all the same must not promise a pass.
+ */
 function unreadNote(unread: PartLookGap | undefined): string[] {
 	if (!unread?.ids.length) return [];
 	const scope = unread.crop
 		? "this part's crop moved, so its look was not read by script"
 		: `look was not read by script for ${unread.ids.join(', ')}`;
 	return [
-		`Look not read by script: ${scope} (${unread.why}). Match the design crop image directly for those elements.`
+		`Look not read by script: ${scope} (${unread.why}). The shared tester fails this part until the page is planned again: a plan defect, not something you can fix in the part.`
 	];
 }
 

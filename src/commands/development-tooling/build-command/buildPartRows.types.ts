@@ -2,6 +2,7 @@
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
+import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
 
 export interface DesignBox {
 	x: number;
@@ -59,6 +60,8 @@ export interface RowLook {
 	shape?: LookShape;
 	/** The design tokens whose colour is the background of the row or of the chip around it. */
 	paint?: string[];
+	/** The style its element draws: its text, and its box or a chip's; on the first row of an element. */
+	style?: StyleFacts;
 }
 
 /** A text the crop shows struck through that is no row: drawn between the crop's pieces. */
@@ -71,6 +74,8 @@ export interface StruckText {
 export interface PartPaint {
 	id: string;
 	hue: number;
+	/** The colour itself, as seen on white: what the build is judged on. */
+	colour?: string;
 	box: DesignBox;
 }
 
@@ -91,7 +96,7 @@ export interface MovedElement {
 	now?: DesignBox;
 }
 
-/** What one part is not judged on: the look of its design elements that moved. */
+/** What one part cannot be judged on, and so fails on: the look of its design elements that moved. */
 export interface PartLookGap {
 	/** The moved elements the part draws, in plan order. */
 	ids: string[];
@@ -172,10 +177,14 @@ export interface PartRows extends PartFields, PartLookFacts {
 	phone?: PhoneFacts;
 	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
 	box?: DesignBox;
-	/** The look this part is not judged on, because its elements moved; absent when none did. */
+	/** The look that was not read, because its elements moved: the part fails on it; absent when none did. */
 	unread?: PartLookGap;
 	/** The picture of the part's design crop in the plan folder: its built picture must match it. */
 	picture?: string;
+	/** The style of the one element the part is cropped at; none for the page or a crop of several. */
+	style?: RootStyle;
+	/** Each colour the part draws with the theme token of its value; none named when no token has it. */
+	colours?: ColourToken[];
 	rows: ContractRow[];
 }
 
@@ -190,7 +199,7 @@ export interface SlotPlace {
 export interface BuildRows {
 	parts: PartRows[];
 	page: PlanPart[];
-	/** Why no look facts were written: no part is judged on its look, and each report says so. */
+	/** Why no look facts were written: no part can pass, and the build stops before part work. */
 	look?: string;
 	/** Plan elements the artboard draws elsewhere now: only their own look is left unread. */
 	moved?: MovedElement[];

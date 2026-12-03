@@ -8,9 +8,10 @@ import { noTextFailures } from './partOwnText';
 import { judgePhone } from './partPhone';
 import { judgePicture, proofShot, readDesignProof } from './partPicture';
 import type { DesignProof } from './partPicture.types';
-import { lookGapNote } from './partReport';
 import { slotLook } from './partSlots';
+import { styleFailures } from './partStyleChecks';
 import { surfaceFailures } from './partSurface';
+import { unreadFailures } from './partUnread';
 import type {
 	LookAt,
 	PartJudgeInput,
@@ -38,19 +39,15 @@ const box = (edges: Edges | null): DesignBox | null =>
 		height: Math.round(edges[3] - edges[1])
 	};
 
-/** What the report notes of a look the contract stage did not read: all of it, or some elements. */
-const unreadNotes = ({ look, rows }: PartJudgeInput) => [
-	...(look ? [`look not judged: ${look}`] : []),
-	...(rows.unread ? [lookGapNote(rows.unread)] : [])
-];
-
 /**
  * Judge one built part against its fixed rows, as a person sees it in Chromium, in a page of the
- * size the design was measured at. Its picture, taken alone with the room its design crop shows
- * around it, must match that crop: size, colours, border, corners and content. Example render:
+ * size the design was measured at. A look the contract stage did not read fails the part. Its
+ * picture, taken alone with the room its design crop shows around it, must match that crop: size,
+ * colours, border, corners and content. Example render:
  * every row is visible at the desktop size, a part whose crop shows no text shows none, rows the
  * design has side by side or at the right end stay so, struck text, dashed borders, fills and
- * boxes match what the contract stage read from the approved artboard, and sections and the page
+ * boxes match what the contract stage read from the approved artboard, each element's style
+ * (background, border, corners, padding, text and painted size) is the design's own, and sections and the page
  * keep the design's order from top to bottom there. At phone size they never scroll sideways,
  * and the page is judged against the approved phone artboard when the contract stage read it.
  * Swap render: every example value that was shown is replaced by a marker; each marker must show
@@ -62,7 +59,7 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 	const desktop = desk(input);
 	const report: PartReport = {
 		...{ part: wanted.part, kind, target, verdict: 'pass', rows: wanted.rows.length },
-		...{ failures: [], notes: unreadNotes(input), screenshots: [] }
+		...{ failures: unreadFailures(input, size(desktop)), notes: [], screenshots: [] }
 	};
 	try {
 		const part = await tools.renderer.part(target);
@@ -104,6 +101,7 @@ async function judgeRenders(
 	report.failures.push(...besideFailures(wanted, shown, size(desktop)));
 	report.failures.push(...rightEndFailures(wanted, shown, size(desktop), kind === 'component'));
 	report.failures.push(...lookFailures(wanted, shown, size(desktop)));
+	report.failures.push(...styleFailures(wanted, shown, size(desktop)));
 	report.failures.push(...surfaceFailures(wanted, shown, size(desktop)));
 	if (wanted.box) report.advisory = { design: wanted.box, built: box(shown.built) };
 	if (kind !== 'component') {

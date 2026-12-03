@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox } from '../buildPartRows.types';
 import type { PartLookSight, SeenLook } from './partLook.types';
+import type { StyleFacts } from './partStyle.types';
 
 /** Left, top, right and bottom edges in page pixels. */
 export type Edges = [number, number, number, number];
@@ -33,6 +34,8 @@ export interface Sighting {
 	count: number;
 	/** How it looks, for the checks against the approved artboard. */
 	look?: SeenLook;
+	/** The style of the element that shows it: its text, and the box it or a chip around it paints. */
+	style?: StyleFacts;
 }
 
 export interface WantedRow {
@@ -50,6 +53,10 @@ export interface PageSight extends Partial<PartLookSight> {
 	values: string[];
 	/** The box around everything the part rendered. */
 	built: Edges | null;
+	/** The style of the part's root: the box that holds all it shows; null when it shows nothing. */
+	root?: StyleFacts | null;
+	/** The colour of every visible fill of the part, as seen on white. */
+	colours?: string[];
 	/** Every text of the part a person can see, in page order. */
 	texts: string[];
 	/** Per loose text: whether it is struck through, or null unless the part shows it exactly once. */

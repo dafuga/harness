@@ -89,7 +89,7 @@ export function designLooks(): ElementLook[] {
 }
 
 /** The box of an element a person can see, or null: laid out, not clipped away, not see-through. */
-function shownBox(el: Element): Edges | null {
+export function shownBox(el: Element): Edges | null {
 	const edges = clippedEdges([el.getBoundingClientRect()], el);
 	if (!edges || edges[2] - edges[0] < 2 || edges[3] - edges[1] < 2) return null;
 	if (getComputedStyle(el).visibility !== 'visible') return null;
@@ -101,12 +101,8 @@ function shownBox(el: Element): Edges | null {
 
 const tidy = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
 
-/** The look of a wanted text: of the deepest element a person can see that holds all of it. */
-export function textLook(
-	root: Element,
-	{ value }: { value: string },
-	paint?: string[]
-): { look?: SeenLook } {
+/** The deepest element under the root a person can see that holds all of a wanted text. */
+export function textHolder(root: Element, value: string): Element | undefined {
 	const pattern = valuePattern(value);
 	let found: Element | undefined;
 	for (const el of root.querySelectorAll('*')) {
@@ -114,6 +110,17 @@ export function textLook(
 		if (el.closest('script,style,template,noscript,title') || !shownBox(el)) continue;
 		if (pattern.test((el.textContent ?? '').replace(/\s+/g, ' ').trim())) found = el;
 	}
+	return found;
+}
+
+/** The look of a wanted text: of the deepest element a person can see that holds all of it. */
+export function textLook(
+	root: Element,
+	{ value }: { value: string },
+	paint?: string[]
+): { look?: SeenLook } {
+	const pattern = valuePattern(value);
+	const found = textHolder(root, value);
 	if (!found) return {};
 	// Size and lines are this text's only when the element holds nothing but it.
 	const whole = new RegExp(`^${pattern.source}$`, 'iu').test(tidy(found.textContent));
@@ -144,12 +151,8 @@ function withShape(look: SeenLook, candidates: Element[]): SeenLook {
 	return shape ? { ...look, shape } : look;
 }
 
-/**
- * The look of a control: its own, or that of a box drawn within 8px of it on every side, around
- * it or inside it (a hit area around a chip, a chip inside a hit area). `hues` also holds every
- * strong fill inside it, such as the track of a switch.
- */
-export function controlLook(control: Element, root: Element, wanted?: string[]): SeenLook {
+/** The boxes drawn within 8px of a control on every side: around it, and inside it. */
+export function closeBoxes(control: Element, root: Element) {
 	const box = control.getBoundingClientRect();
 	const near = (el: Element) => {
 		const other = el.getBoundingClientRect();
@@ -160,7 +163,17 @@ export function controlLook(control: Element, root: Element, wanted?: string[]):
 	for (let el = control.parentElement; el && el !== root && near(el); el = el.parentElement)
 		around.push(el);
 	const inside = [...control.querySelectorAll('*')].filter((el) => shownBox(el));
-	const looks = [control, ...around, ...inside.filter(near)].map((el) => elementLook(el, root));
+	return { around, inside, close: inside.filter(near) };
+}
+
+/**
+ * The look of a control: its own, or that of a box drawn within 8px of it on every side, around
+ * it or inside it (a hit area around a chip, a chip inside a hit area). `hues` also holds every
+ * strong fill inside it, such as the track of a switch.
+ */
+export function controlLook(control: Element, root: Element, wanted?: string[]): SeenLook {
+	const { around, inside, close } = closeBoxes(control, root);
+	const looks = [control, ...around, ...close].map((el) => elementLook(el, root));
 	const fills = looks.map((look) => look.fill);
 	const deep = inside.map((el) => elementLook(el, root).fill);
 	const border =
@@ -169,7 +182,7 @@ export function controlLook(control: Element, root: Element, wanted?: string[]):
 	const none = fills.every((own) => own === 'none') ? ('none' as const) : undefined;
 	const fill = fills.find(strong) ?? none;
 	const drawn = { border: border?.border ?? 'none', ...(fill ? { fill } : {}) };
-	const paint = paintLook([control, ...around, ...inside.filter(near)], root, wanted);
+	const paint = paintLook([control, ...around, ...close], root, wanted);
 	return withShape({ ...drawn, hues: [...new Set(hues)], ...paint }, [
 		control,
 		...inside,

@@ -1,0 +1,53 @@
+// @harness-uid u_kw7hf3onif
+import { hex } from './buildColourTokens';
+import type { ContractRow, PartRows } from './buildPartRows.types';
+import type { ColourToken } from './part-tester/partStyle.types';
+import { styleWords } from './part-tester/partStyleWords';
+
+const most = 10;
+const clip = (value: string) => (value.length > 48 ? value.slice(0, 45) + '...' : value);
+const label = (row: ContractRow) =>
+	`${row.kind === 'text' ? 'text' : row.role} "${clip(row.value)}" (${row.id})`;
+const area = (row: ContractRow) => row.box.width * row.box.height;
+const painted = (row: ContractRow) => Number(row.look?.style?.width !== undefined);
+
+const head = 'Style, read from the approved design by script and judged by the shared tester:';
+const rule =
+	'The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.';
+
+/**
+ * Pure: what a part is told of the style values the shared tester judges, in plain words: the
+ * exact colours, border, corners, padding and text of the part itself and of the element behind
+ * each row. The part comes first, then painted boxes before bare text, the smallest first, and
+ * a long list is cut so the brief stays small. Nothing when the design gave no style fact.
+ */
+export function styleBrief(rows: PartRows): string[] {
+	const styled = rows.rows
+		.filter((row) => row.look?.style)
+		.sort((one, other) => painted(other) - painted(one) || area(one) - area(other));
+	const lines = [
+		...(rows.style ? [`- this part (${rows.style.id}): ${styleWords(rows.style)}`] : []),
+		...styled.map((row) => `- ${label(row)}: ${styleWords(row.look!.style!)}`)
+	];
+	if (!lines.length) return colourBrief(rows.colours);
+	const cut = lines.length - most;
+	const more = cut > 0 ? [`- and ${cut} more elements, judged the same way`] : [];
+	const style = `${head}\n${[...lines.slice(0, most), ...more].join('\n')}\n${rule}`;
+	return [style, ...colourBrief(rows.colours)];
+}
+
+const colourLine = ({ use, colour, token }: ColourToken) =>
+	token
+		? `- ${use}: var(${token}) = ${hex(colour)}`
+		: `- ${use} ${hex(colour)}: no theme token has this value`;
+
+/**
+ * Pure: each colour the part draws as the exact line to write: the theme token of that value.
+ * A colour no token has is said plainly; the build stops before such a part is briefed.
+ */
+export function colourBrief(colours: ColourToken[] = []): string[] {
+	if (!colours.length) return [];
+	const said =
+		"Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:";
+	return [`${said}\n${colours.slice(0, 16).map(colourLine).join('\n')}`];
+}

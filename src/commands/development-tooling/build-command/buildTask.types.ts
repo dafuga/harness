@@ -206,7 +206,7 @@ export interface TaskBuildPorts extends SheetPort {
 	work(worker: string, module: string, files: string[]): Promise<WorkerOutcome>;
 	retry(task: string): Promise<void>;
 	/** Fix and commit every part's rows; undefined when the plan holds no design tree. */
-	judge(plan: PublishedPlan): Promise<BuildJudge | undefined>;
+	judge(plan: PublishedPlan, target?: string): Promise<BuildJudge | undefined>;
 	/** The shared tester's latest verdict on a part, in one line; undefined when it left none. */
 	verdict(judge: BuildJudge, part: BuildPart): Promise<string | undefined>;
 	/** The change check's latest report on an edited part; undefined when it left none. */

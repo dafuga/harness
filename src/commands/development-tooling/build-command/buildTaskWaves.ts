@@ -1,6 +1,10 @@
 // @harness-uid u_kw7hf3onif
 import type { BuildPart, TaskBuildStage } from './buildTask.types';
 import type { WaveNote } from './buildTaskRun.types';
+import { unreadSeen } from './part-tester/partUnread';
+
+/** What a tester row says, to its end, of a look that was not read. */
+const unreadTail = new RegExp(`${unreadSeen}.*$`);
 
 /**
  * Pure: group the parts into dependency waves. A part sits one wave after the deepest part it
@@ -60,8 +64,8 @@ export function waveNote({ item, label, limit, minutes, parts }: WaveNote) {
 		const result = last
 			? `${last.stage} ${last.result}${last.cause ? ` (${last.cause})` : ''}`
 			: 'not started';
-		// What the tester said it did not judge stands beside the part: a pass is never silent on it.
-		const unread = /look not judged.*$/.exec(last?.detail ?? '')?.[0];
+		// A look the tester could not read stands beside the part: its failure is the plan's defect.
+		const unread = unreadTail.exec(last?.detail ?? '')?.[0];
 		return `${part.component} | ${coder?.actor ?? 'none'} | ${result} | ${sum(rows, 'minutes').toFixed(2)} min | USD ${sum(rows, 'costUsd').toFixed(3)}${unread ? ` | ${unread}` : ''}`;
 	});
 	const head = `[build:${item}] ${label} | ${count} part${count === 1 ? '' : 's'}, up to ${limit} at once | ${minutes.toFixed(2)} min | USD ${cost.toFixed(3)} | ${done} passed, ${count - done} failed`;

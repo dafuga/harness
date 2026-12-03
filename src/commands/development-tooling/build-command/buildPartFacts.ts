@@ -2,6 +2,7 @@
 import { lookBrief } from './buildLookBrief';
 import { phoneBrief } from './buildPhoneBrief';
 import type { BuildRows, ContractRow, PartRows } from './buildPartRows.types';
+import { styleBrief } from './buildStyleBrief';
 import type { BuildPartKind, PublishedPlan } from './buildTask.types';
 
 /**
@@ -17,10 +18,11 @@ const rowLine = (row: ContractRow) =>
 export const rowsList = (rows: PartRows) =>
 	`Contract rows, fixed by the build before you started (design element, kind, example value):\n${rows.rows.map(rowLine).join('\n') || '- none'}`;
 
-/** Pure: everything the contract stage fixed for one part by script: its rows, look and phone. */
+/** Pure: everything the contract stage fixed for one part by script: its rows, look, style and phone. */
 export const partFacts = (kind: BuildPartKind, rows: PartRows) => [
 	rowsList(rows),
 	...lookBrief(rows),
+	...styleBrief(rows),
 	...phoneBrief(kind, rows)
 ];
 

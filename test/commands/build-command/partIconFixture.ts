@@ -2,19 +2,21 @@
  * The icons, chips and tab bar of the approved Reminders design (RemindersDesktop.html and
  * RemindersPhone.html at a2455814), cut down to one chip and one reminder: the build of run
  * WL11T6 passed 16 of 16 with a clock for the tick, no chip icon, one colour for every tag and
- * a phone tab bar without icons or badges.
+ * a phone tab bar without icons or badges. The token values are the Hub's light theme, the one
+ * the tester renders a built part in: a design drawn on other values is another look.
  */
-const tokens = `:root { --hx-color-primary: #f3c33b; --hx-color-info: #73b7ff; --hx-color-error: #f2545b;
---hx-color-surface: #f2f5fa; --hx-color-border-strong: #b4bfcc;
+const tokens = `:root { --hx-color-primary: #755200; --hx-color-info: #1b5a99; --hx-color-error: #ad1f28;
+--hx-color-surface: #ffffff; --hx-color-border-strong: #a9b1bb;
 --hx-color-primary-tint: color-mix(in srgb, var(--hx-color-primary) 22%, transparent);
 --hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent); }
-body { margin: 0; font: 13px/18px sans-serif; background: #f2efe3; }
+body { margin: 0; font: 13px/18px sans-serif; background: #f2efe3; color: #0d1a26; }
 svg { width: 16px; height: 16px; fill: none; stroke: #33414f; stroke-width: 1.5; }
 .chip { display: inline-flex; gap: 6px; align-items: center; height: 30px; padding: 0 12px;
-border: 1px solid #b4bfcc; border-radius: 15px; background: var(--hx-color-primary-tint); }
+box-sizing: border-box; width: 160px; color: #33414f;
+border: 1px solid #a9b1bb; border-radius: 15px; background: var(--hx-color-primary-tint); }
 .row { display: flex; gap: 12px; align-items: center; width: 360px; padding: 12px; }
 .rt { flex: 1; }
-.tag { display: inline-block; padding: 0 6px; border: 1px solid #b4bfcc; border-radius: 4px; }
+.tag { display: inline-block; padding: 0 6px; border: 1px solid #a9b1bb; border-radius: 4px; }
 .due { background: var(--hx-color-primary-tint); }
 .today { background: var(--hx-color-info-soft); }
 .ib { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;

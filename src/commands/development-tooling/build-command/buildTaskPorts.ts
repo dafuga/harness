@@ -39,8 +39,8 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		registerTargets: (targets) => registerTargets(root, targets),
 		reuse: (input) => listReuse(root, input),
 		land: (parts) => landAndIndex(root, parts),
-		// The MOCK worker writes no part, so a rehearsal keeps each part's own test as its check.
-		judge: async (plan) => (mockTaskRunner([]) ? undefined : fixBuildJudge(root, plan)),
+		// A MOCK rehearsal reads the design's look too and stops where a real build would.
+		judge: (plan, target) => fixBuildJudge(root, plan, process.env, target),
 		verdict: judgeVerdict,
 		change: changeVerdict,
 		sheet: (build, plan) => writeBuildSheet(buildSheetRequest(root, build, plan)),

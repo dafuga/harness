@@ -1,0 +1,59 @@
+// @harness-uid u_kw7hf3onif
+import { withColourTokens } from './buildColourTokens';
+import type { BuildRows } from './buildPartRows.types';
+import { inspectPlanBoard } from './designPlanArtboard';
+import { partSightGlobal, partSightScript } from './part-tester/partSightScript';
+import { partTesterProject } from './part-tester/partTesterProject';
+import { openPartRenderer } from './part-tester/renderPart';
+
+/** The project a build writes into when its page target is not given: the Hub. */
+const hubTarget = 'packages/hub/';
+
+/**
+ * The app's theme as the tester renders a built part in it: every token the project's global
+ * style sheets declare that is a colour, with its value on white. The sheets are rendered with
+ * the project's own html attributes (the light theme) and read by script; no app config runs.
+ * Nothing for a project the tester knows no style sheets of.
+ */
+export async function readThemeTokens(
+	root: string,
+	target = hubTarget
+): Promise<Record<string, string> | undefined> {
+	const project = partTesterProject(target);
+	if (!project.styles.length) return undefined;
+	const renderer = await openPartRenderer(root, project);
+	try {
+		const styles = await renderer.styles();
+		const html = `<!doctype html><html ${project.html}><head><meta charset="utf-8"><style>${styles}</style></head><body></body></html>`;
+		const script = await partSightScript();
+		return await inspectPlanBoard(root, html, async (page) => {
+			await page.evaluate(script);
+			return page.evaluate(
+				(global) =>
+					(globalThis as unknown as Record<string, { themeTokens(): Record<string, string> }>)[
+						global
+					].themeTokens(),
+				partSightGlobal
+			);
+		});
+	} finally {
+		await renderer.close();
+	}
+}
+
+/**
+ * The rows with the theme token of each colour their parts draw. The theme is read only when
+ * some part has a colour to name, and rows of a project without a known theme stay as they are.
+ */
+export async function withThemeColours<Rows extends BuildRows>(
+	rows: Rows,
+	root: string,
+	target?: string,
+	design?: Record<string, string>
+): Promise<Rows> {
+	const styled = rows.parts.some((part) =>
+		[part.style, part.paints?.length, part.rows.some((row) => row.look?.style)].some(Boolean)
+	);
+	const theme = styled ? await readThemeTokens(root, target) : undefined;
+	return theme ? withColourTokens(rows, theme, design) : rows;
+}

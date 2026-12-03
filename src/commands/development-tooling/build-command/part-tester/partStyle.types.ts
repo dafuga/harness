@@ -1,0 +1,59 @@
+// @harness-uid u_kw7hf3onif
+
+export type StyleSide = 'top' | 'right' | 'bottom' | 'left';
+
+/** One drawn side of a border: its width in pixels, its line, and its colour as seen on white. */
+export interface StyleEdge {
+	width: number;
+	line: string;
+	colour: string;
+}
+
+/** A border: one edge when all four sides are drawn alike, else each side that is drawn. */
+export type StyleBorder = StyleEdge | Partial<Record<StyleSide, StyleEdge>>;
+
+/**
+ * The style a person sees on one element, read from its computed style the same way in the
+ * approved artboard and in a built part. Only what the element draws is kept: an element that
+ * paints no background or border has no box facts, one without text of its own no text facts.
+ * Colours are `rgb(r,g,b)` as seen on white, so a see-through colour reads the same on both sides.
+ */
+export interface StyleFacts {
+	/** The painted box, in whole pixels. */
+	width?: number;
+	height?: number;
+	/** The background colour; left out when it is fully see-through or an image. */
+	background?: string;
+	border?: StyleBorder;
+	/** The largest corner radius in pixels; 'pill' when every corner is half the height or more. */
+	radius?: number | 'pill';
+	/** Padding of the painted box: top, right, bottom, left, in whole pixels; left out when none. */
+	padding?: number[];
+	/** The element's own text: its colour, its size in pixels and its weight (400 regular, 700 bold). */
+	colour?: string;
+	fontSize?: number;
+	fontWeight?: number;
+}
+
+/** What a colour paints: a fill, a line, or text. */
+export type ColourUse = 'background' | 'border' | 'text';
+
+/** One colour a part draws, with the app theme token of that value for the worker to write. */
+export interface ColourToken {
+	use: ColourUse;
+	colour: string;
+	/** The theme token of this value; absent when no token has it. */
+	token?: string;
+	/** No token has it: the token the design itself draws it with, when it has one. */
+	design?: string;
+	/** No token has it: the theme token of the nearest value, and that value. */
+	nearest?: { token: string; colour: string };
+}
+
+/** The style of a part's crop root, with the design element it was read from. */
+export interface RootStyle extends StyleFacts {
+	id: string;
+}
+
+/** One property the built part draws differently: what the design has and what was seen. */
+export type StyleMiss = [expected: string, seen: string];
