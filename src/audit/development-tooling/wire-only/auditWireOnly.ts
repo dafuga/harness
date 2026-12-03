@@ -5,7 +5,7 @@ import {
 } from '../../../templates/development-tooling/atomicSyntax.js';
 import type { AuditFinding } from '../types';
 import type { WireTarget } from './auditWireOnly.types';
-import { wireImports } from './wireImports';
+import { templateLoads, wireImports } from './wireImports';
 import { wireStyles } from './wireStyles';
 
 /** Audit a part against the ready modules available from its target package. */
@@ -23,7 +23,7 @@ export function auditWireOnly(target: WireTarget): AuditFinding[] {
 	const { tree, directory } = syntax;
 	const instance = wireImports(target, tree.instance ?? undefined);
 	const module = wireImports(target, tree.module ?? undefined);
-	for (const name of [...instance.rejected, ...module.rejected])
+	for (const name of [...instance.rejected, ...module.rejected, ...templateLoads(tree.fragment)])
 		report('wire-catalog-import', `Import only catalog components. Refused ${name}.`);
 	const atoms = new Set(
 		target.catalog
