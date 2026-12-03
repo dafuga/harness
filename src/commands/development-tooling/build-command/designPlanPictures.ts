@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import type { Box, DesignPicture } from './designPlanPictures.types';
+import type { DesignPicture } from './designPlanPictures.types';
 export async function savePicture(dir: string, file: string, name: string, bytes: Buffer) {
 	await writeFile(join(dir, file), bytes);
 	return {
