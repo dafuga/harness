@@ -2,7 +2,7 @@
 	"name": "build-plan-hanging-letters",
 	"goal": "Letters hanging outside a tight line box are cut with their element",
 	"createdAt": "2026-12-03T08:54:21.030Z",
-	"updatedAt": "2026-12-03T08:55:16.735Z",
+	"updatedAt": "2026-12-03T09:01:42.404Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T08:57:49.475Z",
+			"evidence": "2f8cf2b70: bun x vitest run test/build-command.test.ts fails: expected 6 to be greater than 6 (the Drafts heading crop is its 6 px line box)"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:01:12.930Z",
+			"evidence": "c40a5ffc8: designCropCandidates.ts measures each element's inline contents and grows its box, and the boxes it lies inside, up and down to hold them; clipped boxes and elements hung outside their parent are left alone."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:01:42.404Z",
+			"evidence": "c40a5ffc8: bun x vitest run test/build-command.test.ts passes, 3 of 3. Agents design: the h1 row grows from 18 to 21 px and its crop holds ink rows 24 to 40 whole."
 		},
 		{
 			"id": "siblings",
