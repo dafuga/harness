@@ -88,7 +88,15 @@ function builtNew(part: BuildPart, row: PlanPart, lookup: ChangeLookup): BuildPa
 	const refusal = taken
 		? `The plan calls ${part.component} ${action === 'new' ? 'new' : 'a replacement'}, but ${part.target} exists. Plan it as keep or adapt, or under a new name.`
 		: undefined;
-	return { ...part, action, test, reused: false, reason: row.reason, refusal };
+	return {
+		...part,
+		action,
+		test,
+		reused: false,
+		reason: row.reason,
+		variantOf: row.variantOf,
+		refusal
+	};
 }
 
 /** Why an edit cannot be queued: a shared unit changes only with its users and a compatible form named. */

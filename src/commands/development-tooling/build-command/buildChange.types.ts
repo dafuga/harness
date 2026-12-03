@@ -26,6 +26,25 @@ export interface PlanChange {
 	users?: PlanUser[];
 	/** The additive form of a shared change, in the plan's words. */
 	compatible?: string;
+	/** For a new variant: the shared unit it stands beside, and the name it is built under. */
+	variantOf?: string;
+	variant?: string;
+}
+
+/** One decision of a saved change plan, as `harness plan page` writes it in `result.change.rows`. */
+export interface PlanChangeRow {
+	/** The name of the planned part; a row for a unit the design no longer shows names no part. */
+	part: string;
+	action: string;
+	unit?: string | null;
+	source?: string | null;
+	contract?: string | null;
+	reason?: string | null;
+	tests?: string[] | null;
+	users?: PlanUser[] | null;
+	compatibility?: { statement: string } | null;
+	variantOf?: string | null;
+	variant?: string | null;
 }
 
 export type ChangeGroup = 'existing' | 'users' | 'added';
@@ -71,6 +90,8 @@ export interface PartChange {
 	previousImage?: string | null;
 	compatible?: string;
 	reason?: string;
+	/** The shared unit a new variant leaves alone and stands beside. */
+	variantOf?: string;
 	/** Why the build will not queue this part: its plan row cannot be built safely. */
 	refusal?: string;
 }

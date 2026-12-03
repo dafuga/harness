@@ -1,5 +1,11 @@
 // @harness-uid u_kw7hf3onif
-import type { ChangeLookup, ChangeVerdict, PartChange, PlanChange } from './buildChange.types';
+import type {
+	ChangeLookup,
+	ChangeVerdict,
+	PartChange,
+	PlanChange,
+	PlanChangeRow
+} from './buildChange.types';
 import type { JudgedPartRows } from './buildPartUses.types';
 export interface PlanPart extends PlanChange {
 	name: string;
@@ -20,6 +26,8 @@ export interface PublishedPlan {
 	main: PlanPart[];
 	shared: PlanPart[];
 	data: PlanPart[];
+	/** A change plan's decisions, one row a part, as the plan saves them. */
+	change?: { rows: PlanChangeRow[] };
 }
 
 export type TaskBuildStageName = 'contracts' | 'code' | 'tester';

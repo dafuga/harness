@@ -8,6 +8,14 @@ export const editIntro = (plan: PublishedPlan, part: BuildPart) =>
 const sharedRule = (part: BuildPart) =>
 	`This is a shared component and other parts use it as it is. Only this compatible change is allowed: ${part.compatible ?? 'an additive one'} Keep every existing prop with its name, type and default; a new prop must be optional and default to today's behaviour. After your turn the build runs the tests of every user; one that fails stops the build, and no user is edited to fit.`;
 
+/** Pure: what a new variant is told about the shared unit it stands beside. */
+export const variantRules = (part: BuildPart) =>
+	part.variantOf
+		? [
+				`This is a new variant beside the shared unit ${part.variantOf}, which other parts use as it is. Leave that unit and its tests as they are.${part.reason ? ` Why a variant: ${part.reason}` : ''}`
+			]
+		: [];
+
 /** Pure: how an edit differs from a build from scratch: start from the file, leave tests alone. */
 export function editRules(plan: PublishedPlan, part: BuildPart): string[] {
 	const frozen = [...(part.tests?.existing ?? []), ...(part.tests?.users ?? [])];

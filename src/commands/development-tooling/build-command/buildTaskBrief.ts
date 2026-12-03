@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import { editIntro, editRules } from './buildChangeBrief';
+import { editIntro, editRules, variantRules } from './buildChangeBrief';
 import { lookBrief } from './buildLookBrief';
 import { phoneBrief } from './buildPhoneBrief';
 import type { ContractRow, PartRows } from './buildPartRows.types';
@@ -59,7 +59,7 @@ export function buildTaskBrief(
 		`Composes: ${composes(build, part, landed)}`,
 		...(rows ? slotBrief(build, rows) : []),
 		page ? `Data it shows:\n${list(plan.data)}` : propsRule,
-		...(edit ? editRules(plan, part) : [fromScratchRule]),
+		...(edit ? editRules(plan, part) : [fromScratchRule, ...variantRules(part)]),
 		...(rows ? [...rowsBrief(part, rows), ...lookBrief(rows), ...phoneBrief(part.kind, rows)] : []),
 		page
 			? `Write ${part.test}: render it with svelte/server and assert its visible text.`
