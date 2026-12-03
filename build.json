@@ -2754,7 +2754,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.05491477000000001,
+  "costUsd": 0.08346396000000002,
   "inventoryMinutes": 0.019082567366666664,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-WL11T6",
@@ -2894,10 +2894,19 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.013810831933333307
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed d3710035587323a86eedf7e17cc440312a9bf533",
+            "result": "pass",
+            "costUsd": 0.028549190000000006,
+            "minutes": 2.6146868048500003
           }
         ],
         "module": "hub.component.shared-primitives-card-frame",
-        "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb"
+        "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
+        "checkpoint": "d3710035587323a86eedf7e17cc440312a9bf533"
       },
       {
         "name": "Reminder group card",
