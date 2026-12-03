@@ -2754,7 +2754,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.21875703000000007,
+  "costUsd": 0.25845793000000006,
   "inventoryMinutes": 0.03735193471666667,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-WL11T6",
@@ -3173,10 +3173,19 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.025487413200000083
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed a3a9a905078390760f9194c488f6e543c57b33aa",
+            "result": "pass",
+            "costUsd": 0.0397009,
+            "minutes": 3.229729657633334
           }
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-helper-text",
-        "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869"
+        "registered": "7504616bbd1eeae9c0d1e750bbc30047baca3869",
+        "checkpoint": "a3a9a905078390760f9194c488f6e543c57b33aa"
       },
       {
         "name": "HubRemindersPage",
