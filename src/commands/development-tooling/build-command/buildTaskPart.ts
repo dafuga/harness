@@ -14,7 +14,7 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 	const { build, plan, ports } = run;
 	const started = ports.now();
 	try {
-		await ports.add(buildTaskInput(plan, build, part, part.module!));
+		await ports.add(buildTaskInput(plan, build, part, { module: part.module! }));
 	} catch (error) {
 		return run.record(part, failure('contracts', 'harness task add', error), started);
 	}

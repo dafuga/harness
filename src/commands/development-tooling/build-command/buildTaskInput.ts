@@ -27,7 +27,7 @@ export function buildTaskInput(
 	plan: PublishedPlan,
 	build: TaskBuild,
 	part: BuildPart,
-	module: string
+	{ module }: { module: string }
 ) {
 	const data = plan.data.filter((row) => part.kind === 'page' || row.usedBy.includes(part.name));
 	const instructions = [
