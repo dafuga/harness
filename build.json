@@ -2754,7 +2754,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.52207916,
+  "costUsd": 0.64655045,
   "inventoryMinutes": 0.019082567366666664,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-WL11T6",
@@ -3083,10 +3083,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.012810002083333771
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 4 rounds.",
+            "result": "fail",
+            "costUsd": 0.12447128999999998,
+            "cause": "code",
+            "minutes": 9.579889858333331
           }
         ],
         "module": "hub.component.shared-primitives-reminder-row",
-        "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb"
+        "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
+        "checkpoint": "5a387b3b8471a042c92fb6e89010034ac5be28d3"
       },
       {
         "name": "Reminder list",
