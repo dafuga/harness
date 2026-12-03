@@ -12,6 +12,10 @@ const fixturePrefix =
 /** Placeholder person or entity names such as "Ada Example" or "Test User". */
 const fixtureName =
 	/\b(?:[A-Z][a-z]+\s+Example|Example\s+(?:User|Project|Page|App|Item|Task|Org|Account)|(?:Test|Mock|Dummy|Synthetic|Sample|Fixture)\s+(?:User|Project|Repo|Account|Org|Computer|Agent|Item))\b/g;
+/** Generic Alpha/Beta placeholder names, excluding bracketed [Beta] and lowercase "beta". */
+const alphaBetaName =
+	/(?<![[{<])\b(?:Alpha|(?:Project|Team|Workspace|App|Repo|Service|Item|Task|Org|Account)\s+Beta|Beta\s+(?:activity|button|project|app|workspace|repo|service|item|task))\b(?![\]}>])/g;
+const pairedBeta = /(?<![[{<])\bBeta\b(?![\]}>])/g;
 /** Standalone filler commit hashes or repeated hex tokens, excluding #hex colours. */
 const fillerHash =
 	/(?<![#A-Za-z0-9_-])(?:([a-f0-9])\1{5,39}|deadbeef|cafebabe|abcdef(?:0123)?|1234567(?:890)?|0123456(?:789)?)(?![A-Za-z0-9_-])/gi;
@@ -51,12 +55,20 @@ function repeatedTimestamps(text: string): string[] {
 		.map((entry) => entry.label + ' (x' + entry.count + ')');
 }
 
+/** Generic Alpha/Beta placeholder names; lone Beta also counts when Alpha appears on the same screen. */
+function alphaBetaHits(text: string): string[] {
+	const hits = [...(text.match(alphaBetaName) ?? [])];
+	if (hits.some((hit) => /\bAlpha\b/.test(hit))) hits.push(...(text.match(pairedBeta) ?? []));
+	return hits;
+}
+
 /** Obvious test or fixture content found in a screen's text, each once. @pure */
 export function fixtureContent(text: string): string[] {
 	return [
 		...new Set([
 			...(text.match(fixturePrefix) ?? []),
 			...(text.match(fixtureName) ?? []),
+			...alphaBetaHits(text),
 			...(text.match(fillerHash) ?? []),
 			...repeatedTimestamps(text)
 		])

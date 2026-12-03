@@ -36,7 +36,7 @@ const exampleRule =
 
 /** What every inventory reader is told when an old screenshot or source contains test fixtures. */
 const fixtureRule =
-	'Replace any obvious test fixture content from the screenshot or source — names with prefixes like synthetic-, fixture-, mock-, sample-, dummy-, test- or example-, placeholder person names like "Ada Example" or "Test User", identical timestamps repeated across separate cards or rows (e.g. every item showing "20 Nov, 10:00"), and filler hashes like "aaaaaa", "000000" or "abcdef" — with varied, realistic human-readable names, varied timestamps and realistic short hashes (such as 8f3c21a).';
+	'Replace any obvious test fixture content from the screenshot or source — names with prefixes like synthetic-, fixture-, mock-, sample-, dummy-, test- or example-, placeholder person or project names like "Ada Example", "Test User", "Alpha" or "Beta" (when used as generic placeholder names), identical timestamps repeated across separate cards or rows (e.g. every item showing "20 Nov, 10:00"), and filler hashes like "aaaaaa", "000000" or "abcdef" — with varied, realistic human-readable names, varied timestamps and realistic short hashes (such as 8f3c21a).';
 
 /** Layout rules from Daniel's design-patterns skill that apply to every styled drawing. */
 const designPatternRules = (layout: StyleRequest['layout'], dialog: boolean) =>
