@@ -1,0 +1,47 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-I1ymw9/source
+
+ ❯ test/design-references.test.ts (2 tests | 1 failed) 11487ms
+   × harness design page draws desktop and phone artboards from reference pictures, cheapest model first 4714ms
+     → expected { model: 'claude-haiku-5-5', …(4) } to match object { Object (images, page, ...) }
+(1 matching property omitted from actual)
+   ✓ harness design page refuses a reference that is not a picture before any model call  6770ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page draws desktop and phone artboards from reference pictures, cheapest model first
+AssertionError: expected { model: 'claude-haiku-5-5', …(4) } to match object { Object (images, page, ...) }
+(1 matching property omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -2,8 +2,8 @@[39m
+[2m    "images": [[22m
+[2m      "image/jpeg",[22m
+[2m      "image/jpeg",[22m
+[2m    ],[22m
+[2m    "page": true,[22m
+[32m-   "partial": true,[39m
+[31m+   "partial": false,[39m
+[2m    "tokens": true,[22m
+[2m  }[22m
+
+ ❯ checkCalls test/design-references.test.ts:76:16
+     74|  expect(calls).toHaveLength(2);
+     75|  for (const call of calls)
+     76|   expect(call).toMatchObject({
+       |                ^
+     77|    images: ['image/jpeg', 'image/jpeg'],
+     78|    page: true,
+ ❯ test/design-references.test.ts:30:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  09:33:19
+   Duration  18.48s (transform 212ms, setup 293ms, collect 39ms, tests 11.49s, environment 0ms, prepare 59ms)
+
