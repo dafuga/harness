@@ -120,6 +120,13 @@ test('a failed QA retest stays visible on its completed issue card', () => {
 	const [card] = overview([item('done1', { status: 'done', notes_log })]).board!.cards;
 	expect(card.row.title).toBe('Failed retest · Sample task done1');
 	expect(card.notes?.[0].text).toContain('Still broken');
+	const githubNote = {
+		at: notes_log[0].at,
+		text: 'GitHub comment by @tester: https://github.com/example/app/issues/2039#issuecomment-1\nFailed retest reported on GitHub.'
+	};
+	const [githubCard] = overview([item('done1', { status: 'done', notes_log: [githubNote] })]).board!
+		.cards;
+	expect(githubCard.row.title).toBe('Failed retest · Sample task done1');
 });
 
 describe('what the Hub accepts from a linked Mac', () => {
