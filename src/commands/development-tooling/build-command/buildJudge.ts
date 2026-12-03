@@ -91,7 +91,7 @@ export async function fixBuildJudge(
 	const sized = { ...phoned, viewport: await readDesignViewport(root, plan) };
 	// And held against its design crop, when the plan folder holds that picture.
 	const held = (image: string) => existsSync(join(root, plan.folder, image));
-	const fixed = withCrops(sized, [...main, ...shared], held);
+	const fixed = withCrops(sized, [...main, ...shared], held, tree);
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	// The same facts in the words of a brief: a brief too long for the task queue names its file.

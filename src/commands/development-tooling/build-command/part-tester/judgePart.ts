@@ -73,7 +73,8 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 			await judgeRenders(input, report, example, look);
 			const slot = { look, snippet: tools.renderer.snippet };
 			report.failures.push(...(await slotLook(wanted, example ?? {}, desktop, slot)));
-			report.failures.push(...(await judgePicture(proof, report, size(desktop))));
+			const held = { viewport: size(desktop), page: tools.page };
+			report.failures.push(...(await judgePicture(proof, report, held)));
 		}
 	} catch (error) {
 		const seen = error instanceof Error ? error.message.split('\n')[0] : String(error);

@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { chromium, type Page } from '@playwright/test';
 import type { DesignBox } from '../buildPartRows.types';
-import type { ProofShot } from './partPicture.types';
+import type { BoardShot, ProofShot } from './partPicture.types';
 import { partSightGlobal } from './partSightScript';
 import type { PartLook, PartPage } from './partTester.types';
 import type { PageSight, WantedRow } from './partVisibility.types';
@@ -77,6 +77,18 @@ export async function openPartPage(script: string, libs?: string): Promise<PartP
 				const built = async () => (await see([], [], [])).built;
 				const box = await proofPicture(page, proof, built).catch(() => undefined);
 				return { ...sight, ...(box ? { pictured: box } : {}) };
+			} finally {
+				await context.close();
+			}
+		},
+		async board({ html, viewport, clip, shot }: BoardShot) {
+			const still = { viewport, javaScriptEnabled: false, serviceWorkers: 'block' as const };
+			const context = await browser.newContext(still);
+			try {
+				await context.route('**/*', (route) => route.abort());
+				const page = await context.newPage();
+				await page.setContent(html, { waitUntil: 'load' });
+				await page.screenshot({ path: shot, clip, animations: 'disabled' });
 			} finally {
 				await context.close();
 			}

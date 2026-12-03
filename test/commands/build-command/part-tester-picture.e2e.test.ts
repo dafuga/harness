@@ -111,8 +111,11 @@ describe("a built part whose frame or size is not its design crop's", () => {
 		const gone = await judged();
 		writeFileSync(rows, JSON.stringify(fixed));
 		expect(gone.exit).toBe(1);
-		const expected = 'the design crop gone.png beside the fixed rows, readable';
-		expect(gone.failures).toMatchObject([{ check: 'picture', row: 'gone.png', expected }]);
+		expect(gone.failures).toHaveLength(1);
+		expect(gone.failures[0]).toMatchObject({ check: 'picture', row: 'gone.png' });
+		expect(gone.failures[0].seen).toMatch(
+			/^no design picture to prove this part against: gone\.png: ENOENT/
+		);
 		const argv = fixtureCheckArgv(out, proofBadge, 'no-crop', { count: '6', wrong: 'dark' });
 		expect(await partTesterCheck(argv, workspace.root)).toBe(0);
 		const tried = JSON.parse(readFileSync(join(out, 'no-crop.json'), 'utf8')) as PartReport;
