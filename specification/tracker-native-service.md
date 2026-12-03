@@ -1032,6 +1032,47 @@ supervise`, and install starts it at once. The supervisor holds one lock per
   in the Mac's time zone, runs whichever executable the service agent names and
   rotates that agent's log files. The executable must include `tracker health`.
 
+### Native rollout continuity
+
+After Daniel approves a native rollout, set the Tracker item owner and record the
+candidate and all unverified targets on that item. Use a full commit SHA and
+include each pending target from `mac`, `mb2`, and `iphone`.
+
+```sh
+tracker note <item> "Approved native rollout <sha>; pending: mac, mb2, iphone"
+tracker block <item> "Waiting on native release check <request-id> until <ISO-time>"
+```
+
+Use the request ID printed by the shared check when it queues. For another
+dependency, use `Waiting on native release dependency <receipt-id> until <ISO-time>`
+and include its evidence in the item notes. The hub queues one Chief of Staff
+alert for a missing owner or wake-up and for a wake-up more than five minutes
+late. A release remains open until all approved targets have verified readbacks.
+
+The hub reconciles a terminal result against the pinned candidate and request
+on its next watchdog tick. Passing checks reopen a matching wait for normal
+Tracker recovery. Git-lease failures route to the check owner on av30fy. A stale
+exact candidate with a recorded main SHA gets one wake-up against that base.
+The release owner runs the retry command from the clean saved feature checkout.
+
+```sh
+bun scripts/retry-native-release-check.ts <item> <saved-sha> <main-sha>
+```
+
+The command reserves the retry per item and base in the checkout's Git common
+directory, retains the original commit, and submits the newly rebased head to
+the exact release check queue. After a rebase, record the new candidate and its
+remaining targets before registering a wait for the new request. A retry grants
+no install approval. If the rebase conflicts or the process loses its receipt,
+use the retained original commit and reconcile the existing retry before acting
+on the release.
+
+For a planned managed context handoff, save the branch, exact SHA, pending
+checks, remaining targets, current provider authorization and the latest answer
+reference in the checkpoint. The dispatcher queues the successor in the same
+transaction that retires the predecessor once the pane is gone. An answer arriving
+during the handoff remains available for delivery to the successor.
+
 ## Completion review
 
 - **Verify.** A managed macOS route may set `verify` to a shell command, for

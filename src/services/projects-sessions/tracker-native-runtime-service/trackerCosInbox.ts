@@ -9,7 +9,9 @@ export const trackerCosInboxKinds: ReadonlySet<string> = new Set([
 	'flag-refused',
 	'cos-message',
 	missingTrackedGithubItemKind,
-	trackerCallbackSkipKind
+	trackerCallbackSkipKind,
+	'release-continuity',
+	'release-check-lease'
 ]);
 
 /** How long a message stays in the inbox when its item is finished or unknown. */
