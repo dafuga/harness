@@ -1,11 +1,11 @@
-import { execFileSync, spawn, type ChildProcessByStdio } from 'node:child_process';
-import type { Readable } from 'node:stream';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import { readCheckResult } from './shared-check-result.fixture';
 import type { Fixture, Measurement } from './shared-checks.test.types';
 
 const cli = fileURLToPath(new URL('../scripts/shared-checks.ts', import.meta.url));
@@ -33,7 +33,7 @@ function commit(repo: string, message: string): string {
 	return git(repo, 'rev-parse', 'HEAD');
 }
 
-export function fixture(pauseCombined = false): Fixture {
+export function fixture({ pauseCombined = false, browser = false } = {}): Fixture {
 	const folder = mkdtempSync(join(tmpdir(), 'harness-shared-check-proof-'));
 	const repo = join(folder, 'repo');
 	const home = join(folder, 'host');
@@ -41,7 +41,20 @@ export function fixture(pauseCombined = false): Fixture {
 	const client = join(folder, 'check-client.ts');
 	const started = join(folder, 'combined-started');
 	write(folder, 'check-client.ts', checkClientSource(notes));
-	writeFixtureRepo(repo, client, pauseCombined ? started : undefined);
+	write(folder, '.config/harness/tracker.json', '{"node":"harbor-mbp-2"}');
+	writeFixtureRepo(repo, client, pauseCombined ? started : undefined, browser);
+	if (browser)
+		write(
+			repo,
+			'node_modules/@playwright/test/cli.js',
+			`
+		const { mkdirSync, writeFileSync } = require('node:fs');
+		if (process.argv.slice(2).join(' ') !== 'install chromium') process.exit(1);
+		const cache = process.env.PLAYWRIGHT_BROWSERS_PATH;
+		mkdirSync(cache, { recursive: true });
+		writeFileSync(cache + '/chromium', 'pinned Chromium');
+	`
+		);
 	const base = commit(repo, 'Baseline');
 	const first = candidate(
 		repo,
@@ -99,14 +112,27 @@ export function holdCheckWorker({ home }: Fixture): () => void {
 	return () => lock.close();
 }
 
-function writeFixtureRepo(repo: string, client: string, started?: string): void {
+function writeFixtureRepo(
+	repo: string,
+	client: string,
+	started: string | undefined,
+	browser: boolean
+) {
 	mkdirSync(repo);
 	git(repo, 'init', '-q', '-b', 'main');
 	git(repo, 'config', 'user.name', 'Check proof');
 	git(repo, 'config', 'user.email', 'check-proof@example.invalid');
 	const config = {
 		schemaVersion: 1,
-		setup: [],
+		setup: browser
+			? [
+					{
+						fullOnly: true,
+						command:
+							'test "${PLAYWRIGHT_BROWSERS_PATH##*/}" = playwright-browsers && test -f "$PLAYWRIGHT_BROWSERS_PATH/chromium"'
+					}
+				]
+			: [],
 		link: [],
 		runners: { vitest: 'bun {target}' },
 		timeouts: { test: 20_000 }
@@ -174,6 +200,9 @@ export function runCheckCommand(
 		cwd: fixture.repo,
 		env: {
 			...process.env,
+			GITHUB_ACTIONS: undefined,
+			HOME: fixture.folder,
+			PLAYWRIGHT_BROWSERS_PATH: join(fixture.folder, 'other-project-browser-cache'),
 			HARNESS_PROOF_CHECK_QUEUE: join(home, 'checks'),
 			PATH: `${resolve('node_modules/.bin')}:${process.env.PATH}`,
 			HARNESS_RESOURCES_HOME: join(home, 'resources'),
@@ -183,37 +212,4 @@ export function runCheckCommand(
 		stdio: ['ignore', 'pipe', 'pipe']
 	});
 	return readCheckResult(child, started);
-}
-
-function readCheckResult(
-	child: ChildProcessByStdio<null, Readable, Readable>,
-	started: number
-): Promise<Measurement> {
-	return new Promise((resolve, reject) => {
-		let stdout = '',
-			stderr = '';
-		const timeout = setTimeout(() => child.kill('SIGTERM'), 55_000);
-		child.stdout.on('data', (chunk) => {
-			stdout += String(chunk);
-		});
-		child.stderr.on('data', (chunk) => {
-			stderr += String(chunk);
-		});
-		child.on('error', (error) => {
-			clearTimeout(timeout);
-			reject(error);
-		});
-		child.on('close', (code) => {
-			clearTimeout(timeout);
-			try {
-				resolve({
-					code,
-					result: JSON.parse(stdout),
-					wallMs: Math.round(performance.now() - started)
-				});
-			} catch {
-				reject(new Error(`Check command exited ${code}: ${stderr}\n${stdout}`));
-			}
-		});
-	});
 }
