@@ -174,6 +174,8 @@ export interface PartRows extends PartFields, PartLookFacts {
 	box?: DesignBox;
 	/** The look this part is not judged on, because its elements moved; absent when none did. */
 	unread?: PartLookGap;
+	/** The picture of the part's design crop in the plan folder: its built picture must match it. */
+	picture?: string;
 	rows: ContractRow[];
 }
 
@@ -194,6 +196,8 @@ export interface BuildRows {
 	moved?: MovedElement[];
 	/** Why the page has no phone facts: no phone artboard, or it could not be read. */
 	phone?: string;
+	/** The size the plan measured the desktop artboard at: built parts are pictured in it. */
+	viewport?: { width: number; height: number };
 }
 
 export interface PartRowsInput {

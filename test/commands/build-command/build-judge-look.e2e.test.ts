@@ -12,7 +12,8 @@ const libs = process.env.LD_LIBRARY_PATH;
 const fixedRows = () =>
 	JSON.parse(readFileSync(join(workspace.root, rows), 'utf8')) as {
 		look?: string;
-		parts: { part: string; rows: { id: string; look?: object }[] }[];
+		viewport?: object;
+		parts: { part: string; picture?: string; rows: { id: string; look?: object }[] }[];
 	};
 const named = (fixed: ReturnType<typeof fixedRows>, name: string) =>
 	fixed.parts.find((part) => part.part === name)!;
@@ -52,5 +53,23 @@ describe('the guard of the look facts', () => {
 		expect(ends).toMatchObject({ unread: { ids: ['e2'], crop: true } });
 		const crop = /^(icons|paints|surfaces|struck)$/;
 		expect(Object.keys(ends).filter((key) => crop.test(key))).toEqual([]);
+	}, 120_000);
+
+	test('the size the design was measured at and the crop of each part are fixed with the rows', async () => {
+		// Run 153: parts were pictured in a 1440x900 page, the design measured at its own size,
+		// and no built part was held against its crop.
+		workspace = await partTesterWorkspace();
+		const plan = await planLookArtboard(workspace.root);
+		const [card, ends] = [plan.main[1], plan.shared[0]];
+		Object.assign(card, { image: 'main-0.png' });
+		Object.assign(ends, { image: 'shared-0.png' });
+		writeFileSync(join(workspace.root, realPlanFolder, 'main-0.png'), 'the crop of the card');
+		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
+		const fixed = fixedRows();
+		// The fixture artboard declares 800x600.
+		expect(fixed.viewport).toEqual({ width: 800, height: 600 });
+		expect(named(fixed, card.name).picture).toBe('main-0.png');
+		// A crop the plan names but its folder does not hold is not fixed: nothing to hold against.
+		expect(named(fixed, ends.name).picture).toBeUndefined();
 	}, 120_000);
 });

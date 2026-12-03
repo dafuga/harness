@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { DesignBox } from '../buildPartRows.types';
 import type { PartLookSight, SeenLook } from './partLook.types';
 
 /** Left, top, right and bottom edges in page pixels. */
@@ -57,4 +58,6 @@ export interface PageSight extends Partial<PartLookSight> {
 	wide?: number;
 	/** What reaches furthest past the right edge of the viewport, in words; '' when nothing does. */
 	over?: string;
+	/** The part's box in the proof picture the tester took of it; never part of the page's answer. */
+	pictured?: DesignBox;
 }
