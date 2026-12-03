@@ -13,7 +13,12 @@ type ExecCallback = (error: unknown, stdout?: unknown) => void;
 function stubExec() {
 	let callback: ExecCallback = () => {};
 	const child = { stdin: { on: vi.fn(), end: vi.fn() } };
-	vi.mocked(execFile).mockImplementation(((_file, _args, _config, cb) => {
+	vi.mocked(execFile).mockImplementation(((
+		_file: unknown,
+		_args: unknown,
+		_config: unknown,
+		cb: unknown
+	) => {
 		callback = cb as ExecCallback;
 		return child;
 	}) as never);

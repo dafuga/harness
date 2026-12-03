@@ -2,11 +2,14 @@ import { createHash } from 'node:crypto';
 import { test } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
-import { readyTrackerReview } from '../../src/services/projects-sessions/tracker-local-api-service/readyTrackerReview';
+import { readyTrackerReview as readyTrackerReviewUnit } from '../../src/services/projects-sessions/tracker-local-api-service/readyTrackerReview';
 import { readTrackerAttachment } from '../../src/utils/projects-sessions/storedTrackerAttachments';
 import type { TrackerStage } from '../../src/utils/projects-sessions/trackerPlanning.types';
 
 const unitId = 'service.projects-sessions-tracker-local-api-service-ready-tracker-review';
+const readyTrackerReview = (
+	...args: Parameters<typeof readyTrackerReviewUnit>
+): Record<string, unknown> => readyTrackerReviewUnit(...args) as Record<string, unknown>;
 
 const base: Record<string, unknown> = {
 	kind: 'plan',
@@ -156,8 +159,12 @@ test('an open unrelated ask is kept and an older delivery review is replaced', (
 	);
 	record('unrelated-ask-kept', [
 		{ name: 'open unrelated ask kept', input: 'Which colour?', output: {} },
-		{ name: 'older delivery review replaced', input: stale.question, output: replaced.question },
-		{ name: 'resolved unrelated ask replaced', input: 'Which colour?', output: resolved.question }
+		{
+			name: 'older delivery review replaced',
+			input: 'Review the plan (000000000000)?',
+			output: replaced.question
+		},
+		{ name: 'resolved unrelated ask replaced', input: 'Which colour?', output: 'Which colour?' }
 	]);
 });
 

@@ -8,12 +8,13 @@ const methods = [
 	{ kind: 'oauth-device', actions: ['read-usage'] },
 	{ kind: 'api-token', actions: ['read-usage'] }
 ];
+const recipeActions = [{ id: 'read-usage' }, { id: 'read-roster' }, { id: 'orphan' }];
 const recipe = {
-	actions: [{ id: 'read-usage' }, { id: 'read-roster' }, { id: 'orphan' }],
+	actions: recipeActions,
 	methods
 } as never;
 const recipeWithoutToken = {
-	actions: recipe.actions,
+	actions: recipeActions,
 	methods: methods.filter((entry) => entry.kind !== 'api-token')
 } as never;
 

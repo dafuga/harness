@@ -28,7 +28,9 @@ function makeView() {
 	};
 }
 
-function makeAttempt(overrides: Record<string, unknown> = {}) {
+type Attempt = Parameters<typeof deliverNeedsYou>[2];
+
+function makeAttempt(overrides: Record<string, unknown> = {}): Attempt {
 	return {
 		view: makeView(),
 		asks: [{ itemId: 'i1', project: 'harbor', question: 'Go?' }],
@@ -41,7 +43,7 @@ function makeAttempt(overrides: Record<string, unknown> = {}) {
 			lastError: 'x'
 		},
 		...overrides
-	};
+	} as Attempt;
 }
 
 /** Answers each browser's send by its endpoint, so one test can mix outcomes. */

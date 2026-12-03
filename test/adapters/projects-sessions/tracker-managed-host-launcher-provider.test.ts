@@ -81,7 +81,7 @@ test(
 
 async function verifyLostProvider(
 	launcher: ReturnType<typeof trackerManagedHostLauncher>,
-	{ repo, key }: TrackerHostStartRequest,
+	{ repo, key }: Extract<TrackerHostStartRequest, { repo: string }>,
 	attempts: string,
 	signal: AbortSignal
 ) {

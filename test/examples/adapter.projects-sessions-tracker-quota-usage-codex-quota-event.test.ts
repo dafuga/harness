@@ -2,6 +2,7 @@ import { test } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { codexQuotaEvents } from '../../src/adapters/projects-sessions/tracker-quota-usage/codexQuotaEvent';
+import type { QuotaJsonRow } from '../../src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFields.types';
 
 const UNIT_ID = 'adapter.projects-sessions-tracker-quota-usage-codex-quota-event';
 const SYMBOL = 'codexQuotaEvents';
@@ -11,16 +12,12 @@ function usage(input: number, cached: number, output: number) {
 	return { input_tokens: input, cached_input_tokens: cached, output_tokens: output };
 }
 
-function tick(
-	total: unknown,
-	last?: unknown,
-	timestamp: unknown = TIMESTAMP
-): Record<string, unknown> {
+function tick(total: unknown, last?: unknown, timestamp: unknown = TIMESTAMP): QuotaJsonRow {
 	return {
 		type: 'event_msg',
 		timestamp,
 		payload: { type: 'token_count', info: { total_token_usage: total, last_token_usage: last } }
-	};
+	} as QuotaJsonRow;
 }
 
 function record(state: string, cases: Parameters<typeof recordExampleCases>[1]) {
