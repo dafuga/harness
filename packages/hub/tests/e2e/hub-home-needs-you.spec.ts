@@ -2,6 +2,7 @@ import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { openTasks } from './hub-workspace-fixture';
 import { needsYouHome } from './hub-home-fixture';
 import { liveNeedsYouHome, recordAnswerMotion } from './hub-home-answer-motion';
+import * as speech from '../../../../test/support/dictationMock';
 import { captureNeedsYou } from './hub-home-capture';
 import {
 	cardPanel,
@@ -20,6 +21,7 @@ import {
 test.setTimeout(60000);
 for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	test(`Home asks go to Chief of Staff without an Agents modal (${size})`, async ({ page }) => {
+		await speech.mockDictation(page);
 		const fixture = await needsYouHome(page, size, 'two-asks');
 		const rows = needCards(page);
 		if (size === 'phone')
@@ -80,12 +82,19 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			latest.getByRole('group', { name: 'Choose an answer' }).getByRole('button'),
 			size === 'phone'
 		);
-
 		await latest.getByRole('button', { name: /Other/ }).click();
 		const modal = page.getByRole('dialog', { name: 'Other answer' });
 		const field = modal.getByRole('textbox', { name: 'Your answer' });
 		await expect(field).toBeFocused();
 		await expect(modal.getByRole('button', { name: 'Send answer' })).toBeDisabled();
+		await speech.startMockDictation(modal);
+		await speech.denyDictation(page);
+		await expect(modal.getByText('Allow microphone access to use dictation.')).toBeVisible();
+		await expect(field).toBeEditable();
+		await speech.startMockDictation(modal);
+		await speech.expectDictatedText(field, 'Ship it Friday after the freeze.');
+		await captureNeedsYou(page, `hub-other-modal-dictating-${size}`);
+		await modal.getByRole('button', { name: 'Stop dictation' }).click();
 		await field.fill('Ship it Friday,\nafter the freeze.');
 		await captureNeedsYou(page, `hub-other-modal-${size}`);
 		await page.keyboard.press('Escape');

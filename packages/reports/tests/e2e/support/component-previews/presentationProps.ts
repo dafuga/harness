@@ -7,6 +7,7 @@ import type { PreviewCases } from './shared';
 const prefix = 'reports.component.shared-primitives-';
 /** Presentation changes use the normal catalog inputs, never a second implementation unit. */
 export function presentationVariant(id: string, props: PreviewCases[string], variant: string) {
+	if (id === prefix + 'dictation-field') return { ...props, disabled: variant === 'disabled' };
 	if (id === 'reports.component.shared-primitives-compare-panes')
 		return comparePanesPreview(variant);
 	const compatibility = compatibilityVariant(id, props, variant);
@@ -18,7 +19,10 @@ export function presentationVariant(id: string, props: PreviewCases[string], var
 		return props;
 	if (id === 'reports.component.harness-explorer-table')
 		return explorerTableVariant(props, variant);
-	if (id !== 'desktop.component.contract-panel') return null;
+	return id === 'desktop.component.contract-panel' ? contractPanelVariant(props, variant) : null;
+}
+
+function contractPanelVariant(props: PreviewCases[string], variant: string) {
 	if (variant === 'technical-open') return props;
 	const contract = props.contract as EntityContract;
 	const inputs =

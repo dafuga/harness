@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_wh4kg7lywd -->
 <script lang="ts">
+	import DictationField from '$shared/shared-primitives/DictationField.svelte';
 	import { onMount } from 'svelte';
 	import type { ProviderState } from '../../models/development-tooling/Desktop.types';
 	import { mockupModels } from '../../utils/explorer-ui/composeModes';
@@ -92,13 +93,15 @@
 		void submit();
 	}}
 >
-	<hx-textarea
-		aria-label="Message"
-		placeholder={prompt}
-		bind:value={text}
-		rows="3"
-		disabled={!mode || running}
-	></hx-textarea>
+	<DictationField disabled={!mode || running}>
+		<hx-textarea
+			aria-label="Message"
+			placeholder={prompt}
+			bind:value={text}
+			rows="3"
+			disabled={!mode || running}
+		></hx-textarea>
+	</DictationField>
 	{#if failed && !failureReported}<hx-p class="error" role="alert"
 			>Couldn’t send. Your message is kept. Try again.</hx-p
 		>{/if}

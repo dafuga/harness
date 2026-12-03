@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_cfxuho4bhk -->
 <script lang="ts">
+	import DictationField from '../../shared-primitives/DictationField.svelte';
 	import './entitySearch.css';
 	import { tick } from 'svelte';
 	import { entitySearch } from './entitySearch';
@@ -94,22 +95,24 @@
 	<Modal open={searching} title="Search project" variant="text" onClose={hide}>
 		<hx-div class="entity-search-field">
 			{@render glass(16)}
-			<hx-input
-				bind:this={field}
-				type="text"
-				role="combobox"
-				aria-label="Search entities"
-				aria-autocomplete="list"
-				aria-expanded={shown}
-				aria-controls="{id}-list"
-				aria-activedescendant={shown && found[active] ? `${id}-list-${active}` : undefined}
-				autocomplete="off"
-				spellcheck="false"
-				{placeholder}
-				bind:value={query}
-				oninput={() => (active = 0)}
-				onkeydown={keys}
-			/>
+			<DictationField
+				><hx-input
+					bind:this={field}
+					type="text"
+					role="combobox"
+					aria-label="Search entities"
+					aria-autocomplete="list"
+					aria-expanded={shown}
+					aria-controls="{id}-list"
+					aria-activedescendant={shown && found[active] ? `${id}-list-${active}` : undefined}
+					autocomplete="off"
+					spellcheck="false"
+					{placeholder}
+					bind:value={query}
+					oninput={() => (active = 0)}
+					onkeydown={keys}
+				/></DictationField
+			>
 		</hx-div>
 		<EntitySearchResults
 			id="{id}-list"
