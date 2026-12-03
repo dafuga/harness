@@ -8,7 +8,8 @@ import type { HomeCheck, MonitorState, Notify } from './hub-home-monitor.types';
 
 const browser = 'http://127.0.0.1:9333';
 const hub = 'https://dafuga-harness.pages.dev';
-const settleMs = 22_000;
+const settleMs = 25_000;
+const pollMs = 500;
 const repeatMs = 120_000;
 const unverifiedAlertReads = 3;
 const trackerTimeoutMs = 12_000;
@@ -26,6 +27,38 @@ const readPage = `(() => {
 	return hasSnapshot && freshness && !freshness.textContent?.trim() ? 'current' : 'unverified';
 })()`;
 
+function wait(ms: number): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function sampleHome(
+	send: (method: string, params?: object) => Promise<Record<string, unknown>>
+): Promise<HomeCheck> {
+	try {
+		const response = await send('Runtime.evaluate', {
+			expression: readPage,
+			returnByValue: true
+		});
+		const value = (response.result as { value?: string } | undefined)?.value;
+		return value === 'stale' || value === 'current' ? value : 'unverified';
+	} catch {
+		return 'unverified';
+	}
+}
+
+async function pollHome(
+	send: (method: string, params?: object) => Promise<Record<string, unknown>>
+): Promise<HomeCheck> {
+	const deadline = Date.now() + settleMs;
+	while (true) {
+		const condition = await sampleHome(send);
+		if (condition === 'current' || condition === 'stale') return condition;
+		const remaining = deadline - Date.now();
+		if (remaining <= 0) return 'unverified';
+		await wait(Math.min(pollMs, remaining));
+	}
+}
+
 /** Observe the signed-in production renderer using an owned tab and return only the condition. */
 export async function readHubHome(): Promise<HomeCheck> {
 	const reply = await fetch(`${browser}/json/new?about:blank`, {
@@ -38,18 +71,14 @@ export async function readHubHome(): Promise<HomeCheck> {
 		const connection = await cdpConnection(tab.webSocketDebuggerUrl);
 		try {
 			await connection.send('Page.navigate', { url: hub });
-			await Bun.sleep(settleMs);
-			const response = await connection.send('Runtime.evaluate', {
-				expression: readPage,
-				returnByValue: true
-			});
-			const value = (response.result as { value?: string } | undefined)?.value;
-			return value === 'stale' || value === 'current' ? value : 'unverified';
+			return await pollHome(connection.send);
 		} finally {
 			connection.close();
 		}
 	} finally {
-		await fetch(`${browser}/json/close/${tab.id}`, { signal: AbortSignal.timeout(5000) });
+		await fetch(`${browser}/json/close/${tab.id}`, { signal: AbortSignal.timeout(5000) }).catch(
+			() => {}
+		);
 	}
 }
 
