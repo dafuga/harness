@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--bg:rgb(242,239,227);--side:rgb(242,240,231);--card:rgb(242,238,223);--drawer:rgb(242,245,250);--text:#1a2330;--muted:#6f7683;--border:#d9d5c4;--border2:#cfd6e0;--gold:#8a6a10;--ask:#f1e9cf;--askline:#d6c48a;--pink:#f6d9dc;--pinkt:#a3222e;--green:#cdeee0;--greent:#0c6645;--grey:#e3e6ea;--greyt:#444d58;--white:#fafcfe;--scrim:rgba(242,239,227,.0);--hx-color-background:#f2f5fa;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary:#755200;--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-selected:#e0e6ef;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x1600">
+<title>HubPlansDialog: phone</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:390px;height:100%;overflow:hidden;background:var(--hx-color-surface)}
+body{font-family:var(--hx-font-family-body);color:var(--hx-color-text);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.sheet{width:390px;height:100%;display:flex;flex-direction:column;background:var(--hx-color-surface);overflow:hidden}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--hx-color-border-strong);margin:8px auto 0;flex:none}
+.head{padding:4px 16px 12px;display:flex;flex-direction:column;gap:4px;flex:none}
+.row1{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+h1{margin:0;font-size:22px;font-weight:700;line-height:28px;letter-spacing:-.01em}
+.close{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:12px;padding:0;cursor:pointer;color:inherit}
+.close svg{width:20px;height:20px;fill:none;stroke:var(--hx-color-text-supporting);stroke-width:2;stroke-linecap:round}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.count{margin:0;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.btn{font:inherit;font-size:14px;font-weight:600;line-height:20px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;flex:none}
+.btn.primary{background:var(--hx-color-primary);color:var(--hx-color-on-accent);border-color:var(--hx-color-primary)}
+.btn.ghost{background:var(--hx-color-surface-raised);color:var(--hx-color-text);border-color:var(--hx-color-border-strong)}
+.btn.ask{background:var(--hx-color-ask);color:var(--hx-color-ask-head);border-color:var(--hx-color-ask-line)}
+.filters{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 14px;background:var(--hx-color-ask);border-bottom:1px solid var(--hx-color-ask-line)}
+.chip{font:inherit;font-size:13px;font-weight:600;line-height:18px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--hx-color-option-line);background:var(--hx-color-option);color:var(--hx-color-text-supporting);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--hx-color-text);border-color:var(--hx-color-text);color:var(--hx-color-surface)}
+.list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;padding:14px 16px 24px;overflow:hidden}
+.plan{background:var(--hx-color-option);border:1px solid var(--hx-color-option-line);border-radius:16px;padding:14px;display:flex;flex-direction:column;flex:none}
+.ptop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ptitle{min-width:0;display:flex;flex-direction:column;gap:2px}
+h2{margin:0;font-size:17px;font-weight:650;line-height:22px;letter-spacing:-.005em}
+.meta{margin:0;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.st{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:16px;white-space:nowrap;flex:none}
+.st-review{background:var(--hx-color-chip-rec);color:var(--hx-color-chip-rec-text)}
+.st-progress{background:var(--hx-color-chip-run);color:var(--hx-color-chip-run-text)}
+.st-approved{background:var(--hx-color-info-soft);color:var(--hx-color-info-ink)}
+.st-draft{background:var(--hx-color-chip-grey);color:var(--hx-color-chip-grey-text)}
+.st-done{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
+.prog{margin-top:10px;display:flex;align-items:center;gap:10px}
+.frac{min-width:30px;font-size:13px;font-weight:600;line-height:18px;color:var(--hx-color-text-supporting);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--hx-color-chip-grey);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--hx-color-primary)}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.steps li{display:flex;align-items:center;gap:10px;min-height:22px;font-size:14px;line-height:20px;color:var(--hx-color-text)}
+.dot{width:14px;height:14px;flex:none;display:block;overflow:visible}
+.dot circle{stroke-width:1.6}
+.dot.done circle{fill:var(--hx-color-success);stroke:none}
+.dot.open circle{fill:none;stroke:var(--hx-color-text-muted)}
+.acts{margin-top:12px;display:flex;gap:8px}
+.acts .btn{flex:1 1 0;min-width:0}
+</style>
+</head>
+<body>
+<div class="sheet" role="dialog" aria-labelledby="plans-title">
+  <div class="grab" aria-hidden="true"></div>
+
+  <header class="head">
+    <div class="row1">
+      <h1 id="plans-title">Plans</h1>
+      <button class="close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="row2">
+      <p class="count">4 open · 1 done</p>
+      <button class="btn primary" type="button">New plan</button>
+    </div>
+  </header>
+
+  <div class="filters" role="group" aria-label="Plan status">
+    <button class="chip" type="button" aria-pressed="true">All 5</button>
+    <button class="chip" type="button" aria-pressed="false">Draft 1</button>
+    <button class="chip" type="button" aria-pressed="false">In review 1</button>
+    <button class="chip" type="button" aria-pressed="false">Approved 1</button>
+    <button class="chip" type="button" aria-pressed="false">In progress 1</button>
+    <button class="chip" type="button" aria-pressed="false">Done 1</button>
+  </div>
+
+  <div class="list">
+    <article class="plan">
+      <div class="ptop">
+        <div class="ptitle">
+          <h2>Hub home redesign</h2>
+          <p class="meta">Harness · updated 20m</p>
+        </div>
+        <span class="st st-review">In review</span>
+      </div>
+      <div class="prog">
+        <span class="frac">2/5</span>
+        <div class="bar" role="progressbar" aria-label="2 of 5 steps done" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2"><i style="width:40%"></i></div>
+      </div>
+      <ul class="steps">
+        <li><svg class="dot done" viewBox="0 0 14 14" role="img" aria-label="Done"><circle cx="7" cy="7" r="5"/></svg>Agree the five sections</li>
+        <li><svg class="dot open" viewBox="0 0 14 14" role="img" aria-label="Not done"><circle cx="7" cy="7" r="5"/></svg>Mockups at four widths</li>
+        <li><svg class="dot open" viewBox="0 0 14 14" role="img" aria-label="Not done"><circle cx="7" cy="7" r="5"/></svg>Design review</li>
+      </ul>
+      <div class="acts">
+        <button class="btn ghost" type="button">Open plan</button>
+        <button class="btn ask" type="button">Discuss</button>
+      </div>
+    </article>
+
+    <article class="plan">
+      <div class="ptop">
+        <div class="ptitle">
+          <h2>Tracker hub failover</h2>
+          <p class="meta">Tracker · updated 1h</p>
+        </div>
+        <span class="st st-progress">In progress</span>
+      </div>
+      <div class="prog">
+        <span class="frac">5/7</span>
+        <div class="bar" role="progressbar" aria-label="5 of 7 steps done" aria-valuemin="0" aria-valuemax="7" aria-valuenow="5"><i style="width:71%"></i></div>
+      </div>
+      <ul class="steps">
+        <li><svg class="dot done" viewBox="0 0 14 14" role="img" aria-label="Done"><circle cx="7" cy="7" r="5"/></svg>Standby hub on the box</li>
+        <li><svg class="dot done" viewBox="0 0 14 14" role="img" aria-label="Done"><circle cx="7" cy="7" r="5"/></svg>Queue replay test</li>
+        <li><svg class="dot open" viewBox="0 0 14 14" role="img" aria-label="Not done"><circle cx="7" cy="7" r="5"/></svg>Promote drill</li>
+      </ul>
+      <div class="acts">
+        <button class="btn ghost" type="button">Open plan</button>
+        <button class="btn ask" type="button">Discuss</button>
+      </div>
+    </article>
+
+    <article class="plan">
+      <div class="ptop">
+        <div class="ptitle">
+          <h2>Signed desktop releases</h2>
+          <p class="meta">Harness · updated 3h</p>
+        </div>
+        <span class="st st-approved">Approved</span>
+      </div>
+      <div class="prog">
+        <span class="frac">4/9</span>
+        <div class="bar" role="progressbar" aria-label="4 of 9 steps done" aria-valuemin="0" aria-valuemax="9" aria-valuenow="4"><i style="width:44%"></i></div>
+      </div>
+      <ul class="steps">
+        <li><svg class="dot done" viewBox="0 0 14 14" role="img" aria-label="Done"><circle cx="7" cy="7" r="5"/></svg>Apple notarisation</li>
+        <li><svg class="dot open" viewBox="0 0 14 14" role="img" aria-label="Not done"><circle cx="7" cy="7" r="5"/></svg>Update feed</li>
+        <li><svg class="dot open" viewBox="0 0 14 14" role="img" aria-label="Not done"><circle cx="7" cy="7" r="5"/></svg>Release checklist</li>
+      </ul>
+      <div class="acts">
+        <button class="btn ghost" type="button">Open plan</button>
+        <button class="btn ask" type="button">Discuss</button>
+      </div>
+    </article>
+
+    <article class="plan">
+      <div class="ptop">
+        <div class="ptitle">
+          <h2>Nudge billing v2</h2>
+          <p class="meta">Nudge · updated yesterday</p>
+        </div>
+        <span class="st st-draft">Draft</span>
+      </div>
+      <div class="prog">
+        <span class="frac">0/6</span>
+        <div class="bar" role="progressbar" aria-label="0 of 6 steps done" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><i style="width:0%"></i></div>
+      </div>
+      <ul class="steps">
+        <li><svg class="dot open" viewBox="0 0 14 14" role="img" aria-label="Not done"><circle cx="7" cy="7" r="5"/></svg>Price table</li>
+        <li><svg class="dot open" viewBox="0 0 14 14" role="img" aria-label="Not done"><circle cx="7" cy="7" r="5"/></svg>Stripe test mode</li>
+        <li><svg class="dot open" viewBox="0 0 14 14" role="img" aria-label="Not done"><circle cx="7" cy="7" r="5"/></svg>Sign-up checks</li>
+      </ul>
+      <div class="acts">
+        <button class="btn ghost" type="button">Open plan</button>
+        <button class="btn ask" type="button">Discuss</button>
+      </div>
+    </article>
+
+    <article class="plan">
+      <div class="ptop">
+        <div class="ptitle">
+          <h2>iOS pairing polish</h2>
+          <p class="meta">Harness · updated Tue</p>
+        </div>
+        <span class="st st-done">Done</span>
+      </div>
+      <div class="prog">
+        <span class="frac">6/6</span>
+        <div class="bar" role="progressbar" aria-label="6 of 6 steps done" aria-valuemin="0" aria-valuemax="6" aria-valuenow="6"><i style="width:100%"></i></div>
+      </div>
+      <ul class="steps">
+        <li><svg class="dot done" viewBox="0 0 14 14" role="img" aria-label="Done"><circle cx="7" cy="7" r="5"/></svg>QR pairing</li>
+        <li><svg class="dot done" viewBox="0 0 14 14" role="img" aria-label="Done"><circle cx="7" cy="7" r="5"/></svg>Retry on hub restart</li>
+        <li><svg class="dot done" viewBox="0 0 14 14" role="img" aria-label="Done"><circle cx="7" cy="7" r="5"/></svg>Paired acceptance</li>
+      </ul>
+      <div class="acts">
+        <button class="btn ghost" type="button">Open plan</button>
+        <button class="btn ask" type="button">Discuss</button>
+      </div>
+    </article>
+  </div>
+</div>
+</body>
+</html>
