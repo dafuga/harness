@@ -137,7 +137,7 @@ test.each(['bug-fix', 'fix', 'regression-prevention'])(
 			const status = await runHarness(['loop', 'status', 'repair', '--json'], root);
 			const steps = JSON.parse(status.stdout).state.steps as { id: string }[];
 			expect(steps.map((step) => step.id)).toContain('coverage');
-			await exerciseRepair(root, steps);
+			await exerciseRepair(root, steps, template);
 			await expectPendingVerification(root);
 			await runHarness(
 				['loop', 'complete', 'repair', 'verify', '--evidence', 'bun run check passed after repair'],
