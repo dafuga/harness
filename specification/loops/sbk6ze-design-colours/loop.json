@@ -2,7 +2,7 @@
 	"name": "sbk6ze-design-colours",
 	"goal": "The shared light theme carries the approved designs' colour values and named tokens, so built parts can match their design by exact value",
 	"createdAt": "2026-12-03T21:37:57.742Z",
-	"updatedAt": "2026-12-03T22:26:48.550Z",
+	"updatedAt": "2026-12-03T22:43:30.018Z",
 	"template": "visual-change",
 	"templateLineage": ["feature", "visual-change"],
 	"enforceOrder": false,
@@ -31,12 +31,16 @@
 		{
 			"id": "verify",
 			"title": "Run the relevant project verification commands.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:43:00.444Z",
+			"evidence": "Focused only: Reports token and theme tests 62 passed, Desktop follow-app-theme 1, Hub hub-appearance 5, Reports styles-page 4; typecheck of Reports, Hub and Desktop 0 errors; units check valid; audit clean. The full check was not run."
 		},
 		{
 			"id": "browser-proof",
 			"title": "Exercise the affected UI path, require no unexpected browser errors, and capture fresh evidence with error diagnostics.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:43:30.018Z",
+			"evidence": "Light before and after captures of Hub, the Desktop renderer and hosted Reports pages were inspected; the shared browser fixture reported no console errors. They are scratch captures: verify run for reports.style.app-tokens failed (no git-lfs on the host, 0 tests run), so no Harness screenshots are attached."
 		}
 	],
 	"evaluators": [
