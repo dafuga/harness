@@ -68,3 +68,57 @@ describe('bottom-up build order without a page entry', () => {
 		expect(build.parts.at(-1)).toMatchObject({ kind: 'page', uses: ['Header', 'Lists table'] });
 	});
 });
+
+describe('layout components build order', () => {
+	test('layout components are built first before shared components, sections and pages, and reused once present', () => {
+		const plan = buildPlanFixture();
+		(plan as Record<string, unknown>).layout = [
+			{
+				id: 'Sidebar',
+				layoutRole: 'sidebar',
+				kind: 'layout',
+				name: 'Sidebar',
+				description: 'Global left navigation sidebar',
+				usedBy: ['HubListsPage'],
+				decision: 'new',
+				image: 'layout-0.png'
+			},
+			{
+				id: 'TopBar',
+				layoutRole: 'top-bar',
+				kind: 'layout',
+				name: 'Top bar',
+				description: 'Global top bar',
+				usedBy: ['HubListsPage'],
+				decision: 'reuse',
+				image: 'layout-1.png'
+			}
+		];
+		const existing = 'packages/hub/src/components/shared-primitives/TopBar.svelte';
+		const build = newTaskBuild('zv81my49pj', plan, target, {
+			...coder,
+			exists: (path) => path === existing
+		});
+		expect((build.parts ?? []).map((part) => `${part.kind} ${part.component}`)).toEqual([
+			'layout Sidebar',
+			'layout TopBar',
+			'component Pill',
+			'component ListRow',
+			'section HubListsHeader',
+			'section HubListsListsTable',
+			'page HubListsPage'
+		]);
+		expect(build.parts[0]).toMatchObject({
+			kind: 'layout',
+			component: 'Sidebar',
+			target: 'packages/hub/src/components/shared-primitives/Sidebar.svelte',
+			reused: false
+		});
+		expect(build.parts[1]).toMatchObject({
+			kind: 'layout',
+			component: 'TopBar',
+			target: existing,
+			reused: true
+		});
+	});
+});
