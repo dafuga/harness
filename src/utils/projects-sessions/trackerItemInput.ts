@@ -9,7 +9,7 @@ import type {
 	TrackerItemChange,
 	TrackerItemSnapshot
 } from './planTrackerItemMutation.types';
-import { normalizeTrackerParkUntil, trackerIsoTime, trackerTimeZone } from './normalizeTrackerDue';
+import { normalizeTrackerParkUntil, trackerTimeZone } from './normalizeTrackerDue';
 import { trackerItemLaunchFields } from './trackerItemLaunchFields';
 import { trackerModelChoiceFields } from './trackerModelChoiceFields';
 import { trackerItemError } from './trackerItemError';
@@ -153,24 +153,6 @@ export function trackerParkNextStep(
 		throw trackerItemError('only open, active, blocked or follow-up items can be parked', 409);
 	}
 	return { fields: { parked_until: normalizeTrackerParkUntil(body.until, context.now) } };
-}
-
-export function trackerResolveItem(
-	item: TrackerItemSnapshot,
-	body: TrackerItemInput,
-	context: TrackerItemMutationContext
-): TrackerItemChange {
-	return {
-		fields: {
-			...(item.next_step ? {} : { resolved: 1, needs_daniel: 0 }),
-			answered_at: trackerIsoTime(context.now),
-			answered_by: trackerItemValueOr(body.by, 'daniel'),
-			...(body.answer ? { answer: body.answer } : {}),
-			// Re-stamping the block after the answer records "keep waiting": nothing relaunches.
-			...(body.keep_blocked && item.status === 'blocked' ? { status: 'blocked' } : {}),
-			...(body.done ? { status: 'done' } : {})
-		}
-	};
 }
 
 export function guardTrackerDuplicate(

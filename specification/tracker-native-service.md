@@ -312,7 +312,10 @@ operator verifies the stopped database and chooses a rollback.
   Claude pane. Tracker waits for an idle composer, records the computer and run
   once submission is confirmed, and alerts Chief of Staff if delivery stays
   pending. An answer that releases a finished blocked run allows the watcher to
-  relaunch the task. The answer stays available on the item during recovery.
+  relaunch the task. Only an answer to an open question releases a block. `answer`
+  or `resolve` on a blocked item with no open question records the reply, notes
+  that the item stays blocked and queues nothing, including on a track-only item
+  an agent blocked itself. `unblock` or an explicit `launch` releases it. The answer stays available on the item during recovery.
 
   Chief of Staff files ideas when Daniel raises them and sets the project.
   Use `add --next-step` or `update --next-step` to record a decision. Use
