@@ -1,3 +1,4 @@
+// @harness-uid u_frw3xdffsq
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';

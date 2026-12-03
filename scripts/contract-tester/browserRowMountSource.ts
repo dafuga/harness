@@ -1,3 +1,4 @@
+// @harness-uid u_6vseizdcxr
 export const MOUNT_SCRIPT = '/__contract_case_mount.js';
 
 export const OBSERVED_ACTIONS = [

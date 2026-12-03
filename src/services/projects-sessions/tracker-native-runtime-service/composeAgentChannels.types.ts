@@ -1,3 +1,4 @@
+// @harness-uid u_j4h5ydax5g
 import type { AgentChannelRoom } from './agent-channel-management/agentChannelManagement.types';
 import type {
 	AgentChannelHostOptions,

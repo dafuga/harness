@@ -1,3 +1,4 @@
+// @harness-uid u_a5tsnahw2t
 import type { BrowserCheck, BrowserRowSpec } from './browserRowTypes';
 
 export type Rec = Record<string, unknown>;

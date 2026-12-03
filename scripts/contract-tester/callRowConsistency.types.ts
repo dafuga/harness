@@ -1,3 +1,4 @@
+// @harness-uid u_hmdtkki5uc
 import type { MarkerKind } from './callRowValues.types';
 
 export type Marks = { kind: MarkerKind; raw: unknown }[];

@@ -25,6 +25,8 @@
 			"scripts/shared-checks/checkIosSwift.types.ts",
 			"scripts/shared-checks/checkIosVault.ts",
 			"scripts/shared-checks/checkLease.ts",
+			"scripts/shared-checks/checkLease.types.ts",
+			"scripts/shared-checks/checkPlanGraph.ts",
 			"scripts/shared-checks/checkPlanning.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
 			"scripts/shared-checks/checkPrimaryUnit.ts",
@@ -74,11 +76,19 @@
 			"iosProject",
 			"iosListingOnly",
 			"IosProjectText",
+			"swiftReaders",
 			"iosPlan",
 			"IosRunner",
 			"IosCandidate",
 			"iosVaultPlan",
 			"withSharedCheckLease",
+			"attemptLeaseRenewal",
+			"HeldCheckLease",
+			"LeaseRenewalHooks",
+			"LeaseRenewalOutcome",
+			"unresolvedImports",
+			"expansionReason",
+			"checkImpactSides",
 			"installCheckDependencies",
 			"installCheckChromium",
 			"checkPlan",
@@ -407,6 +417,36 @@
 			{
 				"name": "withSharedCheckLease.check",
 				"type": "(signal: AbortSignal) => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "attemptLeaseRenewal.held",
+				"type": "HeldCheckLease",
+				"required": true
+			},
+			{
+				"name": "attemptLeaseRenewal.hooks",
+				"type": "LeaseRenewalHooks",
+				"required": true
+			},
+			{
+				"name": "unresolvedImports.side",
+				"type": "RevisionSide",
+				"required": true
+			},
+			{
+				"name": "expansionReason.impact",
+				"type": "ImpactReport",
+				"required": true
+			},
+			{
+				"name": "checkImpactSides.base",
+				"type": "ImpactSide",
+				"required": true
+			},
+			{
+				"name": "checkImpactSides.head",
+				"type": "ImpactSide",
 				"required": true
 			},
 			{
@@ -1390,6 +1430,88 @@
 					{
 						"name": "withSharedCheckLease",
 						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "attemptLeaseRenewal",
+				"inputs": [
+					{
+						"name": "attemptLeaseRenewal.held",
+						"type": "HeldCheckLease",
+						"required": true
+					},
+					{
+						"name": "attemptLeaseRenewal.hooks",
+						"type": "LeaseRenewalHooks",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "attemptLeaseRenewal",
+						"type": "LeaseRenewalOutcome"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "unresolvedImports",
+				"inputs": [
+					{
+						"name": "unresolvedImports.side",
+						"type": "RevisionSide",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unresolvedImports",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "expansionReason",
+				"inputs": [
+					{
+						"name": "expansionReason.impact",
+						"type": "ImpactReport",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "expansionReason",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkImpactSides",
+				"inputs": [
+					{
+						"name": "checkImpactSides.base",
+						"type": "ImpactSide",
+						"required": true
+					},
+					{
+						"name": "checkImpactSides.head",
+						"type": "ImpactSide",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkImpactSides",
+						"type": "[ImpactSide, ImpactSide]"
 					}
 				],
 				"errors": [],

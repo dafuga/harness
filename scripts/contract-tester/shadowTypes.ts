@@ -1,3 +1,4 @@
+// @harness-uid u_evonekvox3
 import type { BrowserRowSpec } from './browserRowTypes';
 
 export type ShadowVerdict =

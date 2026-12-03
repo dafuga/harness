@@ -1,3 +1,4 @@
+// @harness-uid u_q6uhwdh7r6
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import type { ShadowVerdict } from './shadowTypes';

@@ -13,7 +13,7 @@
 			"src/services/reports-media/impact-service/impactSeeds.types.ts",
 			"src/utils/reports-media/impactSeeds.ts"
 		],
-		"symbols": ["impactSeeds", "Sides", "ImpactSeeds", "impactSeeds"]
+		"symbols": ["impactSeeds", "Sides", "SeededChange", "ImpactSeeds", "impactSeeds"]
 	},
 	"contract": {
 		"origin": "declared",

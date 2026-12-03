@@ -1,3 +1,4 @@
+// @harness-uid u_lipxzkd3cy
 import { once } from 'node:events';
 import { createServer as createHttpServer, type Server } from 'node:http';
 import { resolve } from 'node:path';

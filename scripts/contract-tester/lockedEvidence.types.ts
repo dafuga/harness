@@ -1,3 +1,4 @@
+// @harness-uid u_2ablsfz6w7
 export type EvidenceCheckOutcome =
 	| { ok: true }
 	| { ok: false; verdict: 'refused' | 'not-expressible'; reason: string };

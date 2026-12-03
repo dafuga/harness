@@ -1,3 +1,4 @@
+// @harness-uid u_4kpc6qortt
 import { isDeepStrictEqual } from 'node:util';
 import type { CallOutcome, InvokeSpec, Observation } from './callRowSchema.types';
 import { compareExact, materialize, readPath, show } from './callRowValues';

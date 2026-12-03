@@ -1,0 +1,170 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-capture-states",
+	"uid": "u_frw3xdffsq",
+	"kind": "script",
+	"title": "captureStates",
+	"responsibility": "Owns the captureStates build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/captureStates.ts",
+			"scripts/contract-tester/captureStates.types.ts"
+		],
+		"symbols": [
+			"ContractStateEntry",
+			"SkippedStateEntry",
+			"ThemeMode",
+			"captureExitCode",
+			"captureContractStates",
+			"CapturedStateShot",
+			"ModuleCaptureSummary",
+			"ShotRequest"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "captureExitCode.summaries",
+				"type": "ModuleCaptureSummary[]",
+				"required": true
+			},
+			{
+				"name": "captureExitCode.options",
+				"type": "{ allowSkipped?: boolean }",
+				"required": false
+			},
+			{
+				"name": "captureContractStates.repoRoot",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "captureContractStates.inputPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "captureContractStates.outDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "captureContractStates.options",
+				"type": "{ unitIds?: Set<string>; themes?: ThemeMode[] }",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "captureExitCode",
+				"type": "number"
+			},
+			{
+				"name": "captureContractStates",
+				"type": "Promise<ModuleCaptureSummary[]>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "captureExitCode",
+				"inputs": [
+					{
+						"name": "captureExitCode.summaries",
+						"type": "ModuleCaptureSummary[]",
+						"required": true
+					},
+					{
+						"name": "captureExitCode.options",
+						"type": "{ allowSkipped?: boolean }",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "captureExitCode",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "captureContractStates",
+				"inputs": [
+					{
+						"name": "captureContractStates.repoRoot",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "captureContractStates.inputPath",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "captureContractStates.outDir",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "captureContractStates.options",
+						"type": "{ unitIds?: Set<string>; themes?: ThemeMode[] }",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "captureContractStates",
+						"type": "Promise<ModuleCaptureSummary[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-eval",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-server",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-capture-state-specs",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/captureStates.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/captureStates.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

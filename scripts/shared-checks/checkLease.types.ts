@@ -1,3 +1,4 @@
+// @harness-uid u_sbz3zzk4fx
 export interface HeldCheckLease {
 	oid: string;
 	expires: number;

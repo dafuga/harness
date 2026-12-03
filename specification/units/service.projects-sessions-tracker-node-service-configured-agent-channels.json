@@ -1,0 +1,162 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-node-service-configured-agent-channels",
+	"uid": "u_ap7k3icgxi",
+	"kind": "service",
+	"title": "configuredAgentChannels",
+	"responsibility": "Owns the configuredAgentChannels service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-node-service/configuredAgentChannels.ts"],
+		"symbols": ["configuredAgentChannels", "parseAgentChannelSettings"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "configuredAgentChannels.node",
+				"type": "Pick<TrackerNodeConfig, 'role' | 'hostEffects'>",
+				"required": true
+			},
+			{
+				"name": "configuredAgentChannels.path",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "parseAgentChannelSettings.value",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "parseAgentChannelSettings.log",
+				"type": "(message: string) => void",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "configuredAgentChannels",
+				"type": "NativeAgentChannelOptions | undefined"
+			},
+			{
+				"name": "parseAgentChannelSettings",
+				"type": "NativeAgentChannelOptions"
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			},
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "configuredAgentChannels",
+				"inputs": [
+					{
+						"name": "configuredAgentChannels.node",
+						"type": "Pick<TrackerNodeConfig, 'role' | 'hostEffects'>",
+						"required": true
+					},
+					{
+						"name": "configuredAgentChannels.path",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "configuredAgentChannels",
+						"type": "NativeAgentChannelOptions | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseAgentChannelSettings",
+				"inputs": [
+					{
+						"name": "parseAgentChannelSettings.value",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "parseAgentChannelSettings.log",
+						"type": "(message: string) => void",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseAgentChannelSettings",
+						"type": "NativeAgentChannelOptions"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-agent-channel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-compose-agent-channels",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-agent-channel-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-fixture-agent-channel-ports",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-live-agent-channel-ports",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-node-service/configuredAgentChannels.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-node-service/configuredAgentChannels.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

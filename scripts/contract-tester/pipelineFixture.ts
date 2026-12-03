@@ -1,3 +1,4 @@
+// @harness-uid u_a5tsnahw2t
 import type { BrowserRowSpec } from './browserRowTypes';
 import { FixtureGap, mapAction, mapCheck, record, str } from './pipelineFixtureSteps';
 import type { Answers, FixtureMapping } from './pipelineFixture.types';

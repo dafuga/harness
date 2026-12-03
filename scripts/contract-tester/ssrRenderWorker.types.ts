@@ -1,3 +1,4 @@
+// @harness-uid u_hqbsstotb3
 import type { CheckedErrorShape } from './lockedEvidence.types';
 
 export interface SsrWorkerRequest {

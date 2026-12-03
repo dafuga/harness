@@ -1,3 +1,4 @@
+// @harness-uid u_tsg2cv5p5c
 import type { CallOutcome, FakeReply, FakeSpec } from './callRowSchema.types';
 import { compareExact, show } from './callRowValues';
 import type { FakeTools, FakeBook } from './callRowFakes.types';

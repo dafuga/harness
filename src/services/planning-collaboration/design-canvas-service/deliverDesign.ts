@@ -1,3 +1,4 @@
+// @harness-uid u_fbbkk6bv5s
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

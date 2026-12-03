@@ -1,3 +1,4 @@
+// @harness-uid u_frw3xdffsq
 import type { ContractStateEntry, SkippedStateEntry, ThemeMode } from './captureStateSpecs';
 
 export interface CapturedStateShot {

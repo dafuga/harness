@@ -1,0 +1,225 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-html-query",
+	"uid": "u_g3vyvg3qyz",
+	"kind": "script",
+	"title": "htmlQuery",
+	"responsibility": "Owns the htmlQuery build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/htmlQuery.ts",
+			"scripts/contract-tester/htmlQuery.types.ts"
+		],
+		"symbols": [
+			"UnsupportedSelectorError",
+			"parseHtml",
+			"nodeText",
+			"hasClass",
+			"queryAll",
+			"queryOne",
+			"HtmlNode"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "parseHtml.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "nodeText.node",
+				"type": "HtmlNode | string",
+				"required": true
+			},
+			{
+				"name": "hasClass.node",
+				"type": "HtmlNode",
+				"required": true
+			},
+			{
+				"name": "hasClass.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "queryAll.root",
+				"type": "HtmlNode",
+				"required": true
+			},
+			{
+				"name": "queryAll.selector",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "queryOne.root",
+				"type": "HtmlNode",
+				"required": true
+			},
+			{
+				"name": "queryOne.selector",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "parseHtml",
+				"type": "HtmlNode"
+			},
+			{
+				"name": "nodeText",
+				"type": "string"
+			},
+			{
+				"name": "hasClass",
+				"type": "boolean"
+			},
+			{
+				"name": "queryAll",
+				"type": "HtmlNode[]"
+			},
+			{
+				"name": "queryOne",
+				"type": "HtmlNode | null"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "parseHtml",
+				"inputs": [
+					{
+						"name": "parseHtml.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseHtml",
+						"type": "HtmlNode"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nodeText",
+				"inputs": [
+					{
+						"name": "nodeText.node",
+						"type": "HtmlNode | string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nodeText",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasClass",
+				"inputs": [
+					{
+						"name": "hasClass.node",
+						"type": "HtmlNode",
+						"required": true
+					},
+					{
+						"name": "hasClass.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasClass",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "queryAll",
+				"inputs": [
+					{
+						"name": "queryAll.root",
+						"type": "HtmlNode",
+						"required": true
+					},
+					{
+						"name": "queryAll.selector",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "queryAll",
+						"type": "HtmlNode[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "queryOne",
+				"inputs": [
+					{
+						"name": "queryOne.root",
+						"type": "HtmlNode",
+						"required": true
+					},
+					{
+						"name": "queryOne.selector",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "queryOne",
+						"type": "HtmlNode | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-html-selector",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/htmlQuery.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/htmlQuery.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

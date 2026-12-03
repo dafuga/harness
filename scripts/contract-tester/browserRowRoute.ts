@@ -1,3 +1,4 @@
+// @harness-uid u_mvlhfwnjuy
 import type { BrowserRowHost } from './browserRowHost';
 import { fixtureToBrowserSpec } from './pipelineFixture';
 import type { LockedRow, RowShadowResult } from './shadowTypes';

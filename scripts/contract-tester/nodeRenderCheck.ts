@@ -1,3 +1,4 @@
+// @harness-uid u_xcmop4i5wf
 import {
 	hasClass,
 	nodeText,

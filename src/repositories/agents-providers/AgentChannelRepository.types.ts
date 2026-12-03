@@ -1,3 +1,4 @@
+// @harness-uid u_faxbz2thne
 import type { AgentChannelTurn } from '../../services/agents-providers/AgentChannelService.types';
 
 export interface ClaimedAgentChannelTurn {

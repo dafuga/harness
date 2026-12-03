@@ -1,3 +1,4 @@
+// @harness-uid u_eu5foqgmtk
 import { basename, dirname, join } from 'node:path';
 import ts from 'typescript';
 import type { ProofProgram } from './typeProgram.types';

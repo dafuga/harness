@@ -1,3 +1,4 @@
+// @harness-uid u_ap7k3icgxi
 import type { AgentChannelConfig } from './agent-channel-bindings/agentChannelConfig.types';
 import type { NativeAgentChannelOptions } from '../tracker-native-runtime-service/composeAgentChannels.types';
 import { readPrivateJson } from './trackerNodeConfig';

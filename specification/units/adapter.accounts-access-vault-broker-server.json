@@ -10,7 +10,8 @@
 	"owns": {
 		"source": [
 			"src/adapters/accounts-access/VaultBrokerServerAdapter.ts",
-			"src/adapters/accounts-access/VaultBrokerServerAdapter.types.ts"
+			"src/adapters/accounts-access/VaultBrokerServerAdapter.types.ts",
+			"src/adapters/accounts-access/vault-broker-server-adapter/vaultBrokerRoutes.ts"
 		],
 		"symbols": [
 			"VaultBrokerServerAdapter",
@@ -20,7 +21,11 @@
 			"VaultBrokerServerAdapter.close",
 			"VaultBrokerServerConfig",
 			"VaultBrokerServerConfig",
-			"VaultBrokerRoute"
+			"VaultBrokerRoute",
+			"wire",
+			"brokerRoutes",
+			"nativeQueueRoutes",
+			"privateRoutes"
 		]
 	},
 	"contract": {
@@ -35,6 +40,31 @@
 			{
 				"name": "VaultBrokerServerAdapter.listenPhone.port",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "brokerRoutes.config",
+				"type": "VaultBrokerServerConfig",
+				"required": true
+			},
+			{
+				"name": "brokerRoutes.browserRoutes",
+				"type": "Record<string, Route>",
+				"required": true
+			},
+			{
+				"name": "nativeQueueRoutes.devices",
+				"type": "VaultBrokerServerConfig['devices']",
+				"required": true
+			},
+			{
+				"name": "nativeQueueRoutes.signIn",
+				"type": "VaultBrokerServerConfig['phoneSignIn']",
+				"required": true
+			},
+			{
+				"name": "privateRoutes.delivery",
+				"type": "PrivateBrowserPhoneService",
 				"required": true
 			}
 		],
@@ -126,6 +156,70 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "brokerRoutes",
+				"inputs": [
+					{
+						"name": "brokerRoutes.config",
+						"type": "VaultBrokerServerConfig",
+						"required": true
+					},
+					{
+						"name": "brokerRoutes.browserRoutes",
+						"type": "Record<string, Route>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "brokerRoutes",
+						"type": "Record<string, Route>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nativeQueueRoutes",
+				"inputs": [
+					{
+						"name": "nativeQueueRoutes.devices",
+						"type": "VaultBrokerServerConfig['devices']",
+						"required": true
+					},
+					{
+						"name": "nativeQueueRoutes.signIn",
+						"type": "VaultBrokerServerConfig['phoneSignIn']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeQueueRoutes",
+						"type": "Record<string, Route>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "privateRoutes",
+				"inputs": [
+					{
+						"name": "privateRoutes.delivery",
+						"type": "PrivateBrowserPhoneService",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "privateRoutes",
+						"type": "Record<string, Route>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [

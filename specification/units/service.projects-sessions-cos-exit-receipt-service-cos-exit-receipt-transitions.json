@@ -1,0 +1,199 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-cos-exit-receipt-service-cos-exit-receipt-transitions",
+	"uid": "u_zpj4ld67lf",
+	"kind": "service",
+	"title": "cosExitReceiptTransitions",
+	"responsibility": "Owns the cosExitReceiptTransitions service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptTransitions.ts"
+		],
+		"symbols": [
+			"processDroppedInPane",
+			"mergeCosIdentity",
+			"classifyCosExit",
+			"buildCosExitReceipt"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "processDroppedInPane.prev",
+				"type": "CosSessionIdentity",
+				"required": true
+			},
+			{
+				"name": "processDroppedInPane.next",
+				"type": "CosSessionIdentity",
+				"required": true
+			},
+			{
+				"name": "mergeCosIdentity.prev",
+				"type": "CosSessionIdentity",
+				"required": true
+			},
+			{
+				"name": "mergeCosIdentity.next",
+				"type": "CosSessionIdentity",
+				"required": true
+			},
+			{
+				"name": "classifyCosExit.marker",
+				"type": "CosIntentionalStopMarker | null",
+				"required": true
+			},
+			{
+				"name": "classifyCosExit.input",
+				"type": "{ sessionName: string; panePid: number | null; now: number }",
+				"required": true
+			},
+			{
+				"name": "buildCosExitReceipt.input",
+				"type": "{ host: string; sessionName: string; live: CosLiveSessionState; identity: CosSessionIdentity; failureMode: CosExitFailureMode; exitStatus: number | null; exitSignal: number | null; deadAt: number | null; classification: CosExitClassification; stopReason: string | null; now: number; }",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "processDroppedInPane",
+				"type": "boolean"
+			},
+			{
+				"name": "mergeCosIdentity",
+				"type": "CosSessionIdentity"
+			},
+			{
+				"name": "classifyCosExit",
+				"type": "{ classification: CosExitClassification; stopReason: string | null; consumed: boolean }"
+			},
+			{
+				"name": "buildCosExitReceipt",
+				"type": "CosExitReceipt"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "processDroppedInPane",
+				"inputs": [
+					{
+						"name": "processDroppedInPane.prev",
+						"type": "CosSessionIdentity",
+						"required": true
+					},
+					{
+						"name": "processDroppedInPane.next",
+						"type": "CosSessionIdentity",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "processDroppedInPane",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "mergeCosIdentity",
+				"inputs": [
+					{
+						"name": "mergeCosIdentity.prev",
+						"type": "CosSessionIdentity",
+						"required": true
+					},
+					{
+						"name": "mergeCosIdentity.next",
+						"type": "CosSessionIdentity",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeCosIdentity",
+						"type": "CosSessionIdentity"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "classifyCosExit",
+				"inputs": [
+					{
+						"name": "classifyCosExit.marker",
+						"type": "CosIntentionalStopMarker | null",
+						"required": true
+					},
+					{
+						"name": "classifyCosExit.input",
+						"type": "{ sessionName: string; panePid: number | null; now: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "classifyCosExit",
+						"type": "{ classification: CosExitClassification; stopReason: string | null; consumed: boolean }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildCosExitReceipt",
+				"inputs": [
+					{
+						"name": "buildCosExitReceipt.input",
+						"type": "{ host: string; sessionName: string; live: CosLiveSessionState; identity: CosSessionIdentity; failureMode: CosExitFailureMode; exitStatus: number | null; exitSignal: number | null; deadAt: number | null; classification: CosExitClassification; stopReason: string | null; now: number; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildCosExitReceipt",
+						"type": "CosExitReceipt"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-cos-exit-receipt",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-cos-exit-receipt-service-cos-exit-receipt-sanitize",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptTransitions.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptTransitions.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

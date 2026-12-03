@@ -39,6 +39,7 @@
 			"src/services/projects-sessions/tracker-node-service/trackerNodeNotifications.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeOwnership.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
+			"src/services/projects-sessions/tracker-node-service/trackerNotificationsSchema.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerUpstreamLink.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerWatchdogResponse.ts"
 		],
@@ -89,6 +90,7 @@
 			"trackerNodeNotifications",
 			"trackerNodeOwnership",
 			"trackerNodeRuntime",
+			"trackerNotificationsSchema",
 			"trackerUpstreamLink",
 			"allowedTrackerTransport",
 			"trackerWatchdogResponse"
@@ -558,6 +560,10 @@
 			{
 				"name": "trackerNodeRuntime",
 				"type": "TrackerNativeRuntimeOptions"
+			},
+			{
+				"name": "trackerNotificationsSchema",
+				"type": "unknown"
 			},
 			{
 				"name": "trackerUpstreamLink",
@@ -1591,6 +1597,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-local-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-configured-agent-channels",
 			"via": "import",
 			"origin": "derived"
 		},

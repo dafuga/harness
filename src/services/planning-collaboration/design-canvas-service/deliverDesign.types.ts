@@ -1,3 +1,4 @@
+// @harness-uid u_fbbkk6bv5s
 import type { trackerStage } from '../../../utils/projects-sessions/trackerPlanning';
 
 export type DesignDeliverStage = ReturnType<typeof trackerStage>;

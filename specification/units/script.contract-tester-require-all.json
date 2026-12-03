@@ -1,0 +1,140 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-require-all",
+	"uid": "u_e34rvrzgdu",
+	"kind": "script",
+	"title": "requireAll",
+	"responsibility": "Owns the requireAll build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/requireAll.ts"],
+		"symbols": ["countVerdicts", "withMissingUnits", "requireAllFailures"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "countVerdicts.rows",
+				"type": "RowShadowResult[]",
+				"required": true
+			},
+			{
+				"name": "withMissingUnits.summaries",
+				"type": "ModuleShadowSummary[]",
+				"required": true
+			},
+			{
+				"name": "withMissingUnits.requested",
+				"type": "Set<string>",
+				"required": false
+			},
+			{
+				"name": "requireAllFailures.summaries",
+				"type": "ModuleShadowSummary[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "countVerdicts",
+				"type": "Record<ShadowVerdict, number>"
+			},
+			{
+				"name": "withMissingUnits",
+				"type": "ModuleShadowSummary[]"
+			},
+			{
+				"name": "requireAllFailures",
+				"type": "string[]"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "countVerdicts",
+				"inputs": [
+					{
+						"name": "countVerdicts.rows",
+						"type": "RowShadowResult[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "countVerdicts",
+						"type": "Record<ShadowVerdict, number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "withMissingUnits",
+				"inputs": [
+					{
+						"name": "withMissingUnits.summaries",
+						"type": "ModuleShadowSummary[]",
+						"required": true
+					},
+					{
+						"name": "withMissingUnits.requested",
+						"type": "Set<string>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "withMissingUnits",
+						"type": "ModuleShadowSummary[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "requireAllFailures",
+				"inputs": [
+					{
+						"name": "requireAllFailures.summaries",
+						"type": "ModuleShadowSummary[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "requireAllFailures",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/requireAll.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/requireAll.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

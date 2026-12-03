@@ -1,3 +1,4 @@
+// @harness-uid u_cjm5whpawm
 import type { AgentChannelBinding } from '../../../agents-providers/AgentChannelService.types';
 import type { agentChannelManagement } from './agentChannelManagement';
 

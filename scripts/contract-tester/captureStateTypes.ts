@@ -1,3 +1,4 @@
+// @harness-uid u_7r3rycjnlp
 import type { BrowserAction, BrowserRouteMock } from './browserRowTypes';
 
 export type ThemeMode = 'light' | 'dark';

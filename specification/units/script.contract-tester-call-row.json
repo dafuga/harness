@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-call-row",
+	"uid": "u_h2ljl6xv6b",
+	"kind": "script",
+	"title": "callRow",
+	"responsibility": "Owns the callRow build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/callRow.ts", "scripts/contract-tester/callRow.types.ts"],
+		"symbols": ["decideCallRow", "Decision", "UnitFiles"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "decideCallRow.repoRoot",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "decideCallRow.unitId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "decideCallRow.row",
+				"type": "LockedRow",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "decideCallRow",
+				"type": "Promise<RowShadowResult | null>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "decideCallRow",
+				"inputs": [
+					{
+						"name": "decideCallRow.repoRoot",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "decideCallRow.unitId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "decideCallRow.row",
+						"type": "LockedRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "decideCallRow",
+						"type": "Promise<RowShadowResult | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester",
+			"via": "url",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-call-row-consistency",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-call-row-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-worker-process",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/callRow.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/callRow.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

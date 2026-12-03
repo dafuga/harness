@@ -76,7 +76,6 @@
 			"recordTrackerSessionItem",
 			"readItemBody",
 			"itemMutationContext",
-			"readTrackerActor",
 			"trackerJobResponse",
 			"cosChatTitle",
 			"trackerMessageEndpoint",
@@ -430,11 +429,6 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
-			},
-			{
-				"name": "readTrackerActor.headers",
-				"type": "Headers",
-				"required": true
 			},
 			{
 				"name": "trackerJobResponse.request",
@@ -1356,24 +1350,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "readTrackerActor",
-				"inputs": [
-					{
-						"name": "readTrackerActor.headers",
-						"type": "Headers",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "readTrackerActor",
-						"type": "string | null"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "trackerJobResponse",
 				"inputs": [
 					{
@@ -1732,6 +1708,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",

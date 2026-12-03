@@ -1,3 +1,4 @@
+// @harness-uid u_eu5foqgmtk
 export interface ProofProgram {
 	/** Error diagnostics in the unit's own source files (syntax and semantics). */
 	sourceErrors: string[];

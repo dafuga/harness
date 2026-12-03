@@ -1,3 +1,4 @@
+// @harness-uid u_kvy7xxqzmk
 import type { Page } from 'playwright';
 import { DeadlineError, isTimeoutError } from './browserRowDeadline';
 import { readCheckedPageError } from './browserRowErrors';

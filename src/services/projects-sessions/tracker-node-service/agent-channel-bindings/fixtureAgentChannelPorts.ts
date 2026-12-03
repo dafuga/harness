@@ -1,3 +1,4 @@
+// @harness-uid u_g5v5aaeo2w
 import type { PlatformAdapter } from '../../../../core/agents-providers/platformAdapter.types';
 import type { AgentChannelHostPorts } from '../../../agents-providers/AgentChannelHostService.types';
 import type { AgentChannelSource } from '../../../agents-providers/AgentChannelService.types';

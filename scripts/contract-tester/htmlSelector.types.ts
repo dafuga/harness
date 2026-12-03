@@ -1,3 +1,4 @@
+// @harness-uid u_2sbwtyzrpc
 export interface SelectorElement {
 	tag: string;
 	attrs: Record<string, string>;

@@ -1,0 +1,120 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-tracker-design-brief",
+	"uid": "u_66npioovyq",
+	"kind": "service",
+	"title": "trackerDesignBrief",
+	"responsibility": "Owns the trackerDesignBrief service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerDesignBrief.ts"
+		],
+		"symbols": ["formatTrackerDesignBrief"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "formatTrackerDesignBrief.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "formatTrackerDesignBrief.completion",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "formatTrackerDesignBrief.recovery",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "formatTrackerDesignBrief.launch",
+				"type": "string",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "formatTrackerDesignBrief",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "formatTrackerDesignBrief",
+				"inputs": [
+					{
+						"name": "formatTrackerDesignBrief.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "formatTrackerDesignBrief.completion",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "formatTrackerDesignBrief.recovery",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					},
+					{
+						"name": "formatTrackerDesignBrief.launch",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatTrackerDesignBrief",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-pick-tracker-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerDesignBrief.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerDesignBrief.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

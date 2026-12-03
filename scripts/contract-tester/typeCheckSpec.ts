@@ -1,3 +1,4 @@
+// @harness-uid u_n2iwibqynb
 import { existsSync } from 'node:fs';
 import { join, normalize } from 'node:path';
 import { z } from 'zod';

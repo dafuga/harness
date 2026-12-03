@@ -1,3 +1,4 @@
+// @harness-uid u_s5xhkjzmb2
 import type { Page } from 'playwright';
 import { DOM_CHECKS } from './browserRowDomChecks';
 import { eq } from './browserRowLocate';

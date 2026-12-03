@@ -1,3 +1,4 @@
+// @harness-uid u_ichdrskxpp
 export interface BrowserTarget {
 	role?: string;
 	name?: string;

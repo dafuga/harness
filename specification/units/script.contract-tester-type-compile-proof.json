@@ -1,0 +1,198 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-type-compile-proof",
+	"uid": "u_jahe2vdi6b",
+	"kind": "script",
+	"title": "typeCompileProof",
+	"responsibility": "Owns the typeCompileProof build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/typeCompileProof.ts",
+			"scripts/contract-tester/typeCompileProof.types.ts"
+		],
+		"symbols": ["typeRes", "isTypeOnlyModule", "proveTypeOnlyRow", "Ctx"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "typeRes.ctx",
+				"type": "Ctx",
+				"required": true
+			},
+			{
+				"name": "typeRes.verdict",
+				"type": "ShadowVerdict",
+				"required": true
+			},
+			{
+				"name": "typeRes.reason",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "typeRes.stage",
+				"type": "FailureStage",
+				"required": false
+			},
+			{
+				"name": "isTypeOnlyModule.sourceFiles",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "proveTypeOnlyRow.unitId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "proveTypeOnlyRow.row",
+				"type": "LockedRow",
+				"required": true
+			},
+			{
+				"name": "proveTypeOnlyRow.unitSources",
+				"type": "string | string[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "typeRes",
+				"type": "RowShadowResult"
+			},
+			{
+				"name": "isTypeOnlyModule",
+				"type": "boolean"
+			},
+			{
+				"name": "proveTypeOnlyRow",
+				"type": "Promise<RowShadowResult>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "typeRes",
+				"inputs": [
+					{
+						"name": "typeRes.ctx",
+						"type": "Ctx",
+						"required": true
+					},
+					{
+						"name": "typeRes.verdict",
+						"type": "ShadowVerdict",
+						"required": true
+					},
+					{
+						"name": "typeRes.reason",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "typeRes.stage",
+						"type": "FailureStage",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "typeRes",
+						"type": "RowShadowResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "isTypeOnlyModule",
+				"inputs": [
+					{
+						"name": "isTypeOnlyModule.sourceFiles",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTypeOnlyModule",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "proveTypeOnlyRow",
+				"inputs": [
+					{
+						"name": "proveTypeOnlyRow.unitId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "proveTypeOnlyRow.row",
+						"type": "LockedRow",
+						"required": true
+					},
+					{
+						"name": "proveTypeOnlyRow.unitSources",
+						"type": "string | string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "proveTypeOnlyRow",
+						"type": "Promise<RowShadowResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-type-check-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-type-program",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-type-value-proof",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/typeCompileProof.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/typeCompileProof.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

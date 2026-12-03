@@ -1,3 +1,4 @@
+// @harness-uid u_zf6ykaroah
 export interface WorkerRequest {
 	root: string;
 	/** The tester entry script; the worker is that script started with `flag`. */

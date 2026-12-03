@@ -1,3 +1,4 @@
+// @harness-uid u_ssl54cgk5j
 import type { CosExitReceipt } from '../CosExitReceiptService.types';
 
 /** Concise, credential-free summary for mirroring a CoS exit receipt into Tracker. */

@@ -1,3 +1,4 @@
+// @harness-uid u_snmywpvdwh
 import type { Command } from 'commander';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { trackerStage } from '../../../utils/projects-sessions/trackerPlanning';

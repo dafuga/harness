@@ -1,3 +1,4 @@
+// @harness-uid u_ux44mkwfb2
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';

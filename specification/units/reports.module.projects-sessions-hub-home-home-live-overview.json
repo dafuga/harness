@@ -9,10 +9,17 @@
 	"status": "active",
 	"owns": {
 		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/homeForYou.ts",
+			"packages/reports/src/lib/projects-sessions/hub-home/homeForYou.types.ts",
 			"packages/reports/src/lib/projects-sessions/hub-home/homeLive.types.ts",
 			"packages/reports/src/lib/projects-sessions/hub-home/homeLiveOverview.ts"
 		],
 		"symbols": [
+			"trackerInfoId",
+			"trackerInfoMessages",
+			"homeForYouPayload",
+			"listHomeForYou",
+			"HomeInfoCard",
 			"HomeWorkState",
 			"HomeWorkRow",
 			"HomeWorkProject",
@@ -31,6 +38,11 @@
 		"origin": "derived",
 		"inputs": [
 			{
+				"name": "listHomeForYou.items",
+				"type": "TrackerItemRecord[]",
+				"required": true
+			},
+			{
 				"name": "buildHomeLiveOverview.sources",
 				"type": "TrackerSources",
 				"required": true
@@ -43,6 +55,22 @@
 		],
 		"outputs": [
 			{
+				"name": "trackerInfoId",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerInfoMessages",
+				"type": "unknown"
+			},
+			{
+				"name": "homeForYouPayload",
+				"type": "unknown"
+			},
+			{
+				"name": "listHomeForYou",
+				"type": "HomeInfoCard[]"
+			},
+			{
 				"name": "homeLiveLimits",
 				"type": "unknown"
 			},
@@ -54,6 +82,24 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "listHomeForYou",
+				"inputs": [
+					{
+						"name": "listHomeForYou.items",
+						"type": "TrackerItemRecord[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "listHomeForYou",
+						"type": "HomeInfoCard[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "buildHomeLiveOverview",
 				"inputs": [
@@ -143,6 +189,11 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
 			"via": "import",
 			"origin": "derived"
 		}

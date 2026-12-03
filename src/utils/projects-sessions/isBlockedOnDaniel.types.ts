@@ -1,3 +1,4 @@
+// @harness-uid u_qi4fisnpc2
 // @harness-uid u_blkstate01
 
 /** The fields of a blocked item that decide whether it waits on Daniel or on other work. */

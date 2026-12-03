@@ -1,3 +1,4 @@
+// @harness-uid u_rblde7idlt
 import type { RegisterState } from './captureStateSpecs.types';
 import type { ContractStateEntry } from './captureStateTypes';
 import type { LockedRow } from './shadowTypes';

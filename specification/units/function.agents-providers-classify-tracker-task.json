@@ -30,7 +30,9 @@
 			"TrackerTaskRoute",
 			"TrackerTaskType",
 			"trackerTaskTypes",
+			"coordinatorRetiredReason",
 			"isTrackerTaskType",
+			"isCoordinatorTask",
 			"trackerTaskType"
 		]
 	},
@@ -120,6 +122,11 @@
 				"type": "string | null | undefined",
 				"required": true,
 				"description": "A --kind word or stored value to test against the task types."
+			},
+			{
+				"name": "isCoordinatorTask.item",
+				"type": "Omit<TrackerModelItem, 'sensitive'> & { sensitive?: unknown }",
+				"required": true
 			},
 			{
 				"name": "trackerTaskType.item",
@@ -415,6 +422,24 @@
 					{
 						"name": "isTrackerTaskType",
 						"type": "value is TrackerTaskType"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCoordinatorTask",
+				"inputs": [
+					{
+						"name": "isCoordinatorTask.item",
+						"type": "Omit<TrackerModelItem, 'sensitive'> & { sensitive?: unknown }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCoordinatorTask",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

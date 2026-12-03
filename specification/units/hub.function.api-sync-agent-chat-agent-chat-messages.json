@@ -1,0 +1,212 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-agent-chat-agent-chat-messages",
+	"uid": "u_lhomanabi3",
+	"kind": "function",
+	"title": "agentChatMessages",
+	"responsibility": "Owns the agentChatMessages shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatMessages.ts"],
+		"symbols": [
+			"agentChatMessages",
+			"appendAgentChatMessage",
+			"agentChatOutbox",
+			"acknowledgeAgentChatMessage"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "agentChatMessages.call",
+				"type": "AgentChatCall",
+				"required": true
+			},
+			{
+				"name": "agentChatMessages.chatId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "appendAgentChatMessage.call",
+				"type": "AgentChatCall",
+				"required": true
+			},
+			{
+				"name": "appendAgentChatMessage.chatId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "agentChatOutbox.call",
+				"type": "AgentChatCall",
+				"required": true
+			},
+			{
+				"name": "acknowledgeAgentChatMessage.call",
+				"type": "AgentChatCall",
+				"required": true
+			},
+			{
+				"name": "acknowledgeAgentChatMessage.id",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "agentChatMessages",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "appendAgentChatMessage",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "agentChatOutbox",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "acknowledgeAgentChatMessage",
+				"type": "Promise<Response>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "agentChatMessages",
+				"inputs": [
+					{
+						"name": "agentChatMessages.call",
+						"type": "AgentChatCall",
+						"required": true
+					},
+					{
+						"name": "agentChatMessages.chatId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentChatMessages",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "appendAgentChatMessage",
+				"inputs": [
+					{
+						"name": "appendAgentChatMessage.call",
+						"type": "AgentChatCall",
+						"required": true
+					},
+					{
+						"name": "appendAgentChatMessage.chatId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendAgentChatMessage",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "agentChatOutbox",
+				"inputs": [
+					{
+						"name": "agentChatOutbox.call",
+						"type": "AgentChatCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentChatOutbox",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "acknowledgeAgentChatMessage",
+				"inputs": [
+					{
+						"name": "acknowledgeAgentChatMessage.call",
+						"type": "AgentChatCall",
+						"required": true
+					},
+					{
+						"name": "acknowledgeAgentChatMessage.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "acknowledgeAgentChatMessage",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-call-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatMessages.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatMessages.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

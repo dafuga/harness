@@ -1,3 +1,4 @@
+// @harness-uid u_ezn6k73uwy
 export interface DomPreflightInfo {
 	ok: boolean;
 	reason: string;

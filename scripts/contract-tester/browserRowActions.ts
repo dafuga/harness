@@ -1,3 +1,4 @@
+// @harness-uid u_42mh7yc3f5
 import { errors, type Page } from 'playwright';
 import { locateTarget } from './browserRowLocate';
 import type { BrowserAction, BrowserTarget } from './browserRowTypes';

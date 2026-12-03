@@ -1,3 +1,4 @@
+// @harness-uid u_raxr4v2pob
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import type {
 	EnvRecord,

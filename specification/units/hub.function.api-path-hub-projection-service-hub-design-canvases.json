@@ -12,7 +12,7 @@
 			"packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts",
 			"packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.types.ts"
 		],
-		"symbols": ["hubDesignCanvases", "DesignCanvasQuery", "Input"]
+		"symbols": ["hubDesignCanvases", "hubAttachedCanvas", "DesignCanvasQuery", "Input"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -28,6 +28,21 @@
 				"type": "DesignCanvasQuery",
 				"required": true,
 				"description": "The asked branch (null for 'main' or else the first branch), a pinned commit (null for the branch tip) and a canvas name (null for the first canvas)."
+			},
+			{
+				"name": "hubAttachedCanvas.input",
+				"type": "Input",
+				"required": true
+			},
+			{
+				"name": "hubAttachedCanvas.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hubAttachedCanvas.commit",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -97,6 +112,34 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "hubAttachedCanvas",
+				"inputs": [
+					{
+						"name": "hubAttachedCanvas.input",
+						"type": "Input",
+						"required": true
+					},
+					{
+						"name": "hubAttachedCanvas.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hubAttachedCanvas.commit",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hubAttachedCanvas",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
@@ -104,6 +147,11 @@
 	"dependencies": [
 		{
 			"unit": "hub.function.hub-json",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.hub-raw",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,3 +1,4 @@
+// @harness-uid u_3ztyhgr3io
 import type { Page } from 'playwright';
 import { sleep, withDeadline } from './browserRowDeadline';
 import type { BrowserCheckResult } from './browserRowLocate';

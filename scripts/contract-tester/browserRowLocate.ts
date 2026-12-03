@@ -1,3 +1,4 @@
+// @harness-uid u_c2hapjsqge
 import { isDeepStrictEqual } from 'node:util';
 import type { Locator, Page } from 'playwright';
 import type { BrowserTarget } from './browserRowTypes';

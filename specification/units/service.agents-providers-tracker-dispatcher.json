@@ -14,6 +14,7 @@
 			"src/services/agents-providers/tracker-dispatcher-service/contextHandoffSuccessor.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/dueGrantHold.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.types.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/machineWaitIntent.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/providerRedirect.ts",
@@ -110,6 +111,7 @@
 			"matchesRequest",
 			"trackerReminderTitle",
 			"chooseDueTarget",
+			"HoldItem",
 			"requestLaunch",
 			"previewDueLaunch",
 			"machineWaitIntent",
@@ -283,6 +285,11 @@
 				"required": true
 			},
 			{
+				"name": "finishContextHandoff.usage",
+				"type": "TrackerReceiptUsage",
+				"required": false
+			},
+			{
 				"name": "dueGrantHold.snapshot",
 				"type": "TrackerDispatchSnapshot",
 				"required": true
@@ -450,7 +457,7 @@
 			},
 			{
 				"name": "schedulingHold.item",
-				"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'parkedUntil' >",
+				"type": "HoldItem",
 				"required": true
 			},
 			{
@@ -1379,6 +1386,11 @@
 						"name": "finishContextHandoff.clock",
 						"type": "{ policy: TrackerDispatchPolicy; now: number }",
 						"required": true
+					},
+					{
+						"name": "finishContextHandoff.usage",
+						"type": "TrackerReceiptUsage",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -1743,7 +1755,7 @@
 				"inputs": [
 					{
 						"name": "schedulingHold.item",
-						"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'parkedUntil' >",
+						"type": "HoldItem",
 						"required": true
 					},
 					{
@@ -2979,6 +2991,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",

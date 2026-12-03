@@ -1,3 +1,4 @@
+// @harness-uid u_j2pmfrifyj
 import { resolve } from 'node:path';
 import { clearInterval, setInterval } from 'node:timers';
 import { pathToFileURL } from 'node:url';

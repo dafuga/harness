@@ -1,3 +1,4 @@
+// @harness-uid u_zpj4ld67lf
 import type {
 	CosExitClassification,
 	CosExitFailureMode,

@@ -1,3 +1,4 @@
+// @harness-uid u_wtee3shv7l
 const secretPatterns = [
 	/\b(?:sk|pk|rk)-[A-Za-z0-9_-]{12,}\b/g,
 	/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{16,}\b/g,

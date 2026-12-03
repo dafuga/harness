@@ -1,3 +1,4 @@
+// @harness-uid u_zsrgvdlz7k
 import { realpath } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import {

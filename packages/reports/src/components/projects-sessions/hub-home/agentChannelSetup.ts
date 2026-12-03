@@ -1,3 +1,4 @@
+// @harness-uid u_xzyns7vjd2
 import type { AgentChannelChoice, AgentChannelChoices } from './agentChannelSetup.types';
 
 export async function readAgentChannels(agentId: string, signal: AbortSignal) {

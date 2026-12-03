@@ -1,3 +1,4 @@
+// @harness-uid u_2sbwtyzrpc
 import type { SelectorElement, AttrTest, Compound, Step } from './htmlSelector.types';
 
 /**

@@ -1,0 +1,114 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-agent-channel-management-agent-channel-management",
+	"uid": "u_cjm5whpawm",
+	"kind": "service",
+	"title": "agentChannelManagement",
+	"responsibility": "Owns the agentChannelManagement service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-native-runtime-service/agent-channel-management/agentChannelManagement.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/agent-channel-management/agentChannelManagement.types.ts"
+		],
+		"symbols": [
+			"agentChannelManagement",
+			"AgentChannelRoom",
+			"AgentChannelChange",
+			"AgentChannelManagement"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "agentChannelManagement.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "agentChannelManagement.rooms",
+				"type": "readonly AgentChannelRoom[]",
+				"required": true
+			},
+			{
+				"name": "agentChannelManagement.mock",
+				"type": "boolean",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "agentChannelManagement",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "agentChannelManagement",
+				"inputs": [
+					{
+						"name": "agentChannelManagement.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "agentChannelManagement.rooms",
+						"type": "readonly AgentChannelRoom[]",
+						"required": true
+					},
+					{
+						"name": "agentChannelManagement.mock",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentChannelManagement",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-check-tracker-item",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/agent-channel-management/agentChannelManagement.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/agent-channel-management/agentChannelManagement.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

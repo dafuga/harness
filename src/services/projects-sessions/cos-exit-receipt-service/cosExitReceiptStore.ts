@@ -1,3 +1,4 @@
+// @harness-uid u_bhi4f7szbs
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type {

@@ -1,3 +1,4 @@
+// @harness-uid u_hmdtkki5uc
 import { isDeepStrictEqual } from 'node:util';
 import type { FakeReply, InvokeSpec } from './callRowSchema.types';
 import { scanMarkers } from './callRowValues';

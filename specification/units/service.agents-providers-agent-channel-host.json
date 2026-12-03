@@ -1,0 +1,242 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-agent-channel-host",
+	"uid": "u_jxje5qp724",
+	"kind": "service",
+	"title": "AgentChannelHostService",
+	"responsibility": "Owns the AgentChannelHostService service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/agents-providers/AgentChannelHostService.ts",
+			"src/services/agents-providers/AgentChannelHostService.types.ts"
+		],
+		"symbols": [
+			"AgentChannelHostService",
+			"AgentChannelHostService.constructor",
+			"AgentChannelHostService.run",
+			"AgentChannelHostService.reviewedSender",
+			"AgentChannelHostService.subscribe",
+			"AgentChannelHostService.processNext",
+			"AgentChannelDraftPublisher",
+			"AgentChannelHostPorts",
+			"AgentChannelHostOptions"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "AgentChannelHostService.constructor.options",
+				"type": "AgentChannelHostOptions",
+				"required": true
+			},
+			{
+				"name": "AgentChannelHostService.run.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "AgentChannelHostService.subscribe.source",
+				"type": "AgentChannelSource",
+				"required": true
+			},
+			{
+				"name": "AgentChannelHostService.subscribe.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "AgentChannelHostService.processNext.signal",
+				"type": "AbortSignal",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "AgentChannelHostService.run",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "AgentChannelHostService.reviewedSender",
+				"type": "unknown"
+			},
+			{
+				"name": "AgentChannelHostService.subscribe",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "AgentChannelHostService.processNext",
+				"type": "Promise<boolean>"
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			},
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "AgentChannelHostService.run",
+				"inputs": [
+					{
+						"name": "AgentChannelHostService.run.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelHostService.run",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelHostService.reviewedSender",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "AgentChannelHostService.reviewedSender",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelHostService.subscribe",
+				"inputs": [
+					{
+						"name": "AgentChannelHostService.subscribe.source",
+						"type": "AgentChannelSource",
+						"required": true
+					},
+					{
+						"name": "AgentChannelHostService.subscribe.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelHostService.subscribe",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelHostService.processNext",
+				"inputs": [
+					{
+						"name": "AgentChannelHostService.processNext.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelHostService.processNext",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "AgentChannelHostService.constructor",
+				"inputs": [
+					{
+						"name": "AgentChannelHostService.constructor.options",
+						"type": "AgentChannelHostOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelHostService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-platform-adapter-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-redact-secrets",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-agent-channel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel-host-service-agent-channel-reply",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel-host-service-run-agent-channel-workers",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel-host-service-tracker-agent-channel-draft",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/AgentChannelHostService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/AgentChannelHostService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

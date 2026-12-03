@@ -1,3 +1,4 @@
+// @harness-uid u_h2ljl6xv6b
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

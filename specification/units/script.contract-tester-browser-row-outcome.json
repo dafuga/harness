@@ -1,0 +1,274 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-row-outcome",
+	"uid": "u_kvy7xxqzmk",
+	"kind": "script",
+	"title": "browserRowOutcome",
+	"responsibility": "Owns the browserRowOutcome build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRowOutcome.ts"],
+		"symbols": [
+			"RowCtx",
+			"RowIds",
+			"rowRes",
+			"normalizeEvidence",
+			"evaluateRowOutcome",
+			"handleCaughtError"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "rowRes.ids",
+				"type": "RowIds",
+				"required": true
+			},
+			{
+				"name": "rowRes.verdict",
+				"type": "ShadowVerdict",
+				"required": true
+			},
+			{
+				"name": "rowRes.reason",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "rowRes.stage",
+				"type": "FailureStage",
+				"required": false
+			},
+			{
+				"name": "normalizeEvidence.evidence",
+				"type": "LockedEvidence",
+				"required": false
+			},
+			{
+				"name": "evaluateRowOutcome.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "evaluateRowOutcome.spec",
+				"type": "BrowserRowSpec",
+				"required": true
+			},
+			{
+				"name": "evaluateRowOutcome.ctx",
+				"type": "RowCtx",
+				"required": true
+			},
+			{
+				"name": "handleCaughtError.ids",
+				"type": "RowIds",
+				"required": true
+			},
+			{
+				"name": "handleCaughtError.err",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "handleCaughtError.stage",
+				"type": "FailureStage",
+				"required": true
+			},
+			{
+				"name": "handleCaughtError.evidence",
+				"type": "LockedEvidence",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "rowRes",
+				"type": "RowShadowResult"
+			},
+			{
+				"name": "normalizeEvidence",
+				"type": "LockedEvidence | undefined"
+			},
+			{
+				"name": "evaluateRowOutcome",
+				"type": "Promise<RowShadowResult>"
+			},
+			{
+				"name": "handleCaughtError",
+				"type": "RowShadowResult"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "rowRes",
+				"inputs": [
+					{
+						"name": "rowRes.ids",
+						"type": "RowIds",
+						"required": true
+					},
+					{
+						"name": "rowRes.verdict",
+						"type": "ShadowVerdict",
+						"required": true
+					},
+					{
+						"name": "rowRes.reason",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "rowRes.stage",
+						"type": "FailureStage",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "rowRes",
+						"type": "RowShadowResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "normalizeEvidence",
+				"inputs": [
+					{
+						"name": "normalizeEvidence.evidence",
+						"type": "LockedEvidence",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "normalizeEvidence",
+						"type": "LockedEvidence | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "evaluateRowOutcome",
+				"inputs": [
+					{
+						"name": "evaluateRowOutcome.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "evaluateRowOutcome.spec",
+						"type": "BrowserRowSpec",
+						"required": true
+					},
+					{
+						"name": "evaluateRowOutcome.ctx",
+						"type": "RowCtx",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "evaluateRowOutcome",
+						"type": "Promise<RowShadowResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "handleCaughtError",
+				"inputs": [
+					{
+						"name": "handleCaughtError.ids",
+						"type": "RowIds",
+						"required": true
+					},
+					{
+						"name": "handleCaughtError.err",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "handleCaughtError.stage",
+						"type": "FailureStage",
+						"required": true
+					},
+					{
+						"name": "handleCaughtError.evidence",
+						"type": "LockedEvidence",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "handleCaughtError",
+						"type": "RowShadowResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-deadline",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-lane-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-settle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-locked-evidence",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRowOutcome.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRowOutcome.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,3 +1,4 @@
+// @harness-uid u_e2vhrbn3wo
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { resolve } from 'node:path';

@@ -1,3 +1,4 @@
+// @harness-uid u_e34rvrzgdu
 import type { ModuleShadowSummary, RowShadowResult, ShadowVerdict } from './shadowTypes';
 
 export function countVerdicts(rows: RowShadowResult[]): Record<ShadowVerdict, number> {

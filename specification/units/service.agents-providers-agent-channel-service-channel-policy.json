@@ -1,0 +1,143 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-agent-channel-service-channel-policy",
+	"uid": "u_6omgam6k3h",
+	"kind": "service",
+	"title": "channelPolicy",
+	"responsibility": "Owns the channelPolicy service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/agent-channel-service/channelPolicy.ts"],
+		"symbols": ["matchingChannel", "channelIsQuiet"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "matchingChannel.binding",
+				"type": "AgentChannelBinding | undefined",
+				"required": true
+			},
+			{
+				"name": "matchingChannel.source",
+				"type": "AgentChannelSource",
+				"required": true
+			},
+			{
+				"name": "matchingChannel.event",
+				"type": "PlatformEvent",
+				"required": true
+			},
+			{
+				"name": "channelIsQuiet.quiet",
+				"type": "AgentChannelQuietHours | undefined",
+				"required": true
+			},
+			{
+				"name": "channelIsQuiet.at",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "matchingChannel",
+				"type": "binding is AgentChannelBinding"
+			},
+			{
+				"name": "channelIsQuiet",
+				"type": "boolean"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "matchingChannel",
+				"inputs": [
+					{
+						"name": "matchingChannel.binding",
+						"type": "AgentChannelBinding | undefined",
+						"required": true
+					},
+					{
+						"name": "matchingChannel.source",
+						"type": "AgentChannelSource",
+						"required": true
+					},
+					{
+						"name": "matchingChannel.event",
+						"type": "PlatformEvent",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchingChannel",
+						"type": "binding is AgentChannelBinding"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "channelIsQuiet",
+				"inputs": [
+					{
+						"name": "channelIsQuiet.quiet",
+						"type": "AgentChannelQuietHours | undefined",
+						"required": true
+					},
+					{
+						"name": "channelIsQuiet.at",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "channelIsQuiet",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-platform-adapter-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "helper.attention-timing-zoned-wall-clock",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/agent-channel-service/channelPolicy.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/agent-channel-service/channelPolicy.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

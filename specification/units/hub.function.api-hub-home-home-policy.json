@@ -83,7 +83,22 @@
 	},
 	"dependencies": [
 		{
+			"unit": "function.projects-sessions-tracker-attachment-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-delivery-review",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.api-hub-home-home-chat-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-design-policy",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -119,6 +134,11 @@
 		},
 		{
 			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
 			"via": "import",
 			"origin": "derived"
 		},

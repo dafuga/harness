@@ -1,3 +1,4 @@
+// @harness-uid u_cjm5whpawm
 import { randomUUID } from 'node:crypto';
 import type { SqliteDatabase } from '../../../../core/development-tooling/sqliteTypes';
 import { trackerItemError } from '../../../../utils/projects-sessions/trackerItemError';

@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-row-state-checks",
+	"uid": "u_s5xhkjzmb2",
+	"kind": "script",
+	"title": "browserRowStateChecks",
+	"responsibility": "Owns the browserRowStateChecks build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRowStateChecks.ts"],
+		"symbols": ["runBrowserCheck"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runBrowserCheck.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "runBrowserCheck.check",
+				"type": "BrowserCheck",
+				"required": true
+			},
+			{
+				"name": "runBrowserCheck.initialHistoryLength",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runBrowserCheck",
+				"type": "Promise<BrowserCheckResult>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runBrowserCheck",
+				"inputs": [
+					{
+						"name": "runBrowserCheck.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "runBrowserCheck.check",
+						"type": "BrowserCheck",
+						"required": true
+					},
+					{
+						"name": "runBrowserCheck.initialHistoryLength",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runBrowserCheck",
+						"type": "Promise<BrowserCheckResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-dom-checks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-lane-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-locate",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRowStateChecks.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRowStateChecks.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

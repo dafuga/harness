@@ -1,0 +1,96 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-pipeline-fixture",
+	"uid": "u_a5tsnahw2t",
+	"kind": "script",
+	"title": "pipelineFixture",
+	"responsibility": "Owns the pipelineFixture build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/pipelineFixture.ts",
+			"scripts/contract-tester/pipelineFixture.types.ts"
+		],
+		"symbols": [
+			"FixtureMapping",
+			"fixtureToBrowserSpec",
+			"Rec",
+			"CheckMaker",
+			"FixtureMapping",
+			"Answers"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "fixtureToBrowserSpec.raw",
+				"type": "unknown",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "fixtureToBrowserSpec",
+				"type": "FixtureMapping"
+			}
+		],
+		"errors": [
+			{
+				"name": "FixtureGap",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "fixtureToBrowserSpec",
+				"inputs": [
+					{
+						"name": "fixtureToBrowserSpec.raw",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fixtureToBrowserSpec",
+						"type": "FixtureMapping"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-pipeline-fixture-steps",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/pipelineFixture.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/pipelineFixture.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

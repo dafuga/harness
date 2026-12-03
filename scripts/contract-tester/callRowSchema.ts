@@ -1,3 +1,4 @@
+// @harness-uid u_dkrkkjch4x
 import { z } from 'zod';
 
 /** The data shape of a row's `invoke` field. README "Call rows" documents every field. */

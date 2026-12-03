@@ -1,3 +1,4 @@
+// @harness-uid u_4fwudeq3lf
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';

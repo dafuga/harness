@@ -89,6 +89,18 @@
 				"description": "Optional vault error message displayed as an alert banner above page content. Defaults to \"\"."
 			},
 			{
+				"name": "HubPagesShell.header",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubPagesShell.status",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
 				"name": "HubPagesShell.children",
 				"type": "Snippet",
 				"required": false,

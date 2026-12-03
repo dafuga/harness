@@ -1,3 +1,4 @@
+// @harness-uid u_2be2urrdbw
 import type { RowShadowResult } from './shadowTypes';
 import { replaceJsonPath, tsReadExpression } from './typeCheckSpec';
 import type { ValueTypeCheck } from './typeCheckSpec.types';

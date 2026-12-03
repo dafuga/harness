@@ -1,3 +1,4 @@
+// @harness-uid u_hqbsstotb3
 // Child process for the SSR shadow lane. The parent kills it on a deadline, so a component that
 // loops synchronously cannot stall the run. Protocol: one JSON request per stdin line; each
 // response is one stdout line prefixed with SSR_RESPONSE_MARKER (other output is ignored).

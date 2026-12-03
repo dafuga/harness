@@ -1,0 +1,301 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-call-row-values",
+	"uid": "u_fn4ts4sn3r",
+	"kind": "script",
+	"title": "callRowValues",
+	"responsibility": "Owns the callRowValues build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/callRowValues.ts",
+			"scripts/contract-tester/callRowValues.types.ts"
+		],
+		"symbols": [
+			"MARKERS",
+			"markerOf",
+			"scanMarkers",
+			"materialize",
+			"readPath",
+			"unstatable",
+			"show",
+			"compareExact",
+			"MarkerKind",
+			"ValueContext",
+			"Comparison"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "markerOf.value",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "scanMarkers.value",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "scanMarkers.visit",
+				"type": "(kind: MarkerKind, raw: unknown) => void",
+				"required": true
+			},
+			{
+				"name": "materialize.value",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "materialize.context",
+				"type": "ValueContext",
+				"required": true
+			},
+			{
+				"name": "readPath.root",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "readPath.path",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "unstatable.value",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "unstatable.path",
+				"type": "unknown",
+				"required": false
+			},
+			{
+				"name": "show.value",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "compareExact.actual",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "compareExact.expected",
+				"type": "unknown",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "MARKERS",
+				"type": "unknown"
+			},
+			{
+				"name": "markerOf",
+				"type": "{ kind: MarkerKind; raw: unknown } | null"
+			},
+			{
+				"name": "scanMarkers",
+				"type": "string | null"
+			},
+			{
+				"name": "materialize",
+				"type": "unknown"
+			},
+			{
+				"name": "readPath",
+				"type": "unknown"
+			},
+			{
+				"name": "unstatable",
+				"type": "string | null"
+			},
+			{
+				"name": "show",
+				"type": "string"
+			},
+			{
+				"name": "compareExact",
+				"type": "Comparison"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "markerOf",
+				"inputs": [
+					{
+						"name": "markerOf.value",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "markerOf",
+						"type": "{ kind: MarkerKind; raw: unknown } | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "scanMarkers",
+				"inputs": [
+					{
+						"name": "scanMarkers.value",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "scanMarkers.visit",
+						"type": "(kind: MarkerKind, raw: unknown) => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "scanMarkers",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "materialize",
+				"inputs": [
+					{
+						"name": "materialize.value",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "materialize.context",
+						"type": "ValueContext",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "materialize",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readPath",
+				"inputs": [
+					{
+						"name": "readPath.root",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "readPath.path",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPath",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "unstatable",
+				"inputs": [
+					{
+						"name": "unstatable.value",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "unstatable.path",
+						"type": "unknown",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "unstatable",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "show",
+				"inputs": [
+					{
+						"name": "show.value",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "show",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "compareExact",
+				"inputs": [
+					{
+						"name": "compareExact.actual",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "compareExact.expected",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "compareExact",
+						"type": "Comparison"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/callRowValues.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/callRowValues.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

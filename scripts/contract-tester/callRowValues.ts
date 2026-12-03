@@ -1,3 +1,4 @@
+// @harness-uid u_fn4ts4sn3r
 import { inspect, isDeepStrictEqual } from 'node:util';
 import type { MarkerKind, ValueContext, Comparison } from './callRowValues.types';
 

@@ -1,0 +1,150 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-plan-loader",
+	"uid": "u_4fwudeq3lf",
+	"kind": "workflow",
+	"title": "planLoader",
+	"responsibility": "Owns the planLoader command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/planLoader.ts"],
+		"symbols": ["loadPipelinePlan", "parsePipelinePlan", "readyModules"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "loadPipelinePlan.planPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parsePipelinePlan.input",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "readyModules.plan",
+				"type": "PipelinePlan",
+				"required": true
+			},
+			{
+				"name": "readyModules.statuses",
+				"type": "ReadonlyMap<string, string>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "loadPipelinePlan",
+				"type": "Promise<PipelinePlan>"
+			},
+			{
+				"name": "parsePipelinePlan",
+				"type": "PipelinePlan"
+			},
+			{
+				"name": "readyModules",
+				"type": "PipelineModuleContract[]"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "loadPipelinePlan",
+				"inputs": [
+					{
+						"name": "loadPipelinePlan.planPath",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadPipelinePlan",
+						"type": "Promise<PipelinePlan>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parsePipelinePlan",
+				"inputs": [
+					{
+						"name": "parsePipelinePlan.input",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parsePipelinePlan",
+						"type": "PipelinePlan"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readyModules",
+				"inputs": [
+					{
+						"name": "readyModules.plan",
+						"type": "PipelinePlan",
+						"required": true
+					},
+					{
+						"name": "readyModules.statuses",
+						"type": "ReadonlyMap<string, string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readyModules",
+						"type": "PipelineModuleContract[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/planLoader.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/planLoader.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -87,6 +87,18 @@
 				"description": "Initial Hub page displayed before user navigation. Defaults to 'home'."
 			},
 			{
+				"name": "HubPersonalWorkspace.header",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubPersonalWorkspace.status",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
 				"name": "HubPersonalWorkspace.accountPanel",
 				"type": "Snippet",
 				"required": false,

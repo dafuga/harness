@@ -1,0 +1,175 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-row-server",
+	"uid": "u_lipxzkd3cy",
+	"kind": "script",
+	"title": "browserRowServer",
+	"responsibility": "Owns the browserRowServer build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRowServer.ts"],
+		"symbols": ["ServerEntry", "startPackageServer", "initTrustedTracking", "setupRoutes"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "startPackageServer.repoRoot",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "startPackageServer.pkgDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "initTrustedTracking.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "setupRoutes.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "setupRoutes.spec",
+				"type": "BrowserRowSpec",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "startPackageServer",
+				"type": "Promise<ServerEntry>"
+			},
+			{
+				"name": "initTrustedTracking",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "setupRoutes",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "startPackageServer",
+				"inputs": [
+					{
+						"name": "startPackageServer.repoRoot",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "startPackageServer.pkgDir",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "startPackageServer",
+						"type": "Promise<ServerEntry>"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "initTrustedTracking",
+				"inputs": [
+					{
+						"name": "initTrustedTracking.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "initTrustedTracking",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "setupRoutes",
+				"inputs": [
+					{
+						"name": "setupRoutes.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "setupRoutes.spec",
+						"type": "BrowserRowSpec",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "setupRoutes",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-lane-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-mount-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRowServer.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRowServer.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

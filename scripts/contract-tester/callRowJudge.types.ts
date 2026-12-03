@@ -1,3 +1,4 @@
+// @harness-uid u_4kpc6qortt
 import type { FakeBook } from './callRowFakes.types';
 import type { InvokeSpec } from './callRowSchema.types';
 import type { ValueContext } from './callRowValues.types';

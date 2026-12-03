@@ -1,0 +1,420 @@
+{
+	"schemaVersion": 1,
+	"id": "repository.agents-providers-agent-channel",
+	"uid": "u_faxbz2thne",
+	"kind": "repository",
+	"title": "AgentChannelRepository",
+	"responsibility": "Owns the AgentChannelRepository persistence boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/repositories/agents-providers/AgentChannelRepository.ts",
+			"src/repositories/agents-providers/AgentChannelRepository.types.ts"
+		],
+		"symbols": [
+			"AgentChannelRepository",
+			"AgentChannelRepository.constructor",
+			"AgentChannelRepository.enqueue",
+			"AgentChannelRepository.claim",
+			"AgentChannelRepository.saveAnswer",
+			"AgentChannelRepository.wait",
+			"AgentChannelRepository.finish",
+			"AgentChannelRepository.reserveAuto",
+			"AgentChannelRepository.finishAuto",
+			"AgentChannelRepository.delivery",
+			"ClaimedAgentChannelTurn",
+			"ChannelDeliveryState"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "AgentChannelRepository.constructor.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.enqueue.turn",
+				"type": "AgentChannelTurn",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.enqueue.at",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.claim.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.claim.leaseMs",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.saveAnswer.turn",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.saveAnswer.lease",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.saveAnswer.answer",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.wait.turn",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.wait.lease",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.wait.available",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.finish.turn",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.finish.lease",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.finish.outcome",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.reserveAuto.turn",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.reserveAuto.lease",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.finishAuto.turn",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.finishAuto.lease",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.finishAuto.delivery",
+				"type": "Exclude<ChannelDeliveryState, 'reserved'>",
+				"required": true
+			},
+			{
+				"name": "AgentChannelRepository.delivery.id",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "AgentChannelRepository.enqueue",
+				"type": "void"
+			},
+			{
+				"name": "AgentChannelRepository.claim",
+				"type": "ClaimedAgentChannelTurn | undefined"
+			},
+			{
+				"name": "AgentChannelRepository.saveAnswer",
+				"type": "boolean"
+			},
+			{
+				"name": "AgentChannelRepository.wait",
+				"type": "void"
+			},
+			{
+				"name": "AgentChannelRepository.finish",
+				"type": "void"
+			},
+			{
+				"name": "AgentChannelRepository.reserveAuto",
+				"type": "boolean"
+			},
+			{
+				"name": "AgentChannelRepository.finishAuto",
+				"type": "void"
+			},
+			{
+				"name": "AgentChannelRepository.delivery",
+				"type": "ChannelDeliveryState | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "AgentChannelRepository.enqueue",
+				"inputs": [
+					{
+						"name": "AgentChannelRepository.enqueue.turn",
+						"type": "AgentChannelTurn",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.enqueue.at",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelRepository.enqueue",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelRepository.claim",
+				"inputs": [
+					{
+						"name": "AgentChannelRepository.claim.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.claim.leaseMs",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelRepository.claim",
+						"type": "ClaimedAgentChannelTurn | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelRepository.saveAnswer",
+				"inputs": [
+					{
+						"name": "AgentChannelRepository.saveAnswer.turn",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.saveAnswer.lease",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.saveAnswer.answer",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelRepository.saveAnswer",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelRepository.wait",
+				"inputs": [
+					{
+						"name": "AgentChannelRepository.wait.turn",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.wait.lease",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.wait.available",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelRepository.wait",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelRepository.finish",
+				"inputs": [
+					{
+						"name": "AgentChannelRepository.finish.turn",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.finish.lease",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.finish.outcome",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelRepository.finish",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelRepository.reserveAuto",
+				"inputs": [
+					{
+						"name": "AgentChannelRepository.reserveAuto.turn",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.reserveAuto.lease",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelRepository.reserveAuto",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelRepository.finishAuto",
+				"inputs": [
+					{
+						"name": "AgentChannelRepository.finishAuto.turn",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.finishAuto.lease",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "AgentChannelRepository.finishAuto.delivery",
+						"type": "Exclude<ChannelDeliveryState, 'reserved'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelRepository.finishAuto",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChannelRepository.delivery",
+				"inputs": [
+					{
+						"name": "AgentChannelRepository.delivery.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelRepository.delivery",
+						"type": "ChannelDeliveryState | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "AgentChannelRepository.constructor",
+				"inputs": [
+					{
+						"name": "AgentChannelRepository.constructor.database",
+						"type": "SqliteDatabase",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChannelRepository.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/repositories/agents-providers/AgentChannelRepository.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/repositories/agents-providers/AgentChannelRepository.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

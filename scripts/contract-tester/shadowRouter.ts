@@ -1,3 +1,4 @@
+// @harness-uid u_vwwj3xe2gj
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createBrowserRowHost, type BrowserRowHost } from './browserRowHost';

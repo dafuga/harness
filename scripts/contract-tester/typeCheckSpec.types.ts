@@ -1,3 +1,4 @@
+// @harness-uid u_n2iwibqynb
 import type { z } from 'zod';
 import type { valueCheck, typeCheckSchema } from './typeCheckSpec';
 

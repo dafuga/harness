@@ -1,3 +1,4 @@
+// @harness-uid u_xs3glt2ttj
 import type { BrowserAction, BrowserCheck, BrowserTarget } from './browserRowTypes';
 import type { CheckMaker, Rec } from './pipelineFixture.types';
 

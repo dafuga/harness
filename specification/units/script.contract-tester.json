@@ -8,12 +8,17 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/contract-tester.ts"],
-		"symbols": ["runContractTester"]
+		"source": ["scripts/contract-tester.ts", "scripts/contract-tester.types.ts"],
+		"symbols": ["parse", "runContractTester", "Options"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "parse.args",
+				"type": "string[]",
+				"required": true
+			},
 			{
 				"name": "runContractTester.args",
 				"type": "string[]",
@@ -47,6 +52,24 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "parse",
+				"inputs": [
+					{
+						"name": "parse.args",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parse",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "runContractTester",
 				"inputs": [
@@ -83,6 +106,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "script.contract-tester-call-row-worker",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-capture-states",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "script.contract-tester-case-schema",
 			"via": "import",
 			"origin": "derived"
@@ -100,6 +133,16 @@
 		{
 			"unit": "script.contract-tester-run-suite",
 			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-command",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-router",
+			"via": "dynamic-import",
 			"origin": "derived"
 		}
 	],

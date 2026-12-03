@@ -1,3 +1,4 @@
+// @harness-uid u_34c4xlhr4a
 import type { ContractStateEntry, UnitDoc } from './captureStateTypes';
 
 export type ContractInput = NonNullable<NonNullable<UnitDoc['contract']>['inputs']>[number];

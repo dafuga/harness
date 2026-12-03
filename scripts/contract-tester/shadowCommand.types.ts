@@ -1,3 +1,4 @@
+// @harness-uid u_bh4pvhenj6
 export interface ShadowCommandOptions {
 	tasksDir: string;
 	units?: string;

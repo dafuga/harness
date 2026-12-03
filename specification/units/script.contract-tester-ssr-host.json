@@ -1,0 +1,101 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-ssr-host",
+	"uid": "u_e2vhrbn3wo",
+	"kind": "script",
+	"title": "ssrHost",
+	"responsibility": "Owns the ssrHost build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/ssrHost.ts", "scripts/contract-tester/ssrHost.types.ts"],
+		"symbols": ["createSsrHost", "SsrRenderRequest", "SsrOutcome", "SsrHost", "Pending"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "createSsrHost.repoRoot",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "createSsrHost.ownedSources",
+				"type": "OwnedSourcesLookup",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "createSsrHost",
+				"type": "SsrHost"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "createSsrHost",
+				"inputs": [
+					{
+						"name": "createSsrHost.repoRoot",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "createSsrHost.ownedSources",
+						"type": "OwnedSourcesLookup",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "createSsrHost",
+						"type": "SsrHost"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-lane-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-ownership",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-locked-evidence",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-ssr-render-worker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/ssrHost.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/ssrHost.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

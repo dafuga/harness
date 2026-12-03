@@ -1,3 +1,4 @@
+// @harness-uid u_jtookiejvj
 export interface CosSessionIdentity {
 	socket: string;
 	serverPid: number | null;

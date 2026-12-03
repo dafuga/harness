@@ -1,3 +1,4 @@
+// @harness-uid u_2kuhkmygej
 export type PipelineModuleStatus =
 	| 'pending'
 	| 'running'

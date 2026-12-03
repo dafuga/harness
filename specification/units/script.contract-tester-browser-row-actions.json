@@ -1,0 +1,130 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-row-actions",
+	"uid": "u_42mh7yc3f5",
+	"kind": "script",
+	"title": "browserRowActions",
+	"responsibility": "Owns the browserRowActions build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRowActions.ts"],
+		"symbols": ["TargetMissingError", "TargetMissingError.constructor", "runBrowserAction"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TargetMissingError.constructor.kind",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TargetMissingError.constructor.target",
+				"type": "BrowserTarget",
+				"required": true
+			},
+			{
+				"name": "runBrowserAction.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "runBrowserAction.action",
+				"type": "BrowserAction",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runBrowserAction",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runBrowserAction",
+				"inputs": [
+					{
+						"name": "runBrowserAction.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "runBrowserAction.action",
+						"type": "BrowserAction",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runBrowserAction",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TargetMissingError.constructor",
+				"inputs": [
+					{
+						"name": "TargetMissingError.constructor.kind",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TargetMissingError.constructor.target",
+						"type": "BrowserTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TargetMissingError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-lane-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-locate",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRowActions.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRowActions.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

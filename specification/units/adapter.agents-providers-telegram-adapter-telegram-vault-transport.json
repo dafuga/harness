@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.agents-providers-telegram-adapter-telegram-vault-transport",
+	"uid": "u_gyoq72bc3g",
+	"kind": "adapter",
+	"title": "telegramVaultTransport",
+	"responsibility": "Owns the telegramVaultTransport integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/agents-providers/telegram-adapter/telegramVaultTransport.ts"],
+		"symbols": ["telegramVaultTransport"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "telegramVaultTransport.driver",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "telegramVaultTransport",
+				"type": "TelegramTransport"
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "telegramVaultTransport",
+				"inputs": [
+					{
+						"name": "telegramVaultTransport.driver",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "telegramVaultTransport",
+						"type": "TelegramTransport"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-telegram",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-host-process",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/agents-providers/telegram-adapter/telegramVaultTransport.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/agents-providers/telegram-adapter/telegramVaultTransport.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

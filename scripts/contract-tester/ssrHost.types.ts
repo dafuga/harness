@@ -1,3 +1,4 @@
+// @harness-uid u_e2vhrbn3wo
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import type { OwnedSourcesLookup } from './browserRowLane.types';
 import type { CheckedErrorShape } from './lockedEvidence.types';

@@ -15,6 +15,9 @@
 		"symbols": [
 			"trackerPinnedLaunchHost",
 			"trackerLaunchPlacement",
+			"trackerNucExcludedTerms",
+			"trackerNucWorkRestricted",
+			"trackerNucWorkHold",
 			"TrackerPlacementReservation",
 			"TrackerPlacedLaunch",
 			"TrackerFleetView"
@@ -42,6 +45,38 @@
 				"name": "trackerLaunchPlacement.reserved",
 				"type": "ReadonlyMap<string, TrackerPlacementReservation>",
 				"required": false
+			},
+			{
+				"name": "trackerNucWorkRestricted.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
+			{
+				"name": "trackerNucWorkRestricted.route",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "trackerNucWorkRestricted.scopedJournal",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "trackerNucWorkHold.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
+			{
+				"name": "trackerNucWorkHold.route",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "trackerNucWorkHold.scopedJournal",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			}
 		],
 		"outputs": [
@@ -52,6 +87,18 @@
 			{
 				"name": "trackerLaunchPlacement",
 				"type": "TrackerPlacedLaunch | undefined"
+			},
+			{
+				"name": "trackerNucExcludedTerms",
+				"type": "readonly string[]"
+			},
+			{
+				"name": "trackerNucWorkRestricted",
+				"type": "boolean"
+			},
+			{
+				"name": "trackerNucWorkHold",
+				"type": "string | null"
 			}
 		],
 		"errors": [],
@@ -102,6 +149,76 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerNucExcludedTerms",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "trackerNucExcludedTerms",
+						"type": "readonly string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerNucWorkRestricted",
+				"inputs": [
+					{
+						"name": "trackerNucWorkRestricted.item",
+						"type": "TrackerModelItem",
+						"required": true
+					},
+					{
+						"name": "trackerNucWorkRestricted.route",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "trackerNucWorkRestricted.scopedJournal",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNucWorkRestricted",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerNucWorkHold",
+				"inputs": [
+					{
+						"name": "trackerNucWorkHold.item",
+						"type": "TrackerModelItem",
+						"required": true
+					},
+					{
+						"name": "trackerNucWorkHold.route",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "trackerNucWorkHold.scopedJournal",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNucWorkHold",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
@@ -118,12 +235,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-machine-status",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-machine-types",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "service.projects-sessions-tracker-machine",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		},

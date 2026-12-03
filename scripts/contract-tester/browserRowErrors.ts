@@ -1,3 +1,4 @@
+// @harness-uid u_hb3wnofxbs
 import type { Page } from 'playwright';
 import { expectedThrowName } from './lockedEvidence';
 import type { CheckedErrorShape } from './lockedEvidence.types';

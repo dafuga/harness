@@ -1,3 +1,4 @@
+// @harness-uid u_h2ljl6xv6b
 import type { CallOutcome } from './callRowSchema.types';
 import type { RowShadowResult } from './shadowTypes';
 

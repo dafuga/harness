@@ -34,7 +34,7 @@
 			},
 			{
 				"name": "runSuite.options",
-				"type": "{ workers: number; repeat: number; nodeOnly: boolean }",
+				"type": "{ workers: number; repeat: number; nodeOnly: boolean; nodeTimeoutMs?: number }",
 				"required": true,
 				"description": "Concurrency, repeat count, and whether to omit browser execution."
 			}
@@ -78,7 +78,7 @@
 					},
 					{
 						"name": "runSuite.options",
-						"type": "{ workers: number; repeat: number; nodeOnly: boolean }",
+						"type": "{ workers: number; repeat: number; nodeOnly: boolean; nodeTimeoutMs?: number }",
 						"required": true,
 						"description": "Concurrency, repeat count, and whether to omit browser execution."
 					}
@@ -104,6 +104,11 @@
 		},
 		{
 			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-worker-process",
 			"via": "import",
 			"origin": "derived"
 		},

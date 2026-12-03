@@ -1,0 +1,134 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-mock-pipeline-adapters",
+	"uid": "u_raxr4v2pob",
+	"kind": "workflow",
+	"title": "mockPipelineAdapters",
+	"responsibility": "Owns the mockPipelineAdapters command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/mockPipelineAdapters.ts"],
+		"symbols": ["assertMockModeAllowed", "createMockPipelineAdapters"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "assertMockModeAllowed.env",
+				"type": "EnvRecord",
+				"required": false
+			},
+			{
+				"name": "createMockPipelineAdapters.config",
+				"type": "MockPipelineConfig",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "createMockPipelineAdapters.env",
+				"type": "EnvRecord",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "assertMockModeAllowed",
+				"type": "void"
+			},
+			{
+				"name": "createMockPipelineAdapters",
+				"type": "PipelineAdapters & { readonly logs: string[]; readonly landedOrder: string[] }"
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			},
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "assertMockModeAllowed",
+				"inputs": [
+					{
+						"name": "assertMockModeAllowed.env",
+						"type": "EnvRecord",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertMockModeAllowed",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			},
+			{
+				"name": "createMockPipelineAdapters",
+				"inputs": [
+					{
+						"name": "createMockPipelineAdapters.config",
+						"type": "MockPipelineConfig",
+						"required": false,
+						"default": {}
+					},
+					{
+						"name": "createMockPipelineAdapters.env",
+						"type": "EnvRecord",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "createMockPipelineAdapters",
+						"type": "PipelineAdapters & { readonly logs: string[]; readonly landedOrder: string[] }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/mockPipelineAdapters.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/mockPipelineAdapters.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

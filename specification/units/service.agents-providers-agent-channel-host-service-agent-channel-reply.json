@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-agent-channel-host-service-agent-channel-reply",
+	"uid": "u_fx67xm33xg",
+	"kind": "service",
+	"title": "agentChannelReply",
+	"responsibility": "Owns the agentChannelReply service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/agent-channel-host-service/agentChannelReply.ts"],
+		"symbols": ["draftId", "replyMessage"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "draftId.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "replyMessage.reply",
+				"type": "Pick<AgentChannelReply, 'message' | 'originMessageId'>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "draftId",
+				"type": "string"
+			},
+			{
+				"name": "replyMessage",
+				"type": "PlatformMessage"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "draftId",
+				"inputs": [
+					{
+						"name": "draftId.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "draftId",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replyMessage",
+				"inputs": [
+					{
+						"name": "replyMessage.reply",
+						"type": "Pick<AgentChannelReply, 'message' | 'originMessageId'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyMessage",
+						"type": "PlatformMessage"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-platform-adapter-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/agent-channel-host-service/agentChannelReply.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/agent-channel-host-service/agentChannelReply.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,3 +1,4 @@
+// @harness-uid u_2ablsfz6w7
 import { isDeepStrictEqual } from 'node:util';
 import type { LockedEvidence } from './shadowTypes';
 import type {

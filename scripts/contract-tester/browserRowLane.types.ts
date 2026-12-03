@@ -1,3 +1,4 @@
+// @harness-uid u_rwb5wnnhca
 import type { Server } from 'node:http';
 import type { Page } from 'playwright';
 import type { ViteDevServer } from 'vite';

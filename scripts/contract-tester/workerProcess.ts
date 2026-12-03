@@ -1,3 +1,4 @@
+// @harness-uid u_zf6ykaroah
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { delimiter, join } from 'node:path';

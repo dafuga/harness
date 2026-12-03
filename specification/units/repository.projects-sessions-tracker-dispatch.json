@@ -19,6 +19,7 @@
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchEvents.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchEvents.types.ts",
+			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchPortability.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema.ts"
 		],
@@ -54,8 +55,6 @@
 			"trackerCompletionVersion",
 			"trackerStoredSchedulingHold",
 			"dispatchLaunchSource",
-			"canRequeueStoppedRun",
-			"canMoveUnclaimedLaunch",
 			"hasUnmanagedSession",
 			"dispatchJournalFields",
 			"trackerDispatchControl",
@@ -66,6 +65,8 @@
 			"TrackerLaunchEvent",
 			"EventDetail",
 			"TrackerLaunchEventRow",
+			"canRequeueStoppedRun",
+			"canMoveUnclaimedLaunch",
 			"legacyUnstarted",
 			"assertLegacyDispatchRollbackSafe",
 			"dispatchRunRows",
@@ -238,36 +239,6 @@
 				"required": true
 			},
 			{
-				"name": "canRequeueStoppedRun.snapshot",
-				"type": "TrackerDispatchSnapshot",
-				"required": true
-			},
-			{
-				"name": "canRequeueStoppedRun.run",
-				"type": "TrackerRunReceipt",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.snapshot",
-				"type": "TrackerDispatchSnapshot",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.node",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.token",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "canMoveUnclaimedLaunch.now",
-				"type": "number",
-				"required": true
-			},
-			{
 				"name": "hasUnmanagedSession.db",
 				"type": "SqliteDatabase",
 				"required": true
@@ -354,6 +325,36 @@
 			},
 			{
 				"name": "markLaunchEventsBatched.lastId",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "canRequeueStoppedRun.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "canRequeueStoppedRun.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.token",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "canMoveUnclaimedLaunch.now",
 				"type": "number",
 				"required": true
 			},
@@ -996,62 +997,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "canRequeueStoppedRun",
-				"inputs": [
-					{
-						"name": "canRequeueStoppedRun.snapshot",
-						"type": "TrackerDispatchSnapshot",
-						"required": true
-					},
-					{
-						"name": "canRequeueStoppedRun.run",
-						"type": "TrackerRunReceipt",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "canRequeueStoppedRun",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "canMoveUnclaimedLaunch",
-				"inputs": [
-					{
-						"name": "canMoveUnclaimedLaunch.snapshot",
-						"type": "TrackerDispatchSnapshot",
-						"required": true
-					},
-					{
-						"name": "canMoveUnclaimedLaunch.node",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "canMoveUnclaimedLaunch.token",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "canMoveUnclaimedLaunch.now",
-						"type": "number",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "canMoveUnclaimedLaunch",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "hasUnmanagedSession",
 				"inputs": [
 					{
@@ -1227,6 +1172,62 @@
 					{
 						"name": "markLaunchEventsBatched",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "canRequeueStoppedRun",
+				"inputs": [
+					{
+						"name": "canRequeueStoppedRun.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "canRequeueStoppedRun.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "canRequeueStoppedRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "canMoveUnclaimedLaunch",
+				"inputs": [
+					{
+						"name": "canMoveUnclaimedLaunch.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "canMoveUnclaimedLaunch.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "canMoveUnclaimedLaunch.token",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "canMoveUnclaimedLaunch.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "canMoveUnclaimedLaunch",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

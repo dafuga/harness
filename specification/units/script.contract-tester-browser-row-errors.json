@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-row-errors",
+	"uid": "u_hb3wnofxbs",
+	"kind": "script",
+	"title": "browserRowErrors",
+	"responsibility": "Owns the browserRowErrors build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRowErrors.ts"],
+		"symbols": ["captureErrorsInPage", "readCheckedPageError"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "captureErrorsInPage.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "readCheckedPageError.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "readCheckedPageError.expectedThrows",
+				"type": "unknown",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "captureErrorsInPage",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "readCheckedPageError",
+				"type": "Promise<CheckedErrorShape | undefined>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "captureErrorsInPage",
+				"inputs": [
+					{
+						"name": "captureErrorsInPage.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "captureErrorsInPage",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readCheckedPageError",
+				"inputs": [
+					{
+						"name": "readCheckedPageError.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "readCheckedPageError.expectedThrows",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCheckedPageError",
+						"type": "Promise<CheckedErrorShape | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-locked-evidence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRowErrors.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRowErrors.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

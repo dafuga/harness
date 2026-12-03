@@ -1,3 +1,4 @@
+// @harness-uid u_xwjzygysjm
 import type { PlatformAuditEvent } from '../../core/agents-providers/platformAdapter.types';
 
 export interface TelegramTransport {

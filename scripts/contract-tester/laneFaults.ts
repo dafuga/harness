@@ -1,3 +1,4 @@
+// @harness-uid u_vbyg34lirp
 import type { LockedRow, RowShadowResult } from './shadowTypes';
 
 const INTERACTIVE_ACTIONS = new Set(['click', 'selectOption', 'fill', 'press', 'historyBack']);

@@ -1,0 +1,199 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-locked-evidence",
+	"uid": "u_2ablsfz6w7",
+	"kind": "script",
+	"title": "lockedEvidence",
+	"responsibility": "Owns the lockedEvidence build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/lockedEvidence.ts",
+			"scripts/contract-tester/lockedEvidence.types.ts"
+		],
+		"symbols": [
+			"isCheckedError",
+			"expectedThrowName",
+			"builtinErrorClass",
+			"verifyLockedEvidence",
+			"EvidenceCheckOutcome",
+			"CheckedErrorShape",
+			"EvidenceOptions",
+			"ThrowMatch"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "isCheckedError.err",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "expectedThrowName.expected",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "builtinErrorClass.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifyLockedEvidence.observedValues",
+				"type": "unknown[]",
+				"required": true
+			},
+			{
+				"name": "verifyLockedEvidence.observedError",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "verifyLockedEvidence.evidence",
+				"type": "LockedEvidence",
+				"required": false
+			},
+			{
+				"name": "verifyLockedEvidence.options",
+				"type": "EvidenceOptions",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "isCheckedError",
+				"type": "err is CheckedErrorShape"
+			},
+			{
+				"name": "expectedThrowName",
+				"type": "string | null"
+			},
+			{
+				"name": "builtinErrorClass",
+				"type": "unknown"
+			},
+			{
+				"name": "verifyLockedEvidence",
+				"type": "EvidenceCheckOutcome"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "isCheckedError",
+				"inputs": [
+					{
+						"name": "isCheckedError.err",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCheckedError",
+						"type": "err is CheckedErrorShape"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "expectedThrowName",
+				"inputs": [
+					{
+						"name": "expectedThrowName.expected",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "expectedThrowName",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "builtinErrorClass",
+				"inputs": [
+					{
+						"name": "builtinErrorClass.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "builtinErrorClass",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifyLockedEvidence",
+				"inputs": [
+					{
+						"name": "verifyLockedEvidence.observedValues",
+						"type": "unknown[]",
+						"required": true
+					},
+					{
+						"name": "verifyLockedEvidence.observedError",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "verifyLockedEvidence.evidence",
+						"type": "LockedEvidence",
+						"required": false
+					},
+					{
+						"name": "verifyLockedEvidence.options",
+						"type": "EvidenceOptions",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyLockedEvidence",
+						"type": "EvidenceCheckOutcome"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/lockedEvidence.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/lockedEvidence.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

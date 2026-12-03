@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "script.retry-native-release-check",
+	"uid": "u_c2odaqhucl",
 	"kind": "script",
 	"title": "retry-native-release-check",
 	"responsibility": "Owns the retry-native-release-check build or maintenance script.",

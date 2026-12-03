@@ -1,3 +1,4 @@
+// @harness-uid u_jahe2vdi6b
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import type { FailureStage, LockedRow, RowShadowResult, ShadowVerdict } from './shadowTypes';

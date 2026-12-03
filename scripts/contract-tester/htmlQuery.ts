@@ -1,3 +1,4 @@
+// @harness-uid u_g3vyvg3qyz
 import { parseSelector, selectorMatches } from './htmlSelector';
 import type { HtmlNode } from './htmlQuery.types';
 

@@ -1,3 +1,4 @@
+// @harness-uid u_xzyns7vjd2
 export interface AgentChannelChoice {
 	id: string;
 	revision: string;

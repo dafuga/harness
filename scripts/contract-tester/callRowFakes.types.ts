@@ -1,3 +1,4 @@
+// @harness-uid u_tsg2cv5p5c
 import type { CallOutcome, ScriptedError } from './callRowSchema.types';
 
 export interface FakeTools {

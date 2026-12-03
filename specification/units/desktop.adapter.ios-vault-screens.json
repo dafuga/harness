@@ -11,6 +11,7 @@
 		"source": [
 			"packages/desktop/ios/App/App/Vault/Screens/BackupViews.swift",
 			"packages/desktop/ios/App/App/Vault/Screens/BrokerSettingsView.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/CredentialVaultMoveView.swift",
 			"packages/desktop/ios/App/App/Vault/Screens/EnrollmentView.swift",
 			"packages/desktop/ios/App/App/Vault/Screens/EntriesView.swift",
 			"packages/desktop/ios/App/App/Vault/Screens/ImportReviewView.swift",
@@ -18,7 +19,9 @@
 			"packages/desktop/ios/App/App/Vault/Screens/PairingQRScanner.swift",
 			"packages/desktop/ios/App/App/Vault/Screens/PairingView+Actions.swift",
 			"packages/desktop/ios/App/App/Vault/Screens/PairingView.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/ProtectedBrowserSection.swift",
 			"packages/desktop/ios/App/App/Vault/Screens/ProtectedField.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/RecoveryBackupViews.swift",
 			"packages/desktop/ios/App/App/Vault/Screens/RequestReviewView+Actions.swift",
 			"packages/desktop/ios/App/App/Vault/Screens/RequestReviewView.swift",
 			"packages/desktop/ios/App/App/Vault/Screens/RequestsView+Inbox.swift",

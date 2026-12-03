@@ -12,10 +12,7 @@
 			"src/adapters/agents-providers/slack-adapter/slackRequest.ts",
 			"src/adapters/agents-providers/slack-adapter/slackRequest.types.ts"
 		],
-		"symbols": [
-			"slackRequest",
-			"SlackMethod"
-		]
+		"symbols": ["slackRequest", "SlackMethod"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -113,6 +110,11 @@
 	"dependencies": [
 		{
 			"unit": "adapter.agents-providers-slack-adapter-slack-request-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-slack-adapter-slack-web-api",
 			"via": "import",
 			"origin": "derived"
 		},

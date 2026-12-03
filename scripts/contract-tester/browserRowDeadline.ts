@@ -1,3 +1,4 @@
+// @harness-uid u_tfvarpjbcu
 import { errors } from 'playwright';
 import type { FailureStage } from './shadowTypes';
 

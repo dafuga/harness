@@ -164,6 +164,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.agents-providers-task-pipeline",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.agents-providers-module-task",
 			"via": "import",
 			"origin": "derived"

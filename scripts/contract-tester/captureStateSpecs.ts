@@ -1,3 +1,4 @@
+// @harness-uid u_34c4xlhr4a
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type {

@@ -1,0 +1,210 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-row-deadline",
+	"uid": "u_tfvarpjbcu",
+	"kind": "script",
+	"title": "browserRowDeadline",
+	"responsibility": "Owns the browserRowDeadline build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRowDeadline.ts"],
+		"symbols": [
+			"DeadlineError",
+			"DeadlineError.constructor",
+			"withDeadline",
+			"isTimeoutError",
+			"sleep"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "DeadlineError.constructor.stage",
+				"type": "FailureStage",
+				"required": true
+			},
+			{
+				"name": "DeadlineError.constructor.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "DeadlineError.constructor.ms",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "withDeadline.work",
+				"type": "Promise<T>",
+				"required": true
+			},
+			{
+				"name": "withDeadline.ms",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "withDeadline.stage",
+				"type": "FailureStage",
+				"required": true
+			},
+			{
+				"name": "withDeadline.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isTimeoutError.err",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "sleep.ms",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "withDeadline",
+				"type": "Promise<T>"
+			},
+			{
+				"name": "isTimeoutError",
+				"type": "boolean"
+			},
+			{
+				"name": "sleep",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "withDeadline",
+				"inputs": [
+					{
+						"name": "withDeadline.work",
+						"type": "Promise<T>",
+						"required": true
+					},
+					{
+						"name": "withDeadline.ms",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "withDeadline.stage",
+						"type": "FailureStage",
+						"required": true
+					},
+					{
+						"name": "withDeadline.label",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withDeadline",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isTimeoutError",
+				"inputs": [
+					{
+						"name": "isTimeoutError.err",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTimeoutError",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "sleep",
+				"inputs": [
+					{
+						"name": "sleep.ms",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sleep",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": [
+			{
+				"name": "DeadlineError.constructor",
+				"inputs": [
+					{
+						"name": "DeadlineError.constructor.stage",
+						"type": "FailureStage",
+						"required": true
+					},
+					{
+						"name": "DeadlineError.constructor.label",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "DeadlineError.constructor.ms",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "DeadlineError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRowDeadline.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRowDeadline.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
