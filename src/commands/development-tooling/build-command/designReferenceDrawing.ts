@@ -22,8 +22,8 @@ import type {
 
 export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'sonnet', 'opus'];
 /**
- * The first model per layout. Haiku starts a layout once its drawings pass the same checks as
- * Sonnet's on every measured page: on 2 Dec 2026 it did for phone (5 of 5), not desktop (4 of 5).
+ * The first model per layout; --model overrides it. A failed call or check climbs a rung, so a
+ * cheaper first model costs one cheap attempt on the layouts it cannot draw.
  */
 export const referenceStartRung: Record<ReferenceLayout, ReferenceRung> = {
 	desktop: 'sonnet',
