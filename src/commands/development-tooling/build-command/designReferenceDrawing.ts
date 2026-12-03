@@ -9,6 +9,7 @@ import {
 	parseTrackerModelSpec
 } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
+import { parsePositiveIntegerEnvironmentValue } from '../../../adapters/agents-providers/module-task-runner-adapter/taskProcess';
 import { referenceArtboard } from './designReferenceArtboards';
 import type {
 	DrawAttempt,
@@ -29,7 +30,9 @@ export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
 	desktop: 'sonnet',
 	phone: 'haiku'
 };
-const callMs = 480_000;
+/** The limit of one model call: eight minutes, or HARNESS_DESIGN_CALL_MS milliseconds. */
+const callMs = () =>
+	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_DESIGN_CALL_MS, 480_000);
 
 /** The rungs a stage may use, from the asked or default first model upwards. */
 export function rungsFrom(model: string | undefined, stage: ReferenceStage) {
@@ -133,7 +136,7 @@ async function measuredDraw<T>(
 			schema: step.schema,
 			images: step.images,
 			prompt: step.prompt,
-			signal: AbortSignal.timeout(callMs)
+			signal: AbortSignal.timeout(callMs())
 		});
 		Object.assign(receipt, { costUsd: result.costUsd, usage: result.usage });
 		data = result.data;
