@@ -125,6 +125,13 @@
 				"required": false,
 				"default": "",
 				"description": "Vault error message forwarded to HubPagesShell for alert display. Defaults to \"\"."
+			},
+			{
+				"name": "HubPersonalWorkspace.pageOverrides",
+				"type": "Partial<Record<HubPageId, Snippet<[{ scope: HubScope }]>>>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Replaces the body of the named page inside the shell, given the current scope. Defaults to none: every page renders its own view."
 			}
 		],
 		"outputs": [

@@ -26,8 +26,10 @@
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
+	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
+	import HubBuiltReminders from './HubBuiltReminders.svelte';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
@@ -165,6 +167,8 @@
 	}
 </script>
 
+<!-- prettier-ignore -->
+{#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} openChat={cosChat.open} />{/snippet}
 {#snippet notifications()}
 	{#if view.owner}<HubHomeNotifications />{/if}
 {/snippet}
@@ -209,6 +213,7 @@
 					receipt={source.receipt}
 					{initialPage}
 					{header}
+					pageOverrides={{ reminders: builtReminders }}
 				>
 					{#snippet status()}{@render notifications()}{@render liveStatus(false)}{/snippet}
 					{#snippet accountPanel()}<AccountMenu />{/snippet}

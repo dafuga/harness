@@ -1,0 +1,64 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-reminder-list",
+	"uid": "u_js5sg72rb4",
+	"kind": "component",
+	"title": "ReminderList",
+	"responsibility": "Lists reminder rows in order.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/built/components/shared-primitives/ReminderList.svelte"],
+		"symbols": ["ReminderList", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ReminderList.rows",
+				"type": "{\n\t\t\ttitle: string;\n\t\t\tdueLabel: string;\n\t\t\ttagText: string;\n\t\t\tdoneLabel: string;\n\t\t\tsnoozeLabel: string;\n\t\t\tshowActions?: boolean;\n\t\t\tonOpen?: (event: MouseEvent) => void;\n\t\t\tonDone?: (event: MouseEvent) => void;\n\t\t\tonSnooze?: (event: MouseEvent) => void;\n\t\t}[]",
+				"required": true,
+				"description": "The rows, each with its title, due label, tag, button labels, whether actions show and its click handlers."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ReminderList",
+				"type": "markup",
+				"description": "An unordered list of ReminderRow."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-reminder-row",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/shared-primitives/ReminderList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/shared-primitives/ReminderList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

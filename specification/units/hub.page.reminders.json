@@ -1,0 +1,137 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.page.reminders",
+	"uid": "u_pyohjmlof2",
+	"kind": "page",
+	"title": "HubRemindersPage",
+	"responsibility": "Renders the harness-built Reminders page that Hub shows at /?page=reminders.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/built/pages/HubRemindersPage.svelte"],
+		"symbols": ["HubRemindersPage"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubRemindersPage.pageTitle",
+				"type": "string",
+				"required": false,
+				"default": "Reminders"
+			},
+			{
+				"name": "HubRemindersPage.desktopChips",
+				"type": "HubRemindersChip[]",
+				"required": true
+			},
+			{
+				"name": "HubRemindersPage.phoneChips",
+				"type": "HubRemindersChip[]",
+				"required": true
+			},
+			{
+				"name": "HubRemindersPage.summary",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubRemindersPage.newReminderLabel",
+				"type": "string",
+				"required": false,
+				"default": "New reminder"
+			},
+			{
+				"name": "HubRemindersPage.doneLabel",
+				"type": "string",
+				"required": false,
+				"default": "Done"
+			},
+			{
+				"name": "HubRemindersPage.snoozeLabel",
+				"type": "string",
+				"required": false,
+				"default": "Snooze"
+			},
+			{
+				"name": "HubRemindersPage.work",
+				"type": "HubRemindersGroup",
+				"required": true
+			},
+			{
+				"name": "HubRemindersPage.personal",
+				"type": "HubRemindersGroup",
+				"required": true
+			},
+			{
+				"name": "HubRemindersPage.helperText",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubRemindersPage.onNewReminder",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubRemindersPage",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.planning-collaboration-hub-reminders-attention-chips",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-reminders-helper-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-reminders-page-title",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-reminders-personal-reminders",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-reminders-summary-and-new-reminder-action",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-reminders-work-reminders",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/pages/HubRemindersPage.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/pages/HubRemindersPage.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
