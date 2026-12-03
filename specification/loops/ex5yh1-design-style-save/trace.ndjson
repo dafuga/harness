@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T14:55:00.380Z","name":"ex5yh1-design-style-save","goal":"harness design page <Name> saves a page drawn with --style or --reference once Daniel approved its canvas, with no hand-written binding file","template":"bug-fix","templateLineage":["bug-fix"]}
