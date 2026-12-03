@@ -25,3 +25,34 @@ test('TrackerNoteAdapter lists only open, non-sensitive items of its agent', asy
 	await expect(tracker.note('--help', 'x')).rejects.toThrow('Invalid tracker item id');
 	await expect(tracker.note('aaaaaa', '--flag')).rejects.toThrow('Invalid tracker note');
 });
+
+test('a failed staging retest on a stale blocked issue reaches Chief of Staff once', async () => {
+	const calls: (readonly string[])[] = [];
+	const notes = [{ at: '2026-12-01T19:31:34Z', text: 'blocked: waiting for staging retest' }];
+	const text = 'QA comment on acme/app#2039\nJessel: "The Plan Manager does not open on staging"';
+	const tracker = new TrackerNoteAdapter({
+		agent: 'demo',
+		run: async (args) => {
+			calls.push(args);
+			if (args[0] === 'show') {
+				return JSON.stringify({
+					status: 'blocked',
+					blocked_reason: 'waiting for staging retest',
+					runs: [],
+					notes_log: notes
+				});
+			}
+			if (args[0] === 'note') notes.push({ at: '2026-12-03T16:13:08Z', text: args[2] });
+			return '';
+		}
+	});
+	const comment = { at: Date.parse('2026-12-03T16:13:08Z'), failedRetest: true };
+	await tracker.note('aaaaaa', text, comment);
+	await tracker.note('aaaaaa', text, comment);
+	expect(calls.filter(([verb]) => verb === 'note')).toHaveLength(1);
+	expect(calls).toContainEqual([
+		'alert',
+		'aaaaaa',
+		expect.stringMatching(/Failed retest.*stale block reason/i)
+	]);
+});
