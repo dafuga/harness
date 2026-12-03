@@ -1,59 +1,41 @@
 import { posix } from 'node:path';
 import type { AST } from 'svelte/compiler';
-import ts from 'typescript';
 import type { WireTarget } from './auditWireOnly.types';
 
-function importNames(specifier: string, node: ts.ImportDeclaration, names: Set<string>) {
-	const clause = node.importClause;
-	if (clause?.name && !clause.isTypeOnly) names.add(clause.name.text);
-	if (!clause || (!clause.name && !clause.isTypeOnly)) return [specifier];
-	return [];
-}
-
 /** Read static bindings for composition and reject alternate ways of loading a dependency. */
-export function wireImports(target: WireTarget, script: AST.Script | undefined) {
+export function wireImports(target: WireTarget, script: AST.Script | null) {
 	const names = new Set<string>();
-	const rejected: string[] = [];
-	if (!script) return { names, rejected };
+	const rejected = dependencyLoads(script?.content);
 	const origin = posix.dirname(target.target);
 	const allowed = new Set(
 		target.catalog.map((unit) => unit.import || relativeSpecifier(origin, unit.source))
 	);
-	const program = ts.createSourceFile(
-		'wire.ts',
-		target.source.slice(script.content.start, script.content.end),
-		ts.ScriptTarget.Latest,
-		true
-	);
-	function visit(node: ts.Node): void {
-		if (ts.isImportDeclaration(node)) {
-			const specifier = node.moduleSpecifier.getText(program).slice(1, -1);
-			if (allowed.has(specifier)) rejected.push(...importNames(specifier, node, names));
+	for (const node of script?.content.body ?? []) {
+		if (node.type === 'ImportDeclaration') {
+			const specifier = String(node.source.value);
+			const binding = node.specifiers.find((entry) => entry.type === 'ImportDefaultSpecifier');
+			if (allowed.has(specifier) && binding) names.add(binding.local.name);
 			else rejected.push(specifier);
 		}
-		if (ts.isExportDeclaration(node) && node.moduleSpecifier)
-			rejected.push(node.moduleSpecifier.getText(program));
-		if (ts.isImportEqualsDeclaration(node)) rejected.push(node.getText(program));
-		if (
-			ts.isCallExpression(node) &&
-			(node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-				node.expression.getText(program) === 'require' ||
-				/^import\.meta\./.test(node.expression.getText(program)))
-		)
-			rejected.push(node.expression.getText(program));
-		ts.forEachChild(node, visit);
+		if ('source' in node && node.type !== 'ImportDeclaration' && node.source)
+			rejected.push(String(node.source.value));
 	}
-	visit(program);
 	return { names, rejected };
 }
+
+const loadExpression = new Map([
+	['ImportExpression', 'import()'],
+	['TSImportEqualsDeclaration', 'import ='],
+	['MetaProperty', 'import.meta']
+]);
 
 function relativeSpecifier(from: string, source: string): string {
 	const path = posix.relative(from, source);
 	return path.startsWith('../') ? path : './' + path;
 }
 
-/** The markup walker skips expressions. Inspect expression loads in the template separately. */
-export function templateLoads(node: unknown): string[] {
+/** Find non-static loads, including loads inside expressions the markup walker skips. */
+export function dependencyLoads(node: unknown): string[] {
 	const loads: string[] = [];
 	function visit(value: unknown): void {
 		if (!value || typeof value !== 'object') return;
@@ -62,9 +44,9 @@ export function templateLoads(node: unknown): string[] {
 			return;
 		}
 		const entry = value as Record<string, unknown>;
-		if (entry.type === 'ImportExpression') loads.push('import()');
+		const load = loadExpression.get(String(entry.type));
+		if (load) loads.push(load);
 		if (entry.type === 'Identifier' && entry.name === 'require') loads.push('require');
-		if (entry.type === 'MetaProperty') loads.push('import.meta');
 		for (const [name, child] of Object.entries(entry)) {
 			if (!['parent', 'metadata', 'loc'].includes(name)) visit(child);
 		}
