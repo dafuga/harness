@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
+import { sharedCropFault } from './sharedPartCrop';
 import type { CheckInput, Visual } from './checkDesignPlan.types';
+import type { Elements } from './designCropCandidates.types';
 function stepOrder(plan: CheckInput) {
 	const order = [
 		...new Set(
@@ -38,6 +40,7 @@ export async function checkDesignPlan(
 	await verifyPictures(run, plan.pictures, rows);
 	if (visual.length !== rows.length || plan.pictures.some((p, i) => !verifiedCrop(visual[i], p)))
 		throw new ExpectedCliError('Missing or rejected crop content verdict.');
+	await checkSharedCrops(run, plan, visual);
 	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
 		throw new ExpectedCliError('Invalid design library decision.');
 	await readBack(run, tableText, rows);
@@ -55,6 +58,17 @@ export async function checkDesignPlan(
 	};
 }
 
+/** Refuses a shared part pictured by more than one instance. The page and its sections hold all their items and are not judged. */
+async function checkSharedCrops(run: string, plan: CheckInput, visual: Visual[]) {
+	const elements: Elements = JSON.parse(await readFile(join(run, 'elements.json'), 'utf8'));
+	const shared = new Set(plan.shared.map((p) => p.image));
+	for (const [i, p] of plan.pictures.entries()) {
+		const { elementIds: ids = [], separate } = visual[i];
+		const fault =
+			shared.has(p.file) && sharedCropFault({ ...p, ids, separate }, plan.pictures[0], elements);
+		if (fault) throw new ExpectedCliError(fault);
+	}
+}
 async function verifyPictures(run: string, pictures: CheckInput['pictures'], rows: string[]) {
 	const primary = pictures[0];
 	for (const p of pictures) {
