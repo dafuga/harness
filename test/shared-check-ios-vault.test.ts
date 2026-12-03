@@ -7,12 +7,20 @@ import { checkPlan } from '../scripts/shared-checks/checkPlanning';
 
 const app = 'packages/desktop/ios/App/App';
 const typeScript = 'scripts/check-ios-vault-types.ts';
+const compilesSwift = (source: string) => /'swiftc'/.test(source);
+/** Support modules that compile Vault Swift for the tests importing them. */
+const swiftDrivers = readdirSync('test/support/credential-vault')
+	.filter((name) => name.endsWith('.ts'))
+	.filter((name) => compilesSwift(readFileSync(`test/support/credential-vault/${name}`, 'utf8')))
+	.map((name) => `'./support/credential-vault/${name.replace(/\.ts$/, '')}'`);
 const compilingTests = readdirSync('test')
 	.filter((name) => name.endsWith('.test.ts'))
 	.map((name) => `test/${name}`)
 	.filter((path) => {
 		const source = readFileSync(path, 'utf8');
-		return path !== 'test/shared-check-ios-vault.test.ts' && /'swiftc'/.test(source);
+		const compiles =
+			compilesSwift(source) || swiftDrivers.some((driver) => source.includes(driver));
+		return path !== 'test/shared-check-ios-vault.test.ts' && compiles;
 	})
 	.sort();
 const folders: string[] = [];
