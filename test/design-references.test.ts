@@ -2,14 +2,14 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempRepo } from './support/temporary';
+import { designPageCases } from './support/design-check-cases';
 import { seedReferences } from './support/design-reference-fixture';
 import {
 	checkCanvas,
-	designPage,
 	draw,
+	reasons,
 	refusals,
-	seedOldScreen,
-	seedSavedDesign,
+	stepIsPng,
 	tried
 } from './support/design-reference-run';
 
@@ -18,30 +18,39 @@ test(
 	() =>
 		withTempRepo(async ({ root }) => {
 			const { result, calls } = await draw(root);
+			const drawCalls = calls.filter((call) => !call.review);
 			// A provider request made after the browser closed in this process never arrives.
-			expect(calls.map((call) => call.browser)).toEqual([true, true, true, true, true]);
-			for (const call of calls)
+			expect(calls.map((call) => call.browser)).toEqual(calls.map(() => true));
+			expect(drawCalls).toHaveLength(8);
+			for (const call of drawCalls)
 				expect(call).toMatchObject({ page: true, tokens: true, partial: true });
 			// Each layout is drawn from its own picture, at that picture's size.
-			expect(calls[0]).toMatchObject({ size: '1440x960', images: ['image/jpeg'] });
-			expect(calls[2]).toMatchObject({ size: '390x844', images: ['image/jpeg'] });
+			expect(drawCalls[0]).toMatchObject({ size: '1440x960', images: ['image/jpeg'] });
+			expect(drawCalls[3]).toMatchObject({ size: '390x844', images: ['image/jpeg'] });
 			expect(result).toMatchObject({ mode: 'design', status: 'review', canvas: 'example-page' });
-			// A light reference drawn dark, or a call that ends without a result, climbs a rung.
+			// A light reference drawn dark, or a call that ends without a result, is tried once more
+			// on the same model and only then climbs a rung.
 			expect(tried(result)).toEqual([
-				'desktop sonnet check failed',
+				'desktop sonnet check failed, check failed',
 				'desktop opus passed',
-				'phone haiku check failed',
-				'phone sonnet call failed',
+				'phone haiku check failed, check failed',
+				'phone sonnet call failed, call failed',
 				'phone opus passed'
 			]);
-			expect(result.attempts[0].reason).toContain('not in the colours of the reference');
-			expect(result.attempts[3].reason).toContain('did not produce a structured result');
-			expect(result.costUsd).toBeCloseTo(0.46);
+			expect(reasons(result)[0]).toContain('not in the colours of the reference');
+			expect(reasons(result)[3]).toContain('did not produce a structured result');
+			// The receipt numbers the calls of a layout and the tries of each model.
+			expect(result.attempts.slice(0, 3)).toMatchObject([
+				{ attempt: 1, try: 1 },
+				{ attempt: 2, try: 2, reason: result.attempts[0].reason },
+				{ attempt: 3, try: 1, outcome: 'passed' }
+			]);
+			expect(result.costUsd).toBeCloseTo(0.54);
 			await checkCanvas(root, result);
 			const sent = await readFile(join(root, result.run, 'reference-desktop-0.jpg'));
 			expect([...sent.subarray(0, 2)]).toEqual([0xff, 0xd8]);
 		}),
-	90000
+	150000
 );
 
 test(
@@ -50,25 +59,25 @@ test(
 		withTempRepo(async ({ root }) => {
 			const { result, calls } = await draw(root, ['--model', 'haiku']);
 			expect(tried(result)).toEqual([
-				'desktop haiku check failed',
-				'desktop sonnet check failed',
+				'desktop haiku check failed, check failed',
+				'desktop sonnet check failed, check failed',
 				'desktop opus passed',
-				'phone haiku check failed',
-				'phone sonnet call failed',
+				'phone haiku check failed, check failed',
+				'phone sonnet call failed, call failed',
 				'phone opus passed'
 			]);
-			expect(result.attempts[0].reason).toContain('script');
-			expect(result.attempts[3].reason).toContain('wider than the 390px artboard');
-			expect(calls.map((call) => call.feedback)).toEqual([false, true, true, false, true, true]);
-			expect(result.costUsd).toBeCloseTo(0.47);
-			const step = (file: string) => readFile(join(root, result.run, file));
-			expect(JSON.parse((await step('step-desktop-1.json')).toString()).inputs.images).toHaveLength(
-				1
-			);
-			expect((await step('step-phone-1.png')).subarray(1, 4).toString()).toBe('PNG');
+			expect(reasons(result)[0]).toContain('script');
+			expect(reasons(result)[3]).toContain('wider than the 390px artboard');
+			// Every call after the first failed check of its layout is told that measured failure.
+			expect(calls.filter((call) => !call.review).map((call) => call.feedback)).toEqual([
+				...[false, true, true, true, true],
+				...[false, true, true, true, true]
+			]);
+			expect(result.costUsd).toBeCloseTo(0.56);
+			expect(await stepIsPng(root, result, 'step-phone-2.png')).toBe(true);
 			await checkCanvas(root, result);
 		}),
-	90000
+	150000
 );
 
 test(
@@ -77,112 +86,39 @@ test(
 		withTempRepo(async ({ root }) => {
 			const { result } = await draw(root, ['--model', 'haiku'], 'RegionsPage');
 			expect(tried(result)).toEqual([
-				'desktop haiku check failed',
-				'desktop sonnet check failed',
+				'desktop haiku check failed, check failed',
+				'desktop sonnet check failed, check failed',
 				'desktop opus passed',
-				'phone haiku check failed',
-				'phone sonnet check failed',
+				'phone haiku check failed, check failed',
+				'phone sonnet check failed, check failed',
 				'phone opus passed'
 			]);
-			const reasons = result.attempts.map((a: { reason?: string }) => a.reason ?? '');
 			// A card filled another colour than the reference's card, where the card is.
-			expect(reasons[0]).toContain("lacks the reference's fill rgb(200,220,250)");
-			expect(reasons[1]).toContain('3 empty boxes stand where icons belong');
-			expect(reasons[3]).toContain('"Needs you" touches "Delta"');
-			expect(reasons[4]).toContain('"First row of text" lies under "Second row over it"');
+			expect(reasons(result)[0]).toContain("lacks the reference's fill rgb(200,220,250)");
+			expect(reasons(result)[1]).toContain('3 empty boxes stand where icons belong');
+			expect(reasons(result)[3]).toContain('"Needs you" touches "Delta"');
+			expect(reasons(result)[4]).toContain('"First row of text" lies under "Second row over it"');
 		}),
-	90000
+	150000
 );
 
 test(
-	'harness design page climbs when text runs out of its box',
+	'harness design page climbs when a drawing uses a property it never defines or text runs out of its box',
 	() =>
 		withTempRepo(async ({ root }) => {
-			const { result } = await draw(root, ['--model', 'sonnet'], 'SpillPage');
+			const { result } = await draw(root, ['--model', 'haiku'], 'SpillPage');
 			expect(tried(result)).toEqual([
+				'desktop haiku check failed, check failed',
 				'desktop sonnet passed',
-				'phone sonnet check failed',
+				'phone haiku check failed, check failed',
+				'phone sonnet check failed, check failed',
 				'phone opus passed'
 			]);
-			expect(result.attempts[1].reason).toContain('"Caption cut by its box" spills');
+			expect(reasons(result)[0]).toContain('never defines --hx-radius, --hx-space-16');
+			expect(reasons(result)[2]).toContain('never defines --hx-font-family-body');
+			expect(reasons(result)[3]).toContain('"Caption cut by its box" spills');
 		}),
-	90000
-);
-
-test(
-	'harness design page takes the look from style pictures and only the content from the old screen',
-	() =>
-		withTempRepo(async ({ root }) => {
-			const style = await seedReferences(root, ['StyleDesktop.png', 'StylePhone.png']);
-			const content = await seedOldScreen(root);
-			const { result, calls } = await designPage(root, 'QuotaDialog', [
-				...style.flatMap((picture) => ['--style', picture]),
-				...content
-			]);
-			expect(tried(result)).toEqual([
-				'content haiku passed',
-				'desktop sonnet check failed',
-				'desktop opus passed',
-				'phone haiku check failed',
-				'phone sonnet passed'
-			]);
-			// The old screen is read once, for what it holds: its picture and its source.
-			expect(calls[0]).toMatchObject({ layout: 'content', images: ['image/jpeg'], source: true });
-			const sent = async (step: string) =>
-				JSON.parse(await readFile(join(root, result.run, step), 'utf8')).inputs.images;
-			const old = await sent('step-content-1.json');
-			// A drawing model gets the style picture of its layout and the inventory as text, never
-			// the old screen, and is told the picture sets the look only.
-			for (const [i, step] of ['step-desktop-1.json', 'step-phone-1.json'].entries()) {
-				expect(calls[1 + i * 2]).toMatchObject({ look: true, closely: false, inventory: true });
-				expect(calls[1 + i * 2]).toMatchObject({ images: ['image/jpeg'], source: false });
-				expect(await sent(step)).toHaveLength(1);
-				expect(await sent(step)).not.toEqual(old);
-			}
-			// A drawing in the old screen's colours fails on style; one that drops an item on content.
-			expect(result.attempts[1].reason).toContain(
-				'0% of the drawing is in the colours of the style'
-			);
-			expect(result.attempts[3].reason).toContain('lacks 1 of 4 content items: "Resets on Monday"');
-			// The passing drawings put their card elsewhere than the style picture, at their own height.
-			expect(result.scores.desktop).toMatchObject({ contentShown: 4, contentItems: 4 });
-			expect(result.scores.desktop.style).toBeGreaterThan(0.95);
-			expect(result.scores.phone).toMatchObject({ contentShown: 4, contentItems: 4 });
-			expect(result.inventory.items).toHaveLength(4);
-			expect(result.style.map((picture: { path: string }) => picture.path)).toEqual(style);
-			expect(result.content.map((file: { path: string }) => file.path)).toEqual([
-				'refs/OldQuota.png',
-				'refs/QuotaDialog.svelte'
-			]);
-			const desktop = await readFile(join(root, 'designs/quota-dialog/Desktop.html'), 'utf8');
-			expect(desktop).toContain('content="1440x1100"');
-			expect(desktop).not.toContain('rgb(11,18,32)');
-		}),
-	90000
-);
-
-test(
-	'harness design page takes its style from the approved designs saved in designs/pages',
-	() =>
-		withTempRepo(async (repo) => {
-			const saved = await seedSavedDesign(repo);
-			const content = await seedOldScreen(repo.root);
-			const { result, calls } = await designPage(repo.root, 'QuotaDialog', [
-				...content,
-				'--model',
-				'opus'
-			]);
-			expect(tried(result)).toEqual([
-				'content opus passed',
-				'desktop opus passed',
-				'phone opus passed'
-			]);
-			expect(result.style.map((picture: { path: string }) => picture.path)).toEqual(saved);
-			expect(calls[1]).toMatchObject({ width: '1440', images: ['image/jpeg'], look: true });
-			expect(calls[2]).toMatchObject({ width: '390', images: ['image/jpeg'], look: true });
-			expect(result.scores.phone.style).toBeGreaterThan(0.95);
-		}),
-	90000
+	150000
 );
 
 test(
@@ -215,3 +151,5 @@ test(
 		}),
 	60000
 );
+
+test.each(designPageCases)('harness design page %s', (_, run) => withTempRepo(run), 90000);

@@ -1,67 +1,72 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
-import type { ChipLabel, ChipNeighbours } from './designReferenceDefects.types';
+import type { ChipLabel, ChipNeighbours, EmptyBox } from './designReferenceDefects.types';
 import { coveredTexts, spilledTexts } from './designReferenceOverlaps';
 
 const fewBoxes = 3;
+/** Boxes on one baseline, or of one width or height, differ by less than this many pixels. */
+const same = 1;
+const fewBars = 3;
 
 /**
- * Small square boxes with nothing drawn in them, as elements or as ::before/::after: what a model
- * leaves where an icon belongs. Round dots, switches and avatars with text are not counted.
+ * Every painted box with nothing drawn in it, as an element or as ::before/::after, with its size
+ * and, for an element, where its bottom edge is. Hidden elements and SVG shapes are left out.
  */
-export function emptyIconBoxes(page: Page) {
+function emptyBoxes(page: Page): Promise<EmptyBox[]> {
 	return page.evaluate(() => {
 		const clear = new Set(['rgba(0, 0, 0, 0)', 'transparent']);
-		const iconBox = (s: {
-			width: string;
-			height: string;
-			borderTopWidth: string;
-			borderTopStyle: string;
-			backgroundColor: string;
-			borderTopLeftRadius: string;
-		}) => {
-			const [w, h] = [parseFloat(s.width), parseFloat(s.height)];
+		const boxOf = (
+			s: ReturnType<typeof globalThis.getComputedStyle>,
+			size: { width: number; height: number; bottom?: number }
+		) => {
 			const edged = parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none';
-			const sized = Math.min(w, h) >= 10 && Math.max(w, h) <= 32 && w / h > 0.7 && w / h < 1.4;
-			const round = parseFloat(s.borderTopLeftRadius) >= Math.min(w, h) * 0.4;
-			return sized && !round && (edged || !clear.has(s.backgroundColor));
+			const corner = parseFloat(s.borderTopLeftRadius);
+			const round = corner >= Math.min(size.width, size.height) * 0.4;
+			return edged || !clear.has(s.backgroundColor) ? [{ ...size, round }] : [];
 		};
 		const shown = (el: Element) => {
 			const own = globalThis.getComputedStyle(el);
 			return !el.closest('svg') && own.display !== 'none' && own.visibility !== 'hidden';
 		};
-		const boxesOf = (el: Element) => {
-			const box = el.getBoundingClientRect();
-			const size = { width: box.width + 'px', height: box.height + 'px' };
+		return [...globalThis.document.body.querySelectorAll('*')].filter(shown).flatMap((el) => {
+			const { width, height, bottom } = el.getBoundingClientRect();
 			const empty = !el.children.length && !(el.textContent ?? '').trim();
-			const own = empty && iconBox({ ...pick(globalThis.getComputedStyle(el)), ...size });
+			const own = empty ? boxOf(globalThis.getComputedStyle(el), { width, height, bottom }) : [];
 			const made = ['::before', '::after']
 				.map((pseudo) => globalThis.getComputedStyle(el, pseudo))
-				.filter((style) => style.content === '""' && iconBox(pick(style)));
-			return (own ? 1 : 0) + made.length;
-		};
-		return [...globalThis.document.body.querySelectorAll('*')]
-			.filter(shown)
-			.reduce((boxes, el) => boxes + boxesOf(el), 0);
-		function pick(s: ReturnType<typeof globalThis.getComputedStyle>) {
-			const {
-				width,
-				height,
-				borderTopWidth,
-				borderTopStyle,
-				backgroundColor,
-				borderTopLeftRadius
-			} = s;
-			return {
-				width,
-				height,
-				borderTopWidth,
-				borderTopStyle,
-				backgroundColor,
-				borderTopLeftRadius
-			};
-		}
+				.filter((style) => style.content === '""')
+				.flatMap((s) => boxOf(s, { width: parseFloat(s.width), height: parseFloat(s.height) }));
+			return [...own, ...made];
+		});
 	});
+}
+
+/** The size of what stands in for an icon: 10 to 32px, roughly square and not round. */
+const iconSized = ({ width: w, height: h, round }: EmptyBox) =>
+	Math.min(w, h) >= 10 && Math.max(w, h) <= 32 && w / h > 0.7 && w / h < 1.4 && !round;
+
+/**
+ * The bars of a chart: three or more empty boxes of one width standing on one baseline, not all
+ * of one height. Boxes left where icons belong are the same size as each other.
+ */
+function chartBar(box: EmptyBox, boxes: EmptyBox[]): boolean {
+	if (box.bottom === undefined) return false;
+	const near = (a: number, b: number) => Math.abs(a - b) < same;
+	const series = boxes.filter(
+		(other) =>
+			other.bottom !== undefined && near(other.bottom, box.bottom!) && near(other.width, box.width)
+	);
+	return series.length >= fewBars && series.some((other) => !near(other.height, box.height));
+}
+
+/**
+ * Small square boxes with nothing drawn in them, as elements or as ::before/::after: what a model
+ * leaves where an icon belongs. Round dots, switches, avatars with text and the bars of a chart
+ * are not counted.
+ */
+export async function emptyIconBoxes(page: Page): Promise<number> {
+	const boxes = await emptyBoxes(page);
+	return boxes.filter((box) => iconSized(box) && !chartBar(box, boxes)).length;
 }
 
 /**

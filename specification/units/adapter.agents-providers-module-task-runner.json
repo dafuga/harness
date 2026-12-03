@@ -329,7 +329,7 @@
 				"name": "structuredDesignCall.request",
 				"type": "DesignCall",
 				"required": true,
-				"description": "Prompt, output schema, model, effort, budget and cancellation signal."
+				"description": "Prompt, output schema, model, effort and budget; an optional cancellation signal; limitMs, the longest the model may run, counted from when the call holds its resource reservation; and onAdmitted, told the milliseconds the call waited for that reservation."
 			},
 			{
 				"name": "runGeneration.input",
@@ -1175,7 +1175,7 @@
 						"name": "structuredDesignCall.request",
 						"type": "DesignCall",
 						"required": true,
-						"description": "Prompt, output schema, model, effort, budget and cancellation signal."
+						"description": "Prompt, output schema, model, effort and budget; an optional cancellation signal; limitMs, the longest the model may run, counted from when the call holds its resource reservation; and onAdmitted, told the milliseconds the call waited for that reservation."
 					}
 				],
 				"outputs": [
@@ -1189,7 +1189,7 @@
 					{
 						"name": "Claude session failed validation",
 						"type": "thrown",
-						"description": "Provider session failure, missing cost or unconfirmed model."
+						"description": "Provider session failure, missing cost or unconfirmed model; 'Claude ran past the call limit (<n> s).' when limitMs ends a running call. A failure before onAdmitted (the resource queue's own errors, or the cancellation signal) means the model never started."
 					}
 				],
 				"errorStatus": "declared"

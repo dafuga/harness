@@ -30,6 +30,10 @@ export function checkSources(options: BuildOptions): void {
 		throw new ExpectedCliError(
 			'--reference redraws its pictures; with --content give the look as --style.'
 		);
+	if (options.over && !styled)
+		throw new ExpectedCliError(
+			'--over names the saved page a dialog sits over; give it with --content.'
+		);
 	if (styled && !given(options.content))
 		throw new ExpectedCliError(
 			'--style needs --content: an old screenshot or source listing what the screen holds.'
@@ -40,7 +44,8 @@ export function checkSources(options: BuildOptions): void {
 export async function styleSources(root: string, options: BuildOptions): Promise<StyleSources> {
 	const content = await readContent(root, options.content ?? []);
 	const given = options.style ?? [];
-	const names = given.length ? given : await savedPages(root);
+	const pages = await savedPages(root);
+	const names = given.length ? given : pages;
 	if (!names.length)
 		throw new ExpectedCliError(
 			'No approved design is saved in designs/pages. Give --style pictures or saved page names.'
@@ -52,7 +57,10 @@ export async function styleSources(root: string, options: BuildOptions): Promise
 				? await readReferences(root, [name], 'Style picture')
 				: await savedArtboards(root, name))
 		);
-	return { style, content, goal: options.goal };
+	const over = options.over
+		? { page: options.over, boards: await savedArtboards(root, options.over) }
+		: undefined;
+	return { style, content, goal: options.goal, pages, over };
 }
 
 /** Old screenshots (PNG) and source files (text) that list what the screen holds. */
@@ -101,6 +109,20 @@ async function savedArtboards(root: string, name: string): Promise<StyleArtboard
 		if (size) boards.push({ path, html, size });
 	}
 	return boards;
+}
+
+/**
+ * The saved design a dialog sits over: the page named with --over, else the saved page the reader
+ * of the old screen named. A name that is not a saved page is no saved design.
+ */
+export async function savedBehind(
+	root: string,
+	reported: { saved?: string | null } | null | undefined,
+	sources: StyleSources
+): Promise<StyleSources['over']> {
+	const page = reported?.saved;
+	if (sources.over || !page || !sources.pages.includes(page)) return sources.over;
+	return { page, boards: await savedArtboards(root, page) };
 }
 
 /** Each style source as a picture: a given PNG as it is, a saved artboard rendered light. */

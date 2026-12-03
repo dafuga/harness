@@ -39,39 +39,64 @@ export function matchesModel(reported: string | undefined, expected: string): bo
 	);
 }
 
+/**
+ * One structured answer from Claude. The call first waits for a resource reservation; its limit
+ * starts when the model does, so a busy host delays a call without ending it.
+ */
 export async function structuredDesignCall(cwd: string, request: DesignCall) {
 	const model = request.model;
-	const intelligence = request.effort;
-	const response = await taskProcess(designCommand(request), {
-		provider: 'claude',
-		model,
-		intelligence,
-		cwd,
-		prompt: request.images?.length
-			? JSON.stringify({
-					type: 'user',
-					message: {
-						role: 'user',
-						content: [
-							{ type: 'text', text: request.prompt },
-							...request.images.map((bytes) => ({
-								type: 'image',
-								source: {
-									type: 'base64',
-									media_type: bytes[0] === 0xff ? 'image/jpeg' : 'image/png',
-									data: bytes.toString('base64')
-								}
-							}))
-						]
-					}
-				}) + '\n'
-			: request.prompt,
-		signal: request.signal,
-		admission: request.admission
-	});
-	if (response.stop) throw new Error('Claude session stopped (' + response.stop + ').');
-	const result = readClaudeResult(response.stdout, model, response.code);
-	return result;
+	const limit = callLimit(request);
+	try {
+		const response = await taskProcess(designCommand(request), {
+			provider: 'claude',
+			model,
+			intelligence: request.effort,
+			cwd,
+			prompt: designPrompt(request),
+			signal: limit.signal,
+			admission: { ...request.admission, admitted: limit.admitted }
+		});
+		if (response.stop === 'interrupted' && limit.passed())
+			throw new Error(
+				'Claude ran past the call limit (' + Math.round((request.limitMs ?? 0) / 1000) + ' s).'
+			);
+		if (response.stop) throw new Error('Claude session stopped (' + response.stop + ').');
+		return readClaudeResult(response.stdout, model, response.code);
+	} finally {
+		limit.clear();
+	}
+}
+
+/** The call's own limit: it starts at admission, when the caller's admission hooks are told too. */
+function callLimit(request: DesignCall) {
+	const asked = performance.now();
+	const stop = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const admitted = () => {
+		request.admission?.admitted?.();
+		request.onAdmitted?.(performance.now() - asked);
+		if (request.limitMs !== undefined) timer ??= setTimeout(() => stop.abort(), request.limitMs);
+	};
+	return {
+		signal: request.signal ? AbortSignal.any([request.signal, stop.signal]) : stop.signal,
+		admitted,
+		passed: () => stop.signal.aborted,
+		clear: () => clearTimeout(timer)
+	};
+}
+
+function designPrompt(request: DesignCall) {
+	if (!request.images?.length) return request.prompt;
+	const pictures = request.images.map((bytes) => ({
+		type: 'image',
+		source: {
+			type: 'base64',
+			media_type: bytes[0] === 0xff ? 'image/jpeg' : 'image/png',
+			data: bytes.toString('base64')
+		}
+	}));
+	const content = [{ type: 'text', text: request.prompt }, ...pictures];
+	return JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n';
 }
 
 function readClaudeResult(stdout: string, model: string, code: number) {

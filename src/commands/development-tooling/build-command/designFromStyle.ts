@@ -13,16 +13,36 @@ import type { Drawn, DrawTools, StyledDrawing } from './designFromReferences.typ
 import {
 	checkArtboard,
 	layoutPictures,
+	layoutReference,
 	layoutSize,
 	referenceLayouts
 } from './designReferenceArtboards';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
+import { checkExamples, checkNoPlaceholders } from './designExampleValues';
+import { drawingReviewer } from './designDrawingReview';
 import { climb, drawArtboard } from './designReferenceDrawing';
+import { tokenBlock } from './designArtboardTokens';
+import type { TokenBlock } from './designArtboardTokens.types';
+import { tokenChecked } from './designTokenColours';
 import { largestFills, pictureFills } from './designReferenceFills';
 import { renderedCheck, shrunkPictures } from './designReferenceRender';
-import { stylePictures } from './designStyleInputs';
+import { pageBehind } from './designPageBehind';
+import { savedBehind, stylePictures } from './designStyleInputs';
 import type { StyleSources } from './designStyleInputs.types';
 import { styleCheck } from './designStyleScore';
+
+const pinned = ({ path, sha256 }: { path: string; sha256: string }) => ({ path, sha256 });
+
+/** The colour tokens the saved style designs define; nothing when only pictures set the style. */
+const savedTokens = (sources: StyleSources): TokenBlock | undefined =>
+	tokenBlock(sources.style.flatMap((source) => ('html' in source ? source.html : [])));
+
+/** Where the tokens both layouts share came from and how many there are, for the receipt. */
+const tokenReceipt = (tokens: TokenBlock | undefined, saved: boolean): StyledDrawing['tokens'] =>
+	tokens && {
+		from: saved ? 'style designs' : 'desktop drawing',
+		names: Object.keys(tokens.light).length
+	};
 
 /** A layout is shown this many style pictures at most, so each stays large enough to read. */
 const shownStyles = 3;
@@ -38,51 +58,120 @@ export async function drawStyled(
 	sources: StyleSources,
 	tools: DrawTools
 ): Promise<StyledDrawing> {
-	const { session, browser } = tools;
-	const { run } = session;
+	const { browser } = tools;
 	const style = await stylePictures(browser, sources.style);
-	const old = sources.content.flatMap((file) => (file.picture ? [file.picture] : []));
-	const inventory = await climb(
-		session,
-		{
-			stage: 'content',
-			prompt: inventoryPrompt(target, sources.content, sources.goal),
-			images: old.length ? await shrunkPictures(browser, old, { run, prefix: 'content' }) : [],
-			schema: contentInventory
-		},
-		() => undefined
-	);
+	const inventory = await readInventory(target, sources, tools);
 	const texts = itemTexts(inventory.items);
+	const behind = pageBehind(inventory.over, await savedBehind(root, inventory.over, sources));
 	const palette = await Promise.all(style.map((p) => pictureFills(browser, p.bytes, p)));
 	const drawn: Drawn = {};
 	const scores: StyledDrawing['scores'] = {};
+	const beside = {
+		style: layoutReference(style, 'desktop')?.bytes,
+		dialog: Boolean(behind.receipt)
+	};
+	const review = drawingReviewer(tools, { target, ...beside });
+	const saved = savedTokens(sources);
+	let tokens = saved;
 	for (const layout of referenceLayouts) {
-		const shown = layoutPictures(style, layout).slice(0, shownStyles);
-		const { width } = layoutSize(style, layout);
-		const fills = largestFills(palette[style.indexOf(shown[0])]);
-		const prompt = await stylePrompt(root, target, shown, { layout, width, inventory, fills });
-		const images = await shrunkPictures(browser, shown, { run, prefix: 'style-' + layout });
-		const step = { stage: layout, prompt, images };
-		const artboard = await drawArtboard(session, step, async (made, n) => {
-			const size = declaredSize(layout, width, made.html);
-			checkArtboard(layout, size)(made);
-			const record = (measured: NonNullable<StyledDrawing['scores'][ReferenceLayout]>) => {
-				scores[layout] = measured;
-			};
-			const compare = styleCheck(browser, { size, palette, texts, record });
-			await renderedCheck(browser, made, { size, run, file: `step-${layout}-${n}.png`, compare });
-			drawn[layout] = { ...made, size };
-		});
-		drawn[layout] = { ...artboard, size: drawn[layout]!.size };
+		const { artboard, own } = await drawStyledLayout(
+			{ root, target, layout, style, palette, inventory, texts, behind, tokens, scores },
+			tools,
+			review
+		);
+		drawn[layout] = artboard;
+		// With no saved design to take tokens from, the first layout's own are given to the next.
+		tokens ??= tokenBlock([own]);
 	}
-	const pinned = ({ path, sha256 }: { path: string; sha256: string }) => ({ path, sha256 });
 	return {
 		drawn,
 		style: style.map(pinned),
 		content: sources.content.map(pinned),
 		inventory,
-		scores
+		scores,
+		tokens: tokenReceipt(tokens, Boolean(saved)),
+		behind: behind.receipt
 	};
+}
+
+/** Draw, measure and review one styled layout, returning the accepted artboard and its raw HTML. */
+async function drawStyledLayout(
+	ctx: {
+		root: string;
+		target: string;
+		layout: ReferenceLayout;
+		style: Awaited<ReturnType<typeof stylePictures>>;
+		palette: Awaited<ReturnType<typeof pictureFills>>[];
+		inventory: Awaited<ReturnType<typeof readInventory>>;
+		texts: string[];
+		behind: ReturnType<typeof pageBehind>;
+		tokens: TokenBlock | undefined;
+		scores: StyledDrawing['scores'];
+	},
+	{ session, browser }: DrawTools,
+	review: ReturnType<typeof drawingReviewer>
+) {
+	const { root, target, layout, style, palette, inventory, texts, behind, tokens, scores } = ctx;
+	const { run } = session;
+	const shown = layoutPictures(style, layout).slice(0, shownStyles);
+	const { width } = layoutSize(style, layout);
+	const fills = largestFills(palette[style.indexOf(shown[0])]);
+	const styled = await stylePrompt(root, target, shown, {
+		layout,
+		width,
+		inventory,
+		fills,
+		tokens
+	});
+	const images = await shrunkPictures(browser, shown, { run, prefix: 'style-' + layout });
+	const step = { stage: layout, prompt: styled + behind.prompt(layout, width), images };
+	let own = '';
+	let accepted: Drawn[ReferenceLayout];
+	const artboard = await drawArtboard(session, step, async (answer, n) => {
+		const checked = tokenChecked(layout, answer, tokens);
+		checkNoPlaceholders(layout, checked.html, texts);
+		const made = behind.compose(layout, checked);
+		own = checked.html;
+		const size = declaredSize(layout, width, made.html);
+		checkArtboard(layout, size)(made);
+		const record = (measured: NonNullable<StyledDrawing['scores'][ReferenceLayout]>) => {
+			scores[layout] = measured;
+		};
+		const compare = behind.check(layout, styleCheck(browser, { size, palette, texts, record }));
+		const shot = await renderedCheck(browser, made, {
+			size,
+			run,
+			file: `step-${layout}-${n}.png`,
+			compare
+		});
+		const halt = await review(layout, n, shot);
+		if (!halt) accepted = { ...made, size };
+		return halt;
+	});
+	return { artboard: { ...artboard, ...accepted! }, own };
+}
+
+/**
+ * Read the old screen once, pictures and source, into the text inventory of what it holds. A
+ * screen known from source alone has its template slots turned into example values here, once.
+ */
+async function readInventory(
+	target: string,
+	sources: StyleSources,
+	{ session, browser }: DrawTools
+) {
+	const old = sources.content.flatMap((file) => (file.picture ? [file.picture] : []));
+	const prefix = { run: session.run, prefix: 'content' };
+	return climb(
+		session,
+		{
+			stage: 'content',
+			prompt: inventoryPrompt(target, sources.content, sources.goal, sources.pages),
+			images: old.length ? await shrunkPictures(browser, old, prefix) : [],
+			schema: contentInventory
+		},
+		(made) => (old.length ? undefined : checkExamples(made.items))
+	);
 }
 
 /** A styled artboard declares its own height; its width is the layout's. */
