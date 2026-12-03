@@ -5,7 +5,7 @@ import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/Evi
 import { ExpectedCliError } from '../../../core/errors';
 import { tmpdir } from 'node:os';
 import type { Page } from '@playwright/test';
-import { inspectPlanBoard } from './designPlanArtboard';
+import { inspectPlanBoard, showArtboard } from './designPlanArtboard';
 import { savePicture } from './designPlanPictures';
 import { runDesignStages } from './designPlanStages';
 import type { BuildKind } from './buildStages.types';
@@ -14,23 +14,15 @@ import { formatDesignOnlyPlan } from './designOnlyPlan';
 import { reviewDesignCrops } from './reviewDesignCrops';
 import { renderedCropBoxes } from './designCropCandidates';
 import { readPageDesign } from './pageDesignManifest';
+import { planChange } from './planChange';
+import { checkChangePlan } from './checkChangePlan';
+import type { ChangePlan } from './planChange.types';
 
 type Design = Awaited<ReturnType<typeof readPageDesign>>;
 async function capture(page: Page, design: Design, kind: 'artboards' | 'library', run: string) {
 	const pictures = [];
 	for (const [i, item] of design[kind].entries()) {
-		await page.setContent(await design.tree.read(item.path), { waitUntil: 'load' });
-		const size = await page
-			.locator('meta[name="artboard-size"]')
-			.first()
-			.getAttribute('content', { timeout: 1000 })
-			.catch(() => null);
-		const bounds = /^(\d{2,4})x(\d{2,4})$/i.exec(size ?? '');
-		await page.setViewportSize(
-			bounds
-				? { width: Number(bounds[1]), height: Number(bounds[2]) }
-				: { width: 1440, height: 900 }
-		);
+		await showArtboard(page, await design.tree.read(item.path));
 		const image = await page.screenshot({ animations: 'disabled' });
 		pictures.push({
 			elements: await renderedCropBoxes(page),
@@ -79,24 +71,29 @@ export async function generateDesignPlan(
 					...stages.shared.components.map((x, i) => ({ ...x, file: 'shared-' + i + '.png' }))
 				]
 			);
-			return savePlan({ name, root, run }, design, stages, review);
+			const session = { input, run, attempts: stages.steps };
+			const listed = [stages.main.sections, stages.shared.components] as const;
+			const drawn = { board: primary.picture.bytes, pictures: review.pictures, listed };
+			const change = await planChange({ root, name, kind, design, page, session, ...drawn });
+			return savePlan({ name, root, run, change }, design, stages, review);
 		});
 	} finally {
 		await rm(cwd, { recursive: true, force: true });
 	}
 }
 async function savePlan(
-	{ name, root, run }: { name: string; root: string; run: string },
+	{ name, root, run, change }: { name: string; root: string; run: string; change?: ChangePlan },
 	design: Design,
 	stages: Awaited<ReturnType<typeof runDesignStages>>,
 	review: Awaited<ReturnType<typeof reviewDesignCrops>>
 ) {
 	stages.crops = review.pictures;
-	const result = designResult(name, design, stages, relative(root, run));
+	const result = { ...designResult(name, design, stages, relative(root, run)), change };
 	const tableText = formatDesignOnlyPlan(result);
 	await writeFile(join(run, 'plan.txt'), tableText + '\n');
 	await writeFile(join(run, 'plan.md'), formatDesignOnlyPlan(result, true) + '\n');
-	const check = await checkDesignPlan(run, result, tableText, review.visual);
+	const checked = await checkDesignPlan(run, result, tableText, review.visual);
+	const check = change ? { ...checked, change: checkChangePlan(change) } : checked;
 	await writeFile(join(run, 'check.json'), JSON.stringify(check, null, 2) + '\n');
 	const inputs = {
 		manifest: design.manifest,

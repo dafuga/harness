@@ -4,7 +4,7 @@
 	"uid": "u_kw7hf3onif",
 	"kind": "command",
 	"title": "BuildCommand",
-	"responsibility": "Save approved designs by target name, generate measured plans from pictures, and dispatch tracked builds.",
+	"responsibility": "Save approved designs by target name, generate measured plans from pictures, plan a changed design of an existing page part by part with only additive changes to shared units, and dispatch tracked builds.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -20,8 +20,10 @@
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
+			"src/commands/development-tooling/build-command/checkChangePlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/designChangeRegions.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.ts",
@@ -42,9 +44,17 @@
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
+			"src/commands/development-tooling/build-command/planChange.ts",
+			"src/commands/development-tooling/build-command/planChange.types.ts",
+			"src/commands/development-tooling/build-command/planChangeContext.ts",
+			"src/commands/development-tooling/build-command/planChangeFit.ts",
+			"src/commands/development-tooling/build-command/planChangeRows.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
+			"src/commands/development-tooling/build-command/selectDesignCrops.ts",
+			"src/commands/development-tooling/build-command/settleSharedParts.ts",
+			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -73,28 +83,44 @@
 			"BuildStageAdapter",
 			"trackerBuildCall",
 			"resolveBuildItem",
+			"contractBreaks",
+			"editedContract",
+			"checkChangePlan",
 			"checkDesignPlan",
 			"CheckInput",
 			"Visual",
+			"regionsOfCells",
+			"overlaps",
+			"changedRegions",
 			"renderedCropBoxes",
 			"elementText",
-			"elementUnion",
+			"rectUnion",
+			"elementBoxes",
 			"CropRect",
+			"Edges",
+			"RenderedItem",
 			"Elements",
 			"cropProblem",
 			"selectionPrompt",
 			"reviewPrompt",
 			"cropInside",
 			"cropContents",
+			"likeLeftOut",
+			"cropFacts",
 			"cropCuts",
+			"wrapperFault",
+			"selectionFault",
 			"CropProblem",
 			"hasVisibleDetail",
 			"formatDesignOnlyPlan",
 			"inspectPlanBoard",
+			"showArtboard",
 			"planTarget",
 			"designTarget",
 			"Box",
 			"DesignPicture",
+			"reviewScale",
+			"enlargedNote",
 			"savePicture",
 			"replaceCrop",
 			"modelPictures",
@@ -123,11 +149,45 @@
 			"pageComposition",
 			"savePageDesign",
 			"readPageDesign",
+			"planChange",
+			"ContractItem",
+			"ContractField",
+			"ContractSides",
+			"ContractEdit",
+			"CompatibleForm",
+			"PartFit",
+			"UnitUser",
+			"ExistingUnit",
+			"ChangeBasis",
+			"ChangeContext",
+			"ChangeAction",
+			"ChangeCounts",
+			"PartChange",
+			"ChangeRow",
+			"ChangePlan",
+			"PlannedPart",
+			"FittedPart",
+			"ChangeFacts",
+			"DifferingCells",
+			"DesignSheet",
+			"SavedDesign",
+			"UnitRegistry",
+			"ChangeRequest",
+			"readChangeContext",
+			"fitParts",
+			"partChange",
+			"decideChangeRows",
 			"previewBuild",
 			"reviewDesignCrops",
 			"Context",
+			"Pass",
 			"Label",
 			"Row",
+			"allNames",
+			"named",
+			"selectElements",
+			"settleSharedParts",
+			"SharedPart",
 			"visibleBuildPictures"
 		]
 	},
@@ -382,6 +442,36 @@
 				"description": "Existing tracker item ID. If omitted, match an open build request or create one."
 			},
 			{
+				"name": "contractBreaks.before",
+				"type": "ContractSides",
+				"required": true,
+				"description": "The shared unit's inputs, outputs and errors as registered today."
+			},
+			{
+				"name": "contractBreaks.after",
+				"type": "ContractSides",
+				"required": true,
+				"description": "The same three lists after the proposed change."
+			},
+			{
+				"name": "editedContract.before",
+				"type": "ContractSides",
+				"required": true,
+				"description": "The shared unit's inputs, outputs and errors as registered today."
+			},
+			{
+				"name": "editedContract.edits",
+				"type": "ContractEdit[]",
+				"required": true,
+				"description": "Proposed contract edits, applied in order."
+			},
+			{
+				"name": "checkChangePlan.plan",
+				"type": "ChangePlan",
+				"required": true,
+				"description": "A finished change plan with its decided rows and changed regions."
+			},
+			{
 				"name": "checkDesignPlan.run",
 				"type": "string",
 				"required": true
@@ -402,6 +492,42 @@
 				"required": true
 			},
 			{
+				"name": "regionsOfCells.cells",
+				"type": "DifferingCells",
+				"required": true,
+				"description": "Picture size and the squares in which the two designs differ."
+			},
+			{
+				"name": "overlaps.a",
+				"type": "CropRect",
+				"required": true,
+				"description": "One box in artboard pixels."
+			},
+			{
+				"name": "overlaps.b",
+				"type": "CropRect",
+				"required": true,
+				"description": "The other box in artboard pixels."
+			},
+			{
+				"name": "changedRegions.page",
+				"type": "Page",
+				"required": true,
+				"description": "A browser page used to decode and compare the two pictures."
+			},
+			{
+				"name": "changedRegions.before",
+				"type": "Buffer",
+				"required": true,
+				"description": "PNG bytes of the earlier approved artboard."
+			},
+			{
+				"name": "changedRegions.after",
+				"type": "Buffer",
+				"required": true,
+				"description": "PNG bytes of the new approved artboard."
+			},
+			{
 				"name": "renderedCropBoxes.page",
 				"type": "Page",
 				"required": true,
@@ -413,14 +539,25 @@
 				"required": true
 			},
 			{
-				"name": "elementUnion.elements",
+				"name": "rectUnion.known",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "elementBoxes.elements",
 				"type": "Elements",
 				"required": true
 			},
 			{
-				"name": "elementUnion.ids",
+				"name": "elementBoxes.ids",
 				"type": "string[]",
 				"required": true
+			},
+			{
+				"name": "elementBoxes.separate",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "cropInside.inner",
@@ -438,8 +575,8 @@
 				"required": true
 			},
 			{
-				"name": "cropContents.rect",
-				"type": "CropRect",
+				"name": "cropContents.boxes",
+				"type": "CropRect[]",
 				"required": true
 			},
 			{
@@ -449,13 +586,94 @@
 				"default": 14
 			},
 			{
+				"name": "likeLeftOut.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "likeLeftOut.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "likeLeftOut.boxes",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "likeLeftOut.others",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "cropFacts.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "cropFacts.boxes",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "cropFacts.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "cropFacts.others",
+				"type": "CropRect[]",
+				"required": false
+			},
+			{
 				"name": "cropCuts.elements",
 				"type": "Elements",
 				"required": true
 			},
 			{
-				"name": "cropCuts.rect",
-				"type": "CropRect",
+				"name": "cropCuts.boxes",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "wrapperFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "wrapperFault.row",
+				"type": "Row",
+				"required": true
+			},
+			{
+				"name": "wrapperFault.ids",
+				"type": "string[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "wrapperFault.sections",
+				"type": "{ name: string; boxes: CropRect[] }[]",
+				"required": true
+			},
+			{
+				"name": "selectionFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "selectionFault.row",
+				"type": "Row",
+				"required": true
+			},
+			{
+				"name": "selectionFault.pick",
+				"type": "{ ids: string[]; separate?: boolean } | undefined",
+				"required": true
+			},
+			{
+				"name": "selectionFault.last",
+				"type": "boolean",
 				"required": true
 			},
 			{
@@ -472,7 +690,7 @@
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
-				"type": "ReturnType<typeof designResult>",
+				"type": "ReturnType<typeof designResult> & { change?: ChangePlan }",
 				"required": true,
 				"description": "Plan generated from approved visual artifacts."
 			},
@@ -499,6 +717,18 @@
 				"type": "(page: Page) => Promise<T>",
 				"required": true,
 				"description": "Callback receiving the isolated browser page."
+			},
+			{
+				"name": "showArtboard.page",
+				"type": "Page",
+				"required": true,
+				"description": "The browser page that shows the artboard."
+			},
+			{
+				"name": "showArtboard.html",
+				"type": "string",
+				"required": true,
+				"description": "The artboard document, with its size declared in a meta tag."
 			},
 			{
 				"name": "planTarget.kind",
@@ -535,6 +765,21 @@
 				"type": "BuildOptions",
 				"required": true,
 				"description": "Requested command options and spending limit."
+			},
+			{
+				"name": "reviewScale.width",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "reviewScale.height",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "enlargedNote.n",
+				"type": "number",
+				"required": true
 			},
 			{
 				"name": "savePicture.dir",
@@ -574,7 +819,7 @@
 			},
 			{
 				"name": "replaceCrop.part",
-				"type": "{ rect: { x: number; y: number; width: number; height: number }; name: string; file: string; }",
+				"type": "{ boxes: Rect[]; name: string; file: string }",
 				"required": true,
 				"description": "Named design part and its proposed rectangle."
 			},
@@ -897,6 +1142,78 @@
 				"description": "Named target type."
 			},
 			{
+				"name": "planChange.request",
+				"type": "ChangeRequest",
+				"required": true,
+				"description": "The page, its saved design, the final crops of every plan row and the model session of the run."
+			},
+			{
+				"name": "readChangeContext.root",
+				"type": "string",
+				"required": true,
+				"description": "The repository whose registry and saved design are read."
+			},
+			{
+				"name": "readChangeContext.name",
+				"type": "string",
+				"required": true,
+				"description": "The page name as given to the plan command."
+			},
+			{
+				"name": "readChangeContext.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Whether a page, component or feature is planned."
+			},
+			{
+				"name": "readChangeContext.design",
+				"type": "SavedDesign",
+				"required": true,
+				"description": "The saved design: its manifest path and library sheets."
+			},
+			{
+				"name": "fitParts.session",
+				"type": "ReturnType<typeof stageSession>",
+				"required": true,
+				"description": "The plan run's model session, which receives the step receipt."
+			},
+			{
+				"name": "fitParts.parts",
+				"type": "PlannedPart[]",
+				"required": true,
+				"description": "Every plan row with its final crop."
+			},
+			{
+				"name": "fitParts.facts",
+				"type": "ChangeFacts",
+				"required": true,
+				"description": "Existing units and the changed regions of the design."
+			},
+			{
+				"name": "partChange.part",
+				"type": "PlannedPart",
+				"required": true,
+				"description": "One plan row with its final crop and library match."
+			},
+			{
+				"name": "partChange.facts",
+				"type": "ChangeFacts",
+				"required": true,
+				"description": "Existing units, redrawn library sheets and the changed regions."
+			},
+			{
+				"name": "decideChangeRows.fitted",
+				"type": "FittedPart[]",
+				"required": true,
+				"description": "Every plan row with its linked unit and the model's answer about it."
+			},
+			{
+				"name": "decideChangeRows.facts",
+				"type": "ChangeFacts",
+				"required": true,
+				"description": "Existing units and the changed regions of the design."
+			},
+			{
 				"name": "previewBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -924,6 +1241,56 @@
 				"type": "Label[]",
 				"required": true,
 				"description": "Component names and visual descriptions in matching row order."
+			},
+			{
+				"name": "allNames.items",
+				"type": "{ name: string }[]",
+				"required": true
+			},
+			{
+				"name": "allNames.rows",
+				"type": "Row[]",
+				"required": true
+			},
+			{
+				"name": "named.items",
+				"type": "T[]",
+				"required": true
+			},
+			{
+				"name": "named.rows",
+				"type": "Row[]",
+				"required": true
+			},
+			{
+				"name": "selectElements.c",
+				"type": "Context",
+				"required": true
+			},
+			{
+				"name": "selectElements.rows",
+				"type": "Row[]",
+				"required": true
+			},
+			{
+				"name": "selectElements.pass",
+				"type": "Pass",
+				"required": true
+			},
+			{
+				"name": "settleSharedParts.parts",
+				"type": "SharedPart[]",
+				"required": true
+			},
+			{
+				"name": "settleSharedParts.owners",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "settleSharedParts.library",
+				"type": "string[]",
+				"required": true
 			},
 			{
 				"name": "visibleBuildPictures.base",
@@ -1608,6 +1975,80 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "contractBreaks",
+				"inputs": [
+					{
+						"name": "contractBreaks.before",
+						"type": "ContractSides",
+						"required": true
+					},
+					{
+						"name": "contractBreaks.after",
+						"type": "ContractSides",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "contractBreaks",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "editedContract",
+				"inputs": [
+					{
+						"name": "editedContract.before",
+						"type": "ContractSides",
+						"required": true
+					},
+					{
+						"name": "editedContract.edits",
+						"type": "ContractEdit[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "editedContract",
+						"type": "ContractSides"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkChangePlan",
+				"inputs": [
+					{
+						"name": "checkChangePlan.plan",
+						"type": "ChangePlan",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkChangePlan",
+						"type": "ChangeCounts"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "checkDesignPlan",
 				"inputs": [
 					{
@@ -1646,6 +2087,75 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "regionsOfCells",
+				"inputs": [
+					{
+						"name": "regionsOfCells.cells",
+						"type": "DifferingCells",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "regionsOfCells",
+						"type": "CropRect[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "overlaps",
+				"inputs": [
+					{
+						"name": "overlaps.a",
+						"type": "CropRect",
+						"required": true
+					},
+					{
+						"name": "overlaps.b",
+						"type": "CropRect",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "overlaps",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "changedRegions",
+				"inputs": [
+					{
+						"name": "changedRegions.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "changedRegions.before",
+						"type": "Buffer",
+						"required": true
+					},
+					{
+						"name": "changedRegions.after",
+						"type": "Buffer",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "changedRegions",
+						"type": "Promise<CropRect[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "renderedCropBoxes",
@@ -1692,23 +2202,47 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "elementUnion",
+				"name": "rectUnion",
 				"inputs": [
 					{
-						"name": "elementUnion.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "elementUnion.ids",
-						"type": "string[]",
+						"name": "rectUnion.known",
+						"type": "CropRect[]",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "elementUnion",
-						"type": "unknown"
+						"name": "rectUnion",
+						"type": "CropRect"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "elementBoxes",
+				"inputs": [
+					{
+						"name": "elementBoxes.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "elementBoxes.ids",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "elementBoxes.separate",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "elementBoxes",
+						"type": "CropRect[]"
 					}
 				],
 				"errors": [
@@ -1751,8 +2285,8 @@
 						"required": true
 					},
 					{
-						"name": "cropContents.rect",
-						"type": "CropRect",
+						"name": "cropContents.boxes",
+						"type": "CropRect[]",
 						"required": true
 					},
 					{
@@ -1772,6 +2306,72 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "likeLeftOut",
+				"inputs": [
+					{
+						"name": "likeLeftOut.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "likeLeftOut.ids",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "likeLeftOut.boxes",
+						"type": "CropRect[]",
+						"required": true
+					},
+					{
+						"name": "likeLeftOut.others",
+						"type": "CropRect[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "likeLeftOut",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cropFacts",
+				"inputs": [
+					{
+						"name": "cropFacts.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "cropFacts.boxes",
+						"type": "CropRect[]",
+						"required": true
+					},
+					{
+						"name": "cropFacts.ids",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "cropFacts.others",
+						"type": "CropRect[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropFacts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "cropCuts",
 				"inputs": [
 					{
@@ -1780,8 +2380,8 @@
 						"required": true
 					},
 					{
-						"name": "cropCuts.rect",
-						"type": "CropRect",
+						"name": "cropCuts.boxes",
+						"type": "CropRect[]",
 						"required": true
 					}
 				],
@@ -1789,6 +2389,73 @@
 					{
 						"name": "cropCuts",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wrapperFault",
+				"inputs": [
+					{
+						"name": "wrapperFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "wrapperFault.row",
+						"type": "Row",
+						"required": true
+					},
+					{
+						"name": "wrapperFault.ids",
+						"type": "string[]",
+						"required": false,
+						"default": []
+					},
+					{
+						"name": "wrapperFault.sections",
+						"type": "{ name: string; boxes: CropRect[] }[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wrapperFault",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "selectionFault",
+				"inputs": [
+					{
+						"name": "selectionFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "selectionFault.row",
+						"type": "Row",
+						"required": true
+					},
+					{
+						"name": "selectionFault.pick",
+						"type": "{ ids: string[]; separate?: boolean } | undefined",
+						"required": true
+					},
+					{
+						"name": "selectionFault.last",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectionFault",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -1831,7 +2498,7 @@
 				"inputs": [
 					{
 						"name": "formatDesignOnlyPlan.plan",
-						"type": "ReturnType<typeof designResult>",
+						"type": "ReturnType<typeof designResult> & { change?: ChangePlan }",
 						"required": true,
 						"description": "Plan generated from approved visual artifacts."
 					},
@@ -1889,6 +2556,29 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "showArtboard",
+				"inputs": [
+					{
+						"name": "showArtboard.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "showArtboard.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "showArtboard",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "planTarget",
@@ -1972,6 +2662,47 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "reviewScale",
+				"inputs": [
+					{
+						"name": "reviewScale.width",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "reviewScale.height",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewScale",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "enlargedNote",
+				"inputs": [
+					{
+						"name": "enlargedNote.n",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "enlargedNote",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "savePicture",
 				"inputs": [
 					{
@@ -2032,7 +2763,7 @@
 					},
 					{
 						"name": "replaceCrop.part",
-						"type": "{ rect: { x: number; y: number; width: number; height: number }; name: string; file: string; }",
+						"type": "{ boxes: Rect[]; name: string; file: string }",
 						"required": true,
 						"description": "Named design part and its proposed rectangle."
 					},
@@ -2755,6 +3486,131 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "planChange",
+				"inputs": [
+					{
+						"name": "planChange.request",
+						"type": "ChangeRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planChange",
+						"type": "Promise<ChangePlan | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readChangeContext",
+				"inputs": [
+					{
+						"name": "readChangeContext.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readChangeContext.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readChangeContext.kind",
+						"type": "BuildKind",
+						"required": true
+					},
+					{
+						"name": "readChangeContext.design",
+						"type": "SavedDesign",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readChangeContext",
+						"type": "Promise<ChangeContext | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "fitParts",
+				"inputs": [
+					{
+						"name": "fitParts.session",
+						"type": "ReturnType<typeof stageSession>",
+						"required": true
+					},
+					{
+						"name": "fitParts.parts",
+						"type": "PlannedPart[]",
+						"required": true
+					},
+					{
+						"name": "fitParts.facts",
+						"type": "ChangeFacts",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fitParts",
+						"type": "Promise<FittedPart[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "partChange",
+				"inputs": [
+					{
+						"name": "partChange.part",
+						"type": "PlannedPart",
+						"required": true
+					},
+					{
+						"name": "partChange.facts",
+						"type": "ChangeFacts",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "partChange",
+						"type": "PartChange"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "decideChangeRows",
+				"inputs": [
+					{
+						"name": "decideChangeRows.fitted",
+						"type": "FittedPart[]",
+						"required": true
+					},
+					{
+						"name": "decideChangeRows.facts",
+						"type": "ChangeFacts",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "decideChangeRows",
+						"type": "ChangeRow[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "previewBuild",
 				"inputs": [
 					{
@@ -2822,6 +3678,113 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "allNames",
+				"inputs": [
+					{
+						"name": "allNames.items",
+						"type": "{ name: string }[]",
+						"required": true
+					},
+					{
+						"name": "allNames.rows",
+						"type": "Row[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "allNames",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "named",
+				"inputs": [
+					{
+						"name": "named.items",
+						"type": "T[]",
+						"required": true
+					},
+					{
+						"name": "named.rows",
+						"type": "Row[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "named",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "selectElements",
+				"inputs": [
+					{
+						"name": "selectElements.c",
+						"type": "Context",
+						"required": true
+					},
+					{
+						"name": "selectElements.rows",
+						"type": "Row[]",
+						"required": true
+					},
+					{
+						"name": "selectElements.pass",
+						"type": "Pass",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectElements",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "settleSharedParts",
+				"inputs": [
+					{
+						"name": "settleSharedParts.parts",
+						"type": "SharedPart[]",
+						"required": true
+					},
+					{
+						"name": "settleSharedParts.owners",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "settleSharedParts.library",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "settleSharedParts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "visibleBuildPictures",
@@ -2903,6 +3866,16 @@
 		},
 		{
 			"unit": "command.development-tooling-build-design-input-resolve-tracker-build-design-decision",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-contract-history-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-contract-semantics",
 			"via": "import",
 			"origin": "derived"
 		},
