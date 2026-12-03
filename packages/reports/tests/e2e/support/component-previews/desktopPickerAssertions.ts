@@ -33,11 +33,16 @@ async function assertPickerReview(component: Locator, id: string, variant: strin
 			).toContainText('Loading project');
 		}
 	}
-	if (id === 'desktop.component.revision-picker' && variant.endsWith('-open'))
+	if (id === 'desktop.component.revision-picker' && variant.endsWith('-open')) {
+		const branch = variant === 'branch-open';
 		await expect(
-			component.getByRole('listbox'),
+			component
+				.getByRole('dialog', { name: branch ? 'Choose branch' : 'Choose commit' })
+				.getByRole('group', { name: branch ? 'Branches' : 'Commits' })
+				.getByRole('button', { pressed: true }),
 			'Opening a revision picker displays its choices'
 		).toBeVisible();
+	}
 	if (['desktop.component.project-gate', 'desktop.component.project-switcher'].includes(id)) {
 		await expect(component).not.toContainText(/Preview project|Shared workbench|A workbench with/);
 		await expect(component.getByText('preview', { exact: true })).toHaveCount(0);

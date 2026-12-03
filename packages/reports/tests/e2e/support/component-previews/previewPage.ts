@@ -23,6 +23,7 @@ import {
 	assertPreviewCaptureState,
 	assertPreviewLoading,
 	assertPreviewMessages,
+	isBrokenPreviewImage,
 	previewWaitUntil,
 	settlePreviewImages
 } from './previewReadinessAssertions';
@@ -176,13 +177,6 @@ async function routeProjectOverview(page: Page, id: string) {
 		await page.route('**/downloads/Harness-mac-arm64.zip', (route) =>
 			route.fulfill({ status: 200, contentType: 'application/zip' })
 		);
-}
-
-function isBrokenPreviewImage(id: string, variant: string) {
-	return (
-		variant === 'image-error' &&
-		['reports.component.evidence-card', 'reports.component.entity-states'].includes(id)
-	);
 }
 
 export async function capturePreview(

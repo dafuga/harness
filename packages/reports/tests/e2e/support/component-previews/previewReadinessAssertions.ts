@@ -2,6 +2,13 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { previewImages } from './imageZoomActions';
 import { settlePreviewAudio } from './audioPreviewReadiness';
 
+export function isBrokenPreviewImage(id: string, variant: string) {
+	return (
+		variant === 'image-error' &&
+		['reports.component.evidence-card', 'reports.component.entity-states'].includes(id)
+	);
+}
+
 /** Loading states are accepted only for the two previews that request them. */
 export async function assertPreviewLoading(content: Locator, id: string, variant: string) {
 	const message = previewLoadingMessage(id, variant);

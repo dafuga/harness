@@ -104,7 +104,7 @@
 			signOut: () => {}
 		});
 	// These pages use the signed-in environment their layout supplies.
-	if (['desktop.page.designs', 'desktop.page.root'].includes(id))
+	else if (id.startsWith('desktop.page.'))
 		setContext<NativeAccountContext>(nativeAccountContext, {
 			environment: {
 				kind: 'electron',

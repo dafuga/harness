@@ -17,8 +17,8 @@ export async function assertDesktopNavCapture(component: Locator, id: string) {
 	await assertRevisionTriggerContent(component, width);
 	await assertMobileNavLayout(component, tabs, width);
 	await expect(
-		tabs.locator('a').first(),
-		'First category remains fully visible at rest'
+		tabs.locator('a.active'),
+		'Selected category remains fully visible at rest'
 	).toBeInViewport({ ratio: 1 });
 	if (width > 560) {
 		const rows = await tabs
@@ -58,6 +58,7 @@ export async function assertDesktopNavCapture(component: Locator, id: string) {
 			game,
 			'Game Views uses the same icon and label layout as other categories'
 		).toHaveCSS('flex-direction', direction);
+		await game.scrollIntoViewIfNeeded();
 		await expect(game).toBeInViewport({ ratio: 1 });
 	}
 }

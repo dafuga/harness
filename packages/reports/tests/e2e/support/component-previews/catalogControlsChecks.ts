@@ -27,6 +27,7 @@ export async function assertCatalogControls({
 	await assertVideoCatalogState({ component, unit, variant });
 	await assertDesktopChoices(component, unit.id);
 	await assertTrackerChoices(component, unit.id);
+	await assertHostedAccountMenu(component, unit.id, viewport.width);
 	if (
 		['remote-connection', 'remote-host-panel'].some(
 			(name) => unit.id === `desktop.component.${name}`
@@ -60,6 +61,22 @@ export async function assertCatalogControls({
 			component.getByRole('link', { name: 'Open OrderCard', exact: true })
 		).toHaveAttribute('title', /Synthetic preview input/);
 	}
+}
+
+async function assertHostedAccountMenu(component: Locator, id: string, width: number) {
+	if (
+		width > 560 ||
+		!['hub.component.hosted-workspace', 'hub.page.projects-project-id-harness-path'].includes(id)
+	)
+		return;
+	const menu = component.getByRole('button', { name: 'Menu', exact: true });
+	await menu.click();
+	const dialog = component.getByRole('dialog', { name: 'Menu' });
+	await expect(dialog.getByRole('link', { name: 'Members', exact: true })).toBeVisible();
+	await expect(dialog.getByRole('link', { name: 'Designs', exact: true })).toBeVisible();
+	await component.page().keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(menu).toBeFocused();
 }
 
 async function assertTrackerChoices(component: Locator, id: string) {
