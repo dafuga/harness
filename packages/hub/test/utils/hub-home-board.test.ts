@@ -44,7 +44,7 @@ describe('the board the linked Mac sends', () => {
 
 		expect(board.cards.map((card) => card.row.itemId)).toEqual(['kept']);
 		expect(board.counts).toEqual([
-			{ project: 'harness', todo: 1, progress: 0, blocked: 0, done: 0 }
+			{ project: 'harness', area: 'work', todo: 1, progress: 0, blocked: 0, done: 0 }
 		]);
 	});
 

@@ -1,0 +1,140 @@
+import type { HomeView } from '../../src/components/projects-sessions/hub-home/hubHomeView.types';
+import type {
+	PersonalWorkspaceActions,
+	PersonalWorkspaceSnapshot
+} from '../../src/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
+
+export const now = Date.parse('2026-12-01T12:00:00Z');
+
+const empty = {
+	reminders: [],
+	controlled: [],
+	plans: [],
+	schedule: [],
+	pastDue: [],
+	quota: [],
+	projects: [],
+	projectsFailed: false,
+	trackerProjects: null,
+	projectSnapshots: {},
+	work: [],
+	owner: true,
+	needsMac: false,
+	linkedComputers: 2,
+	connectMacHref: '/download',
+	computers: null,
+	trackerConnected: true,
+	quotaConnected: true,
+	now
+};
+
+export const view: HomeView = {
+	...empty,
+	overview: null,
+	agents: [
+		{
+			id: 'atlas',
+			name: 'Atlas',
+			state: 'needs-you',
+			sessions: 1,
+			tasks: [],
+			subAgents: { sessions: 0, tasks: [] },
+			itemId: 'item-1',
+			task: 'Approve release',
+			machine: 'mbp',
+			model: 'claude',
+			since: '2026-12-01T11:20:00Z',
+			question: 'Approve the release?',
+			messages: []
+		}
+	],
+	openAsks: [
+		{
+			itemId: 'item-1',
+			agentId: 'atlas',
+			agentName: 'Atlas',
+			title: 'Approve release',
+			question: 'Approve?',
+			options: [],
+			since: '2026-12-01T11:20:00Z'
+		}
+	]
+};
+
+const draftId = '00000000-0000-4000-8000-000000000001';
+const body = 'The 9th works for us. I will book the train tonight.';
+
+export const personal: PersonalWorkspaceSnapshot = {
+	mock: true,
+	scope: 'both',
+	agents: [
+		{
+			id: 'dad',
+			name: 'Dad',
+			kind: 'person',
+			scope: 'personal',
+			follows: ['Dad'],
+			tools: ['imessage', 'email', 'calendar'],
+			channels: ['Family chess']
+		},
+		{
+			id: 'family',
+			name: 'Family',
+			kind: 'agent',
+			scope: 'personal',
+			follows: ['Camille', 'Claire'],
+			tools: ['imessage'],
+			channels: []
+		}
+	],
+	drafts: [
+		{
+			id: draftId,
+			revision: 1,
+			agentId: 'family',
+			channel: 'imessage',
+			to: 'Camille',
+			body,
+			originalBody: body,
+			status: 'draft',
+			editedByUser: false,
+			replyTaskId: 'reply-camille',
+			failureReason: null,
+			receipt: null,
+			history: [{ at: '2026-12-01T18:36:00Z', kind: 'created' }]
+		}
+	],
+	replyTasks: [
+		{
+			id: 'reply-camille',
+			title: 'Reply to Camille about the January visit',
+			agentId: 'family',
+			column: 'todo',
+			draftId
+		}
+	],
+	reminders: [
+		{ id: 'rem-1', title: 'Renew parking permit', dueAt: '2026-12-01T09:00:00Z', scope: 'personal' }
+	],
+	calendarItems: [
+		{ id: 'cal-1', title: 'Car service', startsAt: '2026-12-15T08:30:00Z', scope: 'personal' }
+	],
+	chess: {
+		agentId: 'dad',
+		fen: 'rnbqkbnr/pppppppp/8/5b2/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 4',
+		lastMove: { from: 'c8', to: 'f5', san: '3…Bf5' }
+	}
+};
+
+const noop = async () => {};
+export const actions: PersonalWorkspaceActions = {
+	setScope: noop,
+	createAgent: noop,
+	addTool: noop,
+	addChannel: noop,
+	removeChannel: noop,
+	sendChat: noop,
+	editDraft: noop,
+	sendDraft: noop,
+	discardDraft: noop
+};

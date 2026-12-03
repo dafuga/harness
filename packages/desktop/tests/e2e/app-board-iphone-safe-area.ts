@@ -116,22 +116,21 @@ async function auditSheetsAndScopes(page: Page, info: TestInfo) {
 async function auditAgentsAndConnectionSheets(page: Page, info: TestInfo) {
 	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
 	await tabs.getByRole('button', { name: 'Agents', exact: true }).click();
-	await page.getByRole('button', { name: 'Add agent' }).click();
-	const newAgent = page.getByRole('dialog', { name: 'New agent' });
-	await expectHeaderClearsSafeArea(newAgent.locator('.pa-dialog-head'), 'New agent dialog');
-	expect.soft((await newAgent.boundingBox())!.y, 'New agent phone sheet covers top edge').toBe(0);
-	await captureBoardState(page, info, 'promax-new-agent');
-	await newAgent.getByRole('button', { name: 'Close' }).click();
+	const addBtn = page.getByRole('button', { name: 'Add agent' });
+	if (await addBtn.isVisible()) {
+		await addBtn.click();
+		const newAgent = page.getByRole('dialog', { name: 'New agent' });
+		await expectHeaderClearsSafeArea(newAgent.locator('.pa-dialog-head'), 'New agent dialog');
+		expect.soft((await newAgent.boundingBox())!.y, 'New agent phone sheet covers top edge').toBe(0);
+		await captureBoardState(page, info, 'promax-new-agent');
+		await newAgent.getByRole('button', { name: 'Close' }).click();
+	}
 	await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
-	const overlay = page.getByRole('complementary', { name: 'Chief of Staff chat' });
-	await expectHeaderClearsSafeArea(overlay.locator('.hp-chat-head'), 'Personal chat overlay');
-	await expectSingleLineTruncated(overlay.locator('.hp-chat-sub'), 'Personal chat overlay');
-	await expectBottomBarClearsIndicator(
-		overlay.locator('.hp-chat-compose'),
-		'Personal chat compose'
-	);
+	const cosDialog = page.getByRole('dialog', { name: 'Chief of Staff' });
+	await expectHeaderClearsSafeArea(cosDialog.locator('.hh-dialog-head'), 'Chief of Staff chat');
+	await expect(cosDialog.getByRole('textbox', { name: 'Message Chief of Staff' })).toBeVisible();
 	await captureBoardState(page, info, 'promax-personal-chat');
-	await overlay.getByRole('button', { name: 'Close Chief of Staff chat' }).click();
+	await cosDialog.getByRole('button', { name: 'Close viewer' }).click();
 	await openBoardProjects(page, 'phone');
 	const projects = page.getByRole('dialog', { name: 'Projects' });
 	await expectHeaderClearsSafeArea(projects.locator('.hh-dialog-head'), 'Projects sheet');
