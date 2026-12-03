@@ -1,0 +1,158 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp/harness-snapshot-KzsY0n/source
+
+ ❯ test/plan-non-visual-modules.test.ts (2 tests | 2 failed) 10310ms
+   × plan maps non-visual code modules to real repo paths (packages/hub/src + packages/shared) or NEW with exists/changes/new status 5069ms
+     → expected [ [ 'Hub home client', …(2) ], …(2) ] to deeply equal [ [ 'Hub home client', …(2) ], …(2) ]
+   × checker rejects Implied by design data-field lists and invalid repo paths when repo modules exist 5237ms
+     → promise resolved "{ passed: true, visual: [ …(5) ], …(6) }" instead of rejecting
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/plan-non-visual-modules.test.ts > plan maps non-visual code modules to real repo paths (packages/hub/src + packages/shared) or NEW with exists/changes/new status
+AssertionError: expected [ [ 'Hub home client', …(2) ], …(2) ] to deeply equal [ [ 'Hub home client', …(2) ], …(2) ]
+
+- Expected
++ Received
+
+  [
+    [
+      "Hub home client",
+-     "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+-     "exists",
++     undefined,
++     "Implied by design",
+    ],
+    [
+      "Filter state helper",
+-     "packages/shared/src/filterState.ts",
+-     "changes",
++     undefined,
++     "Implied by design",
+    ],
+    [
+      "Create item action",
+-     "NEW",
+-     "new",
++     undefined,
++     "Implied by design",
+    ],
+  ]
+
+ ❯ test/plan-non-visual-modules.test.ts:94:63
+     92|    );
+     93|    const modules: PlannedModule[] = home.data ?? [];
+     94|    expect(modules.map((m) => [m.name, m.repoPath, m.status])).toEqual([
+       |                                                               ^
+     95|     ['Hub home client', hubPath, 'exists'],
+     96|     ['Filter state helper', sharedPath, 'changes'],
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/plan-non-visual-modules.test.ts > checker rejects Implied by design data-field lists and invalid repo paths when repo modules exist
+AssertionError: promise resolved "{ passed: true, visual: [ …(5) ], …(6) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "behaviors": 2,
++   "chargedAttempts": 5,
++   "layout": 2,
++   "main": 2,
++   "passed": true,
++   "pictures": 5,
++   "shared": 1,
++   "visual": [
++     {
++       "elementIds": [],
++       "image": "artboard-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "HubHomePage",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Clean crop.",
++       "retries": [],
++       "separate": false,
++       "sha256": "f0010194b35b61ff421134927f1c0e73e07291c4083080d3e5a5a58957243ef1",
++       "verdict": "OK",
++     },
++     {
++       "backdrop": false,
++       "elementIds": [
++         "e1",
++       ],
++       "image": "layout-0.png",
++       "model": "layout-landmark",
++       "name": "Sidebar",
++       "reason": "Detected sidebar layout component (Sidebar) at e1.",
++       "separate": false,
++       "sha256": "88ae87134d83713a7df0e04647e0ced99c279c8a0158712a5e8a3f2120c77654",
++       "verdict": "OK",
++     },
++     {
++       "backdrop": false,
++       "elementIds": [
++         "e7",
++       ],
++       "image": "layout-1.png",
++       "model": "layout-landmark",
++       "name": "Top bar",
++       "reason": "Detected top-bar layout component (TopBar) at e7.",
++       "separate": false,
++       "sha256": "1f9d2ff6b2e00487fc03c35776b1534159ec0bf54ec04bb5b72d2f3b6bd61b40",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e11",
++       ],
++       "image": "main-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "Summary card",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Clean crop.",
++       "retries": [],
++       "separate": false,
++       "sha256": "96651476ed3c3982079ddaede96cdc82f4e36203caba5d6d1c94b271fef4609f",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e9",
++       ],
++       "image": "shared-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "Status badge",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Clean crop.",
++       "retries": [],
++       "separate": false,
++       "sha256": "459972ccc175de97d8d65f416d085920c9130b910801f72f3dfeeb3e41695e32",
++       "verdict": "OK",
++     },
++   ],
+  }
+
+ ❯ test/plan-non-visual-modules.test.ts:138:70
+    136|     ]
+    137|    };
+    138|    await expect(checkDesignPlan(runDir, rawFields, tableText, visual))…
+       |                                                                      ^
+    139|     /non-visual module/i
+    140|    );
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  23:36:45
+   Duration  18.23s (transform 294ms, setup 281ms, collect 149ms, tests 10.31s, environment 0ms, prepare 63ms)
+
