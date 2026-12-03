@@ -9,10 +9,10 @@ import { ModuleTaskWorkerService } from '../../../services/agents-providers/Modu
 import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
 import { changeVerdict } from './buildChangeLookup';
 import { fixBuildJudge, judgeVerdict } from './buildJudge';
-import { commitPaths, landBuiltParts } from './landBuiltParts';
+import { commitPaths, indexBuiltUnits, landBuiltParts } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
 import { trackerBuildCall } from './buildTracker';
-import type { BuildTargetInput, TaskBuildPorts } from './buildTask.types';
+import type { BuildTargetInput, BuiltPartInput, TaskBuildPorts } from './buildTask.types';
 
 /**
  * Wall limit of one part's worker turn, in minutes. In build run 106 (build/sbk6zejn71, the code
@@ -35,7 +35,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 	const service = new ModuleTaskService(root);
 	return {
 		registerTargets: (targets) => registerTargets(root, targets),
-		land: (parts) => landBuiltParts(root, parts),
+		land: (parts) => landAndIndex(root, parts),
 		// The MOCK worker writes no part, so a rehearsal keeps each part's own test as its check.
 		judge: async (plan) => (mockTaskRunner([]) ? undefined : fixBuildJudge(root, plan)),
 		verdict: judgeVerdict,
@@ -73,6 +73,13 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 
 function problems(outcome: { problems?: unknown }) {
 	return outcome.problems ? JSON.stringify(outcome.problems).slice(0, 400) : undefined;
+}
+
+/** Land a wave, then index its units. The index serves later plans: failing it never undoes a landing. */
+async function landAndIndex(root: string, parts: BuiltPartInput[]) {
+	const landed = await landBuiltParts(root, parts);
+	const files = parts.flatMap((part) => part.files);
+	return indexBuiltUnits(root, files).catch(() => landed);
 }
 
 /** Create missing targets and commit their registry manifests in one index pass and one commit. */
