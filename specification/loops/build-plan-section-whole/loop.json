@@ -2,7 +2,7 @@
 	"name": "build-plan-section-whole",
 	"goal": "A page section is cut with every repeated item its description names, never as one representative instance",
 	"createdAt": "2026-12-03T10:48:35.427Z",
-	"updatedAt": "2026-12-03T11:14:28.920Z",
+	"updatedAt": "2026-12-03T11:23:08.997Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:23:08.997Z",
+			"evidence": "siblings-eea6a07d-4945-4a1b-93e2-8f48cbe685cd.json"
 		},
 		{
 			"id": "verify",

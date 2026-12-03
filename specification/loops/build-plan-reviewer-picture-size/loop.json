@@ -2,7 +2,7 @@
 	"name": "build-plan-reviewer-picture-size",
 	"goal": "A plan reviewer picture of a detailed crop is sent at its design size, not shrunk to an even byte share",
 	"createdAt": "2026-12-03T10:29:02.958Z",
-	"updatedAt": "2026-12-03T10:47:21.019Z",
+	"updatedAt": "2026-12-03T11:20:53.251Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:20:53.251Z",
+			"evidence": "siblings-7f17fadb-90a2-4fe3-8239-cb82b2ba7774.json"
 		},
 		{
 			"id": "verify",
