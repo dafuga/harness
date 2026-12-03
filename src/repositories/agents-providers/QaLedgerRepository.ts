@@ -9,13 +9,12 @@ export class QaLedgerRepository {
 		if (!isAbsolute(path)) throw new TypeError('The QA ledger requires an absolute path.');
 	}
 
-	/** Check for a previously reserved event or an existing issue thread before expensive work. */
+	/** Check for a previously seen event id or issue before expensive work. */
 	async hasThreadOrReservation(eventId: string, issue: number): Promise<boolean> {
-		const lines = await this.read();
-		return lines.some((l) => l.eventId === eventId || (l.kind === 'posted' && l.issue === issue));
+		return (await this.read()).some((line) => line.eventId === eventId || line.issue === issue);
 	}
 
-	/** 'new' only the first time an event id or an already-threaded issue is seen. */
+	/** 'new' only the first time an event id or an issue is seen. */
 	async reserve(eventId: string, issue: number): Promise<'new' | 'duplicate'> {
 		if (await this.hasThreadOrReservation(eventId, issue)) return 'duplicate';
 		await this.append({ kind: 'reserved', eventId, issue, at: new Date().toISOString() });
@@ -46,7 +45,10 @@ export class QaLedgerRepository {
 	}
 
 	private async read(): Promise<Line[]> {
-		const raw = await readFile(this.path, 'utf8').catch(() => '');
+		const raw = await readFile(this.path, 'utf8').catch((error: { code?: string }) => {
+			if (error.code === 'ENOENT') return '';
+			throw error;
+		});
 		return raw
 			.split('\n')
 			.filter(Boolean)
