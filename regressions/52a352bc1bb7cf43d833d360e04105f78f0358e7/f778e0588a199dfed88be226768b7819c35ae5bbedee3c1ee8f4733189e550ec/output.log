@@ -1,0 +1,92 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/75ae02b0c2871eaa68185c9bebcdeea4f61b50dbe08f4c932942df02f73ee16c/tmp/harness-snapshot-ZUyFx7/source
+
+ ❯ test/design-review-gate.test.ts (4 tests | 1 failed) 51603ms
+   ✓ harness design page puts design-patterns rules in drawing prompts and redraws when Haiku and Sonnet fail review  10840ms
+   ✓ harness design page lets Sonnet overrule a Haiku false alarm and blocks when review never passes  19504ms
+   ✓ harness design page omits sidebar review on dialogs and forbids angle-bracket placeholders in source inventories  14844ms
+   × harness design page refuses fixture names, repeated timestamps and filler hashes in inventories, drawings and review 6412ms
+     → expected [ 'content haiku passed', …(2) ] to deeply equal [ …(3) ]
+ ❯ test/design-example-values.test.ts (6 tests | 2 failed) 26ms
+   ✓ placeholders reads every way source writes a template slot, each once 7ms
+   ✓ checkExamples refuses an inventory that lists slots and names each held item 2ms
+   ✓ readableText keeps what a person reads or hears and drops style, script and comments 1ms
+   ✓ checkNoPlaceholders refuses a slot the drawing shows unless the inventory holds that text 1ms
+   × checkExamples refuses fixture prefixes, placeholder names, repeated timestamps and filler hashes 9ms
+     → expected [Function] to throw an error
+   × checkNoPlaceholders refuses fixture content in artboards while allowing realistic data 1ms
+     → expected [Function] to throw an error
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-example-values.test.ts > checkExamples refuses fixture prefixes, placeholder names, repeated timestamps and filler hashes
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ test/design-example-values.test.ts:89:4
+     87|    item('aaaaaa')
+     88|   ])
+     89|  ).toThrow(
+       |    ^
+     90|   /fixture content.*"synthetic-sync".*"example-project".*"test-repo".*…
+     91|  );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/design-example-values.test.ts > checkNoPlaceholders refuses fixture content in artboards while allowing realistic data
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ test/design-example-values.test.ts:120:4
+    118|    ['synthetic-computer', 'Ada Example', 'aaaaaa', '20 Nov, 10:00']
+    119|   )
+    120|  ).toThrow(/fixture content.*"synthetic-computer".*"Ada Example".*"aaa…
+       |    ^
+    121| });
+    122| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/design-review-gate.test.ts > harness design page refuses fixture names, repeated timestamps and filler hashes in inventories, drawings and review
+AssertionError: expected [ 'content haiku passed', …(2) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+-   "content haiku check failed, passed",
+-   "desktop haiku check failed, passed",
++   "content haiku passed",
++   "desktop haiku passed",
+    "phone haiku passed",
+  ]
+
+ ❯ test/design-review-gate.test.ts:181:26
+    179|    expect(result.status).toBe('review');
+    180|    // Even with a --content screenshot, fixture content in inventory a…
+    181|    expect(tried(result)).toEqual([
+       |                          ^
+    182|     'content haiku check failed, passed',
+    183|     'desktop haiku check failed, passed',
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 7 passed (10)
+   Start at  21:46:02
+   Duration  61.33s (transform 386ms, setup 496ms, collect 204ms, tests 51.63s, environment 0ms, prepare 150ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
