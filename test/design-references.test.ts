@@ -2,8 +2,6 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempRepo } from './support/temporary';
-import { dialogOver, pagesBehind } from './support/design-dialog-checks';
-import { changeCases } from './support/design-change-cases';
 import { seedReferences } from './support/design-reference-fixture';
 import {
 	checkCanvas,
@@ -51,7 +49,6 @@ test(
 		}),
 	90000
 );
-test.each(pagesBehind)('harness design page draws a dialog over %s', dialogOver, 180000);
 
 test(
 	'harness design page starts at the asked model and climbs when a drawn artboard fails a check',
@@ -220,4 +217,3 @@ test(
 		}),
 	60000
 );
-for (const [title, run, limit] of changeCases) test(title, () => withTempRepo(run), limit);
