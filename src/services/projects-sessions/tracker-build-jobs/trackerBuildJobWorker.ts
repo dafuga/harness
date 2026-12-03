@@ -79,10 +79,13 @@ async function runJob(
 	setCheckout: (cwd: string | undefined) => Promise<void>
 ) {
 	const checkout = await runner.prepare(job, signal).catch(() => undefined);
-	signal.throwIfAborted();
-	if (!checkout) return { error: 'the project folder is unavailable' } as const;
+	if (!checkout) {
+		signal.throwIfAborted();
+		return { error: 'the project folder is unavailable' } as const;
+	}
 	const { cwd } = checkout;
 	try {
+		signal.throwIfAborted();
 		if (!(await runner.signedIn(cwd, signal)))
 			return { error: 'provider sign-in is required' } as const;
 		const command = argv(job, checkout.resume === true);
