@@ -37,6 +37,8 @@ export type TrackerItemRecord = {
 	confirm?: 'deploy' | 'money' | 'secret';
 	askedAt?: string | null;
 	attachments?: TrackerAttachment[];
+	ask_command?: string;
+	ask_host?: string;
 	area_claim?: string | null;
 	notes_log?: TrackerNote[];
 	unread_info?: TrackerInfoMessage[];

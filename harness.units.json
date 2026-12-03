@@ -80,6 +80,30 @@
 			"reason": "The Tracker draft editor uses the shared microphone control through the renderer alias."
 		},
 		{
+			"from": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxChoices.svelte",
+			"specifier": "$reports/components/explorer-ui/explorer-kit/CommandBlock.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/CommandBlock.svelte",
+			"reason": "Uses the shared copyable command block in native Tracker inbox rows and item detail."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte",
+			"specifier": "$reports/components/explorer-ui/explorer-kit/CommandBlock.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/CommandBlock.svelte",
+			"reason": "Uses the shared copyable command block above the Hub answer choices."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeNeedsYou.svelte",
+			"specifier": "$reports/components/explorer-ui/explorer-kit/CommandBlock.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/CommandBlock.svelte",
+			"reason": "Keeps the command available on Needs You rows with a browser viewer."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCard.svelte",
+			"specifier": "$reports/components/explorer-ui/explorer-kit/CommandBlock.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/CommandBlock.svelte",
+			"reason": "Offers copy directly on the compact Hub Home board card."
+		},
+		{
 			"from": "packages/desktop/src/lib/styles/workspace-0.css",
 			"specifier": "$reports/lib/styles/app-theme-light.css",
 			"to": "packages/reports/src/lib/styles/app-theme-light.css",

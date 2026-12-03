@@ -81,10 +81,13 @@ function askFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRec
 	const options = readHomeAskOptions(row.options as HomeAskInput);
 	const confirm = readHomeAskConfirm(row.confirm as HomeAskInput);
 	const askedAt = optionalTime(row.asked_at, 'item asked_at');
+	const command = optionalText(row.ask_command, 'item ask_command');
+	const host = optionalText(row.ask_host, 'item ask_host');
 	return {
 		...(options.length && { options }),
 		...(options.length && confirm && { confirm }),
 		...(askedAt && { askedAt }),
+		...(options.length && command && { ask_command: command, ...(host && { ask_host: host }) }),
 		...trackerAttachmentFields(row.attachments as TrackerAttachmentListingSource)
 	};
 }

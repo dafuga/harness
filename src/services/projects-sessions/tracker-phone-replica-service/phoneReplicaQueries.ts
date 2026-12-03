@@ -13,6 +13,7 @@ export const itemSql = `
 		${[...trackerPlanningArtifactFields, ...trackerPlanningPromotionFields].join(', ')},
 		CASE WHEN length(question) <= 16384 THEN question END AS question,
 		CASE WHEN length(options) <= 4096 THEN options END AS options, confirm,
+		ask_command, ask_host,
 		CASE WHEN length(attachments) <= 8192 THEN attachments END AS attachments,
 		CASE WHEN needs_daniel = 1 AND resolved = 0 AND length(attachment_docs) <= 524288
 			THEN attachment_docs END AS attachment_docs,

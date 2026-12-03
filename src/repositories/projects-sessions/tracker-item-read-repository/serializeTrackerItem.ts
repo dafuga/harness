@@ -138,6 +138,7 @@ export function trackerAskFields(row: TrackerItemRow, open: boolean, now: number
 		...trackerAskAge(row, now),
 		...(row.options && { options: trackerAskOptions(row.options) }),
 		...(row.confirm && { confirm: row.confirm }),
+		...commandListing(row, Boolean(row.options)),
 		...attachmentListing(row)
 	};
 }
@@ -145,13 +146,20 @@ export function trackerAskFields(row: TrackerItemRow, open: boolean, now: number
 /** Options travel only on asks that have them, so plain items keep their old shape. */
 function askFields(row: TrackerItemRow) {
 	const options = trackerAskOptions(row.options);
+	const open = Boolean(options.length && row.needs_daniel && !row.resolved);
 	return {
 		...(options.length && { options }),
-		...(options.length && row.needs_daniel && !row.resolved && { asked_at: askedAt(row) }),
+		...(open && { asked_at: askedAt(row) }),
 		...(options.length && row.confirm && { confirm: row.confirm }),
+		...commandListing(row, open),
 		...(!row.chief_answer && row.answer_option && { answer_option: Number(row.answer_option) }),
 		...attachmentListing(row)
 	};
+}
+
+function commandListing(row: TrackerItemRow, open: boolean) {
+	if (!open || !row.ask_command) return {};
+	return { ask_command: row.ask_command, ...(row.ask_host && { ask_host: row.ask_host }) };
 }
 
 /** Only the small listing is read out; documents are fetched one at a time. */
