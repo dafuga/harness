@@ -18,7 +18,7 @@ import {
 	shellOrigin
 } from './support/shellFixture';
 
-/** The compact trigger stays right of navigation, independently of revision controls. */
+/** The labelled trigger stays right of navigation, independently of revision controls. */
 const scoped = `${shellMount}/branch/feature%2Fshell%231`;
 const widths = [1440, 1379, 1300, 1251, 1024, 920, 834, 768, 685, 390];
 const bar = (page: Page) => page.getByRole('banner');
@@ -46,9 +46,14 @@ async function opened(page: Page, width: number): Promise<void> {
 	await expect(destinations.locator('a, button')).toHaveText(shellCategories);
 }
 async function fits(page: Page, width: number): Promise<void> {
-	const search = await box(trigger(page));
-	expect(search.width).toBeGreaterThanOrEqual(40);
-	expect(search.width).toBeLessThanOrEqual(48);
+	const button = trigger(page);
+	const label = button.getByText('Search entities', { exact: true });
+	await expect(label).toBeVisible();
+	const search = await box(button);
+	const text = await box(label);
+	expect(search.height).toBeGreaterThanOrEqual(40);
+	expect(text.x).toBeGreaterThanOrEqual(search.x);
+	expect(text.x + text.width).toBeLessThanOrEqual(search.x + search.width);
 	expect(search.x + search.width).toBeGreaterThan(width - 60);
 	expect(search.x + search.width).toBeLessThanOrEqual(width);
 	if (width < 1420) {
