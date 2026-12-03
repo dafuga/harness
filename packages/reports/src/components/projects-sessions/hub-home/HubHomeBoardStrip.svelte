@@ -33,6 +33,8 @@
 	const sessions = $derived(
 		live ? boardSessions(live) : read && { total: read.liveSessions, detail: 'From your Tracker' }
 	);
+	const infoCount = $derived(live?.forYou?.length ?? 0);
+	const forYouCount = $derived(view.openAsks.length + infoCount);
 	const oldest = $derived(view.openAsks.map((ask) => ask.since).sort()[0]);
 	const machines: HomeComputer[] = $derived(
 		(live?.machines ?? read?.machines ?? []).slice().sort(compareOverviewMachines)
@@ -66,14 +68,19 @@
 		type="button"
 		class="hb-stat hb-stat-needs"
 		data-needs={view.openAsks.length > 0 || undefined}
+		aria-label={`For you · ${view.openAsks.length} decisions · ${infoCount} unread updates`}
 		onclick={() => showColumn('needs')}
 	>
-		<hx-span class="hb-label"><hx-span class="hb-wide">Needs you</hx-span></hx-span>
-		<hx-strong class="hb-number">{view.openAsks.length}</hx-strong>
+		<hx-span class="hb-label"><hx-span class="hb-wide">For you</hx-span></hx-span>
+		<hx-strong class="hb-number">{forYouCount}</hx-strong>
 		<hx-span class="hb-sub hb-wide"
-			>{oldest ? `Oldest waiting ${waitAge(oldest, view.now)}` : 'Nothing waiting'}</hx-span
+			>{infoCount
+				? `${view.openAsks.length} decisions · ${infoCount} unread updates`
+				: oldest
+					? `Oldest waiting ${waitAge(oldest, view.now)}`
+					: 'Nothing waiting'}</hx-span
 		>
-		<hx-span class="hb-sub hb-narrow">Need you</hx-span>
+		<hx-span class="hb-sub hb-narrow">For you</hx-span>
 	</hx-button>
 	<hx-div class="hb-panel hb-computers">
 		<hx-span class="hb-label hb-wide">Computers</hx-span>

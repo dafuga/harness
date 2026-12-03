@@ -20,11 +20,16 @@ import {
 import { nativeTrackerInspectionRequest } from './nativeTrackerInspectionRequest';
 import { nativeTrackerQuery as query, nativeTrackerRunRequest } from './nativeTrackerRunRequest';
 
-export const nativeTrackerCommands = [...nativeTrackerCommandOptions.keys()].join(', ');
+const informationCommands = new Set(['inform', 'read']);
+export const nativeTrackerCommands = [
+	...nativeTrackerCommandOptions.keys(),
+	...informationCommands
+].join(', ');
 
 export function nativeTrackerArgs(args: string[]) {
 	const command = args[0];
-	const options = nativeTrackerCommandOptions.get(command);
+	const options =
+		nativeTrackerCommandOptions.get(command) ?? (informationCommands.has(command) ? {} : undefined);
 	if (!options) throw new TypeError('command is unavailable in native mode; run tracker help');
 	const { values, positionals: words } = parseArgs({
 		args: args.slice(1),
@@ -46,7 +51,8 @@ function nativeTrackerRequest(
 		nativeTrackerRunRequest(command, words, values) ??
 		nativeTrackerInspectionRequest(command, words, values);
 	if (item) return item;
-	if (nativeTrackerIdVerbs.has(command)) return itemAction(command, words, values);
+	if (nativeTrackerIdVerbs.has(command) || informationCommands.has(command))
+		return itemAction(command, words, values);
 	if (words.length) throw new TypeError(`usage: tracker ${command}`);
 	if (command === 'sync') return { method: 'POST', path: '/sync' };
 	const path = command === 'ensure' ? '/health' : `/${command}`;
@@ -163,6 +169,15 @@ function itemAction(
 			return launchAction(id, [first, ...rest], values);
 		case 'unlaunch':
 			return unlaunchAction(id, rest, values.never === true);
+		case 'read':
+			if (rest.length) throw new TypeError('usage: tracker read <id>');
+			return { method: 'POST', path: id + '/read' };
+		case 'inform':
+			return {
+				method: 'POST',
+				path: id + '/inform',
+				body: { text: requiredText(rest, 'inform <id>') }
+			};
 		case 'chase':
 			if (rest.length) throw new TypeError('usage: tracker chase <id> [--note text]');
 			return { method: 'POST', path: id + '/chase', body: { note: values.note } };

@@ -123,7 +123,9 @@ async function sendNativeTracker(
 }
 
 function trackerActor(command: string, by: string | boolean | undefined, node: string): string {
-	const humanDecision = ['park', 'move-on', 'reject', 'release'].includes(command);
+	const humanDecision = ['park', 'move-on', 'reject', 'release', 'inform', 'read'].includes(
+		command
+	);
 	const routesAsk = [
 		'add',
 		'plan',

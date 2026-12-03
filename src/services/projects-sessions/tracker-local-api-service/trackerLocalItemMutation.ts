@@ -17,6 +17,7 @@ import type { TrackerLocalApiOptions } from '../TrackerLocalApiService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerItemTransitions } from '../../../utils/projects-sessions/trackerItemTransitions';
 
+import { isTrackerDaniel } from './trackerLocalActor';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
 
 const maxBodyBytes = 1024 * 1024;
@@ -39,7 +40,7 @@ export function trackerMutationBody(
 	actor: string | null,
 	canLaunch: boolean
 ): TrackerItemInput {
-	if ((action === 'park' || action === 'move-on') && !isDaniel(actor))
+	if ((action === 'park' || action === 'move-on') && !isTrackerDaniel(actor))
 		throw trackerItemError('only Daniel can park or close a next step', 403);
 	if (action !== 'add' || !canLaunch || !isDanielOrChief(actor)) return body;
 	if (body.later || body.auto !== undefined || !launchableCreation(body)) return body;
@@ -47,11 +48,7 @@ export function trackerMutationBody(
 }
 
 function isDanielOrChief(actor: string | null) {
-	return isDaniel(actor) || /^(?:cos|chief[-_ ]of[-_ ]staff)$/i.test(actorName(actor));
-}
-
-function isDaniel(actor: string | null) {
-	return /^(?:daniel(?: fugere)?|danielfugere)$/i.test(actorName(actor));
+	return isTrackerDaniel(actor) || /^(?:cos|chief[-_ ]of[-_ ]staff)$/i.test(actorName(actor));
 }
 
 function actorName(actor: string | null) {
