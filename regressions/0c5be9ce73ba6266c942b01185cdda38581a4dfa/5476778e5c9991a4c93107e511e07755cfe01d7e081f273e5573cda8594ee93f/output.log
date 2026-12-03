@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-YzRCrT/source
+
+ ✓ test/wire-only-audit.test.ts (20 tests) 26ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  18:56:40
+   Duration  4.46s (transform 126ms, setup 179ms, collect 350ms, tests 26ms, environment 0ms, prepare 37ms)
+
