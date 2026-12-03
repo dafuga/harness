@@ -4,17 +4,13 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
-import {
-	ladderFrom,
-	parseTrackerModelSpec
-} from '../../../utils/agents-providers/parseTrackerModelSpec';
-import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
-import { parsePositiveIntegerEnvironmentValue } from '../../../adapters/agents-providers/module-task-runner-adapter/taskProcess';
+import { measuredCall, spentUsd } from './designMeasuredCall';
 import { referenceArtboard } from './designReferenceArtboards';
 import type {
-	DesignAnswer,
+	Checked,
 	DrawAttempt,
 	DrawCheck,
+	DrawHalt,
 	DrawSession,
 	DrawStep,
 	DrawTry,
@@ -33,9 +29,6 @@ export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
 	desktop: 'sonnet',
 	phone: 'haiku'
 };
-/** The limit of one model call: eight minutes, or HARNESS_DESIGN_CALL_MS milliseconds. */
-const callMs = () =>
-	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_DESIGN_CALL_MS, 480_000);
 /** How often one model is asked before the next; a try after a failed check is told the failure. */
 export const rungTries = 2;
 
@@ -63,7 +56,7 @@ export const drawArtboard = (
 export async function climb<T>(
 	session: DrawSession,
 	step: DrawStep<T>,
-	check: (made: T, attempt: number) => void | Promise<void>
+	check: (made: T, attempt: number) => Checked | Promise<Checked>
 ): Promise<T> {
 	const failures: string[] = [];
 	let feedback = '';
@@ -80,12 +73,15 @@ export async function climb<T>(
 	throw new ExpectedCliError(named(step.stage) + ': no model passed. ' + failures.join(' | '));
 }
 
-/** One call and its check, kept as a receipt and a step file whatever the outcome. */
+/**
+ * One call and its check, kept as a receipt and a step file whatever the outcome. A call that
+ * never started, or a drawing whose review could not be made, ends the run after its receipt.
+ */
 async function oneTry<T>(
 	session: DrawSession,
 	asked: DrawStep<T>,
 	at: DrawTry,
-	check: (made: T, attempt: number) => void | Promise<void>
+	check: (made: T, attempt: number) => Checked | Promise<Checked>
 ): Promise<{ answer: T } | { receipt: DrawAttempt; measured: boolean }> {
 	const { receipt, data } = await measuredDraw(session, asked, at);
 	const made =
@@ -95,6 +91,10 @@ async function oneTry<T>(
 	if (made && 'failure' in made) {
 		receipt.outcome = 'check failed';
 		receipt.reason = made.failure;
+	}
+	if (made && 'blocked' in made) {
+		receipt.outcome = 'not reviewed';
+		receipt.reason = made.blocked;
 	}
 	session.attempts.push(receipt);
 	console.error('Design model receipt: ' + JSON.stringify(receipt));
@@ -107,6 +107,7 @@ async function oneTry<T>(
 		throw new ExpectedCliError(
 			named(asked.stage) + ': the model call never started. ' + receipt.reason
 		);
+	if (made && 'blocked' in made) throw new ExpectedCliError(made.blocked);
 	return { receipt, measured: Boolean(made) };
 }
 
@@ -118,58 +119,26 @@ const inputsOf = (step: Pick<DrawStep, 'prompt' | 'images'>) => ({
 async function checked<T>(
 	schema: z.ZodType<T>,
 	data: unknown,
-	check: (made: T) => void | Promise<void>
-): Promise<{ answer: T } | { failure: string }> {
+	check: (made: T) => Checked | Promise<Checked>
+): Promise<{ answer: T } | { failure: string } | DrawHalt> {
 	try {
 		const answer = schema.parse(data);
-		await check(answer);
-		return { answer };
+		const halt = await check(answer);
+		return halt ? halt : { answer };
 	} catch (error) {
 		if (!(error instanceof z.ZodError || error instanceof ExpectedCliError)) throw error;
 		return { failure: error.message };
 	}
 }
 
-/**
- * One model call with its receipt. A call that stops early reports no cost, so none is counted.
- * The call limit starts when the model does: the wait for a resource reservation is not counted.
- */
+/** One model call with its receipt; refused when the drawings and reviews so far used the budget. */
 async function measuredDraw<T>(session: DrawSession, step: DrawStep<T>, at: DrawTry) {
-	const budget = session.budget - session.attempts.reduce((sum, a) => sum + a.costUsd, 0);
-	if (budget <= 0)
+	if (session.budget - spentUsd(session) <= 0)
 		throw new ExpectedCliError('Design budget exhausted before the ' + named(step.stage) + '.');
-	const selected = parseTrackerModelSpec(at.rung, ladderFrom());
-	const started = performance.now();
-	console.error(
-		'Design model: ' + step.stage + ' ' + selected.model + ' (' + selected.effort + ')'
-	);
-	const receipt: DrawAttempt = {
-		stage: step.stage,
-		attempt: at.attempt,
-		try: at.try,
-		model: selected.model,
-		effort: selected.effort,
-		minutes: 0,
-		costUsd: 0,
-		outcome: 'passed'
-	};
-	let data: unknown;
-	try {
-		const result: DesignAnswer = await (session.call ?? structuredDesignCall)(session.cwd, {
-			...selected,
-			budget,
-			schema: step.schema,
-			images: step.images,
-			prompt: step.prompt,
-			limitMs: callMs(),
-			onAdmitted: (queuedMs) => (receipt.queuedMinutes = queuedMs / 60000)
-		});
-		Object.assign(receipt, { costUsd: result.costUsd, usage: result.usage });
-		data = result.data;
-	} catch (error) {
-		receipt.outcome = receipt.queuedMinutes === undefined ? 'not started' : 'call failed';
-		receipt.reason = error instanceof Error ? error.message : String(error);
-	}
-	receipt.minutes = (performance.now() - started) / 60000;
+	const { call, data } = await measuredCall(session, at.rung, {
+		...step,
+		label: 'Design model: ' + step.stage
+	});
+	const receipt: DrawAttempt = { stage: step.stage, attempt: at.attempt, try: at.try, ...call };
 	return { receipt, data };
 }

@@ -32,7 +32,20 @@ export const styledHeights = { least: 600, most: 2400 };
 
 /** What the reader of a screen known from source alone is told about texts filled from data. */
 const exampleRule =
-	'No picture of the screen is given. Where the source fills a text from data (a name in braces, a template expression, a loop over records), write one realistic example value a person would see there: a real-looking name, title, number, date or status, the same value wherever the same data shows. Never write a placeholder: no text in braces or square brackets stands in for a value.';
+	'No picture of the screen is given. Where the source fills a text from data (a name in braces, a template expression, a loop over records), write one realistic example value a person would see there: a real-looking name, title, number, date or status, the same value wherever the same data shows. Never write a placeholder: no text in braces, square brackets or angle brackets stands in for a value.';
+
+/** Layout rules from Daniel's design-patterns skill that apply to every styled drawing. */
+const designPatternRules = (layout: StyleRequest['layout'], dialog: boolean) =>
+	paragraphs([
+		layout === 'desktop' &&
+			!dialog &&
+			'For a desktop page, carry the approved app navigation (such as the sidebar nav and its entries) shown in the style picture, never an empty strip or none.',
+		'A list card is a compact summary: show options as one-line chips or buttons with at most a small Recommended badge. Never put multi-line option descriptions, forms, inputs, text areas, selectors, confirmation steps or an "Other... write your own answer" field inside list cards; descriptions, Other and confirm open in a detail view (a desktop side panel or phone sheet).',
+		layout === 'desktop'
+			? 'Where a card offers choices on desktop, lay them out side by side in a compact 2 to 4 column grid, never one full-width row per option.'
+			: 'On the phone use one column, stack card options vertically and keep touch targets of at least 44px; a dialog or drawer becomes a sheet.',
+		'Draw every explicit HTTP or HTTPS URL as a link, never as bare text or "#". Never draw warning or notice banners about placeholders, examples or missing source.'
+	]);
 
 const paragraphs = (lines: (string | false | undefined)[]) => lines.filter(Boolean).join('\n\n');
 
@@ -92,12 +105,11 @@ export async function stylePrompt(
 		'Draw the ' + layout + ' layout of ' + target + ' as one design artboard ' + width + 'px wide.',
 		'The attached pictures are approved designs of other screens of the same app, in this order: ' +
 			pictureOrder(pictures) +
-			'. They set the look only: colours, type, spacing, cards, chips, rows, buttons, the app frame around a page, and how a dialog, drawer or sheet sits over a page. Do not copy their headings, texts, data or sections.',
+			'. They set the look only: colours, type, spacing, cards, chips, rows, buttons, the app frame and navigation around a page, and how a dialog, drawer or sheet sits over a page. Do not copy their page headings, body texts, data or sections.',
 		'What the screen holds comes only from the content inventory below, taken from the screen as it is today. Its old look is not shown and not wanted: do not guess it. Show every item with its text exactly as written, as often as it is listed, keep the items of a group together, and add no other content. A control drawn as an icon keeps its text as an aria-label.',
 		'Purpose of the screen: ' + inventory.purpose,
 		'Content inventory:\n' + inventory.items.map(item).join('\n'),
-		layout === 'phone' &&
-			'On the phone use one column and touch targets of at least 44px; a dialog or drawer becomes a sheet.',
+		designPatternRules(layout, Boolean(inventory.over)),
 		'Choose the artboard height that holds everything without scrolling, from ' +
 			(styledHeights.least + ' to ' + styledHeights.most) +
 			'px, and write it in place of HEIGHT. Nothing may be wider than ' +

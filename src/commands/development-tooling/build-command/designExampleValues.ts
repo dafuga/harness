@@ -4,8 +4,8 @@ import { plainText } from './designContentInventory';
 import type { ContentItem } from './designContentInventory.types';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
 
-/** A template slot as source writes it: {name}, ${name}, {{name}} or [name]. */
-const slot = /\$?\{[^{}\n]{1,80}\}+|\[[A-Za-z][^[\]\n]{0,80}\]/g;
+/** A template slot as source writes it: {name}, ${name}, {{name}}, [name] or <name>. */
+const slot = /\$?\{[^{}\n]{1,80}\}+|\[[A-Za-z][^[\]\n]{0,80}\]|<[A-Za-z][^<>\n]{0,80}>/g;
 /** The attributes whose text a person reads or hears. */
 const spoken = /\s(?:aria-label|title|alt|placeholder|value)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 /** At most this many are named in a failure, so the next try reads all of them. */
@@ -41,7 +41,8 @@ export function readableText(html: string): string {
 		.replace(/<!--[\s\S]*?-->/g, ' ')
 		.replace(/<(style|script|template)\b[\s\S]*?<\/\1\s*>/gi, ' ')
 		.replace(/<[^>]*>/g, ' ');
-	return [text, ...labels].join('\n');
+	// A slot in angle brackets is written with entities in markup; a person reads the brackets.
+	return [text, ...labels].join('\n').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>');
 }
 
 /** Refuse a drawing that shows a template slot the inventory does not hold as a text of the screen. */
@@ -58,6 +59,6 @@ export function checkNoPlaceholders(layout: ReferenceLayout, html: string, texts
 			' placeholder' +
 			(shown.length === 1 ? ': ' : 's: ') +
 			quoted(shown) +
-			'. Show only the texts of the content inventory, each as written; no text in braces or square brackets.'
+			'. Show only the texts of the content inventory, each as written; no text in braces, square brackets or angle brackets.'
 	);
 }

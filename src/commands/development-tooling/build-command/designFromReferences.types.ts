@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { Browser } from '@playwright/test';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
+import type { DrawingReview } from './designDrawingReview.types';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
 import type { DrawAttempt, DrawnArtboard, DrawSession } from './designReferenceDrawing.types';
 import type { ContentInventory } from './designContentInventory.types';
@@ -39,6 +40,9 @@ export type StyledDrawing = StyledSources & { drawn: Drawn };
 /** What a run says whether or not it drew: what was tried and spent, and where its evidence is. */
 export interface DrawRunTotals {
 	attempts: DrawAttempt[];
+	/** Every review call of the run, in order: the drawing it judged, its verdict and its cost. */
+	reviews: DrawingReview[];
+	/** What the drawing, inventory and review calls cost together. */
 	costUsd: number;
 	minutes: number;
 	run: string;
