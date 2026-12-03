@@ -1,0 +1,59 @@
+{
+	"name": "sbk6ze-build-sheet-built",
+	"goal": "The build sheet shows the tester's built-part picture (the part alone on the crop's backdrop) beside the crop at one scale, up to three failure lines with picture and look failures first, and the script entry can sheet only the parts a tester folder holds verdicts for.",
+	"createdAt": "2026-12-03T21:48:47.010Z",
+	"updatedAt": "2026-12-03T21:53:14.114Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T21:52:36.657Z",
+			"evidence": "With the pixel tester merged, a verdict names the built part alone on its crop's backdrop (picture.built, <stem>.built-WxH.png) and carries picture failures with measured values, but the sheet still shows the whole-viewport example, two failure lines cut at 260 letters in file order, and cannot sheet a tester folder that holds only some parts. Expected: built-*.png beside the crop at one scale, three lines with picture and look first, counts by verdict, --only-tested."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T21:53:14.114Z",
+			"evidence": "build-sheet.test.ts fed sheetVerdict no picture field and no picture failure, asserted two shown lines and counted an unjudged look beside a failed verdict; the folder fixture held example pictures only; bunSheetAfterBuild.ts sheeted every plan part. Reusable change: the verdict fixture gains picture.built and a picture failure, the folder fixture a built-*.png and a missing one, the Bun script runs --only-tested and checks the picture is no taller than its one band."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
