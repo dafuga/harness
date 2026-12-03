@@ -3,9 +3,7 @@
 	"id": "examples-service.agents-providers-module-task-analytics-service-task-pricing",
 	"title": "service.agents-providers-module-task-analytics-service-task-pricing examples",
 	"kind": "headless",
-	"units": [
-		"service.agents-providers-module-task-analytics-service-task-pricing"
-	],
+	"units": ["service.agents-providers-module-task-analytics-service-task-pricing"],
 	"builds": [],
 	"states": [
 		{

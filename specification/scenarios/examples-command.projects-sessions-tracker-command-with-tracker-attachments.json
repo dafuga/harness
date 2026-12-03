@@ -3,9 +3,7 @@
 	"id": "examples-command.projects-sessions-tracker-command-with-tracker-attachments",
 	"title": "command.projects-sessions-tracker-command-with-tracker-attachments examples",
 	"kind": "headless",
-	"units": [
-		"command.projects-sessions-tracker-command-with-tracker-attachments"
-	],
+	"units": ["command.projects-sessions-tracker-command-with-tracker-attachments"],
 	"builds": [],
 	"states": [
 		{

@@ -3,9 +3,7 @@
 	"id": "examples-service.agents-providers-project-assistant-service-github-format",
 	"title": "service.agents-providers-project-assistant-service-github-format examples",
 	"kind": "headless",
-	"units": [
-		"service.agents-providers-project-assistant-service-github-format"
-	],
+	"units": ["service.agents-providers-project-assistant-service-github-format"],
 	"builds": [],
 	"states": [
 		{

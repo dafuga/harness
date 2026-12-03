@@ -3,9 +3,7 @@
 	"id": "examples-helper.attention-timing-clock-minutes",
 	"title": "helper.attention-timing-clock-minutes examples",
 	"kind": "headless",
-	"units": [
-		"helper.attention-timing-clock-minutes"
-	],
+	"units": ["helper.attention-timing-clock-minutes"],
 	"builds": [],
 	"states": [
 		{

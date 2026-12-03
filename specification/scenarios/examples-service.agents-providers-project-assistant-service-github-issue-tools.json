@@ -3,9 +3,7 @@
 	"id": "examples-service.agents-providers-project-assistant-service-github-issue-tools",
 	"title": "service.agents-providers-project-assistant-service-github-issue-tools examples",
 	"kind": "headless",
-	"units": [
-		"service.agents-providers-project-assistant-service-github-issue-tools"
-	],
+	"units": ["service.agents-providers-project-assistant-service-github-issue-tools"],
 	"builds": [],
 	"states": [
 		{

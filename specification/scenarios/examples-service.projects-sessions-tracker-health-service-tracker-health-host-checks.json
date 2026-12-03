@@ -3,9 +3,7 @@
 	"id": "examples-service.projects-sessions-tracker-health-service-tracker-health-host-checks",
 	"title": "service.projects-sessions-tracker-health-service-tracker-health-host-checks examples",
 	"kind": "headless",
-	"units": [
-		"service.projects-sessions-tracker-health-service-tracker-health-host-checks"
-	],
+	"units": ["service.projects-sessions-tracker-health-service-tracker-health-host-checks"],
 	"builds": [],
 	"states": [
 		{

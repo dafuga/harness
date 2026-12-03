@@ -3,9 +3,7 @@
 	"id": "examples-service.agents-providers-module-task-worker-service-dispatch-task-attempt",
 	"title": "service.agents-providers-module-task-worker-service-dispatch-task-attempt examples",
 	"kind": "headless",
-	"units": [
-		"service.agents-providers-module-task-worker-service-dispatch-task-attempt"
-	],
+	"units": ["service.agents-providers-module-task-worker-service-dispatch-task-attempt"],
 	"builds": [],
 	"states": [
 		{

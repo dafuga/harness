@@ -3,9 +3,7 @@
 	"id": "examples-command.projects-sessions-tracker-command-native-tracker-machine-request",
 	"title": "command.projects-sessions-tracker-command-native-tracker-machine-request examples",
 	"kind": "headless",
-	"units": [
-		"command.projects-sessions-tracker-command-native-tracker-machine-request"
-	],
+	"units": ["command.projects-sessions-tracker-command-native-tracker-machine-request"],
 	"builds": [],
 	"states": [
 		{

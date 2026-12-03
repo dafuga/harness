@@ -3,9 +3,7 @@
 	"id": "examples-service.projects-sessions-tracker-ask-attachments-collect-tracker-attachments",
 	"title": "service.projects-sessions-tracker-ask-attachments-collect-tracker-attachments examples",
 	"kind": "headless",
-	"units": [
-		"service.projects-sessions-tracker-ask-attachments-collect-tracker-attachments"
-	],
+	"units": ["service.projects-sessions-tracker-ask-attachments-collect-tracker-attachments"],
 	"builds": [],
 	"states": [
 		{
