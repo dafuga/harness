@@ -21,9 +21,13 @@ import type {
 
 import { isTrackerTaskType } from '../../utils/agents-providers/trackerTaskType';
 import {
-	trackerPlanningStageSql,
-	trackerStage
-} from '../../utils/projects-sessions/trackerPlanning';
+	activeStatus,
+	addAttentionFilters,
+	addFieldFilters,
+	addStatusFilter,
+	queryFlag,
+	visibleAttention
+} from './tracker-item-read-repository/trackerItemListFilters';
 
 const itemChases =
 	'items i LEFT JOIN tracker_item_chases ON chase_item_id = id LEFT JOIN tracker_item_areas ON area_item_id = id';
@@ -36,11 +40,7 @@ export const trackerManualIntakeProjection = `CASE WHEN i.schedule_off = '1' AND
 ) THEN 1 ELSE 0 END AS legacy_adapter_manual`;
 
 const itemProjection = `*, ${trackerManualIntakeProjection}`;
-const activeStatus = "status NOT IN ('done', 'ignored')";
 const visibleItems = 'deleted = 0 AND title IS NOT NULL';
-const visibleAttention = '(remind_at IS NULL OR remind_at <= ?)';
-const filterColumns = ['kind', 'owner', 'agent', 'parent'] as const;
-const itemStatuses = new Set(['open', 'in_progress', 'blocked', 'done', 'ignored']);
 const defaultTimeZone = 'Europe/Lisbon';
 const activeItems = `${visibleItems} AND ${activeStatus}`;
 
@@ -163,63 +163,6 @@ function readDoneItemIds(database: SqliteDatabase): string[] {
 			id: string;
 		}[]
 	).map((row) => row.id);
-}
-
-function addAttentionFilters(
-	filters: TrackerItemListFilters,
-	nowMs: number,
-	where: string[],
-	values: string[]
-) {
-	const now = new Date(nowMs).toISOString();
-	if (queryFlag(filters.flagged)) {
-		where.push('needs_daniel = 1 AND resolved = 0', visibleAttention);
-		values.push(now);
-	}
-	if (filters.status !== 'all') {
-		where.push('(parked_until IS NULL OR parked_until <= ?)');
-		values.push(now);
-	}
-}
-
-function addStatusFilter(filters: TrackerItemListFilters, where: string[], values: string[]) {
-	const { status } = filters;
-	if (queryFlag(filters.chased)) where.push('chased_count > 0');
-	if (!status) {
-		if (queryFlag(filters.flagged)) where.push("status <> 'ignored'");
-		else if (!queryFlag(filters.chased)) where.push(activeStatus);
-	} else if (status !== 'all') {
-		where.push('status = ?');
-		values.push(normalizeStatus(status));
-	}
-}
-
-function addFieldFilters(filters: TrackerItemListFilters, where: string[], values: string[]) {
-	for (const column of filterColumns) {
-		const value = filters[column];
-		if (!value) continue;
-		where.push(`${column} = ?`);
-		values.push(String(value));
-	}
-	if (filters.stage !== undefined) {
-		where.push(trackerPlanningStageSql + ' = ?');
-		values.push(trackerStage(filters.stage));
-	}
-}
-
-function normalizeStatus(value: string): string {
-	const normalized = String(value)
-		.toLowerCase()
-		.replace(/[\s-]+/g, '_');
-	const status = normalized === 'inprogress' ? 'in_progress' : normalized;
-	if (!itemStatuses.has(status)) {
-		throw new TrackerItemReadError('status must be open, in_progress, blocked, done or ignored');
-	}
-	return status;
-}
-
-function queryFlag(value: string | boolean | undefined): boolean {
-	return value === true || value === '1' || value === 'true';
 }
 
 export type { TrackerDigest, TrackerItem, TrackerItemListFilters };

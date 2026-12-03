@@ -11,7 +11,7 @@ import {
 import { finishRun } from '../../../services/agents-providers/tracker-dispatcher-service/runReceipt';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
 import { TrackerItemReadRepository } from '../TrackerItemReadRepository';
-import { canMoveUnclaimedLaunch, canRequeueStoppedRun } from './dispatchItemFields';
+import { canMoveUnclaimedLaunch, canRequeueStoppedRun } from './dispatchLaunchPortability';
 import { managedDispatchRuns, persistDispatchRun } from './dispatchRunRows';
 
 const automaticStartsKey = 'harness_automatic_launch_slots';
