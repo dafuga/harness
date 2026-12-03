@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { expect } from 'vitest';
@@ -8,6 +7,7 @@ import { runHarness } from './cli';
 import { referenceProviders, seedReferences } from './design-reference-fixture';
 import { draw, tried } from './design-reference-run';
 import { job } from './resourceFixture';
+import { createTempDirectory } from './temporary';
 import type { TemporaryRepo } from './temporary.types';
 
 /** The limit of one model call in these runs, in place of eight minutes. */
@@ -23,7 +23,7 @@ async function held<T>(
 	end: 'admit late' | 'drop',
 	run: (env: Record<string, string>) => Promise<T>
 ) {
-	const home = await mkdtemp(join(tmpdir(), 'design-queue-'));
+	const home = await createTempDirectory('design-queue-');
 	const queue = new ResourceQueueRepository(home);
 	const hold = job({ state: 'running', cpus: 4096 });
 	queue.add(hold);
