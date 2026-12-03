@@ -8,11 +8,13 @@ extension VaultModel {
         for exchange: PairingExchange, at connection: BrokerConnection,
         signing: SecureEnclave.P256.Signing.PrivateKey, context: LAContext
     ) throws -> PairingSubmission {
+        let decision = try keys.decisionSigningKey(for: connection, context: context, create: true)
         let recovery = try keys.agreementPublicKey(.backup, context: context, create: true, at: connection)
         let imports = try keys.agreementPublicKey(.passwordImport, context: context, create: true, at: connection)
         let enrollment = PairingEnrollment(
             deviceId: connection.configuration.deviceID,
             signingKey: BrokerProtocol.base64url(signing.publicKey.x963Representation),
+            decisionKey: BrokerProtocol.base64url(decision.publicKey.x963Representation),
             importKey: BrokerProtocol.base64url(imports.x963Representation),
             recoveryKey: BrokerProtocol.base64url(recovery.x963Representation)
         )

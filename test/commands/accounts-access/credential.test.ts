@@ -41,7 +41,14 @@ function files() {
 
 function trustFile(directory: string, phone: FakePhone): string {
 	const trust = join(directory, 'trust.json');
-	const devices = [{ id: phone.deviceId, role: 'approver', signingKey: phone.signingKey }];
+	const devices = [
+		{
+			id: phone.deviceId,
+			role: 'approver',
+			signingKey: phone.signingKey,
+			decisionKey: phone.decisionKey
+		}
+	];
 	writeFileSync(trust, JSON.stringify({ devices }));
 	return trust;
 }
