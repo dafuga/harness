@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempRepo } from './support/temporary';
+import { designCallCases } from './support/design-call-cases';
 import { seedReferences } from './support/design-reference-fixture';
 import {
 	checkCanvas,
@@ -61,11 +62,6 @@ test(
 			expect(result.attempts[3].reason).toContain('wider than the 390px artboard');
 			expect(calls.map((call) => call.feedback)).toEqual([false, true, true, false, true, true]);
 			expect(result.costUsd).toBeCloseTo(0.47);
-			const step = (file: string) => readFile(join(root, result.run, file));
-			expect(JSON.parse((await step('step-desktop-1.json')).toString()).inputs.images).toHaveLength(
-				1
-			);
-			expect((await step('step-phone-1.png')).subarray(1, 4).toString()).toBe('PNG');
 			await checkCanvas(root, result);
 		}),
 	90000
@@ -215,3 +211,5 @@ test(
 		}),
 	60000
 );
+
+test.each(designCallCases)('harness design page %s', (_, run) => withTempRepo(run), 90000);

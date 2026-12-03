@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T16:17:28.084Z","name":"ex5yh1-design-call-abort","goal":"A design model call queued for a resource reservation is not aborted by its call limit: the limit starts when the model starts, and a call that never starts stops the run without a dearer model.","template":"bug-fix","templateLineage":["bug-fix"]}

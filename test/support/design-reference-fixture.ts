@@ -80,7 +80,8 @@ const oldLook = [
  * same process never reaches the provider. For RegionsPage it instead draws what a whole-picture
  * comparison lets through: Haiku fills the desktop card white and puts a phone chip against its
  * label, and Sonnet draws empty boxes where the desktop icons belong and one phone text over
- * another. For SpillPage Sonnet draws a phone caption that runs out of the bottom of its box. A long answer only reaches the context meter as
+ * another. For SpillPage Sonnet draws a phone caption that runs out of the bottom of its box, and
+ * for SlowSpillPage Haiku's phone call never answers. A long answer only reaches the context meter as
  * partial stream events, so it reports them only when asked for them.
  *
  * Asked to list what a screen holds, it returns a four-item inventory. Asked for an artboard of a
@@ -109,6 +110,7 @@ appendFileSync(import.meta.dir+'/calls.log',JSON.stringify({model,layout:listing
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
 if(partial)console.log(JSON.stringify({type:'stream_event',event:{type:'message_start',message:{id:'m1',usage:{input_tokens:9000,output_tokens:1}}}}));
 const on=(l,m)=>layout===l&&model.includes(m);
+if(prompt.includes('SlowSpillPage')&&on('phone','haiku'))await Bun.sleep(600000);
 if(listing){answer({purpose:'Shows how much of the weekly quota is used.',items:items.map((text,i)=>({kind:i===3?'action':i?'text':'heading',text}))});process.exit(0)}
 if(wide){
 const old=on('desktop','sonnet'),shown=on('phone','haiku')?items.filter(t=>!t.startsWith('Resets')):items;
