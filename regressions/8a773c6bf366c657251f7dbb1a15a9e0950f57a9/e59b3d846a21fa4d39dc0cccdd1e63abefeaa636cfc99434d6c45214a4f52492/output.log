@@ -1,0 +1,86 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/65cb7df7ead33b18dc25589c7bb54f3833bc7375c56981c45e5eb136ee6567b3/tmp/harness-snapshot-ktlMR5/source
+
+ ❯ test/design-references.test.ts (7 tests | 3 failed) 58577ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first  8059ms
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  6979ms
+   ✓ harness design page climbs when a region of the drawing differs from its reference  7802ms
+   ✓ harness design page climbs when text runs out of its box  7649ms
+   × harness design page takes the look from style pictures and only the content from the old screen 4266ms
+     → bun /home/harness/.local/state/tracker/managed/65cb7df7ead33b18dc25589c7bb54f3833bc7375c56981c45e5eb136ee6567b3/tmp/harness-snapshot-ktlMR5/source/src/index.ts design page QuotaDialog --budget-usd 1 --json --style refs/StyleDesktop.png --style refs/StylePhone.png --content refs/OldQuota.png --content refs/QuotaDialog.svelte failed with 1
+
+error: unknown option '--style'
+
+   × harness design page takes its style from the approved designs saved in designs/pages 4448ms
+     → bun /home/harness/.local/state/tracker/managed/65cb7df7ead33b18dc25589c7bb54f3833bc7375c56981c45e5eb136ee6567b3/tmp/harness-snapshot-ktlMR5/source/src/index.ts design page QuotaDialog --budget-usd 1 --json --content refs/OldQuota.png --content refs/QuotaDialog.svelte --model opus failed with 1
+
+error: unknown option '--content'
+
+   × harness design page refuses a wrong reference, style, content or model before any model call 19372ms
+     → expected 'error: unknown option \'--style\'\n' to contain '--style needs --content'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page takes the look from style pictures and only the content from the old screen
+Error: bun /home/harness/.local/state/tracker/managed/65cb7df7ead33b18dc25589c7bb54f3833bc7375c56981c45e5eb136ee6567b3/tmp/harness-snapshot-ktlMR5/source/src/index.ts design page QuotaDialog --budget-usd 1 --json --style refs/StyleDesktop.png --style refs/StylePhone.png --content refs/OldQuota.png --content refs/QuotaDialog.svelte failed with 1
+
+error: unknown option '--style'
+
+ ❯ runCommand test/support/cli.ts:71:9
+     69| 
+     70|  if (expectSuccess && exitCode !== 0) {
+     71|   throw new Error(`${args.join(' ')} failed with ${exitCode}\n${stdout…
+       |         ^
+     72|  }
+     73| 
+ ❯ designPage test/support/design-reference-run.ts:15:14
+ ❯ test/design-references.test.ts:118:30
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/design-references.test.ts > harness design page takes its style from the approved designs saved in designs/pages
+Error: bun /home/harness/.local/state/tracker/managed/65cb7df7ead33b18dc25589c7bb54f3833bc7375c56981c45e5eb136ee6567b3/tmp/harness-snapshot-ktlMR5/source/src/index.ts design page QuotaDialog --budget-usd 1 --json --content refs/OldQuota.png --content refs/QuotaDialog.svelte --model opus failed with 1
+
+error: unknown option '--content'
+
+ ❯ runCommand test/support/cli.ts:71:9
+     69| 
+     70|  if (expectSuccess && exitCode !== 0) {
+     71|   throw new Error(`${args.join(' ')} failed with ${exitCode}\n${stdout…
+       |         ^
+     72|  }
+     73| 
+ ❯ designPage test/support/design-reference-run.ts:15:14
+ ❯ test/design-references.test.ts:170:30
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/design-references.test.ts > harness design page refuses a wrong reference, style, content or model before any model call
+AssertionError: expected 'error: unknown option \'--style\'\n' to contain '--style needs --content'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- --style needs --content[39m
+[31m+ error: unknown option '--style'[39m
+[31m+[39m
+
+ ❯ test/design-references.test.ts:203:48
+    201|    );
+    202|    const content = ['--content', picture];
+    203|    expect(await refused(['--style', picture])).toContain('--style need…
+       |                                                ^
+    204|    expect(await refused(['--content', 'refs/none.svelte'])).toContain(
+    205|     'Content file refs/none.svelte could not be read'
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  10:37:33
+   Duration  67.59s (transform 282ms, setup 360ms, collect 59ms, tests 58.58s, environment 0ms, prepare 65ms)
+
