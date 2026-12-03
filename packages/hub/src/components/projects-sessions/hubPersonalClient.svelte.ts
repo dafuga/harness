@@ -11,16 +11,33 @@ import type {
 	PersonalWorkspaceSnapshot
 } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
 
-function buildActions(
-	post: (payload: Record<string, unknown>) => Promise<boolean>,
-	onScope: (scope: HubScope) => void,
-	onChat: (agentId: string, text: string) => void
-): PersonalWorkspaceActions {
+type Post = (payload: Record<string, unknown>) => Promise<boolean>;
+
+/** The actions the live Hub can carry out: the switch is kept locally, drafts go to the server. */
+function liveActions(post: Post, onScope: (scope: HubScope) => void): PersonalWorkspaceActions {
 	return {
 		async setScope(scope: HubScope) {
 			onScope(scope);
 			await post({ action: 'set-scope', scope });
 		},
+		async editDraft(id, revision, body) {
+			await post({ action: 'draft-edit', id, revision, body });
+		},
+		async sendDraft(id, revision) {
+			await post({ action: 'draft-send', id, revision });
+		},
+		async discardDraft(id, revision) {
+			await post({ action: 'draft-discard', id, revision });
+		}
+	};
+}
+
+/** Agent and chat actions only the mock store saves; the live Hub has nowhere to keep them yet. */
+function mockOnlyActions(
+	post: Post,
+	onChat: (agentId: string, text: string) => void
+): Partial<PersonalWorkspaceActions> {
+	return {
 		async createAgent(input) {
 			await post({ action: 'create-agent', name: input.name, scope: input.area });
 		},
@@ -36,15 +53,6 @@ function buildActions(
 		async sendChat(agentId, text) {
 			onChat(agentId, text);
 			await post({ action: 'chat-message', agentId, text });
-		},
-		async editDraft(id, revision, body) {
-			await post({ action: 'draft-edit', id, revision, body });
-		},
-		async sendDraft(id, revision) {
-			await post({ action: 'draft-send', id, revision });
-		},
-		async discardDraft(id, revision) {
-			await post({ action: 'draft-discard', id, revision });
 		}
 	};
 }
@@ -80,17 +88,14 @@ export function createHubPersonalClient(userId = 'owner') {
 		return true;
 	}
 
-	const actions = buildActions(
-		post,
-		(scope) => {
-			writeStoredScope(storage, userId, scope);
-			if (snapshot) snapshot = { ...snapshot, scope };
-		},
-		(agentId, text) => {
-			const at = new SvelteDate().toISOString();
-			messages = [...messages, { id: `msg-${Date.now()}`, agentId, from: 'you', text, at }];
-		}
-	);
+	const live = liveActions(post, (scope) => {
+		writeStoredScope(storage, userId, scope);
+		if (snapshot) snapshot = { ...snapshot, scope };
+	});
+	const mockOnly = mockOnlyActions(post, (agentId, text) => {
+		const at = new SvelteDate().toISOString();
+		messages = [...messages, { id: `msg-${Date.now()}`, agentId, from: 'you', text, at }];
+	});
 
 	return {
 		get snapshot(): PersonalWorkspaceSnapshot | null {
@@ -100,6 +105,9 @@ export function createHubPersonalClient(userId = 'owner') {
 			return snapshot?.scope ?? readStoredScope(storage, userId);
 		},
 		load,
-		actions
+		/** Mock mode adds the agent and chat actions; live offers only what it can save. */
+		get actions(): PersonalWorkspaceActions {
+			return snapshot?.mock ? { ...live, ...mockOnly } : live;
+		}
 	};
 }

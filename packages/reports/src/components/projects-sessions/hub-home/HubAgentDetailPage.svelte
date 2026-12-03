@@ -59,9 +59,10 @@
 		agent: PersonalAgentDetail;
 		onBack: () => void;
 		onOpenChat: (agentId: string) => void;
-		onAddTool: () => void;
-		onAddChannel: () => void;
-		onRemoveChannel: (channelId: string) => Promise<void>;
+		/** Left out where this surface cannot save the change; its control is then not shown. */
+		onAddTool?: () => void;
+		onAddChannel?: () => void;
+		onRemoveChannel?: (channelId: string) => Promise<void>;
 		/** Connects a tool that is not connected yet; without it the Connect button is disabled. */
 		onConnectTool?: (kind: PersonalToolKind) => void;
 	} = $props();
@@ -71,6 +72,7 @@
 	let removeFailed = $state(false);
 
 	async function remove(channelId: string) {
+		if (!onRemoveChannel) return;
 		removing = channelId;
 		removeFailed = !(await removeChannel(channelId, onRemoveChannel));
 		removing = null;
@@ -114,7 +116,10 @@
 				<hx-div class="pa-panel-head">
 					<hx-h2 class="pa-panel-title">Channels</hx-h2>
 					<hx-span class="pa-muted">In {counts.channels}</hx-span>
-					<hx-button type="button" class="pa-link" onclick={onAddChannel}>Add to channel</hx-button>
+					{#if onAddChannel}
+						<hx-button type="button" class="pa-link" onclick={onAddChannel}>Add to channel</hx-button
+						>
+					{/if}
 				</hx-div>
 				<hx-ul class="pa-rows">
 					{#each agent.channels as channel (channel.id)}
@@ -123,12 +128,14 @@
 								<hx-span class="pa-row-title">{channel.title}</hx-span>
 								<hx-span class="pa-row-meta">{channel.detail}</hx-span>
 							</hx-div>
-							<hx-button
-								type="button"
-								class="pa-btn"
-								disabled={removing === channel.id}
-								onclick={() => remove(channel.id)}>Remove</hx-button
-							>
+							{#if onRemoveChannel}
+								<hx-button
+									type="button"
+									class="pa-btn"
+									disabled={removing === channel.id}
+									onclick={() => remove(channel.id)}>Remove</hx-button
+								>
+							{/if}
 						</hx-li>
 					{:else}
 						<hx-li class="pa-muted">Not in any group yet.</hx-li>
@@ -167,7 +174,9 @@
 				<hx-div class="pa-panel-head">
 					<hx-h2 class="pa-panel-title">Tools</hx-h2>
 					<hx-span class="pa-muted">{counts.tools} connected</hx-span>
-					<hx-button type="button" class="pa-link" onclick={onAddTool}>Give a tool</hx-button>
+					{#if onAddTool}
+						<hx-button type="button" class="pa-link" onclick={onAddTool}>Give a tool</hx-button>
+					{/if}
 				</hx-div>
 				<hx-ul class="pa-rows">
 					{#each agent.tools as tool (tool.kind)}

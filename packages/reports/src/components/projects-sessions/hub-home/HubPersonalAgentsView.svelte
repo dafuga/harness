@@ -44,6 +44,7 @@
 	const summary = $derived(
 		`${visible.length} agents · ${needsCount} need you · ${workingCount} working`
 	);
+	const { createAgent, addTool, addChannel, removeChannel } = $derived(actions);
 	const availableChannels = $derived(
 		defaultChannelOptions((selectedDetail?.channels ?? []).map((ch) => ch.title))
 	);
@@ -54,41 +55,47 @@
 		agent={selectedDetail}
 		onBack={onClearDetail}
 		onOpenChat={(id) => onOpenChat(id)}
-		onAddTool={() => (showAddTool = true)}
-		onAddChannel={() => (showAddChannel = true)}
-		onRemoveChannel={(channelId) => actions.removeChannel(selectedDetail.id, channelId)}
+		onAddTool={addTool && (() => (showAddTool = true))}
+		onAddChannel={addChannel && (() => (showAddChannel = true))}
+		onRemoveChannel={removeChannel && ((channelId) => removeChannel(selectedDetail.id, channelId))}
 	/>
-	<HubAddToolDialog
-		open={showAddTool}
-		agentName={selectedDetail.name}
-		followedSummary={selectedDetail.follows.map((p) => p.name).join(', ') || selectedDetail.name}
-		existingTools={selectedDetail.tools.map((tool) => tool.kind)}
-		onSubmit={async (input) => {
-			await actions.addTool(selectedDetail.id, input);
-			showAddTool = false;
-		}}
-		onClose={() => (showAddTool = false)}
-	/>
-	<HubAddChannelDialog
-		open={showAddChannel}
-		agentName={selectedDetail.name}
-		{availableChannels}
-		onSubmit={async (input) => {
-			await actions.addChannel(selectedDetail.id, input);
-			showAddChannel = false;
-		}}
-		onClose={() => (showAddChannel = false)}
-	/>
+	{#if addTool}
+		<HubAddToolDialog
+			open={showAddTool}
+			agentName={selectedDetail.name}
+			followedSummary={selectedDetail.follows.map((p) => p.name).join(', ') || selectedDetail.name}
+			existingTools={selectedDetail.tools.map((tool) => tool.kind)}
+			onSubmit={async (input) => {
+				await addTool(selectedDetail.id, input);
+				showAddTool = false;
+			}}
+			onClose={() => (showAddTool = false)}
+		/>
+	{/if}
+	{#if addChannel}
+		<HubAddChannelDialog
+			open={showAddChannel}
+			agentName={selectedDetail.name}
+			{availableChannels}
+			onSubmit={async (input) => {
+				await addChannel(selectedDetail.id, input);
+				showAddChannel = false;
+			}}
+			onClose={() => (showAddChannel = false)}
+		/>
+	{/if}
 {:else}
 	<hx-section class="hp-section" aria-label="Agents" data-harness-component="personal-agents-view">
 		<hx-div class="hp-section-head">
 			<hx-span class="hp-section-meta" role="status">{summary}</hx-span>
-			<hx-button
-				type="button"
-				class="hp-primary-btn"
-				aria-haspopup="dialog"
-				onclick={() => (showNew = true)}>Add agent</hx-button
-			>
+			{#if createAgent}
+				<hx-button
+					type="button"
+					class="hp-primary-btn"
+					aria-haspopup="dialog"
+					onclick={() => (showNew = true)}>Add agent</hx-button
+				>
+			{/if}
 		</hx-div>
 		<hx-ul class="hp-agent-grid" aria-label="Agents list">
 			{#each visible as agent (agent.id)}
@@ -103,13 +110,15 @@
 			{/each}
 		</hx-ul>
 	</hx-section>
-	<HubNewAgentDialog
-		open={showNew}
-		defaultArea={scope === 'work' ? 'work' : 'personal'}
-		onSubmit={async (input) => {
-			await actions.createAgent(input);
-			showNew = false;
-		}}
-		onClose={() => (showNew = false)}
-	/>
+	{#if createAgent}
+		<HubNewAgentDialog
+			open={showNew}
+			defaultArea={scope === 'work' ? 'work' : 'personal'}
+			onSubmit={async (input) => {
+				await createAgent(input);
+				showNew = false;
+			}}
+			onClose={() => (showNew = false)}
+		/>
+	{/if}
 {/if}

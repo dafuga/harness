@@ -98,13 +98,17 @@ export interface PersonalWorkspaceSnapshot {
 	messages?: PersonalChatMessage[];
 }
 
+/**
+ * What this surface can save. An optional action is left out where nothing stores its result, and
+ * the page then shows no control for it: a control never accepts input it would drop.
+ */
 export interface PersonalWorkspaceActions {
 	setScope: (scope: HubScope) => Promise<void>;
-	createAgent: (input: CreatePersonalAgentInput) => Promise<void>;
-	addTool: (agentId: string, input: AddAgentToolInput) => Promise<void>;
-	addChannel: (agentId: string, input: AddAgentChannelInput) => Promise<void>;
-	removeChannel: (agentId: string, channelId: string) => Promise<void>;
-	sendChat: (agentId: string, text: string) => Promise<void>;
+	createAgent?: (input: CreatePersonalAgentInput) => Promise<void>;
+	addTool?: (agentId: string, input: AddAgentToolInput) => Promise<void>;
+	addChannel?: (agentId: string, input: AddAgentChannelInput) => Promise<void>;
+	removeChannel?: (agentId: string, channelId: string) => Promise<void>;
+	sendChat?: (agentId: string, text: string) => Promise<void>;
 	editDraft: (id: string, revision: number, body: string) => Promise<void>;
 	sendDraft: (id: string, revision: number) => Promise<void>;
 	discardDraft: (id: string, revision: number) => Promise<void>;

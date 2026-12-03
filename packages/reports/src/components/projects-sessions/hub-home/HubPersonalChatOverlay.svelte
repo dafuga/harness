@@ -24,7 +24,8 @@
 		drafts: readonly HomeOutgoingDraft[];
 		chess?: PersonalWorkspaceChess | null;
 		messages?: readonly PersonalChatMessage[];
-		onSendMessage: (agentId: string, text: string) => Promise<void>;
+		/** Left out where nothing delivers a message; the chat then has no message box. */
+		onSendMessage?: (agentId: string, text: string) => Promise<void>;
 		onOpenDetail: (agentId: string) => void;
 		onClose: () => void;
 		draftActions: Pick<HomeOutgoingActions, 'send' | 'discard' | 'edit'>;
@@ -44,7 +45,7 @@
 	async function submit(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
 		const text = input.trim();
-		if (!text || sending) return;
+		if (!text || sending || !onSendMessage) return;
 		sending = true;
 		try {
 			await onSendMessage(agent.id, text);
@@ -110,20 +111,24 @@
 		{/each}
 
 		{#if !messages.length && !drafts.length && !(chess && chess.agentId === agent.id)}
-			<hx-p class="hp-chat-empty">No messages yet. Write below to talk with {agent.name}.</hx-p>
+			<hx-p class="hp-chat-empty">
+				No messages yet.{onSendMessage ? ` Write below to talk with ${agent.name}.` : ''}
+			</hx-p>
 		{/if}
 	</hx-div>
 
-	<hx-form class="hp-chat-compose" onsubmit={submit}>
-		<hx-input
-			type="text"
-			class="hp-chat-input"
-			placeholder={`Message ${agent.name}`}
-			aria-label={`Message ${agent.name}`}
-			bind:value={input}
-		/>
-		<hx-button type="submit" class="hp-chat-send" disabled={!input.trim() || sending}>
-			{sending ? 'Sending' : 'Send'}
-		</hx-button>
-	</hx-form>
+	{#if onSendMessage}
+		<hx-form class="hp-chat-compose" onsubmit={submit}>
+			<hx-input
+				type="text"
+				class="hp-chat-input"
+				placeholder={`Message ${agent.name}`}
+				aria-label={`Message ${agent.name}`}
+				bind:value={input}
+			/>
+			<hx-button type="submit" class="hp-chat-send" disabled={!input.trim() || sending}>
+				{sending ? 'Sending' : 'Send'}
+			</hx-button>
+		</hx-form>
+	{/if}
 </hx-aside>

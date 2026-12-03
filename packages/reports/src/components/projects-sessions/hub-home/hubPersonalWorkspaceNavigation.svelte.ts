@@ -5,11 +5,14 @@ import {
 } from '../../../lib/projects-sessions/hub-home/hubScope';
 import type { HubScope } from '../../../lib/projects-sessions/hub-home/hubScope.types';
 import type { HubPageId } from './hubPagesShell.types';
+import { routeAgentChat } from './hubPersonalChatRoute';
+import type { AgentChatRoutes } from './hubPersonalChatRoute.types';
 
 /** Keeps the chosen tab, scope, and overlays for one mounted Home workspace. */
 export function hubPersonalWorkspaceNavigation(
 	personalScope: () => HubScope | undefined,
-	setScope: (scope: HubScope) => Promise<void>
+	setScope: (scope: HubScope) => Promise<void>,
+	chatRoutes: () => Omit<AgentChatRoutes, 'stored'>
 ) {
 	const browserStorage = typeof localStorage !== 'undefined' ? localStorage : null;
 	const state = $state({
@@ -42,5 +45,13 @@ export function hubPersonalWorkspaceNavigation(
 		state.detailAgentId = agentId;
 	}
 
-	return { state, changeScope, navigate, openAgentDetail };
+	/** Opens the chat that reaches this agent; only a stored agent uses the stored chat. */
+	function openChat(agentId: string, trigger?: HTMLElement): void {
+		routeAgentChat(agentId, trigger, {
+			...chatRoutes(),
+			stored: (id) => (state.chatAgentId = id)
+		});
+	}
+
+	return { state, changeScope, navigate, openAgentDetail, openChat };
 }

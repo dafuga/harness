@@ -26,7 +26,11 @@ export async function openNativeVault(open?: () => Promise<void>): Promise<strin
 	}
 }
 
-/** Bridges HubPersonalWorkspace actions onto the native Mac/iPhone outgoing bridge. */
+/**
+ * Bridges HubPersonalWorkspace actions onto the native Mac/iPhone outgoing bridge. Agent, tool,
+ * channel and stored-chat actions are left out: nothing on the Mac stores them yet, so the page
+ * shows no control for them.
+ */
 export function nativePersonalActions(
 	outgoing: () => HomeOutgoingSource | undefined,
 	sync: () => void
@@ -36,11 +40,6 @@ export function nativePersonalActions(
 		async setScope(scope) {
 			writeStoredScope(storage, 'owner', scope);
 		},
-		async createAgent() {},
-		async addTool() {},
-		async addChannel() {},
-		async removeChannel() {},
-		async sendChat() {},
 		async editDraft(id, revision, body) {
 			const bridge = outgoing();
 			if (!bridge) return;

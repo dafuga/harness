@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T22:36:15.202Z","name":"ct7cts-live-agents-controls","goal":"With the personal workspace in its live state (no mock, no personal agents), the Agents page offers no control whose input it cannot save, and an agent card opens that agent's real chat","template":"bug-fix","templateLineage":["bug-fix"]}
