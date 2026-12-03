@@ -1,3 +1,4 @@
+// @harness-uid u_aer3gdg2g2
 /** One package's resolved access to a ready component. Empty import means package-local. */
 export interface WireCatalogUnit {
 	source: string;

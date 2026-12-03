@@ -1,0 +1,204 @@
+{
+	"schemaVersion": 1,
+	"id": "audit.development-tooling-wire-only-audit-wire-only",
+	"uid": "u_aer3gdg2g2",
+	"kind": "audit",
+	"title": "auditWireOnly",
+	"responsibility": "Checks a proposed wired Svelte part against its package catalog, rejecting unlisted dependencies, native markup and CSS beyond scoped layout.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/audit/development-tooling/wire-only/auditWireOnly.ts",
+			"src/audit/development-tooling/wire-only/auditWireOnly.types.ts",
+			"src/audit/development-tooling/wire-only/wireImports.ts",
+			"src/audit/development-tooling/wire-only/wireStyles.ts"
+		],
+		"symbols": [
+			"auditWireOnly",
+			"WireCatalogUnit",
+			"WireTarget",
+			"WireMarkupNode",
+			"WireReport",
+			"wireImports",
+			"dependencyLoads",
+			"wireStyles"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "auditWireOnly.target",
+				"type": "WireTarget",
+				"required": true,
+				"description": "The repository-relative target path, its Svelte source, and the ready entries its package can use. Each entry has a source path, an import alias or an empty alias for a local relative import, and an optional native atom tag."
+			},
+			{
+				"name": "wireImports.target",
+				"type": "WireTarget",
+				"required": true,
+				"description": "The target path and ready entries from which the exact allowed Svelte import specifiers are derived."
+			},
+			{
+				"name": "wireImports.script",
+				"type": "AST.Script | null",
+				"required": true,
+				"description": "The parsed module or instance script. A missing script has no bindings or dependency findings."
+			},
+			{
+				"name": "dependencyLoads.node",
+				"type": "unknown",
+				"required": true,
+				"description": "A parsed Svelte or JavaScript syntax subtree. Non-object values have no loads. The scan skips source locations and parent metadata."
+			},
+			{
+				"name": "wireStyles.sheet",
+				"type": "AST.CSS.StyleSheet | null",
+				"required": true,
+				"description": "The parsed Svelte stylesheet, or null when the part has no styles."
+			}
+		],
+		"outputs": [
+			{
+				"name": "auditWireOnly",
+				"type": "AuditFinding[]",
+				"description": "Findings name the wired target and its rejected import, atom, native element, component or style. Malformed source yields one wire-syntax finding. An allowed composition yields an empty array."
+			},
+			{
+				"name": "wireImports",
+				"type": "{ names: Set<string>; rejected: string[] }",
+				"description": "Static default bindings for catalog components and the rejected imports, re-exports or alternate dependency loads found in the script."
+			},
+			{
+				"name": "dependencyLoads",
+				"type": "string[]",
+				"description": "Syntax labels for dynamic imports, require references, import metadata and TypeScript import assignments discovered in the subtree."
+			},
+			{
+				"name": "wireStyles",
+				"type": "string[]",
+				"description": "Rejected CSS properties, at-rules, or selectors. Local layout declarations can use structural values and shared CSS tokens."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "auditWireOnly",
+				"inputs": [
+					{
+						"name": "auditWireOnly.target",
+						"type": "WireTarget",
+						"required": true,
+						"description": "The repository-relative target path, its Svelte source, and the ready entries its package can use. Each entry has a source path, an import alias or an empty alias for a local relative import, and an optional native atom tag."
+					}
+				],
+				"outputs": [
+					{
+						"name": "auditWireOnly",
+						"type": "AuditFinding[]",
+						"description": "Findings name the wired target and its rejected import, atom, native element, component or style. Malformed source yields one wire-syntax finding. An allowed composition yields an empty array."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "wireImports",
+				"inputs": [
+					{
+						"name": "wireImports.target",
+						"type": "WireTarget",
+						"required": true,
+						"description": "The target path and ready entries from which the exact allowed Svelte import specifiers are derived."
+					},
+					{
+						"name": "wireImports.script",
+						"type": "AST.Script | null",
+						"required": true,
+						"description": "The parsed module or instance script. A missing script has no bindings or dependency findings."
+					}
+				],
+				"outputs": [
+					{
+						"name": "wireImports",
+						"type": "{ names: Set<string>; rejected: string[] }",
+						"description": "Static default bindings for catalog components and the rejected imports, re-exports or alternate dependency loads found in the script."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "dependencyLoads",
+				"inputs": [
+					{
+						"name": "dependencyLoads.node",
+						"type": "unknown",
+						"required": true,
+						"description": "A parsed Svelte or JavaScript syntax subtree. Non-object values have no loads. The scan skips source locations and parent metadata."
+					}
+				],
+				"outputs": [
+					{
+						"name": "dependencyLoads",
+						"type": "string[]",
+						"description": "Syntax labels for dynamic imports, require references, import metadata and TypeScript import assignments discovered in the subtree."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "wireStyles",
+				"inputs": [
+					{
+						"name": "wireStyles.sheet",
+						"type": "AST.CSS.StyleSheet | null",
+						"required": true,
+						"description": "The parsed Svelte stylesheet, or null when the part has no styles."
+					}
+				],
+				"outputs": [
+					{
+						"name": "wireStyles",
+						"type": "string[]",
+						"description": "Rejected CSS properties, at-rules, or selectors. Local layout declarations can use structural values and shared CSS tokens."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "audit.types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "template.development-tooling-atomic-syntax",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/audit/development-tooling/wire-only/auditWireOnly.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/audit/development-tooling/wire-only/auditWireOnly.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

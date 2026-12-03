@@ -1,3 +1,4 @@
+// @harness-uid u_aer3gdg2g2
 import type { AST } from 'svelte/compiler';
 
 const layoutProperty =

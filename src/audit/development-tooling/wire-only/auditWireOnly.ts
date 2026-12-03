@@ -1,3 +1,4 @@
+// @harness-uid u_aer3gdg2g2
 import { posix } from 'node:path';
 import {
 	atomicSyntax,
