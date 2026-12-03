@@ -1,0 +1,43 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f92cc03ecc718e6010da2830461a4f3c9df1825507da7cd3d3a6bdfe803f5c0e/tmp/harness-snapshot-K4IYSB/source
+
+ ❯ test/design-references.test.ts (5 tests | 1 failed) 31270ms
+   ✓ harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first  5611ms
+   ✓ harness design page starts at the asked model and climbs when a drawn artboard fails a check  5625ms
+   ✓ harness design page climbs when a region of the drawing differs from its reference  6509ms
+   × harness design page climbs when text runs out of its box 4683ms
+     → expected [ 'desktop sonnet passed', …(1) ] to deeply equal [ 'desktop sonnet passed', …(2) ]
+   ✓ harness design page refuses a wrong reference or model before any model call  8839ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/design-references.test.ts > harness design page climbs when text runs out of its box
+AssertionError: expected [ 'desktop sonnet passed', …(1) ] to deeply equal [ 'desktop sonnet passed', …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "desktop sonnet passed",[22m
+[32m-   "phone sonnet check failed",[39m
+[32m-   "phone opus passed",[39m
+[31m+   "phone sonnet passed",[39m
+[2m  ][22m
+
+ ❯ test/design-references.test.ts:115:26
+    113|   withTempRepo(async ({ root }) => {
+    114|    const { result } = await draw(root, ['--model', 'sonnet'], 'SpillPa…
+    115|    expect(tried(result)).toEqual([
+       |                          ^
+    116|     'desktop sonnet passed',
+    117|     'phone sonnet check failed',
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  01:27:58
+   Duration  37.34s (transform 179ms, setup 242ms, collect 36ms, tests 31.27s, environment 0ms, prepare 54ms)
+
