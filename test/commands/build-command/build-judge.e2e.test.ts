@@ -134,7 +134,7 @@ describe('the phone facts of a build, read from the approved phone artboard', ()
 		const plan = await planLookArtboard(workspace.root);
 		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
 		const fixed = fixedRows();
-		const phone = (named(fixed, 'HubListDetailPage') as BuildRows['parts'][number]).phone!;
+		const phone = (named(fixed, plan.name) as unknown as BuildRows['parts'][number]).phone!;
 		expect(phone).toMatchObject({ width: 390, height: 844 });
 		expect(phone.rows.map(({ id, kind, role, value }) => [id, role ?? kind, value])).toEqual([
 			['p1', 'text', 'Done'],
