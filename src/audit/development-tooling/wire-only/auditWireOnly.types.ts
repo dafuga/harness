@@ -10,3 +10,11 @@ export interface WireTarget {
 	source: string;
 	catalog: readonly WireCatalogUnit[];
 }
+
+export interface WireMarkupNode {
+	type: string;
+	name?: unknown;
+	attributes?: unknown;
+}
+
+export type WireReport = (rule: string, message: string) => void;
