@@ -97,27 +97,21 @@ measures the real figure. Together they give about 16 honest slots against 12 ov
 Level 2 gains little because a page's waves are a chain. The measured 36 part page ran waves of
 18, 8, 4, 4, 1 and 1: six steps that cannot overlap, however many computers help.
 
-### Level 1: each page step is a tracker task
+### Level 1: each page step is placed by the tracker
 
 Pull, not push. Nothing reaches into another computer over SSH. The tracker already syncs every
 computer and starts new work with the cheapest model that can do it on the most available
 computer. Each page step rides on that.
 
-1. A page is one tracker item with three step tasks under it: design, plan, build. A later
-   update to the page is a new set of steps under the same item.
-2. Each step task names one existing command and its inputs. Auto-launch places it; the session
-   runs the command unchanged, posts its picture sheet and figures, and stops.
-3. A step is released only when Daniel approved the step before it (see
-   [the rule](#rule-for-tasks-harness-starts)).
-4. The session pushes what the next step needs, because the next step may run elsewhere.
-5. A step whose computer dies is launched again by the tracker. A build resumes with
+1. A page is one build task. Its steps are design, plan and build; a later update to the page
+   is a new build task.
+2. Each step runs one existing command, unchanged, on the computer placement picks. Design is
+   called by the starting session; plan and build are tracker jobs with no session (see
+   [typed tasks](#one-pipeline-typed-tasks)).
+3. A step starts only when Daniel approved the step before it on its Needs-you card.
+4. Each step pushes what the next one needs, because the next one may run elsewhere.
+5. A step whose computer dies is started again by the tracker. A build resumes with
    `harness build continue` from its pushed branch.
-
-| Step   | Command the task runs                       | Session pushes                                  | Approval before the next step |
-| ------ | ------------------------------------------- | ----------------------------------------------- | ----------------------------- |
-| Design | `harness design page`, then `design attach` | The design branch                               | Daniel approves the design    |
-| Plan   | `harness plan page`                         | A branch holding the committed plan run folder  | Daniel approves the plan      |
-| Build  | `harness build page` or `build continue`    | The `build/<item>` branch and the built commits | Daniel reviews the built page |
 
 | Artifact          | How it moves                                                    | Gap found on 3 December                      |
 | ----------------- | --------------------------------------------------------------- | -------------------------------------------- |
@@ -195,8 +189,8 @@ tracker when it is online and is never required.
 
 Model cost per part does not change: about USD 0.015 to 0.03 a part, USD 0.2 to 1.1 a page.
 Spreading removes waste: calls that time out and climb to Sonnet or Opus, and blocked pages that
-are run again. Each step adds one short session that runs a single command; on the cheapest
-model that is cents. The pilot's Mac legs run this way and give the real figure.
+are run again. A build adds two short sessions, one to start it and one to finish it, each on the cheapest
+model that fits; plan and build run as jobs with no session of their own.
 
 ## Part 2: the cheapest model wires modules
 
@@ -289,75 +283,92 @@ part, climbs, and lines of new code. The test: the same plan commit and judge, b
 writing and three times wiring, on an idle computer. Wiring is kept if it passes at least as
 often and costs less.
 
-## One pipeline for everything
+## One pipeline: typed tasks
 
-Everything Harness runs enters the same way: Daniel's ask becomes a tracker task, the task syncs
-to every computer, and auto-launch starts it on the most available computer with the cheapest
-model that can do it. Only work that builds something new or changes code then goes through
-design, plan and build, with his approval at each step.
+Daniel's final design of 3 December, 16:37 UTC. It replaces the earlier pipeline and coordinate
+sections of this plan. Nothing here is built until he approves it.
 
-| Kind of work                 | Today                                                             | In the one pipeline                                       |
-| ---------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
-| Task                         | Launches if it is a task with a project                           | Unchanged                                                 |
-| Reminder                     | The hub sends a notice only; a reminder can never start a session | A due reminder that carries work creates a normal task    |
-| Repeating work               | A shell job on the hub only, in a table that does not sync        | Each run is a normal task, placed like any other          |
-| Lookup, no project           | Skips placement; runs only in the Mac operations folder           | A general workspace on every computer; placed normally    |
-| Lookup that reads a web page | Guessed as computer use: primary Mac only, on Terra               | A read-only lookup type: any computer, cheapest model     |
-| Project code change          | Launches straight into coding; stages are labels and gate nothing | Design, plan and build step tasks, each held for approval |
+```mermaid
+flowchart TD
+    A[Daniel asks in Chief of Staff or Hub chat] --> B[That session classifies the request<br/>and starts ONE task with a type]
+    B --> C{Harness: cheapest model for the type,<br/>computer with room.<br/>A model Daniel names wins}
+    C -->|reminder| R[No model: notice at its time]
+    C -->|research| S[One cheap session] --> SR[Result to Daniel]
+    C -->|computer-use| U[One cheap session<br/>on the primary Mac] --> SR
+    C -->|build| D[Starting session fills in pages, screenshots,<br/>style and goal, calls harness design page, and ends]
+    D --> N1[Needs-you card: Review designs]
+    N1 -->|Ask for changes| D2[harness design page --change] --> N1
+    N1 -->|Approve| P[Tracker job, no session:<br/>harness plan page]
+    P --> N2[Needs-you card: Review plan]
+    N2 -->|Ask for changes| N1
+    N2 -->|Approve| Q[Tracker job, no session:<br/>harness build page]
+    Q --> F[Finish session, cheapest model:<br/>place the code, test, open the PR, report]
+    F --> SR
+```
 
-Gaps and fixes, all in the tracker (read on 3 December):
+| Type         | Session                                   | Model                                                         | Ends with                   |
+| ------------ | ----------------------------------------- | ------------------------------------------------------------- | --------------------------- |
+| reminder     | None                                      | None                                                          | A notice at its time        |
+| research     | One                                       | Cheapest that fits                                            | The answer to Daniel        |
+| computer-use | One, on the primary Mac                   | Cheapest that can operate a screen                            | The result to Daniel        |
+| build        | A starting session, then a finish session | Cheapest that fits each; the commands choose their own inside | A pull request and a report |
 
-| Gap                                                           | Fix                                                                                                |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Only items of kind task can launch                            | Keep one launchable kind; reminders, repeats, plans and goals create tasks when due                |
-| A reminder only notifies                                      | A reminder may hold a task to create when it fires; a plain reminder still only notifies           |
-| Repeating jobs run on the hub outside launch and sync         | The repeat creates a synced task each time; the hub shell job remains for hub chores               |
-| No project means no placement                                 | Map a general workspace on each computer so placement can choose among them                        |
-| Only module jobs start on Haiku; simple work starts on Sonnet | Lookups and simple tasks start on the cheapest model and climb on failure                          |
-| Web lookups are pinned to the primary Mac                     | Split reading a page from operating a browser; only the second stays on the primary                |
-| Stages do not gate launches                                   | The step tasks of [coordinate](#coordinate-a-task-chain-not-a-new-kind-of-session) carry the gates |
+Other types are added the same way when a kind of work needs its own model or computer rule.
 
-Limits that stay: work that operates Daniel's signed-in browser stays on the primary Mac, deploy
-and computer-use tasks never climb models by themselves, and items owned by Daniel or held for a
-decision do not launch. One shared Claude subscription caps everything; a quota stop holds tasks
-rather than failing them.
+**Build, step by step.** No model session waits anywhere in the chain.
 
-Proof for this part of phase 2: one task, one reminder with work, one repeating task, one lookup
-and one page change, each entered once and each started without help on a computer chosen by
-placement, with the model and computer recorded on the item.
+| Step   | Started by                 | Runs                                    | Pushes                             | Then                      |
+| ------ | -------------------------- | --------------------------------------- | ---------------------------------- | ------------------------- |
+| Design | The starting session       | `harness design page` with its inputs   | The design branch                  | Card: Review designs      |
+| Plan   | Approve on the design card | A tracker job runs `harness plan page`  | A branch with the plan run folder  | Card: Review plan         |
+| Build  | Approve on the plan card   | A tracker job runs `harness build page` | The build branch and built commits | The finish session starts |
+| Finish | The build ending           | One cheap session                       | The pull request                   | Report to Daniel          |
 
-## Coordinate: a task chain, not a new kind of session
+"Ask for changes" goes back one step: on the design card it runs `harness design page --change`
+with his words; on the plan card it returns to the design. A blocked build goes to the finish
+session with its receipt, which reports what is missing instead of opening a pull request.
 
-Recommendation: no new session type. A plain task is not enough either, because a page is three
-steps with an approval between each. The answer is a small command that only creates tracker
-items.
+**Across computers.** Each session and each tracker job is placed by the same launch placement:
+the computer with room, by threads and memory. A job needs what a session needs on that
+computer: the project folder, a provider sign-in (the pilot's first Mac legs failed without one)
+and a matching render fingerprint. Each step pushes its output because the next step may run
+elsewhere.
 
-- `tracker coordinate "<request>"` creates the page item and its three step tasks, each held
-  until the step before it is approved. It runs no model and waits for nothing.
-- State lives in the tracker, so no session sits idle through Daniel's review, and any computer
-  can take the next step.
-- Approval of a step releases the next one. Design already has this gate (the design review);
-  plan and build get the same review with their picture sheet.
-- A request that covers several pages or is unclear needs judgment once: a short planning session
-  splits it into page items, shows Daniel the list, and ends. It does not drive the steps.
+| Piece                                           | State on 3 December                                                |
+| ----------------------------------------------- | ------------------------------------------------------------------ |
+| Task type and a type-to-model table             | Exists, but the type is guessed from the title                     |
+| A model Daniel names overrides                  | Exists                                                             |
+| Reminders without a model                       | Exist: the hub sends the notice                                    |
+| Approval decisions and Needs-you cards          | Exist; the design review already uses them                         |
+| Placement by threads and memory                 | Exists for sessions with a project                                 |
+| `--type` set by the session Daniel talks to     | Missing                                                            |
+| Build type calls design by itself               | Missing                                                            |
+| Approval starts the next command, with no model | Missing; tracker jobs are shell commands on the hub only today     |
+| Finish session                                  | Missing                                                            |
+| Research without a project                      | Gap: skips placement, runs only in the Mac operations folder       |
+| Cheapest model for research                     | Gap: only module jobs start on Haiku; simple work starts on Sonnet |
+| Reading a web page                              | Gap: guessed as computer-use, so pinned to the primary Mac         |
+| Stages                                          | Gap: labels only; they gate nothing                                |
 
-A long-lived coordinating session was considered and not chosen: it would hold context and spend
-money while waiting for approvals, and it would tie a page to one computer.
+All of this is tracker work. The design, plan and build command code is not edited.
+
+Proof for phase 2: one reminder, one research task, one computer-use task and one build, each
+started once by the chat session with its type. The build passes both cards without any session
+open in between, one "Ask for changes" goes back a step, and the model and computer of every
+step are recorded on the item.
+
+**No coordinate session.** Daniel asked whether a new coordinating session or command is needed.
+It is not: the typed task and the two cards carry the whole chain, and a session that waited for
+approvals would hold context and spend money while idle.
 
 ## Rule for tasks Harness starts
 
 Wording for `AGENTS.md` and the launch brief, installed in phase 2:
 
-> When a task Harness starts needs code changes, prefer the Harness commands: `design`, then
-> `plan`, then `build`. Take each step in turn. Daniel approves the design before the plan
-> starts, and the plan before the build starts. Say so when a change cannot go through them
-> (no screen, or a bug loop with its failing test first) and why.
-
-| Gate          | What Daniel sees                       | Released by                     |
-| ------------- | -------------------------------------- | ------------------------------- |
-| Design → plan | The design review with artboards       | His approval on the design item |
-| Plan → build  | The plan picture sheet and part list   | His approval on the plan task   |
-| Build → done  | The build picture sheet, cost and time | His review on the build task    |
+> When a task Harness starts needs code changes, give it the build type. It goes through
+> `design`, then `plan`, then `build`. Daniel approves the design before the plan starts, and
+> the plan before the build starts. Say so when a change cannot go through them (no screen, or
+> a bug loop with its failing test first) and why.
 
 ## Mock mode first
 
@@ -374,14 +385,14 @@ One real page costs USD 0.2 to 1.1 and 15 to 30 minutes, so rehearsal comes firs
 
 ## Rollout
 
-| Phase | Work                                                                                                                                                                                             | Proof                                                                                                                      | Rough cost and time                  |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 0     | **Pilot, no code.** Build one planned page on all three computers                                                                                                                                | Tester verdicts, minutes a part and fingerprints per computer                                                              | USD 1 to 3; half a day               |
-| 1     | Resource database lock fix; requests to the command owners for host slots and limits                                                                                                             | Seven Hub pages on the NUC alone: no lock errors; time-limit stops counted                                                 | 1 to 2 days                          |
-| 2     | One pipeline (reminders, repeats and lookups create placed tasks); pull: step tasks on auto-launch, `tracker coordinate`, approval gates, the task rule, placement footprints, fingerprint check | Seven pages across three computers through all three steps; one computer stopped mid-build and its page finishes elsewhere | 2 to 3 days; USD 5 to 10 a proof run |
-| 3     | Module catalog version 0 and the wire audit; requests for matching and wire briefs                                                                                                               | Two pages, three runs each way: pass rate, USD and minutes a part                                                          | 3 to 4 days; about USD 10            |
-| 4     | Parts across computers (a request to the build's owners)                                                                                                                                         | One 36 part page under 15 minutes                                                                                          | Only if phase 2 data asks for it     |
-| 5     | Full catalog from the module system; local model trial                                                                                                                                           | Share of parts wired per page; trial thresholds above                                                                      | After `cej0t1` and #738 land         |
+| Phase | Work                                                                                                                                                                                                                        | Proof                                                                                                                                                                                        | Rough cost and time                  |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 0     | **Pilot, no code.** Build one planned page on all three computers                                                                                                                                                           | Tester verdicts, minutes a part and fingerprints per computer                                                                                                                                | USD 1 to 3; half a day               |
+| 1     | Resource database lock fix; requests to the command owners for host slots and limits                                                                                                                                        | Seven Hub pages on the NUC alone: no lock errors; time-limit stops counted                                                                                                                   | 1 to 2 days                          |
+| 2     | Typed tasks: `--type` at intake, cheapest model per type, build type calls design, approval cards start plan and build as tracker jobs, finish session, the task rule, placement footprints, fingerprint and sign-in checks | One reminder, one research, one computer-use and one build task end to end; the build passes both cards with no session open; one computer stopped mid-build and the page finishes elsewhere | 2 to 3 days; USD 5 to 10 a proof run |
+| 3     | Module catalog version 0 and the wire audit; requests for matching and wire briefs                                                                                                                                          | Two pages, three runs each way: pass rate, USD and minutes a part                                                                                                                            | 3 to 4 days; about USD 10            |
+| 4     | Parts across computers (a request to the build's owners)                                                                                                                                                                    | One 36 part page under 15 minutes                                                                                                                                                            | Only if phase 2 data asks for it     |
+| 5     | Full catalog from the module system; local model trial                                                                                                                                                                      | Share of parts wired per page; trial thresholds above                                                                                                                                        | After `cej0t1` and #738 land         |
 
 Phases 1 and 3 run side by side. Times are session days and are estimates; the pilot replaces
 them with measurements.
@@ -407,6 +418,9 @@ Daniel, 3 December 2026, on `3ftqh5`:
 4. Pull, not push: steps are tracker tasks on auto-launch. No SSH dispatcher.
 5. The design, plan and build command code is not edited by this work.
 6. Tasks that need code prefer design, plan, build, with his approval at each step.
+
+7. One pipeline of typed tasks (reminder, research, computer-use, build), as drawn above; no
+   code until he approves this section.
 
 Phase items: `eqq0m0` (1), `32ykkk` (2), `2qw7q8` (3), `fh1hpw` (4), `rrvjaz` (5).
 
