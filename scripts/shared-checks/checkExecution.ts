@@ -122,6 +122,7 @@ function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: nu
 		mode: plan.mode,
 		base: candidate.base,
 		testedCommit: candidate.commit,
+		workerPid: process.pid,
 		workerRssBytes: process.memoryUsage().rss,
 		tree: candidate.tree,
 		checks,
