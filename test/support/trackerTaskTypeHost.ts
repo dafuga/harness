@@ -3,6 +3,14 @@ import { join } from 'node:path';
 import { expect } from 'vitest';
 import type { TrackerTaskTypeHost as Host } from '../services/projects-sessions/tracker-task-type-launch.test.types';
 import { quotaHost, quotaNode } from './trackerQuotaPauseFixture';
+import {
+	call,
+	exchangeFleetReport,
+	fleet,
+	fleetReport,
+	hubNode,
+	peerNode
+} from './trackerFleetFixture';
 import { withTempDir } from './temporary';
 
 export const start = Date.parse('2026-11-28T20:00:00Z');
@@ -58,4 +66,42 @@ export async function fail(host: Host, itemId: string) {
 		{ type: 'monitor', session: 'exited', exitCode: 1 }
 	);
 	host.endSessions();
+}
+
+export async function verifyResearchPlacement() {
+	const nodes = fleet({
+		planLaunch: (fields) => ({
+			...fields,
+			computer: fields.computer ?? hubNode,
+			launch_target: fields.computer ?? hubNode
+		})
+	});
+	try {
+		await nodes.tick();
+		const available = fleetReport(nodes, peerNode, []);
+		// The peer has no project checkout, but its launcher has an isolated workspace.
+		const capacity = { ...available.runner.capacity, generalWorkspace: true };
+		await exchangeFleetReport(nodes, {
+			...available,
+			runner: { ...available.runner, capacity }
+		});
+		const place = async (title: string, type: string) => {
+			const added = await call(nodes.hub, ['add', title]);
+			const { id } = added.data;
+			expect((await call(nodes.hub, ['start', id, '--type', type])).status).toBe(200);
+			return (await call(nodes.hub, ['update', id, '--auto', '--computer', 'auto'])).data;
+		};
+		expect(
+			await place('Open Chrome to summarize the synthetic web page', 'research')
+		).toMatchObject({
+			computer: peerNode,
+			project: null,
+			repo: null
+		});
+		expect(await place('Check the synthetic workspace', 'computer-use')).toMatchObject({
+			computer: hubNode
+		});
+	} finally {
+		nodes.close();
+	}
 }

@@ -40,8 +40,8 @@ test('refuses to run in place when git cannot create the worktree', () =>
 
 test('gives general research an isolated Docker workspace with its own Git directory', () =>
 	withTempDir('hnt-research-', async (root) => {
-		const { launcher, input, source, state } = inPlaceLaunch(root);
-		const { repo: _repo, ...request } = input;
+		const { launcher, input, state } = inPlaceLaunch(root);
+		const { repo: source, ...request } = input;
 		const research = {
 			...request,
 			backend: 'docker' as const,

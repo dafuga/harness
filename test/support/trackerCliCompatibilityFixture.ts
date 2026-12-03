@@ -8,7 +8,10 @@ import { TrackerNativeRuntimeService } from '../../src/services/projects-session
 import { TrackerSupervisorService } from '../../src/services/projects-sessions/TrackerSupervisorService';
 import { fixturePolicy, primary } from './trackerDispatcherFixture';
 import { createTempDirectory } from './temporary';
-import { ladderFrom, parseTrackerModelSpec } from '../../src/utils/agents-providers/parseTrackerModelSpec';
+import {
+	ladderFrom,
+	parseTrackerModelSpec
+} from '../../src/utils/agents-providers/parseTrackerModelSpec';
 import { TrackerCommand } from '../../src/commands/projects-sessions/TrackerCommand';
 
 export const fixtureTime = '2026-11-21T12:00:00.000Z';
@@ -172,4 +175,43 @@ function observeCommand() {
 			err: error.mock.calls.map(([line]) => String(line)).join('\n')
 		};
 	};
+}
+
+export async function verifyTypedTrackerStart(run: ReturnType<typeof observeCommand>) {
+	vi.stubEnv('TRACKER_RUN_ID', '42');
+	const started = await run('start', 'taskfi', '--type', 'build', '--model', 'sol:high', '--json');
+	expect(started.code).toBe(0);
+	const typedStart = {
+		id: fixtureItem,
+		status: 'in_progress',
+		task_type: 'build',
+		task_type_inferred: false,
+		model: 'sol:high'
+	};
+	expect(JSON.parse(started.out)).toMatchObject(typedStart);
+	expect(JSON.parse(String((vi.mocked(fetch).mock.lastCall?.[1] as RequestInit).body))).toEqual({
+		session_run: '42',
+		task_type: 'build',
+		model: 'sol:high'
+	});
+	expect((await run('start', 'taskfi', '--type', 'poetry')).code).toBe(1);
+	expect(JSON.parse((await run('start', 'taskfi', '--json')).out)).toMatchObject(typedStart);
+}
+
+export async function verifyTypedTrackerReminder(
+	run: ReturnType<typeof observeCommand>,
+	at: string
+) {
+	const draft = await run('add', 'Synthetic reminder', '--due', at, '--json');
+	const { id } = JSON.parse(draft.out);
+	const reminder = await run('start', id, '--type', 'reminder', '--json');
+	expect(reminder.code).toBe(0);
+	expect(JSON.parse(reminder.out)).toMatchObject({
+		kind: 'reminder',
+		task_type: 'reminder',
+		task_type_inferred: false,
+		remind_at: new Date(at).toISOString(),
+		auto: null
+	});
+	expect((await run('launch', id)).err).toContain('reminders cannot launch');
 }
