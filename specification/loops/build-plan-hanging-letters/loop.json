@@ -2,7 +2,7 @@
 	"name": "build-plan-hanging-letters",
 	"goal": "Letters hanging outside a tight line box are cut with their element",
 	"createdAt": "2026-12-03T08:54:21.030Z",
-	"updatedAt": "2026-12-03T09:01:42.404Z",
+	"updatedAt": "2026-12-03T09:31:29.272Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T09:31:29.272Z",
+			"evidence": "siblings-287f2b33-df65-468e-b7b1-f8c2192b10e8.json"
 		},
 		{
 			"id": "verify",
