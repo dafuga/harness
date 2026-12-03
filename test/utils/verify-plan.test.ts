@@ -107,6 +107,42 @@ test('a test file that needs its own command gets it, and every other file keeps
 	expect(verifyConfigSchema.safeParse(invalid).success).toBe(false);
 });
 
+test('a scenario can configure its test file without scheduling a second invocation', () => {
+	const scenario = scenarioManifestSchema.parse({
+		schemaVersion: 1,
+		id: 'picker',
+		title: 'Provider picker',
+		kind: 'headless',
+		units: ['reports.component.picker'],
+		states: [{ id: 'default', title: 'Default', coverage: 'required' }],
+		viewports: [],
+		evidence: [],
+		tests: [
+			{
+				id: 'preview',
+				kind: 'e2e',
+				runner: 'playwright',
+				cwd: 'packages/reports',
+				target: 'tests/e2e/provider-picker.spec.ts',
+				command: 'bun x playwright test --config picker.config.ts {target}',
+				timeoutMs: 900_000
+			}
+		]
+	});
+	const result = verifyPlan({
+		selectedTests: [picker],
+		scenarios: [scenario],
+		config: defaultVerifyConfig,
+		unitsConfig
+	});
+	expect(result).toHaveLength(1);
+	expect(result[0]).toMatchObject({
+		id: 'picker:preview',
+		command: 'bun x playwright test --config picker.config.ts tests/e2e/provider-picker.spec.ts',
+		timeoutMs: 900_000
+	});
+});
+
 test('old configs without profiles remain valid and default to an empty profile map', () => {
 	const config = verifyConfigSchema.parse({
 		schemaVersion: 1,
