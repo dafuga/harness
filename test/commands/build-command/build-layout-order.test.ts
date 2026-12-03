@@ -4,17 +4,26 @@ import {
 	withLayoutParts
 } from '../../../src/commands/development-tooling/build-command/buildLayoutPlan';
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import type { ExistingVerdict } from '../../../src/commands/development-tooling/build-command/buildLayout.types';
 import type { BuildPart } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import { builtBefore, layoutFiles, layoutPlanFixture, layoutRow } from './buildLayoutFixture';
 import { fakePorts, receiptFixture } from './buildTaskFixture';
 
-type Judged = { passed: boolean; detail: string };
-const seen = { passed: true, detail: '3 rows seen' };
+const seen: ExistingVerdict = { passed: true, detail: '3 rows seen' };
 
-/** A build of the layout plan on fake effects: `exists` is the tree, `existing` the tester's verdict. */
-async function built(exists = builtBefore, existing: Judged = seen, plan = layoutPlanFixture()) {
+/**
+ * A build of the layout plan on fake effects: `exists` is the tree, `existing` the tester's
+ * verdict on a component that is there, `parts` the value of `--parts`.
+ */
+async function built({
+	exists = builtBefore,
+	existing = seen,
+	plan = layoutPlanFixture(),
+	parts = undefined as string | undefined
+} = {}) {
 	const fake = fakePorts();
 	const judged: string[] = [];
+	const gated: (string[] | undefined)[] = [];
 	const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tested' };
 	const names = judgedPlan(plan)
 		.shared.concat(plan.main)
@@ -22,16 +31,17 @@ async function built(exists = builtBefore, existing: Judged = seen, plan = layou
 	const rows = { parts: names.map((part) => ({ part, rows: [] })), page: [] };
 	const ports = {
 		...fake.ports,
-		judge: async () => fixed,
+		// The gates weigh the parts the build names to its judge.
+		judge: async (_: unknown, scope?: { parts?: string[] }) => (gated.push(scope?.parts), fixed),
 		// The fixed rows name every part; a part's file is whatever was landed or was there.
 		source: async (path: string) => (path === fixed.rows ? JSON.stringify(rows) : '<p>part</p>'),
 		judgeExisting: async (_: unknown, part: BuildPart) => (judged.push(part.target), existing)
 	};
-	const receipt = receiptFixture(plan, { exists });
+	const receipt = receiptFixture(plan, { exists, ...(parts ? { parts } : {}) });
 	const result = await runTaskBuild(receipt, plan, ports, async () => undefined);
 	const part = (name: string) => result.taskBuild!.parts.find((row) => row.name === name)!;
 	const calls = fake.calls.map((call) => call.split(' ').slice(0, 3).join(' '));
-	return { result, part, calls, judged };
+	return { result, part, calls, judged, gated };
 }
 const worked = (calls: string[]) => calls.filter((call) => /^(work|land|register)/.test(call));
 
@@ -61,7 +71,9 @@ describe('shared layout parts in a build', () => {
 		expect(page.uses).toEqual(expect.arrayContaining(['Top bar', 'Dialog frame', 'Page header']));
 		expect(page.uses).not.toContain('Sidebar');
 	});
+});
 
+describe('a build of a plan with layout parts', () => {
 	test('a new layout part is built once, first; one that is there is judged, not built', async () => {
 		const { calls, part, judged, result } = await built();
 		expect(worked(calls).slice(0, 4)).toEqual([
@@ -94,7 +106,7 @@ describe('a layout part the build may not make', () => {
 	const none = () => false;
 
 	test("one an earlier page has, not yet built here, stops as that page's to build first", async () => {
-		const { calls, part, result, judged } = await built(none);
+		const { calls, part, result, judged } = await built({ exists: none });
 		const first = (id: string) =>
 			`The plan uses the shared ${id === 'Sidebar' ? 'Sidebar' : 'Page header'} layout of HubHomePage (HubHomePage/${id}), but ${layoutFiles}/${id}.svelte is not in this checkout: build HubHomePage layout first (harness build page HubHomePage). This build makes no second copy of it.`;
 		for (const [name, id] of [
@@ -115,9 +127,8 @@ describe('a layout part the build may not make', () => {
 	test('an existing one that differs from the design is its own outcome, never retried', async () => {
 		const differs =
 			'layout-TopBar.png [picture] expected: background rgb(250,252,254) (white) behind the content, as the design crop draws it; seen: background rgb(117,82,0) (dark brown)';
-		const { result, part, calls, judged } = await built(builtBefore, {
-			passed: false,
-			detail: differs
+		const { result, part, calls, judged } = await built({
+			existing: { passed: false, detail: differs }
 		});
 		expect(part('Top bar').stages).toMatchObject([
 			{
@@ -130,10 +141,35 @@ describe('a layout part the build may not make', () => {
 		expect(part('HubListsPage').stages).toEqual([]);
 		expect(result.status).toBe('build-blocked');
 	});
+});
+
+describe('a build of selected layout parts', () => {
+	const none = () => false;
+
+	test('layout parts are selected by their plan names, gated alone, and a missing one still stops', async () => {
+		const run = await built({ exists: none, parts: 'Sidebar, Top bar' });
+		expect(run.result.taskBuild!.selected).toEqual(['Sidebar', 'Top bar']);
+		// The gates weigh the two selected parts and what they use: nothing else of the page.
+		expect(run.gated).toEqual([['Sidebar', 'Top bar']]);
+		expect(run.part('Sidebar').stages).toMatchObject([
+			{
+				...{ stage: 'contracts', result: 'fail', cause: 'contract', costUsd: 0 },
+				detail: `The plan uses the shared Sidebar layout of HubHomePage (HubHomePage/Sidebar), but ${layoutFiles}/Sidebar.svelte is not in this checkout: build HubHomePage layout first (harness build page HubHomePage). This build makes no second copy of it.`
+			}
+		]);
+		expect(run.part('Top bar').stages[0].detail).toBe(
+			`The plan uses the shared Top bar layout an earlier page built, but ${layoutFiles}/HubTopBar.svelte is not in this checkout: build the page that shows it first, or plan this page again (harness plan page). This build makes no second copy of it.`
+		);
+		// Nothing was registered, worked or judged; the parts outside the selection were not started.
+		expect(worked(run.calls)).toEqual([]);
+		expect(run.judged).toEqual([]);
+		expect(run.part('Dialog frame').stages).toEqual([]);
+		expect(run.result).toMatchObject({ status: 'build-blocked', costUsd: 0 });
+	});
 
 	test("a layout part the plan adapts is not edited by a page's build", async () => {
 		const plan = layoutPlanFixture([layoutRow('TopBar', 'Top bar', { decision: 'adapt' })]);
-		const { part, calls } = await built(builtBefore, seen, plan);
+		const { part, calls } = await built({ plan });
 		expect(part('Top bar').stages[0].detail).toBe(
 			`The plan adapts the shared Top bar layout at ${layoutFiles}/TopBar.svelte; a layout every page uses changes only with a change plan of its own. Plan it as reuse or new (harness plan page).`
 		);

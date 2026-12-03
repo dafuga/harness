@@ -1,3 +1,14 @@
+<script module lang="ts">
+	/** As a built part has it: the example the tester renders when no props are given. */
+	export const example = {
+		links: [
+			{ label: 'Home', href: '#home' },
+			{ label: 'Tasks', href: '#tasks' },
+			{ label: 'Agents', href: '#agents' }
+		]
+	};
+</script>
+
 <script lang="ts">
 	let { links }: { links: { label: string; href: string }[] } = $props();
 </script>
