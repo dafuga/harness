@@ -2,7 +2,7 @@
 	"name": "sbk6ze-spawn-ebadf",
 	"goal": "A child command the runtime could not start or watch (EBADF, epoll_ctl) is stopped and rejected at once, retried by the build, and never reported as the part's contract failing.",
 	"createdAt": "2026-12-03T10:29:45.846Z",
-	"updatedAt": "2026-12-03T10:34:16.581Z",
+	"updatedAt": "2026-12-03T11:03:04.055Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:02:52.654Z",
+			"evidence": "8ce59684f (test-only): loop record red failed as required on 'bun x vitest run test/adapters/execution-runtimes/bounded-command.test.ts test/commands/build-command/build-task-stages.test.ts -t the runtime': expected 'build-blocked' to be 'built' (a lost add blocked the build as a contract failure) and expected 4008 to be less than 2000 (a live child given EBADF ran until its 4 s deadline)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:03:01.861Z",
+			"evidence": "1d49d91ae: an error on a started child kills its group and rejects at once with the errno code (BoundedCommandAdapter, commandFailure); the build starts a lost task add again, up to 3 times, counts a later 'already exists' as added, and records cause spawn (buildLaunchRetry, buildTaskPart, BuildCause, schema). Tests unchanged."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T11:03:04.055Z",
+			"evidence": "loop record green passed at 1d49d91ae on the same command and tests (2 passed, 16 skipped by the name filter). Whole files of the two tests: 18 of 18, three runs, and three more on one CPU. The same lost child under Bun 1.2.18: rejected in 22 ms with code EBADF, child gone."
 		},
 		{
 			"id": "siblings",
