@@ -1,30 +1,17 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { runHarness } from './support/cli';
 import { withTempRepo } from './support/temporary';
-import { referenceProviders, seedReferences } from './support/design-reference-fixture';
-
-const page = 'ExamplePage';
-const tried = (result: { attempts: { stage: string; model: string; outcome: string }[] }) =>
-	result.attempts.map((a) => [a.stage, a.model.split('-')[1], a.outcome].join(' '));
-
-async function draw(root: string, extra: string[] = [], name = page) {
-	const env = await referenceProviders(root);
-	const refs = await seedReferences(root, ['ExampleDesktop.png', 'ExamplePhone.png']);
-	const args = ['design', 'page', name, '--budget-usd', '1', '--json', ...extra];
-	const run = await runHarness(
-		[...args, ...refs.flatMap((ref) => ['--reference', ref])],
-		root,
-		true,
-		env
-	);
-	const calls = (await readFile(join(root, 'fixture-bin/calls.log'), 'utf8'))
-		.trim()
-		.split('\n')
-		.map((line) => JSON.parse(line));
-	return { result: JSON.parse(run.stdout), calls };
-}
+import { seedReferences } from './support/design-reference-fixture';
+import {
+	checkCanvas,
+	designPage,
+	draw,
+	refusals,
+	seedOldScreen,
+	seedSavedDesign,
+	tried
+} from './support/design-reference-run';
 
 test(
 	'harness design page draws desktop and phone artboards from reference pictures, cheapest proven model first',
@@ -123,12 +110,86 @@ test(
 );
 
 test(
-	'harness design page refuses a wrong reference or model before any model call',
+	'harness design page takes the look from style pictures and only the content from the old screen',
 	() =>
 		withTempRepo(async ({ root }) => {
-			const env = await referenceProviders(root);
-			const refused = async (args: string[]) =>
-				(await runHarness(['design', 'page', page, ...args], root, false, env)).stderr;
+			const style = await seedReferences(root, ['StyleDesktop.png', 'StylePhone.png']);
+			const content = await seedOldScreen(root);
+			const { result, calls } = await designPage(root, 'QuotaDialog', [
+				...style.flatMap((picture) => ['--style', picture]),
+				...content
+			]);
+			expect(tried(result)).toEqual([
+				'content haiku passed',
+				'desktop sonnet check failed',
+				'desktop opus passed',
+				'phone haiku check failed',
+				'phone sonnet passed'
+			]);
+			// The old screen is read once, for what it holds: its picture and its source.
+			expect(calls[0]).toMatchObject({ layout: 'content', images: ['image/jpeg'], source: true });
+			const sent = async (step: string) =>
+				JSON.parse(await readFile(join(root, result.run, step), 'utf8')).inputs.images;
+			const old = await sent('step-content-1.json');
+			// A drawing model gets the style picture of its layout and the inventory as text, never
+			// the old screen, and is told the picture sets the look only.
+			for (const [i, step] of ['step-desktop-1.json', 'step-phone-1.json'].entries()) {
+				expect(calls[1 + i * 2]).toMatchObject({ look: true, closely: false, inventory: true });
+				expect(calls[1 + i * 2]).toMatchObject({ images: ['image/jpeg'], source: false });
+				expect(await sent(step)).toHaveLength(1);
+				expect(await sent(step)).not.toEqual(old);
+			}
+			// A drawing in the old screen's colours fails on style; one that drops an item on content.
+			expect(result.attempts[1].reason).toContain(
+				'0% of the drawing is in the colours of the style'
+			);
+			expect(result.attempts[3].reason).toContain('lacks 1 of 4 content items: "Resets on Monday"');
+			// The passing drawings put their card elsewhere than the style picture, at their own height.
+			expect(result.scores.desktop).toMatchObject({ contentShown: 4, contentItems: 4 });
+			expect(result.scores.desktop.style).toBeGreaterThan(0.95);
+			expect(result.scores.phone).toMatchObject({ contentShown: 4, contentItems: 4 });
+			expect(result.inventory.items).toHaveLength(4);
+			expect(result.style.map((picture: { path: string }) => picture.path)).toEqual(style);
+			expect(result.content.map((file: { path: string }) => file.path)).toEqual([
+				'refs/OldQuota.png',
+				'refs/QuotaDialog.svelte'
+			]);
+			const desktop = await readFile(join(root, 'designs/quota-dialog/Desktop.html'), 'utf8');
+			expect(desktop).toContain('content="1440x1100"');
+			expect(desktop).not.toContain('rgb(11,18,32)');
+		}),
+	90000
+);
+
+test(
+	'harness design page takes its style from the approved designs saved in designs/pages',
+	() =>
+		withTempRepo(async (repo) => {
+			const saved = await seedSavedDesign(repo);
+			const content = await seedOldScreen(repo.root);
+			const { result, calls } = await designPage(repo.root, 'QuotaDialog', [
+				...content,
+				'--model',
+				'opus'
+			]);
+			expect(tried(result)).toEqual([
+				'content opus passed',
+				'desktop opus passed',
+				'phone opus passed'
+			]);
+			expect(result.style.map((picture: { path: string }) => picture.path)).toEqual(saved);
+			expect(calls[1]).toMatchObject({ width: '1440', images: ['image/jpeg'], look: true });
+			expect(calls[2]).toMatchObject({ width: '390', images: ['image/jpeg'], look: true });
+			expect(result.scores.phone.style).toBeGreaterThan(0.95);
+		}),
+	90000
+);
+
+test(
+	'harness design page refuses a wrong reference, style, content or model before any model call',
+	() =>
+		withTempRepo(async ({ root }) => {
+			const refused = await refusals(root);
 			expect(await refused(['--reference', 'refs/none.png'])).toContain(
 				'Reference picture refs/none.png'
 			);
@@ -138,24 +199,19 @@ test(
 			expect(await refused(['--reference', picture, '--model', 'gemini'])).toContain(
 				'--model takes haiku, sonnet or opus'
 			);
+			const content = ['--content', picture];
+			expect(await refused(['--style', picture])).toContain('--style needs --content');
+			expect(await refused(['--content', 'refs/none.svelte'])).toContain(
+				'Content file refs/none.svelte could not be read'
+			);
+			expect(await refused(content)).toContain('No approved design is saved in designs/pages');
+			expect(await refused([...content, '--style', 'NoSuchPage'])).toContain(
+				'No approved design is available for NoSuchPage'
+			);
+			expect(await refused([...content, '--reference', picture])).toContain(
+				'--reference redraws its pictures'
+			);
 			await expect(readFile(join(root, 'fixture-bin/calls.log'))).rejects.toThrow();
 		}),
-	30000
+	60000
 );
-
-async function checkCanvas(root: string, result: { pictures: string[]; artboards: unknown[] }) {
-	const canvas = JSON.parse(await readFile(join(root, 'designs/example-page/canvas.json'), 'utf8'));
-	expect(canvas.artboards).toEqual([
-		{ file: 'Desktop.html', title: 'Example: desktop' },
-		{ file: 'Phone.html', title: 'Example: phone' }
-	]);
-	const desktop = await readFile(join(root, 'designs/example-page/Desktop.html'), 'utf8');
-	expect(desktop).toContain('content="1440x960"');
-	expect(desktop).not.toContain('<script');
-	const phone = await readFile(join(root, 'designs/example-page/Phone.html'), 'utf8');
-	expect(phone).not.toContain('width:900px');
-	expect(result.artboards).toHaveLength(2);
-	expect(result.pictures).toHaveLength(2);
-	for (const picture of result.pictures)
-		expect((await readFile(join(root, picture))).subarray(1, 4).toString()).toBe('PNG');
-}

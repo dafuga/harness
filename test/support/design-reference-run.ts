@@ -1,0 +1,108 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { expect } from 'vitest';
+import { runHarness } from './cli';
+import { referenceProviders, seedReferences } from './design-reference-fixture';
+import type { TemporaryRepo } from './temporary.types';
+
+/** Each attempt as "stage model outcome", the model by its family name. */
+export const tried = (result: { attempts: { stage: string; model: string; outcome: string }[] }) =>
+	result.attempts.map((a) => [a.stage, a.model.split('-')[1], a.outcome].join(' '));
+
+/** Run `harness design page` against the fake provider; the result and each provider call. */
+export async function designPage(root: string, name: string, args: string[]) {
+	const env = await referenceProviders(root);
+	const run = await runHarness(
+		['design', 'page', name, '--budget-usd', '1', '--json', ...args],
+		root,
+		true,
+		env
+	);
+	const calls = (await readFile(join(root, 'fixture-bin/calls.log'), 'utf8'))
+		.trim()
+		.split('\n')
+		.map((line) => JSON.parse(line));
+	return { result: JSON.parse(run.stdout), calls };
+}
+
+/** What `harness design page ExamplePage` prints when it refuses its arguments. */
+export async function refusals(root: string) {
+	const env = await referenceProviders(root);
+	return async (args: string[]) =>
+		(await runHarness(['design', 'page', 'ExamplePage', ...args], root, false, env)).stderr;
+}
+
+/** Draw a page from its own desktop and phone reference pictures. */
+export async function draw(root: string, extra: string[] = [], name = 'ExamplePage') {
+	const refs = await seedReferences(root, ['ExampleDesktop.png', 'ExamplePhone.png']);
+	return designPage(root, name, [...extra, ...refs.flatMap((ref) => ['--reference', ref])]);
+}
+
+/** The screen as it is today: its picture in the old look and a piece of its source. */
+export async function seedOldScreen(root: string) {
+	const [picture] = await seedReferences(root, ['OldQuota.png']);
+	const source = join('refs', 'QuotaDialog.svelte');
+	await writeFile(
+		join(root, source),
+		'<!-- quota-source-marker --><h2>Quota for this week</h2><button>Raise limit</button>\n'
+	);
+	return ['--content', picture, '--content', source];
+}
+
+/**
+ * Commit a canvas with a desktop and a phone artboard in the approved look, and save it as the
+ * approved design of HubTasksPage the way `harness design page` does after a review.
+ */
+export async function seedSavedDesign({ root, git }: TemporaryRepo) {
+	const boards = ['TasksDesktop.html', 'TasksPhone.html'];
+	const size = (file: string) => (file.includes('Phone') ? '390x844' : '1440x960');
+	await mkdir(join(root, 'designs/hub'), { recursive: true });
+	await mkdir(join(root, 'designs/pages'), { recursive: true });
+	for (const file of boards)
+		await writeFile(
+			join(root, 'designs/hub', file),
+			`<!doctype html><html><head><meta name="artboard-size" content="${size(file)}"><style>:root{--paper:#eeeeee}body{margin:0;background:var(--paper)}</style></head><body><div style="margin:10%;height:300px;background:rgb(200,220,250)">Tasks</div></body></html>\n`
+		);
+	const artboards = boards.map((file) => ({ file, title: file.replace('.html', '') }));
+	await writeFile(
+		join(root, 'designs/hub/canvas.json'),
+		JSON.stringify({ schemaVersion: 1, title: 'Hub', artboards }) + '\n'
+	);
+	git('add', 'designs');
+	git('commit', '-q', '-m', 'chore: approved hub designs');
+	const saved = {
+		version: 1,
+		page: 'HubTasksPage',
+		decision: 'approved',
+		approvalItem: 'fixture-item',
+		revision: git('rev-parse', 'HEAD'),
+		artboards: boards.map((file) => ({
+			name: file.replace('.html', ''),
+			path: 'designs/hub/' + file,
+			blob: git('rev-parse', 'HEAD:designs/hub/' + file)
+		})),
+		library: []
+	};
+	await writeFile(join(root, 'designs/pages/HubTasksPage.json'), JSON.stringify(saved) + '\n');
+	return saved.artboards.map((board) => board.path);
+}
+
+export async function checkCanvas(
+	root: string,
+	result: { pictures: string[]; artboards: unknown[] }
+) {
+	const canvas = JSON.parse(await readFile(join(root, 'designs/example-page/canvas.json'), 'utf8'));
+	expect(canvas.artboards).toEqual([
+		{ file: 'Desktop.html', title: 'Example: desktop' },
+		{ file: 'Phone.html', title: 'Example: phone' }
+	]);
+	const desktop = await readFile(join(root, 'designs/example-page/Desktop.html'), 'utf8');
+	expect(desktop).toContain('content="1440x960"');
+	expect(desktop).not.toContain('<script');
+	const phone = await readFile(join(root, 'designs/example-page/Phone.html'), 'utf8');
+	expect(phone).not.toContain('width:900px');
+	expect(result.artboards).toHaveLength(2);
+	expect(result.pictures).toHaveLength(2);
+	for (const picture of result.pictures)
+		expect((await readFile(join(root, picture))).subarray(1, 4).toString()).toBe('PNG');
+}

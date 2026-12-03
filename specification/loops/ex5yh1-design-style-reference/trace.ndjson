@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T10:27:23.558Z","name":"ex5yh1-design-style-reference","goal":"harness design page takes its look from approved style pictures and only its content from the old screen, instead of redrawing the picture it is given","template":"bug-fix","templateLineage":["bug-fix"]}
