@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--bg:rgb(242,239,227);--side:rgb(242,240,231);--card:rgb(242,238,223);--drawer:rgb(242,245,250);--text:#1a2330;--muted:#6f7683;--border:#d9d5c4;--border2:#cfd6e0;--gold:#8a6a10;--ask:#f1e9cf;--askline:#d6c48a;--pink:#f6d9dc;--pinkt:#a3222e;--green:#cdeee0;--greent:#0c6645;--grey:#e3e6ea;--greyt:#444d58;--white:#fafcfe;--scrim:rgba(242,239,227,.0);--hx-color-background:#f2f5fa;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary:#755200;--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-selected:#e0e6ef;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x800">
+<title>ModelPickerDialog: desktop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:800px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--bg);color:var(--text);font-size:14px;line-height:1.4}
+.app{display:flex;width:1440px;height:800px;background:var(--bg)}
+
+/* app frame: sidebar */
+.side{width:232px;flex:0 0 232px;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 12px}
+.brand{display:flex;align-items:center;gap:8px;padding:6px 8px 18px;font-weight:650;font-size:15px}
+.brand .mark{width:14px;height:14px;flex:0 0 14px;color:var(--gold);fill:currentColor}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);font-size:13.5px;font-weight:500}
+.nav-item.on{background:var(--hx-color-selected);color:var(--text);font-weight:650}
+.ic{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.side-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+
+/* page area with dialog */
+.main{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:40px}
+
+/* dialog */
+.dialog{width:560px;background:var(--drawer);border:1px solid var(--border2);border-radius:16px;box-shadow:0 14px 36px color-mix(in srgb, var(--text) 16%, transparent);overflow:hidden}
+.dlg-head{padding:20px 22px 16px;border-bottom:1px solid var(--border);background:var(--drawer)}
+.dlg-head h2{font-size:17px;font-weight:650;line-height:1.3;color:var(--text)}
+.dlg-body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:14px}
+
+/* provider cards */
+.group{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 14px 16px}
+.group h3{font-size:14px;font-weight:650;color:var(--text);margin-bottom:10px;line-height:1.3}
+
+/* model buttons, side by side in a 3-column grid */
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{appearance:none;border:1px solid var(--border2);background:var(--white);color:var(--text);border-radius:9px;padding:9px 10px;font-family:inherit;font-size:13.5px;font-weight:550;text-align:center;line-height:1.3;cursor:pointer}
+.opt[aria-selected="true"]{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-ink);font-weight:650;box-shadow:inset 0 1px 3px color-mix(in srgb, var(--text) 14%, transparent)}
+
+/* status chip for unavailable provider */
+.status{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--pink);color:var(--pinkt);font-size:12.5px;font-weight:600;line-height:1.3}
+.dot{width:8px;height:8px;flex:0 0 8px;fill:currentColor;stroke:none}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="14" height="14" rx="3.5"/></svg>
+      <span>Harness Hub</span>
+    </div>
+    <nav class="nav">
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5 8l2 2 4-4"/></svg>
+        <span>Tasks</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3z"/><path d="M6.5 13.5h3"/></svg>
+        <span>Reminders</span>
+      </div>
+      <div class="nav-item on">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M3 14c.6-2.4 2.6-3.6 5-3.6s4.4 1.2 5 3.6"/></svg>
+        <span>Agents</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z"/></svg>
+        <span>Projects</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>
+        <span>Scheduled</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5.5L12.5 5.5V13.5H4z"/><path d="M6.5 8.5h3.5M6.5 11h3.5"/></svg>
+        <span>Plans</span>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.5v1.6M8 11.9v1.6M2.5 8h1.6M11.9 8h1.6M4.2 4.2l1.1 1.1M10.7 10.7l1.1 1.1M4.2 11.8l1.1-1.1M10.7 5.3l1.1-1.1"/></svg>
+        <span>Settings</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="Choose model">
+      <header class="dlg-head">
+        <h2>Model: Claude Code · Sonnet 4.6</h2>
+      </header>
+
+      <div class="dlg-body">
+        <section class="group" aria-labelledby="cc-title">
+          <h3 id="cc-title">Claude Code</h3>
+          <div class="options" role="listbox" aria-labelledby="cc-title">
+            <button type="button" class="opt" role="option" aria-selected="false">Opus 4.1</button>
+            <button type="button" class="opt" role="option" aria-selected="true">Sonnet 4.6</button>
+            <button type="button" class="opt" role="option" aria-selected="false">Haiku 4.5</button>
+          </div>
+        </section>
+
+        <section class="group" aria-labelledby="codex-title">
+          <h3 id="codex-title">Codex</h3>
+          <p class="status" role="status">
+            <svg class="dot" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>
+            <span>Not signed in</span>
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+</div>
+</body>
+</html>
