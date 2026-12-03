@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { BuildIdentityService } from '../../../../../src/services/verification-evidence/BuildIdentityService';
 import {
 	evidenceRequested,
@@ -15,6 +16,27 @@ const config = 'src/configs/development-tooling/shellViteConfig.ts';
 /** Where the setup of a verification compiles the fixture: the build its captures are tied to. */
 const compiled = 'output/shell-fixture';
 const types: Record<string, string> = { js: 'text/javascript', css: 'text/css' };
+
+/** Compile once in the Reports workspace before the catalog browser workers start. */
+export default function prepareCatalogFixture(): () => void {
+	const entryDirectory = process.cwd();
+	process.chdir(fileURLToPath(new URL('../../../', import.meta.url)));
+	try {
+		const home = buildShellFixture(['catalog']);
+		process.env.HARNESS_CATALOG_FIXTURE = resolve(home);
+		return () => {
+			try {
+				removeShellFixture(home);
+			} finally {
+				delete process.env.HARNESS_CATALOG_FIXTURE;
+				process.chdir(entryDirectory);
+			}
+		};
+	} catch (error) {
+		process.chdir(entryDirectory);
+		throw error;
+	}
+}
 
 /**
  * Builds the asked pages of the shell fixture into a directory of this run. A page that does
@@ -34,7 +56,10 @@ export function buildShellFixture(pages: ShellPage[]): string {
 		} catch (reason) {
 			const said = String((reason as { stderr?: Buffer }).stderr ?? reason);
 			console.warn(`the ${page} page of the shell fixture did not build:\n${said.slice(0, 600)}`);
-			if (page === 'catalog') throw reason;
+			if (page === 'catalog') {
+				removeShellFixture(home);
+				throw reason;
+			}
 		}
 	}
 	return home;
