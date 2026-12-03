@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { requeueBlamedChildren } from './buildChildRequeue';
 import { codePart, contracts, failure, refuse } from './buildTaskPart';
 import { buildBudget, pooled } from './buildTaskPool';
 import { activeParts } from './buildTaskSelect';
@@ -23,15 +24,26 @@ export async function runTaskBuild(
 	const run = newRun(receipt, plan, ports, save);
 	const scope = activeParts(run.build);
 	const waves = taskWaves(scope);
-	if (await prepare(run, scope))
-		for (const [index, wave] of waves.entries()) {
-			const ready = readyParts(wave, waves.slice(0, index).flat());
-			const label = `wave ${index + 1} of ${waves.length}`;
-			if (ready.length && !(await buildWave(run, ready, label))) break;
-		}
+	if (await prepare(run, scope)) await runWavesWithRequeue(run, scope, waves);
 	receipt.status = buildOutcome(run.build.parts, scope);
 	await run.save();
 	return receipt;
+}
+
+async function runWavesWithRequeue(run: TaskRun, scope: BuildPart[], waves: BuildPart[][]) {
+	const requeued = new Set<string>();
+	for (;;) {
+		for (const [index, wave] of waves.entries()) {
+			const ready = readyParts(wave, waves.slice(0, index).flat());
+			const label = `wave ${index + 1} of ${waves.length}`;
+			if (ready.length && !(await buildWave(run, ready, label))) return;
+		}
+		if (run.stopped || scope.every(built)) return;
+		const children = await requeueBlamedChildren(run, scope, requeued);
+		if (!children.length) return;
+		const names = children.map((child) => child.name).join(', ');
+		await note(run, `[build:${run.receipt.item}] requeued ${names} after page tester failed`);
+	}
 }
 
 function buildOutcome(all: BuildPart[], scope: BuildPart[]): LiveReceipt['status'] {

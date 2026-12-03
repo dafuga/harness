@@ -30,7 +30,7 @@ export function taskWaves(parts: BuildPart[]): BuildPart[][] {
 }
 
 export const passed = (part: BuildPart, stage: TaskBuildStage['stage']) =>
-	part.stages.some((row) => row.stage === stage && row.result === 'pass');
+	part.stages.filter((row) => row.stage === stage).at(-1)?.result === 'pass';
 
 /** A part is built when its file was there before the build or its own tester passed. */
 export const built = (part: BuildPart) => part.reused || passed(part, 'tester');

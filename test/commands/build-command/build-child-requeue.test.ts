@@ -44,11 +44,16 @@ describe('identifying blamed child parts from a page tester failure', () => {
 			)
 		).toEqual(['Header']);
 		expect(
-			blamedChildren(page, 'judge h: e30 expected "All lists"; seen missing', build.parts, fixedRows).map(
-				(p) => p.name
-			)
+			blamedChildren(
+				page,
+				'judge h: e30 expected "All lists"; seen missing',
+				build.parts,
+				fixedRows
+			).map((p) => p.name)
 		).toEqual(['Lists table']);
-		expect(blamedChildren(page, 'judge h: unrelated page error', build.parts, fixedRows)).toEqual([]);
+		expect(blamedChildren(page, 'judge h: unrelated page error', build.parts, fixedRows)).toEqual(
+			[]
+		);
 	});
 });
 
