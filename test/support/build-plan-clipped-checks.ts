@@ -6,6 +6,7 @@ import { checkDesignPlan } from '../../src/commands/development-tooling/build-co
 import type { Moved, Rect } from './build-plan-clipped-checks.types';
 import type { Saved } from './build-plan-instance-checks.types';
 import { createTempDirectory } from './temporary';
+import { checkDuplicateCrops } from './build-plan-duplicate-checks';
 
 const rect = ([x, y, width, height]: number[]): Rect => ({ x, y, width, height });
 /**
@@ -175,4 +176,5 @@ export async function checkClippedCrops(file: (name: string) => string) {
 	} finally {
 		await rm(copy, { recursive: true, force: true });
 	}
+	await checkDuplicateCrops(file);
 }

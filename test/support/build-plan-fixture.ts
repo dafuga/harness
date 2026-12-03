@@ -138,7 +138,7 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  const id=tag=>(lines.find(s=>s.includes('|'+tag+'|'))??lines.find(s=>s.includes('|h1|'))).split('|')[0],again=r=>r.failed.length>0;
  const has=name=>Bun.file(import.meta.dir+'/'+name).exists(),grow=await has('grow-retry');
  const title=r=>grow||model.includes('sonnet')?'main':r.failed.some(f=>f.includes('breadcrumb'))?'text':'h1';
- const pick={'Send button':r=>again(r)?'button':'Empty sample','Page title':r=>again(r)?title(r):'header','Unread count':r=>again(r)?'p':model.includes('haiku')?['h1','span']:'span'};
+ const pick={'Send button':r=>again(r)?'button':'Empty sample','Page title':r=>again(r)?title(r):'header','Unread count':r=>again(r)?'p':model.includes('haiku')&&!prompt.includes('Unread count slices through')?['h1','span']:'span'};
  const meter=lines.find(s=>s.includes('|Send progress|')).split('|')[0];
  // A list whose add field lies between its heading and rows needs its pieces cut apart, when the command allows it.
  pick['Draft list']=r=>r.failed.some(f=>f.includes('Add a draft'))&&prompt.includes('set separate to true')?{tags:['h2','ol'],separate:true}:['h2','ol'];
