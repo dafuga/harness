@@ -24,7 +24,9 @@ export function latestFailedRetest(item: TrackerItemRecord): boolean {
 	const latest = [...(item.notes_log ?? [])]
 		.reverse()
 		.find(({ text }) => !automatedNote.test(text.trim()) && !text.startsWith('Area claim on '));
-	return /^QA comment on [^\n]+\nFailed retest reported in QA\.\n/.test(latest?.text ?? '');
+	return /^(?:QA comment on [^\n]+\nFailed retest reported in QA\.|GitHub comment by [^\n]+\nFailed retest reported on GitHub\.)(?:\n|$)/.test(
+		latest?.text ?? ''
+	);
 }
 
 /**
@@ -32,7 +34,7 @@ export function latestFailedRetest(item: TrackerItemRecord): boolean {
  * noted. Planning stages stay at their default for most items, so they cannot say this.
  */
 export function homeWorkNow(item: TrackerItemRecord): string | null {
-	if (latestFailedRetest(item)) return 'Failed retest reported in QA';
+	if (latestFailedRetest(item)) return 'Failed retest reported';
 	if (item.status === 'blocked') {
 		const reason = line(item.blocked_reason ?? item.question);
 		if (reason) return `Blocked: ${reason}`;
