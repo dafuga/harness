@@ -207,11 +207,11 @@ rest) plus the atoms, so this does not wait for the whole module system.
 
 **2. Matching at plan time.** Three signals, cheapest first:
 
-| Signal                                              | Cost   | Use                                        |
-| --------------------------------------------------- | ------ | ------------------------------------------ |
-| The design library entry names its code module      | None   | Exact match; add a module id to each entry |
-| Look facts of the part against those of the module  | Script | Shortlist of up to five candidates         |
-| Name and responsibility search (`contracts search`) | Script | Fills the shortlist when facts are thin    |
+| Signal                                                      | Cost   | Use                                        |
+| ----------------------------------------------------------- | ------ | ------------------------------------------ |
+| The design library entry names its code module              | None   | Exact match; add a module id to each entry |
+| Look facts of the part against those of the module          | Script | Shortlist of up to five candidates         |
+| Name and responsibility search (`harness contracts search`) | Script | Fills the shortlist when facts are thin    |
 
 The plan records the shortlist per part. No model judges a match: the tester does, in step 3.
 
