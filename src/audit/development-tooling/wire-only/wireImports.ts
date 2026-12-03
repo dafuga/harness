@@ -36,7 +36,7 @@ function relativeSpecifier(from: string, source: string): string {
 }
 
 /** Find non-static loads, including loads inside expressions the markup walker skips. */
-export function dependencyLoads(node: unknown): string[] {
+export function dependencyLoads(node: AST.Fragment | AST.Script['content'] | undefined): string[] {
 	const loads: string[] = [];
 	function visit(value: unknown): void {
 		if (!value || typeof value !== 'object') return;
