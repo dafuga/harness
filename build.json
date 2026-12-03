@@ -3181,6 +3181,14 @@
             "result": "pass",
             "costUsd": 0.0397009,
             "minutes": 3.229729657633334
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge bf2f74b42313e85fe230e33c8ef7b1ce242dd8685cac7da71df48a6db37c84c7: 1 rows seen",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 1.6596666537225247e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-helper-text",
