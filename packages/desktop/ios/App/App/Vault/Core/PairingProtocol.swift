@@ -93,23 +93,19 @@ public final class PairingExchange {
 public struct PairingEnrollment: Codable, Sendable {
     public let deviceId: String
     public let signingKey: String
+    public let decisionKey: String
     public let importKey: String
     public let recoveryKey: String
-
-    public init(deviceId: String, signingKey: String, importKey: String, recoveryKey: String) {
-        self.deviceId = deviceId
-        self.signingKey = signingKey
-        self.importKey = importKey
-        self.recoveryKey = recoveryKey
-    }
 
     fileprivate func validate() throws {
         guard BrokerProtocol.validDeviceID(deviceId) else { throw PairingError.invalidEnrollment }
         let signing = try BrokerProtocol.decode(signingKey, size: 65)
+        let decision = try BrokerProtocol.decode(decisionKey, size: 65)
         let imports = try BrokerProtocol.decode(importKey, size: 65)
         let recovery = try BrokerProtocol.decode(recoveryKey, size: 65)
-        guard Set([signing, imports, recovery]).count == 3 else { throw PairingError.invalidEnrollment }
+        guard Set([signing, decision, imports, recovery]).count == 4 else { throw PairingError.invalidEnrollment }
         _ = try P256.Signing.PublicKey(x963Representation: signing)
+        _ = try P256.Signing.PublicKey(x963Representation: decision)
         _ = try P256.KeyAgreement.PublicKey(x963Representation: imports)
         _ = try P256.KeyAgreement.PublicKey(x963Representation: recovery)
     }

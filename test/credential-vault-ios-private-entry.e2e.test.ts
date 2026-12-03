@@ -20,8 +20,11 @@ test.skipIf(process.platform !== 'darwin')(
 		const fixture = vaultBroker();
 		const phone = nativePhone(compileNativePhone(join(fixture.state, 'phone')));
 		try {
-			const { signingKey } = await phone.read<{ signingKey: string }>();
-			await enterPrivately(fixture.state, phone, { id: deviceId, signingKey });
+			const { signingKey, decisionKey } = await phone.read<{
+				signingKey: string;
+				decisionKey: string;
+			}>();
+			await enterPrivately(fixture.state, phone, { id: deviceId, signingKey, decisionKey });
 		} finally {
 			await phone.close();
 		}
@@ -32,7 +35,7 @@ test.skipIf(process.platform !== 'darwin')(
 async function enterPrivately(
 	state: string,
 	phone: ReturnType<typeof nativePhone>,
-	device: { id: string; signingKey: string }
+	device: { id: string; signingKey: string; decisionKey: string }
 ) {
 	const executorKey = new VaultExecutorKeyRepository(state).create();
 	const executor = await privateBrowserExecutorFixture(state, device, undefined, {

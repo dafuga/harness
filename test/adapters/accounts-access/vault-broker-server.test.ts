@@ -182,7 +182,10 @@ async function verifyPrivateOffer() {
 		});
 		const { nonce } = await run.client.call<{ nonce: string }>(challengePath, start);
 		await expect(run.client.call(challengePath, start)).rejects.toMatchObject({ status: 401 });
-		return run.phone.prove(origin, path, nonce, body);
+		// Private field submission is a decision route: only the Face-ID decision key may sign it.
+		return path.endsWith('/submit')
+			? run.phone.proveDecision(origin, path, nonce, body)
+			: run.phone.prove(origin, path, nonce, body);
 	};
 	const offerPath = '/v1/private-browser/offer';
 	const submitPath = '/v1/private-browser/submit';
