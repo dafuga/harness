@@ -12,9 +12,7 @@
 				},
 				"kind": "text",
 				"value": "Groceries",
-				"data": [
-					"List name"
-				],
+				"data": ["List name"],
 				"look": {
 					"struck": false,
 					"size": 18
@@ -30,10 +28,7 @@
 				},
 				"kind": "text",
 				"value": "Lists /",
-				"data": [
-					"List name",
-					"Parent section label"
-				],
+				"data": ["List name", "Parent section label"],
 				"look": {
 					"struck": false,
 					"size": 18,
@@ -50,10 +45,7 @@
 				},
 				"kind": "text",
 				"value": "Laptop overloaded",
-				"data": [
-					"Attention alerts",
-					"Alert navigation"
-				],
+				"data": ["Attention alerts", "Alert navigation"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -70,10 +62,7 @@
 				},
 				"kind": "text",
 				"value": "4 need you",
-				"data": [
-					"Attention alerts",
-					"Alert navigation"
-				],
+				"data": ["Attention alerts", "Alert navigation"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -90,10 +79,7 @@
 				},
 				"kind": "text",
 				"value": "3 reminders due",
-				"data": [
-					"Attention alerts",
-					"Alert navigation"
-				],
+				"data": ["Attention alerts", "Alert navigation"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -110,9 +96,7 @@
 				},
 				"kind": "text",
 				"value": "Personal list · 12 items · 7 left",
-				"data": [
-					"List summary"
-				],
+				"data": ["List summary"],
 				"look": {
 					"struck": false,
 					"size": 13,
@@ -129,9 +113,7 @@
 				},
 				"kind": "text",
 				"value": "Edit list",
-				"data": [
-					"Edit list action"
-				],
+				"data": ["Edit list action"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -149,9 +131,7 @@
 				"kind": "control",
 				"role": "link",
 				"value": "Edit list",
-				"data": [
-					"Edit list action"
-				],
+				"data": ["Edit list action"],
 				"look": {
 					"border": "solid",
 					"fill": "none",
@@ -171,9 +151,7 @@
 				},
 				"kind": "text",
 				"value": "Delete list",
-				"data": [
-					"Delete list action"
-				],
+				"data": ["Delete list action"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -191,9 +169,7 @@
 				"kind": "control",
 				"role": "link",
 				"value": "Delete list",
-				"data": [
-					"Delete list action"
-				],
+				"data": ["Delete list action"],
 				"look": {
 					"border": "solid",
 					"fill": "none",
@@ -229,9 +205,7 @@
 				},
 				"kind": "text",
 				"value": "7",
-				"data": [
-					"Open item count"
-				],
+				"data": ["Open item count"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -249,10 +223,7 @@
 				"kind": "control",
 				"role": "button",
 				"value": "Drag to reorder",
-				"data": [
-					"Open item names",
-					"Item reorder"
-				],
+				"data": ["Open item names", "Item reorder"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -269,10 +240,7 @@
 				"kind": "control",
 				"role": "checkbox",
 				"value": "Oat milk",
-				"data": [
-					"Open item names",
-					"Item completion toggle"
-				],
+				"data": ["Open item names", "Item completion toggle"],
 				"look": {
 					"border": "none",
 					"fill": "none",
@@ -292,9 +260,7 @@
 				},
 				"kind": "text",
 				"value": "Oat milk",
-				"data": [
-					"Open item names"
-				],
+				"data": ["Open item names"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -311,10 +277,7 @@
 				},
 				"kind": "text",
 				"value": "Family added · 18:36",
-				"data": [
-					"Open item names",
-					"Item source and time"
-				],
+				"data": ["Open item names", "Item source and time"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -331,10 +294,7 @@
 				},
 				"kind": "text",
 				"value": "New",
-				"data": [
-					"Open item names",
-					"Recently added marker"
-				],
+				"data": ["Open item names", "Recently added marker"],
 				"look": {
 					"struck": false,
 					"size": 11,
@@ -352,10 +312,7 @@
 				"kind": "control",
 				"role": "button",
 				"value": "Drag to reorder",
-				"data": [
-					"Open item names",
-					"Item reorder"
-				],
+				"data": ["Open item names", "Item reorder"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -372,10 +329,7 @@
 				"kind": "control",
 				"role": "checkbox",
 				"value": "Candles for Saturday",
-				"data": [
-					"Open item names",
-					"Item completion toggle"
-				],
+				"data": ["Open item names", "Item completion toggle"],
 				"look": {
 					"border": "none",
 					"fill": "none",
@@ -395,9 +349,7 @@
 				},
 				"kind": "text",
 				"value": "Candles for Saturday",
-				"data": [
-					"Open item names"
-				],
+				"data": ["Open item names"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -414,10 +366,7 @@
 				},
 				"kind": "text",
 				"value": "Family added · 18:36",
-				"data": [
-					"Open item names",
-					"Item source and time"
-				],
+				"data": ["Open item names", "Item source and time"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -434,10 +383,7 @@
 				},
 				"kind": "text",
 				"value": "New",
-				"data": [
-					"Open item names",
-					"Recently added marker"
-				],
+				"data": ["Open item names", "Recently added marker"],
 				"look": {
 					"struck": false,
 					"size": 11,
@@ -455,10 +401,7 @@
 				"kind": "control",
 				"role": "button",
 				"value": "Drag to reorder",
-				"data": [
-					"Open item names",
-					"Item reorder"
-				],
+				"data": ["Open item names", "Item reorder"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -475,10 +418,7 @@
 				"kind": "control",
 				"role": "checkbox",
 				"value": "Lemons",
-				"data": [
-					"Open item names",
-					"Item completion toggle"
-				],
+				"data": ["Open item names", "Item completion toggle"],
 				"look": {
 					"border": "none",
 					"fill": "none",
@@ -498,9 +438,7 @@
 				},
 				"kind": "text",
 				"value": "Lemons",
-				"data": [
-					"Open item names"
-				],
+				"data": ["Open item names"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -518,10 +456,7 @@
 				"kind": "control",
 				"role": "button",
 				"value": "Drag to reorder",
-				"data": [
-					"Open item names",
-					"Item reorder"
-				],
+				"data": ["Open item names", "Item reorder"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -538,10 +473,7 @@
 				"kind": "control",
 				"role": "checkbox",
 				"value": "Olive oil",
-				"data": [
-					"Open item names",
-					"Item completion toggle"
-				],
+				"data": ["Open item names", "Item completion toggle"],
 				"look": {
 					"border": "none",
 					"fill": "none",
@@ -561,9 +493,7 @@
 				},
 				"kind": "text",
 				"value": "Olive oil",
-				"data": [
-					"Open item names"
-				],
+				"data": ["Open item names"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -581,10 +511,7 @@
 				"kind": "control",
 				"role": "button",
 				"value": "Delete Olive oil",
-				"data": [
-					"Open item names",
-					"Item delete"
-				],
+				"data": ["Open item names", "Item delete"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -601,10 +528,7 @@
 				"kind": "control",
 				"role": "button",
 				"value": "Drag to reorder",
-				"data": [
-					"Open item names",
-					"Item reorder"
-				],
+				"data": ["Open item names", "Item reorder"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -621,10 +545,7 @@
 				"kind": "control",
 				"role": "checkbox",
 				"value": "Coffee beans",
-				"data": [
-					"Open item names",
-					"Item completion toggle"
-				],
+				"data": ["Open item names", "Item completion toggle"],
 				"look": {
 					"border": "none",
 					"fill": "none",
@@ -644,9 +565,7 @@
 				},
 				"kind": "text",
 				"value": "Coffee beans",
-				"data": [
-					"Open item names"
-				],
+				"data": ["Open item names"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -664,10 +583,7 @@
 				"kind": "control",
 				"role": "button",
 				"value": "Drag to reorder",
-				"data": [
-					"Open item names",
-					"Item reorder"
-				],
+				"data": ["Open item names", "Item reorder"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -684,10 +600,7 @@
 				"kind": "control",
 				"role": "checkbox",
 				"value": "Dishwasher tablets",
-				"data": [
-					"Open item names",
-					"Item completion toggle"
-				],
+				"data": ["Open item names", "Item completion toggle"],
 				"look": {
 					"border": "none",
 					"fill": "none",
@@ -707,9 +620,7 @@
 				},
 				"kind": "text",
 				"value": "Dishwasher tablets",
-				"data": [
-					"Open item names"
-				],
+				"data": ["Open item names"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -726,10 +637,7 @@
 				},
 				"kind": "text",
 				"value": "Chores added · Mon 30 Nov",
-				"data": [
-					"Open item names",
-					"Item source and time"
-				],
+				"data": ["Open item names", "Item source and time"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -747,10 +655,7 @@
 				"kind": "control",
 				"role": "button",
 				"value": "Drag to reorder",
-				"data": [
-					"Open item names",
-					"Item reorder"
-				],
+				"data": ["Open item names", "Item reorder"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -767,10 +672,7 @@
 				"kind": "control",
 				"role": "checkbox",
 				"value": "Birthday card for Dad",
-				"data": [
-					"Open item names",
-					"Item completion toggle"
-				],
+				"data": ["Open item names", "Item completion toggle"],
 				"look": {
 					"border": "none",
 					"fill": "none",
@@ -790,9 +692,7 @@
 				},
 				"kind": "text",
 				"value": "Birthday card for Dad",
-				"data": [
-					"Open item names"
-				],
+				"data": ["Open item names"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -809,9 +709,7 @@
 				},
 				"kind": "text",
 				"value": "Add an item",
-				"data": [
-					"Add item entry"
-				],
+				"data": ["Add item entry"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -829,9 +727,7 @@
 				"kind": "control",
 				"role": "textbox",
 				"value": "Add an item",
-				"data": [
-					"Add item entry"
-				],
+				"data": ["Add item entry"],
 				"look": {
 					"border": "solid",
 					"fill": "none",
@@ -851,9 +747,7 @@
 				},
 				"kind": "text",
 				"value": "Add",
-				"data": [
-					"Add item entry"
-				],
+				"data": ["Add item entry"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -871,9 +765,7 @@
 				"kind": "control",
 				"role": "link",
 				"value": "Add",
-				"data": [
-					"Add item entry"
-				],
+				"data": ["Add item entry"],
 				"look": {
 					"border": "solid",
 					"fill": {
@@ -895,9 +787,7 @@
 				},
 				"kind": "text",
 				"value": "Done",
-				"data": [
-					"Done count"
-				],
+				"data": ["Done count"],
 				"look": {
 					"struck": false,
 					"size": 13
@@ -913,9 +803,7 @@
 				},
 				"kind": "text",
 				"value": "5",
-				"data": [
-					"Done count"
-				],
+				"data": ["Done count"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -932,10 +820,7 @@
 				},
 				"kind": "text",
 				"value": "Clear done",
-				"data": [
-					"Done count",
-					"Clear completed items"
-				],
+				"data": ["Done count", "Clear completed items"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -953,10 +838,7 @@
 				"kind": "control",
 				"role": "link",
 				"value": "Clear done",
-				"data": [
-					"Done count",
-					"Clear completed items"
-				],
+				"data": ["Done count", "Clear completed items"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -972,9 +854,7 @@
 				},
 				"kind": "text",
 				"value": "Show 3 more",
-				"data": [
-					"Show more completed items"
-				],
+				"data": ["Show more completed items"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -992,9 +872,7 @@
 				"kind": "control",
 				"role": "link",
 				"value": "Show 3 more",
-				"data": [
-					"Show more completed items"
-				],
+				"data": ["Show more completed items"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -1026,9 +904,7 @@
 				},
 				"kind": "text",
 				"value": "5 of 12",
-				"data": [
-					"Progress figures"
-				],
+				"data": ["Progress figures"],
 				"look": {
 					"struck": false,
 					"size": 24
@@ -1044,9 +920,7 @@
 				},
 				"kind": "text",
 				"value": "done",
-				"data": [
-					"Progress figures"
-				],
+				"data": ["Progress figures"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -1063,9 +937,7 @@
 				},
 				"kind": "text",
 				"value": "7 left · last change 18:36 by Family",
-				"data": [
-					"Progress figures"
-				],
+				"data": ["Progress figures"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -1098,9 +970,7 @@
 				},
 				"kind": "text",
 				"value": "Change the date",
-				"data": [
-					"Change date action"
-				],
+				"data": ["Change date action"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -1118,9 +988,7 @@
 				"kind": "control",
 				"role": "link",
 				"value": "Change the date",
-				"data": [
-					"Change date action"
-				],
+				"data": ["Change date action"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -1136,9 +1004,7 @@
 				},
 				"kind": "text",
 				"value": "Show on Home",
-				"data": [
-					"Show on Home setting"
-				],
+				"data": ["Show on Home setting"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -1155,9 +1021,7 @@
 				},
 				"kind": "text",
 				"value": "Progress in the Lists card on Home",
-				"data": [
-					"Show on Home setting"
-				],
+				"data": ["Show on Home setting"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -1175,9 +1039,7 @@
 				"kind": "control",
 				"role": "switch",
 				"value": "Show on Home",
-				"data": [
-					"Show on Home setting"
-				],
+				"data": ["Show on Home setting"],
 				"look": {
 					"border": "none",
 					"fill": {
@@ -1199,9 +1061,7 @@
 				},
 				"kind": "text",
 				"value": "Due",
-				"data": [
-					"Due date and time"
-				],
+				"data": ["Due date and time"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -1218,9 +1078,7 @@
 				},
 				"kind": "text",
 				"value": "On Reminders and the calendar",
-				"data": [
-					"Due date and time"
-				],
+				"data": ["Due date and time"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -1237,9 +1095,7 @@
 				},
 				"kind": "text",
 				"value": "Sat 5 Dec, 10:00",
-				"data": [
-					"Due date and time"
-				],
+				"data": ["Due date and time"],
 				"look": {
 					"struck": false,
 					"size": 13,
@@ -1256,9 +1112,7 @@
 				},
 				"kind": "text",
 				"value": "Reminder",
-				"data": [
-					"Reminder date and time"
-				],
+				"data": ["Reminder date and time"],
 				"look": {
 					"struck": false,
 					"size": 14,
@@ -1275,9 +1129,7 @@
 				},
 				"kind": "text",
 				"value": "In Hub and on iPhone",
-				"data": [
-					"Reminder date and time"
-				],
+				"data": ["Reminder date and time"],
 				"look": {
 					"struck": false,
 					"size": 12,
@@ -1294,9 +1146,7 @@
 				},
 				"kind": "text",
 				"value": "Fri 4 Dec, 18:00",
-				"data": [
-					"Reminder date and time"
-				],
+				"data": ["Reminder date and time"],
 				"look": {
 					"struck": false,
 					"size": 13,
@@ -1329,9 +1179,7 @@
 				},
 				"kind": "text",
 				"value": "Family",
-				"data": [
-					"Agents that can add"
-				],
+				"data": ["Agents that can add"],
 				"look": {
 					"struck": false,
 					"size": 13
@@ -1347,9 +1195,7 @@
 				},
 				"kind": "text",
 				"value": "FA",
-				"data": [
-					"Agents that can add"
-				],
+				"data": ["Agents that can add"],
 				"look": {
 					"struck": false,
 					"size": 10,
@@ -1367,10 +1213,7 @@
 				"kind": "control",
 				"role": "button",
 				"value": "Remove Family",
-				"data": [
-					"Agents that can add",
-					"Remove agent"
-				],
+				"data": ["Agents that can add", "Remove agent"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -1386,9 +1229,7 @@
 				},
 				"kind": "text",
 				"value": "Chores",
-				"data": [
-					"Agents that can add"
-				],
+				"data": ["Agents that can add"],
 				"look": {
 					"struck": false,
 					"size": 13
@@ -1404,9 +1245,7 @@
 				},
 				"kind": "text",
 				"value": "CH",
-				"data": [
-					"Agents that can add"
-				],
+				"data": ["Agents that can add"],
 				"look": {
 					"struck": false,
 					"size": 10,
@@ -1424,10 +1263,7 @@
 				"kind": "control",
 				"role": "button",
 				"value": "Remove Chores",
-				"data": [
-					"Agents that can add",
-					"Remove agent"
-				],
+				"data": ["Agents that can add", "Remove agent"],
 				"look": {
 					"border": "none",
 					"fill": "none"
@@ -1443,9 +1279,7 @@
 				},
 				"kind": "text",
 				"value": "Add an agent",
-				"data": [
-					"Add agent action"
-				],
+				"data": ["Add agent action"],
 				"look": {
 					"struck": false,
 					"size": 13,
@@ -1463,9 +1297,7 @@
 				"kind": "control",
 				"role": "link",
 				"value": "Add an agent",
-				"data": [
-					"Add agent action"
-				],
+				"data": ["Add agent action"],
 				"look": {
 					"border": "dashed",
 					"fill": "none",
@@ -1485,9 +1317,7 @@
 				},
 				"kind": "text",
 				"value": "They add items and tick the ones they finish. Only you rename, reorder or delete.",
-				"data": [
-					"Agent permission rule"
-				],
+				"data": ["Agent permission rule"],
 				"look": {
 					"struck": false,
 					"size": 12
@@ -1566,12 +1396,7 @@
 					"width": 400,
 					"height": 140
 				},
-				"rows": [
-					"e199",
-					"e201",
-					"e202",
-					"e206"
-				]
+				"rows": ["e199", "e201", "e202", "e206"]
 			},
 			{
 				"id": "e207",
@@ -1603,17 +1428,7 @@
 					"width": 400,
 					"height": 149
 				},
-				"rows": [
-					"e229",
-					"e231",
-					"e232",
-					"e233",
-					"e234",
-					"e235",
-					"e236",
-					"e237",
-					"e238"
-				]
+				"rows": ["e229", "e231", "e232", "e233", "e234", "e235", "e236", "e237", "e238"]
 			},
 			{
 				"id": "e231",
@@ -1623,11 +1438,7 @@
 					"width": 116,
 					"height": 37
 				},
-				"rows": [
-					"e231",
-					"e232",
-					"e233"
-				]
+				"rows": ["e231", "e232", "e233"]
 			},
 			{
 				"id": "e234",
@@ -1637,11 +1448,7 @@
 					"width": 119,
 					"height": 37
 				},
-				"rows": [
-					"e234",
-					"e235",
-					"e236"
-				]
+				"rows": ["e234", "e235", "e236"]
 			}
 		],
 		"phone": {
