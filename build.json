@@ -2754,7 +2754,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.013455020000000002,
+  "costUsd": 0.024199360000000003,
   "inventoryMinutes": 0.019082567366666664,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-WL11T6",
@@ -2920,10 +2920,19 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.01316829444999997
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 38881139087426325276ee5088751acc9ce3ea44",
+            "result": "pass",
+            "costUsd": 0.010744340000000002,
+            "minutes": 1.5680980701333334
           }
         ],
         "module": "hub.component.shared-primitives-reminder-meta-tag",
-        "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb"
+        "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
+        "checkpoint": "38881139087426325276ee5088751acc9ce3ea44"
       },
       {
         "name": "Icon action",
