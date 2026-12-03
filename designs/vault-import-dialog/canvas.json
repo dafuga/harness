@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "VaultImportDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Vault import: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "VaultImportDialog: phone"
+		}
+	]
+}
