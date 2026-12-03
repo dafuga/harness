@@ -80,6 +80,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerFinishedSessions.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerGithubCli.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerGmailHost.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandLaunchSelection.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffHold.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffTarget.ts",
@@ -282,6 +283,7 @@
 			"closeFinishedTrackerSessions",
 			"linkedWorkActive",
 			"trackerGithubCli",
+			"trackerGmailHost",
 			"trackerGithubRequest",
 			"handLaunchSelection",
 			"handLaunchNode",
@@ -1336,6 +1338,11 @@
 			{
 				"name": "trackerGithubCli.binding",
 				"type": "{ executable: string; configDirectory: string; }",
+				"required": true
+			},
+			{
+				"name": "trackerGmailHost.config",
+				"type": "NonNullable<TrackerHostAdapterConfig['gmail']>",
 				"required": true
 			},
 			{
@@ -5275,6 +5282,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerGmailHost",
+				"inputs": [
+					{
+						"name": "trackerGmailHost.config",
+						"type": "NonNullable<TrackerHostAdapterConfig['gmail']>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerGmailHost",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerGithubRequest",
 				"inputs": [
 					{
@@ -9064,6 +9089,11 @@
 	"dependencies": [
 		{
 			"unit": "adapter.projects-sessions-tracker-adapter-lease",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-gmail",
 			"via": "import",
 			"origin": "derived"
 		},
