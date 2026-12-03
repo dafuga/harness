@@ -2,7 +2,7 @@
 	"name": "hub-quota-nuc-gemini-usage",
 	"goal": "NUC native Gemini runs (managed/<id>/brief.md) record their agy token counts on the run",
 	"createdAt": "2026-12-03T22:18:05.206Z",
-	"updatedAt": "2026-12-03T22:18:40.491Z",
+	"updatedAt": "2026-12-03T22:21:28.271Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,22 +25,30 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:19:39.408Z",
+			"evidence": "Same test at the red commit failed 'expected undefined to deeply equal' for tracker/managed; recorded by loop record."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:19:44.421Z",
+			"evidence": "One matcher in trackerManagedGeminiUsage accepts attempts/ or managed/ before the attempt token."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:19:47.072Z",
+			"evidence": "Unchanged test passed at fix commit 77576f57d1, recorded by loop record --phase green."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:21:28.271Z",
+			"evidence": "siblings-79e405a9-d838-4213-b9c9-7a167232511e.json"
 		},
 		{
 			"id": "verify",
