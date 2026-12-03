@@ -1,0 +1,169 @@
+{
+	"schemaVersion": 1,
+	"revision": "c5322b54541b111548b1a5f2a3574307c716b80f",
+	"bugClass": {
+		"id": "unmarked-row-kind",
+		"title": "Repeated parts lack row-kind metadata",
+		"cause": "A shared prompt or processing rule treats every repeated row as the same kind. Rows representing whole sections and rows representing reusable shared parts are not distinguished, so a representative-instance rule intended for shared parts can omit repeated elements in full sections; absent counts or other measured checks let the omission pass unnoticed.",
+		"criteria": "Classify another site under this cause when its pipeline sends distinct repeated-item kinds (such as full sections and reusable/shared components) through the same model or processing rule without an explicit kind marker, allowing a rule appropriate to one kind to truncate another. Admit either missing kind metadata that causes the rule to be applied across kinds, or missing count/coverage validation that allows the resulting omission to go undetected; require evidence of the shared-rule misapplication for the primary cause.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "kind:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "type:",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "representative",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "shared",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "<each",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "v-for=",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "*ngFor",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "ForEach(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "rowCount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "itemCount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "expectedCount",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "length !==",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "flatMap",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "filter",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "JSON.stringify",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "render",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "count",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"row",
+			"rows",
+			"section",
+			"sections",
+			"shared",
+			"component",
+			"components",
+			"kind",
+			"type",
+			"count",
+			"length",
+			"prompt",
+			"model"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/loops/",
+				"weight": -2
+			}
+		]
+	}
+}

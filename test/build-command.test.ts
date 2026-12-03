@@ -3,8 +3,19 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { runHarness } from './support/cli';
 import { withTempRepo } from './support/temporary';
-import { artboard, seedArtboard, seedApproval } from './support/build-plan-fixture';
-import { checkCropBoundaries, checkRejectedCrop } from './support/build-plan-crop-checks';
+import {
+	artboard,
+	seedArtboard,
+	seedApproval,
+	seedNoteApproval,
+	sharedParts
+} from './support/build-plan-fixture';
+import {
+	checkAutomaticRetry,
+	checkCropBoundaries,
+	checkRejectedCrop,
+	checkSeparatePieces
+} from './support/build-plan-crop-checks';
 
 test(
 	'page planning requires its exact approved design even when a similarly named canvas exists',
@@ -20,6 +31,26 @@ test(
 			const component = await runHarness(['plan', 'component', 'NewCard'], root, false);
 			expect(component.stderr).toContain('Run harness design component NewCard first');
 			expect(git('show-ref')).toBe(refs);
+		}),
+	30000
+);
+
+test(
+	'design gathers the same screen of every platform when the platform word sits inside the file name',
+	() =>
+		withTempRepo(async ({ root, git }) => {
+			await seedArtboard(root);
+			git('add', '.');
+			git('commit', '-qm', 'design canvas');
+			const env = await seedApproval(
+				root,
+				git('rev-parse', 'HEAD'),
+				git('rev-parse', 'HEAD:' + artboard)
+			);
+			const screens = await seedNoteApproval(root, git);
+			await runHarness(['design', 'page', 'ExampleNotePage'], root, true, env);
+			const saved = await readFile(join(root, 'designs/pages/ExampleNotePage.json'), 'utf8');
+			expect(JSON.parse(saved).artboards.map((a: { path: string }) => a.path)).toEqual(screens);
 		}),
 	30000
 );
@@ -72,11 +103,13 @@ test(
 			);
 			await checkVisualReview(file);
 			await checkCropBoundaries(file);
+			await checkSeparatePieces(file);
 			await checkModelReceipts(file);
 			await checkRetry(root, env);
+			await checkAutomaticRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 6,
+				pictures: 20,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
@@ -100,7 +133,7 @@ test(
 			await checkRejectedCrop(root, env, { ...unsolved, flag: 'omit-verdict', reason: silent });
 			await checkStale(root, env);
 		}),
-	90000
+	300000
 );
 
 // Names, users and library fields the first model got slightly wrong are settled by code.
@@ -109,17 +142,13 @@ function checkSharedBookkeeping(
 ) {
 	expect(shared.map((s) => [s.name, s.decision, s.designMatch])).toEqual([
 		['Send button', 'reuse', 'Action button'],
-		['Page title', 'new', null],
-		['Unread count', 'new', null],
-		['Message actions component', 'new', null]
+		...sharedParts.slice(1).map((name) => [name, 'new', null])
 	]);
 	// A user that names no listed part falls back to the page itself.
-	expect(shared.map((s) => s.usedBy.join())).toEqual([
-		'Message actions',
-		'Message actions',
-		'ExamplePage',
-		'Message actions'
-	]);
+	const page = 'ExamplePage';
+	const users = ['Message actions', 'Message actions', page, 'Message actions'];
+	users.push(...Array<string>(5).fill(page), 'First panel', page, page, page);
+	expect(shared.map((s) => s.usedBy.join())).toEqual(users);
 }
 
 async function checkModelReceipts(file: (name: string) => string) {
@@ -156,6 +185,9 @@ async function checkRetry(root: string, env: Record<string, string>) {
 		await readFile(join(root, run.imageFolder, 'step-shared-1.json'), 'utf8')
 	);
 	expect(failed.validation).toContain('validation failure');
+	// The wording step names an open dialog's surface and a meter's track and fill; a dialog's sheet lists it alone.
+	expect(failed.inputs.prompt).toMatch(/a dialog surface[\s\S]*its track and fill alone/);
+	expect(failed.inputs.prompt).toMatch(/^(?![\s\S]*Covered note)[\s\S]*Send dialog/);
 	const missing = await runHarness(args, root, false, {
 		...env,
 		HARNESS_MODEL_STATUS_FILE: join(root, 'missing-table')
@@ -176,18 +208,15 @@ async function checkStale(root: string, env: Record<string, string>) {
 
 async function checkVisualReview(file: (name: string) => string) {
 	const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
-	expect(check.visual?.map((r: { name: string }) => r.name)).toEqual([
-		'ExamplePage',
-		'Message actions',
-		'Send button',
-		'Page title',
-		'Unread count',
-		'Message actions component'
-	]);
-	expect(check.visual[2]).toMatchObject({
+	const sections = ['First panel', 'Second panel', 'Drafts heading', 'Draft field', 'Note list'];
+	const names = ['ExamplePage', 'Message actions', ...sections, ...sharedParts];
+	expect(check.visual?.map((r: { name: string }) => r.name)).toEqual(names);
+	expect(check.visual.find((r: { name: string }) => r.name === 'Send button')).toMatchObject({
+		// The first model fixes its own rejected pick on its second try, before a costlier model is asked.
 		verdict: 'fixed',
-		model: 'claude-sonnet-5-5',
-		image: 'shared-0.png'
+		model: 'claude-haiku-5-5',
+		image: 'shared-0.png',
+		retries: []
 	});
 	expect(check.visual.every((r: { reason: string }) => r.reason.length > 0)).toBe(true);
 }

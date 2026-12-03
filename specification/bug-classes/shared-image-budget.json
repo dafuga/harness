@@ -1,0 +1,117 @@
+{
+	"schemaVersion": 1,
+	"revision": "c5322b54541b111548b1a5f2a3574307c716b80f",
+	"bugClass": {
+		"id": "shared-image-budget",
+		"title": "Per-image resizing depends on batch size",
+		"cause": "A fixed byte budget for a request is divided evenly among its images, and each image is resized to fit its share. This makes image resolution depend on how many other images are sent alongside it, even when the image itself is unchanged.",
+		"criteria": "Include a site when image preparation derives a per-image byte or pixel limit by dividing a request-wide budget by the number of images, then resizes or compresses images to that limit. Either operation is sufficient: shared-budget allocation or resizing to the resulting per-image share. The failure is especially likely when a detailed image is batched with other images and loses resolution without an explicit indication.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "maxBytes / images.length",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "budget / images.length",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "totalBytes / imageCount",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "maxDimension / imageCount",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "quality:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "max_tokens:",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "resize",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "sharp",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "toDataURL",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "compress",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"image",
+			"images",
+			"imagecount",
+			"maxbytes",
+			"budget",
+			"resize",
+			"compress",
+			"quality",
+			"tokens"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 4
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/",
+				"weight": 3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -3
+			}
+		]
+	}
+}

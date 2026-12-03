@@ -1,0 +1,69 @@
+{
+	"name": "build-plan-hanging-letters",
+	"goal": "Letters hanging outside a tight line box are cut with their element",
+	"createdAt": "2026-12-03T08:54:21.030Z",
+	"updatedAt": "2026-12-03T09:31:29.272Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T08:54:49.003Z",
+			"evidence": "harness plan page HubAgentsPage (candidate, 7cd5d19ec): the Page title crop is the h1's 18 px box (font 18 px, line-height 1) and loses the last pixel row of the g; the text hangs 2 px above and 1 px below that box. Expected: the crop holds the whole letters."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T08:55:16.735Z",
+			"evidence": "test/build-command.test.ts: every fixture text had a line box at least as tall as its letters, so no crop was cut from a box shorter than its text. The Drafts heading now has a 6 px line box under 8 px letters; build-plan-crop-checks.ts requires a taller crop."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T08:57:49.475Z",
+			"evidence": "2f8cf2b70: bun x vitest run test/build-command.test.ts fails: expected 6 to be greater than 6 (the Drafts heading crop is its 6 px line box)"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T09:01:12.930Z",
+			"evidence": "c40a5ffc8: designCropCandidates.ts measures each element's inline contents and grows its box, and the boxes it lies inside, up and down to hold them; clipped boxes and elements hung outside their parent are left alone."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T09:01:42.404Z",
+			"evidence": "c40a5ffc8: bun x vitest run test/build-command.test.ts passes, 3 of 3. Agents design: the h1 row grows from 18 to 21 px and its crop holds ink rows 24 to 40 whole."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-03T09:31:29.272Z",
+			"evidence": "siblings-287f2b33-df65-468e-b7b1-f8c2192b10e8.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -61,6 +61,7 @@
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
+			"src/commands/development-tooling/build-command/selectDesignCrops.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
@@ -115,7 +116,8 @@
 			"Visual",
 			"renderedCropBoxes",
 			"elementText",
-			"elementUnion",
+			"rectUnion",
+			"elementBoxes",
 			"CropRect",
 			"Edges",
 			"RenderedItem",
@@ -125,7 +127,10 @@
 			"reviewPrompt",
 			"cropInside",
 			"cropContents",
+			"likeLeftOut",
+			"cropFacts",
 			"cropCuts",
+			"wrapperFault",
 			"selectionFault",
 			"CropProblem",
 			"hasVisibleDetail",
@@ -133,6 +138,8 @@
 			"inspectPlanBoard",
 			"planTarget",
 			"designTarget",
+			"reviewScale",
+			"enlargedNote",
 			"savePicture",
 			"replaceCrop",
 			"modelPictures",
@@ -181,8 +188,12 @@
 			"publishedBuildPlan",
 			"reviewDesignCrops",
 			"Context",
+			"Pass",
 			"Label",
 			"Row",
+			"allNames",
+			"named",
+			"selectElements",
 			"settleSharedParts",
 			"SharedPart",
 			"visibleBuildPictures"
@@ -545,14 +556,25 @@
 				"required": true
 			},
 			{
-				"name": "elementUnion.elements",
+				"name": "rectUnion.known",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "elementBoxes.elements",
 				"type": "Elements",
 				"required": true
 			},
 			{
-				"name": "elementUnion.ids",
+				"name": "elementBoxes.ids",
 				"type": "string[]",
 				"required": true
+			},
+			{
+				"name": "elementBoxes.separate",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "cropInside.inner",
@@ -570,8 +592,8 @@
 				"required": true
 			},
 			{
-				"name": "cropContents.rect",
-				"type": "CropRect",
+				"name": "cropContents.boxes",
+				"type": "CropRect[]",
 				"required": true
 			},
 			{
@@ -581,13 +603,74 @@
 				"default": 14
 			},
 			{
+				"name": "likeLeftOut.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "likeLeftOut.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "likeLeftOut.boxes",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "likeLeftOut.others",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "cropFacts.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "cropFacts.boxes",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "cropFacts.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "cropFacts.others",
+				"type": "CropRect[]",
+				"required": false
+			},
+			{
 				"name": "cropCuts.elements",
 				"type": "Elements",
 				"required": true
 			},
 			{
-				"name": "cropCuts.rect",
-				"type": "CropRect",
+				"name": "cropCuts.boxes",
+				"type": "CropRect[]",
+				"required": true
+			},
+			{
+				"name": "wrapperFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "wrapperFault.row",
+				"type": "Row",
+				"required": true
+			},
+			{
+				"name": "wrapperFault.ids",
+				"type": "string[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "wrapperFault.sections",
+				"type": "{ name: string; boxes: CropRect[] }[]",
 				"required": true
 			},
 			{
@@ -601,8 +684,8 @@
 				"required": true
 			},
 			{
-				"name": "selectionFault.ids",
-				"type": "string[] | undefined",
+				"name": "selectionFault.pick",
+				"type": "{ ids: string[]; separate?: boolean } | undefined",
 				"required": true
 			},
 			{
@@ -689,6 +772,21 @@
 				"description": "Requested command options and spending limit."
 			},
 			{
+				"name": "reviewScale.width",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "reviewScale.height",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "enlargedNote.n",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "savePicture.dir",
 				"type": "string",
 				"required": true,
@@ -726,7 +824,7 @@
 			},
 			{
 				"name": "replaceCrop.part",
-				"type": "{ rect: { x: number; y: number; width: number; height: number }; name: string; file: string; }",
+				"type": "{ boxes: Rect[]; name: string; file: string }",
 				"required": true,
 				"description": "Named design part and its proposed rectangle."
 			},
@@ -1121,6 +1219,41 @@
 				"type": "Label[]",
 				"required": true,
 				"description": "Component names and visual descriptions in matching row order."
+			},
+			{
+				"name": "allNames.items",
+				"type": "{ name: string }[]",
+				"required": true
+			},
+			{
+				"name": "allNames.rows",
+				"type": "Row[]",
+				"required": true
+			},
+			{
+				"name": "named.items",
+				"type": "T[]",
+				"required": true
+			},
+			{
+				"name": "named.rows",
+				"type": "Row[]",
+				"required": true
+			},
+			{
+				"name": "selectElements.c",
+				"type": "Context",
+				"required": true
+			},
+			{
+				"name": "selectElements.rows",
+				"type": "Row[]",
+				"required": true
+			},
+			{
+				"name": "selectElements.pass",
+				"type": "Pass",
+				"required": true
 			},
 			{
 				"name": "settleSharedParts.parts",
@@ -2044,23 +2177,47 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "elementUnion",
+				"name": "rectUnion",
 				"inputs": [
 					{
-						"name": "elementUnion.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "elementUnion.ids",
-						"type": "string[]",
+						"name": "rectUnion.known",
+						"type": "CropRect[]",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "elementUnion",
-						"type": "unknown"
+						"name": "rectUnion",
+						"type": "CropRect"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "elementBoxes",
+				"inputs": [
+					{
+						"name": "elementBoxes.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "elementBoxes.ids",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "elementBoxes.separate",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "elementBoxes",
+						"type": "CropRect[]"
 					}
 				],
 				"errors": [
@@ -2103,8 +2260,8 @@
 						"required": true
 					},
 					{
-						"name": "cropContents.rect",
-						"type": "CropRect",
+						"name": "cropContents.boxes",
+						"type": "CropRect[]",
 						"required": true
 					},
 					{
@@ -2124,6 +2281,72 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "likeLeftOut",
+				"inputs": [
+					{
+						"name": "likeLeftOut.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "likeLeftOut.ids",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "likeLeftOut.boxes",
+						"type": "CropRect[]",
+						"required": true
+					},
+					{
+						"name": "likeLeftOut.others",
+						"type": "CropRect[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "likeLeftOut",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cropFacts",
+				"inputs": [
+					{
+						"name": "cropFacts.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "cropFacts.boxes",
+						"type": "CropRect[]",
+						"required": true
+					},
+					{
+						"name": "cropFacts.ids",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "cropFacts.others",
+						"type": "CropRect[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropFacts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "cropCuts",
 				"inputs": [
 					{
@@ -2132,8 +2355,8 @@
 						"required": true
 					},
 					{
-						"name": "cropCuts.rect",
-						"type": "CropRect",
+						"name": "cropCuts.boxes",
+						"type": "CropRect[]",
 						"required": true
 					}
 				],
@@ -2141,6 +2364,40 @@
 					{
 						"name": "cropCuts",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wrapperFault",
+				"inputs": [
+					{
+						"name": "wrapperFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "wrapperFault.row",
+						"type": "Row",
+						"required": true
+					},
+					{
+						"name": "wrapperFault.ids",
+						"type": "string[]",
+						"required": false,
+						"default": []
+					},
+					{
+						"name": "wrapperFault.sections",
+						"type": "{ name: string; boxes: CropRect[] }[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wrapperFault",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -2160,8 +2417,8 @@
 						"required": true
 					},
 					{
-						"name": "selectionFault.ids",
-						"type": "string[] | undefined",
+						"name": "selectionFault.pick",
+						"type": "{ ids: string[]; separate?: boolean } | undefined",
 						"required": true
 					},
 					{
@@ -2357,6 +2614,47 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "reviewScale",
+				"inputs": [
+					{
+						"name": "reviewScale.width",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "reviewScale.height",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewScale",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "enlargedNote",
+				"inputs": [
+					{
+						"name": "enlargedNote.n",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "enlargedNote",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "savePicture",
 				"inputs": [
 					{
@@ -2417,7 +2715,7 @@
 					},
 					{
 						"name": "replaceCrop.part",
-						"type": "{ rect: { x: number; y: number; width: number; height: number }; name: string; file: string; }",
+						"type": "{ boxes: Rect[]; name: string; file: string }",
 						"required": true,
 						"description": "Named design part and its proposed rectangle."
 					},
@@ -3319,6 +3617,85 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "allNames",
+				"inputs": [
+					{
+						"name": "allNames.items",
+						"type": "{ name: string }[]",
+						"required": true
+					},
+					{
+						"name": "allNames.rows",
+						"type": "Row[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "allNames",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "named",
+				"inputs": [
+					{
+						"name": "named.items",
+						"type": "T[]",
+						"required": true
+					},
+					{
+						"name": "named.rows",
+						"type": "Row[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "named",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "selectElements",
+				"inputs": [
+					{
+						"name": "selectElements.c",
+						"type": "Context",
+						"required": true
+					},
+					{
+						"name": "selectElements.rows",
+						"type": "Row[]",
+						"required": true
+					},
+					{
+						"name": "selectElements.pass",
+						"type": "Pass",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectElements",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "settleSharedParts",

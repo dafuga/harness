@@ -1,0 +1,69 @@
+{
+	"name": "build-plan-reviewer-picture-size",
+	"goal": "A plan reviewer picture of a detailed crop is sent at its design size, not shrunk to an even byte share",
+	"createdAt": "2026-12-03T10:29:02.958Z",
+	"updatedAt": "2026-12-03T11:20:53.251Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:31:27.873Z",
+			"evidence": "harness plan page HubRemindersPage (clean checkout 4a42e28b1, run-Q4Ok6o): the picker chose the whole Work card (571 by 469 px) and the reviewer picture vision-check-0-0-3.jpg was 292 by 240 px, 51% of design size, with no word of it. Haiku rejected it as clipped; the retry cut heading plus rows and lost the card border. Expected: a crop of that size reaches the reviewer at design size."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:32:00.058Z",
+			"evidence": "test/build-command.test.ts with test/support/build-plan-crop-checks.ts measured the reviewer picture of one tiny crop only (Send progress bar). Every fixture crop is plain and small, so none exceeded its even share of the 52 KiB a call may hold and the shrinking branch never ran. The fixture now draws a 280 by 160 card of fine grain and the check compares its reviewer picture with its saved crop size."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:42:24.704Z",
+			"evidence": "bun x vitest run test/build-command.test.ts at 9602c63f4: 1 failed, 2 passed; expected [ 224, 128 ] to deeply equal [ 280, 160 ]: the 280 by 160 card reached the reviewer at 80% size."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:43:39.081Z",
+			"evidence": "designPlanPictures.ts: reviewScale also reduces a crop of more than 600000 pixels to that bound, and modelPictures no longer divides 52 KiB by the pictures of a call; one call may hold 1 MiB."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T10:47:21.019Z",
+			"evidence": "bun x vitest run test/build-command.test.ts at 784d16159: 3 of 3 passed with the test files unchanged since 9602c63f4; the 280 by 160 card reaches the reviewer at 280 by 160."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:20:53.251Z",
+			"evidence": "siblings-7f17fadb-90a2-4fe3-8239-cb82b2ba7774.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

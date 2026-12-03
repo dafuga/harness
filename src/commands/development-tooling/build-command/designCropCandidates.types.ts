@@ -11,5 +11,9 @@ export type RenderedItem = {
 	text: string;
 	size: string;
 	rect: CropRect;
+	/** True when the element draws a background or border of its own. */
+	painted: boolean;
+	/** True when the design itself hides part of it, behind a box that clips its overflow or past the artboard. */
+	trimmed: boolean;
 };
 export type Elements = RenderedItem[];
