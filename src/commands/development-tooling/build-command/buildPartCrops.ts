@@ -1,8 +1,8 @@
 // @harness-uid u_kw7hf3onif
-import type { BuildRows, DesignBox, DesignElement, PartRows } from './buildPartRows.types';
+import type { TreeNode } from './buildPartCrops.types';
+import type { BuildRows, DesignBox, PartRows } from './buildPartRows.types';
 import type { PlanPart } from './buildTask.types';
 
-type TreeNode = Pick<DesignElement, 'id' | 'parent' | 'rect'>;
 const shownParts = 8;
 
 /**
