@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { changedParts } from './buildChangeParts';
 import { rowsOnParts } from './buildChangeRows';
+import { selectedParts } from './buildTaskSelect';
 import type {
 	BuildCoder,
 	BuildPart,
@@ -26,7 +27,7 @@ export function newTaskBuild(
 	target: string,
 	coder: BuildCoder
 ): TaskBuild {
-	const { exists, blob, testsOf, ...model } = coder;
+	const { exists, blob, testsOf, parts: selection, ...model } = coder;
 	const plan = rowsOnParts(saved);
 	const own = plan.main.find((part) => part.name === plan.name);
 	const page: PlanPart = own ?? {
@@ -49,13 +50,16 @@ export function newTaskBuild(
 	const ordered = leavesFirst(all, children)
 		.map((part) => buildPart(place, part, kinds.get(part)!, children(part)))
 		.sort((a, b) => rank[a.kind] - rank[b.kind]);
+	const parts = changedParts(plan, ordered, { exists, blob, testsOf });
+	const selected = selectedParts(parts, selection);
 	return {
 		plan: plan.folder,
 		target,
 		...model,
+		...(selected ? { selected } : {}),
 		feature: `build-${item.toLowerCase()}`,
 		worker: `build-${item.toLowerCase()}`,
-		parts: changedParts(plan, ordered, { exists, blob, testsOf })
+		parts
 	};
 }
 

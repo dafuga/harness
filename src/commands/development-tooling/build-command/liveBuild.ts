@@ -5,7 +5,12 @@ import { buildInventory } from './buildInventory';
 import { buildRequest } from './buildStages';
 import { resolveBuildItem, trackerBuildCall } from './buildTracker';
 import { buildBranch, readLiveReceipt, writeLiveReceipt } from './liveReceipt';
-import { continueTaskBuild, startTaskBuild } from './liveTaskBuild';
+import {
+	continueTaskBuild,
+	positiveOption,
+	prepareTaskBuild,
+	startTaskBuild
+} from './liveTaskBuild';
 import type { BuildKind, BuildOptions } from './buildStages.types';
 import type { LiveReceipt } from './liveReceipt.types';
 
@@ -28,6 +33,8 @@ export async function startLiveBuild(kind: BuildKind, name: string, options: Bui
 		costUsd: 0,
 		inventoryMinutes: (performance.now() - start) / 60_000
 	};
+	const taskBuild = await prepareTaskBuild(receipt, options);
+	if (taskBuild) receipt.taskBuild = taskBuild;
 	const commit = await writeLiveReceipt(receipt);
 	return recordInventory(receipt, commit, options);
 }
@@ -48,12 +55,17 @@ async function recordInventory(receipt: LiveReceipt, commit: string, options: Bu
 	}
 	receipt.status = 'awaiting-design';
 	const inventoryCommit = await writeLiveReceipt(receipt, commit);
+	if (receipt.taskBuild) return continueTaskBuild(receipt, inventoryCommit);
 	const built =
 		receipt.kind === 'page' ? await startTaskBuild(receipt, inventoryCommit, options) : undefined;
 	return built ?? routeBuildDesign(receipt, inventoryCommit);
 }
 
-export async function manageLiveBuild(action: string, item: string) {
+export async function manageLiveBuild(
+	action: string,
+	item: string,
+	options: { concurrency?: string } = {}
+) {
 	const current = await readLiveReceipt(item);
 	if (!current)
 		throw new ExpectedCliError(
@@ -66,13 +78,21 @@ export async function manageLiveBuild(action: string, item: string) {
 		await writeLiveReceipt(receipt, commit);
 		return receipt;
 	}
-	return resumeLiveBuild(receipt, commit);
+	return resumeLiveBuild(receipt, commit, options);
 }
 
-function resumeLiveBuild(receipt: LiveReceipt, commit: string) {
-	if (receipt.status === 'recording-inventory') return recordInventory(receipt, commit);
+function resumeLiveBuild(
+	receipt: LiveReceipt,
+	commit: string,
+	options: { concurrency?: string } = {}
+) {
+	const concurrency = positiveOption(options.concurrency, '--concurrency', true);
+	if (receipt.taskBuild && concurrency !== undefined) receipt.taskBuild.concurrency = concurrency;
+	if (receipt.status === 'recording-inventory') return recordInventory(receipt, commit, options);
 	if (receipt.taskBuild)
-		return receipt.status === 'built' ? receipt : continueTaskBuild(receipt, commit);
+		return receipt.status === 'built' || receipt.status === 'parts-built'
+			? receipt
+			: continueTaskBuild(receipt, commit);
 	if (receipt.status === 'awaiting-design' || receipt.status === 'routing-design')
 		return routeBuildDesign(receipt, commit);
 	throw new ExpectedCliError(

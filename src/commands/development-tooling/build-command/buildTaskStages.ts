@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { codePart, contracts, failure, refuse } from './buildTaskPart';
 import { buildBudget, pooled } from './buildTaskPool';
+import { activeParts } from './buildTaskSelect';
 import { built, passed, readyParts, taskWaves, waveNote } from './buildTaskWaves';
 import type { BuildPart, PublishedPlan, TaskBuildPorts } from './buildTask.types';
 import type { SaveReceipt, TaskRun } from './buildTaskRun.types';
@@ -20,16 +21,22 @@ export async function runTaskBuild(
 	save: SaveReceipt
 ) {
 	const run = newRun(receipt, plan, ports, save);
-	const waves = taskWaves(run.build.parts);
-	if (await prepare(run))
+	const scope = activeParts(run.build);
+	const waves = taskWaves(scope);
+	if (await prepare(run, scope))
 		for (const [index, wave] of waves.entries()) {
 			const ready = readyParts(wave, waves.slice(0, index).flat());
 			const label = `wave ${index + 1} of ${waves.length}`;
 			if (ready.length && !(await buildWave(run, ready, label))) break;
 		}
-	receipt.status = run.build.parts.every(built) ? 'built' : 'build-blocked';
+	receipt.status = buildOutcome(run.build.parts, scope);
 	await run.save();
 	return receipt;
+}
+
+function buildOutcome(all: BuildPart[], scope: BuildPart[]): LiveReceipt['status'] {
+	if (all.every(built)) return 'built';
+	return scope.every(built) ? 'parts-built' : 'build-blocked';
 }
 
 function newRun(
@@ -62,9 +69,9 @@ function newRun(
 }
 
 /** Before the first wave: the feature, every unregistered target in one commit, unlanded parts. */
-async function prepare(run: TaskRun) {
+async function prepare(run: TaskRun, scope: BuildPart[]) {
 	const { receipt, build, plan, ports } = run;
-	const pending = build.parts.filter((part) => !part.reused && !part.module);
+	const pending = scope.filter((part) => !part.reused && !part.module);
 	const started = ports.now();
 	receipt.status = 'registering-target';
 	try {
@@ -77,9 +84,9 @@ async function prepare(run: TaskRun) {
 		// Rows and tester are fixed here, before any worker starts; a resumed build keeps them.
 		build.judge ??= await ports.judge(plan);
 		build.reuse ??= await reusable(run);
-		await land(run, build.parts.filter(built));
+		await land(run, scope.filter(built));
 	} catch (error) {
-		const first = pending[0] ?? build.parts.find((part) => !built(part)) ?? build.parts[0];
+		const first = pending[0] ?? scope.find((part) => !built(part)) ?? scope[0] ?? build.parts[0];
 		return run.record(first, failure('contracts', 'harness build prepare', error), started);
 	}
 	receipt.status = 'queued-task';

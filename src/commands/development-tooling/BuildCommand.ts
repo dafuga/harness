@@ -22,6 +22,7 @@ function codeOptions(command: Command) {
 			])
 		)
 		.option('--target <path>', 'Route file to create when the page has none yet.')
+		.option('--parts <names>', 'Build only these named parts from the plan, comma-separated.')
 		.option('--concurrency <count>', 'Part tasks that run at once in a wave (default 12).')
 		.option(
 			'--reserve-usd <amount>',
@@ -69,13 +70,22 @@ export class BuildCommand {
 			const step = build.command(action + ' <item>').option('--mock', 'Use the offline tracker.');
 			if (action === 'status') step.option('--json', 'Print the build receipt as JSON.');
 			if (action === 'continue')
-				step.option('--mock-review <item>', 'Simulate approval for this offline item.');
-			step.action(async (item: string, options: { mock?: boolean; mockReview?: string }) => {
-				if (this.offline(options))
-					return this.print(manageBuild(action, item, true, options.mockReview));
-				if (options.mockReview) throw new ExpectedCliError('--mock-review requires mock mode.');
-				return this.print(await manageLiveBuild(action, item));
-			});
+				step
+					.option('--mock-review <item>', 'Simulate approval for this offline item.')
+					.option('--concurrency <count>', 'Part tasks that run at once in a wave.');
+			step.action(
+				async (
+					item: string,
+					options: { mock?: boolean; mockReview?: string; concurrency?: string }
+				) => {
+					if (this.offline(options))
+						return this.print(manageBuild(action, item, true, options.mockReview));
+					if (options.mockReview) throw new ExpectedCliError('--mock-review requires mock mode.');
+					return this.print(
+						await manageLiveBuild(action, item, { concurrency: options.concurrency })
+					);
+				}
+			);
 		}
 	}
 

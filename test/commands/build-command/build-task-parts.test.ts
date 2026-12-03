@@ -96,7 +96,9 @@ describe('a build of selected parts', () => {
 		expect(result.status).toBe('parts-built');
 		expect(untouched).toEqual(['Header', 'Lists table', 'HubListsPage']);
 	});
+});
 
+describe('selected part outcomes', () => {
 	test('a selected part passes its two attempts and its tester like any part; a failure blocks the build', async () => {
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' }));
 		const { result, calls } = await run(selected('Pill, Header'), fake);

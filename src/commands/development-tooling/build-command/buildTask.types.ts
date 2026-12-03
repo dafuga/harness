@@ -125,6 +125,8 @@ export interface TaskBuild {
 	judge?: BuildJudge;
 	/** The registered components a part may import, listed once before the first wave. */
 	reuse?: BuildReuse;
+	/** Plan names selected with `--parts`; absent when building every part of the plan. */
+	selected?: string[];
 	parts: BuildPart[];
 }
 
@@ -133,7 +135,10 @@ export type BuildCoder = Pick<
 	TaskBuild,
 	'codeModel' | 'intelligence' | 'concurrency' | 'reserveUsd' | 'base' | 'changeOut'
 > &
-	ChangeLookup;
+	ChangeLookup & {
+		/** Comma-separated plan names passed to `--parts`. */
+		parts?: string;
+	};
 
 export interface WorkerOutcome {
 	status: string;

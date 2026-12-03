@@ -28,6 +28,7 @@ export interface BuildOptions {
 	target?: string;
 	concurrency?: string;
 	reserveUsd?: string;
+	parts?: string;
 }
 
 export interface BuildRequest {

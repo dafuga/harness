@@ -45,6 +45,7 @@ const receiptSchema = z.object({
 		'design-routed',
 		'registering-target',
 		'queued-task',
+		'parts-built',
 		'built',
 		'build-blocked',
 		'cancelled'

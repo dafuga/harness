@@ -63,7 +63,7 @@ function storeBlockedSelection() {
 	const inventory = { baseCommit: git('rev-parse', 'HEAD'), operation: 'create', target: null };
 	const none = { specification: null, components: [], canvases: [] };
 	const saved = { ...receipt, status: 'build-blocked', inventory: { ...inventory, ...none } };
-	saved.taskBuild = { ...build, selected: ['Pill'], featureAdded: true } as typeof build;
+	saved.taskBuild = { ...build, selected: ['Pill'], featureAdded: true };
 	git('switch', '-q', '-c', branch);
 	writeFileSync(join(root, 'build.json'), JSON.stringify(saved, null, 2) + '\n');
 	git('add', 'build.json');

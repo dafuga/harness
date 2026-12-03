@@ -9,7 +9,7 @@ export const buildGuide: Guide = {
 		'Run harness design page <name> first. Approved designs are saved by exact name and revision; the plan command requires this manifest.',
 		'Run a dry run in a Git checkout to resolve a component, page or feature at HEAD. Choose a registered ID if the name is ambiguous.',
 		'A live request records the inventory at build/<item>:build.json. Fetch that branch to read the same receipt from another checkout. Use the full tracker ID returned by the command.',
-		'A page with a published plan is built in dependency waves: parts whose parts below are built run at once (--concurrency, default 12), each attempt reserves --reserve-usd of the budget first, and a wave lands before its parents start.',
+		'A page with a published plan is built in dependency waves: parts whose parts below are built run at once (--concurrency, default 12), each attempt reserves --reserve-usd of the budget first, and a wave lands before its parents start. Pass --parts <names> to build a comma-separated subset of parts, and pass --concurrency on build continue to adjust the wave limit.',
 		'Start an offline run with --mock. Save the item ID printed in the JSON receipt.',
 		'Read status or continue the item. To exercise an approval in the offline tracker, pass its ID to --mock-review on continue.'
 	],

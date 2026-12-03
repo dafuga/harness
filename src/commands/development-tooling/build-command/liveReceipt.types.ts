@@ -16,6 +16,7 @@ export interface LiveReceipt extends BuildRequest {
 		| 'design-routed'
 		| 'registering-target'
 		| 'queued-task'
+		| 'parts-built'
 		| 'built'
 		| 'build-blocked'
 		| 'cancelled';
