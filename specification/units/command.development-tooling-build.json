@@ -93,10 +93,14 @@
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/designSight.types.ts",
+			"src/commands/development-tooling/build-command/part-tester/iconShape.ts",
 			"src/commands/development-tooling/build-command/part-tester/judgePart.ts",
 			"src/commands/development-tooling/build-command/part-tester/lookHue.ts",
 			"src/commands/development-tooling/build-command/part-tester/partBeside.ts",
 			"src/commands/development-tooling/build-command/part-tester/partControls.ts",
+			"src/commands/development-tooling/build-command/part-tester/partIcon.ts",
+			"src/commands/development-tooling/build-command/part-tester/partIcon.types.ts",
+			"src/commands/development-tooling/build-command/part-tester/partIconChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLook.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLook.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLookChecks.ts",
@@ -179,7 +183,9 @@
 			"partFacts",
 			"partFactsPath",
 			"partFactFiles",
+			"movedWords",
 			"withLooks",
+			"withDesignLooks",
 			"buildPartRows",
 			"DesignBox",
 			"DesignElement",
@@ -189,6 +195,8 @@
 			"StruckText",
 			"PartPaint",
 			"PartSurface",
+			"MovedElement",
+			"PartLookGap",
 			"PartLookFacts",
 			"PartSlot",
 			"PartPass",
@@ -301,6 +309,7 @@
 			"artboardDrift",
 			"readDesignLooks",
 			"ElementLooks",
+			"MovedElements",
 			"DesignLooks",
 			"formatDesignOnlyPlan",
 			"phoneSize",
@@ -364,6 +373,8 @@
 			"Approved",
 			"DesignSeen",
 			"DesignSight",
+			"sameIcon",
+			"iconGap",
 			"judgePart",
 			"hueFamily",
 			"hueGap",
@@ -380,6 +391,18 @@
 			"seenTexts",
 			"sightText",
 			"textHidden",
+			"iconLook",
+			"isIcon",
+			"seenIcons",
+			"designPaints",
+			"paintSeen",
+			"IconPoints",
+			"IconLook",
+			"SeenIcon",
+			"PartIcon",
+			"PaintSeen",
+			"tokenSaid",
+			"iconFailures",
 			"colourParts",
 			"fillOf",
 			"borderOf",
@@ -387,6 +410,7 @@
 			"elementLook",
 			"designLooks",
 			"textLook",
+			"paintLook",
 			"controlLook",
 			"partLook",
 			"LookBorder",
@@ -410,6 +434,7 @@
 			"phoneFailures",
 			"judgePhone",
 			"partReportLines",
+			"lookGapNote",
 			"partReportSummary",
 			"textSize",
 			"ownText",
@@ -892,6 +917,27 @@
 				"description": "The fixed rows of every part."
 			},
 			{
+				"name": "movedWords.id",
+				"type": "unknown",
+				"required": true,
+				"description": "Design element id of the moved element.",
+				"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a string."
+			},
+			{
+				"name": "movedWords.plan",
+				"type": "unknown",
+				"required": true,
+				"description": "Rectangle the plan holds for the element.",
+				"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a DesignBox."
+			},
+			{
+				"name": "movedWords.now",
+				"type": "unknown",
+				"required": true,
+				"description": "Rectangle the artboard draws now, absent when the element is gone.",
+				"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a DesignBox or undefined."
+			},
+			{
 				"name": "withLooks.rows",
 				"type": "Rows",
 				"required": true,
@@ -904,10 +950,27 @@
 				"description": "Plan parts, crop roots and design tree that place each part's region."
 			},
 			{
-				"name": "withLooks.looks",
+				"name": "withLooks.all",
 				"type": "Looks",
+				"required": true
+			},
+			{
+				"name": "withDesignLooks.rows",
+				"type": "Rows",
 				"required": true,
-				"description": "Look of each element as the approved artboard draws it, by element id."
+				"description": "Part rows fixed from the plan."
+			},
+			{
+				"name": "withDesignLooks.input",
+				"type": "PartUsesInput",
+				"required": true,
+				"description": "Plan parts, crops and element tree the rows were read from."
+			},
+			{
+				"name": "withDesignLooks.design",
+				"type": "DesignLooks",
+				"required": true,
+				"description": "What the artboard reading gave: looks with the moved elements, or the reason nothing was read."
 			},
 			{
 				"name": "buildPartRows.input",
@@ -2333,6 +2396,18 @@
 				"description": "Named target type."
 			},
 			{
+				"name": "iconGap.one",
+				"type": "IconPoints",
+				"required": true,
+				"description": "Outline of one icon as x,y pairs in hundredths of its box."
+			},
+			{
+				"name": "iconGap.other",
+				"type": "IconPoints",
+				"required": true,
+				"description": "Outline of the other icon in the same form."
+			},
+			{
 				"name": "judgePart.input",
 				"type": "PartJudgeInput",
 				"required": true,
@@ -2454,6 +2529,91 @@
 				"description": "Loose texts, such as struck texts that are no row. Defaults to none."
 			},
 			{
+				"name": "iconLook.svg",
+				"type": "Element",
+				"required": true,
+				"description": "The svg element of one icon in the rendered page."
+			},
+			{
+				"name": "isIcon.el",
+				"type": "Element",
+				"required": true,
+				"description": "Element in the rendered page."
+			},
+			{
+				"name": "seenIcons.root",
+				"type": "Element",
+				"required": true,
+				"description": "Root element of the rendered part or artboard."
+			},
+			{
+				"name": "seenIcons.shown",
+				"type": "(el: Element) => Edges | null",
+				"required": true,
+				"description": "Gives the visible edges of an element, or null when a person cannot see it."
+			},
+			{
+				"name": "seenIcons.words",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "When true each icon also carries the words of the nearest box that holds any."
+			},
+			{
+				"name": "designPaints.parts",
+				"type": "(colour: string) => number[]",
+				"required": true,
+				"description": "Reads a CSS colour into its red, green, blue and alpha numbers."
+			},
+			{
+				"name": "paintSeen.boxes",
+				"type": "Element[]",
+				"required": true,
+				"description": "Built elements that hold the row."
+			},
+			{
+				"name": "paintSeen.wanted",
+				"type": "string[]",
+				"required": true,
+				"description": "Tokens the design paints the row with."
+			},
+			{
+				"name": "paintSeen.parts",
+				"type": "(colour: string) => number[]",
+				"required": true,
+				"description": "Reads a CSS colour into its numbers."
+			},
+			{
+				"name": "tokenSaid.row",
+				"type": "ContractRow",
+				"required": true,
+				"description": "Contract row; its look may name the tokens the design paints it with."
+			},
+			{
+				"name": "tokenSaid.seen",
+				"type": "SeenLook",
+				"required": true,
+				"description": "Look read from the built part, with the paint found behind the row."
+			},
+			{
+				"name": "iconFailures.icons",
+				"type": "PartIcon[] | undefined",
+				"required": true,
+				"description": "Icons the design draws for the part, or undefined when none were read."
+			},
+			{
+				"name": "iconFailures.built",
+				"type": "SeenIcon[] | undefined",
+				"required": true,
+				"description": "Icons a person sees in the built part, or undefined when not read."
+			},
+			{
+				"name": "iconFailures.place",
+				"type": "{ check: RowFailure['check']; viewport: string }",
+				"required": true,
+				"description": "Check name and viewport put on each failure."
+			},
+			{
 				"name": "colourParts.colour",
 				"type": "string",
 				"required": true,
@@ -2508,6 +2668,32 @@
 				"description": "Wanted text."
 			},
 			{
+				"name": "textLook.paint",
+				"type": "string[]",
+				"required": false,
+				"default": "undefined",
+				"description": "Tokens the design paints behind the text; the paint behind it is read only when given."
+			},
+			{
+				"name": "paintLook.boxes",
+				"type": "Element[]",
+				"required": true,
+				"description": "Elements that hold the row, the row's own element first."
+			},
+			{
+				"name": "paintLook.root",
+				"type": "Element",
+				"required": true,
+				"description": "Root of the rendered part; boxes above it are not read."
+			},
+			{
+				"name": "paintLook.wanted",
+				"type": "string[]",
+				"required": false,
+				"default": "undefined",
+				"description": "Tokens the design paints the row with; nothing is read without them."
+			},
+			{
 				"name": "controlLook.control",
 				"type": "Element",
 				"required": true,
@@ -2518,6 +2704,13 @@
 				"type": "Element",
 				"required": true,
 				"description": "Root element of the rendered part."
+			},
+			{
+				"name": "controlLook.wanted",
+				"type": "string[]",
+				"required": false,
+				"default": "undefined",
+				"description": "Tokens the design paints the control with; its paint is read only when given."
 			},
 			{
 				"name": "partLook.root",
@@ -2727,10 +2920,31 @@
 				"description": "Report file path to name at the end."
 			},
 			{
+				"name": "lookGapNote.ids",
+				"type": "unknown",
+				"required": true,
+				"description": "Design elements of the part whose look is not judged.",
+				"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a string array."
+			},
+			{
+				"name": "lookGapNote.crop",
+				"type": "unknown",
+				"required": true,
+				"description": "True when the part's own crop is one of them.",
+				"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a boolean."
+			},
+			{
+				"name": "lookGapNote.why",
+				"type": "unknown",
+				"required": true,
+				"description": "Why they are not judged, in words.",
+				"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a string."
+			},
+			{
 				"name": "partReportSummary.report",
 				"type": "PartReport",
 				"required": true,
-				"description": "The tester's report on one part."
+				"description": "Tester report of one part: rows seen, failures and notes."
 			},
 			{
 				"name": "textSize.el",
@@ -4191,6 +4405,41 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "movedWords",
+				"inputs": [
+					{
+						"name": "movedWords.id",
+						"type": "unknown",
+						"required": true,
+						"description": "Design element id of the moved element.",
+						"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a string."
+					},
+					{
+						"name": "movedWords.plan",
+						"type": "unknown",
+						"required": true,
+						"description": "Rectangle the plan holds for the element.",
+						"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a DesignBox."
+					},
+					{
+						"name": "movedWords.now",
+						"type": "unknown",
+						"required": true,
+						"description": "Rectangle the artboard draws now, absent when the element is gone.",
+						"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a DesignBox or undefined."
+					}
+				],
+				"outputs": [
+					{
+						"name": "movedWords",
+						"type": "unknown",
+						"description": "One sentence: where the plan has the element and where the approved artboard draws it now, or that it is no longer drawn."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "withLooks",
 				"inputs": [
 					{
@@ -4206,10 +4455,9 @@
 						"description": "Plan parts, crop roots and design tree that place each part's region."
 					},
 					{
-						"name": "withLooks.looks",
+						"name": "withLooks.all",
 						"type": "Looks",
-						"required": true,
-						"description": "Look of each element as the approved artboard draws it, by element id."
+						"required": true
 					}
 				],
 				"outputs": [
@@ -4217,6 +4465,38 @@
 						"name": "withLooks",
 						"type": "Rows",
 						"description": "The same rows with each row's look, the part's painted colours and boxes, and struck texts that are no row."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "withDesignLooks",
+				"inputs": [
+					{
+						"name": "withDesignLooks.rows",
+						"type": "Rows",
+						"required": true,
+						"description": "Part rows fixed from the plan."
+					},
+					{
+						"name": "withDesignLooks.input",
+						"type": "PartUsesInput",
+						"required": true,
+						"description": "Plan parts, crops and element tree the rows were read from."
+					},
+					{
+						"name": "withDesignLooks.design",
+						"type": "DesignLooks",
+						"required": true,
+						"description": "What the artboard reading gave: looks with the moved elements, or the reason nothing was read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withDesignLooks",
+						"type": "Rows",
+						"description": "The rows with each element's look and the list of moved elements, or with the reason as `look` when the artboard could not be read."
 					}
 				],
 				"errors": [],
@@ -5817,7 +6097,7 @@
 				"outputs": [
 					{
 						"name": "artboardDrift",
-						"type": "string",
+						"type": "MovedElement[]",
 						"description": "Why the fresh render is not the plan's artboard, or an empty string when every element is at the same place."
 					}
 				],
@@ -7268,6 +7548,32 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "iconGap",
+				"inputs": [
+					{
+						"name": "iconGap.one",
+						"type": "IconPoints",
+						"required": true,
+						"description": "Outline of one icon as x,y pairs in hundredths of its box."
+					},
+					{
+						"name": "iconGap.other",
+						"type": "IconPoints",
+						"required": true,
+						"description": "Outline of the other icon in the same form."
+					}
+				],
+				"outputs": [
+					{
+						"name": "iconGap",
+						"type": "number",
+						"description": "Distance in hundredths of the icon size: the furthest any point of either outline lies from the other; 100 when either has no points."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "judgePart",
 				"inputs": [
 					{
@@ -7542,6 +7848,189 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "iconLook",
+				"inputs": [
+					{
+						"name": "iconLook.svg",
+						"type": "Element",
+						"required": true,
+						"description": "The svg element of one icon in the rendered page."
+					}
+				],
+				"outputs": [
+					{
+						"name": "iconLook",
+						"type": "IconLook | undefined",
+						"description": "The outline in hundredths of the box around what it draws, and its markup when short enough; undefined when the svg draws nothing."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isIcon",
+				"inputs": [
+					{
+						"name": "isIcon.el",
+						"type": "Element",
+						"required": true,
+						"description": "Element in the rendered page."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isIcon",
+						"type": "unknown",
+						"description": "True for an svg that is not drawn inside another svg."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "seenIcons",
+				"inputs": [
+					{
+						"name": "seenIcons.root",
+						"type": "Element",
+						"required": true,
+						"description": "Root element of the rendered part or artboard."
+					},
+					{
+						"name": "seenIcons.shown",
+						"type": "(el: Element) => Edges | null",
+						"required": true,
+						"description": "Gives the visible edges of an element, or null when a person cannot see it."
+					},
+					{
+						"name": "seenIcons.words",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "When true each icon also carries the words of the nearest box that holds any."
+					}
+				],
+				"outputs": [
+					{
+						"name": "seenIcons",
+						"type": "SeenIcon[]",
+						"description": "One entry per visible icon under the root: rounded edges, outline, markup and optionally its words."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designPaints",
+				"inputs": [
+					{
+						"name": "designPaints.parts",
+						"type": "(colour: string) => number[]",
+						"required": true,
+						"description": "Reads a CSS colour into its red, green, blue and alpha numbers."
+					}
+				],
+				"outputs": [
+					{
+						"name": "designPaints",
+						"type": "unknown",
+						"description": "A function that names, for an element, the hued --hx tokens whose colour is exactly its own background; empty for a background image or no match."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "paintSeen",
+				"inputs": [
+					{
+						"name": "paintSeen.boxes",
+						"type": "Element[]",
+						"required": true,
+						"description": "Built elements that hold the row."
+					},
+					{
+						"name": "paintSeen.wanted",
+						"type": "string[]",
+						"required": true,
+						"description": "Tokens the design paints the row with."
+					},
+					{
+						"name": "paintSeen.parts",
+						"type": "(colour: string) => number[]",
+						"required": true,
+						"description": "Reads a CSS colour into its numbers."
+					}
+				],
+				"outputs": [
+					{
+						"name": "paintSeen",
+						"type": "PaintSeen",
+						"description": "Which wanted tokens paint one of the boxes, which tokens the project does not define, and the background that was found."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "tokenSaid",
+				"inputs": [
+					{
+						"name": "tokenSaid.row",
+						"type": "ContractRow",
+						"required": true,
+						"description": "Contract row; its look may name the tokens the design paints it with."
+					},
+					{
+						"name": "tokenSaid.seen",
+						"type": "SeenLook",
+						"required": true,
+						"description": "Look read from the built part, with the paint found behind the row."
+					}
+				],
+				"outputs": [
+					{
+						"name": "tokenSaid",
+						"type": "LookSaid",
+						"description": "The expected and seen words of a row painted with another colour than the design token, or undefined when it matches, no token is wanted or none is defined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "iconFailures",
+				"inputs": [
+					{
+						"name": "iconFailures.icons",
+						"type": "PartIcon[] | undefined",
+						"required": true,
+						"description": "Icons the design draws for the part, or undefined when none were read."
+					},
+					{
+						"name": "iconFailures.built",
+						"type": "SeenIcon[] | undefined",
+						"required": true,
+						"description": "Icons a person sees in the built part, or undefined when not read."
+					},
+					{
+						"name": "iconFailures.place",
+						"type": "{ check: RowFailure['check']; viewport: string }",
+						"required": true,
+						"description": "Check name and viewport put on each failure."
+					}
+				],
+				"outputs": [
+					{
+						"name": "iconFailures",
+						"type": "RowFailure[]",
+						"description": "One failure per design icon with no built icon of the same outline, and one for a missing count; empty when either side is absent."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "colourParts",
 				"inputs": [
 					{
@@ -7680,6 +8169,13 @@
 						"type": "string",
 						"required": true,
 						"description": "Wanted text."
+					},
+					{
+						"name": "textLook.paint",
+						"type": "string[]",
+						"required": false,
+						"default": "undefined",
+						"description": "Tokens the design paints behind the text; the paint behind it is read only when given."
 					}
 				],
 				"outputs": [
@@ -7687,6 +8183,39 @@
 						"name": "textLook",
 						"type": "{ look?: SeenLook }",
 						"description": "The look of the deepest visible element holding the whole text, or none when it is not found."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "paintLook",
+				"inputs": [
+					{
+						"name": "paintLook.boxes",
+						"type": "Element[]",
+						"required": true,
+						"description": "Elements that hold the row, the row's own element first."
+					},
+					{
+						"name": "paintLook.root",
+						"type": "Element",
+						"required": true,
+						"description": "Root of the rendered part; boxes above it are not read."
+					},
+					{
+						"name": "paintLook.wanted",
+						"type": "string[]",
+						"required": false,
+						"default": "undefined",
+						"description": "Tokens the design paints the row with; nothing is read without them."
+					}
+				],
+				"outputs": [
+					{
+						"name": "paintLook",
+						"type": "unknown",
+						"description": "An object with `paint` (what paintSeen found on the boxes and on boxes that hold only the same words), or an empty object without wanted tokens."
 					}
 				],
 				"errors": [],
@@ -7706,6 +8235,13 @@
 						"type": "Element",
 						"required": true,
 						"description": "Root element of the rendered part."
+					},
+					{
+						"name": "controlLook.wanted",
+						"type": "string[]",
+						"required": false,
+						"default": "undefined",
+						"description": "Tokens the design paints the control with; its paint is read only when given."
 					}
 				],
 				"outputs": [
@@ -8134,24 +8670,59 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "lookGapNote",
+				"inputs": [
+					{
+						"name": "lookGapNote.ids",
+						"type": "unknown",
+						"required": true,
+						"description": "Design elements of the part whose look is not judged.",
+						"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a string array."
+					},
+					{
+						"name": "lookGapNote.crop",
+						"type": "unknown",
+						"required": true,
+						"description": "True when the part's own crop is one of them.",
+						"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a boolean."
+					},
+					{
+						"name": "lookGapNote.why",
+						"type": "unknown",
+						"required": true,
+						"description": "Why they are not judged, in words.",
+						"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a string."
+					}
+				],
+				"outputs": [
+					{
+						"name": "lookGapNote",
+						"type": "string",
+						"description": "One note: how many of the part's design elements are not judged, the first ids, the reason, and that the crop's icons, colours and boxes were not read when the crop is among them."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "partReportSummary",
 				"inputs": [
 					{
 						"name": "partReportSummary.report",
 						"type": "PartReport",
 						"required": true,
-						"description": "The tester's report on one part."
+						"description": "Tester report of one part: rows seen, failures and notes."
 					}
 				],
 				"outputs": [
 					{
 						"name": "partReportSummary",
 						"type": "string",
-						"description": "One receipt line: rows seen, or the first failure with the count of the rest."
+						"description": "One receipt line: the rows seen or the first failure with a count of the rest, followed by what was not judged."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "textSize",
