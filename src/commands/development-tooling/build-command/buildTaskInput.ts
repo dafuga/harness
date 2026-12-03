@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, PartRows } from './buildPartRows.types';
+import { requiredUses } from './buildPartUses';
 import { slotInput } from './buildSlotBrief';
 import { buildTaskBrief } from './buildTaskBrief';
 import { partTesterEntry } from './part-tester/partTesterHash';
@@ -81,6 +82,8 @@ export function buildTaskInput(
 ) {
 	const page = part.kind === 'page';
 	const judged = judge && rows ? { judge, rows } : undefined;
+	// A child the plan names but the design does not draw here is neither briefed nor judged.
+	const asked = { ...part, uses: requiredUses(part.uses, judged?.rows.unshown) };
 	return {
 		id: part.task,
 		title: `Build ${part.kind} ${part.component}`,
@@ -88,9 +91,9 @@ export function buildTaskInput(
 		module,
 		moduleGoal: `Render the ${part.name} of the approved ${plan.name} design.`,
 		verificationFiles: [part.test],
-		instructions: buildTaskBrief(plan, build, part, { landed, rows: judged?.rows }),
+		instructions: buildTaskBrief(plan, build, asked, { landed, rows: judged?.rows }),
 		check: {
-			argv: judged ? judgeArgv(build, part, judged.judge) : checkArgv(part.test),
+			argv: judged ? judgeArgv(build, asked, judged.judge) : checkArgv(part.test),
 			timeoutMs: 300000
 		},
 		wantedContract: {

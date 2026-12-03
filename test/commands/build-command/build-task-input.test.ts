@@ -4,9 +4,12 @@ import {
 	buildTaskInput,
 	checkArgv
 } from '../../../src/commands/development-tooling/build-command/buildTaskInput';
-import { newTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import {
+	newTaskBuild,
+	runTaskBuild
+} from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import { mockTaskRunner } from '../../../src/commands/development-tooling/build-command/mockTaskRunner';
-import { buildPlanFixture, partSourceFixture } from './buildTaskFixture';
+import { buildPlanFixture, fakePorts, partSourceFixture, receiptFixture } from './buildTaskFixture';
 
 const target = 'packages/hub/src/routes/lists/+page.svelte';
 
@@ -114,6 +117,52 @@ describe('build part briefs', () => {
 			'run',
 			'test/routes/a.test.ts'
 		]);
+	});
+});
+
+describe('a planned child the design does not draw in the part', () => {
+	const judge = { rows: 'output/build-plans/HubListsPage/run-test/part-rows.json', hash: 'ab12' };
+	const pill = 'packages/hub/src/components/shared-primitives/Pill.svelte';
+	const rows = (unshown?: string[]) => ({ part: 'List row', rows: [], unshown });
+	const task = (unshown?: string[]) => {
+		const built = build();
+		const out = { ...judge, out: '/builds/part-tester' };
+		const given = { module: 'hub.list-row', rows: rows(unshown), judge: out };
+		return buildTaskInput(buildPlanFixture(), built, built.parts[1], given);
+	};
+
+	test('is asked of the part by neither the shared tester nor the brief', () => {
+		expect(task().check.argv.slice(-2)).toEqual(['--uses', pill]);
+		expect(task().instructions).toContain(`- Pill: ${pill}`);
+		const spared = task(['Pill']);
+		expect(spared.check.argv).not.toContain('--uses');
+		expect(spared.instructions).toContain('Composes: none');
+		expect(spared.instructions).not.toContain(pill);
+	});
+
+	test('is named on the task row of the receipt, where a person reads why', async () => {
+		const fake = fakePorts();
+		const landed = fake.ports.source;
+		const fixed = { parts: ['Pill', 'Header', 'Lists table', 'HubListsPage'], page: [] };
+		const parts = [...fixed.parts.map((part) => ({ part, rows: [] })), rows(['Pill'])];
+		fake.ports.judge = async () => ({ ...judge, out: '/builds/part-tester' });
+		fake.ports.source = async (path) =>
+			path === judge.rows ? JSON.stringify({ ...fixed, parts }) : landed(path);
+		fake.ports.verdict = async () => 'verdict';
+		const receipt = await runTaskBuild(
+			receiptFixture(),
+			buildPlanFixture(),
+			fake.ports,
+			async () => {
+				return undefined;
+			}
+		);
+		const detail = (name: string) =>
+			receipt.taskBuild!.parts.find((part) => part.name === name)!.stages[0].detail;
+		expect(detail('List row')).toContain(
+			'; the plan\'s "used by" names this part for Pill, but the design draws none here: not required'
+		);
+		expect(detail('Pill')).not.toContain('used by');
 	});
 });
 

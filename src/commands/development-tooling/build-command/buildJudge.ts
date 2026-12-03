@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { buildPartRows } from './buildPartRows';
+import { withUnshownUses } from './buildPartUses';
 import { partStem } from './buildTaskInput';
 import { commitPaths } from './landBuiltParts';
 import { partReportSummary } from './part-tester/partReport';
@@ -50,7 +51,8 @@ export async function fixBuildJudge(
 	const tree = await planJson(root, plan, 'elements.json', elements);
 	if (!crops || !tree) return undefined;
 	const { main, shared, data } = plan;
-	const fixed = buildPartRows({ main, shared, data, visual: crops.visual, elements: tree });
+	const read = { main, shared, data, visual: crops.visual, elements: tree };
+	const fixed = withUnshownUses(buildPartRows(read), read);
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	await commitPaths(new GitAdapter(root), `chore: fix the part rows of ${plan.name}`, [rows]);

@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T05:21:09.078Z","name":"sbk6ze-unshown-used-by","goal":"A used-by the design tree disproves is not asked of the part: no --uses, no Composes line, named on the task row","template":"bug-fix","templateLineage":["bug-fix"]}

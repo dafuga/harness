@@ -5,7 +5,12 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
 import type { BuildRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
-import { itemRowPlan, partTesterWorkspace, realPlanFolder } from './partTesterFixture';
+import {
+	itemRowPlan,
+	partTesterWorkspace,
+	realPlanFiles,
+	realPlanFolder
+} from './partTesterFixture';
 
 let workspace: ReturnType<typeof partTesterWorkspace>;
 const rows = `${realPlanFolder}/part-rows.json`;
@@ -30,6 +35,20 @@ describe('fixing the judge of a build', () => {
 		const log = execFileSync('git', ['log', '-1', '--format=%s', '--', rows], { cwd: root });
 		expect(String(log).trim()).toBe('chore: fix the part rows of HubListDetailPage');
 		expect(existsSync(judge!.out)).toBe(true);
+	}, 120_000);
+
+	test('a "used by" the design does not bear out is fixed with the rows as not required', async () => {
+		workspace = partTesterWorkspace();
+		const { run } = realPlanFiles();
+		const main = run.main.map((part) => ({ ...part, image: null }));
+		const plan = { ...itemRowPlan(), main, shared: run.shared };
+		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
+		const fixed = JSON.parse(readFileSync(join(workspace.root, rows), 'utf8')) as BuildRows;
+		const unshown = fixed.parts.flatMap((part) =>
+			'unshown' in part ? [[part.part, part.unshown]] : []
+		);
+		// The plan names To do list for Text action button; every link of that kind is drawn elsewhere.
+		expect(unshown).toEqual([['To do list', ['Text action button']]]);
 	}, 120_000);
 
 	test('a plan without a design tree, or a project without the tester, gets no judge', async () => {

@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
-import type { BuildRows } from './buildPartRows.types';
+import { unshownNote } from './buildPartUses';
+import type { JudgedBuildRows } from './buildPartUses.types';
 import { buildTaskInput } from './buildTaskInput';
 import type { BuildCause, BuildPart, TaskBuildStageName, WorkerOutcome } from './buildTask.types';
 import type { TaskBuildRow, TaskRun } from './buildTaskRun.types';
@@ -14,6 +15,7 @@ export function failure(stage: TaskBuildStageName, actor: string, error: unknown
 export async function contracts(run: TaskRun, part: BuildPart) {
 	const { build, plan, ports } = run;
 	const started = ports.now();
+	let unshown = '';
 	try {
 		const used = build.parts.filter((child) => part.uses.includes(child.name));
 		const sources = await Promise.all(used.map((child) => ports.source(child.target)));
@@ -21,10 +23,12 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 		const rows = build.judge && (await fixedRows(run, build.judge.rows, part));
 		const judged = { rows, judge: build.judge };
 		await ports.add(buildTaskInput(plan, build, part, { module: part.module!, landed, ...judged }));
+		unshown = unshownNote(rows?.unshown);
 	} catch (error) {
 		return run.record(part, failure('contracts', 'harness task add', error), started);
 	}
-	const detail = `task ${part.task} for ${part.module} at ${part.registered}`;
+	const task = `task ${part.task} for ${part.module} at ${part.registered}`;
+	const detail = unshown ? `${task}; ${unshown}` : task;
 	const row = { stage: 'contracts' as const, actor: 'harness task add', detail, costUsd: 0 };
 	return run.record(part, { ...row, result: 'pass' }, started);
 }
@@ -32,7 +36,7 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 /** The part's rows as the build fixed them; a judged build never queues a part without them. */
 async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
 	const text = await run.ports.source(file);
-	const fixed = text === undefined ? undefined : (JSON.parse(text) as BuildRows);
+	const fixed = text === undefined ? undefined : (JSON.parse(text) as JudgedBuildRows);
 	const rows = fixed?.parts.find((row) => row.part === part.name);
 	if (!rows) throw new Error(`The fixed rows in ${file} name no part "${part.name}".`);
 	return rows;
