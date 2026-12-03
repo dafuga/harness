@@ -1,31 +1,47 @@
 // @harness-uid u_kw7hf3onif
+import { lostChild, relaunched } from './buildLaunchRetry';
 import { unshownNote } from './buildPartUses';
 import type { JudgedBuildRows } from './buildPartUses.types';
 import { buildTaskInput } from './buildTaskInput';
 import type { BuildCause, BuildPart, TaskBuildStageName, WorkerOutcome } from './buildTask.types';
 import type { TaskBuildRow, TaskRun } from './buildTaskRun.types';
 
-export function failure(stage: TaskBuildStageName, actor: string, error: unknown): TaskBuildRow {
-	const detail = error instanceof Error ? error.message : String(error);
-	const cause = stage === 'contracts' ? 'contract' : 'code';
-	return { stage, actor, result: 'fail', detail, costUsd: 0, cause };
+/** A failed row. A child the runtime lost is the build's own trouble, never the part's contract. */
+export function failure(
+	stage: TaskBuildStageName,
+	actor: string,
+	error: unknown,
+	tries = 1
+): TaskBuildRow {
+	const said = error instanceof Error ? error.message : String(error);
+	const row = { stage, actor, result: 'fail' as const, costUsd: 0 };
+	if (!lostChild(error))
+		return { ...row, detail: said, cause: stage === 'contracts' ? 'contract' : 'code' };
+	const times = tries > 1 ? `, ${tries} times` : '';
+	return { ...row, detail: `the runtime lost a child command${times}: ${said}`, cause: 'spawn' };
 }
+
+/** A lost add may have run all the same: the queue then refuses its id, and the task is there. */
+const queuedBefore = (error: unknown) =>
+	error instanceof Error && error.message.startsWith('Task id already exists');
 
 /** Queue the part's module task; its source is the build branch with every earlier wave landed. */
 export async function contracts(run: TaskRun, part: BuildPart) {
 	const { build, plan, ports } = run;
 	const started = ports.now();
 	let unshown = '';
+	let tries = 0;
 	try {
 		const used = build.parts.filter((child) => part.uses.includes(child.name));
 		const sources = await Promise.all(used.map((child) => ports.source(child.target)));
 		const landed = Object.fromEntries(used.map((child, index) => [child.target, sources[index]]));
 		const rows = build.judge && (await fixedRows(run, build.judge.rows, part));
 		const judged = { rows, judge: build.judge };
-		await ports.add(buildTaskInput(plan, build, part, { module: part.module!, landed, ...judged }));
+		const input = buildTaskInput(plan, build, part, { module: part.module!, landed, ...judged });
+		await relaunched(() => (tries++, ports.add(input)), queuedBefore);
 		unshown = unshownNote(rows?.unshown);
 	} catch (error) {
-		return run.record(part, failure('contracts', 'harness task add', error), started);
+		return run.record(part, failure('contracts', 'harness task add', error, tries), started);
 	}
 	const task = `task ${part.task} for ${part.module} at ${part.registered}`;
 	const detail = unshown ? `${task}; ${unshown}` : task;
