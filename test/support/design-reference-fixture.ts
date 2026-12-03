@@ -63,7 +63,8 @@ export async function seedReferences(root: string, names: string[]) {
  * still has its browser open, because a provider request made after the browser closed in the
  * same process never reaches the provider. For RegionsPage it instead draws what a whole-picture
  * comparison lets through: Haiku fills the desktop card white and puts a phone chip against its
- * label, and Sonnet draws empty boxes where the desktop icons belong. A long answer only reaches the context meter as
+ * label, and Sonnet draws empty boxes where the desktop icons belong and one phone text over
+ * another. A long answer only reaches the context meter as
  * partial stream events, so it reports them only when asked for them.
  */
 export async function referenceProviders(root: string) {
@@ -91,6 +92,7 @@ if(!regions&&on('phone','haiku'))body+='<div style="width:900px">A row that is f
 body+='<div style="position:absolute;left:10%;top:20%;width:50%;height:30%;background:'+(regions&&on('desktop','haiku')?'#ffffff':'rgb(200,220,250)')+'"></div>';
 if(regions&&on('desktop','sonnet'))body+='<i class="box"></i><i class="box"></i><i class="box"></i>';
 if(regions&&on('phone','haiku'))body+='<p><span style="background:#fdd;padding:2px 6px">Needs you</span><span>Delta</span></p>';
+if(regions&&on('phone','sonnet'))body+='<div style="position:relative;height:24px"><span style="position:absolute;left:0;top:0">First row of text</span><span style="position:absolute;left:30px;top:6px">Second row over it</span></div>';
 const paper=!regions&&on('desktop','sonnet')?'#0b1220':'#eeeeee';
 const html='<!doctype html><html><head><meta name="artboard-size" content="'+size+'"><style>:root{--ink:#111;--paper:'+paper+'}:root[data-theme="dark"]{--ink:#eee}body{background:var(--paper)}.box{display:inline-block;width:16px;height:16px;border:2px solid var(--ink);border-radius:4px}</style></head><body>'+body+'</body></html>';
 const cost=model.includes('haiku')?0.01:model.includes('sonnet')?0.05:0.2;

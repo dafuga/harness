@@ -94,13 +94,15 @@ test(
 				'desktop sonnet check failed',
 				'desktop opus passed',
 				'phone haiku check failed',
-				'phone sonnet passed'
+				'phone sonnet check failed',
+				'phone opus passed'
 			]);
 			const reasons = result.attempts.map((a: { reason?: string }) => a.reason ?? '');
 			// A card filled another colour than the reference's card, where the card is.
 			expect(reasons[0]).toContain("lacks the reference's fill rgb(200,220,250)");
 			expect(reasons[1]).toContain('3 empty boxes stand where icons belong');
 			expect(reasons[3]).toContain('"Needs you" touches "Delta"');
+			expect(reasons[4]).toContain('"First row of text" is drawn over "Second row over it"');
 		}),
 	90000
 );
