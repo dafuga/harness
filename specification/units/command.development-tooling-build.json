@@ -66,6 +66,8 @@
 			"src/commands/development-tooling/build-command/designStyleInputs.types.ts",
 			"src/commands/development-tooling/build-command/designStyleScore.ts",
 			"src/commands/development-tooling/build-command/designStyleScore.types.ts",
+			"src/commands/development-tooling/build-command/duplicatePartPicture.ts",
+			"src/commands/development-tooling/build-command/duplicatePartPicture.types.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/liveBuild.ts",
@@ -291,6 +293,10 @@
 			"StyleScores",
 			"StyleMeasure",
 			"StyleMatch",
+			"duplicatePictureFaults",
+			"duplicatePictureFault",
+			"PicturedPart",
+			"DuplicateFault",
 			"generateDesignPlan",
 			"designResult",
 			"Design",
@@ -1651,6 +1657,16 @@
 			{
 				"name": "styleCheck.measure",
 				"type": "StyleMeasure",
+				"required": true
+			},
+			{
+				"name": "duplicatePictureFaults.parts",
+				"type": "PicturedPart[]",
+				"required": true
+			},
+			{
+				"name": "duplicatePictureFault.plan",
+				"type": "CheckInput",
 				"required": true
 			},
 			{
@@ -5094,6 +5110,42 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "duplicatePictureFaults",
+				"inputs": [
+					{
+						"name": "duplicatePictureFaults.parts",
+						"type": "PicturedPart[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "duplicatePictureFaults",
+						"type": "DuplicateFault[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "duplicatePictureFault",
+				"inputs": [
+					{
+						"name": "duplicatePictureFault.plan",
+						"type": "CheckInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "duplicatePictureFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "generateDesignPlan",
