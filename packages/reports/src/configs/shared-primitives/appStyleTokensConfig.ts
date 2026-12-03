@@ -130,17 +130,17 @@ export const appStyleTokensConfig = {
 			},
 			{
 				name: 'Neutral chip',
-				use: 'counts and quiet chips that carry no status; its -text is the label on it.',
-				where: 'Count badges and paused chips of the approved Hub designs.',
+				use: 'counts and quiet chips that carry no status; its -text is the label on it, and text-paused labels a paused chip or row.',
+				where: 'Count badges, paused chips and paused rows of the approved Hub designs.',
 				base: '--hx-color-chip-grey',
-				tokens: ['--hx-color-chip-grey-text']
+				tokens: ['--hx-color-chip-grey-text', '--hx-color-text-paused']
 			},
 			{
 				name: 'Text',
-				use: 'headings, values and key labels; quieter levels rank body copy, then captions.',
+				use: 'headings, values and key labels; quieter levels rank body copy, then captions. -dialog is the text the approved Hub dialog and drawer designs draw.',
 				where: 'The default text of Reports, Desktop and Hub, and the current breadcrumb.',
 				base: '--hx-color-text',
-				tokens: ['--hx-color-text-supporting', '--hx-color-text-muted']
+				tokens: ['--hx-color-text-supporting', '--hx-color-text-muted', '--hx-color-text-dialog']
 			},
 			{
 				name: 'Border',

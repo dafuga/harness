@@ -43,6 +43,8 @@
 	--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
 	--hx-color-text-supporting: #cbd5e1;
 	--hx-color-text-muted: #8fa1b8;
+	--hx-color-text-dialog: var(--hx-color-text);
+	--hx-color-text-paused: var(--hx-color-text-supporting);
 	--hx-color-border-strong: #2c4259;
 	--hx-color-chip-grey: var(--hx-color-border);
 	--hx-color-chip-grey-text: var(--hx-color-text-supporting);
