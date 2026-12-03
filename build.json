@@ -2754,7 +2754,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.13835773,
+  "costUsd": 0.21246157,
   "inventoryMinutes": 0.019082567366666664,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-WL11T6",
@@ -3117,10 +3117,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.012847858333332988
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 4 rounds.",
+            "result": "fail",
+            "costUsd": 0.07410383999999999,
+            "cause": "code",
+            "minutes": 2.895787815966666
           }
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-page-title",
-        "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb"
+        "registered": "88a37fd8cd9e8a87afac5d7228d0e98b7d628bcb",
+        "checkpoint": "a16096f3f48a67a91140cdbbfea1842956a1afce"
       },
       {
         "name": "Attention chips",
