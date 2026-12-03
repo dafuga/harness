@@ -20,8 +20,7 @@ export function clipInputClosure(context: ClipInputContext, clip: VideoClip): Cl
 		if (closure.files.has(path)) continue;
 		readClipInput(context, path);
 		closure.files.add(path);
-		for (const owner of context.sourceOwners.get(path) ?? [])
-			addOwner(context, closure, owner, pending);
+		for (const owner of sourceOwners(context, path)) addOwner(context, closure, owner, pending);
 		const references = clipInputReferences(context, path);
 		pending.push(...references.paths, ...ambientInputs(context, path));
 		for (const reason of references.reasons) closure.reasons.add(reason);
@@ -33,6 +32,13 @@ export function clipInputClosure(context: ClipInputContext, clip: VideoClip): Cl
 		}
 	context.closures.set(clip.id, closure);
 	return closure;
+}
+
+/** Retired tombstones keep their files; an active co-owner answers for a shared source. */
+function sourceOwners(context: ClipInputContext, path: string): string[] {
+	const owners = context.sourceOwners.get(path) ?? [];
+	const active = owners.filter((id) => context.owners.get(id)?.status === 'active');
+	return active.length ? active : owners;
 }
 
 function addRecorder(
