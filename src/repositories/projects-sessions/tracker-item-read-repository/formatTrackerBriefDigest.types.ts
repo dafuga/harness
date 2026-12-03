@@ -16,6 +16,7 @@ export type TrackerBriefDigest = Pick<
 	| 'needs_options'
 	| 'pings'
 	| 'to_unblock'
+	| 'blocked_on_cos'
 	| 'counts'
 > & {
 	in_progress: TrackerBriefInProgressItem[];
