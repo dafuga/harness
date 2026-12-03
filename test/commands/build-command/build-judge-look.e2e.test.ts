@@ -13,7 +13,12 @@ const fixedRows = () =>
 	JSON.parse(readFileSync(join(workspace.root, rows), 'utf8')) as {
 		look?: string;
 		moved?: object[];
-		parts: { part: string; box?: { x: number }; rows: { id: string; look?: object }[] }[];
+		parts: {
+			part: string;
+			box?: { x: number };
+			style?: object;
+			rows: { id: string; kind: string; look?: { style?: object } }[];
+		}[];
 	};
 const named = (fixed: ReturnType<typeof fixedRows>, name: string) =>
 	fixed.parts.find((part) => part.part === name)!;
@@ -68,5 +73,56 @@ describe('the guard of the look facts', () => {
 		expect(card.box).toMatchObject({ x: 287, y: 40 });
 		expect(card.rows.filter((row) => row.look)).toHaveLength(7);
 		expect(card).toMatchObject({ surfaces: [{ id: 'e1' }] });
+	}, 120_000);
+});
+
+describe('the style facts of a build, read from the approved artboard', () => {
+	afterEach(() => workspace?.remove());
+
+	test('the style each element draws is fixed with the rows and told to the worker', async () => {
+		// Build #1 (HubScheduledDialog): the Schedule button and the count badges were built dark
+		// brown for light yellow and grey; no fact held a colour, a border, a radius or a weight.
+		workspace = await partTesterWorkspace();
+		const plan = await planLookArtboard(workspace.root);
+		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
+		const card = named(fixedRows(), 'Done card');
+		const line = 'rgb(178,184,191)';
+		const sized = { width: expect.any(Number), height: expect.any(Number) };
+		// The crop root: the card's box. An element that paints nothing has no box facts.
+		expect(card.style).toEqual({
+			...{ id: 'e1', ...sized, width: 426 },
+			...{ border: { width: 1, line: 'solid', colour: line }, padding: [12, 12, 12, 12] }
+		});
+		const link = { colour: 'rgb(0,0,238)', fontSize: 14, fontWeight: 400 };
+		const chip = { border: { width: 1, line: 'dashed', colour: line }, padding: [4, 8, 4, 8] };
+		// Each design element is told once: its box where it paints one, its own text where it has any.
+		expect(card.rows.map(({ id, kind, look }) => [id, kind, look?.style])).toEqual([
+			['e2', 'text', { colour: 'rgb(0,0,0)', fontSize: 16.4, fontWeight: 700 }],
+			['e5', 'text', { colour: 'rgb(0,0,0)', fontSize: 14, fontWeight: 700 }],
+			['e6', 'text', { ...sized, height: 30, ...chip, ...link }],
+			['e6', 'control', undefined],
+			['e7', 'control', { width: 44, height: 24, background: 'rgb(52,211,153)', radius: 'pill' }],
+			['e9', 'text', link],
+			['e9', 'control', undefined]
+		]);
+		// A part cropped at two elements has no one root to compare.
+		expect(named(fixedRows(), 'Done ends').style).toBeUndefined();
+		const facts = readFileSync(
+			join(workspace.root, realPlanFolder, 'part-facts/done-card.md'),
+			'utf8'
+		);
+		expect(facts).toContain(
+			'Style, read from the approved design by script and judged by the shared tester:'
+		);
+		expect(facts).toMatch(
+			/\n- this part \(e1\): 426x\d+px, border 1px solid rgb\(178,184,191\), square corners, padding 12px 12px 12px 12px\n/
+		);
+		expect(facts).toContain(
+			'- switch "Show on Home" (e7): 44x24px, background rgb(52,211,153), radius pill\n'
+		);
+		expect(facts).toContain('- text "Done" (e2): text rgb(0,0,0) 16.4px bold\n');
+		expect(facts).toContain(
+			'Use the --hx-* design token whose value equals each colour; never write a literal colour.'
+		);
 	}, 120_000);
 });
