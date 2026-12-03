@@ -42,7 +42,7 @@ const raw = await Bun.stdin.text();
 const msg = raw.trimStart().startsWith('{') ? JSON.parse(raw).message.content : [{ text: raw }];
 const prompt = msg[0].text;
 const model = process.argv[process.argv.indexOf('--model') + 1];
-const isDialog = prompt.includes('Scheduled tasks');
+const isDialog = prompt.includes('HubDialogPage') || prompt.includes('Scheduled tasks');
 let output;
 if (prompt.startsWith('Step 1.')) {
   output = { data: [{ name: isDialog ? 'Scheduled items' : 'Home summary', description: 'Visible records.', usedBy: [isDialog ? 'Task list' : 'Summary card'] }] };
