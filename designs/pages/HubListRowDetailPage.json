@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "page": "HubListRowDetailPage",
+  "decision": "approved",
+  "approvalItem": "rkvbena0rh",
+  "revision": "b465618725422f5828e2f18d71eadddf819ce6b6",
+  "artboards": [
+    {
+      "name": "A row: your edit, the agent differs, row history (web)",
+      "path": "designs/lists/RowDetailDesktop.html",
+      "blob": "37239e086480ee22efafbe149b7ea6e3b977d85d"
+    },
+    {
+      "name": "A row: your edit and the agent differs (Mac)",
+      "path": "designs/lists/RowDetailMac.html",
+      "blob": "bf79f398edc89669a29047ac08a6e15dde4a8789"
+    },
+    {
+      "name": "A row: your edit and the agent differs (iPhone)",
+      "path": "designs/lists/RowDetailPhone.html",
+      "blob": "409148f4d101fb52ec83b54fe745f0ec32c869e7"
+    }
+  ],
+  "library": [
+    {
+      "name": "List card",
+      "path": "designs/lists/ListCardStates.html",
+      "blob": "453e22753b6e0c28322d86b24dc9384f9ff2f78c"
+    },
+    {
+      "name": "List items",
+      "path": "designs/lists/ListItemStates.html",
+      "blob": "4cf29eeab1768ce4be1f7da10cb04c5942b5b319"
+    },
+    {
+      "name": "Agent-kept rows",
+      "path": "designs/lists/AgentRowStates.html",
+      "blob": "5996fb7db5137943bec6a83e1ecda1b03f61d403"
+    },
+    {
+      "name": "Refresh states and the live card on the Lists page",
+      "path": "designs/lists/RefreshStates.html",
+      "blob": "498ada81e518f7aff8f4b97d8ef21600db6c8301"
+    },
+    {
+      "name": "Live list on Home, on Scheduled and as a session card",
+      "path": "designs/lists/LiveCardStates.html",
+      "blob": "244e8daf5e75340f94b2f5baef49eea133b9536e"
+    }
+  ]
+}
