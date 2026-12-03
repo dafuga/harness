@@ -64,11 +64,8 @@ export async function checkChangeDecisions(
 	});
 	// A shared unit found by its name, drawn where nothing changed.
 	// A library unit only this page uses is not shared: no other user could break.
-	expect(rows['Page title']).toMatchObject({
-		action: 'keep',
-		unit: 'component.page-title',
-		shared: false
-	});
+	const title = { action: 'keep', unit: 'component.page-title', shared: false };
+	expect(rows['Page title']).toMatchObject(title);
 	checkSharedAdapt(rows['Send button']);
 	expect(plan.rows.every((r) => r.reason.length > 0 && !r.reason.includes('\n'))).toBe(true);
 	await checkSavedPlan(join(root, result.imageFolder));

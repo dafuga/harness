@@ -3,10 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { checkDesignPlan } from '../../src/commands/development-tooling/build-command/checkDesignPlan';
+import type { Receipt, Saved } from './build-plan-instance-checks.types';
 
-type Check = Parameters<typeof checkDesignPlan>;
-type Receipt = Check[3][number] & { elementIds: string[]; separate: boolean };
-type Saved = { plan: Check[1]; table: string; visual: Receipt[] };
 /** The shared parts the example board draws in several places: how often, and the size of the first one. */
 const repeated = [
 	{ name: 'Status badge', drawn: 4, size: [30, 12] },
