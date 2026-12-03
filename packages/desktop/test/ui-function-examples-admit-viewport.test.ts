@@ -19,10 +19,13 @@ interface FakeElement {
 function makeElement(
 	tagName: string,
 	rect: RectInit,
-	style: Record<string, string> = {},
-	attrs: Record<string, string> = {},
-	parentElement: FakeElement | null = null
+	opts: {
+		style?: Record<string, string>;
+		attrs?: Record<string, string>;
+		parentElement?: FakeElement | null;
+	} = {}
 ): FakeElement {
+	const { style = {}, attrs = {}, parentElement = null } = opts;
 	return {
 		tagName,
 		textContent: attrs.class ?? tagName,
@@ -49,21 +52,20 @@ describe('admitViewport', () => {
 		const clipParent = makeElement(
 			'DIV',
 			{ left: 0, top: 0, right: 320, bottom: 200 },
-			{ display: 'block', overflowX: 'hidden', overflowY: 'visible' },
-			{ class: 'clip-frame' }
+			{
+				style: { display: 'block', overflowX: 'hidden', overflowY: 'visible' },
+				attrs: { class: 'clip-frame' }
+			}
 		);
 		const clippedChild = makeElement(
 			'SPAN',
 			{ left: 0, top: 0, right: 640, bottom: 40 },
-			{ display: 'block' },
-			{ class: 'clipped-wide' },
-			clipParent
+			{ style: { display: 'block' }, attrs: { class: 'clipped-wide' }, parentElement: clipParent }
 		);
 		const escapedChild = makeElement(
 			'DIV',
 			{ left: 0, top: 50, right: 500, bottom: 80 },
-			{ display: 'block' },
-			{ class: 'real-overflow' }
+			{ style: { display: 'block' }, attrs: { class: 'real-overflow' } }
 		);
 
 		vi.stubGlobal('innerWidth', 400);
