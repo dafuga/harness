@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/01ee884a399bbf51813d0028d96842ce4ae8b7fc004429b62f9e7a7255f7f013/tmp/b/harness-snapshot-16m7r5/source
+
+ ✓ test/commands/build-command/build-judge.e2e.test.ts (4 tests) 3469ms
+   ✓ fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once  1066ms
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  999ms
+   ✓ fixing the judge of a build > a computer that cannot start Chromium stops the build before any paid turn  1300ms
+ ✓ test/commands/build-command/build-task-input.test.ts (7 tests) 27ms
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  05:25:10
+   Duration  10.58s (transform 311ms, setup 354ms, collect 219ms, tests 3.50s, environment 0ms, prepare 104ms)
+
