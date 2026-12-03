@@ -8,8 +8,17 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/services/execution-runtimes/host-concurrency-service/sampleHostAdmission.ts"],
-		"symbols": ["sampleHostAdmission"]
+		"source": [
+			"src/services/execution-runtimes/host-concurrency-service/sampleHostAdmission.ts",
+			"src/services/execution-runtimes/host-concurrency-service/hostAdmissionMemory.ts"
+		],
+		"symbols": [
+			"sampleHostAdmission",
+			"macAdmissionCommands",
+			"macAdmissionMemory",
+			"linuxAdmissionMemory",
+			"unreadAdmissionMemory"
+		]
 	},
 	"contract": {
 		"origin": "derived",
