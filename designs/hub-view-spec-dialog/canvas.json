@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubViewSpecDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Spec review dialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Spec review: phone"
+		}
+	]
+}
