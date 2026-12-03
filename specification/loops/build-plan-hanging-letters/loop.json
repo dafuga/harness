@@ -1,0 +1,61 @@
+{
+	"name": "build-plan-hanging-letters",
+	"goal": "Letters hanging outside a tight line box are cut with their element",
+	"createdAt": "2026-12-03T08:54:21.030Z",
+	"updatedAt": "2026-12-03T08:55:16.735Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T08:54:49.003Z",
+			"evidence": "harness plan page HubAgentsPage (candidate, 7cd5d19ec): the Page title crop is the h1's 18 px box (font 18 px, line-height 1) and loses the last pixel row of the g; the text hangs 2 px above and 1 px below that box. Expected: the crop holds the whole letters."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T08:55:16.735Z",
+			"evidence": "test/build-command.test.ts: every fixture text had a line box at least as tall as its letters, so no crop was cut from a box shorter than its text. The Drafts heading now has a 6 px line box under 8 px letters; build-plan-crop-checks.ts requires a taller crop."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

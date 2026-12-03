@@ -75,6 +75,8 @@ async function checkSectionWrappers(file: (name: string) => string) {
 	expect.soft(await cropSize(file, visual, 'Panel frame')).toEqual([60, 12]);
 	// A bare block holding only pieces that lie inside one larger section is no wrapper: it is cut as picked.
 	expect.soft(selection.validation).not.toContain('Drafts block holds');
+	// Letters that a tight line height lets hang outside a heading's 6 px box are cut with it.
+	expect.soft((await cropSize(file, visual, 'Drafts heading'))[1]).toBeGreaterThan(6);
 	const block = inventory.find((line) => line.includes('|section|'))!.split('|')[0];
 	const drafts = visual.find((v: Row) => v.name === 'Drafts block');
 	expect.soft(drafts).toMatchObject({ verdict: 'OK', elementIds: [block] });
