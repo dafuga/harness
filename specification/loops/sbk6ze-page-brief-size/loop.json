@@ -2,7 +2,7 @@
 	"name": "sbk6ze-page-brief-size",
 	"goal": "A page of the real size is queued: its brief fits the task limit and the facts the build fixed stand in a committed file the brief names.",
 	"createdAt": "2026-12-03T12:02:26.353Z",
-	"updatedAt": "2026-12-03T12:02:26.353Z",
+	"updatedAt": "2026-12-03T12:22:46.256Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:16:43.187Z",
+			"evidence": "A page of the real size must be queued: buildTaskInput for the 36-part HubListDetailPage with the look and phone facts run 122 fixed must pass taskInputSchema (instructions at most 16,000 characters) without dropping a fact, and the facts must be committed where the worker can read them."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:18:30.842Z",
+			"evidence": "Missed because build-task-input and build-look-brief queue only the three-part fixture plan (a brief of a few thousand characters) and nothing parsed a page of the real size with taskInputSchema; the mock build skips the judge, so no rehearsal held look or phone facts. Strengthened: build-look-brief queues the real 36-part page with the rows, look and phone facts run 122 fixed (fixture page-brief.json, realPageTask.ts); build-judge.e2e expects each part's fact file committed with the rows."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:19:44.603Z",
+			"evidence": "cc5e5475c (test-only): loop record red failed as required: 2 of 14 fail: 'expected [ Array(1) ] to deeply equal []' with 'Too big: expected string to have <=16000 characters' for the real page, and 'expected [ Array(1) ] to deeply equal [ ...(4) ]' for the fact files the rows commit lacks."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:21:38.474Z",
+			"evidence": "9b3c634b1 (src only): buildPartFacts.ts renders a part's rows, look and phone facts; buildJudge.ts commits them as part-facts/<part>.md with the rows; buildTaskBrief.ts names that file instead of the facts when the brief would pass 12,000 characters. The real page brief is 10,763 characters (was 18,225)."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T12:22:46.256Z",
+			"evidence": "9b3c634b1: loop record green passed the same unchanged command, 14 of 14 (bun x vitest run test/commands/build-command/build-look-brief.test.ts test/commands/build-command/build-judge.e2e.test.ts)."
 		},
 		{
 			"id": "siblings",
