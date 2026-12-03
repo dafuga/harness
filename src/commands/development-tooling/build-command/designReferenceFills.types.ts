@@ -17,8 +17,8 @@ export interface FillGaps {
 	regions: number;
 	/** Regions where the reference has a fill the drawing lacks there and around it. */
 	missing: { col: number; row: number; fill: number }[];
-	/** Large fills of the drawing that the reference does not have, with their share of it. */
-	added: { fill: number; share: number }[];
+	/** Large fills of the drawing that the reference has far less of, with the share in each. */
+	added: { fill: number; share: number; wanted: number }[];
 }
 
 /** A layout's own reference picture and its fills, counted once for every attempt. */

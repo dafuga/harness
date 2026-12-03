@@ -88,8 +88,12 @@ export function fillGaps(drawn: PictureFills, wanted: PictureFills): FillGaps {
 	});
 	const added = drawn.whole
 		.filter(([, pixels]) => pixels >= drawn.pixels * addedShare)
-		.filter(([fill, pixels]) => covered([wanted.whole], fill) < pixels * keptShare)
-		.map(([fill, pixels]) => ({ fill, share: pixels / drawn.pixels }));
+		.map(([fill, pixels]) => ({
+			fill,
+			share: pixels / drawn.pixels,
+			wanted: covered([wanted.whole], fill) / wanted.pixels
+		}))
+		.filter(({ share, wanted }) => wanted < share * keptShare);
 	return { regions: cols * rows, missing, added };
 }
 
@@ -110,12 +114,11 @@ export function fillFailure(gaps: FillGaps, cols: number): string | undefined {
 		);
 	}
 	const [most] = [...gaps.added].sort((a, b) => b.share - a.share);
+	const percent = (share: number) => Math.round(share * 100) + '%';
 	return most
 		? rgb(most.fill) +
-				(' fills ' +
-					Math.round(most.share * 100) +
-					'% of the drawing and is not in the reference') +
-				": use the reference's surface colours."
+				(' fills ' + percent(most.share) + ' of the drawing but ' + percent(most.wanted)) +
+				" of the reference: use the reference's surface colours."
 		: undefined;
 }
 
