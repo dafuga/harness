@@ -148,7 +148,7 @@ function fakeAdd(
  */
 export function fakePorts(
 	outcome: Partial<WorkerOutcome> | ((module: string) => Partial<WorkerOutcome>) = {},
-	fail: { add?: string; lost?: number; ran?: boolean } = {},
+	fail: { add?: string; lost?: number; ran?: boolean; sheet?: string } = {},
 	ticks: (index: number) => number = () => 1
 ) {
 	const calls: string[] = [];
@@ -193,6 +193,11 @@ export function fakePorts(
 			return 'f00d';
 		},
 		...noJudge,
+		// The sheet of the build's parts beside the tester's folder; `fail.sheet` is a browser that will not start.
+		sheet: async (build: { parts: unknown[] }, plan: { name: string }) => {
+			if (fail.sheet) throw new Error(fail.sheet);
+			return `/tested/${plan.name}/sheet-of-${build.parts.length}.png`;
+		},
 		note: async (text: string) => void notes.push(text),
 		now: () => (clock += 60_000)
 	};

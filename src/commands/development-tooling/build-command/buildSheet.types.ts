@@ -1,0 +1,77 @@
+// @harness-uid u_kw7hf3onif
+import type { BuildPartKind, PublishedPlan, TaskBuild } from './buildTask.types';
+
+/** One picture on the sheet: its bytes as a data address and its real pixel size. */
+export interface SheetPicture {
+	src: string;
+	width: number;
+	height: number;
+}
+
+/** A part as the plan names it: the stem its crop and its tester files share. */
+export interface SheetPartName {
+	name: string;
+	kind: BuildPartKind;
+	stem: string;
+	/** The crop's file in the plan run folder; a part the plan shows no crop of has none. */
+	image?: string | null;
+}
+
+/** What the sheet reads of one tester verdict file, whatever else the file holds. */
+export interface SheetVerdict {
+	/** Absent when the file gives neither pass nor fail. */
+	verdict?: 'pass' | 'fail';
+	kind?: string;
+	/** Failed checks first, then each "look not judged" note: all shown as failures. */
+	lines: string[];
+	/** True when a note says the part's look was not judged. */
+	unjudged: boolean;
+	screenshots: string[];
+}
+
+/** One band of the sheet: a part's design crop beside its built picture. */
+export interface SheetBand {
+	name: string;
+	kind: string;
+	/** Absent when the tester left no verdict for the part. */
+	verdict?: 'pass' | 'fail';
+	unjudged: boolean;
+	lines: string[];
+	design?: SheetPicture;
+	built?: SheetPicture;
+}
+
+/** Where a sheet is read from: the plan run folder, the tester's output folder and the parts. */
+export interface SheetSource {
+	plan: string;
+	tested: string;
+	parts: SheetPartName[];
+}
+
+export interface SheetRequest extends SheetSource {
+	title: string;
+	/** The PNG to write. */
+	out: string;
+	/** The project whose Playwright Chromium draws the sheet; this CLI's own when it has none. */
+	root: string;
+	/** Library folder Chromium needs on a host without its system libraries. */
+	libs?: string;
+}
+
+/** The receipt's record of a build's sheet: the PNG, or why none was written. */
+export interface BuildSheetRecord {
+	path?: string;
+	reason?: string;
+}
+
+/** What a task build keeps of its sheet in the receipt. */
+export interface SheetedBuild {
+	/** The design | built sheet of the last run: its PNG, or why none was written. */
+	sheet?: BuildSheetRecord;
+}
+
+/** The effect that draws it; a build whose ports have none writes no sheet. */
+export interface SheetPort {
+	/** Write the design | built sheet of the build's parts; returns the PNG's path. */
+	sheet?(build: TaskBuild, plan: PublishedPlan): Promise<string>;
+}

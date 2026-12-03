@@ -9,6 +9,7 @@ import { ModuleTaskWorkerService } from '../../../services/agents-providers/Modu
 import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
 import { changeVerdict } from './buildChangeLookup';
 import { fixBuildJudge, judgeVerdict } from './buildJudge';
+import { buildSheetRequest, writeBuildSheet } from './buildSheet';
 import { atomsLookup, listReuse, seedTarget } from './buildTargetSeed';
 import { commitPaths, indexBuiltUnits, landBuiltParts } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
@@ -42,6 +43,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		judge: async (plan) => (mockTaskRunner([]) ? undefined : fixBuildJudge(root, plan)),
 		verdict: judgeVerdict,
 		change: changeVerdict,
+		sheet: (build, plan) => writeBuildSheet(buildSheetRequest(root, build, plan)),
 		source: async (path) =>
 			existsSync(join(root, path)) ? readFile(join(root, path), 'utf8') : undefined,
 		note: async (text) => void (await trackerBuildCall(['note', tracker, text])),
