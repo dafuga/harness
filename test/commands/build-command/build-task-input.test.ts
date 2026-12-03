@@ -166,6 +166,32 @@ describe('a planned child the design does not draw in the part', () => {
 	});
 });
 
+describe('a part whose crop shows no text', () => {
+	const box = { x: 0, y: 0, width: 80, height: 20 };
+	const open = { id: 'e31', kind: 'control' as const, role: 'button', value: 'Open', box };
+	const judge = { rows: 'part-rows.json', hash: 'ab12', out: '/builds/part-tester' };
+	const brief = (fixed: object) => {
+		const [built, rows] = [build(), { part: 'List row', rows: [], ...fixed }];
+		const given = { module: 'hub.list-row', rows, judge };
+		return buildTaskInput(buildPlanFixture(), built, built.parts[1], given).instructions;
+	};
+	const none = 'The crop shows no text: draw none.';
+
+	test('is told to draw none and that the shared tester fails text of its own', () => {
+		// Run 113: Progress bar, cropped at the bar alone, drew a "5 of 12 done" caption.
+		expect(brief({ box, rows: [open] })).toContain(
+			`${none} A label, count or caption near it belongs to the part that composes this one; an accessible name (aria-label) is not visible text. The shared tester fails this part if it shows any text of its own.`
+		);
+	});
+
+	test('a part with a text row, a frame and a part cropped at no element are not told so', () => {
+		const frame = { part: 'Lists table', prop: 'children', box, frame: true };
+		expect(brief({ box, rows: [{ ...open, kind: 'text' }] })).not.toContain(none);
+		expect(brief({ box, slots: [frame] })).not.toContain(none);
+		expect(brief({ rows: [open] })).not.toContain(none);
+	});
+});
+
 describe('MOCK build runner', () => {
 	test('is off unless asked for and refused in production', () => {
 		expect(mockTaskRunner(['a.test.ts'], {})).toBeUndefined();

@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T05:53:47.017Z","name":"sbk6ze-no-text-part","goal":"A part whose crop shows no text fails the shared tester when it draws text of its own, and its brief says so","template":"bug-fix","templateLineage":["bug-fix"]}

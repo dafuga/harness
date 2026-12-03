@@ -173,3 +173,31 @@ describe('a frame several parts are built on', () => {
 		expect(titled.failures).toMatchObject([{ ...own, seen: 'its own text "Progress"' }]);
 	}, 180_000);
 });
+
+describe('a part whose crop shows no text', () => {
+	/** The fixture Progress bar, on the real part cropped at the bar alone: no rows. */
+	const progressBar = (stem: string, wrong: Record<string, boolean> = {}) =>
+		judged(['Progress bar', 'shared-primitives/ProgressBar.svelte', 'component'], stem, {
+			...{ done: 5, total: 12 },
+			...wrong
+		});
+
+	test('a bar that draws a caption of its own cannot pass', async () => {
+		// Run 113: Progress bar drew "5 of 12 done"; with no rows it passed, and the Progress card
+		// built on it failed four rounds on a fixed word it could not edit.
+		const labelled = await progressBar('bar-labelled', { labelled: true });
+		expect(labelled.exit).toBe(1);
+		expect(labelled.failures).toMatchObject([
+			{
+				...{ row: 'Progress bar', check: 'example', viewport: '1440x900' },
+				expected:
+					'no text: the crop shows none, so a label belongs to the part that composes this one',
+				seen: 'its own text "5 of 12 done"'
+			}
+		]);
+	}, 120_000);
+
+	test('a bar named only for assistive technology shows no text and passes', async () => {
+		expect(await progressBar('bar-plain')).toMatchObject({ exit: 0, failures: [] });
+	}, 120_000);
+});
