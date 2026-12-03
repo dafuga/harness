@@ -1,0 +1,48 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f76b34af3a73a28115bacb44c48727cf3c940a1281e69ea4ce0f96b3c3da24d2/tmp/harness-snapshot-4Fujy2/source
+
+ ❯ test/build-command.test.ts (3 tests | 1 failed) 170771ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  7918ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  4590ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 158260ms
+     → expected { size: [ 60, 8 ], …(2) } to deeply equal { Object (size, enlarged, ...) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected { size: [ 60, 8 ], …(2) } to deeply equal { Object (size, enlarged, ...) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "enlarged": 8,[39m
+[31m+   "enlarged": undefined,[39m
+[2m    "size": [[22m
+[32m-     480,[39m
+[32m-     64,[39m
+[31m+     60,[39m
+[31m+     8,[39m
+[2m    ],[22m
+[32m-   "told": true,[39m
+[31m+   "told": false,[39m
+[2m  }[22m
+
+ ❯ checkSeparatePieces test/support/build-plan-crop-checks.ts:195:62
+    193|  // So small a crop reaches the reviewer enlarged by a stated whole nu…
+    194|  const shown = { size: [480, 64], enlarged: 8, told: true };
+    195|  expect.soft(await reviewPicture(file, 'Send progress bar')).toEqual(s…
+       |                                                              ^
+    196|  await checkSectionWrappers(file);
+    197| }
+ ❯ test/build-command.test.ts:105:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  09:46:24
+   Duration  179.38s (transform 231ms, setup 290ms, collect 65ms, tests 170.77s, environment 0ms, prepare 58ms)
+
