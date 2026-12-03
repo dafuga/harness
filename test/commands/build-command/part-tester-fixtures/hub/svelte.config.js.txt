@@ -1,0 +1,9 @@
+export default {
+	kit: {
+		alias: {
+			$reports: '../reports/src',
+			$desktop: '../desktop/src',
+			$shared: '../reports/src/components'
+		}
+	}
+};

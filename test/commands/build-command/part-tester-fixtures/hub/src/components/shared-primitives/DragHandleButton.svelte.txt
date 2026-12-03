@@ -1,0 +1,62 @@
+<script lang="ts">
+	let {
+		label,
+		completed
+	}: {
+		label: string;
+		completed: boolean;
+	} = $props();
+</script>
+
+{#if !completed}
+	<button type="button" class="drag-handle" title={label}>
+		<svg
+			class="grip"
+			viewBox="0 0 12 16"
+			width="12"
+			height="16"
+			aria-hidden="true"
+			focusable="false"
+		>
+			<circle cx="3" cy="3" r="1.5" />
+			<circle cx="9" cy="3" r="1.5" />
+			<circle cx="3" cy="8" r="1.5" />
+			<circle cx="9" cy="8" r="1.5" />
+			<circle cx="3" cy="13" r="1.5" />
+			<circle cx="9" cy="13" r="1.5" />
+		</svg>
+		<span class="sr-only">{label}</span>
+	</button>
+{/if}
+
+<style>
+	.drag-handle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
+		padding: var(--hx-space-6);
+		border: var(--hx-border-thin) solid transparent;
+		border-radius: var(--hx-radius-control);
+		background: transparent;
+		color: var(--hx-color-text-muted);
+		cursor: grab;
+	}
+
+	.grip {
+		fill: currentColor;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		border: 0;
+	}
+</style>

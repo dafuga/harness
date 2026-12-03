@@ -1,0 +1,20 @@
+<script lang="ts">
+	let { label }: { label: string } = $props();
+</script>
+
+<span class="new-badge">{label}</span>
+
+<style>
+	.new-badge {
+		display: inline-flex;
+		align-items: center;
+		padding: var(--hx-space-2) var(--hx-space-8);
+		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-primary-soft);
+		color: var(--hx-color-primary);
+		font-size: var(--hx-type-size-xs);
+		font-weight: var(--hx-style-weight-semibold);
+		line-height: 1;
+		white-space: nowrap;
+	}
+</style>
