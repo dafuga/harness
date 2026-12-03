@@ -1,6 +1,18 @@
+import { rmSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { newTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
-import { changeBuild, changeTarget, pageTest, pillTest, pillUserTests } from './buildChangeFixture';
+import { publishedBuildPlan } from '../../../src/commands/development-tooling/build-command/publishedBuildPlan';
+import {
+	changeBuild,
+	changeCoder,
+	changePlanFixture,
+	changeTarget,
+	pageTest,
+	pillTest,
+	pillUserTests,
+	savedChangePlanFixture,
+	savedChangePlanRepo
+} from './buildChangeFixture';
 import { buildPlanFixture } from './buildTaskFixture';
 
 const target = 'packages/hub/src/routes/lists/+page.svelte';
@@ -98,6 +110,63 @@ describe('bottom-up build order of a change plan', () => {
 			pageTest,
 			pillUserTests[0],
 			'packages/hub/test/components/planning-collaboration/hub-lists-lists-table.test.ts'
+		]);
+	});
+});
+
+describe('bottom-up build order of a saved change plan', () => {
+	test('the rows a saved change plan keeps in one block give the same tasks as rows on its parts', () => {
+		// A row for a unit the new design no longer shows names no part: it gets no task.
+		const gone = {
+			part: 'Old banner',
+			group: 'gone',
+			action: 'replace',
+			unit: 'hub.component.old'
+		};
+		const tasks = (plan = changePlanFixture()) =>
+			changeBuild(plan).parts.map((part) => ({ ...part, previousImage: undefined }));
+		expect(tasks(savedChangePlanFixture([gone]))).toEqual(tasks());
+	});
+
+	test('a variant row is built new under its variant name, beside the unit it leaves alone', () => {
+		const shared = 'packages/hub/src/components/shared-primitives/';
+		const variant = {
+			part: 'Pill',
+			group: 'shared',
+			action: 'new',
+			unit: null,
+			source: null,
+			tests: [],
+			reason: 'A renamed prop breaks List row.',
+			variantOf: 'hub.component.pill',
+			variant: 'Count pill'
+		};
+		const build = newTaskBuild('zv81my49pj', savedChangePlanFixture([variant]), changeTarget, {
+			...changeCoder,
+			exists: (path) => changeCoder.exists(path) && !path.endsWith('CountPill.svelte')
+		});
+		const pill = build.parts.find((part) => part.name === 'Pill')!;
+		expect(pill).toMatchObject({
+			action: 'new',
+			component: 'CountPill',
+			target: `${shared}CountPill.svelte`,
+			test: 'packages/hub/test/components/shared-primitives/count-pill.test.ts',
+			variantOf: 'hub.component.pill',
+			reused: false
+		});
+		expect(pill.refusal).toBeUndefined();
+		expect(pill.tests).toBeUndefined();
+	});
+
+	test('the plan reader keeps the rows of the newest committed run', async () => {
+		const root = savedChangePlanRepo();
+		const plan = (await publishedBuildPlan(root, 'HubListsPage'))!;
+		rmSync(root, { recursive: true, force: true });
+		const parts = changeBuild(plan).parts;
+		expect(parts.map((part) => `${part.component} ${part.action}`)).toContain('Pill edit');
+		expect(parts.filter((part) => part.reused).map((part) => part.component)).toEqual([
+			'ListRow',
+			'HubListsListsTable'
 		]);
 	});
 });

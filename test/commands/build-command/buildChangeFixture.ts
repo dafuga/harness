@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { ChangeVerdict } from '../../../src/commands/development-tooling/build-command/buildChange.types';
 import type {
 	PlanPart,
@@ -96,6 +100,81 @@ function changedShared(): PlanPart[] {
 export function changePlanFixture(): PublishedPlan {
 	const plan = buildPlanFixture();
 	return { ...plan, main: changedMain(plan.main), shared: changedShared() };
+}
+
+const sides = { inputs: [], outputs: [], errors: [] };
+
+/** One row of a saved change plan, in the words of `harness plan page`: nulls where no unit fits. */
+const savedRow = (group: string) => (part: PlanPart) => ({
+	part: part.name,
+	group,
+	action: part.decision,
+	unit: part.unit ?? null,
+	source: part.source ?? null,
+	contract: null,
+	tests: part.tests ?? [],
+	image: part.image ?? null,
+	changed: part.decision !== 'keep',
+	shared: group === 'shared',
+	reason: part.reason ?? '',
+	...(part.users
+		? {
+				users: part.users,
+				compatibility: {
+					form: 'optional-prop',
+					statement: part.compatible,
+					edits: [],
+					before: sides,
+					after: sides
+				}
+			}
+		: {})
+});
+
+/**
+ * The same change plan as `harness plan page` saves it: plain parts, a library decision on the
+ * shared ones, and every decision in one `change` block of rows. `rows` replace rows by part.
+ */
+export function savedChangePlanFixture(
+	rows: (Record<string, unknown> & { part: string })[] = []
+): PublishedPlan {
+	const plan = changePlanFixture();
+	const bare = ({ name, description, usedBy, image }: PlanPart) => ({
+		name,
+		description,
+		usedBy,
+		image
+	});
+	const [page, ...sections] = plan.main;
+	const saved = [
+		savedRow('page')(page),
+		...sections.map(savedRow('section')),
+		...plan.shared.map(savedRow('shared'))
+	].filter((row) => !rows.some((other) => other.part === row.part));
+	const basis = { operation: 'change', target: 'hub.page.lists', previous: 'ba5e', change: null };
+	return {
+		...plan,
+		main: plan.main.map(bare),
+		shared: plan.shared.map((part) => ({ ...bare(part), decision: 'reuse' })),
+		change: { mode: 'change', basis, regions: [], rows: [...saved, ...rows] }
+	} as PublishedPlan;
+}
+
+/** A repository whose one commit holds the approved design and the saved change plan run. */
+export function savedChangePlanRepo() {
+	const root = mkdtempSync(join(tmpdir(), 'saved-change-plan-'));
+	const plan = savedChangePlanFixture();
+	const result = { ...plan, folder: undefined, artboards: undefined };
+	const approved = { decision: 'approved', artboards: [{ path: 'designs/lists/A.html' }] };
+	mkdirSync(join(root, 'designs/pages'), { recursive: true });
+	mkdirSync(join(root, plan.folder), { recursive: true });
+	writeFileSync(join(root, 'designs/pages/HubListsPage.json'), JSON.stringify(approved));
+	writeFileSync(join(root, plan.folder, 'run.json'), JSON.stringify({ result }));
+	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, stdio: 'pipe' });
+	git('init', '-q');
+	git('add', '.');
+	git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'chore: plan');
+	return root;
 }
 
 export const changeCoder = {
