@@ -6,6 +6,7 @@ import type { TrackerNodeConfig } from '../../../services/projects-sessions/trac
 import { fetchNativeTracker } from './fetchNativeTracker';
 import { trackerLandingGit } from './trackerLandingGit';
 import { trackerLandPull, reconcileLanding } from './trackerLandPull';
+import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 
 export function isTrackerCoordinationCommand(verb: string) {
 	return verb === 'land' || verb === 'claim';
@@ -21,8 +22,7 @@ export async function runTrackerCoordination(args: string[], config: TrackerNode
 			console.log(reply.reason);
 			return reply.allowed ? 0 : 1;
 		}
-		await land(config, id, words);
-		return 0;
+		return await land(config, id, words);
 	} catch (error) {
 		console.error(error instanceof Error ? error.message : 'Tracker coordination failed');
 		return 1;
@@ -65,16 +65,43 @@ async function land(config: TrackerNodeConfig, id: string, words: string[]) {
 	process.once('SIGINT', abort);
 	process.once('SIGTERM', abort);
 	try {
-		console.log(
-			await (reconcile ? reconcileLanding : trackerLandPull)(
-				{ id, pr: Number(words[0]) },
-				(req) => send(config, 'landing', { ...req }),
-				trackerLandingGit(process.cwd(), controller.signal),
-				controller.signal
-			)
+		const result = await (reconcile ? reconcileLanding : trackerLandPull)(
+			{ id, pr: Number(words[0]) },
+			(req) => send(config, 'landing', { ...req }),
+			trackerLandingGit(process.cwd(), controller.signal),
+			controller.signal
 		);
+		console.log(result);
+		await reportLandingExit(config, id, `Tracker land #${words[0]} exited 0: ${result}`, 'note');
+		return 0;
+	} catch (error) {
+		const detail = sanitizeTrackerText(error instanceof Error ? error.message : 'Landing failed');
+		console.error(detail);
+		const report = `Tracker land #${words[0]} exited 1: ${detail}`;
+		await reportLandingExit(config, id, report, 'note');
+		await reportLandingExit(config, id, report, 'alert');
+		return 1;
 	} finally {
 		process.off('SIGINT', abort);
 		process.off('SIGTERM', abort);
 	}
+}
+
+async function reportLandingExit(
+	config: TrackerNodeConfig,
+	id: string,
+	text: string,
+	verb: 'note' | 'alert'
+) {
+	try {
+		const response = await fetchNativeTracker(
+			config,
+			{ method: 'POST', path: `/items/${encodeURIComponent(id)}/${verb}`, body: { text } },
+			config.node
+		);
+		if (response.ok) return;
+	} catch {
+		// The landing outcome still holds if reporting to the local service is unavailable.
+	}
+	console.error(`Tracker could not post the landing exit: ${text}`);
 }
