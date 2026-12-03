@@ -53,7 +53,6 @@ export interface TrackerSpokeOptions {
 	/** The hub only accepts this node's own operations, including during replay. */
 	nodeScoped?: boolean;
 	pullWaitSeconds?: number;
-	now?: () => number;
 	onPushAcknowledged?(): void;
 }
 
