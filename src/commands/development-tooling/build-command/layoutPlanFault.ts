@@ -66,6 +66,16 @@ function decisionFault(plan: CheckInput): string | undefined {
 	return undefined;
 }
 
+function insideChromeLayout(
+	role: LayoutRole,
+	part: { box: CropRect | undefined; isMain: boolean },
+	lBox: CropRect | undefined
+) {
+	return Boolean(
+		part.isMain && !containerRoles.has(role) && part.box && lBox && cropInside(part.box, lBox)
+	);
+}
+
 function hitsLayout(
 	l: NonNullable<CheckInput['layout']>[number],
 	part: { box: CropRect | undefined; ids: string[]; isMain: boolean },
@@ -73,14 +83,7 @@ function hitsLayout(
 ) {
 	const sameEl = Boolean(l.elementId && part.ids.length === 1 && part.ids[0] === l.elementId);
 	const sameBox = Boolean(part.box && lBox && boxIou(part.box, lBox) >= 0.85);
-	const insideChrome = Boolean(
-		part.isMain &&
-		!containerRoles.has(l.layoutRole) &&
-		part.box &&
-		lBox &&
-		cropInside(part.box, lBox)
-	);
-	return sameEl || sameBox || insideChrome;
+	return sameEl || sameBox || insideChromeLayout(l.layoutRole, part, lBox);
 }
 
 function matchesLayoutBox(
