@@ -1,0 +1,497 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-FkJOhf/source
+
+ ❯ test/commands/build-command/build-judge.e2e.test.ts (8 tests | 1 failed) 12189ms
+   × fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once 1097ms
+     → promise resolved "{ …(4) }" instead of rejecting
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  1922ms
+   ✓ a build that gets no judge > a plan without a design tree, or a project without the tester, gets no judge 90ms
+   ✓ a build that gets no judge > a computer that cannot start Chromium stops the build before any paid turn  1576ms
+   ✓ the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written  1949ms
+   ✓ the phone facts of a build, read from the approved phone artboard > the page gets the rows of the approved phone artboard, and what it leaves out  1884ms
+   ✓ the phone facts of a build, read from the approved phone artboard > a design without a phone artboard fixes no phone rows and says why  1674ms
+   ✓ the fact files of a build > the facts of each part are committed with the rows as a file a long brief names  1989ms
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER FAIL: Completed items (2 failed checks on 6 rows)
+- e181 [look 1440x900] expected: "Bread" struck through, as the design has it; seen: no line through it
+- e192 [look 1440x900] expected: "Eggs" struck through, as the design has it; seen: no line through it
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER PASS: Completed items (6 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER FAIL: Agents card (2 failed checks on 10 rows)
+- e237 [look 1440x900] expected: link "Add an agent" with a dashed border, as the design has it; seen: no border
+- e237 [look 1440x900] expected: link "Add an agent" not filled with a colour, as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER FAIL: Progress bar (1 failed check on 0 rows)
+- e205 [look 1440x900] expected: something painted green (hue 163), as the design paints this element; seen: painted here: yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER FAIL: Toggle switch (1 failed check on 1 rows)
+- e216 [look 1440x900] expected: switch "Show on Home" filled green (hue 163), as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Progress bar (0 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Toggle switch (1 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER FAIL: Progress card (3 failed checks on 4 rows)
+- e197:e201 [surface 1440x900] expected: "5 of 12" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+- e197:e202 [surface 1440x900] expected: "done" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+- e197:e206 [surface 1440x900] expected: "7 left · last change 18:36 by Family" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER PASS: Progress card (4 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > a section at the phone size > a section wider than the phone cannot pass: a person would scroll sideways
+PART TESTER FAIL: Completed items (1 failed check on 6 rows)
+- packages/hub/src/components/shared-primitives/DoneItems.svelte [phone 390x844] expected: no sideways scroll at 390px wide; seen: the page is 420px wide: "Eggs" ends at x 420
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > a part with the rows of the approved phone artboard > what the phone artboard shows must be shown at 390 wide, and what it leaves out must not
+PART TESTER FAIL: Completed items (2 failed checks on 6 rows)
+- p3 [phone 390x844] expected: "5 of 12 done" shown at the phone size, as the phone design has it; seen: not in the page
+- e195 [phone 390x844] expected: "Show 3 more" not shown at the phone size: the phone design leaves it out; seen: shown, as on the desktop
+note: At 390x844 the 3 rows of the approved phone artboard were judged; 1 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a look that was not read fails a faithful part
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a look that was not read fails a faithful part
+PART TESTER PASS: Toggle switch (1 rows)
+note: look not judged: e4 is at 945,22 164x26 in the plan and at 12,18 195x24 in the approved artboard as it renders now
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts (7 tests | 1 failed) 11250ms
+   ✓ the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck  2383ms
+   ✓ the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass  1797ms
+   ✓ the look of a part against the approved artboard > green the design paints cannot be built in the primary colour  2602ms
+   ✓ the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it  1319ms
+   ✓ a section at the phone size > a section wider than the phone cannot pass: a person would scroll sideways  774ms
+   ✓ a part with the rows of the approved phone artboard > what the phone artboard shows must be shown at 390 wide, and what it leaves out must not  885ms
+   × rows the build fixed without look facts > an older plan judges no look, and a look that was not read fails a faithful part 1442ms
+     → expected { exit: +0, failures: [], …(1) } to match object { exit: 1, notes: [] }
+(1 matching property omitted from actual)
+ ❯ test/commands/build-command/part-tester-stage.e2e.test.ts (5 tests | 1 failed) 17449ms
+   ✓ the tester stage of a part, on the real Item row of build 9b01f29ba > fails the row whose item name no person can see, on both attempts 6ms
+   ✓ the tester stage of a part, on the real Item row of build 9b01f29ba > reports only what is wrong: the note and the badge of that row are visible 1ms
+   ✓ the tester stage of a part, on the real Item row of build 9b01f29ba > passes a row that shows the same rows and takes them from its props 1ms
+   ✓ the tester stage of a part, on the real Item row of build 9b01f29ba > the receipt names the fixed rows and the hash of rows and tester 2ms
+   × a build whose design look cannot be read > stops at the contract stage before any worker task, in a MOCK rehearsal too 1553ms
+     → expected [ 'add', 'add', 'work', 'work', …(2) ] to deeply equal []
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts (2 tests | 2 failed) 6069ms
+   × the guard of the look facts > a plan element the artboard draws elsewhere stops the build before any part work 3559ms
+     → promise resolved "{ …(4) }" instead of rejecting
+   × the guard of the look facts > a plan that saved its own render is read from that file at that size 2501ms
+     → expected [ { id: 'e1', …(2) }, …(8) ] to be undefined
+ ❯ test/commands/build-command/build-look-brief.test.ts (7 tests | 1 failed) 64ms
+   ✓ what a worker is told of the look the shared tester judges > struck texts, dashed and filled controls, painted colours and boxes, in plain words 7ms
+   ✓ what a worker is told of the look the shared tester judges > a part with nothing struck, dashed, painted or boxed, or an older plan, is told nothing 3ms
+   × unread look elements in the worker brief > unread look elements are named in the brief as a plan defect the worker cannot fix 32ms
+     → expected 'Build the component Pill ("Pill") in …' to contain 'Look not read by script: look was not…'
+   ✓ what a worker is told of the phone size > the page is told the rows of the phone artboard and what it leaves out 2ms
+   ✓ what a section is told of the phone size > a section is told its share of the phone artboard, or that the phone shows none of it 1ms
+   ✓ the brief of a page of the real size > the page of the 36-part plan, with its look and phone facts, is a task the queue accepts 12ms
+   ✓ the brief of a page of the real size > a part whose brief fits keeps its rows in the brief and names no file 0ms
+ ❯ test/commands/build-command/build-task-waves.test.ts (7 tests | 1 failed) 70ms
+   ✓ parallel build waves > each wave runs together and lands before the parts that compose it start 19ms
+   ✓ parallel build waves > a wide wave runs up to the concurrency limit, 12 unless set 13ms
+   ✓ parallel build budget > each attempt reserves its spend before dispatch, so a wave cannot overrun the cap 3ms
+   ✓ parallel build budget > a part waits for reserved spend to come back before it is refused 2ms
+   ✓ parallel build record > the receipt and wave notes do not depend on which part finishes first 9ms
+   ✓ parallel build record > a part that fails twice blocks only the parts that compose it 2ms
+   × the wave note of a part whose look was not read > a look the tester could not read is said beside the part in its wave note 15ms
+     → expected [ 'tester fail (code)', …(2) ] to deeply equal [ 'tester fail (code)', …(3) ]
+ ❯ test/commands/build-command/part-tester-pure.test.ts (12 tests | 1 failed) 31ms
+   ✓ swapping example props for markers > every text and number is a leaf with the path that reaches it 8ms
+   ✓ swapping example props for markers > only values the example render showed are replaced, each by its own marker 3ms
+   ✓ swapping example props for markers > a number marker never repeats a value the example already holds 0ms
+   ✓ top-to-bottom order against the design > rows in one design column must keep their order 1ms
+   ✓ top-to-bottom order against the design > a row shown twice, or not shown, takes no part: it could stand in for another 1ms
+   ✓ the verdict as a retry reads it > each failed row is what was expected and what was seen, and the list stays short 2ms
+   ✓ the verdict as a retry reads it > the receipt gets the first failed row and how many more there are 0ms
+   × the verdict as a retry reads it > a look that was not read is a failed check the worker is told they cannot fix 10ms
+     → expected 'e4 expected the design\'s look read b…' to be 'the design\'s look could not be read …' // Object.is equality
+   ✓ a part is built from the parts the plan gives it > every planned part imported and rendered as a tag passes 1ms
+   ✓ a part is built from the parts the plan gives it > a planned part drawn again inline fails, named by its file 0ms
+   ✓ a part is built from the parts the plan gives it > an import alone is not use: the tag must be in the markup, outside comments 0ms
+   ✓ a part is built from the parts the plan gives it > a file of the same name in another folder is a different part 1ms
+ ❯ test/commands/build-command/build-task-diagnostics.test.ts (4 tests | 1 failed) 41ms
+   ✓ build failure diagnostics > a worker that fails after check rounds keeps the shared tester last verdict in the receipt 17ms
+   ✓ build failure diagnostics > a zero-cost login error records cause auth and stops starting more parts in the wave 4ms
+   × rows fixed with a look that was not read > queue no part task: no worker is paid for a plan defect 11ms
+     → expected 'built' to be 'build-blocked' // Object.is equality
+   ✓ wave runner infra retries > infra failures retry without spending either of the two part tries and record queuedMinutes 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-look.e2e.test.ts > the guard of the look facts > a plan element the artboard draws elsewhere stops the build before any part work
+AssertionError: promise resolved "{ …(4) }" instead of rejecting
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "hash": "be8015e258e0aa3e5b16e0e06c6c206940b68815d03a6873d1f4b50c5f4e5b08",[39m
+[31m+   "libs": "/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/chromium-libs/usr/lib/x86_64-linux-gnu",[39m
+[31m+   "out": "/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/part-tester-ADKL5R/.cache/harness/part-tester/HubListDetailPage/run-fixture",[39m
+[31m+   "rows": "output/build-plans/HubListDetailPage/run-fixture/part-rows.json",[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts:42:57
+     40|   );
+     41|   const real = { ...env(), LD_LIBRARY_PATH: libs };
+     42|   await expect(fixBuildJudge(workspace.root, plan, real)).rejects.toTh…
+       |                                                         ^
+     43|   // Nothing is fixed for a worker to be briefed from: no rows, no fac…
+     44|   expect(existsSync(join(workspace.root, rows))).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  test/commands/build-command/build-judge-look.e2e.test.ts > the guard of the look facts > a plan that saved its own render is read from that file at that size
+AssertionError: expected [ { id: 'e1', …(2) }, …(8) ] to be undefined
+
+[32m- Expected:[39m 
+undefined
+
+[31m+ Received:[39m 
+[
+  {
+    "id": "e1",
+    "now": {
+      "height": 167,
+      "width": 426,
+      "x": 0,
+      "y": 0,
+    },
+    "plan": {
+      "height": 167,
+      "width": 426,
+      "x": 287,
+      "y": 40,
+    },
+  },
+  {
+    "id": "e2",
+    "now": {
+      "height": 21,
+      "width": 400,
+      "x": 13,
+      "y": 29,
+    },
+    "plan": {
+      "height": 21,
+      "width": 400,
+      "x": 300,
+      "y": 69,
+    },
+  },
+  {
+    "id": "e3",
+    "now": {
+      "height": 21,
+      "width": 400,
+      "x": 13,
+      "y": 65,
+    },
+    "plan": {
+      "height": 21,
+      "width": 400,
+      "x": 300,
+      "y": 105,
+    },
+  },
+  {
+    "id": "e4",
+    "now": {
+      "height": 21,
+      "width": 360,
+      "x": 53,
+      "y": 65,
+    },
+    "plan": {
+      "height": 21,
+      "width": 360,
+      "x": 340,
+      "y": 105,
+    },
+  },
+  {
+    "id": "e5",
+    "now": {
+      "height": 17,
+      "width": 40,
+      "x": 53,
+      "y": 67,
+    },
+    "plan": {
+      "height": 17,
+      "width": 40,
+      "x": 340,
+      "y": 107,
+    },
+  },
+  {
+    "id": "e6",
+    "now": {
+      "height": 31,
+      "width": 102,
+      "x": 13,
+      "y": 103,
+    },
+    "plan": {
+      "height": 31,
+      "width": 102,
+      "x": 300,
+      "y": 143,
+    },
+  },
+  {
+    "id": "e7",
+    "now": {
+      "height": 25,
+      "width": 45,
+      "x": 114,
+      "y": 99,
+    },
+    "plan": {
+      "height": 25,
+      "width": 45,
+      "x": 401,
+      "y": 139,
+    },
+  },
+  {
+    "id": "e8",
+    "now": {
+      "height": 21,
+      "width": 400,
+      "x": 13,
+      "y": 133,
+    },
+    "plan": {
+      "height": 21,
+      "width": 400,
+      "x": 300,
+      "y": 173,
+    },
+  },
+  {
+    "id": "e9",
+    "now": {
+      "height": 17,
+      "width": 83,
+      "x": 13,
+      "y": 135,
+    },
+    "plan": {
+      "height": 17,
+      "width": 83,
+      "x": 300,
+      "y": 175,
+    },
+  },
+]
+
+ ❯ test/commands/build-command/build-judge-look.e2e.test.ts:64:23
+     62|   const fixed = fixedRows();
+     63|   expect(fixed.look).toBeUndefined();
+     64|   expect(fixed.moved).toBeUndefined();
+       |                       ^
+     65|   expect(JSON.stringify(fixed)).not.toContain('"unread"');
+     66|   // The card is 426px wide and centred in the 1000px the plan measure…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  test/commands/build-command/build-judge.e2e.test.ts > fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once
+AssertionError: promise resolved "{ …(4) }" instead of rejecting
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "hash": "d5b7024aa8f6cd5c0482cd9c1e5c8995cbcd6368e28af64b45d8e4a9da8ea3be",[39m
+[31m+   "libs": "/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/chromium-libs/usr/lib/x86_64-linux-gnu",[39m
+[31m+   "out": "/home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/part-tester-iOUw4s/.cache/harness/part-tester/HubListDetailPage/run-fixture",[39m
+[31m+   "rows": "output/build-plans/HubListDetailPage/run-fixture/part-rows.json",[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-judge.e2e.test.ts:30:56
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  test/commands/build-command/build-look-brief.test.ts > unread look elements in the worker brief > unread look elements are named in the brief as a plan defect the worker cannot fix
+AssertionError: expected 'Build the component Pill ("Pill") in …' to contain 'Look not read by script: look was not…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7mLook not read by script: look was not read by script for e50, e51 (e50 is at 10,20 107x21 in the plan and at 10,20 89x18 in the approved artboard as it renders now). The shared tester fails this part until the page is planned again: a plan defect, not something you can fix in the part[27m.[39m
+[31m+ Build the component Pill ("Pill") in packages/hub/src/components/shared-primitives/Pill.svelte for the approved HubListsPage design.[39m
+[31m+[39m
+[31m+ What it shows: Status chip[39m
+[31m+[39m
+[31m+ Design crop: output/build-plans/HubListsPage/run-test/shared-1.png[39m
+[31m+ This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).[39m
+[31m+[39m
+[31m+ Composes: none[39m
+[31m+[39m
+[31m+ Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.[39m
+[31m+[39m
+[31m+ Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.[39m
+[31m+[39m
+[31m+ Contract rows, fixed by the build before you started (design element, kind, example value):[39m
+[31m+ - e77 text "To do"[39m
+[31m+[39m
+[31m+ After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.[39m
+[31m+[39m
+[31m+ Example props: export the props that reproduce the design crop from packages/hub/src/components/shared-primitives/Pill.svelte itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.[39m
+[31m+[39m
+[31m+ Look not read by script: look was not read by script for e50, e51 (e50 is at 10,20 107x21 in the plan and at 10,20 89x18 in the approved artboard as it renders now). Match the design crop image directly for those elements.[39m
+[31m+[39m
+[31m+ Write packages/hub/test/components/shared-primitives/pill.test.ts: render it with svelte/server with two different sets of props and assert the visible text of each.[39m
+[31m+[39m
+[31m+ Use the shared --hx-* tokens; no literal colours.[39m
+[31m+[39m
+[31m+ [7mWrite only packages/hub/src/components/shared-primitives/Pill.svelte and packages/hub/test/components/shared-primitives/pill.test.ts; the task refuses any other file[27m.[39m
+
+ ❯ test/commands/build-command/build-look-brief.test.ts:94:17
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  test/commands/build-command/build-task-diagnostics.test.ts > rows fixed with a look that was not read > queue no part task: no worker is paid for a plan defect
+AssertionError: expected 'built' to be 'build-blocked' // Object.is equality
+
+Expected: [32m"buil[7md-blocked[27m"[39m
+Received: [31m"buil[7mt[27m"[39m
+
+ ❯ test/commands/build-command/build-task-diagnostics.test.ts:79:26
+     77|   const { fake, run } = judged({}, { unread: { ids: ['e4'], crop: true…
+     78|   const receipt = await run();
+     79|   expect(receipt.status).toBe('build-blocked');
+       |                          ^
+     80|   expect(fake.calls.filter((call) => /^(add|work) /.test(call))).toEqu…
+     81|   // Pill's look is the unread one; no other part of the plan is start…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  test/commands/build-command/build-task-waves.test.ts > the wave note of a part whose look was not read > a look the tester could not read is said beside the part in its wave note
+AssertionError: expected [ 'tester fail (code)', …(2) ] to deeply equal [ 'tester fail (code)', …(3) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "tester fail (code)",[22m
+[2m    StringMatching /min$/,[22m
+[2m    StringMatching /^USD/,[22m
+[32m-   "the design's look could not be read for 1 of this part's design elements (e56); a plan/contract defect the worker cannot fix: re-plan the page",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-task-waves.test.ts:177:38
+    175|   const wave = { item: 'sbk6zejn71', label: 'wave 1 of 1', limit: 12, …
+    176|   const said = waveNote({ ...wave, parts: [{ part, rows }] }).split('\…
+    177|   expect(said.split(' | ').slice(2)).toEqual([
+       |                                      ^
+    178|    'tester fail (code)',
+    179|    expect.stringMatching(/min$/),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a look that was not read fails a faithful part
+AssertionError: expected { exit: +0, failures: [], …(1) } to match object { exit: 1, notes: [] }
+(1 matching property omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 1,[39m
+[32m-   "notes": [],[39m
+[31m+   "exit": 0,[39m
+[31m+   "notes": [[39m
+[31m+     "look not judged: e4 is at 945,22 164x26 in the plan and at 12,18 195x24 in the approved artboard as it renders now",[39m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-look.e2e.test.ts:205:17
+    203|   const row = `packages/hub/src/components/${parts.toggle.part[1]}`;
+    204|   const none = `${unread} any element of this part: ${why}`;
+    205|   expect(whole).toMatchObject({ exit: 1, notes: [] });
+       |                 ^
+    206|   expect(whole.failures).toEqual([{ ...look, row, expected, seen: none…
+    207|   const real = realLookRows() as { parts: { part: string }[] };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  test/commands/build-command/part-tester-pure.test.ts > the verdict as a retry reads it > a look that was not read is a failed check the worker is told they cannot fix
+AssertionError: expected 'e4 expected the design\'s look read b…' to be 'the design\'s look could not be read …' // Object.is equality
+
+Expected: [32m"the design's look [7mcould not be read for 2 of this part's design elements (e4, e5); a plan/contract defect the worker cannot fix: re-plan the page[27m"[39m
+Received: [31m"[7me4 expected [27mthe design's look [7mread by script for every design element of this part; when it was not, that is a plan/contract defect the worker cannot fix: re-plan the page; seen the design's look could not be read for 2 of this part's design elements (e4, e5): e4 is at 945,22 164x26 in the plan and at 12,18 195x24 in the approved artboard as it renders now[27m"[39m
+
+ ❯ test/commands/build-command/part-tester-pure.test.ts:125:64
+    123|   };
+    124|   const cure = 'a plan/contract defect the worker cannot fix: re-plan …
+    125|   expect(partReportSummary({ ...report, failures: [unread] })).toBe(`$…
+       |                                                                ^
+    126|   expect(partReportSummary({ ...report, failures: [unread, ...report.f…
+    127|    `${head}; ${cure} (+30 more)`
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  test/commands/build-command/part-tester-stage.e2e.test.ts > a build whose design look cannot be read > stops at the contract stage before any worker task, in a MOCK rehearsal too
+AssertionError: expected [ 'add', 'add', 'work', 'work', …(2) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "add",[39m
+[31m+   "add",[39m
+[31m+   "work",[39m
+[31m+   "work",[39m
+[31m+   "work",[39m
+[31m+   "work",[39m
+[31m+ ][39m
+
+ ❯ test/commands/build-command/part-tester-stage.e2e.test.ts:143:19
+    141|     };
+    142|     const blocked = await runTaskBuild(receipt(), itemRowPlan(), ports…
+    143|     expect(calls).toEqual([]);
+       |                   ^
+    144|     expect(blocked.status).toBe('build-blocked');
+    145|     expect(blocked.taskBuild!.judge).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  8 failed (8)
+      Tests  9 failed | 43 passed (52)
+   Start at  20:59:42
+   Duration  64.50s (transform 2.34s, setup 1.22s, collect 8.01s, tests 47.16s, environment 2ms, prepare 568ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
