@@ -38,7 +38,8 @@ const colourNames = new Set(
  * not literal.
  * @pure
  */
-export function literalColours({ name, value }: Declared): string[] {
+export function literalColours(made: Declared): string[] {
+	const { name, value } = made;
 	const plain = value.replace(/(["'])(?:(?!\1).)*\1/g, ' ').replace(/url\([^)]*\)/gi, ' ');
 	const found: string[] = plain.match(literal) ?? [];
 	if (!paints.test(name)) return found;
@@ -95,7 +96,11 @@ export function tokenFailure(html: string, tokens?: TokenBlock): string | undefi
 }
 
 /** A drawn artboard that passed the token rules, with the shared block written into it. */
-export function tokenChecked(layout: string, made: DrawnArtboard, tokens?: TokenBlock) {
+export function tokenChecked(
+	layout: string,
+	made: DrawnArtboard,
+	tokens?: TokenBlock
+): DrawnArtboard {
 	const failure = tokenFailure(made.html, tokens);
 	if (failure) throw new ExpectedCliError(layout + ' artboard: ' + failure);
 	return tokens ? { ...made, html: withTokens(made.html, tokens) } : made;
