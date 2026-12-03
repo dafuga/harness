@@ -6,6 +6,7 @@ import { hasVisibleDetail } from './designCropSheet';
 import type { Visual } from './checkDesignPlan.types';
 import type { DetectedLayout, LayoutCropContext, PlannedLayout } from './layoutParts.types';
 import { discoverExistingLayouts, matchLayoutParts } from './layoutCatalog';
+import { discoverRepoModules } from './moduleCatalog';
 import type { BoardDesign } from './designPlanStages.types';
 import type { Design } from './generateDesignPlan.types';
 import { showArtboard } from './designPlanArtboard';
@@ -21,13 +22,20 @@ export async function preparePageLayouts(
 		ctx.name,
 		design.library.map((l) => l.name)
 	);
+	const visibleText = primary.elements
+		.map((e) => e.text)
+		.filter(Boolean)
+		.join(' ')
+		.slice(0, 600);
+	const repoModules = await discoverRepoModules(ctx.root, ctx.name, visibleText);
+	primary.repoModules = repoModules;
 	primary.layouts = matchLayoutParts(primary.detectedLayouts, existingLayouts, ctx.name);
 	await showArtboard(ctx.page, primary.html);
 	const layoutCrops = await captureLayoutCrops(
 		{ page: ctx.page, board: primary.picture, elements: primary.elements, run: ctx.run },
 		primary.layouts
 	);
-	return { existingLayouts, layoutCrops };
+	return { existingLayouts, layoutCrops, repoModules };
 }
 
 /** Captures a clean unoccluded backdrop image when a modal dialog sits above shell landmarks. */

@@ -26,7 +26,9 @@ import type { ChangePlan } from './planChange.types';
 import { detectLayoutLandmarks } from './layoutParts';
 import { preparePageLayouts } from './layoutCrops';
 import { formatLayouts } from './layoutCatalog';
+import { settlePlannedModules } from './moduleCatalog';
 import type { ExistingLayout, PlannedLayout } from './layoutParts.types';
+import type { RepoModuleCatalog } from './moduleCatalog.types';
 
 async function capture(page: Page, design: Design, kind: 'artboards' | 'library', run: string) {
 	const pictures = [];
@@ -69,7 +71,7 @@ async function planOnPage(
 	const boards = await capture(page, design, 'artboards', run);
 	const library = await capture(page, design, 'library', run);
 	const primary = boards[0];
-	const { existingLayouts, layoutCrops } = await preparePageLayouts(
+	const { existingLayouts, layoutCrops, repoModules } = await preparePageLayouts(
 		{ page, root, name, run },
 		design,
 		primary
@@ -96,7 +98,7 @@ async function planOnPage(
 	};
 	await writeFile(join(run, 'visual-review.json'), JSON.stringify(merged.visual, null, 2) + '\n');
 	return savePlan(
-		{ name, root, run, change, layouts: primary.layouts, existingLayouts },
+		{ name, root, run, change, layouts: primary.layouts, existingLayouts, repoModules },
 		design,
 		stages,
 		merged
@@ -132,21 +134,24 @@ async function savePlan(
 		change?: ChangePlan;
 		layouts: PlannedLayout[];
 		existingLayouts: ExistingLayout[];
+		repoModules: RepoModuleCatalog;
 	},
 	design: Design,
 	stages: Awaited<ReturnType<typeof runDesignStages>>,
 	review: { pictures: DesignPicture[]; visual: Visual[] }
 ) {
-	const { name, root, run, change, layouts, existingLayouts } = ctx;
+	const { name, root, run, change, layouts, existingLayouts, repoModules } = ctx;
 	stages.crops = review.pictures;
 	const base = designResult(name, design, stages, relative(root, run));
-	const result = { ...base, layout: formatLayouts(layouts), change };
+	const data = settlePlannedModules(stages.data.data, repoModules);
+	const result = { ...base, layout: formatLayouts(layouts), data, change };
 	const tableText = formatDesignOnlyPlan(result);
 	await writeFile(join(run, 'plan.txt'), tableText + '\n');
 	await writeFile(join(run, 'plan.md'), formatDesignOnlyPlan(result, true) + '\n');
+	const hasRepoModules = repoModules.allPaths.size > 0;
 	const checked = await checkDesignPlan(
 		run,
-		{ ...result, existingLayouts },
+		{ ...result, existingLayouts, hasRepoModules },
 		tableText,
 		review.visual
 	);

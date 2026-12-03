@@ -18,6 +18,22 @@ import { settleSharedParts } from './settleSharedParts';
 import type { SharedPart } from './settleSharedParts.types';
 import { redrawnLayoutNameFault } from './layoutPlanFault';
 import type { LayoutRole, PlannedLayout } from './layoutParts.types';
+import { validateStep1Modules } from './modulePlanFault';
+import type { RepoModuleCatalog } from './moduleCatalog.types';
+const moduleStepPrompt =
+	'Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list "Task name", "Run time", "Dialog title", "Row number", or "Field name" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as "Scheduled tasks store / API", "Day-grouping helper", "Filter state", "Create-schedule action", "Dialog open/close controller"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status "exists" (use as-is) or "changes" (needs update), or set repoPath to "NEW" with status "new". Never invent a path not in Existing repo modules.';
+const emptyCatalog: RepoModuleCatalog = { entries: [], allPaths: new Set() };
+function dataPrompt(guidance: string, inventory: string, catalog: RepoModuleCatalog) {
+	if (!catalog.allPaths.size) {
+		return [
+			'Step 1. Infer the data and behavior required by this page. State each need and the visible part that uses it.',
+			guidance,
+			inventory
+		].join('\n');
+	}
+	const list = catalog.entries.map((e) => `- ${e.path}: ${e.summary}`).join('\n');
+	return [moduleStepPrompt, guidance, 'Existing repo modules:\n' + list, inventory].join('\n');
+}
 const contentHoldingLayouts = new Set<LayoutRole>(['dialog-frame', 'app-shell']);
 function elementsOutsideLayouts(elements: Elements, layouts: PlannedLayout[]) {
 	const excluded = new Set(
@@ -83,6 +99,7 @@ export async function runDesignStages(
 	const session = stageSession(input, run),
 		name = input.name,
 		layouts = boards[0].layouts ?? [],
+		repoModules = boards[0].repoModules ?? emptyCatalog,
 		guidance = stageGuidance(layouts),
 		inventory = boardInventory(name, boards),
 		sectionInventory = boardInventory(
@@ -96,13 +113,12 @@ export async function runDesignStages(
 			stage: 'data',
 			schema: dataStage,
 			images: [],
-			prompt: [
-				'Step 1. Infer the data and behavior required by this page. State each need and the visible part that uses it.',
-				guidance,
-				inventory
-			].join('\n')
+			prompt: dataPrompt(guidance, inventory, repoModules)
 		},
-		(r) => distinct(r.data.map((x) => x.name))
+		(r) => {
+			distinct(r.data.map((x) => x.name));
+			validateStep1Modules(r.data, repoModules);
+		}
 	);
 	const mainStep = layouts.length
 		? 'Step 2. Identify the main page-specific content sections using ONLY elements present in the inventory below. One section per contiguous group. Group repeated instances. Exclude the root, shared controls, and anything inside the shared layout components (never create a section for a header title, header button/action, close button, sidebar nav, or top-bar chip).'

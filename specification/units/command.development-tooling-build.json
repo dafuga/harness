@@ -83,6 +83,9 @@
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
 			"src/commands/development-tooling/build-command/mockTaskRunner.ts",
+			"src/commands/development-tooling/build-command/moduleCatalog.ts",
+			"src/commands/development-tooling/build-command/moduleCatalog.types.ts",
+			"src/commands/development-tooling/build-command/modulePlanFault.ts",
 			"src/commands/development-tooling/build-command/paddedCropBoxes.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageComposition.types.ts",
@@ -340,6 +343,15 @@
 			"currentReceipt",
 			"mockStageAdapter",
 			"mockTaskRunner",
+			"discoverRepoModules",
+			"settlePlannedModules",
+			"ModuleStatus",
+			"RepoModule",
+			"RepoModuleCatalog",
+			"PlannedModuleInput",
+			"PlannedModuleRow",
+			"validateStep1Modules",
+			"modulePlanFault",
 			"cropPadding",
 			"sides",
 			"past",
@@ -1092,7 +1104,7 @@
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
-				"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; change?: ChangePlan; }",
+				"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; }",
 				"required": true,
 				"description": "Plan generated from approved visual artifacts."
 			},
@@ -2023,6 +2035,47 @@
 				"name": "mockTaskRunner.env",
 				"type": "typeof process.env",
 				"required": false
+			},
+			{
+				"name": "discoverRepoModules.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverRepoModules.pageName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverRepoModules.visibleText",
+				"type": "string",
+				"required": false,
+				"default": ""
+			},
+			{
+				"name": "settlePlannedModules.items",
+				"type": "PlannedModuleInput[]",
+				"required": true
+			},
+			{
+				"name": "settlePlannedModules.catalog",
+				"type": "RepoModuleCatalog",
+				"required": true
+			},
+			{
+				"name": "validateStep1Modules.items",
+				"type": "PlannedModuleInput[]",
+				"required": true
+			},
+			{
+				"name": "validateStep1Modules.catalog",
+				"type": "RepoModuleCatalog",
+				"required": true
+			},
+			{
+				"name": "modulePlanFault.plan",
+				"type": "CheckInput",
+				"required": true
 			},
 			{
 				"name": "past.e",
@@ -3964,7 +4017,7 @@
 				"inputs": [
 					{
 						"name": "formatDesignOnlyPlan.plan",
-						"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; change?: ChangePlan; }",
+						"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; }",
 						"required": true,
 						"description": "Plan generated from approved visual artifacts."
 					},
@@ -6057,6 +6110,104 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "discoverRepoModules",
+				"inputs": [
+					{
+						"name": "discoverRepoModules.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverRepoModules.pageName",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverRepoModules.visibleText",
+						"type": "string",
+						"required": false,
+						"default": ""
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverRepoModules",
+						"type": "Promise<RepoModuleCatalog>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "settlePlannedModules",
+				"inputs": [
+					{
+						"name": "settlePlannedModules.items",
+						"type": "PlannedModuleInput[]",
+						"required": true
+					},
+					{
+						"name": "settlePlannedModules.catalog",
+						"type": "RepoModuleCatalog",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "settlePlannedModules",
+						"type": "PlannedModuleRow[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "validateStep1Modules",
+				"inputs": [
+					{
+						"name": "validateStep1Modules.items",
+						"type": "PlannedModuleInput[]",
+						"required": true
+					},
+					{
+						"name": "validateStep1Modules.catalog",
+						"type": "RepoModuleCatalog",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateStep1Modules",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "modulePlanFault",
+				"inputs": [
+					{
+						"name": "modulePlanFault.plan",
+						"type": "CheckInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "modulePlanFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
