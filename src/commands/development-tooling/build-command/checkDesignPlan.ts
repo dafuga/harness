@@ -6,6 +6,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import { sharedCropFault } from './sharedPartCrop';
 import { partPictureFault } from './partPictureFault';
 import { duplicatePictureFault } from './duplicatePartPicture';
+import { layoutPlanFault } from './layoutPlanFault';
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 function stepOrder(plan: CheckInput) {
@@ -28,6 +29,15 @@ async function readBack(run: string, tableText: string, rows: string[]) {
 	)
 		throw new ExpectedCliError('Final table failed readback.');
 }
+function plannedRowFiles(plan: CheckInput) {
+	const layouts = plan.layout ?? [];
+	return [
+		...(plan.main[0] ? [plan.main[0].image] : []),
+		...layouts.map((l) => l.image),
+		...plan.main.slice(1).map((p) => p.image),
+		...plan.shared.map((p) => p.image)
+	];
+}
 export async function checkDesignPlan(
 	run: string,
 	plan: CheckInput,
@@ -36,7 +46,7 @@ export async function checkDesignPlan(
 ) {
 	stepOrder(plan);
 	const primary = plan.pictures[0];
-	const rows = [...plan.main, ...plan.shared].map((p) => p.image);
+	const rows = plannedRowFiles(plan);
 	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
 		throw new ExpectedCliError('A visual row lacks a unique picture.');
 	await verifyPictures(run, plan.pictures, rows);
@@ -45,6 +55,8 @@ export async function checkDesignPlan(
 	await checkPartCrops(run, plan, visual);
 	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
 		throw new ExpectedCliError('Invalid design library decision.');
+	const layoutFault = layoutPlanFault(plan, visual);
+	if (layoutFault) throw new ExpectedCliError(layoutFault);
 	await readBack(run, tableText, rows);
 	const total = plan.generation.steps.reduce((sum, s) => sum + s.costUsd, 0);
 	if (total !== plan.generation.costUsd)
@@ -53,6 +65,7 @@ export async function checkDesignPlan(
 		passed: true,
 		visual,
 		pictures: rows.length,
+		layout: (plan.layout ?? []).length,
 		main: plan.main.length,
 		shared: plan.shared.length,
 		behaviors: plan.data.length,
@@ -69,7 +82,8 @@ async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 	const shared = new Set(plan.shared.map((p) => p.image));
 	const board = plan.pictures[0];
 	for (const [i, p] of plan.pictures.entries()) {
-		const { elementIds: ids = [], separate } = visual[i];
+		const { elementIds: ids = [], separate, backdrop } = visual[i];
+		if (backdrop) continue;
 		const part = { ...p, ids, separate };
 		const many = shared.has(p.file) ? sharedCropFault(part, board, elements) : undefined;
 		const fault = many ?? partPictureFault(elements, part, board);

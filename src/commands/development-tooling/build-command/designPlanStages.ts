@@ -15,8 +15,25 @@ import {
 import { elementText } from './designCropCandidates';
 import { settleSharedParts } from './settleSharedParts';
 import type { SharedPart } from './settleSharedParts.types';
-const guidance =
+import { redrawnLayoutNameFault } from './layoutPlanFault';
+import type { PlannedLayout } from './layoutParts.types';
+const baseGuidance =
 	'Use plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.';
+function stageGuidance(layouts: PlannedLayout[]) {
+	if (!layouts.length) return baseGuidance;
+	const names = layouts.map((l) => `${l.name} (${l.id}, ${l.layoutRole})`).join(', ');
+	return (
+		'Use plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: ' +
+		names +
+		'. Do NOT list any of these layout components (sidebar, top bar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; only list page-specific content sections and reusable UI controls inside sections or layout slots. Ignore hidden dialogs and other screens. Do not speculate about implementation.'
+	);
+}
+function checkNotRedrawn(names: string[], layouts: PlannedLayout[]) {
+	for (const part of names) {
+		const fault = redrawnLayoutNameFault(part, layouts);
+		if (fault) throw new ExpectedCliError(fault);
+	}
+}
 const sharedPrompt =
 	'Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.';
 function distinct(names: string[]) {
@@ -27,6 +44,19 @@ function distinct(names: string[]) {
 			'Give distinct names for distinct parts. Rename: ' + [...new Set(twice)].join(', ')
 		);
 }
+function boardInventory(name: string, boards: BoardDesign[]) {
+	const alternates = boards
+		.slice(1)
+		.map((b) => ({ name: b.picture.name, elements: elementText(b.elements) }));
+	return (
+		'Approved primary design for ' +
+		name +
+		'\n' +
+		elementText(boards[0].elements) +
+		'\nAlternate approved designs (include only parts visible on the primary): ' +
+		JSON.stringify(alternates)
+	);
+}
 export async function runDesignStages(
 	input: ProposalInput,
 	run: string,
@@ -34,17 +64,10 @@ export async function runDesignStages(
 	library: BoardDesign[]
 ) {
 	const session = stageSession(input, run),
-		name = input.name;
-	const primary = elementText(boards[0].elements);
-	const inventory =
-		'Approved primary design for ' +
-		name +
-		'\n' +
-		primary +
-		'\nAlternate approved designs (include only parts visible on the primary): ' +
-		JSON.stringify(
-			boards.slice(1).map((b) => ({ name: b.picture.name, elements: elementText(b.elements) }))
-		);
+		name = input.name,
+		layouts = boards[0].layouts ?? [],
+		guidance = stageGuidance(layouts),
+		inventory = boardInventory(name, boards);
 	const data = await proposeDesignPlan(
 		session,
 		{
@@ -72,24 +95,27 @@ export async function runDesignStages(
 				JSON.stringify(data.data)
 			].join('\n')
 		},
-		(r) => distinct([name, ...r.sections.map((x) => x.name)])
+		(r) => {
+			const sectionNames = r.sections.map((x) => x.name);
+			distinct([name, ...sectionNames]);
+			checkNotRedrawn(sectionNames, layouts);
+		}
 	);
-	const owners = [name, ...main.sections.map((x) => x.name)];
-	const shared = await sharedComponents(session, inventory, owners, library);
+	const owners = [name, ...layouts.map((l) => l.name), ...main.sections.map((x) => x.name)];
+	const shared = await sharedComponents(session, { inventory, owners, layouts, guidance }, library);
 	return { data, main, shared, steps: session.attempts, crops: [] as DesignPicture[] };
 }
 
 async function sharedComponents(
 	session: Session,
-	inventory: string,
-	owners: string[],
+	ctx: { inventory: string; owners: string[]; layouts: PlannedLayout[]; guidance: string },
 	library: BoardDesign[]
 ) {
 	const lib = library.map((b) => ({ name: b.picture.name, inventory: elementText(b.elements) }));
 	const settle = (parts: SharedPart[]) =>
 		settleSharedParts(
 			parts,
-			owners,
+			ctx.owners,
 			lib.map((l) => l.name)
 		);
 	let required: string[] = [];
@@ -99,14 +125,20 @@ async function sharedComponents(
 			stage: 'shared',
 			schema: sharedStage,
 			images: [],
-			prompt: [sharedPrompt, guidance, inventory, 'Page sections ' + JSON.stringify(owners)]
+			prompt: [
+				sharedPrompt,
+				ctx.guidance,
+				ctx.inventory,
+				'Page sections ' + JSON.stringify(ctx.owners)
+			]
 				.concat('Design library ' + JSON.stringify(lib))
 				.join('\n')
 		},
 		(r) => {
 			// Names, owners and library fields are settled by code; only what code cannot decide goes back to a model.
 			const parts = settle(r.components).components.map((x) => x.name);
-			distinct([...owners, ...parts]);
+			distinct([...ctx.owners, ...parts]);
+			checkNotRedrawn(parts, ctx.layouts);
 			if (required.some((n) => !parts.includes(n)))
 				throw new ExpectedCliError(
 					'Metadata repair must retain every previously proposed component name: ' +
