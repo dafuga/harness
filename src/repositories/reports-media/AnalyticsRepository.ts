@@ -119,7 +119,7 @@ export class AnalyticsRepository {
 }
 
 function initializeSync(db: Database): void {
-	assertSupportedVersion(db);
+	const version = readSchemaVersion(db);
 	for (let attempt = 0; attempt < 100; attempt++) {
 		try {
 			db.exec('PRAGMA journal_mode=WAL;');
@@ -129,7 +129,7 @@ function initializeSync(db: Database): void {
 			Bun.sleepSync(25);
 		}
 	}
-	initializeTables(db);
+	initializeTables(db, version);
 }
 
 async function initializeAsync(db: Database): Promise<void> {
@@ -137,9 +137,9 @@ async function initializeAsync(db: Database): Promise<void> {
 	let attempt = 0;
 	while (true) {
 		try {
-			assertSupportedVersion(db);
+			const version = readSchemaVersion(db);
 			db.exec('PRAGMA journal_mode=WAL;');
-			initializeTables(db);
+			initializeTables(db, version);
 			return;
 		} catch (error) {
 			if (!isSqliteBusy(error)) throw error;
@@ -157,16 +157,18 @@ async function initializeAsync(db: Database): Promise<void> {
 	}
 }
 
-function assertSupportedVersion(db: Database): void {
+function readSchemaVersion(db: Database): number {
 	const version = db.query('PRAGMA user_version').get() as { user_version: number };
 	if (version.user_version > 1) throw new UnsupportedAnalyticsSchemaVersionError();
+	return version.user_version;
 }
 
-function initializeTables(db: Database): void {
-	db.exec(`${sqliteTableSql(AnalyticsEventModel.definition)}; PRAGMA user_version=1;`);
+function initializeTables(db: Database, version: number): void {
+	db.exec(sqliteTableSql(AnalyticsEventModel.definition));
 	db.exec(
 		"CREATE INDEX IF NOT EXISTS events_project ON events(json_extract(data, '$.project')); CREATE INDEX IF NOT EXISTS events_recorded_at ON events(julianday(timestamp));"
 	);
+	if (version !== 1) db.exec('PRAGMA user_version=1;');
 }
 
 function isSqliteBusy(error: unknown): boolean {

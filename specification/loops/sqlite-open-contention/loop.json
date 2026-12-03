@@ -2,7 +2,7 @@
 	"name": "sqlite-open-contention",
 	"goal": "Prove queue and analytics opens tolerate SQLite lock contention while preserving schema validation and initialization",
 	"createdAt": "2026-12-03T18:36:06.868Z",
-	"updatedAt": "2026-12-03T18:36:48.954Z",
+	"updatedAt": "2026-12-03T18:40:20.186Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,12 +25,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T18:38:36.594Z",
+			"evidence": "22cc8639e3: the committed one-worker matrix reproduces SQLITE_BUSY during queue and analytics reopen and reports DELETE mode after the contended cold queue open."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T18:40:20.186Z",
+			"evidence": "Queue startup verifies WAL and retries transient contention. Both repositories avoid assigning schema version 1 again when reopening; missing schema objects are still ensured."
 		},
 		{
 			"id": "green",
