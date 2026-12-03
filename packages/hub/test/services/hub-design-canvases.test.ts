@@ -28,9 +28,15 @@ const query = { branch: 'feat/a/b', commit: null, canvas: null as string | null 
 
 test('lists the branch tip canvases and reads the asked one; a broken one hides nothing', async () => {
 	const f = fixture();
+	const corruptPath = 'designs/blob-corrupt/canvas.json';
+	f.files.set(corruptPath, encode('{}'));
+	const raw = f.source.raw;
+	f.source.raw = (repo, input) =>
+		input.path === corruptPath ? Promise.resolve(encode('wrong blob')) : raw(repo, input);
 	const page = await f.projection.designs(actor, project.id, { ...query, canvas: 'cards' });
 	expect(page).toMatchObject({ commit, branch: 'feat/a/b', branches: ['feat/a/b'] });
 	expect(page.canvases).toEqual([
+		{ name: 'blob-corrupt', title: 'blob-corrupt (unreadable canvas.json)', artboards: 0 },
 		{ name: 'broken', title: 'broken (unreadable canvas.json)', artboards: 0 },
 		{ name: 'cards', title: 'Cards', artboards: 3 }
 	]);
@@ -45,6 +51,19 @@ test('lists the branch tip canvases and reads the asked one; a broken one hides 
 	await expect(
 		f.projection.designs(actor, project.id, { ...query, canvas: 'broken' })
 	).rejects.toMatchObject({ code: 'artifact-corrupt' });
+	await expect(
+		f.projection.designs(actor, project.id, { ...query, canvas: 'blob-corrupt' })
+	).rejects.toMatchObject({ code: 'artifact-corrupt' });
+	f.source.raw = (repo, input) =>
+		input.path === corruptPath
+			? Promise.reject(Object.assign(new Error('Blob integrity error'), { code: 'blob-integrity' }))
+			: raw(repo, input);
+	expect(await f.projection.designs(actor, project.id, query)).toEqual(page);
+	f.source.raw = (repo, input) =>
+		input.path === corruptPath ? Promise.reject(new Error('Source unavailable')) : raw(repo, input);
+	await expect(f.projection.designs(actor, project.id, query)).rejects.toThrow(
+		'Source unavailable'
+	);
 });
 
 test('membership is checked before any canvas is read', async () => {
