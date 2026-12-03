@@ -2,7 +2,7 @@
 	"name": "build-plan-single-instance-crop",
 	"goal": "A shared part of a page plan is pictured by one instance: picks that lie apart are cut down to one element, and the plan check refuses a part crop that spans several instances or covers most of the artboard.",
 	"createdAt": "2026-12-03T14:50:18.077Z",
-	"updatedAt": "2026-12-03T15:11:36.721Z",
+	"updatedAt": "2026-12-03T15:54:25.283Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T15:34:39.277Z",
+			"evidence": "harness resources run --priority agent-test --cpus 2 --memory-mib 2048 -- bunx vitest run test/build-command.test.ts at f5b157c48 (test-only commit): recorded failing. Status badge, four like badges scattered over the board: expected [ 88, 66 ] to deeply equal [ 30, 12 ]. Section heading, three different headings stacked with other content between: expected [ 88, 80 ] to deeply equal [ 40, 12 ]. Both receipts kept every picked id with separate true, and the scripted check accepted a receipt listing all instances: promise resolved \"{ passed: true, …(6) }\" instead of rejecting."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T15:53:52.380Z",
+			"evidence": "12b3d267d: sharedPartCrop.ts measures how much of their picture a part's picked elements cover when they lie apart (spreadFill). selectDesignCrops.ts settles every shared pick before it is validated or cut: separate pieces covering under half of their picture are several instances and only the first picked element is kept (oneInstance); a joined pick from under different parents that is as sparse, or any shared pick over half of the artboard, is refused back to the picker. checkDesignPlan.ts reads elements.json and refuses a plan whose shared part crop is spread that way or covers more than half of the artboard; the page row and page sections are not judged. The selection prompt says to list one instance only."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T15:54:25.283Z",
+			"evidence": "loop record --phase green at 12b3d267d with the tests unchanged since f5b157c48: green: passed (same command, whole test/build-command.test.ts). Status badge is cut as its first badge alone, 30 by 12, and Section heading as its first heading, 40 by 12; checkDesignPlan refuses receipts listing all four badges or all three headings and a part picture covering 100% of the artboard, and passes a section listing them and the page. A first green record ended on the known 300 s stall of this file (timeout, no assertion failure); rerun unchanged it passed. The same tree passed 4 of 4 in 106.79 s before the commit."
 		},
 		{
 			"id": "siblings",
