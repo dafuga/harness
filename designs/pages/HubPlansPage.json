@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubPlansPage",
+  "decision": "approved",
+  "approvalItem": "eype9srfc9",
+  "revision": "0e9903c1ac807f5c680c06f090f76461ccbe21db",
+  "artboards": [
+    {
+      "name": "Plans: desktop dialog",
+      "path": "designs/hub-plans-page/Desktop.html",
+      "blob": "4322c472d9be45d8c0d24d1857bb0786571a3c1d"
+    },
+    {
+      "name": "Tasks: phone",
+      "path": "designs/hub-plans-page/Phone.html",
+      "blob": "9e4b2a6c817a2f49a0ef94d0581e4bd28452ee10"
+    }
+  ],
+  "library": []
+}
