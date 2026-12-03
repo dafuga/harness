@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"revision": "bbc646ecf140cbe6297cc5eb6164423faf872304",
+	"bugClass": {
+		"id": "meter-count-omitted-from-visual",
+		"title": "Meter descriptions omit separate count text",
+		"cause": "A step that describes a visual meter is not given the cutting rule that the meter consists of a track and fill while its count is separate text, so the written description includes count text absent from the picture.",
+		"criteria": "Classify when a rendering or description step treats a progress bar or meter as a single visual element and fails to distinguish its track and fill from separately rendered count text. Either the missing rule for separating count text from the meter, or the missing rule for depicting the track and fill, is sufficient when it causes the description and picture to disagree.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "<progress",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "<meter",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "role=\"progressbar\"",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "aria-valuenow",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "<progress value=",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "<div class=",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "ProgressBar",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "Meter",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "progress",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "meter",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"progress",
+			"meter",
+			"track",
+			"fill",
+			"count",
+			"value",
+			"step",
+			"description"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub",
+				"weight": 4
+			},
+			{
+				"contains": "packages/reports",
+				"weight": 4
+			},
+			{
+				"contains": "src",
+				"weight": 2
+			},
+			{
+				"contains": "specification",
+				"weight": 1
+			},
+			{
+				"contains": "test",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -3
+			},
+			{
+				"contains": "server",
+				"weight": -2
+			}
+		]
+	}
+}

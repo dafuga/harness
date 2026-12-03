@@ -2,7 +2,7 @@
 	"name": "build-plan-meter-wording",
 	"goal": "The shared-parts step describes a meter as its track and fill, so the written part agrees with its picture",
 	"createdAt": "2026-12-02T23:48:06.870Z",
-	"updatedAt": "2026-12-03T00:37:29.528Z",
+	"updatedAt": "2026-12-03T01:13:49.017Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T01:13:49.017Z",
+			"evidence": "siblings-2a70acb6-a8eb-4ed6-853e-30b50bb1e898.json"
 		},
 		{
 			"id": "verify",

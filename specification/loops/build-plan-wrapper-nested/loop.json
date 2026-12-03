@@ -2,7 +2,7 @@
 	"name": "build-plan-wrapper-nested",
 	"goal": "A part that holds only pieces nested in one page section, or that is itself a section, is not refused as a wrapper",
 	"createdAt": "2026-12-02T23:59:36.201Z",
-	"updatedAt": "2026-12-03T00:09:50.098Z",
+	"updatedAt": "2026-12-03T01:11:34.095Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T01:11:34.095Z",
+			"evidence": "siblings-ddbe6223-1733-4f8d-a477-06c4c52a6dbe.json"
 		},
 		{
 			"id": "verify",

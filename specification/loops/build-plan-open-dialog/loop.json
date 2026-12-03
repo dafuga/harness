@@ -2,7 +2,7 @@
 	"name": "build-plan-open-dialog",
 	"goal": "A screen with a dialog open is planned from the dialog alone; the page it covers is left out of the element inventory",
 	"createdAt": "2026-12-03T00:39:30.355Z",
-	"updatedAt": "2026-12-03T00:56:37.227Z",
+	"updatedAt": "2026-12-03T01:09:26.861Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T01:09:26.861Z",
+			"evidence": "siblings-a972d29b-60f8-4b54-8ed1-6e26f97cb3ff.json"
 		},
 		{
 			"id": "verify",
