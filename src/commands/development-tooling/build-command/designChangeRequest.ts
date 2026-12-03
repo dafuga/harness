@@ -14,7 +14,8 @@ export const changeEdits = z.object({
 });
 
 /** The approved HTML with each edit applied; a piece that is not there exactly once is refused. @pure */
-export function editedHtml(html: string, { edits }: ChangeEdits): string {
+export function editedHtml(html: string, answer: ChangeEdits): string {
+	const { edits } = answer;
 	let changed = html;
 	for (const [i, { find, replace }] of edits.entries()) {
 		const times = html.split(find).length - 1;
