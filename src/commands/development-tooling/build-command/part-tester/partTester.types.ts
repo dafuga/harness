@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
+import type { PictureMeasure, ProofShot } from './partPicture.types';
 import type { Edges, PageSight, WantedRow } from './partVisibility.types';
 
 /** What the tester must know about the project a part is built in. */
@@ -29,6 +30,7 @@ export interface RowFailure {
 		| 'beside'
 		| 'look'
 		| 'surface'
+		| 'picture'
 		| 'phone'
 		| 'slot'
 		| 'render'
@@ -57,6 +59,8 @@ export interface PartReport {
 	notes: string[];
 	/** Built box against design box at the desktop size: recorded, never judged. */
 	advisory?: { design: DesignBox; built: DesignBox | null };
+	/** The picture proof: what was measured on the design crop and on the built picture. */
+	picture?: PictureMeasure;
 	screenshots: string[];
 }
 
@@ -75,6 +79,10 @@ export interface PartJudgeInput {
 	libs?: string;
 	/** Why the build wrote no look facts beside the rows; every report then says so. */
 	look?: string;
+	/** The size the plan measured the design at: the part is rendered in a page of that size. */
+	viewport?: Viewport;
+	/** The design crop to hold the built picture against; `must` when the fixed rows name it. */
+	picture?: { crop: string; must: boolean };
 }
 
 export type PartProps = Record<string, unknown>;
@@ -83,6 +91,9 @@ export interface RenderedPart {
 	head: string;
 	body: string;
 }
+
+/** A loaded part as the server renders it with some props. */
+export type PartHtml = (props: PartProps) => RenderedPart;
 
 /** Parts loaded as the server renders them, through a Vite server the tester owns. */
 export interface PartRenderer {
@@ -110,6 +121,8 @@ export interface PartLook {
 	whole: boolean;
 	/** Texts that are no row whose look is asked: the ones the design strikes through. */
 	loose?: string[];
+	/** Also picture the built part alone, with the room its design crop shows around it. */
+	proof?: ProofShot;
 }
 
 export interface PartPage {
@@ -129,6 +142,14 @@ export type LookAt = (
 	name: string,
 	values: string[]
 ) => Promise<PageSight>;
+
+/** What the phone judgement is given: the example, how to look, and the desktop look and size. */
+export interface PhoneLooks {
+	example: PartProps;
+	at: (rows?: PartRows) => LookAt;
+	desk: PageSight;
+	wide: Viewport;
+}
 
 /** One text or number inside example props, with the path that reaches it. */
 export interface PropLeaf {

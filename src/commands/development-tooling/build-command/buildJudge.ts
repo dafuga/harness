@@ -8,12 +8,14 @@ import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { partFactFiles } from './buildPartFacts';
+import { withCrops } from './buildPartCrops';
 import { withDesignLooks } from './buildPartLooks';
 import { buildPartRows } from './buildPartRows';
 import { withUnshownUses } from './buildPartUses';
 import { partStem } from './buildTaskInput';
 import { readDesignLooks } from './designLook';
 import { readPhoneDesign, withPhone } from './designPhone';
+import { readDesignViewport } from './designViewport';
 import { commitPaths } from './landBuiltParts';
 import { partReportSummary } from './part-tester/partReport';
 import { partTesterEntry, partTesterFolder, partTesterHash } from './part-tester/partTesterHash';
@@ -64,12 +66,17 @@ export async function fixBuildJudge(
 	// section is its share of that artboard and is judged on it before the page.
 	const cropped = new Set(crops.visual.filter((crop) => crop.elementIds.length).map((c) => c.name));
 	const pages = main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
-	const fixed = withPhone(
+	const phoned = withPhone(
 		looked,
 		pages.map((part) => part.name),
 		await readPhoneDesign(root, plan.name),
 		main.filter((part) => !pages.includes(part))
 	);
+	// A built part is pictured in a page of the size the plan measured the design at.
+	const sized = { ...phoned, viewport: await readDesignViewport(root, plan) };
+	// And held against its design crop, when the plan folder holds that picture.
+	const held = (image: string) => existsSync(join(root, plan.folder, image));
+	const fixed = withCrops(sized, [...main, ...shared], held);
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	// The same facts in the words of a brief: a brief too long for the task queue names its file.
