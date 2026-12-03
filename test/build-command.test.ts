@@ -198,8 +198,9 @@ async function checkRetry(root: string, env: Record<string, string>) {
 		await readFile(join(root, run.imageFolder, 'step-shared-1.json'), 'utf8')
 	);
 	expect(failed.validation).toContain('validation failure');
-	// The step that words each part is told a meter is its track and fill, as its picture is cut.
+	// A meter is worded as its track and fill, and a sheet with a dialog open lists that dialog alone.
 	expect(failed.inputs.prompt).toContain('a meter, described as its track and fill alone');
+	expect(failed.inputs.prompt).toMatch(/^(?![\s\S]*Covered note)[\s\S]*Send dialog/);
 	const missing = await runHarness(args, root, false, {
 		...env,
 		HARNESS_MODEL_STATUS_FILE: join(root, 'missing-table')
