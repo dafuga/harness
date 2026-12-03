@@ -12,6 +12,22 @@ import { mockTaskRunner } from './mockTaskRunner';
 import { trackerBuildCall } from './buildTracker';
 import type { BuildTargetInput, TaskBuildPorts } from './buildTask.types';
 
+/**
+ * Wall limit of one part's worker turn, in minutes. In build run 106 (build/sbk6zejn71, the code
+ * stages of 36 parts in build.json) the longest turn took 5.56 min, for Card frame; SettingsRow's
+ * 12.46 min was 3 min of work held open by a background command. Three times the longest turn.
+ */
+const partLimitMinutes = 17;
+
+/** Aborts as a timeout, like the signal it replaces, so the task still records that cause. */
+function partLimit() {
+	const limit = new AbortController();
+	const reason = `stopped at the ${partLimitMinutes} min part limit`;
+	const stop = () => limit.abort(new DOMException(reason, 'TimeoutError'));
+	const timer = setTimeout(stop, partLimitMinutes * 60_000);
+	return { signal: limit.signal, reason, clear: () => clearTimeout(timer) };
+}
+
 /** Live effects: committed target units, the task queue and one foreground worker turn per call. */
 export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 	const service = new ModuleTaskService(root);
@@ -29,14 +45,16 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 			const workers = runner
 				? new ModuleTaskWorkerService(root, runner, tracker, { allowTaskChecks: true })
 				: new ModuleTaskWorkerService(root, undefined, tracker, { allowTaskChecks: true });
-			const outcome = await workers.once(worker, [module], AbortSignal.timeout(3_600_000));
+			const limit = partLimit();
+			const outcome = await workers.once(worker, [module], limit.signal).finally(limit.clear);
 			if (!('task' in outcome))
 				return { status: outcome.status, costUsd: 0, checkPassed: false, error: problems(outcome) };
 			const result = outcome.result;
 			const executions = result.executions ?? [];
 			return {
 				status: outcome.status,
-				error: result.error,
+				// A turn the limit stopped fails with the limit, in place of the CLI's interruption.
+				error: limit.signal.aborted && result.error ? limit.reason : result.error,
 				checkpoint: result.checkpointCommit,
 				model: result.reportedModel ?? result.model,
 				costUsd: executions.reduce((sum, row) => sum + (row.apiCost?.usd ?? 0), 0),
