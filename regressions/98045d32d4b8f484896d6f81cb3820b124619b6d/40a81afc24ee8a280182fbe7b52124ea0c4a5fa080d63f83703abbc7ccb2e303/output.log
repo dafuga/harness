@@ -1,0 +1,14 @@
+[harness resources] Waiting for CPU and memory reservations
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-look/harness-snapshot-LdrT6v/source
+
+ ✓ test/commands/build-command/build-judge-scope.e2e.test.ts (2 tests) 5641ms
+   ✓ the contract gates of a build of selected parts > every part is gated without a selection, and a selected part with what it uses  3023ms
+   ✓ the contract gates of a build of selected parts > a defect in a part that is neither selected nor used does not stop the build, and is noted  2017ms
+ ✓ test/commands/build-command/build-task-diagnostics.test.ts (5 tests) 23ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  22:51:14
+   Duration  15.17s (transform 1.05s, setup 393ms, collect 2.34s, tests 5.66s, environment 0ms, prepare 116ms)
+
