@@ -1,0 +1,77 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/45b7d6503eab823b00261efcaf79339531f1ef1057a534609409fdb0d8f0d86a/tmp/harness-snapshot-yk4hE4/source
+
+ ✓ test/commands/build-command/part-tester-stage.e2e.test.ts (5 tests) 9204ms
+ ✓ test/commands/build-command/build-judge.e2e.test.ts (6 tests) 6667ms
+   ✓ fixing the judge of a build > rows are written by script, committed, hashed with the tester, and Chromium is started once  1036ms
+   ✓ fixing the judge of a build > a "used by" the design does not bear out is fixed with the rows as not required  1017ms
+   ✓ fixing the judge of a build > a computer that cannot start Chromium stops the build before any paid turn  1214ms
+   ✓ the look facts of a build, read again from the approved artboard > each row, the colours a crop paints, its boxes and its struck texts are written  1882ms
+   ✓ the guard of the look facts > a plan element the artboard no longer draws at the same place stops the reading  1450ms
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER FAIL: Completed items (2 failed checks on 6 rows)
+- e181 [look 1440x900] expected: "Bread" struck through, as the design has it; seen: no line through it
+- e192 [look 1440x900] expected: "Eggs" struck through, as the design has it; seen: no line through it
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck
+PART TESTER PASS: Completed items (6 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER FAIL: Agents card (2 failed checks on 10 rows)
+- e237 [look 1440x900] expected: link "Add an agent" with a dashed border, as the design has it; seen: no border
+- e237 [look 1440x900] expected: link "Add an agent" not filled with a colour, as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER FAIL: Progress bar (1 failed check on 0 rows)
+- e205 [look 1440x900] expected: something painted green (hue 163), as the design paints this element; seen: painted here: yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER FAIL: Toggle switch (1 failed check on 1 rows)
+- e216 [look 1440x900] expected: switch "Show on Home" filled green (hue 163), as the design has it; seen: filled yellow (hue 42)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Progress bar (0 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > green the design paints cannot be built in the primary colour
+PART TESTER PASS: Toggle switch (1 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER FAIL: Progress card (3 failed checks on 4 rows)
+- e197:e201 [surface 1440x900] expected: "5 of 12" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+- e197:e202 [surface 1440x900] expected: "done" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+- e197:e206 [surface 1440x900] expected: "7 left · last change 18:36 by Family" inside the same box as "Progress", as the design draws e197; seen: drawn outside that box
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it
+PART TESTER PASS: Progress card (4 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER PASS: Agents card (10 rows)
+
+stdout | test/commands/build-command/part-tester-look.e2e.test.ts > rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report
+PART TESTER PASS: Toggle switch (1 rows)
+note: look not judged: e83 is at 253,261 738x55 in the plan and at 253,262 738x55 in the artboard
+
+ ✓ test/commands/build-command/part-tester-look.e2e.test.ts (5 tests) 7906ms
+   ✓ the look of a part against the approved artboard > done items the design strikes through cannot pass unstruck  1928ms
+   ✓ the look of a part against the approved artboard > a dashed, unfilled chip built as a solid filled button cannot pass  1318ms
+   ✓ the look of a part against the approved artboard > green the design paints cannot be built in the primary colour  2263ms
+   ✓ the look of a part against the approved artboard > rows the design draws inside one box cannot be built outside it  1149ms
+   ✓ rows the build fixed without look facts > an older plan judges no look, and a reason not to read it is noted on every report  1205ms
+ ✓ test/commands/build-command/build-look-brief.test.ts (2 tests) 7ms
+ ✓ test/commands/build-command/part-tester-look.test.ts (11 tests) 16ms
+
+ Test Files  5 passed (5)
+      Tests  29 passed (29)
+   Start at  08:38:52
+   Duration  35.54s (transform 1.76s, setup 689ms, collect 3.43s, tests 23.80s, environment 1ms, prepare 298ms)
+
