@@ -2,7 +2,7 @@
 	"name": "68vzvg-design-tries-examples",
 	"goal": "design page gives each model rung two tries with the measured failure as feedback, and turns code-only placeholders into example values the drawing must show",
 	"createdAt": "2026-12-03T15:05:06.730Z",
-	"updatedAt": "2026-12-03T16:02:54.720Z",
+	"updatedAt": "2026-12-03T17:34:50.330Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T17:34:50.330Z",
+			"evidence": "siblings-32d67065-2300-462e-a639-6b3a572e5a96.json"
 		},
 		{
 			"id": "verify",
