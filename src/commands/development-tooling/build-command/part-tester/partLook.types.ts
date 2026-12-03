@@ -1,0 +1,41 @@
+// @harness-uid u_kw7hf3onif
+import type { Edges } from './partVisibility.types';
+
+/** A border as a person sees it: on at least three sides, dashed (or dotted) or solid. */
+export type LookBorder = 'dashed' | 'solid' | 'none';
+
+/** A background as a person sees it on white: a strong colour with its hue in degrees, or none. */
+export type LookFill = 'none' | { hue: number };
+
+/** What one element of the approved artboard shows, read the way a built part is read. */
+export interface ElementLook {
+	/** A line through its text, set on it or carried down from an ancestor. */
+	struck: boolean;
+	border: LookBorder;
+	/** Left out when the background is neither a strong colour nor clearly none. */
+	fill?: LookFill;
+	/** It draws a box around what it holds: a border on three sides or more, or a shadow. */
+	surface: boolean;
+}
+
+/** What the built part shows for one wanted row. */
+export interface SeenLook {
+	/** A text row: a line through the text. */
+	struck?: boolean;
+	/** A control row: the border and fill of the control, or of a box within 8px of it. */
+	border?: LookBorder;
+	fill?: LookFill;
+	/** A control row: the hue of every strong fill on the control, around it or inside it. */
+	hues?: number[];
+}
+
+/** What the built part shows as a whole. */
+export interface PartLookSight {
+	/** Every visible box: a border on three sides or more, a shadow, or a background. */
+	surfaces: Edges[];
+	/** The hue of every visible strong fill of at least 16 square pixels. */
+	fills: number[];
+}
+
+/** What a look check expected and what the browser showed; nothing when the two agree. */
+export type LookSaid = [expected: string, seen: string] | undefined;

@@ -1,5 +1,7 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
+import { taskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import { ModuleTaskWorkerService } from '../../../src/services/agents-providers/ModuleTaskWorkerService';
 import type { LiveReceipt } from '../../../src/commands/development-tooling/build-command/liveReceipt.types';
 import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
 
@@ -18,20 +20,33 @@ const works = (calls: string[]) =>
 	calls.filter((call) => call.startsWith('work')).map((call) => call.split(' ')[2]);
 
 describe('bottom-up task build', () => {
+	test('a parent task is queued with the props its landed children declare', async () => {
+		const fake = fakePorts();
+		await run(receiptFixture(), fake);
+		const brief = (id: string) =>
+			String(fake.added.find((input) => String(input.id).endsWith(id))?.instructions);
+		// Pill lands in the first wave, so the List row brief of the next wave can quote it.
+		expect(brief('-list-row')).toContain(
+			'$props(); // packages/hub/src/components/shared-primitives/Pill.svelte'
+		);
+		expect(brief('-pill')).toContain('Composes: none');
+	});
+
 	test('every part gets its own contract, Haiku code turn and tester, leaves first', async () => {
 		const fake = fakePorts();
 		const { result, saved, stages } = await run(receiptFixture(), fake);
-		expect(fake.calls.slice(0, 5)).toEqual([
+		expect(fake.calls.slice(0, 3)).toEqual([
 			'feature build-zv81my49pj',
-			'register packages/hub/src/components/shared-primitives/Pill.svelte',
-			'add build-zv81my49pj-pill',
-			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts',
-			'register packages/hub/src/components/shared-primitives/ListRow.svelte'
+			'register Pill,ListRow,HubListsHeader,HubListsListsTable,HubListsPage',
+			'add build-zv81my49pj-pill'
 		]);
+		expect(fake.calls).toContain(
+			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts'
+		);
 		expect(works(fake.calls)).toEqual([
 			'hub.Pill',
-			'hub.ListRow',
 			'hub.HubListsHeader',
+			'hub.ListRow',
 			'hub.HubListsListsTable',
 			'hub.HubListsPage'
 		]);
@@ -59,11 +74,12 @@ describe('bottom-up task build', () => {
 });
 
 describe('bottom-up task build retry', () => {
-	test('a failed tester gets one automatic Haiku retry before the next part', async () => {
+	test('a failed tester gets one automatic Haiku retry before the parts that use it', async () => {
 		let pillTurns = 0;
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' || ++pillTurns > 1 }));
 		const { result, stages } = await run(receiptFixture(), fake);
-		expect(fake.calls.slice(3, 6)).toEqual([
+		expect(fake.calls.filter((call) => call.includes('pill'))).toEqual([
+			'add build-zv81my49pj-pill',
 			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts',
 			'retry build-zv81my49pj-pill',
 			'work build-zv81my49pj hub.Pill packages/hub/test/components/shared-primitives/pill.test.ts'
@@ -83,15 +99,18 @@ describe('bottom-up task build stops', () => {
 		const fake = fakePorts({}, { add: 'Module hub.Pill is not active at HEAD.' });
 		const { result, stages } = await run(receiptFixture(), fake);
 		expect(works(fake.calls)).toEqual([]);
-		expect(stages).toEqual(['Pill: contracts fail harness task add']);
+		expect(stages).toEqual([
+			'Pill: contracts fail harness task add',
+			'HubListsHeader: contracts fail harness task add'
+		]);
 		expect(result.status).toBe('build-blocked');
 		expect(result.taskBuild!.parts[0].stages[0]).toMatchObject({ cause: 'contract' });
 	});
 
-	test('a second tester failure stops the build and names the contract or test as the cause', async () => {
+	test('a second tester failure blocks the build and names the contract or test as the cause', async () => {
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' }));
 		const { result } = await run(receiptFixture(), fake);
-		expect(works(fake.calls)).toEqual(['hub.Pill', 'hub.Pill']);
+		expect(works(fake.calls).sort()).toEqual(['hub.HubListsHeader', 'hub.Pill', 'hub.Pill']);
 		expect(result.status).toBe('build-blocked');
 		expect(result.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
 			stage: 'tester',
@@ -100,17 +119,54 @@ describe('bottom-up task build stops', () => {
 		});
 	});
 
-	test('the budget stops the build before the next part starts', async () => {
+	test('the budget stops the build before the next wave starts', async () => {
 		const receipt = receiptFixture();
 		receipt.budgetUsd = 1;
 		const fake = fakePorts();
 		const { result } = await run(receipt, fake);
-		expect(works(fake.calls)).toEqual(['hub.Pill', 'hub.ListRow']);
+		expect(works(fake.calls)).toEqual(['hub.Pill', 'hub.HubListsHeader']);
 		expect(result).toMatchObject({ status: 'build-blocked', costUsd: 1 });
-		expect(result.taskBuild!.parts[2].stages[0]).toMatchObject({
+		expect(result.taskBuild!.parts[1].stages[0]).toMatchObject({
 			actor: 'budget',
 			cause: 'budget'
 		});
+	});
+});
+
+describe('bottom-up task build part limit', () => {
+	test('a worker turn past the part limit is stopped and its code row names the limit', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		const turns: { signal: AbortSignal; end: () => void }[] = [];
+		// The worker service as an aborted turn leaves it: the spend so far and the CLI's error.
+		const stopped = { error: 'Task CLI interrupted.', executions: [{ apiCost: { usd: 0.25 } }] };
+		const once = vi.spyOn(ModuleTaskWorkerService.prototype, 'once').mockImplementation(
+			(_worker, _modules, signal) =>
+				new Promise((resolve) => {
+					const end = () => resolve({ status: 'failed', task: 'stub', result: stopped } as never);
+					signal!.addEventListener('abort', end);
+					turns.push({ signal: signal!, end });
+				})
+		);
+		const fake = fakePorts();
+		fake.ports.work = taskBuildPorts('.', 'zv81my49pj').work;
+		const building = run(receiptFixture(), fake);
+		try {
+			await vi.waitFor(() => expect(turns).toHaveLength(2));
+			await vi.advanceTimersByTimeAsync(17 * 60_000);
+			expect(turns.map((turn) => turn.signal.aborted)).toEqual([true, true]);
+			const { result } = await building;
+			expect(result.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
+				stage: 'code',
+				result: 'fail',
+				costUsd: 0.25,
+				detail: 'worker failed: stopped at the 17 min part limit'
+			});
+		} finally {
+			for (const turn of turns) turn.end();
+			await building;
+			once.mockRestore();
+			vi.useRealTimers();
+		}
 	});
 });
 
@@ -127,7 +183,16 @@ describe('task build continue', () => {
 			'retry build-zv81my49pj-list-row',
 			'work build-zv81my49pj hub.ListRow packages/hub/test/components/shared-primitives/list-row.test.ts'
 		]);
-		expect(works(again.calls)).toHaveLength(4);
+		expect(works(again.calls)).toEqual([
+			'hub.ListRow',
+			'hub.HubListsListsTable',
+			'hub.HubListsPage'
+		]);
+		expect(again.calls.filter((call) => call.startsWith('land'))).toEqual([
+			'land ListRow',
+			'land HubListsListsTable',
+			'land HubListsPage'
+		]);
 		expect(result.status).toBe('built');
 	});
 });

@@ -1,19 +1,46 @@
 // @harness-uid u_kw7hf3onif
-import { access, mkdir, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { ModuleTaskService } from '../../../services/agents-providers/ModuleTaskService';
 import { ModuleTaskWorkerService } from '../../../services/agents-providers/ModuleTaskWorkerService';
 import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
+import { fixBuildJudge, judgeVerdict } from './buildJudge';
+import { commitPaths, landBuiltParts } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
-import type { TaskBuildPorts } from './buildTask.types';
+import { trackerBuildCall } from './buildTracker';
+import type { BuildTargetInput, TaskBuildPorts } from './buildTask.types';
 
-/** Live effects: a committed route unit, the task queue and one foreground worker turn. */
+/**
+ * Wall limit of one part's worker turn, in minutes. In build run 106 (build/sbk6zejn71, the code
+ * stages of 36 parts in build.json) the longest turn took 5.56 min, for Card frame; SettingsRow's
+ * 12.46 min was 3 min of work held open by a background command. Three times the longest turn.
+ */
+const partLimitMinutes = 17;
+
+/** Aborts as a timeout, like the signal it replaces, so the task still records that cause. */
+function partLimit() {
+	const limit = new AbortController();
+	const reason = `stopped at the ${partLimitMinutes} min part limit`;
+	const stop = () => limit.abort(new DOMException(reason, 'TimeoutError'));
+	const timer = setTimeout(stop, partLimitMinutes * 60_000);
+	return { signal: limit.signal, reason, clear: () => clearTimeout(timer) };
+}
+
+/** Live effects: committed target units, the task queue and one foreground worker turn per call. */
 export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 	const service = new ModuleTaskService(root);
 	return {
-		registerTarget: (target, title) => registerTarget(root, target, title),
+		registerTargets: (targets) => registerTargets(root, targets),
+		land: (parts) => landBuiltParts(root, parts),
+		// The MOCK worker writes no part, so a rehearsal keeps each part's own test as its check.
+		judge: async (plan) => (mockTaskRunner([]) ? undefined : fixBuildJudge(root, plan)),
+		verdict: judgeVerdict,
+		source: async (path) =>
+			existsSync(join(root, path)) ? readFile(join(root, path), 'utf8') : undefined,
+		note: async (text) => void (await trackerBuildCall(['note', tracker, text])),
 		feature: async (input) => void (await service.feature(input)),
 		add: async (input) => void (await service.add(input)),
 		retry: async (task) => void (await service.retry(task)),
@@ -22,14 +49,16 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 			const workers = runner
 				? new ModuleTaskWorkerService(root, runner, tracker, { allowTaskChecks: true })
 				: new ModuleTaskWorkerService(root, undefined, tracker, { allowTaskChecks: true });
-			const outcome = await workers.once(worker, [module], AbortSignal.timeout(3_600_000));
+			const limit = partLimit();
+			const outcome = await workers.once(worker, [module], limit.signal).finally(limit.clear);
 			if (!('task' in outcome))
 				return { status: outcome.status, costUsd: 0, checkPassed: false, error: problems(outcome) };
 			const result = outcome.result;
 			const executions = result.executions ?? [];
 			return {
 				status: outcome.status,
-				error: result.error,
+				// A turn the limit stopped fails with the limit, in place of the CLI's interruption.
+				error: limit.signal.aborted && result.error ? limit.reason : result.error,
 				checkpoint: result.checkpointCommit,
 				model: result.reportedModel ?? result.model,
 				costUsd: executions.reduce((sum, row) => sum + (row.apiCost?.usd ?? 0), 0),
@@ -44,26 +73,27 @@ function problems(outcome: { problems?: unknown }) {
 	return outcome.problems ? JSON.stringify(outcome.problems).slice(0, 400) : undefined;
 }
 
-/** Create the route if needed and commit its registry manifest so the task queue accepts it. */
-async function registerTarget(root: string, target: string, title: string) {
+/** Create missing targets and commit their registry manifests in one index pass and one commit. */
+async function registerTargets(root: string, targets: BuildTargetInput[]) {
 	const git = new GitAdapter(root);
-	const file = join(root, target);
-	const exists = await access(file).then(
-		() => true,
-		() => false
-	);
-	if (!exists) {
+	for (const { target, title } of targets) {
+		const file = join(root, target);
+		if (existsSync(file)) continue;
 		await mkdir(dirname(file), { recursive: true });
 		await writeFile(file, `<h1>${title}</h1>\n`);
 	}
 	const loaded = await loadUnits(root);
-	const unit = loaded.fresh.manifests.find((row) => row.owns.source.includes(target));
-	if (!unit) throw new ExpectedCliError(`No unit owns ${target} after indexing.`);
-	const written = await loaded.repository.write([unit]);
-	const paths = [target, ...written];
-	await git.run(['add', '--', ...paths]);
-	const staged = await git.attempt(['diff', '--cached', '--quiet', '--', ...paths]);
-	if (staged === undefined)
-		await git.run(['commit', '-m', `chore: register the ${title} build target`, '--', ...paths]);
-	return { module: unit.id, commit: (await git.run(['rev-parse', 'HEAD'])).trim() };
+	const units = targets.map(({ target }) => {
+		const unit = loaded.fresh.manifests.find((row) => row.owns.source.includes(target));
+		if (!unit) throw new ExpectedCliError(`No unit owns ${target} after indexing.`);
+		return unit;
+	});
+	const written = await loaded.repository.write(units);
+	const subject =
+		targets.length === 1
+			? `chore: register the ${targets[0].title} build target`
+			: `chore: register ${targets.length} build targets`;
+	const paths = [...targets.map((row) => row.target), ...written];
+	const commit = await commitPaths(git, subject, paths);
+	return units.map((unit) => ({ module: unit.id, commit }));
 }

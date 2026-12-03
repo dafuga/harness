@@ -1,0 +1,142 @@
+// @harness-uid u_kw7hf3onif
+import type { PlanPart } from './buildTask.types';
+import type { LookBorder, LookFill } from './part-tester/partLook.types';
+
+export interface DesignBox {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+/** One element of the plan's design tree (`elements.json`), read from the desktop artboard. */
+export interface DesignElement {
+	id: string;
+	parent: string;
+	tag: string;
+	role: string;
+	label: string;
+	text: string;
+	rect: DesignBox;
+}
+
+/** The design element(s) at the root of one part's crop, as `check.json` names them. */
+export interface PartRoots {
+	name: string;
+	image?: string | null;
+	elementIds: string[];
+}
+
+/** One thing a person must find in the built part: a visible text, or a control by role and name. */
+export interface ContractRow {
+	/** The design element this row was read from. */
+	id: string;
+	kind: 'text' | 'control';
+	role?: string;
+	/** The example value the design shows: the text, or the control's accessible name. */
+	value: string;
+	/** Where the design draws it on the desktop artboard. */
+	box: DesignBox;
+	/** Names of the plan's data rows that cite this element. */
+	data?: string[];
+	/** How the approved artboard draws it; absent when the artboard could not be read again. */
+	look?: RowLook;
+}
+
+/** How the artboard draws one row: a text struck through or not, a control's border and fill. */
+export interface RowLook {
+	struck?: boolean;
+	border?: LookBorder;
+	/** Left out when the background is neither a strong colour nor clearly none. */
+	fill?: LookFill;
+}
+
+/** A text the crop shows struck through that is no row: drawn between the crop's pieces. */
+export interface StruckText {
+	id: string;
+	value: string;
+}
+
+/** A strong colour the crop paints: one design element for each family of hues. */
+export interface PartPaint {
+	id: string;
+	hue: number;
+	box: DesignBox;
+}
+
+/** A box the design draws around several of the part's rows. */
+export interface PartSurface {
+	id: string;
+	box: DesignBox;
+	/** The design elements of the rows inside it. */
+	rows: string[];
+}
+
+/** One part's look facts, read from the approved artboard at the contract stage. */
+export interface PartLookFacts {
+	struck?: StruckText[];
+	paints?: PartPaint[];
+	surfaces?: PartSurface[];
+}
+
+/** A place a part leaves open: the design draws another part there, between its crop's pieces. */
+export interface PartSlot {
+	/** Plan name of the part the design draws in the place. */
+	part: string;
+	/** The snippet prop the surrounding part takes it through. */
+	prop: string;
+	/** Where the design draws it on the desktop artboard. */
+	box: DesignBox;
+	/**
+	 * The part is a frame: the place is its whole box, `part` names every part built on it, and
+	 * it shows nothing but what it is passed.
+	 */
+	frame?: true;
+}
+
+/** What a part that composes both is told: put one part into the other's slot, not beside it. */
+export interface PartPass {
+	into: string;
+	part: string;
+	prop: string;
+	/** `into` is this part's own frame: everything this part shows goes between its tags. */
+	frame?: true;
+}
+
+/** One part's share of the slots: the places it leaves open and the parts it passes on. */
+export interface PartFields {
+	/** Parts the design draws between this part's crop pieces, or the content of a frame. */
+	slots?: PartSlot[];
+	/** Parts this one composes that go inside another part it composes; itself into its frame. */
+	passes?: PartPass[];
+}
+
+export interface PartRows extends PartFields, PartLookFacts {
+	part: string;
+	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
+	box?: DesignBox;
+	rows: ContractRow[];
+}
+
+/** A part whose crop pieces surround another part, and the parts that compose both. */
+export interface SlotPlace {
+	host: string;
+	part: string;
+	composers: string[];
+}
+
+/** Every part's rows, fixed before any worker starts, and the data rows no part holds. */
+export interface BuildRows {
+	parts: PartRows[];
+	page: PlanPart[];
+	/** Why no look facts were written: no part is judged on its look, and each report says so. */
+	look?: string;
+}
+
+export interface PartRowsInput {
+	main: PlanPart[];
+	shared: PlanPart[];
+	data: PlanPart[];
+	visual: PartRoots[];
+	elements: DesignElement[];
+}

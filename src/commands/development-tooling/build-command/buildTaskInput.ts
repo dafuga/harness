@@ -1,5 +1,18 @@
 // @harness-uid u_kw7hf3onif
-import type { BuildPart, PlanPart, PublishedPlan, TaskBuild } from './buildTask.types';
+import type { ContractRow, PartRows } from './buildPartRows.types';
+import { requiredUses } from './buildPartUses';
+import { slotInput } from './buildSlotBrief';
+import { buildTaskBrief } from './buildTaskBrief';
+import { partTesterEntry } from './part-tester/partTesterHash';
+import { workerTestArgv } from './part-tester/workerTestArgv';
+import type {
+	BuildJudge,
+	BuildPart,
+	PlanPart,
+	PublishedPlan,
+	TaskBuild,
+	TaskInputOptions
+} from './buildTask.types';
 
 const field = (part: PlanPart) => ({
 	name: part.name
@@ -11,38 +24,67 @@ const field = (part: PlanPart) => ({
 	unknownReason: 'The published plan names this data but not its type.'
 });
 
-const list = (parts: PlanPart[]) =>
-	parts.map((part) => `- ${part.name}: ${part.description}`).join('\n') || '- none';
-
 /** A workspace test runs through its package's test entrypoint, which prepares SvelteKit first. */
-export function checkArgv(test: string) {
-	const workspace = /^(packages\/[^/]+)\/(.+)$/.exec(test);
-	return workspace
-		? ['bun', 'run', '--cwd', workspace[1], 'test:unit', workspace[2]]
-		: ['bun', 'x', 'vitest', 'run', test];
+export const checkArgv = workerTestArgv;
+
+/** The name a part's tester report and screenshots share: its crop's, so they sit together. */
+export const partStem = (part: Pick<BuildPart, 'image' | 'component'>) =>
+	(part.image ?? part.component).replace(/\.[^.]+$/, '');
+
+/** The part's own test, then the build's shared tester against the fixed rows and the parts it must be made from: the one judge. */
+function judgeArgv(build: TaskBuild, part: BuildPart, judge: BuildJudge) {
+	const used = build.parts.filter((child) => part.uses.includes(child.name));
+	return [
+		...['bun', 'run', partTesterEntry, '--part', part.name, '--kind', part.kind],
+		...['--target', part.target, '--test', part.test],
+		...['--rows', judge.rows, '--hash', judge.hash],
+		...['--out', judge.out, '--stem', partStem(part)],
+		...(judge.libs ? ['--libs', judge.libs] : []),
+		// One argument for them all: the task queue takes at most 32, and a page composes many parts.
+		...(used.length ? ['--uses', used.map((child) => child.target).join(',')] : [])
+	];
 }
+
+/** A part is used by other parts: the plan lists data by element, so its content is props. */
+const propsInput = {
+	name: 'props',
+	type: 'unknown',
+	required: true,
+	description:
+		'Every text, count and state the design crop shows, passed in by the part that composes it.',
+	unknownReason: 'The published plan lists page data by element, not by part.'
+};
+
+/** One fixed row as a contract input, so the task's contract hash covers it. */
+const rowInput = (row: ContractRow) => ({
+	name: `row ${row.id} ${row.kind}`,
+	type: row.kind === 'text' ? 'visible text' : `${row.role} control`,
+	required: true,
+	description:
+		(row.kind === 'text'
+			? 'A person sees this text in the rendered part.'
+			: 'A person reaches this control by its role and accessible name.') +
+		(row.data ? ` Plan data: ${row.data.join(', ')}.` : ''),
+	examples: [row.value]
+});
+
+/** What the build fixed for the part: its rows, and the places it leaves open for other parts. */
+const fixedInputs = (rows?: PartRows) => [
+	...(rows?.rows.map(rowInput) ?? []),
+	...(rows?.slots?.map(slotInput) ?? [])
+];
 
 /** Pure: the module task that asks the code worker to build one planned part from its contract. */
 export function buildTaskInput(
 	plan: PublishedPlan,
 	build: TaskBuild,
 	part: BuildPart,
-	module: string
+	{ module, landed = {}, rows, judge }: TaskInputOptions
 ) {
-	const data = plan.data.filter((row) => part.kind === 'page' || row.usedBy.includes(part.name));
-	const instructions = [
-		`Build the ${part.kind} ${part.component} ("${part.name}") in ${part.target} for the approved ${plan.name} design.`,
-		`What it shows: ${part.description}`,
-		...(part.decision ? [`Plan decision: ${part.decision}`] : []),
-		...(part.image ? [`Design crop: ${plan.folder}/${part.image}`] : []),
-		...layoutTargets(plan, part),
-		`Composes: ${composes(build, part)}`,
-		`Data it shows:\n${list(data)}`,
-		'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and read only their props.',
-		`Write ${part.test}: render it with svelte/server and assert its visible text.`,
-		'Use the shared --hx-* tokens; no literal colours.',
-		`Write only ${part.target} and ${part.test}; the task refuses any other file.`
-	].join('\n\n');
+	const page = part.kind === 'page';
+	const judged = judge && rows ? { judge, rows } : undefined;
+	// A child the plan names but the design does not draw here is neither briefed nor judged.
+	const asked = { ...part, uses: requiredUses(part.uses, judged?.rows.unshown) };
 	return {
 		id: part.task,
 		title: `Build ${part.kind} ${part.component}`,
@@ -50,11 +92,14 @@ export function buildTaskInput(
 		module,
 		moduleGoal: `Render the ${part.name} of the approved ${plan.name} design.`,
 		verificationFiles: [part.test],
-		instructions,
-		check: { argv: checkArgv(part.test), timeoutMs: 300000 },
+		instructions: buildTaskBrief(plan, build, asked, { landed, rows: judged?.rows }),
+		check: {
+			argv: judged ? judgeArgv(build, asked, judged.judge) : checkArgv(part.test),
+			timeoutMs: 300000
+		},
 		wantedContract: {
 			responsibility: `${part.name}: ${part.description}`,
-			inputs: data.map(field),
+			inputs: [...(page ? plan.data.map(field) : [propsInput]), ...fixedInputs(judged?.rows)],
 			outputs: [
 				{ name: 'markup', type: 'Svelte component', description: `The ${part.name} markup.` }
 			],
@@ -65,26 +110,4 @@ export function buildTaskInput(
 		assignee: build.worker,
 		estimatedDifficulty: part.kind === 'component' ? 'small' : 'medium'
 	};
-}
-
-function composes(build: TaskBuild, part: BuildPart) {
-	const used = build.parts.filter((child) => part.uses.includes(child.name));
-	return used.length
-		? '\n' + used.map((child) => `- ${child.component}: ${child.target}`).join('\n')
-		: 'none';
-}
-
-/** Sections and the page match the desktop artboard and, separately, the phone one. */
-function layoutTargets(plan: PublishedPlan, part: BuildPart) {
-	if (part.kind === 'component') return [];
-	const [desktop, ...rest] = plan.artboards;
-	const phone = rest.at(-1);
-	return [
-		`Desktop target: ${desktop} (${plan.folder}/artboard-0.png).`,
-		...(phone
-			? [
-					`Phone target: ${phone} is its own layout (${plan.folder}/artboard-${plan.artboards.length - 1}.png); at widths up to 600px follow it instead of stacking the desktop layout.`
-				]
-			: [])
-	];
 }

@@ -1,0 +1,56 @@
+<script lang="ts">
+	let {
+		title,
+		figure,
+		unit,
+		status,
+		share,
+		outside = false
+	}: {
+		title: string;
+		figure: string;
+		unit: string;
+		status: string;
+		share: number;
+		/** The wrong build the tester must refuse: the figures drawn outside the card's box. */
+		outside?: boolean;
+	} = $props();
+</script>
+
+{#snippet figures()}
+	<p class="progress-figure"><b>{figure}</b> <small>{unit}</small></p>
+	<div class="progress-track"><span style:width="{share * 100}%"></span></div>
+	<p class="progress-status">{status}</p>
+{/snippet}
+
+<section class="progress-card">
+	<h3>{title}</h3>
+	{#if !outside}{@render figures()}{/if}
+</section>
+{#if outside}{@render figures()}{/if}
+
+<style>
+	.progress-card {
+		padding: var(--hx-space-16);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-card);
+		color: var(--hx-color-text);
+	}
+
+	h3,
+	p {
+		margin: 0;
+	}
+
+	.progress-track {
+		height: var(--hx-space-8);
+		margin: var(--hx-space-8) 0;
+		background: var(--hx-color-border);
+	}
+
+	.progress-track span {
+		display: block;
+		height: 100%;
+		background: var(--hx-color-success);
+	}
+</style>

@@ -1,0 +1,53 @@
+// @harness-uid u_kw7hf3onif
+import type { ContractRow, PartRows, PartSurface } from './buildPartRows.types';
+import { hueName } from './part-tester/lookHue';
+
+const clip = (value: string) => (value.length > 48 ? value.slice(0, 45) + '...' : value);
+const label = (row: ContractRow) =>
+	`${row.kind === 'text' ? 'text' : row.role} "${clip(row.value)}" (${row.id})`;
+
+/** What is worth saying of one row: a struck text, a dashed or colour-filled control. */
+function rowLine(row: ContractRow): string[] {
+	const { struck, border, fill } = row.look ?? {};
+	const said = [
+		struck && 'struck through',
+		border === 'dashed' && 'a dashed border',
+		typeof fill === 'object' && `filled ${hueName(fill.hue)}`,
+		border === 'dashed' && fill === 'none' && 'no colour fill'
+	].filter(Boolean);
+	return said.length ? [`- ${label(row)}: ${said.join(', ')}`] : [];
+}
+
+/** A design box in words: its rows are one stretch of the design tree, so first and last name it. */
+function surfaceLine(rows: ContractRow[], surface: PartSurface) {
+	const inside = rows.filter((row) => surface.rows.includes(row.id));
+	const order = inside.sort((one, other) => Number(one.id.slice(1)) - Number(other.id.slice(1)));
+	return `- one box (${surface.id}) around the ${surface.rows.length} rows from ${label(order[0])} to ${label(order.at(-1)!)}`;
+}
+
+const rule =
+	'The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the --hx-* token of its role (green: --hx-color-success, red: --hx-color-error, yellow: --hx-color-primary or --hx-color-warning, blue: --hx-color-info).';
+
+/**
+ * Pure: what a part is told of the look the shared tester judges against the approved artboard,
+ * in plain words. Nothing when the design gives it nothing struck, dashed, painted or boxed.
+ */
+export function lookBrief(rows: PartRows): string[] {
+	const filled = rows.rows.filter((row) => typeof row.look?.fill === 'object');
+	const own = new Set(filled.map((row) => row.id));
+	const lines = [
+		...rows.rows.flatMap(rowLine),
+		...(rows.struck ?? []).map(
+			(text) => `- text "${clip(text.value)}" (${text.id}): struck through`
+		),
+		...(rows.paints ?? [])
+			.filter((paint) => !own.has(paint.id))
+			.map(
+				({ id, hue, box }) => `- ${id}, about ${box.width}x${box.height}px: painted ${hueName(hue)}`
+			),
+		...(rows.surfaces ?? []).map((surface) => surfaceLine(rows.rows, surface))
+	];
+	if (!lines.length) return [];
+	const head = 'Look, read from the approved design by script and judged by the shared tester:';
+	return [`${head}\n${lines.join('\n')}\n${rule}`];
+}

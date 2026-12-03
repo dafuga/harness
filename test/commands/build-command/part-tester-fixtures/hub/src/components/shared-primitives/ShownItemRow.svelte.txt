@@ -1,0 +1,58 @@
+<script module lang="ts">
+	export const example = {
+		name: 'Oat milk',
+		note: 'Family added · 18:36',
+		newLabel: 'New',
+		dragLabel: 'Drag to reorder',
+		checked: false
+	};
+</script>
+
+<script lang="ts">
+	let {
+		name,
+		note,
+		newLabel,
+		dragLabel,
+		checked
+	}: {
+		name: string;
+		note: string;
+		newLabel: string;
+		dragLabel: string;
+		checked: boolean;
+	} = $props();
+</script>
+
+<div class="item-row">
+	<button type="button" class="drag-handle" aria-label={dragLabel}>⋮⋮</button>
+	<input type="checkbox" aria-label={name} {checked} />
+	<div class="item-body">
+		<span class="item-name">{name}</span>
+		<span class="item-note">{note}</span>
+	</div>
+	<span class="new-badge">{newLabel}</span>
+</div>
+
+<style>
+	.item-row {
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-10) var(--hx-space-12);
+		color: var(--hx-color-text);
+	}
+
+	.item-body {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+		flex-direction: column;
+		gap: var(--hx-space-2);
+	}
+
+	.item-note {
+		font-size: var(--hx-type-size-xs);
+		color: var(--hx-color-text-muted);
+	}
+</style>

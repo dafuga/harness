@@ -29,6 +29,7 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/geminiTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.types.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/pictureInputTokens.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerDestination.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerUsageStream.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerUsageStream.types.ts",
@@ -65,12 +66,14 @@
 			"CollectTaskOptions",
 			"collectTaskProcess",
 			"CollectTaskOptions",
+			"TaskSettlement",
 			"geminiTaskCommand",
 			"completeGeminiTask",
 			"managedTaskSessions",
 			"LaunchGeneration",
 			"CompleteGeneration",
 			"GenerationResult",
+			"inputTokens",
 			"providerDestination",
 			"guardedProviderCommand",
 			"relayHeaders",
@@ -100,6 +103,7 @@
 			"TaskChild",
 			"TaskOutputOverflowError",
 			"processMonitor",
+			"stopTaskTree",
 			"killGroup",
 			"trackerHandoff",
 			"recordTrackerNote",
@@ -220,6 +224,16 @@
 			{
 				"name": "managedTaskSessions.complete",
 				"type": "CompleteGeneration",
+				"required": true
+			},
+			{
+				"name": "inputTokens.value",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "inputTokens.count",
+				"type": "CountInputTokens",
 				"required": true
 			},
 			{
@@ -431,6 +445,11 @@
 				"name": "processMonitor.gate",
 				"type": "ProviderRequestGate",
 				"required": false
+			},
+			{
+				"name": "stopTaskTree.child",
+				"type": "TaskChild",
+				"required": true
 			},
 			{
 				"name": "killGroup.child",
@@ -931,6 +950,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "inputTokens",
+				"inputs": [
+					{
+						"name": "inputTokens.value",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "inputTokens.count",
+						"type": "CountInputTokens",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "inputTokens",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "providerDestination",
 				"inputs": [
 					{
@@ -1412,6 +1454,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "stopTaskTree",
+				"inputs": [
+					{
+						"name": "stopTaskTree.child",
+						"type": "TaskChild",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stopTaskTree",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "killGroup",
 				"inputs": [
 					{
@@ -1579,6 +1639,11 @@
 		},
 		{
 			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.process-descendants",
 			"via": "import",
 			"origin": "derived"
 		},

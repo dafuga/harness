@@ -26,6 +26,7 @@ const part = z.object({
 	module: z.string().optional(),
 	registered: z.string().optional(),
 	checkpoint: z.string().optional(),
+	landed: z.string().optional(),
 	stages: z.array(stage)
 });
 
@@ -38,5 +39,15 @@ export const taskBuildSchema = z.object({
 	feature: z.string(),
 	worker: z.string(),
 	featureAdded: z.boolean().optional(),
+	concurrency: z.number().int().positive().optional(),
+	reserveUsd: z.number().positive().optional(),
+	judge: z
+		.object({
+			rows: z.string(),
+			hash: z.string(),
+			out: z.string(),
+			libs: z.string().optional()
+		})
+		.optional(),
 	parts: z.array(part)
 });

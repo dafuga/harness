@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { JudgedPartRows } from './buildPartUses.types';
 export interface PlanPart {
 	name: string;
 	description: string;
@@ -55,7 +56,31 @@ export interface BuildPart {
 	module?: string;
 	registered?: string;
 	checkpoint?: string;
+	/** The build-branch commit that carries this part's passed code, so its parents compose it. */
+	landed?: string;
 	stages: TaskBuildStage[];
+}
+
+/** The build-owned judge of every part, fixed before any worker starts. */
+export interface BuildJudge {
+	/** The committed file of every part's contract rows, read from the plan's design tree. */
+	rows: string;
+	/** SHA-256 over the rows file and the shared tester's files. */
+	hash: string;
+	/** Folder outside every task folder where the tester keeps its reports and screenshots. */
+	out: string;
+	/** Library folder Chromium needs on a host without its system libraries. */
+	libs?: string;
+}
+
+/** What a part's task is built from besides the plan and the part. */
+export interface TaskInputOptions {
+	module: string;
+	/** The source of each composed part's file on the build branch, by path. */
+	landed?: Record<string, string | undefined>;
+	/** The part's fixed rows and the judge that holds them, when the plan has a design tree. */
+	rows?: JudgedPartRows;
+	judge?: BuildJudge;
 }
 
 /** Progress of one page built bottom-up through the Harness task queue, kept in the live receipt. */
@@ -67,11 +92,20 @@ export interface TaskBuild {
 	feature: string;
 	worker: string;
 	featureAdded?: boolean;
+	/** Part tasks that may run at once inside one wave; 12 unless set. */
+	concurrency?: number;
+	/** Spend set aside for each code attempt before it is dispatched; USD 0.25 unless set. */
+	reserveUsd?: number;
+	/** Absent when the plan has no design tree: then a part's own test is its only check. */
+	judge?: BuildJudge;
 	parts: BuildPart[];
 }
 
-/** The code model for every part, and whether a component file already exists. */
-export type BuildCoder = Pick<TaskBuild, 'codeModel' | 'intelligence'> & {
+/** The code model and limits for every part, and whether a component file already exists. */
+export type BuildCoder = Pick<
+	TaskBuild,
+	'codeModel' | 'intelligence' | 'concurrency' | 'reserveUsd'
+> & {
 	exists: (path: string) => boolean;
 };
 
@@ -84,12 +118,34 @@ export interface WorkerOutcome {
 	checkPassed: boolean;
 }
 
+export interface BuildTargetInput {
+	target: string;
+	title: string;
+}
+
+/** A passed part's checkpoint and the only files it may bring onto the build branch. */
+export interface BuiltPartInput {
+	component: string;
+	checkpoint: string;
+	files: string[];
+}
+
 /** Effects of the task build; the live build uses Harness services and tests use fakes. */
 export interface TaskBuildPorts {
-	registerTarget(target: string, title: string): Promise<{ module: string; commit: string }>;
+	/** Register every target in one index pass and one commit, in the order given. */
+	registerTargets(targets: BuildTargetInput[]): Promise<{ module: string; commit: string }[]>;
 	feature(input: { id: string; goal: string; tldr: string }): Promise<void>;
 	add(input: Record<string, unknown>): Promise<void>;
+	/** The source of a part's file on the build branch, once its wave has landed. */
+	source(path: string): Promise<string | undefined>;
 	work(worker: string, module: string, files: string[]): Promise<WorkerOutcome>;
 	retry(task: string): Promise<void>;
+	/** Fix and commit every part's rows; undefined when the plan holds no design tree. */
+	judge(plan: PublishedPlan): Promise<BuildJudge | undefined>;
+	/** The shared tester's latest verdict on a part, in one line; undefined when it left none. */
+	verdict(judge: BuildJudge, part: BuildPart): Promise<string | undefined>;
+	/** Commit the passed parts' files on the build branch; returns that commit. */
+	land(parts: BuiltPartInput[]): Promise<string>;
+	note(text: string): Promise<void>;
 	now(): number;
 }

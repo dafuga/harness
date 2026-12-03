@@ -1,0 +1,67 @@
+{
+	"name": "sbk6ze-no-text-part",
+	"goal": "A part whose crop shows no text fails the shared tester when it draws text of its own, and its brief says so",
+	"createdAt": "2026-12-03T05:53:47.017Z",
+	"updatedAt": "2026-12-03T06:06:28.664Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T06:03:37.189Z",
+			"evidence": "Run 113 clone proof-frame: Progress bar, cropped at the bar alone (e203, 0 rows), drew its own caption '5 of 12 done' and passed; Progress card built on it failed check swap 4 rounds on the fixed word 'done'. Expected: a part whose crop shows no text draws none."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T06:04:33.247Z",
+			"evidence": "part-tester-check.e2e.test.ts judged no part without a text row except the frame, and build-task-input.test.ts had no brief case for one, so text outside a crop was never looked at. Added fixture ProgressBar cases and the brief case."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T06:05:11.198Z",
+			"evidence": "810aae61c (test-only): loop record red failed as required; output holds 'expected +0 to be 1' (the captioned bar exits 0) and the brief lacks 'The crop shows no text: draw none.'"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T06:05:48.917Z",
+			"evidence": "5382ac3f5 (src only): partOwnText.ts noTextFailures in judgePart's example render, shared with the frame check; buildTaskBrief adds the no-text line for a part with a box and no text row."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T06:06:28.664Z",
+			"evidence": "5382ac3f5: loop record green passed on the same two unchanged test files, command and environment."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

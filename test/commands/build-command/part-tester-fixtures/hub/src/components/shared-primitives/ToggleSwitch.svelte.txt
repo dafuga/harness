@@ -1,0 +1,45 @@
+<script lang="ts">
+	let {
+		label,
+		checked,
+		brown = false
+	}: {
+		label: string;
+		checked: boolean;
+		/** The wrong build the tester must refuse: the primary colour where the design paints green. */
+		brown?: boolean;
+	} = $props();
+</script>
+
+<button type="button" class="toggle" role="switch" aria-checked={checked} aria-label={label}>
+	<span class="toggle-track" class:toggle-brown={brown}><span class="toggle-knob"></span></span>
+</button>
+
+<style>
+	.toggle {
+		display: block;
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+
+	.toggle-track {
+		display: block;
+		width: var(--hx-space-44);
+		height: var(--hx-space-24);
+		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-success);
+	}
+
+	.toggle-brown {
+		background: var(--hx-color-primary);
+	}
+
+	.toggle-knob {
+		display: block;
+		width: var(--hx-space-18);
+		height: var(--hx-space-18);
+		border-radius: var(--hx-radius-round);
+		background: var(--hx-color-surface);
+	}
+</style>
