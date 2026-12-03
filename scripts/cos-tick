@@ -166,26 +166,6 @@ def section_flagged(brief: dict[str, Any] | None) -> list[str]:
     return lines
 
 
-def stale_block_reply(item: dict[str, Any]) -> dict[str, Any] | None:
-    notes = item.get("notes_log") or []
-    block = next(
-        (note for note in reversed(notes) if note.get("text") == f"blocked: {item.get('blocked_reason')}"),
-        None,
-    )
-    reply = next(
-        (note for note in reversed(notes) if str(note.get("text", "")).startswith(
-            ("QA comment on ", "GitHub comment by ")
-        )),
-        None,
-    )
-    if block and reply:
-        blocked_at = parse_iso_utc(block.get("at"))
-        replied_at = parse_iso_utc(reply.get("at"))
-        if blocked_at and replied_at and blocked_at < replied_at:
-            return reply
-    return None
-
-
 def section_blocked_on_cos() -> list[str]:
     blocked = run_json(["tracker", "list", "--status", "blocked", "--json"]) or []
     cos_items = [
@@ -193,7 +173,7 @@ def section_blocked_on_cos() -> list[str]:
     ]
     lines = [f"BLOCKED ON CoS ({len(cos_items)})"]
     if not cos_items:
-        lines.append("  (none)")
+        return lines + ["  (none)"]
     for item in cos_items[:10]:
         iid = str(item.get("id", ""))
         lines.append(
@@ -201,13 +181,6 @@ def section_blocked_on_cos() -> list[str]:
         )
     if len(cos_items) > 10:
         lines.append(f"  ... +{len(cos_items) - 10} more")
-    stale = [(item, reply) for item in blocked if (reply := stale_block_reply(item))]
-    if stale:
-        lines.append(f"STALE BLOCK REASONS ({len(stale)})")
-    for item, reply in stale[:8]:
-        lines.append(
-            f"  - [{item['id'][:6]}] {clip(item.get('title'), 42)} - {clip(reply['text'].splitlines()[0], 65)}"
-        )
     return lines
 
 

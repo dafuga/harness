@@ -1,4 +1,5 @@
 // @harness-uid u_wlip653voz
+import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { matchesGithubIssue } from './githubIntakeRecord';
@@ -94,18 +95,27 @@ function notifyUnattendedComment(
 	if (active && item.status !== 'blocked' && item.status !== 'done') return;
 	const state =
 		item.status === 'blocked' || item.status === 'done' ? item.status : 'without a live run';
+	const stale = item.status === 'blocked' && blockPredatesComment(store, item.id, event.time);
 	recordWatchdogAlert(
 		store,
 		{
 			itemId: link.item_id,
 			kind: 'alert',
 			key: `${link.item_id}:github-comment`,
-			reason: `New human reply on an item ${state}. ${event.note}`,
+			reason: `New human reply on an item ${state}.${stale ? ' Stale block reason.' : ''} ${event.note}`,
 			identity: `${link.source_id}:${event.id}`,
 			localOnly: true
 		},
 		store.now()
 	);
+}
+
+function blockPredatesComment(store: TrackerPersistenceService, id: string, time: number): boolean {
+	const item = new TrackerItemReadRepository(store.database, store.now).getStored(id);
+	const block = [...item.notes_log]
+		.reverse()
+		.find((note) => note.text === `blocked: ${item.blocked_reason}`);
+	return !!block && Date.parse(block.at) < time;
 }
 
 export function recordIssueAcceptance(
