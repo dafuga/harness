@@ -35,7 +35,7 @@ import type {
 import { trackerHandSession } from '../../../utils/projects-sessions/trackerSessionNames';
 import type { TrackerTmuxWindow } from '../../../utils/projects-sessions/trackerSessionNames.types';
 import { trackerHostReport, trackerRouteSessionName, withLaunchOrigin } from './trackerHostReport';
-import { formatTrackerHostBrief, trackerLaunchContext } from './trackerHostBrief';
+import { formatTrackerHostBrief, trackerHostRules, trackerLaunchContext } from './trackerHostBrief';
 import { recordedHostEvent } from './trackerHostRunEvents';
 import { startTrackerHost } from './trackerHostLaunchPort';
 import { trackerCpuBudget } from '../../../utils/projects-sessions/trackerCpuBudget';
@@ -185,7 +185,8 @@ async function launchApprovedItem(
 	const brief = formatTrackerHostBrief(item, instructions, {
 		launch: trackerLaunchContext(store, item, reservation.run, route),
 		recovery: reservation.run.launch_source === 'recovery',
-		cpuBudget
+		cpuBudget,
+		rules: trackerHostRules(store)
 	});
 	const { run } = reservation;
 	if (

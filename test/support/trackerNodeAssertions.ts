@@ -1,6 +1,7 @@
 import { proveDuplicateIntake } from './trackerDuplicateIntakeFixture';
 import { verifyReviewedFlag } from './trackerNodeReview';
 import { verifyDraftAndTrackerWire } from './trackerOutgoingDraftAssertions';
+import { verifySessionRuleSync } from './trackerNodeSessionRules';
 import { qualifyPlanningStages } from './trackerPlanningAssertions';
 import { verifyLaunchCliOptions } from './trackerLaunchCliAssertions';
 import { createServer } from 'node:http';
@@ -52,6 +53,7 @@ export async function proveForegroundSync(
 				stage: 'build',
 				context_limit: 200_000
 			});
+			await verifySessionRuleSync(hub, spoke, id);
 			await verifySpokePublication(hub);
 			await verifyDraftAndTrackerWire(hub, spoke, { id, syncPort });
 			const reverse = await fixtureTrackerJson(hub, ['add', 'Reverse fixture item']);

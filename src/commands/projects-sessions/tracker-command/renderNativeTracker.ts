@@ -2,6 +2,8 @@
 import { formatNativeTrackerAgent } from './nativeTrackerAgentRequest';
 import { formatNativeTrackerHistory } from './formatNativeTrackerHistory';
 import { formatNativeTrackerJob } from './formatNativeTrackerJob';
+import { formatNativeTrackerRules } from './nativeTrackerRule';
+import type { TrackerSessionRule } from '../../../repositories/projects-sessions/TrackerSessionRuleRepository.types';
 import type { NativeTrackerJobResponse } from './formatNativeTrackerJob.types';
 import {
 	formatNativeTrackerItem,
@@ -70,6 +72,10 @@ function renderNativeTrackerItemOrReport(
 ): void {
 	if (command === 'agent') {
 		if (!quiet) console.log(formatNativeTrackerAgent(words, data as NativeTrackerAgentResponse));
+		return;
+	}
+	if (command === 'rule') {
+		console.log(formatNativeTrackerRules(data as TrackerSessionRule | TrackerSessionRule[]));
 		return;
 	}
 	const [first] = words;

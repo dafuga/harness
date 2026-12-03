@@ -15,6 +15,11 @@ import {
 } from '../../../utils/agents-providers/trackerTaskType';
 import { mockModePlanningRule } from '../../../utils/agents-providers/mockModePlanningRule';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
+import {
+	TrackerSessionRuleRepository,
+	trackerRecentRuleCount
+} from '../../../repositories/projects-sessions/TrackerSessionRuleRepository';
+import type { TrackerSessionRule } from '../../../repositories/projects-sessions/TrackerSessionRuleRepository.types';
 import { trackerAskOptionsRule } from './trackerAskOptionsRule';
 import { trackerAutomationBrowserRule } from './trackerAutomationBrowserRule';
 import { trackerBriefNotes } from './trackerBriefNotes';
@@ -49,14 +54,17 @@ export function formatTrackerHostBrief(
 	{
 		recovery = false,
 		cpuBudget,
-		launch
-	}: { recovery?: boolean; cpuBudget?: number; launch?: string } = {}
+		launch,
+		rules = []
+	}: { recovery?: boolean; cpuBudget?: number; launch?: string; rules?: TrackerSessionRule[] } = {}
 ): string {
 	const id = item.id.slice(0, 6);
 	const risks = floorReasons(item);
 	const { soft, hard } = trackerContextLimits(item.context_limit);
 	return [
 		trackerSecretSafetyRule,
+		'',
+		trackerSessionRulesBrief(rules),
 		'',
 		trackerAskOptionsRule,
 		'',
@@ -100,6 +108,21 @@ export function formatTrackerHostBrief(
 		.filter((line) => line !== null && line !== undefined && line !== false)
 		.join('\n');
 }
+export function trackerHostRules(store: TrackerPersistenceService): TrackerSessionRule[] {
+	return new TrackerSessionRuleRepository(store.database).list().slice(0, trackerRecentRuleCount);
+}
+
+function trackerSessionRulesBrief(rules: TrackerSessionRule[]): string {
+	return [
+		'## Session rules',
+		'Read the current rule set with `tracker rule list` before acting. Tracker syncs these rules between computers.',
+		'When an incident calls for a durable rule, record it with `tracker rule add "<rule>" --from <incident> --skill <name>`.',
+		'Read the relevant installed skills before the action. In Claude, use `~/.claude/skills`; in Codex, use `~/.codex/skills`.',
+		'Read `secret-safe-computer-use/SKILL.md` before credential work and `computer-hygiene/SKILL.md` before using browsers, apps, simulators or background processes.',
+		...rules.map(({ incident, skill, text }) => `- [${skill}, incident ${incident}] ${text}`)
+	].join('\n');
+}
+
 function trackerOpenQuestion(item: TrackerItem) {
 	if (!isTrackerAwaitingAnswer(item)) return undefined;
 	return 'An unanswered Tracker question remains open. Continue independent work and preserve any approval gates.';
