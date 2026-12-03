@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import type { PublishedPlan } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import { renderedCropBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
 import { inspectPlanBoard } from '../../../src/commands/development-tooling/build-command/designPlanArtboard';
-import { realPlanFolder } from './partTesterFixture';
+import { holdCrops, realPlanFolder } from './partTesterFixture';
 
 const page = 'HubListDetailPage';
 const artboard = 'designs/lists/ListDesktop.html';
@@ -45,7 +45,11 @@ ul { flex: 1; }
 <form class="bar"><input aria-label="New item" placeholder="Add an item" /><button>Add</button></form></main></body></html>`;
 const phone = 'designs/lists/ListPhone.html';
 
-const part = (name: string, usedBy: string[]) => ({ name, description: name, usedBy, image: null });
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const part = (name: string, usedBy: string[]) => ({
+	...{ name, description: name, usedBy },
+	image: `${slug(name)}.png`
+});
 
 /** Tokens for the plain colours the small artboards draw in: their text, link, line and switch. */
 const lookTheme =
@@ -115,6 +119,9 @@ export async function planLookArtboard(
 	});
 	writeFileSync(join(root, realPlanFolder, 'elements.json'), JSON.stringify(elements));
 	writeFileSync(join(root, realPlanFolder, 'check.json'), JSON.stringify({ visual: sheet.visual }));
+	const main = [part(page, []), ...sheet.main.map((name) => part(name, [page]))];
+	const shared = sheet.shared.map(([name, usedBy]) => part(name, [usedBy]));
+	holdCrops(root, [...main, ...shared]);
 	return {
 		...{ name: page, folder: realPlanFolder, designRevision: approved.revision },
 		...{
@@ -122,8 +129,7 @@ export async function planLookArtboard(
 			artboards: design.phone ? [artboard, phone] : [artboard],
 			data: []
 		},
-		main: [part(page, []), ...sheet.main.map((name) => part(name, [page]))],
-		shared: sheet.shared.map(([name, usedBy]) => part(name, [usedBy]))
+		...{ main, shared }
 	};
 }
 

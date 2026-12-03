@@ -52,8 +52,7 @@ describe('fixing the judge of a build', () => {
 		workspace = await partTesterWorkspace();
 		approveRealReplica(workspace.root);
 		const { run } = realPlanFiles();
-		const main = run.main.map((part) => ({ ...part, image: null }));
-		const plan = { ...itemRowPlan(), main, shared: run.shared };
+		const plan = { ...itemRowPlan(), main: run.main, shared: run.shared };
 		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
 		const fixed = JSON.parse(readFileSync(join(workspace.root, rows), 'utf8')) as BuildRows;
 		const unshown = fixed.parts.flatMap((part) =>

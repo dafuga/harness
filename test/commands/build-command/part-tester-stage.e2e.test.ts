@@ -5,10 +5,11 @@ import {
 	newTaskBuild,
 	runTaskBuild
 } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
 import type { TaskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import type { LiveReceipt } from '../../../src/commands/development-tooling/build-command/liveReceipt.types';
 import { approveRealReplica } from './partReplicaFixture';
-import { itemRowPlan, partTesterWorkspace } from './partTesterFixture';
+import { dropPictures, itemRowPlan, partTesterWorkspace } from './partTesterFixture';
 
 const target = 'packages/hub/src/routes/lists/[listId]/+page.svelte';
 let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
@@ -25,8 +26,16 @@ let built: LiveReceipt;
 function fixturePorts(root: string): TaskBuildPorts {
 	const checks = new Map<string, string[]>();
 	const ran = new Map<string, boolean>();
+	const live = taskBuildPorts(root, 'fixture');
 	return {
-		...taskBuildPorts(root, 'fixture'),
+		...live,
+		// The stand-in design is empty boxes: no crop of it proves a part, so the rows the contract
+		// stage fixed are judged here without their pictures, hashed again as the build hashes them.
+		judge: async (plan, target) => {
+			const judge = await live.judge(plan, target);
+			if (judge) dropPictures(root);
+			return judge && { ...judge, hash: await partTesterHash(root, judge.rows) };
+		},
 		feature: async () => undefined,
 		registerTargets: async (targets) =>
 			targets.map((row) => ({ module: `hub.${row.title}`, commit: 'c0ffee' })),

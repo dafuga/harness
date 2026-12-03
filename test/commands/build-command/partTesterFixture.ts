@@ -33,7 +33,7 @@ export function itemRowPlan(): PublishedPlan {
 		designRevision: 'fixture',
 		approvalItem: 'sbk6zejn71',
 		artboards: [],
-		main: [{ ...run.main[0], image: null }],
+		main: [run.main[0]],
 		shared: [
 			{ ...real('Item row'), usedBy: [page] },
 			{ ...real('Item row'), name: 'Shown item row', usedBy: [page] },
@@ -88,11 +88,47 @@ export async function partTesterWorkspace() {
 
 export const fixtureFile = (path: string) => join(dirname(fixtures), 'part-tester-fixtures', path);
 
+/**
+ * What the contract stage stamps on the rows it fixed: which artboard it read, at what size, and
+ * how many elements. Rows a fixture writes by hand carry it: without it the tester passes none.
+ */
+export const readProof = {
+	...{ blob: 'f1x'.padEnd(40, '0'), elements: 201 },
+	viewport: { width: 1440, height: 900 }
+};
+
 /** Fix the real plan's rows in a workspace, as the build does before any worker starts. */
 export function fixRealRows(root: string) {
 	const { check, elements, run } = realPlanFiles();
-	const fixed = buildPartRows({ ...run, visual: check.visual, elements: elements as never });
+	const rows = buildPartRows({ ...run, visual: check.visual, elements: elements as never });
+	const fixed = { ...rows, read: readProof };
 	writeFileSync(join(root, realPlanFolder, 'part-rows.json'), JSON.stringify(fixed));
+}
+
+const dot =
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+/**
+ * Hold a design picture in the plan folder for every part given: a build stops before any worker
+ * when one is missing. The picture is a single dot: these fixtures prove no part against it.
+ */
+export function holdCrops(root: string, parts: { image?: string | null }[]) {
+	for (const { image } of parts)
+		if (image) writeFileSync(join(root, realPlanFolder, image), Buffer.from(dot, 'base64'));
+}
+
+/**
+ * Rows the contract stage fixed, without their pictures, and the plan folder without those dots:
+ * for a tester that is given no real crop, and so must find none to judge a built part by.
+ */
+export function dropPictures(root: string) {
+	const folder = join(root, realPlanFolder);
+	const path = join(folder, 'part-rows.json');
+	const fixed = JSON.parse(readFileSync(path, 'utf8')) as { parts: { picture?: string }[] };
+	for (const { picture } of fixed.parts)
+		if (picture) rmSync(join(folder, picture), { force: true });
+	const parts = fixed.parts.map((part) => ({ ...part, picture: undefined }));
+	writeFileSync(path, JSON.stringify({ ...fixed, parts }));
 }
 
 /** Write a fixture part's props and give the arguments of its check on its plan part's real rows. */
@@ -136,4 +172,5 @@ export const fixtureParts = {
  * The rows of five parts as the contract stage fixed them for this plan with the look facts it
  * read from the approved artboard (designs/lists/ListDesktop.html at b4656187).
  */
-export const realLookRows = () => read('look-rows.json') as { parts: object[]; page: object[] };
+export const realLookRows = () =>
+	({ ...read('look-rows.json'), read: readProof }) as { parts: object[]; page: object[] };
