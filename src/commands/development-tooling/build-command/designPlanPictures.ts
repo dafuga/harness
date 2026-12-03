@@ -16,6 +16,20 @@ export type DesignPicture = {
 	x: number;
 	y: number;
 };
+/** A crop whose shorter side has fewer pixels than this is enlarged for the reviewer. */
+const reviewShortSide = 128;
+/** The most a small crop is enlarged, and the longest side its enlarged picture may have. */
+const reviewMostEnlarged = 8;
+const reviewLongSide = 800;
+/** How many times a crop is enlarged in the reviewer's picture: a whole number, 1 when it is shown as drawn. */
+export function reviewScale(width: number, height: number) {
+	const wanted = Math.ceil(reviewShortSide / Math.max(1, Math.min(width, height)));
+	const room = Math.floor(reviewLongSide / Math.max(1, width, height));
+	return Math.max(1, Math.min(wanted, reviewMostEnlarged, room));
+}
+/** Tells the reviewer what the enlarged mark on a row means, with one row's factor as the example. */
+export const enlargedNote = (n: number) =>
+	`Small crops are sent magnified so they can be read, and their row says by how much: a row with enlarged ${n} shows its crop at ${n} times its design size, each design pixel drawn as a block of ${n} by ${n} pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.`;
 export async function savePicture(dir: string, file: string, name: string, bytes: Buffer) {
 	await writeFile(join(dir, file), bytes);
 	return {
@@ -37,7 +51,7 @@ export async function replaceCrop(
 ) {
 	// Separate boxes keep their places; what lay between them is left plain.
 	const rect = rectUnion(part.boxes);
-	const bytes = await imageTransform(page, board.bytes, { ...rect, boxes: part.boxes }, 0);
+	const { bytes } = await imageTransform(page, board.bytes, { ...rect, boxes: part.boxes }, 0);
 	return { ...(await savePicture(run, part.file, part.name, bytes)), x: rect.x, y: rect.y };
 }
 export async function modelPictures(
@@ -49,35 +63,38 @@ export async function modelPictures(
 	const inputs = [];
 	for (const [i, p] of pictures.entries()) {
 		const file = prefix + '-' + i + '.jpg';
-		const bytes = await imageTransform(
+		// The saved crop stays as drawn: only this copy for the reviewer is enlarged.
+		const { bytes, scale } = await imageTransform(
 			page,
 			p.bytes,
-			{ x: 0, y: 0, width: p.width, height: p.height },
+			{ x: 0, y: 0, width: p.width, height: p.height, enlarge: reviewScale(p.width, p.height) },
 			Math.floor((52 * 1024) / pictures.length)
 		);
 		await writeFile(join(run, file), bytes);
-		inputs.push({ name: p.name, file, bytes });
+		inputs.push({ name: p.name, file, bytes, enlarged: scale > 1 ? scale : undefined });
 	}
 	return inputs;
 }
 async function imageTransform(
 	page: Page,
 	input: Buffer,
-	{ boxes = [], ...rect }: Rect & { boxes?: Rect[] },
+	{ boxes = [], enlarge = 1, ...rect }: Rect & { boxes?: Rect[]; enlarge?: number },
 	limit: number
 ) {
 	if (!boxes.length) boxes = [rect];
 	const encoded = await page.evaluate(
-		async ({ src, rect, limit, boxes }) => {
+		async ({ src, rect, limit, boxes, enlarge }) => {
 			const img = new globalThis.Image();
 			img.src = 'data:image/png;base64,' + src;
 			await img.decode();
 			const canvas = globalThis.document.createElement('canvas');
-			let scale = 1;
+			let scale = enlarge;
 			for (;;) {
 				canvas.width = Math.max(1, Math.round(rect.width * scale));
 				canvas.height = Math.max(1, Math.round(rect.height * scale));
 				const ctx = canvas.getContext('2d')!;
+				// Enlarged pixels stay sharp blocks instead of being blurred into each other.
+				ctx.imageSmoothingEnabled = scale <= 1;
 				ctx.fillStyle = 'white';
 				ctx.fillRect(0, 0, canvas.width, canvas.height);
 				for (const b of boxes) {
@@ -86,11 +103,12 @@ async function imageTransform(
 				}
 				const data = canvas.toDataURL(limit ? 'image/jpeg' : 'image/png', 0.78).split(',')[1];
 				if (!limit || data.length * 0.75 <= limit || (canvas.width === 1 && canvas.height === 1))
-					return data;
-				scale *= 0.8;
+					return { data, scale };
+				// Too many bytes: an enlarged picture drops one whole step at a time, then shrinks as before.
+				scale = scale > 1 ? scale - 1 : scale * 0.8;
 			}
 		},
-		{ src: input.toString('base64'), rect, limit, boxes }
+		{ src: input.toString('base64'), rect, limit, boxes, enlarge }
 	);
-	return Buffer.from(encoded, 'base64');
+	return { bytes: Buffer.from(encoded.data, 'base64'), scale: encoded.scale };
 }
