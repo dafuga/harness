@@ -1,6 +1,7 @@
 // @harness-uid u_tfvarpjbcu
 import { errors } from 'playwright';
 import type { FailureStage } from './shadowTypes';
+import type { UntrustedValue } from './untrustedValue.types';
 
 /** Typed deadline failure: the step did not finish in time. Never inferred from message text. */
 export class DeadlineError extends Error {
@@ -30,7 +31,7 @@ export function withDeadline<T>(
 }
 
 /** Timeout only for a typed deadline or a Playwright TimeoutError, whatever the message says. */
-export function isTimeoutError(err: unknown): boolean {
+export function isTimeoutError(err: UntrustedValue): boolean {
 	return err instanceof DeadlineError || err instanceof errors.TimeoutError;
 }
 

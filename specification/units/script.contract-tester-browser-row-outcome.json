@@ -68,7 +68,7 @@
 			},
 			{
 				"name": "handleCaughtError.err",
-				"type": "unknown",
+				"type": "UntrustedValue",
 				"required": true
 			},
 			{
@@ -192,7 +192,7 @@
 					},
 					{
 						"name": "handleCaughtError.err",
-						"type": "unknown",
+						"type": "UntrustedValue",
 						"required": true
 					},
 					{
@@ -251,6 +251,11 @@
 		},
 		{
 			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-untrusted-value-types",
 			"via": "import",
 			"origin": "derived"
 		}

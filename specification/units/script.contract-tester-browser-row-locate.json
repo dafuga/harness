@@ -16,12 +16,12 @@
 		"inputs": [
 			{
 				"name": "eq.actual",
-				"type": "unknown",
+				"type": "UntrustedValue",
 				"required": true
 			},
 			{
 				"name": "eq.expected",
-				"type": "unknown",
+				"type": "UntrustedValue",
 				"required": true
 			},
 			{
@@ -52,7 +52,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "BrowserTargetError",
 				"type": "thrown"
 			}
 		],
@@ -63,12 +63,12 @@
 				"inputs": [
 					{
 						"name": "eq.actual",
-						"type": "unknown",
+						"type": "UntrustedValue",
 						"required": true
 					},
 					{
 						"name": "eq.expected",
-						"type": "unknown",
+						"type": "UntrustedValue",
 						"required": true
 					},
 					{
@@ -108,7 +108,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "BrowserTargetError",
 						"type": "thrown"
 					}
 				],
@@ -125,6 +125,16 @@
 		},
 		{
 			"unit": "script.contract-tester-browser-row-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-target-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-untrusted-value-types",
 			"via": "import",
 			"origin": "derived"
 		}

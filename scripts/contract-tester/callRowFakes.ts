@@ -1,6 +1,7 @@
 // @harness-uid u_tsg2cv5p5c
 import type { CallOutcome, FakeReply, FakeSpec } from './callRowSchema.types';
 import { compareExact, show } from './callRowValues';
+import { FakeCallError } from './FakeCallError';
 import type { FakeTools, FakeBook } from './callRowFakes.types';
 
 function answer(reply: FakeReply, args: unknown[], tools: FakeTools): unknown {
@@ -42,14 +43,14 @@ export function createFakes(specs: Record<string, FakeSpec>, tools: FakeTools): 
 				seen.push(args);
 				if (reply) return answer(reply, args, tools);
 				overrun ??= `Fake ${name} was called ${seen.length} times, but the row scripts only ${spec.replies?.length ?? 0} replies.`;
-				throw new Error(`Unscripted call to fake ${name}.`);
+				throw new FakeCallError(`Unscripted call to fake ${name}.`);
 			}
 		])
 	);
 	return {
 		fn(name) {
 			const fn = fns.get(name);
-			if (!fn) throw new Error(`Unknown fake: ${name}`);
+			if (!fn) throw new FakeCallError(`Unknown fake: ${name}`);
 			return fn;
 		},
 		state() {

@@ -28,7 +28,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "CaptureStatesUsageError",
 				"type": "thrown"
 			}
 		],
@@ -51,7 +51,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "CaptureStatesUsageError",
 						"type": "thrown"
 					}
 				],
@@ -61,6 +61,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "script.capture-states-usage-error",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "script.contract-tester-capture-states",
 			"via": "import",

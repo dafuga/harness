@@ -10,3 +10,8 @@ export interface ValueContext {
 }
 
 export type Comparison = { equal: true } | { equal: false; unstatable: string | null };
+
+export type MarkerVisitor = (kind: MarkerKind, raw: unknown) => void;
+
+/** Objects on the walk from the root to the value being checked, for circular-reference detection. */
+export type UnstatablePath = Set<object>;

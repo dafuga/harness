@@ -2,6 +2,7 @@
 import type { Page } from 'playwright';
 import { expectedThrowName } from './lockedEvidence';
 import type { CheckedErrorShape } from './lockedEvidence.types';
+import type { UntrustedValue } from './untrustedValue.types';
 
 /**
  * Keeps the real error objects inside the page (uncaught errors and unhandled rejections; the
@@ -53,7 +54,7 @@ function inspectFirstPageError(expected: string | null) {
  */
 export async function readCheckedPageError(
 	page: Page,
-	expectedThrows: unknown
+	expectedThrows: UntrustedValue
 ): Promise<CheckedErrorShape | undefined> {
 	const raw = await page
 		.evaluate(inspectFirstPageError, expectedThrowName(expectedThrows))

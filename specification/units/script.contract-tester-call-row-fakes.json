@@ -36,7 +36,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "FakeCallError",
 				"type": "thrown"
 			}
 		],
@@ -76,6 +76,11 @@
 		},
 		{
 			"unit": "script.contract-tester-call-row-values",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-fake-call-error",
 			"via": "import",
 			"origin": "derived"
 		}

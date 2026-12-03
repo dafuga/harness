@@ -56,7 +56,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "BrowserRowServerError",
 				"type": "thrown"
 			}
 		],
@@ -84,7 +84,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "BrowserRowServerError",
 						"type": "thrown"
 					}
 				],
@@ -147,6 +147,11 @@
 		},
 		{
 			"unit": "script.contract-tester-browser-row-mount-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-server-error",
 			"via": "import",
 			"origin": "derived"
 		},

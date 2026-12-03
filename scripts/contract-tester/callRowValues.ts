@@ -1,6 +1,13 @@
 // @harness-uid u_fn4ts4sn3r
 import { inspect, isDeepStrictEqual } from 'node:util';
-import type { MarkerKind, ValueContext, Comparison } from './callRowValues.types';
+import type {
+	MarkerKind,
+	ValueContext,
+	Comparison,
+	MarkerVisitor,
+	UnstatablePath
+} from './callRowValues.types';
+import type { UntrustedValue } from './untrustedValue.types';
 
 /** Single-key objects that stand for a value JSON cannot hold. README "Call rows" lists them. */
 export const MARKERS = ['$fake', '$ref', '$undefined', '$bytes', '$date'] as const;
@@ -22,7 +29,7 @@ const shapes: Record<MarkerKind, (raw: unknown) => boolean> = {
 	$date: (raw) => typeof raw === 'string' && !Number.isNaN(Date.parse(raw))
 };
 
-export function markerOf(value: unknown): { kind: MarkerKind; raw: unknown } | null {
+export function markerOf(value: UntrustedValue): { kind: MarkerKind; raw: unknown } | null {
 	if (!isRecord(value)) return null;
 	const keys = Object.keys(value);
 	if (keys.length !== 1 || !isMarkerKey(keys[0])) return null;
@@ -30,10 +37,7 @@ export function markerOf(value: unknown): { kind: MarkerKind; raw: unknown } | n
 }
 
 /** Calls `visit` for every marker in the data and returns the first malformed marker, if any. */
-export function scanMarkers(
-	value: unknown,
-	visit: (kind: MarkerKind, raw: unknown) => void
-): string | null {
+export function scanMarkers(value: UntrustedValue, visit: MarkerVisitor): string | null {
 	if (Array.isArray(value)) {
 		return value.map((item) => scanMarkers(item, visit)).find((fault) => fault) ?? null;
 	}
@@ -58,7 +62,7 @@ const builders: Record<MarkerKind, (raw: unknown, context: ValueContext) => unkn
 };
 
 /** Turns row data into the real value: plain JSON stays as it is, markers become what they name. */
-export function materialize(value: unknown, context: ValueContext): unknown {
+export function materialize(value: UntrustedValue, context: ValueContext): unknown {
 	if (Array.isArray(value)) return value.map((item) => materialize(item, context));
 	if (!isRecord(value)) return value;
 	const marker = markerOf(value);
@@ -68,7 +72,7 @@ export function materialize(value: unknown, context: ValueContext): unknown {
 	);
 }
 
-export function readPath(root: unknown, path: string[]): unknown {
+export function readPath(root: UntrustedValue, path: string[]): unknown {
 	let current = root;
 	for (const key of path) {
 		if (current === null || current === undefined) return undefined;
@@ -77,7 +81,7 @@ export function readPath(root: unknown, path: string[]): unknown {
 	return current;
 }
 
-function unstatableObject(value: object, path: Set<unknown>): string | null {
+function unstatableObject(value: object, path: UnstatablePath): string | null {
 	if (value instanceof Date || Object.getPrototypeOf(value) === Uint8Array.prototype) return null;
 	const proto: unknown = Object.getPrototypeOf(value);
 	if (proto !== Object.prototype && proto !== Array.prototype) {
@@ -94,7 +98,10 @@ function unstatableObject(value: object, path: Set<unknown>): string | null {
 }
 
 /** Names the first thing in `value` that row data cannot state exactly, or null when all of it can. */
-export function unstatable(value: unknown, path = new Set<unknown>()): string | null {
+export function unstatable(
+	value: UntrustedValue,
+	path: UnstatablePath = new Set<object>()
+): string | null {
 	if (value === null || value === undefined) return null;
 	if (typeof value === 'string' || typeof value === 'boolean') return null;
 	if (typeof value === 'number') return Number.isFinite(value) ? null : `the number ${value}`;
@@ -102,13 +109,13 @@ export function unstatable(value: unknown, path = new Set<unknown>()): string | 
 	return unstatableObject(value, path);
 }
 
-export function show(value: unknown): string {
+export function show(value: UntrustedValue): string {
 	const printed = inspect(value, { depth: 4, breakLength: Infinity });
 	return printed.length > 300 ? `${printed.slice(0, 300)}...` : printed;
 }
 
 /** Deep strict equality; a mismatch also says whether row data could have stated the actual value. */
-export function compareExact(actual: unknown, expected: unknown): Comparison {
+export function compareExact(actual: UntrustedValue, expected: UntrustedValue): Comparison {
 	if (isDeepStrictEqual(actual, expected)) return { equal: true };
 	return { equal: false, unstatable: unstatable(actual) };
 }

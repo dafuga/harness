@@ -4,6 +4,7 @@ import { createServer as createHttpServer, type Server } from 'node:http';
 import { resolve } from 'node:path';
 import type { Page } from 'playwright';
 import { createServer, searchForWorkspaceRoot, type Connect, type ViteDevServer } from 'vite';
+import { BrowserRowServerError } from './BrowserRowServerError';
 import { captureErrorsInPage } from './browserRowErrors';
 import { MOUNT_SCRIPT, MOUNT_SOURCE, OBSERVED_ACTIONS } from './browserRowMountSource';
 import type { BrowserRowSpec } from './browserRowTypes';
@@ -52,7 +53,8 @@ export async function startPackageServer(repoRoot: string, pkgDir: string): Prom
 	http.listen(0, '127.0.0.1');
 	await once(http, 'listening');
 	const addr = http.address();
-	if (!addr || typeof addr === 'string') throw new Error('Failed to bind browser row server.');
+	if (!addr || typeof addr === 'string')
+		throw new BrowserRowServerError('Failed to bind browser row server.');
 	return { http, vite, url: `http://127.0.0.1:${addr.port}` };
 }
 

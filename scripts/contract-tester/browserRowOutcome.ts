@@ -7,6 +7,7 @@ import type { BrowserRowSpec } from './browserRowTypes';
 import { verifyLockedEvidence } from './lockedEvidence';
 import type { FailureStage, LockedEvidence, RowShadowResult, ShadowVerdict } from './shadowTypes';
 import type { RowCtx, RowIds } from './browserRowLane.types';
+import type { UntrustedValue } from './untrustedValue.types';
 export type { RowCtx, RowIds } from './browserRowLane.types';
 
 export function rowRes(
@@ -80,7 +81,7 @@ export async function evaluateRowOutcome(
 
 export function handleCaughtError(
 	ids: RowIds,
-	err: unknown,
+	err: UntrustedValue,
 	stage: FailureStage,
 	evidence?: LockedEvidence
 ): RowShadowResult {

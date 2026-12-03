@@ -8,7 +8,7 @@ import type {
 	UnitDoc
 } from './captureStateTypes';
 import { registerRowStates, registerSpecStates } from './captureStateRegistration';
-import type { ContractInput, RegisterState } from './captureStateSpecs.types';
+import type { ContractInput, ContractSpec, RegisterState } from './captureStateSpecs.types';
 import type { LockedTaskDoc } from './shadowTypes';
 
 export type { ContractStateEntry, SkippedStateEntry, ThemeMode, UnitDoc };
@@ -134,7 +134,7 @@ function resolveStateEntry(
 }
 
 export function extractStatesFromSpec(
-	spec: Record<string, unknown>,
+	spec: ContractSpec,
 	unit: UnitDoc
 ): { states: ContractStateEntry[]; skipped: SkippedStateEntry[] } {
 	const base = synthesizeDefaultFixtures(unit);
@@ -162,7 +162,7 @@ export function loadContractTargets(
 	repoRoot: string,
 	inputPath: string,
 	unitIds?: Set<string>
-): Array<{ unitId: string; spec: Record<string, unknown> }> {
+): Array<{ unitId: string; spec: ContractSpec }> {
 	const abs = resolve(repoRoot, inputPath);
 	const files = statSync(abs).isDirectory()
 		? readdirSync(abs)
@@ -170,14 +170,14 @@ export function loadContractTargets(
 				.sort()
 				.map((f) => join(abs, f))
 		: [abs];
-	const targets: Array<{ unitId: string; spec: Record<string, unknown> }> = [];
+	const targets: Array<{ unitId: string; spec: ContractSpec }> = [];
 	for (const file of files) {
 		const parsed = JSON.parse(readFileSync(file, 'utf8')) as Partial<LockedTaskDoc> & {
 			id?: string;
 		};
 		const unitId = String(parsed.module ?? parsed.id ?? '');
 		if (!unitId || (unitIds && !unitIds.has(unitId))) continue;
-		let spec: Record<string, unknown> = parsed as Record<string, unknown>;
+		let spec: ContractSpec = parsed as ContractSpec;
 		if (typeof parsed.instructions === 'string') {
 			const idx = parsed.instructions.indexOf('{');
 			if (idx !== -1) spec = JSON.parse(parsed.instructions.slice(idx));
