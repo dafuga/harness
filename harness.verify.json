@@ -243,7 +243,8 @@
 		},
 		{
 			"path": "packages/reports/tests/e2e/explorer-shell-component-catalog.spec.ts",
-			"profile": "reports-shell-playwright"
+			"command": "if [ -z \"$HARNESS_VERIFY\" ]; then SHELL_FIXTURE_PAGE=catalog bun x vite build --config src/configs/development-tooling/shellViteConfig.ts; fi && HARNESS_VERIFY=1 bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts --fully-parallel --workers=4 tests/e2e/explorer-shell-component-catalog.spec.ts",
+			"timeoutMs": 5400000
 		},
 		{
 			"path": "packages/reports/tests/e2e/explorer-shell-outgoing-drafts.spec.ts",

@@ -21,6 +21,7 @@ import { routeFixture } from './routePages';
 import { desktopRoute } from './routeDesktop.svelte';
 import { hubRoute } from './routeHub';
 import { noop, type PreviewCases } from './shared';
+import { catalogTrackerHomeSource } from './hubHomeCatalogData';
 import { nativeAtomFixture } from './nativeAtomProps';
 import { projectAgentStateFixture } from './projectAgentStateFixtures';
 import type { ProjectAgentState } from './projectAgentStateFixtures.types';
@@ -69,7 +70,10 @@ export function previewFixture(id: string, variant = '') {
 		...hub.cases,
 		...desktopChooserCases,
 		'reports.component.accounts-access-device-list-row': { name: 'Harbor Mac', status: 'Online' },
-		'desktop.component.remote-connection': { workspace: desktop.workspace }
+		'desktop.component.remote-connection': { workspace: desktop.workspace },
+		'desktop.component.projects-sessions-native-home-shell': {
+			environment: { kind: 'electron', local: true, trackerHome: catalogTrackerHomeSource }
+		}
 	};
 	// A route module is opened at its own address; it renders what the history holds there.
 	// A Desktop page reads the orders project over the synthetic bridge installed for it.

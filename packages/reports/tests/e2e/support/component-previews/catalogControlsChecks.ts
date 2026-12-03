@@ -32,7 +32,9 @@ export async function assertCatalogControls({
 			(name) => unit.id === `desktop.component.${name}`
 		)
 	)
-		await expect(component.getByText('Expires in 5:00', { exact: true })).toBeVisible();
+		await expect(component.getByRole('list', { name: 'Connected devices' })).toContainText(
+			'Ada’s iPhone'
+		);
 	if (unit.id === 'desktop.component.agent-controls' && !variant) {
 		const provider = component
 			.getByRole('group', { name: 'Agent', exact: true })

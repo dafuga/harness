@@ -25,9 +25,10 @@ export async function prepareConsoleChatState(component: Locator, variant: strin
 		if (variant === 'agents') return agentRoster(component);
 		return;
 	}
-	await expect(
-		component.getByText('Ask a question, plan a design, or request a code change.')
-	).toBeVisible();
+	await expect(message).toHaveAttribute(
+		'placeholder',
+		'Ask a question, plan a design, or request a code change.'
+	);
 	await expect(message).toBeEnabled();
 	await expect(component.getByRole('button', { name: 'Choose model' })).toHaveAttribute(
 		'title',

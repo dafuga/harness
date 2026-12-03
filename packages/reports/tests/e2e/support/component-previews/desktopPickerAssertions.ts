@@ -146,7 +146,7 @@ async function assertRevisionPresentation(component: Locator, variant: string) {
 	const tip = component.getByRole('button', { name: 'Go to tip', exact: true });
 	await expect(tip).toBeVisible();
 	const ordinary = component.getByRole('button', {
-		name: 'View branch',
+		name: 'Choose branch',
 		exact: true,
 		includeHidden: true
 	});

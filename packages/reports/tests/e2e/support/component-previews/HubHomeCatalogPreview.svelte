@@ -9,6 +9,7 @@
 	import { browserContext } from '../../../../../hub/src/utils/development-tooling/browserContext';
 	import { catalogHomeView, catalogWorkProject } from './hubHomeCatalogData';
 	import { catalogReminders } from './hubHomeReminderData';
+	import { hubHomeSurfaceFixtures } from './hubHomeSurfaceFixtures';
 	import { previewAnswerOptions } from './shared';
 	import '../../../../src/lib/styles/home-scheme.css';
 	import '../../../../src/lib/styles/hub-home/index.css';
@@ -74,6 +75,7 @@
 	});
 
 	const fixtureProps = $derived<Record<string, Record<string, unknown>>>({
+		...hubHomeSurfaceFixtures(view, draft, send, receipt),
 		'home-agents': { agents: view.agents, send, receipt },
 		'home-ask': { ask, send, receipt },
 		'home-cards': { view, open: noop, send },

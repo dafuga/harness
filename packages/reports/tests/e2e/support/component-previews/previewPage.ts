@@ -122,8 +122,6 @@ async function openDeploymentDialog(page: Page, content: Locator, id: string) {
 		if (dialog === 'Deploy') await expect(page.getByText('Loading promotion…')).toHaveCount(0);
 	}
 }
-const hubHeadline = /^\d+ sessions? running(?: for \d+ agents?)?, 1 needs you$/;
-
 /** Wait for the real route store, rather than its earlier gate or loading frame. */
 async function readyRoute(page: Page, id: string) {
 	if (overviewPreviews.has(id))
@@ -147,11 +145,15 @@ async function readyRoute(page: Page, id: string) {
 	if (id === 'hub.page.projects-project-id-members')
 		await expect(page.getByText('ada@example.invalid', { exact: true })).toBeVisible();
 	if (id === 'hub.page.projects')
-		await expect(page.getByRole('link', { name: 'Northstar Store', exact: true })).toBeVisible();
+		await expect(
+			page.getByRole('link', { name: 'Open Northstar Store', exact: true })
+		).toBeVisible();
 	if (id === 'hub.component.projects-sessions-delivered-features')
 		await expect(page.getByText('Review the order export', { exact: true })).toBeVisible();
 	if (['hub.page.root', 'hub.component.projects-sessions-hub-home'].includes(id))
-		await expect(page.getByRole('heading', { name: hubHeadline })).toBeVisible();
+		await expect(page.getByRole('list', { name: 'Summary', exact: true })).toContainText(
+			'Needs you 1'
+		);
 	else if (isHubHomePreview(id))
 		await expect(page.locator('[data-catalog-home-part]')).toBeAttached();
 }

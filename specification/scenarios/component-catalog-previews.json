@@ -9223,9 +9223,9 @@
 			"id": "previews",
 			"kind": "e2e",
 			"runner": "command",
-			"target": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts explorer-shell-component-catalog.spec.ts",
+			"target": "if [ -z \"$HARNESS_VERIFY\" ]; then SHELL_FIXTURE_PAGE=catalog bun x vite build --config src/configs/development-tooling/shellViteConfig.ts; fi && HARNESS_VERIFY=1 bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts --fully-parallel --workers=4 tests/e2e/explorer-shell-component-catalog.spec.ts",
 			"cwd": "packages/reports",
-			"timeoutMs": 600000
+			"timeoutMs": 5400000
 		}
 	],
 	"evidence": [

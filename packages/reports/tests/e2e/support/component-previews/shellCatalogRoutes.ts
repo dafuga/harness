@@ -2,6 +2,7 @@ import type { Page, Route } from '@playwright/test';
 import { revision, record } from '../../../../test/entityFixture';
 import { activity } from './activity';
 import { serveVideoPlayerFixture } from './videoPlayerFixture';
+import { liveWorkspaceFixture } from '../../../../../hub/tests/e2e/hub-workspace-fixture';
 
 /** Repository naming is scoped to this shell's caller; other component fixtures retain their data. */
 export function shellActivity(route: Route) {
@@ -15,6 +16,8 @@ export function shellActivity(route: Route) {
 export async function routeShellCatalog(page: Page, id: string, variant: string) {
 	if (id === 'hub.component.projects-sessions-delivered-features')
 		await routeDeliveredFeatures(page);
+	if (['hub.page.root', 'hub.component.projects-sessions-hub-home'].includes(id))
+		await liveWorkspaceFixture(page);
 	if (id === 'reports.component.harness-entity-behavior' && variant === 'loading')
 		await page.route('**/media/**', async () => {
 			await new Promise<void>((resolve) => page.once('close', () => resolve()));

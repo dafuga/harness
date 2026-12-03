@@ -156,6 +156,8 @@
 				{/snippet}
 				{#if Root}
 					<Root><Component {...fixture.props} children={layoutChild} /></Root>
+				{:else if id === 'desktop.component.projects-sessions-native-home-shell'}
+					<Component {...fixture.props} children={layoutChild} />
 				{:else if id === 'reports.component.harness-entity-history-row'}
 					<div class="ex-scroll">
 						<table class="ex-table ex-history" aria-label="History row preview">
