@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/f63290493c324d81692dff607594ffdbdbd0cdc565dccb91800f3658f70e752b/tmp/harness-snapshot-JyhlIP/source
+
+ ✓ test/commands/build-command/build-task-input.test.ts (5 tests) 17ms
+ ✓ test/commands/build-command/part-props.test.ts (3 tests) 6ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  04:20:15
+   Duration  6.28s (transform 235ms, setup 358ms, collect 116ms, tests 23ms, environment 0ms, prepare 107ms)
+
