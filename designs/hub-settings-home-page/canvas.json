@@ -4,11 +4,11 @@
 	"artboards": [
 		{
 			"file": "Desktop.html",
-			"title": "HubSettingsHomePage: desktop"
+			"title": "Settings home: desktop"
 		},
 		{
 			"file": "Phone.html",
-			"title": "HubSettingsHomePage: phone"
+			"title": "Settings home: phone"
 		}
 	]
 }
