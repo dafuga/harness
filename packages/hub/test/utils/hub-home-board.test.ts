@@ -103,23 +103,23 @@ describe('board card details', () => {
 		expect(card.notes!.map((note) => note.text)).toEqual(['First step done.']);
 	});
 
-	test('a failed QA retest stays visible on its completed issue card', () => {
-		const notes_log = [
-			{
-				at: new Date(boardNow).toISOString(),
-				text: 'QA comment on example/app#2039\nFailed retest reported in QA.\nJessel: "Still broken"'
-			}
-		];
-		const [card] = overview([item('done1', { status: 'done', notes_log })]).board!.cards;
-		expect(card.row.title).toBe('Failed retest · Sample task done1');
-		expect(card.notes?.[0].text).toContain('Still broken');
-	});
-
 	test('finished cards carry no notes', () => {
 		const notes_log = [{ at: new Date(boardNow).toISOString(), text: 'All checks passed.' }];
 		const [card] = overview([item('done1', { status: 'done', notes_log })]).board!.cards;
 		expect(card.notes).toBeUndefined();
 	});
+});
+
+test('a failed QA retest stays visible on its completed issue card', () => {
+	const notes_log = [
+		{
+			at: new Date(boardNow).toISOString(),
+			text: 'QA comment on example/app#2039\nFailed retest reported in QA.\nJessel: "Still broken"'
+		}
+	];
+	const [card] = overview([item('done1', { status: 'done', notes_log })]).board!.cards;
+	expect(card.row.title).toBe('Failed retest · Sample task done1');
+	expect(card.notes?.[0].text).toContain('Still broken');
 });
 
 describe('what the Hub accepts from a linked Mac', () => {
