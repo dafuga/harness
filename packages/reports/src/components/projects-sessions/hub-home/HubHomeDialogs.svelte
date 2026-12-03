@@ -24,6 +24,7 @@
 	} from './hubHomeView.types';
 	import HubHomeAgents from './HubHomeAgents.svelte';
 	import HubHomeCosChat from './HubHomeCosChat.svelte';
+	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import HubHomePlanDetail from './HubHomePlanDetail.svelte';
 	import HubHomePlans from './HubHomePlans.svelte';
 	import HubHomeSchedule from './HubHomeSchedule.svelte';
@@ -110,6 +111,8 @@
 			quota: view.quota === null ? 'Reading usage…' : quotaSummary(view.quota, view.now)
 		}[selected]
 	);
+	/** Another Home view may already draw the Chief of Staff chat; Mac Home has none. */
+	const cosChat = homeCosChat();
 </script>
 
 {#if directPlan}
@@ -198,7 +201,7 @@
 	</Modal>
 	{#if selected === 'plans' && activePlan}
 		<HubHomePlanDetail plan={activePlan} close={closePlan} mac={Boolean(view.native)} />
-	{:else if selected === 'scheduled'}
+	{:else if selected === 'scheduled' && !cosChat?.rendered}
 		<HubHomeCosChat
 			agent={view.agents?.find((agent) => agent.id === 'cos')}
 			now={new Date(view.now).toISOString()}

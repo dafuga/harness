@@ -34,7 +34,7 @@ async function ready(page: Page, surface: AppSurface) {
 	await tasks(page, surface).click();
 	/** The first page of a run waits for the preview server to compile the app. */
 	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(3, { timeout: 30_000 });
-	await expect(page.getByRole('button', { name: 'Agents, 3 have questions' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Agents, 3 questions' })).toBeVisible();
 	await expect(page.locator('[data-mock-badge]')).toHaveText('MOCK DATA');
 	await expect(page.locator('[data-surface]')).toHaveAttribute('data-surface', surface);
 	await noSidewaysScroll(page);
@@ -152,7 +152,7 @@ test('the dock follows the Mac app to its other pages', async ({ page }, info) =
 	await appBoard(page, 'mac');
 	await expectScheduledChat(page, info);
 	await page.goto('/tracker?view=work');
-	await expect(page.getByRole('button', { name: 'Agents, 3 have questions' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Agents, 3 questions' })).toBeVisible();
 });
 
 test('the Projects page of the Mac app still opens and creates projects', async ({ page }) => {

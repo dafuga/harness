@@ -1,4 +1,4 @@
-import { expect, test } from '../../../../test/support/browserTest';
+import { expect, test, type Locator } from '../../../../test/support/browserTest';
 import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
 import { pullLink } from './hub-home-board-fixture';
 import { boardHome, columns, noSidewaysScroll, sizes, titles } from './hub-home-board-page';
@@ -134,6 +134,16 @@ test('the project filter and the search narrow every column', async ({ page }) =
 	await expect(counts).toHaveText(['1', '7', '2', '1', '1 this week']);
 });
 
+/** How far the page has scrolled: the web shell's scroll area, else the window. */
+const pageScroll = (list: Locator) =>
+	list.evaluate((element) => {
+		const scrolls = (area: Element) =>
+			/auto|scroll/.test(getComputedStyle(area).overflowY) && area.scrollHeight > area.clientHeight;
+		let area = element.parentElement;
+		while (area && !scrolls(area)) area = area.parentElement;
+		return (area ?? document.scrollingElement!).scrollTop;
+	});
+
 for (const size of ['desktop', 'tablet', 'phone'] as const)
 	test(`a long column reveals every card by scrolling (${size})`, async ({ page }) => {
 		await boardHome(page, size === 'phone' ? 'phone' : 'desktop', 'dark', { extraTasks: 11 });
@@ -147,7 +157,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const)
 		if (size !== 'phone') await list.scrollIntoViewIfNeeded();
 		const heading = todo.getByRole('heading', { name: 'To do' });
 		const before = size !== 'phone' ? await heading.boundingBox() : null;
-		const pageTop = await page.evaluate(() => window.scrollY);
+		const pageTop = await pageScroll(list);
 		await captureNeedsYou(page, `board-scroll-${size}-top`);
 		if (size !== 'phone') {
 			await list.press('End');
@@ -161,7 +171,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const)
 			await expect(todo.locator('.hb-column-head .hb-count')).toHaveText('18');
 		} else {
 			expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
-			expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(pageTop);
+			expect(await pageScroll(list)).toBeGreaterThan(pageTop);
 		}
 		await expect(todo).toContainText('Queued #12');
 		await expect(todo).toContainText('Due passed');

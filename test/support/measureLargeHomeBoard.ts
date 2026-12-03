@@ -26,40 +26,58 @@ async function refillLargeHomeBoard(page: Page) {
 	}, `${column} .hb-card`);
 }
 
-async function scrollToLast(list: Locator) {
-	await list.scrollIntoViewIfNeeded();
-	return list.evaluate(async (element, selector) => {
+/** Scrolls the list's end into view: the list itself, the web shell's scroll area or the page. */
+function scrollListEnd(list: Locator): Promise<number> {
+	return list.evaluate((element) => {
 		const { ownerDocument } = element;
 		const view = ownerDocument.defaultView!;
 		const scrollStart = performance.now();
-		if (view.getComputedStyle(element).overflowY === 'auto')
-			element.scrollTop = element.scrollHeight;
-		else
-			view.scrollTo(
-				0,
-				view.scrollY + element.getBoundingClientRect().bottom - view.innerHeight + 150
-			);
-		while (performance.now() - scrollStart < 2_000) {
-			await new Promise((resolve) => view.requestAnimationFrame(resolve));
-			const mounted = element.querySelectorAll('.hb-card');
-			const last =
-				element.querySelector(selector) ?? (mounted.length === 1202 ? mounted[1201] : null);
-			const end = last?.getBoundingClientRect();
-			const clip = element.getBoundingClientRect();
-			if (
-				end &&
-				end.bottom > Math.max(0, clip.top) &&
-				end.top < Math.min(view.innerHeight, clip.bottom)
-			) {
-				return {
-					scrollMs: performance.now() - scrollStart,
-					mountedLast: mounted.length,
-					totalMounted: ownerDocument.querySelectorAll('.hb-card').length
-				};
-			}
+		const scrolls = (area: Element) =>
+			/auto|scroll/.test(view.getComputedStyle(area).overflowY) &&
+			area.scrollHeight > area.clientHeight;
+		let area =
+			view.getComputedStyle(element).overflowY === 'auto' ? element : element.parentElement;
+		while (area && area !== element && !scrolls(area)) area = area.parentElement;
+		if (area === element) element.scrollTop = element.scrollHeight;
+		else {
+			const scroller = area ?? ownerDocument.scrollingElement!;
+			const bottom = area ? area.getBoundingClientRect().bottom : view.innerHeight;
+			scroller.scrollTop += element.getBoundingClientRect().bottom - bottom + 150;
 		}
-		throw new Error('The final task never entered the viewport.');
-	}, lastCard);
+		return scrollStart;
+	});
+}
+
+async function scrollToLast(list: Locator) {
+	await list.scrollIntoViewIfNeeded();
+	const scrollStart = await scrollListEnd(list);
+	return list.evaluate(
+		async (element, { selector, scrollStart }) => {
+			const { ownerDocument } = element;
+			const view = ownerDocument.defaultView!;
+			while (performance.now() - scrollStart < 2_000) {
+				await new Promise((resolve) => view.requestAnimationFrame(resolve));
+				const mounted = element.querySelectorAll('.hb-card');
+				const last =
+					element.querySelector(selector) ?? (mounted.length === 1202 ? mounted[1201] : null);
+				const end = last?.getBoundingClientRect();
+				const clip = element.getBoundingClientRect();
+				if (
+					end &&
+					end.bottom > Math.max(0, clip.top) &&
+					end.top < Math.min(view.innerHeight, clip.bottom)
+				) {
+					return {
+						scrollMs: performance.now() - scrollStart,
+						mountedLast: mounted.length,
+						totalMounted: ownerDocument.querySelectorAll('.hb-card').length
+					};
+				}
+			}
+			throw new Error('The final task never entered the viewport.');
+		},
+		{ selector: lastCard, scrollStart }
+	);
 }
 
 export async function measureLargeHomeBoard(page: Page, surface: string) {

@@ -97,7 +97,10 @@ test('an approved browser opens its previously viewed session before Sealed Sync
 	await seedSealedHome(page);
 	await page.route('**/api/sync/v1/**', () => {});
 	await page.goto('/');
-	await expect(page.locator('.hh-agent-list li').first()).toBeVisible();
+	// Home has read its agents (the summary counts them) while Sealed Sync never answers.
+	await expect(
+		page.getByRole('list', { name: 'Summary' }).getByRole('listitem').filter({ hasText: 'Agents' })
+	).toHaveText(/Agents\s*1/);
 	await page.evaluate(() => document.fonts.ready.then(() => {}));
 	const session = page.getByText('Synthetic Mac session', { exact: true });
 	const transcript = page.getByText('Cached transcript canary', { exact: true });
@@ -152,6 +155,8 @@ test('a cached session accepts authenticated delta and live frames only', async 
 
 	home.state.actor = { ...home.state.actor, id: 'google:other-fixture-account' };
 	await page.reload();
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Connect your Mac');
+	// The other account has no Home of its own: Tasks asks it to connect a Mac.
+	await openTasks(page);
+	await expect(page.getByRole('status').filter({ hasText: 'Connect your Mac' })).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Sessions', exact: true })).toHaveCount(0);
 });
