@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/9b56ea67d2a6f43e417d7b6d372d0f76f38e0f1a58942e5103547ff304087c6e/tmp-pixel/harness-snapshot-0eo7re/source
+
+ ✓ test/commands/build-command/build-layout-use.test.ts (2 tests) 20ms
+ ✓ test/commands/build-command/build-layout-order.test.ts (6 tests) 27ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  23:33:50
+   Duration  7.93s (transform 476ms, setup 377ms, collect 1.38s, tests 47ms, environment 0ms, prepare 110ms)
+
