@@ -1,0 +1,490 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp-clip/harness-snapshot-TJSsnJ/source
+
+ ❯ test/build-command.test.ts (5 tests | 1 failed) 63270ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  6848ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  3888ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 14482ms
+     → expected [Function] to throw error matching /Second panel has the same picture as …/ but got 'Second panel shows other content: not…'
+     → promise resolved "{ passed: true, …(6) }" instead of rejecting
+   ✓ a plan model call that gives no answer in time is tried once more, then ends the plan with one line and keeps its run folder  13595ms
+   ✓ planning a changed design of an existing page decides keep, adapt, new or replace for every part and changes a shared unit only additively  24453ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: expected [Function] to throw error matching /Second panel has the same picture as …/ but got 'Second panel shows other content: not…'
+
+- Expected: 
+/Second panel has the same picture as First panel/
+
++ Received: 
+"Second panel shows other content: nothing reading \"Second panel\" lies whole in its picture."
+
+ ❯ checkDuplicateCrops test/support/build-plan-duplicate-checks.ts:65:3
+     63|    into: 'Second panel'
+     64|   });
+     65|   await expect
+       |   ^
+     66|    .soft(checkDesignPlan(copy, dupMain.plan, dupMain.table, dupMain.vi…
+     67|    .rejects.toThrow(/Second panel has the same picture as First panel/…
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:179:2
+ ❯ test/build-command.test.ts:122:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+AssertionError: promise resolved "{ passed: true, …(6) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "behaviors": 1,
++   "chargedAttempts": 16,
++   "main": 7,
++   "passed": true,
++   "pictures": 27,
++   "shared": 20,
++   "visual": [
++     {
++       "elementIds": [],
++       "image": "artboard-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "ExamplePage",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "5129af2579ecc46cc8d8a1e4d430bd8045ed1577094037344ed77f1930397c96",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e1",
++       ],
++       "image": "main-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "Message actions",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "12c29ad9ce0ec91559f221dc818bb0eeb7a0e49ac1a5c95d3b5264f8f1a39c00",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e41",
++       ],
++       "image": "main-1.png",
++       "model": "claude-haiku-5-5",
++       "name": "First panel",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "51a133d2310091f594129b9af2014b15d7ffcbf5be3b8af6e4f1833815535696",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e42",
++       ],
++       "image": "main-2.png",
++       "model": "claude-haiku-5-5",
++       "name": "Second panel",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "1b0f019bb50149211f6b4fe5401fdacb2781f3c940d0e64163813cd374668972",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e27",
++       ],
++       "image": "main-3.png",
++       "model": "claude-haiku-5-5",
++       "name": "Drafts heading",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "ba50953c2ec42df99492f18c6017b049076bea14fa7cba2a1d2a6c720b7eef59",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e28",
++       ],
++       "image": "main-4.png",
++       "model": "claude-haiku-5-5",
++       "name": "Draft field",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "921b39db37e5081ae32017f84dd89b95df7eed8f0a3e8f0e29dff696ffa1e742",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e46",
++       ],
++       "image": "main-5.png",
++       "model": "claude-haiku-5-5",
++       "name": "Note list",
++       "priorFailures": [
++         "clipped: Shows one note of three",
++       ],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "c445ff646e05350d95bb3109a3d7b599b50719994682f9b295a80ef153361209",
++       "verdict": "fixed",
++     },
++     {
++       "elementIds": [
++         "e5",
++       ],
++       "image": "shared-0.png",
++       "model": "claude-haiku-5-5",
++       "name": "Send button",
++       "priorFailures": [
++         "empty: Crop blank, near-uniform or too small to identify.",
++       ],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "8fd42f0d703ec089187779a71666712e3c8816bb94de479fea7490c16f67b4db",
++       "verdict": "fixed",
++     },
++     {
++       "elementIds": [
++         "t3",
++       ],
++       "image": "shared-1.png",
++       "model": "claude-sonnet-5-5",
++       "name": "Page title",
++       "priorFailures": [
++         "extra: Also shows the Send button",
++         "extra: Also shows the Mail breadcrumb",
++       ],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "deb51cb81cc64c7178a330e307f22aef0f43246d44c4e62b8f9709e6e3f38c66",
++       "verdict": "fixed",
++     },
++     {
++       "elementIds": [
++         "e7",
++       ],
++       "image": "shared-2.png",
++       "model": "claude-haiku-5-5",
++       "name": "Unread count",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "deaefd87dd3a8d1ca24f13f1472b65c2511fd2d6b45f180f8b92667c1f17551c",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e1",
++       ],
++       "image": "shared-3.png",
++       "model": "claude-haiku-5-5",
++       "name": "Message actions component",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "12c29ad9ce0ec91559f221dc818bb0eeb7a0e49ac1a5c95d3b5264f8f1a39c00",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e27",
++         "e29",
++       ],
++       "image": "shared-4.png",
++       "model": "claude-haiku-5-5",
++       "name": "Draft list",
++       "priorFailures": [
++         "extra: Also shows the Add a draft field",
++       ],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": true,
++       "sha256": "d22a8ebb3c24b78cad5c018306abe5f7787f5d53c94e34e083ca9483aa00cb5b",
++       "verdict": "fixed",
++     },
++     {
++       "elementIds": [
++         "e31",
++       ],
++       "image": "shared-5.png",
++       "model": "claude-haiku-5-5",
++       "name": "Send progress bar",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "c90219864b25e6d7a5c683b9f61342015f0a5ef8aa12ed7937e2f9225c275b74",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e34",
++       ],
++       "image": "shared-6.png",
++       "model": "claude-haiku-5-5",
++       "name": "Draft card",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "1d60b3a9ccbc8f80f59e41e8607c4c5b5656e73c2d42bf75b6a767c001943f7c",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e34",
++       ],
++       "image": "shared-7.png",
++       "model": "claude-haiku-5-5",
++       "name": "Draft tag",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "1d60b3a9ccbc8f80f59e41e8607c4c5b5656e73c2d42bf75b6a767c001943f7c",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e39",
++       ],
++       "image": "shared-8.png",
++       "model": "claude-haiku-5-5",
++       "name": "Draft chip",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "4f28d31b9c13161fe8b575d5f469ad8c7a7361bff5e38d569f62625a406fcd0e",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e41",
++       ],
++       "image": "shared-9.png",
++       "model": "claude-haiku-5-5",
++       "name": "Panel frame",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "51a133d2310091f594129b9af2014b15d7ffcbf5be3b8af6e4f1833815535696",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e26",
++       ],
++       "image": "shared-10.png",
++       "model": "claude-haiku-5-5",
++       "name": "Drafts block",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "659d01b8981fe7bda1c9e18750a6e5e9ea4be6edd13b6f5ccb26c6d42e89f850",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e43",
++       ],
++       "image": "shared-11.png",
++       "model": "claude-haiku-5-5",
++       "name": "Trimmed card",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "6d970a258becc92afe46be3b8ee9475f57dca147a248952e112e500064e5cea8",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e50",
++       ],
++       "image": "shared-12.png",
++       "model": "claude-haiku-5-5",
++       "name": "Detailed card",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "089b1fa9a4e07eb975fa2fef1d6113c4b36ffe94c9e136d2c4c364dfd2f988d6",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e54",
++       ],
++       "image": "shared-13.png",
++       "model": "claude-haiku-5-5",
++       "name": "Status badge",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "274a5c5bd46af473ebdbc7cb09a37d1d9ec8ffda906ceefb12d81025a9037db6",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e59",
++       ],
++       "image": "shared-14.png",
++       "model": "claude-haiku-5-5",
++       "name": "Section heading",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "7dcda787d6c510c12b5ff5ca45f92b115a9bb273cfc429e777e2cf74b6b7f260",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e66",
++       ],
++       "image": "shared-15.png",
++       "model": "claude-haiku-5-5",
++       "name": "Filter chip",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "2fbdf611d4a045636ac098591aac5439f25ec6a00ffd5e36517e10f5e3209097",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e68",
++       ],
++       "image": "shared-16.png",
++       "model": "claude-haiku-5-5",
++       "name": "Day label",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "2ed8cdcb118bdb3963a3d519df30722bbd17204ba2c3d30826a9acf96d227dfa",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e69",
++       ],
++       "image": "shared-17.png",
++       "model": "claude-haiku-5-5",
++       "name": "Recurrence badge",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "a8966ad101bd319edb6a95efc7f80fd6aff156fab16a41a902b03dccb5875151",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e71",
++       ],
++       "image": "shared-18.png",
++       "model": "claude-haiku-5-5",
++       "name": "Paused badge",
++       "priorFailures": [],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "ff30655537bc2d98d60564d4d05432278d017cca86df71aeb9ee97bdf163eda4",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e72",
++       ],
++       "image": "shared-19.png",
++       "model": "claude-haiku-5-5",
++       "name": "Commit row",
++       "priorFailures": [
++         "unrelated: Commit row shows other content: nothing reading \"Commit row\" lies whole in its picture.",
++       ],
++       "problem": "none",
++       "reason": "Visible requested design content",
++       "retries": [],
++       "separate": false,
++       "sha256": "3be1c304b14867b8f95310f0cb8ac713c709c39a7f142ba6245495bef7dfaced",
++       "verdict": "fixed",
++     },
++   ],
+  }
+
+ ❯ checkDuplicateCrops test/support/build-plan-duplicate-checks.ts:76:82
+     74|   });
+     75|   await expect
+     76|    .soft(checkDesignPlan(copy, dupShared.plan, dupShared.table, dupSha…
+       |                                                                                  ^
+     77|    .rejects.toThrow(/Draft tag has the same picture as Draft card/);
+     78|   await restore(file, copy, saved, 'Draft tag');
+ ❯ checkClippedCrops test/support/build-plan-clipped-checks.ts:179:2
+ ❯ test/build-command.test.ts:122:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  19:53:51
+   Duration  70.10s (transform 333ms, setup 244ms, collect 198ms, tests 63.27s, environment 0ms, prepare 52ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
