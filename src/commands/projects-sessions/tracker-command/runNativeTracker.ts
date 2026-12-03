@@ -148,7 +148,7 @@ function trackerActor(command: string, by: string | boolean | undefined, node: s
 
 function trackerRequestBody(command: string, { body }: NativeTrackerRequest, actor: string) {
 	if (command === 'start' && process.env.TRACKER_RUN_ID)
-		return { session_run: process.env.TRACKER_RUN_ID };
+		return { ...body, session_run: process.env.TRACKER_RUN_ID };
 	return command === 'ignore' || command === 'unignore' ? { ...body, by: actor } : body;
 }
 

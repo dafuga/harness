@@ -32,9 +32,22 @@ export function fixedTaskRoute(
 	table: TrackerTaskTable = {}
 ): ClaudeRoute | undefined {
 	if (type === 'deploy') return deployRoute(item, ladder, table);
+	if (type === 'research' || type === 'build') return typedWorkRoute(ladder, type, table[type]);
 	if (type !== 'coordinator' && type !== 'design') return undefined;
 	const builtIn = { coordinator: 'opus:high', design: 'fable:high' }[type];
 	return routeFrom(table[type] ?? builtIn, ladder, type);
+}
+
+function typedWorkRoute(ladder: TrackerModelRung[], type: TrackerTaskType, spec = 'haiku:medium') {
+	const { haiku, medium, high, top } = claudeSteps(ladder);
+	const first = parseUnpinned(spec, ladder);
+	const steps = [haiku, medium, high, top];
+	const matchingRung = steps.findIndex(
+		({ model, effort }) =>
+			first.model === model && (first.effort === effort || first.model !== medium.model)
+	);
+	const retries = steps.slice(matchingRung >= 0 ? matchingRung + 1 : 1);
+	return plan([first, ...retries], `${type}: ${first.id} ${first.effort}`);
 }
 
 // BuildFlexity deploys stay on one model; other projects' deploys retry on Opus.

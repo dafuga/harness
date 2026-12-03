@@ -4,6 +4,8 @@ export interface TrackerTaskTable {
 	defaultGemini?: 'neon';
 	coordinator?: string;
 	design?: string;
+	research?: string;
+	build?: string;
 	deployBuildflexity?: string;
 	/** Deploys of every other project. */
 	deploy?: string;

@@ -15,6 +15,9 @@ export const trackerTaskTypes = [
 	'design',
 	'deploy',
 	'computer-use',
+	'reminder',
+	'research',
+	'build',
 	'module-job',
 	'simple',
 	'default',
@@ -49,12 +52,16 @@ export function isTrackerTaskType(value: unknown): value is TrackerTaskType {
 	return trackerTaskTypes.includes(value as TrackerTaskType);
 }
 
-/** The type set with --kind, otherwise the one the title and brief describe. */
+const webResearch =
+	/^\W*(?:please\s+)?(?:research|look up)\b|^\W*(?:please\s+)?(?:read|summarize|review)\b[^.!?\n]*\b(?:web ?pages?|websites?|https?:\/\/)/i;
+
+/** The explicit type, otherwise the one the title and brief describe. */
 export function trackerTaskType(item: TrackerModelItem): TrackerTaskType {
 	if (isTrackerTaskType(item.task_type)) return item.task_type;
 	const route = trackerTaskRoute(item);
 	if (route === 'live-deploy') return 'deploy';
 	if (isCoordinator(item)) return 'coordinator';
+	if (webResearch.test(item.title ?? '')) return 'research';
 	if (route === 'computer-use') return 'computer-use';
 	if (isDesign(item.title ?? '')) return 'design';
 	return workType(item);

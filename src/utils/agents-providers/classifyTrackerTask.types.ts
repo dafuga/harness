@@ -8,7 +8,7 @@ export interface TrackerModelItem {
 	model?: string | null;
 	/** The model last named with --model. While it equals `model`, no preference or floor changes it. */
 	explicit_model?: string | null;
-	/** The task type set with --kind; empty means it is inferred. */
+	/** The explicit task type. If empty, infer it from the task. */
 	task_type?: string | null;
 	/** The item's BRIEF note, read only for a stated coordinator role. */
 	brief?: string | null;
@@ -37,6 +37,9 @@ export type TrackerTaskType =
 	| 'design'
 	| 'deploy'
 	| 'computer-use'
+	| 'reminder'
+	| 'research'
+	| 'build'
 	| 'module-job'
 	| 'simple'
 	| 'default'

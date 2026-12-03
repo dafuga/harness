@@ -14,6 +14,8 @@ const stored = z.object({
 		defaultGemini: z.literal('neon').optional(),
 		coordinator: model,
 		design: model,
+		research: model,
+		build: model,
 		deployBuildflexity: model,
 		deploy: model
 	}),

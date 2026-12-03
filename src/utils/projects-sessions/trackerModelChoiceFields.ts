@@ -21,7 +21,7 @@ export function trackerModelChoiceFields(
 }
 
 function isTaskTypeWord(value: TrackerItemValue) {
-	return value === 'auto' || isTrackerTaskType(value);
+	return value === 'auto' || (value !== 'reminder' && isTrackerTaskType(value));
 }
 
 function taskTypeValue(value: TrackerItemValue) {

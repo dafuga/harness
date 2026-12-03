@@ -6,11 +6,25 @@ export function nativeTrackerTimedItemRequest(
 	[id, ...words]: string[],
 	values: Record<string, string | boolean | undefined>
 ): NativeTrackerRequest | undefined {
+	if (command === 'start') return startRequest(id, words, values);
 	if (command === 'priority') return priorityRequest(id, words);
 	if (command === 'remind') return reminderRequest(id, words, values.at, values.reminder === true);
 	if (command === 'park' || command === 'move-on')
 		return decisionRequest(command, id, words, values.until);
 	return ignoreRequest(command, id, words, values);
+}
+
+function startRequest(
+	id: string | undefined,
+	words: string[],
+	values: Record<string, string | boolean | undefined>
+): NativeTrackerRequest {
+	if (!id || words.length) throw new TypeError('usage: tracker start <id> [--type type]');
+	return {
+		method: 'POST',
+		path: `/items/${encodeURIComponent(id)}/start`,
+		body: { task_type: values.type, model: values.model, remind_at: values.at }
+	};
 }
 
 function ignoreRequest(

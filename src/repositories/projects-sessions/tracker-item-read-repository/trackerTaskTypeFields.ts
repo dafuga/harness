@@ -6,19 +6,20 @@ import {
 import { trackerBrief } from '../../../utils/projects-sessions/trackerBrief';
 import type { TrackerItem, TrackerItemRow } from '../TrackerItemReadRepository.types';
 
-/** The task type and explicit model of a work item; reminders, plans and goals have neither. */
+/** Show an explicit task type on any item and infer it for tasks and recurring jobs. */
 export function trackerTaskTypeFields(
 	row: TrackerItemRow,
 	notes: TrackerItem['notes_log']
 ): Pick<TrackerItem, 'task_type' | 'task_type_inferred' | 'explicit_model'> {
-	if ((row.kind ?? 'task') !== 'task' && row.kind !== 'recurring') return {};
+	const explicit = isTrackerTaskType(row.task_type);
+	if (!explicit && row.kind && row.kind !== 'task' && row.kind !== 'recurring') return {};
 	return {
 		task_type: trackerTaskType({
 			...row,
 			sensitive: Boolean(Number(row.sensitive)),
 			brief: trackerBrief(notes)
 		}),
-		task_type_inferred: !isTrackerTaskType(row.task_type),
+		task_type_inferred: !explicit,
 		...(row.explicit_model && { explicit_model: row.explicit_model })
 	};
 }

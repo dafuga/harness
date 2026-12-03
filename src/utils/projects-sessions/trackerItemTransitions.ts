@@ -20,6 +20,7 @@ import { trackerAskTransitions } from './trackerAskTransitions';
 import { trackerOpenDecision } from './trackerOpenDecision';
 import {
 	guardTrackerDuplicate,
+	trackerItemInput,
 	trackerMoveOn,
 	trackerNextStepFields,
 	trackerParkNextStep,
@@ -32,7 +33,7 @@ export const trackerItemTransitions: Record<
 	Exclude<TrackerItemAction, 'update'>,
 	TrackerItemTransition
 > = {
-	start: () => ({ fields: start }),
+	start: startItem,
 	reopen: () => ({ fields: { status: 'open' } }),
 	remove: () => ({ fields: { deleted: 1 } }),
 	block: blockItem,
@@ -60,6 +61,36 @@ export const trackerItemTransitions: Record<
 	ignore: ignoreItem,
 	unignore: unignoreItem
 };
+function startItem(
+	item: TrackerItemSnapshot,
+	{ task_type, model, remind_at }: TrackerItemInput,
+	context: TrackerItemMutationContext
+): TrackerItemChange {
+	if (task_type === undefined && model === undefined && remind_at === undefined)
+		return { fields: start };
+	const fields =
+		task_type === 'reminder'
+			? startReminderFields(item, { model, remind_at })
+			: startModelFields({ model, remind_at });
+	return { fields: { ...start, ...trackerItemInput({ ...fields, task_type }, context, item) } };
+}
+
+function startReminderFields(
+	item: TrackerItemSnapshot,
+	{ model, remind_at }: TrackerItemInput
+): TrackerItemInput {
+	if (model) throw trackerItemError('reminders cannot use a model');
+	const due = 'due' in item && typeof item.due === 'string' ? item.due : undefined;
+	const at = remind_at ?? item.remind_at ?? due;
+	if (!at && !item.every) throw trackerItemError('a reminder needs a time; pass --at ISO');
+	return { kind: 'reminder', remind_at: at };
+}
+
+function startModelFields({ model, remind_at }: TrackerItemInput): TrackerItemInput {
+	if (remind_at !== undefined) throw trackerItemError('--at requires --type reminder');
+	return { model };
+}
+
 /** A block records a dependency. Only `flag` asks Daniel, so blocking never does. */
 function blockItem(_: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
 	const reason = String(trackerItemValueOr(body.reason, '')).trim();
