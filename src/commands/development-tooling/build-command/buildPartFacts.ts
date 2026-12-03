@@ -1,0 +1,45 @@
+// @harness-uid u_kw7hf3onif
+import { lookBrief } from './buildLookBrief';
+import { phoneBrief } from './buildPhoneBrief';
+import type { BuildRows, ContractRow, PartRows } from './buildPartRows.types';
+import type { BuildPartKind, PublishedPlan } from './buildTask.types';
+
+/**
+ * A brief longer than this names the part's fact file instead of holding the facts. The task
+ * queue takes 16,000 characters; the room left is for what a brief gains after the facts are out.
+ */
+export const briefFactsLimit = 12_000;
+
+const rowLine = (row: ContractRow) =>
+	`- ${row.id} ${row.kind === 'text' ? 'text' : row.role} "${row.value}"`;
+
+/** Pure: the rows a part is judged on, as its worker reads them. */
+export const rowsList = (rows: PartRows) =>
+	`Contract rows, fixed by the build before you started (design element, kind, example value):\n${rows.rows.map(rowLine).join('\n') || '- none'}`;
+
+/** Pure: everything the contract stage fixed for one part by script: its rows, look and phone. */
+export const partFacts = (kind: BuildPartKind, rows: PartRows) => [
+	rowsList(rows),
+	...lookBrief(rows),
+	...phoneBrief(kind, rows)
+];
+
+/** Pure: where a part's facts are committed, beside the plan's rows. */
+export const partFactsPath = (folder: string, part: string) =>
+	`${folder}/part-facts/${part
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '')}.md`;
+
+/**
+ * Pure: the fact file of every part of a plan. A brief that fits holds the same words itself; one
+ * that would pass the task limit names its file, so a page of any size is told all of its facts.
+ */
+export function partFactFiles(plan: PublishedPlan, fixed: Pick<BuildRows, 'parts'>) {
+	// Only a component is told nothing of the phone; a section and the page read alike.
+	const shared = new Set(plan.shared.map((part) => part.name));
+	return fixed.parts.map((rows) => ({
+		path: partFactsPath(plan.folder, rows.part),
+		text: partFacts(shared.has(rows.part) ? 'component' : 'section', rows).join('\n\n') + '\n'
+	}));
+}

@@ -1,7 +1,6 @@
 // @harness-uid u_kw7hf3onif
-import { lookBrief } from './buildLookBrief';
-import { phoneBrief } from './buildPhoneBrief';
-import type { ContractRow, PartRows } from './buildPartRows.types';
+import { briefFactsLimit, partFacts, partFactsPath } from './buildPartFacts';
+import type { PartRows } from './buildPartRows.types';
 import { slotBrief } from './buildSlotBrief';
 import { showsNoText } from './part-tester/partOwnText';
 import { declaredProps } from './partProps';
@@ -19,20 +18,23 @@ const cropRule =
 const noTextRule =
 	'The crop shows no text: draw none. A label, count or caption near it belongs to the part that composes this one; an accessible name (aria-label) is not visible text. The shared tester fails this part if it shows any text of its own.';
 
-const rowLine = (row: ContractRow) =>
-	`- ${row.id} ${row.kind === 'text' ? 'text' : row.role} "${row.value}"`;
-
-/** The rows a part is judged on, and how the build's shared tester judges them. */
-function rowsBrief(part: BuildPart, rows: PartRows) {
+/**
+ * What the build fixed for a part and how its shared tester judges it. The facts stand in the
+ * brief, or, for a brief they would make too long for the task queue, in the file it names.
+ */
+function rowsBrief(plan: PublishedPlan, part: BuildPart, rows: PartRows, filed: boolean) {
 	const example =
 		part.kind === 'page'
 			? 'If the page takes props, export example props the same way a part does (<script module> export const example); a page without props needs none.'
 			: `Example props: export the props that reproduce the design crop from ${part.target} itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.`;
+	const [list, ...facts] = partFacts(part.kind, rows);
+	const file = `The contract rows and the look and phone facts the build fixed for this ${part.kind} before you started: ${partFactsPath(plan.folder, part.name)}\nRead that whole file before you write anything: the shared tester judges every row and fact in it. ${cropRule}`;
 	return [
-		`Contract rows, fixed by the build before you started (design element, kind, example value):\n${rows.rows.map(rowLine).join('\n') || '- none'}`,
+		filed ? file : list,
 		...(showsNoText(rows) ? [noTextRule] : []),
 		"After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.",
-		example
+		example,
+		...(filed ? [] : facts)
 	];
 }
 
@@ -44,23 +46,27 @@ export function buildTaskBrief(
 	{ landed, rows }: { landed: Record<string, string | undefined>; rows?: PartRows }
 ) {
 	const page = part.kind === 'page';
-	return [
-		`Build the ${part.kind} ${part.component} ("${part.name}") in ${part.target} for the approved ${plan.name} design.`,
-		`What it shows: ${part.description}`,
-		...(part.decision ? [`Plan decision: ${part.decision}`] : []),
-		...(part.image ? [`Design crop: ${plan.folder}/${part.image}\n${cropRule}`] : []),
-		...layoutTargets(plan, part),
-		`Composes: ${composes(build, part, landed)}`,
-		...(rows ? slotBrief(build, rows) : []),
-		page ? `Data it shows:\n${list(plan.data)}` : propsRule,
-		'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.',
-		...(rows ? [...rowsBrief(part, rows), ...lookBrief(rows), ...phoneBrief(part.kind, rows)] : []),
-		page
-			? `Write ${part.test}: render it with svelte/server and assert its visible text.`
-			: `Write ${part.test}: render it with svelte/server with two different sets of props and assert the visible text of each.`,
-		'Use the shared --hx-* tokens; no literal colours.',
-		`Write only ${part.target} and ${part.test}; the task refuses any other file.`
-	].join('\n\n');
+	const brief = (filed: boolean) =>
+		[
+			`Build the ${part.kind} ${part.component} ("${part.name}") in ${part.target} for the approved ${plan.name} design.`,
+			`What it shows: ${part.description}`,
+			...(part.decision ? [`Plan decision: ${part.decision}`] : []),
+			...(part.image ? [`Design crop: ${plan.folder}/${part.image}\n${cropRule}`] : []),
+			...layoutTargets(plan, part),
+			`Composes: ${composes(build, part, landed)}`,
+			...(rows ? slotBrief(build, rows) : []),
+			page ? `Data it shows:\n${list(plan.data)}` : propsRule,
+			'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.',
+			...(rows ? rowsBrief(plan, part, rows, filed) : []),
+			page
+				? `Write ${part.test}: render it with svelte/server and assert its visible text.`
+				: `Write ${part.test}: render it with svelte/server with two different sets of props and assert the visible text of each.`,
+			'Use the shared --hx-* tokens; no literal colours.',
+			`Write only ${part.target} and ${part.test}; the task refuses any other file.`
+		].join('\n\n');
+	const whole = brief(false);
+	// The task queue refuses a longer brief: the facts then stand in the part's committed file.
+	return rows && whole.length > briefFactsLimit ? brief(true) : whole;
 }
 
 function composes(build: TaskBuild, part: BuildPart, landed: Record<string, string | undefined>) {

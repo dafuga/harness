@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
+import { partFactFiles } from './buildPartFacts';
 import { withLooks } from './buildPartLooks';
 import { buildPartRows } from './buildPartRows';
 import { withUnshownUses } from './buildPartUses';
@@ -71,7 +72,12 @@ export async function fixBuildJudge(
 	);
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
-	await commitPaths(new GitAdapter(root), `chore: fix the part rows of ${plan.name}`, [rows]);
+	// The same facts in the words of a brief: a brief too long for the task queue names its file.
+	const facts = partFactFiles(plan, fixed);
+	await mkdir(join(root, plan.folder, 'part-facts'), { recursive: true });
+	await Promise.all(facts.map((file) => writeFile(join(root, file.path), file.text)));
+	const paths = [rows, ...facts.map((file) => file.path)];
+	await commitPaths(new GitAdapter(root), `chore: fix the part rows of ${plan.name}`, paths);
 	const out = join(root, '.cache/harness/part-tester', plan.name, basename(plan.folder));
 	await mkdir(out, { recursive: true });
 	const libs = env.LD_LIBRARY_PATH;
