@@ -11,6 +11,12 @@
 		"source": [
 			"src/commands/development-tooling/BuildCommand.ts",
 			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
+			"src/commands/development-tooling/build-command/buildChange.types.ts",
+			"src/commands/development-tooling/build-command/buildChangeBrief.ts",
+			"src/commands/development-tooling/build-command/buildChangeCheck.ts",
+			"src/commands/development-tooling/build-command/buildChangeLookup.ts",
+			"src/commands/development-tooling/build-command/buildChangeParts.ts",
+			"src/commands/development-tooling/build-command/buildChangeRows.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.ts",
 			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
 			"src/commands/development-tooling/build-command/buildDesignTree.ts",
@@ -45,6 +51,10 @@
 			"src/commands/development-tooling/build-command/buildTaskStages.ts",
 			"src/commands/development-tooling/build-command/buildTaskWaves.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
+			"src/commands/development-tooling/build-command/change-check/changeCheckEntry.ts",
+			"src/commands/development-tooling/build-command/change-check/changeCheckEntry.types.ts",
+			"src/commands/development-tooling/build-command/change-check/propCompat.ts",
+			"src/commands/development-tooling/build-command/change-check/propCompat.types.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
@@ -119,6 +129,32 @@
 			"BuildCommand.registerPlan",
 			"BuildCommand.registerMode",
 			"approvedBuildDesign",
+			"PartAction",
+			"PlanUser",
+			"PlanChange",
+			"PlanChangeRow",
+			"ChangeGroup",
+			"ChangeRan",
+			"ChangeCause",
+			"ChangeVerdict",
+			"PartTests",
+			"PartChange",
+			"ChangeLookup",
+			"editIntro",
+			"variantRules",
+			"editRules",
+			"changeCheckEntry",
+			"changeReportFile",
+			"changeCheckArgv",
+			"changeReport",
+			"brokeUser",
+			"changeWords",
+			"compatStop",
+			"changeLookup",
+			"changeVerdict",
+			"changePlan",
+			"changedParts",
+			"rowsOnParts",
 			"buildDataModules",
 			"routeBuildDesign",
 			"elementRole",
@@ -193,6 +229,7 @@
 			"BuildCause",
 			"TaskBuildStage",
 			"BuildPartKind",
+			"BuildPlace",
 			"BuildPart",
 			"BuildJudge",
 			"TaskInputOptions",
@@ -229,6 +266,11 @@
 			"waveNote",
 			"trackerBuildCall",
 			"resolveBuildItem",
+			"changeCheck",
+			"Runner",
+			"ChangeFlags",
+			"propBreaks",
+			"DeclaredProp",
 			"checkDesignPlan",
 			"CheckInput",
 			"Visual",
@@ -282,6 +324,7 @@
 			"generateDesignPlan",
 			"designResult",
 			"landBuiltParts",
+			"indexBuiltUnits",
 			"commitPaths",
 			"startLiveBuild",
 			"manageLiveBuild",
@@ -466,6 +509,177 @@
 				"required": false,
 				"default": "process.cwd()",
 				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
+				"name": "editIntro.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan whose name the brief gives as the changed design."
+			},
+			{
+				"name": "editIntro.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Edited part: its kind, component, name and the existing file edited in place."
+			},
+			{
+				"name": "variantRules.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "New part; only one with variantOf set gets a rule."
+			},
+			{
+				"name": "editRules.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan; its folder locates the old design crop."
+			},
+			{
+				"name": "editRules.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Edited part with its reason, old crop, compatible form and frozen test files."
+			},
+			{
+				"name": "changeReportFile.build",
+				"type": "Pick<TaskBuild, 'changeOut'>",
+				"required": true,
+				"description": "Build state; changeOut is the report folder, .cache/harness/build-change when unset."
+			},
+			{
+				"name": "changeReportFile.component",
+				"type": "string",
+				"required": true,
+				"description": "Component name that names the report file."
+			},
+			{
+				"name": "changeCheckArgv.build",
+				"type": "TaskBuild",
+				"required": true,
+				"description": "Build state: its base revision (HEAD when unset) and report folder."
+			},
+			{
+				"name": "changeCheckArgv.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Edited part: target, new test, existing and user test files; a component adds --shared."
+			},
+			{
+				"name": "changeCheckArgv.then",
+				"type": "string[]",
+				"required": false,
+				"default": "undefined",
+				"description": "Argv of the shared tester run after the tests, passed as one JSON argument; omitted when no rows are fixed."
+			},
+			{
+				"name": "changeReport.run",
+				"type": "TaskRun",
+				"required": true,
+				"description": "Running build; its change port reads the report and its build names the report folder."
+			},
+			{
+				"name": "changeReport.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Part just worked on; only an edit with test lists is read, and its tests.results is set to the files the check ran."
+			},
+			{
+				"name": "brokeUser.verdict",
+				"type": "ChangeVerdict",
+				"required": false,
+				"default": "undefined",
+				"description": "Change check verdict, when one was read."
+			},
+			{
+				"name": "changeWords.verdict",
+				"type": "ChangeVerdict",
+				"required": false,
+				"default": "undefined",
+				"description": "Change check verdict, when one was read."
+			},
+			{
+				"name": "compatStop.run",
+				"type": "TaskRun",
+				"required": true,
+				"description": "Running build; it is marked stopped and records the failing row."
+			},
+			{
+				"name": "compatStop.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Shared part whose edit broke a user."
+			},
+			{
+				"name": "compatStop.verdict",
+				"type": "ChangeVerdict",
+				"required": true,
+				"description": "Change check verdict whose detail says what broke."
+			},
+			{
+				"name": "changeLookup.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout the build runs in."
+			},
+			{
+				"name": "changeLookup.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan; rows that name a source are looked up."
+			},
+			{
+				"name": "changeLookup.target",
+				"type": "string",
+				"required": true,
+				"description": "Page file, looked up beside the rows' sources."
+			},
+			{
+				"name": "changeLookup.base",
+				"type": "string",
+				"required": true,
+				"description": "Revision whose blobs the existing units start from."
+			},
+			{
+				"name": "changeVerdict.build",
+				"type": "TaskBuild",
+				"required": true,
+				"description": "Build state naming the report folder."
+			},
+			{
+				"name": "changeVerdict.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Edited part whose report file is read."
+			},
+			{
+				"name": "changePlan.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan with rows folded onto its parts."
+			},
+			{
+				"name": "changedParts.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan with each row's decision on its part."
+			},
+			{
+				"name": "changedParts.parts",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Planned parts in build order."
+			},
+			{
+				"name": "changedParts.lookup",
+				"type": "ChangeLookup",
+				"required": true,
+				"description": "Tree lookup: file existence, base blobs and importing tests."
+			},
+			{
+				"name": "rowsOnParts.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan as saved; change.rows may hold one decision row per part."
 			},
 			{
 				"name": "buildDataModules.entries",
@@ -1015,10 +1229,10 @@
 				"description": "Tracker item the build belongs to."
 			},
 			{
-				"name": "newTaskBuild.plan",
+				"name": "newTaskBuild.saved",
 				"type": "PublishedPlan",
 				"required": true,
-				"description": "Published plan whose shared parts, sections and page are built."
+				"description": "Published plan as saved by harness plan page; a change plan's rows are folded onto its parts before the parts are ordered."
 			},
 			{
 				"name": "newTaskBuild.target",
@@ -1257,6 +1471,38 @@
 				"required": false,
 				"default": null,
 				"description": "Existing tracker item ID. If omitted, match an open build request or create one."
+			},
+			{
+				"name": "changeCheck.argv",
+				"type": "string[]",
+				"required": true,
+				"description": "Flags of the check: --base and --target, then --added, --existing, --users, --report, --shared and --then."
+			},
+			{
+				"name": "changeCheck.repo",
+				"type": "string",
+				"required": false,
+				"default": "process.cwd()",
+				"description": "Working folder of the task whose files are checked."
+			},
+			{
+				"name": "changeCheck.run",
+				"type": "Runner",
+				"required": false,
+				"default": "passes",
+				"description": "Runs one command in the folder and says whether it passed."
+			},
+			{
+				"name": "propBreaks.before",
+				"type": "string",
+				"required": true,
+				"description": "Svelte source of the shared part before the edit."
+			},
+			{
+				"name": "propBreaks.after",
+				"type": "string",
+				"required": true,
+				"description": "Svelte source after the edit."
 			},
 			{
 				"name": "checkDesignPlan.run",
@@ -1802,6 +2048,25 @@
 				"type": "BuiltPartInput[]",
 				"required": true,
 				"description": "Passed parts with their checkpoint commit and own file paths."
+			},
+			{
+				"name": "indexBuiltUnits.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout the parts landed in."
+			},
+			{
+				"name": "indexBuiltUnits.files",
+				"type": "string[]",
+				"required": true,
+				"description": "Landed source files; units that own one are written."
+			},
+			{
+				"name": "indexBuiltUnits.load",
+				"type": "typeof loadUnits",
+				"required": false,
+				"default": "loadUnits",
+				"description": "Loads the registry: fresh manifests and the repository that writes them."
 			},
 			{
 				"name": "commitPaths.git",
@@ -3086,6 +3351,385 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "editIntro",
+				"inputs": [
+					{
+						"name": "editIntro.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan whose name the brief gives as the changed design."
+					},
+					{
+						"name": "editIntro.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Edited part: its kind, component, name and the existing file edited in place."
+					}
+				],
+				"outputs": [
+					{
+						"name": "editIntro",
+						"type": "unknown",
+						"description": "Opening lines of an edit brief: which existing file is edited and that the rest of it stays."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "variantRules",
+				"inputs": [
+					{
+						"name": "variantRules.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "New part; only one with variantOf set gets a rule."
+					}
+				],
+				"outputs": [
+					{
+						"name": "variantRules",
+						"type": "unknown",
+						"description": "One rule telling a variant to leave the shared unit it stands beside and its tests alone; empty for any other part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "editRules",
+				"inputs": [
+					{
+						"name": "editRules.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan; its folder locates the old design crop."
+					},
+					{
+						"name": "editRules.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Edited part with its reason, old crop, compatible form and frozen test files."
+					}
+				],
+				"outputs": [
+					{
+						"name": "editRules",
+						"type": "string[]",
+						"description": "Brief lines for an edit: what changes, the old crop, start from the file, the shared-unit rule for a component, the read-only existing tests and the new test file."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "changeReportFile",
+				"inputs": [
+					{
+						"name": "changeReportFile.build",
+						"type": "Pick<TaskBuild, 'changeOut'>",
+						"required": true,
+						"description": "Build state; changeOut is the report folder, .cache/harness/build-change when unset."
+					},
+					{
+						"name": "changeReportFile.component",
+						"type": "string",
+						"required": true,
+						"description": "Component name that names the report file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changeReportFile",
+						"type": "unknown",
+						"description": "Path of the part's change report, <folder>/<component>.change.json, outside every task folder."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "changeCheckArgv",
+				"inputs": [
+					{
+						"name": "changeCheckArgv.build",
+						"type": "TaskBuild",
+						"required": true,
+						"description": "Build state: its base revision (HEAD when unset) and report folder."
+					},
+					{
+						"name": "changeCheckArgv.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Edited part: target, new test, existing and user test files; a component adds --shared."
+					},
+					{
+						"name": "changeCheckArgv.then",
+						"type": "string[]",
+						"required": false,
+						"default": "undefined",
+						"description": "Argv of the shared tester run after the tests, passed as one JSON argument; omitted when no rows are fixed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changeCheckArgv",
+						"type": "unknown",
+						"description": "Argv of the edit task check: bun run the change check entry with base, target, added, existing, users and report flags, each list as one comma-joined argument."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "changeReport",
+				"inputs": [
+					{
+						"name": "changeReport.run",
+						"type": "TaskRun",
+						"required": true,
+						"description": "Running build; its change port reads the report and its build names the report folder."
+					},
+					{
+						"name": "changeReport.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Part just worked on; only an edit with test lists is read, and its tests.results is set to the files the check ran."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changeReport",
+						"type": "unknown",
+						"description": "Verdict the change check left, or undefined for a part that is not an edit, a missing port, or a report that cannot be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "brokeUser",
+				"inputs": [
+					{
+						"name": "brokeUser.verdict",
+						"type": "ChangeVerdict",
+						"required": false,
+						"default": "undefined",
+						"description": "Change check verdict, when one was read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "brokeUser",
+						"type": "verdict is ChangeVerdict",
+						"description": "True when the verdict's cause is compat: the edit broke a user of the shared unit."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "changeWords",
+				"inputs": [
+					{
+						"name": "changeWords.verdict",
+						"type": "ChangeVerdict",
+						"required": false,
+						"default": "undefined",
+						"description": "Change check verdict, when one was read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changeWords",
+						"type": "unknown",
+						"description": "Suffix for a tester row, \"; change check: <detail>\", or an empty string without a verdict."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "compatStop",
+				"inputs": [
+					{
+						"name": "compatStop.run",
+						"type": "TaskRun",
+						"required": true,
+						"description": "Running build; it is marked stopped and records the failing row."
+					},
+					{
+						"name": "compatStop.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Shared part whose edit broke a user."
+					},
+					{
+						"name": "compatStop.verdict",
+						"type": "ChangeVerdict",
+						"required": true,
+						"description": "Change check verdict whose detail says what broke."
+					}
+				],
+				"outputs": [
+					{
+						"name": "compatStop",
+						"type": "unknown",
+						"description": "The recorded tester row: result fail, cause compat, cost 0, telling the plan to name a new variant."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "changeLookup",
+				"inputs": [
+					{
+						"name": "changeLookup.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout the build runs in."
+					},
+					{
+						"name": "changeLookup.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan; rows that name a source are looked up."
+					},
+					{
+						"name": "changeLookup.target",
+						"type": "string",
+						"required": true,
+						"description": "Page file, looked up beside the rows' sources."
+					},
+					{
+						"name": "changeLookup.base",
+						"type": "string",
+						"required": true,
+						"description": "Revision whose blobs the existing units start from."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changeLookup",
+						"type": "Promise<ChangeLookup>",
+						"description": "Lookup with exists (file in the tree), blob (base blob of a source) and testsOf (test files that import a source); nothing is read for a plan without source rows."
+					}
+				],
+				"errors": [
+					{
+						"name": "Git failure",
+						"type": "thrown",
+						"description": "A git command other than the tolerated blob and grep lookups fails, for example when root is not a repository."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "changeVerdict",
+				"inputs": [
+					{
+						"name": "changeVerdict.build",
+						"type": "TaskBuild",
+						"required": true,
+						"description": "Build state naming the report folder."
+					},
+					{
+						"name": "changeVerdict.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Edited part whose report file is read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changeVerdict",
+						"type": "unknown",
+						"description": "Parsed verdict of the change check, or undefined when no report file exists."
+					}
+				],
+				"errors": [
+					{
+						"name": "SyntaxError",
+						"type": "thrown",
+						"description": "The report file holds text that is not JSON."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "changePlan",
+				"inputs": [
+					{
+						"name": "changePlan.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan with rows folded onto its parts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changePlan",
+						"type": "unknown",
+						"description": "True when any main or shared part names an existing source it keeps or adapts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "changedParts",
+				"inputs": [
+					{
+						"name": "changedParts.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan with each row's decision on its part."
+					},
+					{
+						"name": "changedParts.parts",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Planned parts in build order."
+					},
+					{
+						"name": "changedParts.lookup",
+						"type": "ChangeLookup",
+						"required": true,
+						"description": "Tree lookup: file existence, base blobs and importing tests."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changedParts",
+						"type": "unknown",
+						"description": "Parts of a change plan: kept units marked reused, adapted units edited where they live with frozen tests and a .change.test.ts file, others built new; a part that cannot be queued carries a refusal. Returned unchanged for a plan that is not a change plan."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rowsOnParts",
+				"inputs": [
+					{
+						"name": "rowsOnParts.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan as saved; change.rows may hold one decision row per part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rowsOnParts",
+						"type": "PublishedPlan",
+						"description": "The plan with each row's non-empty fields (decision, unit, source, contract, reason, tests, users, compatible form, variant) on the part it names; returned as is without rows."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "buildDataModules",
 				"inputs": [
 					{
@@ -4281,10 +4925,10 @@
 						"description": "Tracker item the build belongs to."
 					},
 					{
-						"name": "newTaskBuild.plan",
+						"name": "newTaskBuild.saved",
 						"type": "PublishedPlan",
 						"required": true,
-						"description": "Published plan whose shared parts, sections and page are built."
+						"description": "Published plan as saved by harness plan page; a change plan's rows are folded onto its parts before the parts are ordered."
 					},
 					{
 						"name": "newTaskBuild.target",
@@ -4785,6 +5429,72 @@
 						"description": "An invalid identifier, ambiguous match, ignored request, different project or unreadable tracker response stops resolution."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "changeCheck",
+				"inputs": [
+					{
+						"name": "changeCheck.argv",
+						"type": "string[]",
+						"required": true,
+						"description": "Flags of the check: --base and --target, then --added, --existing, --users, --report, --shared and --then."
+					},
+					{
+						"name": "changeCheck.repo",
+						"type": "string",
+						"required": false,
+						"default": "process.cwd()",
+						"description": "Working folder of the task whose files are checked."
+					},
+					{
+						"name": "changeCheck.run",
+						"type": "Runner",
+						"required": false,
+						"default": "passes",
+						"description": "Runs one command in the folder and says whether it passed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changeCheck",
+						"type": "Promise<number>",
+						"description": "Exit code: 0 when existing tests are unchanged and every test and the shared tester pass, 1 on a failure, 2 without --base or --target. The verdict is written to the report file and one CHANGE CHECK line is printed."
+					}
+				],
+				"errors": [
+					{
+						"name": "Argument or file failure",
+						"type": "thrown",
+						"description": "An unknown flag is refused by the argument parser, or the report file cannot be cleared or written."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "propBreaks",
+				"inputs": [
+					{
+						"name": "propBreaks.before",
+						"type": "string",
+						"required": true,
+						"description": "Svelte source of the shared part before the edit."
+					},
+					{
+						"name": "propBreaks.after",
+						"type": "string",
+						"required": true,
+						"description": "Svelte source after the edit."
+					}
+				],
+				"outputs": [
+					{
+						"name": "propBreaks",
+						"type": "string[]",
+						"description": "One line per break: a prop that lost its name, default or optional mark, or a new required prop. Empty when nothing breaks or the props cannot be read."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -5890,6 +6600,45 @@
 						"name": "Git command failure",
 						"type": "propagated",
 						"description": "Restoring a checkpoint's file or committing the landed paths failed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "indexBuiltUnits",
+				"inputs": [
+					{
+						"name": "indexBuiltUnits.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout the parts landed in."
+					},
+					{
+						"name": "indexBuiltUnits.files",
+						"type": "string[]",
+						"required": true,
+						"description": "Landed source files; units that own one are written."
+					},
+					{
+						"name": "indexBuiltUnits.load",
+						"type": "typeof loadUnits",
+						"required": false,
+						"default": "loadUnits",
+						"description": "Loads the registry: fresh manifests and the repository that writes them."
+					}
+				],
+				"outputs": [
+					{
+						"name": "indexBuiltUnits",
+						"type": "unknown",
+						"description": "HEAD after one \"chore: index ...\" commit of the written manifests, or the unchanged HEAD when none differ."
+					}
+				],
+				"errors": [
+					{
+						"name": "Registry or Git failure",
+						"type": "thrown",
+						"description": "The registry cannot be loaded or written, or a git command fails."
 					}
 				],
 				"errorStatus": "declared"
