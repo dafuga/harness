@@ -75,12 +75,14 @@
 			{
 				"name": "trackerBlockItem.item",
 				"type": "TrackerItemSnapshot",
-				"required": true
+				"required": true,
+				"description": "Current item snapshot: its status, kind, schedule, next step, review state, owner and parent decide whether a machine wait is allowed and who a coordinator block is repointed to."
 			},
 			{
 				"name": "trackerBlockItem.body",
 				"type": "TrackerItemInput",
-				"required": true
+				"required": true,
+				"description": "Block request carrying either a manual reason, where 'waiting on coordinator' is repointed to the owner, or a machine_wait whose owner must match the task owner; giving both, or neither, is refused."
 			},
 			{
 				"name": "trackerBrief.notes",
@@ -263,12 +265,14 @@
 					{
 						"name": "trackerBlockItem.item",
 						"type": "TrackerItemSnapshot",
-						"required": true
+						"required": true,
+						"description": "Current item snapshot: its status, kind, schedule, next step, review state, owner and parent decide whether a machine wait is allowed and who a coordinator block is repointed to."
 					},
 					{
 						"name": "trackerBlockItem.body",
 						"type": "TrackerItemInput",
-						"required": true
+						"required": true,
+						"description": "Block request carrying either a manual reason, where 'waiting on coordinator' is repointed to the owner, or a machine_wait whose owner must match the task owner; giving both, or neither, is refused."
 					}
 				],
 				"outputs": [

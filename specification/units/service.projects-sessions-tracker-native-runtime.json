@@ -10231,11 +10231,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "service.execution-runtimes-host-concurrency-service-sample-host-admission",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "service.networking-security-tracker-sync-auth",
 			"via": "import",
 			"origin": "derived"

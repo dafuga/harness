@@ -4,12 +4,15 @@
 	"uid": "u_r2sjvys6qd",
 	"kind": "component",
 	"title": "HubHomeAgentChannels",
-	"responsibility": "Owns the HubHomeAgentChannels Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Offers an 'Add to channel' button that opens a dialog listing an agent's connected rooms and lets the owner pick a platform, workspace or bot, and room to connect or disconnect.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.modal",
+			"reports.component.select",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-form",
@@ -29,23 +32,27 @@
 		"symbols": ["HubHomeAgentChannels"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill", "reports.component.select"],
 		"inputs": [
 			{
 				"name": "HubHomeAgentChannels.agentId",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Id of the agent whose rooms are read each time the dialog opens and changed by its actions."
 			},
 			{
 				"name": "HubHomeAgentChannels.name",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Agent name shown as the dialog summary."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeAgentChannels",
-				"type": "markup"
+				"type": "markup",
+				"description": "The 'Add to channel' button and its modal dialog with a MOCK pill in mock mode, a loading status, connected rooms with Disconnect actions, platform/workspace/room selects, and success or error messages."
 			}
 		],
 		"errors": [],
@@ -54,6 +61,21 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.modal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.select",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",

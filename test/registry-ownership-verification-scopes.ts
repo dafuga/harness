@@ -9,6 +9,9 @@ export const registryOwnershipVerificationScopes: Record<string, VerificationSco
 				'atomic levels follow runtime calls and survive projections': 'registry-ownership',
 				'HTTP requests bind to endpoints in the owning app and selected source tree':
 					'registry-ownership',
+				'units index registers route helpers and Capacitor Swift feature folders':
+					'registry-ownership',
+				'the repository classifies its native iOS check programs as tests': 'registry-ownership',
 				'source indexing derives contracts across callable, component and storage states':
 					'registry-ownership',
 				'source indexing bounds pending reads and keeps every file in source order':

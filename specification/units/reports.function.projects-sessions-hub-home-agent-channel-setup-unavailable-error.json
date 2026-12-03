@@ -4,8 +4,8 @@
 	"uid": "u_5i3olozkvl",
 	"kind": "function",
 	"title": "AgentChannelSetupUnavailableError",
-	"responsibility": "Owns the AgentChannelSetupUnavailableError shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Error class, named 'AgentChannelSetupUnavailableError', that the agent channel setup client throws when the outgoing-drafts API cannot list or change an agent's rooms.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -14,7 +14,7 @@
 		"symbols": ["AgentChannelSetupUnavailableError"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [],
 		"errors": [],

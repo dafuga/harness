@@ -4,54 +4,62 @@
 	"uid": "u_5zlfs3kcl2",
 	"kind": "function",
 	"title": "agentChatThreads",
-	"responsibility": "Owns the agentChatThreads shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Lists, saves and marks read the sealed agent chat threads of a scope, dropping threads idle for a year and ringing the account's open apps after each change.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatThreads.ts"],
 		"symbols": ["agentChatThreads", "putAgentChatThread", "readAgentChatThread"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "agentChatThreads.call",
 				"type": "AgentChatCall",
-				"required": true
+				"required": true,
+				"description": "Checked agent chat call for the account and scope whose threads are listed."
 			},
 			{
 				"name": "putAgentChatThread.call",
 				"type": "AgentChatCall",
-				"required": true
+				"required": true,
+				"description": "Checked call whose body is the thread summary envelope (at most 6,000 characters, no target) for the current scope epoch."
 			},
 			{
 				"name": "putAgentChatThread.chatId",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Chat id the summary envelope must name."
 			},
 			{
 				"name": "readAgentChatThread.call",
 				"type": "AgentChatCall",
-				"required": true
+				"required": true,
+				"description": "Checked call whose body is the positive integer message sequence read so far."
 			},
 			{
 				"name": "readAgentChatThread.chatId",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Chat id whose read marker moves forward."
 			}
 		],
 		"outputs": [
 			{
 				"name": "agentChatThreads",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "Promise of { chats } with at most 100 threads updated within a year, newest first, each with its summary envelope, revision, update time, read sequence and unread count."
 			},
 			{
 				"name": "putAgentChatThread",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "Promise of { chatId, revision }: 201 when a newer revision was saved, 200 when the same summary is already stored, else 400 invalid-summary or 409 summary-or-chain-changed."
 			},
 			{
 				"name": "readAgentChatThread",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "Promise of { readSequence }, never moving backwards, or 400 invalid-read-sequence, or 409 chat-or-chain-changed when the chat, message or chain does not match."
 			}
 		],
 		"errors": [],
@@ -63,13 +71,15 @@
 					{
 						"name": "agentChatThreads.call",
 						"type": "AgentChatCall",
-						"required": true
+						"required": true,
+						"description": "Checked agent chat call for the account and scope whose threads are listed."
 					}
 				],
 				"outputs": [
 					{
 						"name": "agentChatThreads",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "Promise of { chats } with at most 100 threads updated within a year, newest first, each with its summary envelope, revision, update time, read sequence and unread count."
 					}
 				],
 				"errors": [],
@@ -81,18 +91,21 @@
 					{
 						"name": "putAgentChatThread.call",
 						"type": "AgentChatCall",
-						"required": true
+						"required": true,
+						"description": "Checked call whose body is the thread summary envelope (at most 6,000 characters, no target) for the current scope epoch."
 					},
 					{
 						"name": "putAgentChatThread.chatId",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Chat id the summary envelope must name."
 					}
 				],
 				"outputs": [
 					{
 						"name": "putAgentChatThread",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "Promise of { chatId, revision }: 201 when a newer revision was saved, 200 when the same summary is already stored, else 400 invalid-summary or 409 summary-or-chain-changed."
 					}
 				],
 				"errors": [],
@@ -104,18 +117,21 @@
 					{
 						"name": "readAgentChatThread.call",
 						"type": "AgentChatCall",
-						"required": true
+						"required": true,
+						"description": "Checked call whose body is the positive integer message sequence read so far."
 					},
 					{
 						"name": "readAgentChatThread.chatId",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Chat id whose read marker moves forward."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readAgentChatThread",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "Promise of { readSequence }, never moving backwards, or 400 invalid-read-sequence, or 409 chat-or-chain-changed when the chat, message or chain does not match."
 					}
 				],
 				"errors": [],

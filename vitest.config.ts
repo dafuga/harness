@@ -8,7 +8,9 @@ const testDiscoveryExcludes = [
 	'**/node_modules/**',
 	'dist/**',
 	'work/**',
-	'.cache/**'
+	'.cache/**',
+	// Vault browser-capture checks are node:test scripts run with `node --test` (see recipes.md).
+	'deploy/vault/**'
 ];
 // A workspace without a config of its own inherits this one, and Vitest resolves relative paths
 // from that workspace. A helper this config owns is therefore named from this file; `setupFiles`

@@ -18,9 +18,10 @@
 			"HostConcurrencyService.launcher",
 			"HostConcurrencyService.tryModule",
 			"HostConcurrencyService.status",
-			"HostConcurrencyService.close",
 			"HostConcurrencyService.staleOwners",
+			"HostConcurrencyService.close",
 			"HostAdmissionReadings",
+			"HostAdmissionReadings.sample",
 			"HostAdmissionReadings.refresh"
 		]
 	},
@@ -29,7 +30,7 @@
 		"inputs": [
 			{
 				"name": "HostConcurrencyService.constructor.options",
-				"type": "{ sample: () => HostAdmissionSample; home?: string; now?: () => number; }",
+				"type": "{ sample: () => HostAdmissionSample; identity: { find(pid: number): ProcessFacts }; home?: string; now?: () => number; }",
 				"required": true
 			},
 			{
@@ -42,6 +43,11 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
+			},
+			{
+				"name": "HostAdmissionReadings.refresh.ownerPids",
+				"type": "readonly number[]",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -58,8 +64,20 @@
 				"type": "unknown"
 			},
 			{
+				"name": "HostConcurrencyService.staleOwners",
+				"type": "number[]"
+			},
+			{
 				"name": "HostConcurrencyService.close",
 				"type": "void"
+			},
+			{
+				"name": "HostAdmissionReadings.sample",
+				"type": "HostAdmissionSample"
+			},
+			{
+				"name": "HostAdmissionReadings.refresh",
+				"type": "Promise<void>"
 			}
 		],
 		"errors": [],
@@ -114,12 +132,54 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "HostConcurrencyService.staleOwners",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HostConcurrencyService.staleOwners",
+						"type": "number[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "HostConcurrencyService.close",
 				"inputs": [],
 				"outputs": [
 					{
 						"name": "HostConcurrencyService.close",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostAdmissionReadings.sample",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HostAdmissionReadings.sample",
+						"type": "HostAdmissionSample"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostAdmissionReadings.refresh",
+				"inputs": [
+					{
+						"name": "HostAdmissionReadings.refresh.ownerPids",
+						"type": "readonly number[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HostAdmissionReadings.refresh",
+						"type": "Promise<void>"
 					}
 				],
 				"errors": [],
@@ -132,7 +192,7 @@
 				"inputs": [
 					{
 						"name": "HostConcurrencyService.constructor.options",
-						"type": "{ sample: () => HostAdmissionSample; home?: string; now?: () => number; }",
+						"type": "{ sample: () => HostAdmissionSample; identity: { find(pid: number): ProcessFacts }; home?: string; now?: () => number; }",
 						"required": true
 					}
 				],
@@ -149,7 +209,17 @@
 	},
 	"dependencies": [
 		{
-			"unit": "adapter.process-identity",
+			"unit": "adapter.projects-sessions-tracker-host-process",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-machine-sampler-adapter-read-tracker-memory",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agent-liveness",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -160,6 +230,11 @@
 		},
 		{
 			"unit": "service.execution-runtimes-host-concurrency-service-host-admission",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-host-concurrency-service-sample-host-admission",
 			"via": "import",
 			"origin": "derived"
 		},

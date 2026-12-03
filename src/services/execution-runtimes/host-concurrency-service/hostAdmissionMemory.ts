@@ -7,10 +7,7 @@ import {
 	parseTrackerSwapUsage,
 	parseTrackerVmStat
 } from '../../../adapters/projects-sessions/tracker-machine-sampler-adapter/trackerMemoryParsers';
-import type { HostAdmissionSample } from '../resource-queue-service/HostConcurrencyRepository.types';
-
-type AdmissionMemory = Omit<HostAdmissionSample, 'cores' | 'load'>;
-type MacReading = 'vmStat' | 'pressureFree' | 'pressureLevel' | 'swapUsage';
+import type { AdmissionMemory, MacReading } from './hostAdmissionMemory.types';
 
 const mib = 1024 ** 2;
 

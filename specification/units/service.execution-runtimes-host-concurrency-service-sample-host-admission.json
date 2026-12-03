@@ -9,21 +9,51 @@
 	"status": "active",
 	"owns": {
 		"source": [
-			"src/services/execution-runtimes/host-concurrency-service/sampleHostAdmission.ts",
-			"src/services/execution-runtimes/host-concurrency-service/hostAdmissionMemory.ts"
+			"src/services/execution-runtimes/host-concurrency-service/hostAdmissionMemory.ts",
+			"src/services/execution-runtimes/host-concurrency-service/hostAdmissionMemory.types.ts",
+			"src/services/execution-runtimes/host-concurrency-service/sampleHostAdmission.ts"
 		],
 		"symbols": [
-			"sampleHostAdmission",
 			"macAdmissionCommands",
 			"macAdmissionMemory",
 			"linuxAdmissionMemory",
-			"unreadAdmissionMemory"
+			"unreadAdmissionMemory",
+			"AdmissionMemory",
+			"MacReading",
+			"sampleHostAdmission"
 		]
 	},
 	"contract": {
 		"origin": "derived",
-		"inputs": [],
+		"inputs": [
+			{
+				"name": "macAdmissionMemory.readings",
+				"type": "Record<MacReading, string>",
+				"required": true
+			},
+			{
+				"name": "linuxAdmissionMemory.meminfo",
+				"type": "string",
+				"required": true
+			}
+		],
 		"outputs": [
+			{
+				"name": "macAdmissionCommands",
+				"type": "Record<MacReading, [string, string[]]>"
+			},
+			{
+				"name": "macAdmissionMemory",
+				"type": "AdmissionMemory"
+			},
+			{
+				"name": "linuxAdmissionMemory",
+				"type": "AdmissionMemory"
+			},
+			{
+				"name": "unreadAdmissionMemory",
+				"type": "AdmissionMemory"
+			},
 			{
 				"name": "sampleHostAdmission",
 				"type": "HostAdmissionSample"
@@ -32,6 +62,54 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "macAdmissionMemory",
+				"inputs": [
+					{
+						"name": "macAdmissionMemory.readings",
+						"type": "Record<MacReading, string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "macAdmissionMemory",
+						"type": "AdmissionMemory"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "linuxAdmissionMemory",
+				"inputs": [
+					{
+						"name": "linuxAdmissionMemory.meminfo",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "linuxAdmissionMemory",
+						"type": "AdmissionMemory"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "unreadAdmissionMemory",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "unreadAdmissionMemory",
+						"type": "AdmissionMemory"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "sampleHostAdmission",
 				"inputs": [],
