@@ -2,7 +2,7 @@
 	"name": "sbk6ze-phone-rows",
 	"goal": "The contract stage reads the approved phone artboard and the shared tester judges the page at the phone size, sideways scroll included",
 	"createdAt": "2026-12-03T10:28:14.838Z",
-	"updatedAt": "2026-12-03T10:42:54.208Z",
+	"updatedAt": "2026-12-03T10:51:12.782Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T10:47:05.129Z",
+			"evidence": "64a5afa67 (test-only): loop record red failed as required: 9 of 23 fail, e.g. 'expected undefined to match object { width: 390, height: 844 }' (no phone facts on the page), a 420px wide section exits 0 at 390 wide, a part with phone rows passes without showing them, and the brief has no phone block."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T10:50:36.016Z",
+			"evidence": "973e183c9 (src only): designPhone.ts reads the approved phone artboard with the tester's own in-page sight, leaving out what another layer covers, and fixes its rows and the desktop elements it leaves out on the page; partPhone.ts judges them at the artboard's size (shown, left out, order, side by side) and refuses a document wider than the phone for sections and pages; buildPhoneBrief.ts tells the worker."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T10:51:12.782Z",
+			"evidence": "loop record green passed at 973e183c9 with the unchanged tests, command and environment: 23 of 23 pass. The whole folder test/commands/build-command: 19 files, 158 tests pass. USD 0 reading of the real approved ListPhone.html in clone proof-look2 gives 38 phone rows (Back to Lists, Groceries, 5 of 12 done, On Home, Tracking, the items, Add an item, Add) and 27 desktop elements left out; the covered app bars are not rows."
 		},
 		{
 			"id": "siblings",
