@@ -63,7 +63,9 @@ describe('bottom-up task build', () => {
 		});
 		expect(saved.at(-1)).toBe('built');
 	});
+});
 
+describe('bottom-up task build of a reused part', () => {
 	test('a reused component is skipped', async () => {
 		const receipt = receiptFixture();
 		receipt.taskBuild!.parts[0].reused = true;

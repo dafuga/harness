@@ -18,6 +18,9 @@ import { buildPlanFixture } from './buildTaskFixture';
 const target = 'packages/hub/src/routes/lists/+page.svelte';
 const coder = { codeModel: 'claude-haiku-5-5', intelligence: 'medium' as const };
 
+/** A coder whose tree holds none of the planned files. */
+const absent = { ...coder, exists: () => false };
+
 describe('bottom-up build order', () => {
 	test('shared components come first, leaves before their users, then sections, then the page', () => {
 		const build = newTaskBuild('zv81my49pj', buildPlanFixture(), target, {
@@ -72,7 +75,7 @@ describe('bottom-up build order', () => {
 	test('a plan without its own page entry still ends with the page', () => {
 		const plan = buildPlanFixture();
 		plan.main = plan.main.slice(1);
-		const build = newTaskBuild('zv81my49pj', plan, target, { ...coder, exists: () => false });
+		const build = newTaskBuild('zv81my49pj', plan, target, absent);
 		expect(build.parts.at(-1)).toMatchObject({ kind: 'page', uses: ['Header', 'Lists table'] });
 	});
 });
