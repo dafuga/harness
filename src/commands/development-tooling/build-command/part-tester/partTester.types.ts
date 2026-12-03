@@ -22,7 +22,7 @@ export interface Viewport {
 export interface RowFailure {
 	/** The design element id of the row, or the example prop for a swapped value. */
 	row: string;
-	check: 'example' | 'swap' | 'order' | 'render';
+	check: 'example' | 'swap' | 'order' | 'slot' | 'render';
 	viewport: string;
 	expected: string;
 	seen: string;
@@ -73,6 +73,8 @@ export interface PartRenderer {
 		example?: PartProps;
 		html(props: PartProps): RenderedPart;
 	}>;
+	/** Markup as a snippet prop, to stand in for a part another part is passed. */
+	snippet(html: string): unknown;
 	/** The project's global stylesheets as one text, imports resolved. */
 	styles(): Promise<string>;
 	close(): Promise<void>;

@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
-import type { ContractRow } from './buildPartRows.types';
+import type { ContractRow, PartRows } from './buildPartRows.types';
+import { slotInput } from './buildSlotBrief';
 import { buildTaskBrief } from './buildTaskBrief';
 import { partTesterEntry } from './part-tester/partTesterHash';
 import { workerTestArgv } from './part-tester/workerTestArgv';
@@ -63,6 +64,12 @@ const rowInput = (row: ContractRow) => ({
 	examples: [row.value]
 });
 
+/** What the build fixed for the part: its rows, and the places it leaves open for other parts. */
+const fixedInputs = (rows?: PartRows) => [
+	...(rows?.rows.map(rowInput) ?? []),
+	...(rows?.slots?.map(slotInput) ?? [])
+];
+
 /** Pure: the module task that asks the code worker to build one planned part from its contract. */
 export function buildTaskInput(
 	plan: PublishedPlan,
@@ -86,10 +93,7 @@ export function buildTaskInput(
 		},
 		wantedContract: {
 			responsibility: `${part.name}: ${part.description}`,
-			inputs: [
-				...(page ? plan.data.map(field) : [propsInput]),
-				...(judged?.rows.rows.map(rowInput) ?? [])
-			],
+			inputs: [...(page ? plan.data.map(field) : [propsInput]), ...fixedInputs(judged?.rows)],
 			outputs: [
 				{ name: 'markup', type: 'Svelte component', description: `The ${part.name} markup.` }
 			],

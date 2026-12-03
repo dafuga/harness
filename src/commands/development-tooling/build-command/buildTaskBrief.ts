@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, PartRows } from './buildPartRows.types';
+import { slotBrief } from './buildSlotBrief';
 import { declaredProps } from './partProps';
 import type { BuildPart, PlanPart, PublishedPlan, TaskBuild } from './buildTask.types';
 
@@ -43,6 +44,7 @@ export function buildTaskBrief(
 		...(part.image ? [`Design crop: ${plan.folder}/${part.image}\n${cropRule}`] : []),
 		...layoutTargets(plan, part),
 		`Composes: ${composes(build, part, landed)}`,
+		...(rows ? slotBrief(build, rows) : []),
 		page ? `Data it shows:\n${list(plan.data)}` : propsRule,
 		'Build from this contract and the design crop only: do not open, copy or adapt other implementation files. Import the parts it composes by relative path and pass each the props listed for it above.',
 		...(rows ? rowsBrief(part, rows) : []),

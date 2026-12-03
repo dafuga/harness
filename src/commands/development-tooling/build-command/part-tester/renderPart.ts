@@ -41,9 +41,13 @@ export async function openPartRenderer(
 	const { render } = (await server.ssrLoadModule('svelte/server')) as {
 		render: (component: unknown, options: { props: PartProps }) => RenderedPart;
 	};
+	const { createRawSnippet } = (await server.ssrLoadModule('svelte')) as {
+		createRawSnippet: (markup: () => { render: () => string }) => unknown;
+	};
 	let styles: Promise<string> | undefined;
 	return {
 		project,
+		snippet: (html) => createRawSnippet(() => ({ render: () => html })),
 		/** The part's component, with the example props it exports from its module script. */
 		async part(target: string) {
 			const module = await server.ssrLoadModule('/' + relative(root, join(repo, target)));

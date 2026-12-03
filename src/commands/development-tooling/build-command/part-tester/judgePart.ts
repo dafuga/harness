@@ -2,6 +2,7 @@
 import { join } from 'node:path';
 import type { ContractRow, DesignBox } from '../buildPartRows.types';
 import { orderFailures } from './partOrder';
+import { slotLook } from './partSlots';
 import type {
 	LookAt,
 	PartJudgeInput,
@@ -32,7 +33,7 @@ const box = (edges: Edges | null): DesignBox | null =>
  * every row is visible at the desktop size, and sections and the page keep the design's order
  * there; they are also pictured at phone size. Swap render: every example value that was shown
  * is replaced by a marker; each marker must show and no row may remain, so content is props
- * all the way down.
+ * all the way down. Slot render: a part that leaves a place open shows what it is passed there.
  */
 export async function judgePart(input: PartJudgeInput, tools: PartTools): Promise<PartReport> {
 	const { kind, target, rows: wanted } = input;
@@ -44,7 +45,12 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 		const part = await tools.renderer.part(target);
 		const example = input.props ?? part.example;
 		if (!example && kind !== 'page' && wanted.rows.length) report.failures.push(noExample(target));
-		else await judgeRenders(input, report, example, looker(input, tools, part.html, report));
+		else {
+			const look = (rows = wanted) => looker({ ...input, rows }, tools, part.html, report);
+			await judgeRenders(input, report, example, look());
+			const slot = { look, snippet: tools.renderer.snippet };
+			report.failures.push(...(await slotLook(wanted, example ?? {}, desktop, slot)));
+		}
 	} catch (error) {
 		const seen = error instanceof Error ? error.message.split('\n')[0] : String(error);
 		const failed = { row: target, check: 'render' as const, viewport: size(desktop) };

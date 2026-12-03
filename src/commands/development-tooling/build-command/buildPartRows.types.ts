@@ -40,11 +40,39 @@ export interface ContractRow {
 	data?: string[];
 }
 
+/** A place a part leaves open: the design draws another part there, between its crop's pieces. */
+export interface PartSlot {
+	/** Plan name of the part the design draws in the place. */
+	part: string;
+	/** The snippet prop the surrounding part takes it through. */
+	prop: string;
+	/** Where the design draws it on the desktop artboard. */
+	box: DesignBox;
+}
+
+/** What a part that composes both is told: put one part into the other's slot, not beside it. */
+export interface PartPass {
+	into: string;
+	part: string;
+	prop: string;
+}
+
 export interface PartRows {
 	part: string;
 	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
 	box?: DesignBox;
 	rows: ContractRow[];
+	/** Parts the design draws between this part's crop pieces, which it does not compose. */
+	slots?: PartSlot[];
+	/** Parts this one composes that go inside another part it composes. */
+	passes?: PartPass[];
+}
+
+/** A part whose crop pieces surround another part, and the parts that compose both. */
+export interface SlotPlace {
+	host: string;
+	part: string;
+	composers: string[];
 }
 
 /** Every part's rows, fixed before any worker starts, and the data rows no part holds. */

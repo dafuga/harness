@@ -1,0 +1,68 @@
+// @harness-uid u_kw7hf3onif
+import type {
+	DesignBox,
+	PartPass,
+	PartRowsInput,
+	PartSlot,
+	SlotPlace
+} from './buildPartRows.types';
+
+/** The prop a part is passed through: its plan name in camel case ("Add item entry": addItemEntry). */
+export const slotProp = (name: string) =>
+	name
+		.toLowerCase()
+		.replace(/[^a-z0-9]+(.)?/g, (_, next: string | undefined) => (next ?? '').toUpperCase());
+
+/** The sibling elements the design draws between the first and last piece of a crop. */
+function between(input: Pick<PartRowsInput, 'elements'>, pieces: string[]) {
+	const parents = new Set(
+		pieces.map((id) => input.elements.find((element) => element.id === id)?.parent)
+	);
+	const [parent] = parents;
+	if (pieces.length < 2 || parents.size !== 1 || parent === undefined) return [];
+	const siblings = input.elements.filter((element) => element.parent === parent);
+	const at = pieces.map((id) => siblings.findIndex((element) => element.id === id));
+	return siblings.slice(Math.min(...at) + 1, Math.max(...at)).map((element) => element.id);
+}
+
+/**
+ * Pure: where the design draws one part inside another that does not compose it. A part cropped
+ * at several pieces of one parent surrounds what lies between them. When that is the whole crop
+ * of another part, and one part composes both, the surrounding part cannot show the design by
+ * itself and its composer cannot place the other part beside it: the place is a slot.
+ */
+export function partSlots(
+	input: Pick<PartRowsInput, 'main' | 'shared' | 'visual' | 'elements'>
+): SlotPlace[] {
+	const plan = [...input.main, ...input.shared];
+	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
+	return plan.flatMap((host) => {
+		const open = new Set(between(input, roots.get(host.name) ?? []));
+		if (!open.size) return [];
+		return plan.flatMap((part) => {
+			const pieces = roots.get(part.name) ?? [];
+			const inside = pieces.length > 0 && pieces.every((id) => open.has(id));
+			const composed = part.usedBy.includes(host.name) || host.usedBy.includes(part.name);
+			const composers = part.usedBy.filter((name) => host.usedBy.includes(name));
+			return inside && !composed && composers.length
+				? [{ host: host.name, part: part.name, composers }]
+				: [];
+		});
+	});
+}
+
+/** Pure: one part's share of the slots: the places it leaves open and the parts it passes on. */
+export function slotFields(
+	places: SlotPlace[],
+	boxes: Map<string, DesignBox | undefined>,
+	name: string
+): { slots?: PartSlot[]; passes?: PartPass[] } {
+	const slots = places.flatMap(({ host, part }) => {
+		const box = boxes.get(part);
+		return host === name && box ? [{ part, prop: slotProp(part), box }] : [];
+	});
+	const passes = places
+		.filter((place) => place.composers.includes(name) && boxes.get(place.part))
+		.map(({ host, part }) => ({ into: host, part, prop: slotProp(part) }));
+	return { ...(slots.length ? { slots } : {}), ...(passes.length ? { passes } : {}) };
+}
