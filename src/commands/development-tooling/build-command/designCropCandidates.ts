@@ -1,10 +1,9 @@
 // @harness-uid u_kw7hf3onif
-import type { Measured } from './designCropCandidates.types';
 import type { Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../core/errors';
-import type { CropRect, Edges, Elements } from './designCropCandidates.types';
+import type { CropRect, Edges, Elements, Measured } from './designCropCandidates.types';
 /** Runs inside the page: raw boxes of every element and of each run of text lying directly inside it. */
-export function measureRendered() {
+function measureRendered() {
 	const doc = globalThis.document;
 	// A dialog open over the page is the screen's subject: what it covers cannot be cut clean and is left out.
 	const dialogs = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"]';

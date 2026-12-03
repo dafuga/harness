@@ -165,7 +165,6 @@
 			"missingTexts",
 			"ContentInventory",
 			"ContentItem",
-			"measureRendered",
 			"renderedCropBoxes",
 			"elementText",
 			"rectUnion",
@@ -174,6 +173,7 @@
 			"Edges",
 			"RenderedItem",
 			"Elements",
+			"MeasuredItem",
 			"Measured",
 			"cropProblem",
 			"selectionPrompt",
@@ -3236,18 +3236,6 @@
 					{
 						"name": "missingTexts",
 						"type": "string[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "measureRendered",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "measureRendered",
-						"type": "unknown"
 					}
 				],
 				"errors": [],
