@@ -2,7 +2,7 @@
 	"name": "tracker-completed-dependencies",
 	"goal": "Release and relaunch tracker items when their named dependency is done",
 	"createdAt": "2026-12-03T22:05:47.627Z",
-	"updatedAt": "2026-12-03T22:07:10.187Z",
+	"updatedAt": "2026-12-03T22:11:53.991Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:11:52.231Z",
+			"evidence": "Supervisor polling left the item blocked after dependency completion."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-03T22:11:53.991Z",
+			"evidence": "Journal the hub-only unblock and launch request in one transaction."
 		},
 		{
 			"id": "green",

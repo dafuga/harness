@@ -4,14 +4,16 @@
 	"uid": "u_46eur7qage",
 	"kind": "service",
 	"title": "TrackerSupervisorService",
-	"responsibility": "Owns the TrackerSupervisorService service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Run and drain a Tracker node’s workers. On the hub, release blocks whose single named item is done and queue eligible tasks.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
 			"src/services/projects-sessions/TrackerSupervisorService.ts",
 			"src/services/projects-sessions/TrackerSupervisorService.types.ts",
 			"src/services/projects-sessions/tracker-supervisor-service/assertTrackerLegacyRollbackSafe.ts",
+			"src/services/projects-sessions/tracker-supervisor-service/releaseTrackerDependencies.ts",
+			"src/services/projects-sessions/tracker-supervisor-service/releaseTrackerDependencies.types.ts",
 			"src/services/projects-sessions/tracker-supervisor-service/trackerSupervisorStatus.ts"
 		],
 		"symbols": [
@@ -24,82 +26,119 @@
 			"TrackerSupervisorOptions",
 			"TrackerSupervisorViews",
 			"assertTrackerLegacyRollbackSafe",
+			"releaseTrackerDependencies",
+			"TrackerDependencyBlock",
 			"trackerSupervisorStatus"
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerSupervisorService.constructor.runtime",
 				"type": "TrackerNativeRuntimeService",
-				"required": true
+				"required": true,
+				"description": "Configured Tracker node that supplies the workers, role, and local journal."
 			},
 			{
 				"name": "TrackerSupervisorService.constructor.options",
 				"type": "TrackerSupervisorOptions",
 				"required": false,
-				"default": {}
+				"default": {},
+				"description": "Optional polling interval, clock, worker overrides, error handler, and status views."
 			},
 			{
 				"name": "TrackerSupervisorService.run.signal",
 				"type": "AbortSignal",
-				"required": true
+				"required": true,
+				"description": "Cancellation signal for polling, synchronization, and worker shutdown."
 			},
 			{
 				"name": "assertTrackerLegacyRollbackSafe.database",
 				"type": "SqliteDatabase",
-				"required": true
+				"required": true,
+				"description": "Tracker database to inspect for state that the legacy dispatcher cannot resume."
+			},
+			{
+				"name": "releaseTrackerDependencies.store",
+				"type": "TrackerPersistenceService",
+				"required": true,
+				"description": "Hub journal containing current item blocks, completed dependencies, and local and replicated run receipts."
 			},
 			{
 				"name": "trackerSupervisorStatus.runtime",
 				"type": "TrackerNativeRuntimeService",
-				"required": true
+				"required": true,
+				"description": "Configured node whose identity, workers, and synchronization state are reported."
 			},
 			{
 				"name": "trackerSupervisorStatus.startedAt",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "ISO time when the supervisor instance was created."
 			},
 			{
 				"name": "trackerSupervisorStatus.views",
 				"type": "Partial<TrackerSupervisorViews>",
-				"required": false
+				"required": false,
+				"description": "Optional status overrides. Defaults to the runtime’s status values."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TrackerSupervisorService.status",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Current supervisor, synchronization, and worker status."
 			},
 			{
 				"name": "TrackerSupervisorService.assertLegacyRollbackSafe",
-				"type": "void"
+				"type": "void",
+				"description": "Returns after verifying the native writer has stopped and legacy dispatch can resume."
 			},
 			{
 				"name": "TrackerSupervisorService.run",
-				"type": "Promise<void>"
+				"type": "Promise<void>",
+				"description": "Resolves once workers stop and drain after cancellation."
 			},
 			{
 				"name": "assertTrackerLegacyRollbackSafe",
-				"type": "void"
+				"type": "void",
+				"description": "Returns after checking the persisted dispatch state for legacy rollback."
+			},
+			{
+				"name": "releaseTrackerDependencies",
+				"type": "void",
+				"description": "Returns after journaling matching unblocks and any eligible launch intents."
 			},
 			{
 				"name": "trackerSupervisorStatus",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Combined status object for the configured node and its workers."
 			}
 		],
 		"errors": [
 			{
 				"name": "DOMException",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "The supervisor is still running when the caller requests a legacy rollback check."
 			},
 			{
 				"name": "TypeError",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "The caller attempted to start a supervisor that is already running."
+			},
+			{
+				"name": "SQLiteError",
+				"type": "thrown",
+				"description": "A worker or persistence database read or write failed."
+			},
+			{
+				"name": "RangeError",
+				"type": "thrown",
+				"description": "The supplied clock returned an invalid time."
 			}
 		],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "TrackerSupervisorService.status",
@@ -107,11 +146,18 @@
 				"outputs": [
 					{
 						"name": "TrackerSupervisorService.status",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Current supervisor, synchronization, and worker status."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "SQLiteError",
+						"type": "thrown",
+						"description": "A status view or database read failed."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "TrackerSupervisorService.assertLegacyRollbackSafe",
@@ -119,16 +165,18 @@
 				"outputs": [
 					{
 						"name": "TrackerSupervisorService.assertLegacyRollbackSafe",
-						"type": "void"
+						"type": "void",
+						"description": "Returns after verifying the native writer has stopped and legacy dispatch can resume."
 					}
 				],
 				"errors": [
 					{
 						"name": "DOMException",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "The supervisor is still running or persisted native work prevents legacy rollback."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "TrackerSupervisorService.run",
@@ -136,22 +184,30 @@
 					{
 						"name": "TrackerSupervisorService.run.signal",
 						"type": "AbortSignal",
-						"required": true
+						"required": true,
+						"description": "Cancellation signal for polling, synchronization, and worker shutdown."
 					}
 				],
 				"outputs": [
 					{
 						"name": "TrackerSupervisorService.run",
-						"type": "Promise<void>"
+						"type": "Promise<void>",
+						"description": "Resolves once workers stop and drain after cancellation."
 					}
 				],
 				"errors": [
 					{
 						"name": "TypeError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "This supervisor is already running."
+					},
+					{
+						"name": "SQLiteError",
+						"type": "thrown",
+						"description": "Synchronization or shutdown failed while reading or writing the database."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "assertTrackerLegacyRollbackSafe",
@@ -159,22 +215,51 @@
 					{
 						"name": "assertTrackerLegacyRollbackSafe.database",
 						"type": "SqliteDatabase",
-						"required": true
+						"required": true,
+						"description": "Tracker database to inspect for state that the legacy dispatcher cannot resume."
 					}
 				],
 				"outputs": [
 					{
 						"name": "assertTrackerLegacyRollbackSafe",
-						"type": "void"
+						"type": "void",
+						"description": "Returns after checking the persisted dispatch state for legacy rollback."
 					}
 				],
 				"errors": [
 					{
 						"name": "DOMException",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "Persisted runs, recurrence, or unacknowledged notifications prevent legacy rollback."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
+			},
+			{
+				"name": "releaseTrackerDependencies",
+				"inputs": [
+					{
+						"name": "releaseTrackerDependencies.store",
+						"type": "TrackerPersistenceService",
+						"required": true,
+						"description": "Hub journal containing current item blocks, completed dependencies, and local and replicated run receipts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "releaseTrackerDependencies",
+						"type": "void",
+						"description": "Returns after journaling matching unblocks and any eligible launch intents."
+					}
+				],
+				"errors": [
+					{
+						"name": "SQLiteError",
+						"type": "thrown",
+						"description": "SQLite or the operation journal refused a read or write. The supervisor reports the failed tick and retries."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "trackerSupervisorStatus",
@@ -182,27 +267,37 @@
 					{
 						"name": "trackerSupervisorStatus.runtime",
 						"type": "TrackerNativeRuntimeService",
-						"required": true
+						"required": true,
+						"description": "Configured node whose identity, workers, and synchronization state are reported."
 					},
 					{
 						"name": "trackerSupervisorStatus.startedAt",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "ISO time when the supervisor instance was created."
 					},
 					{
 						"name": "trackerSupervisorStatus.views",
 						"type": "Partial<TrackerSupervisorViews>",
-						"required": false
+						"required": false,
+						"description": "Optional status overrides. Defaults to the runtime’s status values."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerSupervisorStatus",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Combined status object for the configured node and its workers."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "SQLiteError",
+						"type": "thrown",
+						"description": "A worker status provider or database read failed."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
@@ -212,13 +307,15 @@
 					{
 						"name": "TrackerSupervisorService.constructor.runtime",
 						"type": "TrackerNativeRuntimeService",
-						"required": true
+						"required": true,
+						"description": "Configured Tracker node that supplies the workers, role, and local journal."
 					},
 					{
 						"name": "TrackerSupervisorService.constructor.options",
 						"type": "TrackerSupervisorOptions",
 						"required": false,
-						"default": {}
+						"default": {},
+						"description": "Optional polling interval, clock, worker overrides, error handler, and status views."
 					}
 				],
 				"outputs": [
@@ -227,8 +324,14 @@
 						"type": "unknown"
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown",
+						"description": "The supplied clock returned an invalid time."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		]
 	},
@@ -249,6 +352,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.agents-providers-tracker-dispatcher",
 			"via": "import",
 			"origin": "derived"
@@ -260,6 +368,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-persistence",
 			"via": "import",
 			"origin": "derived"
 		}
