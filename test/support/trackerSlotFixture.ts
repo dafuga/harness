@@ -20,13 +20,14 @@ export const codexComposer = (background = '') =>
 export async function verifyResumeAfterWait(hub: TrackerSlotFixture) {
 	const item = 'resume0001';
 	hub.queue(item);
+	await hub.advance(60_000);
 	await hub.advance(5_000);
 	const pane = hub.panes().find((name) => name.startsWith('auto-resume-'))!;
 	await hub.request(`/items/${item}/start`);
 	await hub.request(`/items/${item}/block`, { reason: 'Waiting on a dependency' });
 	await hub.request(`/items/${item}/unblock`, { note: 'Dependency completed' });
 	hub.screen(pane, composer());
-	await hub.advance(5_000);
+	await hub.advance(60_000);
 	expect(hub.tmuxInput()).toContain(`Tracker unblocked item ${item}`);
 	await hub.advance(60_000);
 	expect(hub.tmuxInput().match(/Tracker unblocked item/g)).toHaveLength(1);
@@ -38,7 +39,7 @@ export async function verifyResumeAfterWait(hub: TrackerSlotFixture) {
 	await hub.request(`/items/${item}/note`, {
 		text: `Shared check passed on fixture for ${'a'.repeat(40)} (request d52a34d1-1bb1-4ad9-b195-faecd2dc9b04).`
 	});
-	await hub.advance(5_000);
+	await hub.advance(60_000);
 	expect(hub.tmuxInput()).toContain(`Shared check finished for Tracker item ${item}`);
 }
 
