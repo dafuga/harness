@@ -98,13 +98,16 @@ describe('the look facts of a build, read again from the approved artboard', () 
 		const looks = (card.rows as { id: string; kind: string; look: object }[]).map(
 			({ id, kind, look }) => [id, kind, look]
 		);
+		// A text has its size and its single line; a control the box it draws, whatever its width.
+		const one = { struck: false, size: 14, lines: 1 };
+		const chip = { width: expect.any(Number), height: 30 };
 		expect(looks).toEqual([
-			['e2', 'text', { struck: false }],
-			['e5', 'text', { struck: true }],
-			['e6', 'text', { struck: false }],
-			['e6', 'control', { border: 'dashed', fill: 'none' }],
-			['e7', 'control', { border: 'none', fill: { hue: 158 } }],
-			['e9', 'text', { struck: false }],
+			['e2', 'text', { struck: false, size: 16.4, lines: 1 }],
+			['e5', 'text', { ...one, struck: true }],
+			['e6', 'text', one],
+			['e6', 'control', { border: 'dashed', fill: 'none', shape: chip }],
+			['e7', 'control', { border: 'none', fill: { hue: 158 }, shape: { width: 44, height: 24 } }],
+			['e9', 'text', one],
 			['e9', 'control', { border: 'none', fill: 'none' }]
 		]);
 		expect(card.paints).toMatchObject([{ id: 'e7', hue: 158 }]);

@@ -1,0 +1,61 @@
+{
+	"name": "sbk6ze-look-sizes",
+	"goal": "The contract stage reads each text's size, its single line and the small box a control draws, and the shared tester judges them",
+	"createdAt": "2026-12-03T10:52:42.046Z",
+	"updatedAt": "2026-12-03T11:03:21.680Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:03:14.119Z",
+			"evidence": "Run 114 clone proof-look2 ended BUILT 36/36 with tick boxes drawn as wide rounded rectangles where the design draws a 22px square, the Due value 'Sat 5 Dec, 10:00' wrapped onto two lines where the design has one, and the page title larger than the design's 18px. Expected: the build reads each text's size and single line and the small box a control draws from the approved artboard, and the tester judges them."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:03:21.680Z",
+			"evidence": "The look facts held a line through text, a border, a fill and boxes only: no fixture part or tester case read a font size, a line count or the box of a control, and the item row fixture kept the browser's own checkbox. Strengthened: build-judge.e2e expects size, lines and shape on the fixed rows, part-tester-shape states sights through judgePart and reads the brief, part-tester-shape.e2e judges the item row fixture in Chromium built right and with a wide tick box, a larger name and a wrapped name."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
