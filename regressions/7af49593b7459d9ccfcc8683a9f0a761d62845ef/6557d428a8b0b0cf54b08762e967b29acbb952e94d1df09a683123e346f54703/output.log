@@ -1,0 +1,57 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp-clip/harness-snapshot-Yfifdl/source
+
+ ❯ test/plan-artboard-render-sync.test.ts (1 test | 1 failed) 500ms
+   × renderedCropBoxes preserves document.body element indices for open dialogs with 0 moved elements 498ms
+     → expected 'e8' to be 'e18' // Object.is equality
+ ❯ test/build-command.test.ts (5 tests | 1 failed) 75088ms
+   ✓ page planning requires its exact approved design even when a similarly named canvas exists  6701ms
+   ✓ design gathers the same screen of every platform when the platform word sits inside the file name  3495ms
+   × design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels 25734ms
+     → ENOENT: no such file or directory, open '/home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp-clip/harness-repo-yC0Hou/output/build-plans/ExamplePage/run-FGF8He/artboard-render.json'
+   ✓ a plan model call that gives no answer in time is tried once more, then ends the plan with one line and keeps its run folder  14423ms
+   ✓ planning a changed design of an existing page decides keep, adapt, new or replace for every part and changes a shared unit only additively  24731ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/build-command.test.ts > design saves the approved pictures and page-name-only planning selects rendered elements with text and checks only final crop pixels
+Error: ENOENT: no such file or directory, open '/home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp-clip/harness-repo-yC0Hou/output/build-plans/ExamplePage/run-FGF8He/artboard-render.json'
+ ❯ checkSavedArtboardRender test/support/build-plan-run-checks.ts:104:3
+    102| ) {
+    103|  const meta = JSON.parse(
+    104|   await readFile(join(root, run.imageFolder, 'artboard-render.json'), …
+       |   ^
+    105|  );
+    106|  expect(meta).toMatchObject({
+ ❯ checkRetry test/support/build-plan-run-checks.ts:41:2
+ ❯ test/build-command.test.ts:124:4
+ ❯ withTempDir test/support/temporary.ts:27:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/plan-artboard-render-sync.test.ts > renderedCropBoxes preserves document.body element indices for open dialogs with 0 moved elements
+AssertionError: expected 'e8' to be 'e18' // Object.is equality
+
+Expected: "e18"
+Received: "e8"
+
+ ❯ test/plan-artboard-render-sync.test.ts:71:27
+     69|   expect(closeButton).toBeDefined();
+     70|   const bodyClose = bodyElements.find((el) => el.label === 'Close')!;
+     71|   expect(closeButton?.id).toBe(bodyClose.id);
+       |                           ^
+     72|   expect(closeButton?.rect).toEqual({ x: 1382, y: 22, width: 34, heigh…
+     73|   // Zero moved elements when checked against document.body element nu…
+ ❯ inspectPlanBoard src/commands/development-tooling/build-command/designPlanArtboard.ts:21:10
+ ❯ PerformanceProfileService.observeAsync src/services/verification-evidence/PerformanceProfileService.ts:70:18
+ ❯ test/plan-artboard-render-sync.test.ts:44:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 4 passed (6)
+   Start at  20:47:58
+   Duration  82.77s (transform 364ms, setup 376ms, collect 242ms, tests 75.59s, environment 0ms, prepare 110ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
