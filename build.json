@@ -3334,6 +3334,15 @@
             "costUsd": 0.01262888,
             "cause": "code",
             "minutes": 17.026346280549998
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 09f1190b30375f821e743ca4f3d6d826e199d826a5e0246b83fb8a09aa236c2a: shared-1.png expected no large area of rgb(140,146,148) (grey): the design crop has it over 0% of the part; seen over 5% of the built part",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 1.1318333369369308e-7
           }
         ],
         "module": "hub.component.shared-primitives-text-link",
