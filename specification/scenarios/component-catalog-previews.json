@@ -168,6 +168,7 @@
 		"hub.component.shared-primitives-dialog-frame",
 		"hub.component.shared-primitives-filter-option-button",
 		"hub.component.shared-primitives-page-header",
+		"hub.component.shared-primitives-page-header-toolbar",
 		"hub.component.shared-primitives-phone-tab-bar",
 		"hub.component.shared-primitives-schedule-button",
 		"hub.component.shared-primitives-sidebar",
@@ -2577,6 +2578,12 @@
 			"title": "PageHeader",
 			"coverage": "required",
 			"units": ["hub.component.shared-primitives-page-header"]
+		},
+		{
+			"id": "hub-component-shared-primitives-page-header-toolbar",
+			"title": "PageHeaderToolbar",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-page-header-toolbar"]
 		},
 		{
 			"id": "hub-component-shared-primitives-phone-tab-bar",
@@ -9660,6 +9667,7 @@
 				"hub-component-shared-primitives-dialog-frame",
 				"hub-component-shared-primitives-filter-option-button",
 				"hub-component-shared-primitives-page-header",
+				"hub-component-shared-primitives-page-header-toolbar",
 				"hub-component-shared-primitives-phone-tab-bar",
 				"hub-component-shared-primitives-schedule-button",
 				"hub-component-shared-primitives-sidebar",

@@ -89,15 +89,22 @@ const hubNavigation = [
 	{ label: 'Agents', href: '/devices' }
 ];
 const childContent = text('<p>Child content</p>');
+const blockersFilterPreview = {
+	groupLabel: 'Blocker type',
+	filters: ['All', 'Decision', 'Cost', 'Access', 'Waiting', 'Person', 'Technical'].map((label) => ({
+		label,
+		selected: label === 'All'
+	}))
+};
+const pageHeaderToolbarPreview = {
+	title: 'Requests',
+	leading: text('<button type="button">Done</button>'),
+	actions: text('<button type="button" aria-label="Refresh requests">Refresh</button>')
+};
 
 function hubWorkCases(): PreviewCases {
 	return {
-		'hub.component.planning-collaboration-hub-blockers-blocker-type-filter': {
-			groupLabel: 'Blocker type',
-			filters: ['All', 'Decision', 'Cost', 'Access', 'Waiting', 'Person', 'Technical'].map(
-				(label) => ({ label, selected: label === 'All' })
-			)
-		},
+		'hub.component.planning-collaboration-hub-blockers-blocker-type-filter': blockersFilterPreview,
 		'hub.component.shared-primitives-add-button': { label: 'New task' },
 		'hub.component.shared-primitives-close-icon-button': { label: 'Close' },
 		'hub.component.shared-primitives-column-heading': { label: 'Needs you', count: '3' },
@@ -113,6 +120,7 @@ function hubWorkCases(): PreviewCases {
 			title: 'Scheduled tasks',
 			subtitle: '6 upcoming · 5 routines'
 		},
+		'hub.component.shared-primitives-page-header-toolbar': pageHeaderToolbarPreview,
 		'hub.component.shared-primitives-phone-tab-bar': {
 			items: [...hubNavigation, { label: 'More' }]
 		},
