@@ -11,14 +11,22 @@
 <script lang="ts">
 	import ApprovalCodeInput from '../shared-primitives/ApprovalCodeInput.svelte';
 
+	const helperId = 'new-device-access-code-help';
+
 	let {
 		label,
 		fieldName,
-		helper
+		helper,
+		value = '',
+		disabled = false,
+		oninput
 	}: {
 		label: string;
 		fieldName: string;
 		helper: string;
+		value?: string;
+		disabled?: boolean;
+		oninput?: (value: string) => void;
 	} = $props();
 </script>
 
@@ -27,13 +35,18 @@
 	data-harness-component="new-device-access-dialog-approval-code-entry"
 >
 	<hx-span class="phone-label">{label}</hx-span>
-	<hx-div class="code-field code-desktop">
-		<ApprovalCodeInput placeholder={label} ariaLabel={fieldName} />
+	<hx-div class="code-field">
+		<ApprovalCodeInput
+			placeholder={label}
+			ariaLabel={fieldName}
+			numeric
+			describedBy={helperId}
+			{value}
+			{disabled}
+			{oninput}
+		/>
 	</hx-div>
-	<hx-div class="code-field code-phone">
-		<ApprovalCodeInput placeholder={label} ariaLabel={label} />
-	</hx-div>
-	{helper}
+	<hx-span id={helperId} class="helper">{helper}</hx-span>
 </hx-section>
 
 <style>
@@ -66,8 +79,8 @@
 		color: var(--hx-color-text);
 	}
 
-	.code-phone {
-		display: none;
+	.helper {
+		display: block;
 	}
 
 	@media (max-width: 600px) {
@@ -82,15 +95,7 @@
 			margin: 0 0 12px;
 		}
 
-		.code-desktop {
-			display: none;
-		}
-
-		.code-phone {
-			display: block;
-		}
-
-		.code-phone :global(.approval-code-input) {
+		.code-field :global(.approval-code-input) {
 			width: 100%;
 			min-width: 0;
 			height: 50px;

@@ -10,10 +10,20 @@
 <script lang="ts">
 	let {
 		placeholder,
-		ariaLabel
+		ariaLabel,
+		value = '',
+		numeric = false,
+		describedBy,
+		disabled = false,
+		oninput
 	}: {
 		placeholder: string;
 		ariaLabel: string;
+		value?: string;
+		numeric?: boolean;
+		describedBy?: string;
+		disabled?: boolean;
+		oninput?: (value: string) => void;
 	} = $props();
 </script>
 
@@ -22,8 +32,14 @@
 	data-harness-component="approval-code-input"
 	{placeholder}
 	aria-label={ariaLabel}
+	aria-describedby={describedBy}
 	autocomplete="one-time-code"
 	spellcheck="false"
+	inputmode={numeric ? 'numeric' : undefined}
+	maxlength={numeric ? 6 : undefined}
+	{value}
+	{disabled}
+	oninput={(event) => oninput?.((event.currentTarget as HTMLInputElement).value)}
 />
 
 <style>
@@ -46,6 +62,10 @@
 
 	.approval-code-input::placeholder {
 		color: var(--hx-color-text-muted);
+		opacity: var(--hx-opacity-secondary);
+	}
+
+	.approval-code-input:disabled {
 		opacity: var(--hx-opacity-secondary);
 	}
 </style>

@@ -5,10 +5,15 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		disabled = false,
+		onclick
+	}: { label: string; disabled?: boolean; onclick?: (event: MouseEvent) => void } = $props();
 </script>
 
-<hx-button type="button" class="deny-button" data-harness-component="deny-button">{label}</hx-button
+<hx-button type="button" class="deny-button" data-harness-component="deny-button" {disabled} {onclick}
+	>{label}</hx-button
 >
 
 <style>
@@ -32,5 +37,10 @@
 		line-height: 1;
 		white-space: nowrap;
 		cursor: pointer;
+	}
+
+	button:disabled {
+		cursor: default;
+		opacity: var(--hx-opacity-secondary);
 	}
 </style>
