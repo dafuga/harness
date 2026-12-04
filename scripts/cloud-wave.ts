@@ -2,8 +2,9 @@
 // host-session model relay, and evidence published on the current branch. See cloud-wave.md.
 import { spawn } from 'node:child_process';
 import { openSync } from 'node:fs';
-import { chmod, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { parseWave, buildArguments } from './cloud-wave/wave';
 import { startThrowawayTracker } from './cloud-wave/tracker';
 import { nextRequests, replyToRequest } from './cloud-wave/relay';
@@ -13,8 +14,24 @@ const root = join(import.meta.dir, '..');
 const home = process.env.CLOUD_WAVE_HOME ?? '/tmp/harness-cloud-wave';
 const queue = join(home, 'queue');
 
+/** A second start on one machine must not inherit the first run's Tracker or end marker. */
+async function clearEarlierRun() {
+	const earlier = await readFile(join(home, 'state.json'), 'utf8').catch(() => undefined);
+	if (earlier) {
+		const pid = (JSON.parse(earlier) as { trackerPid?: number }).trackerPid;
+		try {
+			if (pid) process.kill(pid, 'SIGTERM');
+		} catch {
+			// The earlier Tracker has already exited.
+		}
+		await delay(2000);
+	}
+	await rm(home, { recursive: true, force: true });
+}
+
 async function start(file: string) {
 	const wave = parseWave(await readFile(file, 'utf8'));
+	await clearEarlierRun();
 	await mkdir(queue, { recursive: true, mode: 0o700 });
 	await chmod(home, 0o700);
 	await chmod(queue, 0o700);
