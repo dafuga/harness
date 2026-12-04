@@ -12,6 +12,7 @@ const visibleText = (body: string) =>
 
 test('OpenPlanButton shows its label for each prop set', () => {
 	const first = render(OpenPlanButton, { props: { label: 'Open plan' } });
+	expect(first.body).toMatch(/<button\b[^>]*\btype="button"/);
 	expect(visibleText(first.body)).toBe('Open plan');
 
 	const second = render(OpenPlanButton, { props: { label: 'Open project plan' } });

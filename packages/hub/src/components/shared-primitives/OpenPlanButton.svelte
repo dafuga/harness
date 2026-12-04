@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_vo4oo6zytj -->
 <script module lang="ts">
 	export const example = { label: 'Open plan' };
 </script>
@@ -40,7 +41,7 @@
 		margin: 0;
 		padding: 0 var(--hx-space-10);
 		background: var(--hx-color-background);
-		border: 1px solid var(--hx-color-info-line);
+		border: var(--hx-border-thin) solid var(--hx-color-info-line);
 		border-radius: var(--hx-radius-small);
 		color: var(--hx-color-text);
 		font-size: var(--hx-type-size-xs);

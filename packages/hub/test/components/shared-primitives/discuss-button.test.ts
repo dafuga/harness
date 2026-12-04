@@ -10,8 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('DiscussButton shows its design', () => {
+test('DiscussButton renders a native button with the example label', () => {
 	const { body } = render(DiscussButton, { props: { label: 'Discuss' } });
+	expect(body).toMatch(/<button\b[^>]*\btype="button"/);
 	expect(visibleText(body)).toBe('Discuss');
 });
 
