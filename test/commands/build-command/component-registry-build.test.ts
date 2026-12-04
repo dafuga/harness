@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { layoutFiles } from './buildLayoutFixture';
-import { me, plannedRow, registryBuild, registryRow } from './componentRegistryFixture';
+import {
+	fakeRegistry,
+	me,
+	plannedRow,
+	registryBuild,
+	registryRow
+} from './componentRegistryFixture';
 
 const existing = () => [registryRow('PageHeader', 'bgpgkd'), registryRow('StatusChip', 'xy6k6y')];
 
@@ -127,6 +133,28 @@ describe('a part marked new-shared', () => {
 		expect(built.list.rows.find((row) => row.component === 'Pill')?.status).toBe('EXISTING');
 		// A section or the page is never listed.
 		expect(built.list.calls.map((call) => call.split(' ')[1]).join(' ')).not.toMatch(/HubLists/);
+	});
+
+	test('whose flip the list refuses stays unflipped, with the one-line reason and no further model call', async () => {
+		const reason =
+			'Pill.svelte imports ./Dot.svelte, which is not on build/integration-4dec and is not an existing shared component (not in the list).';
+		const list = fakeRegistry(existing());
+		const refusing = (owner: string) => ({
+			...list.as(owner),
+			passed: async (claim: { component: string }) => {
+				if (claim.component === 'Pill') throw new Error(reason);
+				return { published: true, branch: 'build/integration-4dec', commit: 'ab12cd' };
+			}
+		});
+		const built = await registryBuild({ list: { ...list, as: refusing } });
+		expect(built.part('Pill').registry).toMatchObject({
+			...{ state: 'build', reason: `not listed as existing yet: ${reason}` }
+		});
+		expect(built.part('Pill').registry?.published).toBeUndefined();
+		expect(list.rows.find((row) => row.component === 'Pill')?.status).toBe('PLANNED');
+		expect(built.worked().filter((name) => name === 'Pill')).toHaveLength(1);
+		expect(built.fake.notes.join('\n')).toContain(`Pill is not listed as existing yet: ${reason}`);
+		expect(built.result.status).toBe('built');
 	});
 
 	test('whose retry is spent is recorded failed, with where its evidence is', async () => {

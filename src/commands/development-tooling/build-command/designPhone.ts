@@ -82,14 +82,16 @@ export function phoneRows(sight: DesignSight): ContractRow[] {
 	const label = ({ text, edges }: DesignSeen) =>
 		sight.controls.some((own) => fold(own.text) === fold(text) && inside(boxOf(edges), own));
 	const add = (seen: DesignSeen, id: string) => {
-		const { role, text, edges } = seen;
+		const { role, text, edges, style } = seen;
 		const key = `${role ?? (label(seen) ? '=' : '')}|${fold(text)}`;
 		const first = held.get(key);
 		// A badge drawn twice is one row shown twice: the build shows it as often.
 		if (first && !role) first.times = (first.times ?? 1) + 1;
 		if (first) return;
 		const kind = role ? { kind: 'control' as const, role } : { kind: 'text' as const };
-		rows.push({ id, ...kind, value: tidy(text), box: boxOf(edges) });
+		// A text holds how the phone artboard sets it: its own size, weight, tracking and lines.
+		const look = style && !role ? { look: { style } } : {};
+		rows.push({ id, ...kind, value: tidy(text), box: boxOf(edges), ...look });
 		held.set(key, rows.at(-1)!);
 	};
 	sight.texts.forEach((seen, index) => add(seen, `p${index + 1}`));

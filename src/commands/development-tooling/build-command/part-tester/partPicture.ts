@@ -8,6 +8,7 @@ import type { ColourToken } from './partStyle.types';
 import { pictureFailures, standaloneBackgroundFailure } from './partPictureChecks';
 import { comparePictures } from './pictureDifference';
 import { ownPicture } from './pictureFacts';
+import { innerMeasure } from './pictureInner';
 import { backgroundColour, outsideColour } from './pictureFrame';
 import { maskSlot, shellOf } from './partShell';
 import { pngPixels } from './pngPixels';
@@ -50,7 +51,7 @@ export const unjudgedPicture = (
 		: [`note: picture not judged: no design crop ${basename(asked.crop)} beside the rows.`];
 
 /** Where the plan cut the crop from its artboard, as its `run.json` records; none when untold. */
-async function cropPlace(crop: string): Promise<{ x: number; y: number } | undefined> {
+export async function cropPlace(crop: string): Promise<{ x: number; y: number } | undefined> {
 	try {
 		const run = JSON.parse(await readFile(join(dirname(crop), 'run.json'), 'utf8')) as {
 			crops?: CropCut[];
@@ -131,8 +132,7 @@ export async function readDesignProof(
 		const { own, mask } = shellOf({ rows, layout }) ?? {};
 		const proof = {
 			...{ crop: asked.crop, picture: part, room, shot, whole: !rows.box, own, mask },
-			board: rows.board,
-			mustFill: needsOwnFill(input)
+			...{ board: rows.board, mustFill: needsOwnFill(input), inner: rows.inner }
 		};
 		return { ...proof, ...(place ? { place } : {}), ...(backdrop ? { backdrop } : {}) };
 	} catch (error) {
@@ -213,11 +213,9 @@ export async function judgePicture(
 	const [wanted, seen] = proof.whole
 		? [ownPicture(proof.picture), ownPicture(built)]
 		: maskSlot(proof.mask, [proof.picture, built]);
-	report.picture = {
-		crop: proof.crop,
-		built: sized,
-		...comparePictures(picturePalette(wanted, colours), seen)
-	};
+	const measure = comparePictures(picturePalette(wanted, colours), seen);
+	const inner = innerMeasure(proof.inner, seen, measure.seen);
+	report.picture = { crop: proof.crop, built: sized, ...measure, ...inner };
 	const failures = pictureFailures(report.picture, row.row, viewport);
 	if (failures.some((failure) => failure.expected.startsWith('background '))) return failures;
 	return [...failures, ...(await standaloneFill(proof, report.picture.design, row.row, viewport))];

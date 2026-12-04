@@ -5,6 +5,8 @@ import type { StyleSource } from './buildPartStyles.types';
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 const kept = (facts: StyleFacts) => (Object.keys(facts).length ? facts : undefined);
+const given = (facts: StyleFacts): StyleFacts =>
+	Object.fromEntries(Object.entries(facts).filter(([, value]) => value !== undefined));
 const hasDashed = (border?: StyleFacts['border']) =>
 	Boolean(
 		border &&
@@ -25,14 +27,17 @@ function inheritedBackground(root: string, { looks, tree, gone }: StyleSource): 
 }
 
 /** The box facts of a style: what a painted element draws around its content. */
-function boxOf({ width, height, background, border, radius, padding }: StyleFacts): StyleFacts {
-	const drawn = { width, height, background, border, radius, padding };
-	return Object.fromEntries(Object.entries(drawn).filter(([, value]) => value !== undefined));
+function boxOf(style: StyleFacts): StyleFacts {
+	const { width, height, background, border, radius, padding, fragments } = style;
+	return given({ width, height, background, border, radius, padding, fragments });
 }
 
-/** The text facts of a style: how an element draws its own text. */
-function textOf({ colour, fontSize, fontWeight }: StyleFacts = {}): StyleFacts {
-	return colour === undefined ? {} : { colour, fontSize, fontWeight };
+/** The text facts of a style: how an element draws its own text, its typography as numbers. */
+function textOf(style: StyleFacts = {}): StyleFacts {
+	const { colour, fontSize, fontWeight, letterSpacing, lineHeight } = style;
+	return colour === undefined
+		? {}
+		: given({ colour, fontSize, fontWeight, letterSpacing, lineHeight });
 }
 
 const isHeading = ({ tag, role }: DesignElement) => /^h[1-6]$/.test(tag) || role === 'heading';

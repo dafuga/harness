@@ -1,8 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import { declaredTokens, tokenColour } from './partIcon';
 import { closeBoxes, colourParts, shownBox, textHolder } from './partLook';
-import { ownText, textSize } from './partShape';
-import type { StyleBorder, StyleEdge, StyleFacts, StyleSide } from './partStyle.types';
+import { ownText } from './partShape';
+import type { StyleBorder, StyleEdge, StyleFacts, StyleFragments } from './partStyle.types';
+import type { StyleSide } from './partStyle.types';
+import { linePieces, typeFacts } from './partType';
+import { shapeFill } from './shapeFill';
 
 /* global document, getComputedStyle */
 /*
@@ -56,20 +59,40 @@ function boxFacts(el: Element): StyleFacts {
 	if ((!plain && !border) || width < 1 || height < 1) return {};
 	const radius = radiusOf(style, width, height);
 	const padding = sides.map((side) => Math.round(tenth(style.getPropertyValue(`padding-${side}`))));
+	const padded = padding.some(Boolean) ? { padding } : {};
 	return {
 		...{ width: Math.round(width), height: Math.round(height) },
 		...(plain ? { background: onWhite(fill) } : {}),
 		...(border ? { border } : {}),
 		...(radius ? { radius } : {}),
-		...(padding.some(Boolean) ? { padding } : {})
+		...padded,
+		...fragmentFacts(el, style, padded)
 	};
 }
 
-/** How an element draws text: its colour on white, its size and its weight. */
+/** An inline box on several lines: its pieces, and the corners and padding of each when cloned. */
+function fragmentFacts(
+	el: Element,
+	style: CSSStyleDeclaration,
+	padded: Pick<StyleFacts, 'padding'>
+): Pick<StyleFacts, 'fragments'> {
+	const pieces = linePieces(el, style);
+	if (!pieces) return {};
+	const { count, clone } = pieces;
+	const radius: StyleFragments['radius'] = radiusOf(style, pieces.width, pieces.height);
+	const whole = clone ? { ...(radius ? { radius } : {}), ...padded } : {};
+	return { fragments: { count, clone, ...whole } };
+}
+
+/** How an element draws text: its colour on white, its size, weight, tracking and line height. */
 function textFacts(el: Element): StyleFacts {
-	const style = getComputedStyle(el);
-	const weight = Number(style.fontWeight) || 400;
-	return { colour: onWhite(colourParts(style.color)), fontSize: textSize(el), fontWeight: weight };
+	return { colour: onWhite(colourParts(getComputedStyle(el).color)), ...typeFacts(el) };
+}
+
+/** A text of an artboard read for its type alone: how its element sets it, and its line pieces. */
+export function textType(el: Element): StyleFacts {
+	const { fragments } = boxFacts(el);
+	return { ...typeFacts(el), ...(fragments ? { fragments } : {}) };
 }
 
 /** What one element of the approved artboard draws: its box, and its own text; nothing when neither. */
@@ -149,14 +172,21 @@ export const themeTokens = (): Record<string, string> =>
 		})
 	);
 
-/** The colour of every fill a person can see in the part, of at least 16 square pixels, on white. */
+/**
+ * The colour of every fill a person can see in the part, of at least 16 square pixels, on white:
+ * the background colour of a box, and the fill of an svg shape over the area it covers. Read to
+ * find a colour the design paints, never to refuse one it does not.
+ */
 export function fillColours(part: Element): string[] {
 	const seen = new Set<string>();
 	for (const el of part.querySelectorAll('*')) {
 		const edges = shownBox(el);
+		if (!edges) continue;
+		const area = (edges[2] - edges[0]) * (edges[3] - edges[1]);
 		const { background } = boxFacts(el);
-		if (edges && background && (edges[2] - edges[0]) * (edges[3] - edges[1]) >= 16)
-			seen.add(background);
+		const shape = background ? undefined : shapeFill(el);
+		if (background && area >= 16) seen.add(background);
+		if (shape && area * shape.share >= 16) seen.add(onWhite(shape.colour));
 	}
 	return [...seen];
 }
