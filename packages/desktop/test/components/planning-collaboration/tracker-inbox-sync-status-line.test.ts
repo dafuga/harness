@@ -11,6 +11,9 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('TrackerInboxSyncStatusLine shows its design', () => {
-	const { body } = render(TrackerInboxSyncStatusLine, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const first = render(TrackerInboxSyncStatusLine, { props: { syncedText: 'Synced 3 min ago' } });
+	expect(visibleText(first.body)).toBe('Synced 3 min ago');
+
+	const second = render(TrackerInboxSyncStatusLine, { props: { syncedText: 'Synced 12 min ago' } });
+	expect(visibleText(second.body)).toBe('Synced 12 min ago');
 });
