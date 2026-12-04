@@ -2,19 +2,31 @@
 import type { PartIcon, SeenIcon } from './partIcon.types';
 import type { LookSaid } from './partLook.types';
 import type { StyleMiss } from './partStyle.types';
-import { sameColour, styleMisses } from './partStyleChecks';
+import type { Rgb } from './partPicture.types';
+import { styleMisses } from './partStyleChecks';
+import { rgbGap } from './pictureColour';
 import { styleWords } from './partStyleWords';
 
 type Size = NonNullable<PartIcon['size']>;
 
-/** An icon is the design's size within 1px or 8 percent, whichever is more. */
+/**
+ * How far an icon's colour may lie from the design's (CIE76) and still be the same to a person:
+ * an icon is a thin line, so two dark inks or two greys of one theme read alike. Measured on
+ * kept builds: icons a person saw in the wrong colour lay 27 to 57 apart (green built in the text
+ * colour, grey built in the link colour), icons of parts that passed 4 to 18.
+ */
+export const iconColourReach = 20;
+
+/** An icon is the design's size within 3px or 20 percent, as any small box is judged. */
 const near = (wanted: number, drawn: number) =>
-	Math.abs(wanted - drawn) <= Math.max(1, wanted * 0.08);
+	Math.abs(wanted - drawn) <= Math.max(3, wanted * 0.2);
+const rgb = (colour: string) => (colour.match(/\d+/g) ?? []).map(Number) as Rgb;
 const sized = ({ width, height }: Size) => `at ${width}x${height}px`;
 
 /** A built icon in another colour than the design draws it in. */
 function colourMiss({ colour }: PartIcon, built: SeenIcon): StyleMiss[] {
-	if (!colour || !built.colour || sameColour(colour, built.colour)) return [];
+	if (!colour || !built.colour) return [];
+	if (rgbGap(rgb(colour), rgb(built.colour)) <= iconColourReach) return [];
 	return [[`drawn in ${colour}`, `drawn in ${built.colour}`]];
 }
 
@@ -39,8 +51,8 @@ function tileMiss({ tile }: PartIcon, built: SeenIcon): StyleMiss[] {
 }
 
 /**
- * Pure: how a built icon is painted against its design icon: its colour (each channel within 6
- * of 255), its size and its tile. Only what the contract names is judged: one written before
+ * Pure: how a built icon is painted against its design icon: its colour (plainly another, not a
+ * shade a person cannot tell on a thin line), its size and its tile, a painted box like any. Only what the contract names is judged: one written before
  * icons had these facts fails no part on them. Nothing when the two agree.
  */
 export function iconPaintSaid(icon: PartIcon, built: SeenIcon): LookSaid {

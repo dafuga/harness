@@ -158,7 +158,7 @@ describe('what a worker is told of an icon', () => {
 	test('the rule no longer allows any box, and says what each fact asks for', () => {
 		expect(told('Step row')).not.toContain('in any box');
 		expect(told('Step row')).toContain(
-			'An icon listed with a size is drawn at that size (within 1px or 8 percent)'
+			'An icon listed with a size is drawn at that size (within 3px or 20 percent)'
 		);
 		expect(told('Step row')).toContain('currentColor');
 		expect(told('Menu link row')).toContain('An icon listed on a tile sits alone in a box');

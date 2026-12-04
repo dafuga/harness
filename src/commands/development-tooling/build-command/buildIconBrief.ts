@@ -64,4 +64,4 @@ export function iconLines(icons: PartIcon[], colours: ColourToken[] = []): strin
 
 /** What a worker is told of icons a contract names with their size, colour and tile. */
 export const paintedIconRule =
-	'Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 1px or 8 percent). An icon listed with a colour is drawn in that colour: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box.';
+	'Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box.';

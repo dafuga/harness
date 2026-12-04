@@ -27,9 +27,13 @@ describe('a built icon against the colour, size and tile of its design', () => {
 		['e13', 'look', `the icon (e13) ${expected}, as the design has it`, said]
 	];
 
-	test('the same colour, size and tile pass, a pixel of size apart too', () => {
+	test('the same colour, size and tile pass, and so does what a person cannot tell apart', () => {
 		expect(judged([built()])).toEqual([]);
-		expect(judged([built({ size: side(17) })])).toEqual([]);
+		// Parts that pass today: an icon 2 to 4px off its size, and two dark inks of one theme.
+		for (const px of [16, 21]) expect(judged([built({ size: side(px) })])).toEqual([]);
+		const slate = { ...menu, icons: [{ ...wanted, colour: 'rgb(51,65,79)' }] };
+		for (const colour of ['rgb(59,70,80)', 'rgb(13,26,38)'])
+			expect(judged([built({ colour })], slate)).toEqual([]);
 	});
 
 	test('an icon in the colour of the text beside it cannot pass', () => {
