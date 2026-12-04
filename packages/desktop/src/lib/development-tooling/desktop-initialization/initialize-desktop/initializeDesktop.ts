@@ -7,7 +7,7 @@ import { ProjectionCacheService } from '../projection-cache-service/ProjectionCa
 import { startTrackerRealtime } from '../tracker-realtime/startTrackerRealtime';
 import { createTrackerOverviewPublisher } from '../tracker-overview-publisher/createTrackerOverviewPublisher';
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme, protocol } from 'electron';
-import { Notification, safeStorage, shell } from 'electron';
+import { safeStorage, shell } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import { resolve } from 'node:path';
 import type { LocalBootstrap } from '../../../../../../remote/src/index';

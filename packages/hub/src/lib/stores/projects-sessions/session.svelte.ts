@@ -25,9 +25,10 @@ class SessionState {
 	}
 	private setStatus(status: AuthStatus | null) {
 		const previous = this.identity?.id;
-		if (previous && previous !== status?.actor?.id) homeSnapshotCache.clear(previous);
-		if (previous !== status?.actor?.id || this.status?.deviceApproval !== status?.deviceApproval)
-			this.deviceApproval.reset();
+		const next = status?.actor?.id;
+		const approvalChanged = this.status?.deviceApproval !== status?.deviceApproval;
+		if (previous && previous !== next) homeSnapshotCache.clear(previous);
+		if (previous !== next || approvalChanged) this.deviceApproval.reset();
 		this.status = status;
 	}
 	checkDevice() {
