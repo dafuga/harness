@@ -9,6 +9,10 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerHostTarget } from './trackerHostLaunch.types';
 import { floorReasons, projectOf } from '../../../utils/agents-providers/classifyTrackerTask';
+import {
+	coordinatorRetiredReason,
+	isCoordinatorTask
+} from '../../../utils/agents-providers/trackerTaskType';
 import { mockModePlanningRule } from '../../../utils/agents-providers/mockModePlanningRule';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 import { trackerAskOptionsRule } from './trackerAskOptionsRule';
@@ -34,8 +38,7 @@ const launchRules = [
 	'',
 	'## Keep context small',
 	`Target <=${trackerContextLimit.toLocaleString('en-US')} active context tokens (120,000 hard stop for non-interactive Gemini). Start from this brief; use \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
-	'Use grep/tail/head instead of cat; read files in small ranges; never paste full logs, diffs, or pane dumps (aim <8,000 chars per tool result).',
-	'Coordinators: read `.codex/skills/harness-coordinator/SKILL.md` (not the full UI `SKILL.md`), delegate reading/builds/tests to module jobs, keep state in concise tracker notes rather than chat, stay on Neon medium for coordination, and use Hydrogen/low effort for mechanical steps where quality holds.'
+	'Use grep/tail/head instead of cat; read files in small ranges; never paste full logs, diffs, or pane dumps (aim <8,000 chars per tool result).'
 ].join('\n');
 
 export function formatTrackerHostBrief(
@@ -113,7 +116,10 @@ function trackerBriefParent(
 	if (!item.parent || run.launch_source === 'due') return undefined;
 	try {
 		const parent = new TrackerItemReadRepository(store.database).resolve(item.parent);
-		return `## Parent\n\n${parent.kind} ${parent.id}: ${sanitizeTrackerText(parent.title ?? '')}\n${sanitizeTrackerText(parent.notes ?? '').slice(0, 1200)}\nRead the full parent with \`tracker show ${parent.id}\`.`;
+		const ownerNote = isCoordinatorTask(parent)
+			? `\nOwner item: ${parent.id} (${coordinatorRetiredReason}). Report progress and blockers on the owner item; do not wait on a coordinator session.`
+			: '';
+		return `## Parent\n\n${parent.kind} ${parent.id}: ${sanitizeTrackerText(parent.title ?? '')}\n${sanitizeTrackerText(parent.notes ?? '').slice(0, 1200)}${ownerNote}\nRead the full parent with \`tracker show ${parent.id}\`.`;
 	} catch (error) {
 		if (error instanceof TrackerItemReadError)
 			return `Parent reference: ${item.parent} (unresolved).`;

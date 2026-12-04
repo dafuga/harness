@@ -33,13 +33,12 @@ Daniel: "for design tasks, I think we should stick with Fable."
 | Coordinator | Claude Haiku 5.5 (\`claude-haiku-5-5\`), low |
 `;
 const parsed = {
-	coordinator: 'claude-opus-5-5:high',
 	design: 'claude-fable-5-2:high',
 	deployBuildflexity: 'opus:high',
 	deploy: 'sonnet:high'
 };
 const cheaper = rules.replace(
-	'Claude Opus 5.5 (`claude-opus-5-5`), high',
+	'Claude Fable 5.2 (`claude-fable-5-2`), high',
 	'Claude Sonnet 5.5 (`claude-sonnet-5-5`), high'
 );
 const start = Date.parse('2026-11-28T20:00:00Z');
@@ -56,10 +55,12 @@ test('the top-level Neon directive preserves the named task rows and falls back 
 		effort: 'low'
 	});
 	expect(pickTrackerModel(ordinary, { taskTable }).rung.cli).toBe('codex');
-	expect(pickTrackerModel({ title: 'Coordinate the release' }, options).rung.cli).toBe('claude');
+	expect(pickTrackerModel({ title: 'Design mockups for the Hub' }, options).rung.cli).toBe(
+		'claude'
+	);
 });
 
-test('reads only the coordinator, design and deploy rows of the Task-type rules table', () => {
+test('reads only the design and deploy rows of the Task-type rules table (ignoring retired coordinator)', () => {
 	expect(parseTrackerModelStatus(rules)).toEqual(parsed);
 	expect(parseTrackerModelStatus('# Notes\n| Design | Claude Fable 5.2 high |')).toEqual({});
 	expect(
@@ -68,12 +69,12 @@ test('reads only the coordinator, design and deploy rows of the Task-type rules 
 });
 
 test('the table sets the fixed routes, and Codex rows wait for the preference to end', () => {
-	const item = { title: 'Coordinate the synthetic push' };
-	const taskTable = { coordinator: 'gpt-6.2-sol:high' };
+	const item = { title: 'Design mockups for the Hub' };
+	const taskTable = { design: 'gpt-6.2-sol:high' };
 	const now = start;
 	expect(pickTrackerModel(item, { now, taskTable }).rung.model).toBe('gpt-6.2-sol');
 	const preferred = { now, taskTable, claudePreferredUntil: '2026-11-29T21:00:00Z' };
-	expect(pickTrackerModel(item, preferred).rung.model).toBe('claude-opus-5-5');
+	expect(pickTrackerModel(item, preferred).rung.model).toBe('claude-fable-5-2');
 });
 
 test('the hub rereads the file, and keeps the last good table when it cannot', () =>
@@ -82,11 +83,11 @@ test('the hub rereads the file, and keeps the last good table when it cannot', (
 		host.clock.now = start;
 		const file = join(root, 'model-status.md');
 		const model = async () => {
-			host.queue('coordinate1', { title: 'Coordinate the synthetic push' });
-			return (await host.api('GET', '/items/coordinate1/pick')).body.model as string;
+			host.queue('design1', { title: 'Design mockups for the synthetic view' });
+			return (await host.api('GET', '/items/design1/pick')).body.model as string;
 		};
 		try {
-			expect(await model()).toBe('claude-opus-5-5');
+			expect(await model()).toBe('claude-fable-5-2');
 			writeFileSync(file, cheaper);
 			expect(await model()).toBe('claude-sonnet-5-5');
 			writeFileSync(file, 'the table is gone');
@@ -106,7 +107,7 @@ test("the hub's table reaches another computer over its hub link", () =>
 		const file = join(root, 'model-status.md');
 		writeFileSync(file, rules);
 		const databases = [new DatabaseSync(':memory:'), new DatabaseSync(':memory:')];
-		let clock = start;
+		let clock = Date.now();
 		const hub = new TrackerNativeRuntimeService(databases[0], {
 			node: quotaNode,
 			role: 'hub',
@@ -143,7 +144,7 @@ test("the hub's table reaches another computer over its hub link", () =>
 			await received(parsed);
 			clock += 1000;
 			writeFileSync(file, cheaper);
-			await received({ ...parsed, coordinator: 'claude-sonnet-5-5:high' });
+			await received({ ...parsed, design: 'claude-sonnet-5-5:high' });
 		} finally {
 			lifetime.abort();
 			await links;

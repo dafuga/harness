@@ -10,7 +10,11 @@ import { pickTrackerModelFromRuns } from '../../../utils/agents-providers/pickTr
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import { retryTrackerModel } from '../../../utils/agents-providers/retryTrackerModel';
 import { redirectTrackerRung } from '../../../utils/agents-providers/redirectTrackerRung';
-import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
+import {
+	coordinatorRetiredReason,
+	isCoordinatorTask,
+	trackerTaskType
+} from '../../../utils/agents-providers/trackerTaskType';
 import type {
 	TrackerDispatchItem,
 	TrackerRetryAttempt
@@ -67,6 +71,7 @@ export function trackerHostModelPolicy(
 		maxRunMinutes,
 		taskType: (item: TrackerDispatchItem) => trackerTaskType(item),
 		pickModel(item: TrackerDispatchItem, target?: string) {
+			if (isCoordinatorTask(item)) return { error: coordinatorRetiredReason };
 			try {
 				return pickTrackerModelFromRuns(
 					item,
