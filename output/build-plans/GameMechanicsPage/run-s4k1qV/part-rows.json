@@ -1,0 +1,10463 @@
+{
+	"parts": [
+		{
+			"part": "GameMechanicsPage",
+			"rows": [
+				{
+					"id": "e52",
+					"box": {
+						"x": 252,
+						"y": 14,
+						"width": 100,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "← Back to project",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e52",
+					"box": {
+						"x": 252,
+						"y": 14,
+						"width": 100,
+						"height": 17
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "← Back to project",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e53",
+					"box": {
+						"x": 252,
+						"y": 32,
+						"width": 1156,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Game Views",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e57",
+					"box": {
+						"x": 269,
+						"y": 107,
+						"width": 360,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "View",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 269,
+						"y": 129,
+						"width": 360,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "The courtyard",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 360,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 1228,
+						"y": 129,
+						"width": 113,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "New view",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 112,
+							"height": 38,
+							"background": "rgb(243,195,59)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 1228,
+						"y": 129,
+						"width": 113,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "New view",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 112,
+							"height": 38
+						},
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1353,
+						"y": 129,
+						"width": 38,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "View settings",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 38,
+							"height": 38
+						},
+						"style": {
+							"width": 38,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8
+						}
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 257,
+						"y": 203,
+						"width": 79,
+						"height": 31
+					},
+					"kind": "text",
+					"value": "Preview",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 257,
+						"y": 203,
+						"width": 79,
+						"height": 31
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Preview",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 339,
+						"y": 203,
+						"width": 108,
+						"height": 31
+					},
+					"kind": "text",
+					"value": "Checkpoints",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 339,
+						"y": 203,
+						"width": 108,
+						"height": 31
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Checkpoints",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e73",
+					"box": {
+						"x": 450,
+						"y": 203,
+						"width": 97,
+						"height": 31
+					},
+					"kind": "text",
+					"value": "Mechanics",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 96,
+							"height": 30,
+							"background": "rgb(228,232,237)",
+							"radius": 7,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e73",
+					"box": {
+						"x": 450,
+						"y": 203,
+						"width": 97,
+						"height": 31
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Mechanics",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 96,
+							"height": 30
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 252,
+						"y": 254,
+						"width": 501,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Mechanics",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 252,
+						"y": 282,
+						"width": 501,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Rules the game follows in every view. Editing them never changes the checkpoints.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e79",
+					"box": {
+						"x": 1266,
+						"y": 254,
+						"width": 142,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Add mechanic",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 142,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e79",
+					"box": {
+						"x": 1266,
+						"y": 254,
+						"width": 142,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add mechanic",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 142,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 273,
+						"y": 336,
+						"width": 996,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Title",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Movement and collision",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 460,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Movement and collision",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 460,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 741,
+						"y": 367,
+						"width": 72,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "movement",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 72,
+							"height": 21,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								3,
+								8,
+								3,
+								8
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 1284,
+						"y": 359,
+						"width": 103,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Remove",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 102,
+							"height": 38,
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 1284,
+						"y": 359,
+						"width": 103,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Remove",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 102,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 273,
+						"y": 413,
+						"width": 1114,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Description",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "text",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 1114,
+							"height": 60,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 1114,
+							"height": 60
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 273,
+						"y": 512,
+						"width": 549,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Inputs",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 273,
+						"y": 535,
+						"width": 86,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "x, y, choice",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 838,
+						"y": 512,
+						"width": 549,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Events",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 838,
+						"y": 535,
+						"width": 180,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "key-collected, door-opened",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 180,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e6",
+					"box": {
+						"x": 48,
+						"y": 24,
+						"width": 95,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Harness Hub",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 67,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 67,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Home",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 12,
+						"y": 103,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 12,
+						"y": 103,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Tasks",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 12,
+						"y": 139,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 12,
+						"y": 139,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Reminders",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 12,
+						"y": 175,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 12,
+						"y": 175,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Agents",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 12,
+						"y": 211,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 12,
+						"y": 211,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Projects",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e34",
+					"box": {
+						"x": 12,
+						"y": 247,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Scheduled",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e34",
+					"box": {
+						"x": 12,
+						"y": 247,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Scheduled",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e39",
+					"box": {
+						"x": 12,
+						"y": 283,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Plans",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e39",
+					"box": {
+						"x": 12,
+						"y": 283,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Plans",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 12,
+						"y": 628,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Settings",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 12,
+						"y": 628,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Settings",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Sidebar",
+					"slot": "page-content"
+				}
+			],
+			"icons": [
+				{
+					"id": "e60",
+					"box": {
+						"x": 600,
+						"y": 140,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						27,
+						9,
+						36,
+						18,
+						45,
+						27,
+						55,
+						36,
+						64,
+						45,
+						73,
+						55,
+						73,
+						64,
+						64,
+						73,
+						55,
+						82,
+						45,
+						91,
+						36,
+						100,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 6.5 8 10.5 12 6.5\"/></svg>",
+					"by": "The courtyard"
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 1243,
+						"y": 141,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						45,
+						0,
+						45,
+						10,
+						45,
+						20,
+						45,
+						30,
+						45,
+						40,
+						45,
+						50,
+						45,
+						60,
+						45,
+						70,
+						45,
+						80,
+						45,
+						90,
+						45,
+						100,
+						5,
+						50,
+						15,
+						50,
+						25,
+						50,
+						35,
+						50,
+						45,
+						50,
+						55,
+						50,
+						65,
+						50,
+						75,
+						50,
+						85,
+						50,
+						95,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>",
+					"by": "New view New view"
+				},
+				{
+					"id": "e67",
+					"box": {
+						"x": 1364,
+						"y": 140,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						71,
+						53,
+						68,
+						63,
+						61,
+						70,
+						52,
+						72,
+						43,
+						70,
+						35,
+						63,
+						33,
+						53,
+						35,
+						44,
+						43,
+						37,
+						52,
+						35,
+						61,
+						37,
+						68,
+						44,
+						71,
+						53,
+						52,
+						0,
+						52,
+						9,
+						52,
+						91,
+						52,
+						100,
+						0,
+						53,
+						9,
+						53,
+						91,
+						53,
+						100,
+						53,
+						15,
+						17,
+						21,
+						23,
+						83,
+						84,
+						89,
+						90,
+						17,
+						88,
+						23,
+						82,
+						85,
+						21,
+						91,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"2.2\"/><path d=\"M8 1.8v1.9M8 12.3v1.9M1.8 8h1.9M12.3 8h1.9M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M3.5 12.5l1.3-1.3M11.2 4.8l1.3-1.3\"/></svg>",
+					"by": "View The courtyard New view New view"
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 1281,
+						"y": 266,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						45,
+						0,
+						45,
+						10,
+						45,
+						20,
+						45,
+						30,
+						45,
+						40,
+						45,
+						50,
+						45,
+						60,
+						45,
+						70,
+						45,
+						80,
+						45,
+						90,
+						45,
+						100,
+						5,
+						50,
+						15,
+						50,
+						25,
+						50,
+						35,
+						50,
+						45,
+						50,
+						55,
+						50,
+						65,
+						50,
+						75,
+						50,
+						85,
+						50,
+						95,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>",
+					"by": "Add mechanic Add mechanic"
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 1299,
+						"y": 371,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						0,
+						15,
+						10,
+						15,
+						20,
+						15,
+						30,
+						15,
+						40,
+						15,
+						50,
+						15,
+						60,
+						15,
+						70,
+						15,
+						80,
+						15,
+						90,
+						15,
+						100,
+						15,
+						35,
+						6,
+						39,
+						0,
+						49,
+						0,
+						59,
+						0,
+						65,
+						4,
+						65,
+						14,
+						16,
+						23,
+						17,
+						33,
+						18,
+						43,
+						19,
+						53,
+						19,
+						63,
+						20,
+						73,
+						21,
+						83,
+						22,
+						93,
+						25,
+						100,
+						35,
+						100,
+						45,
+						100,
+						55,
+						100,
+						65,
+						100,
+						75,
+						100,
+						79,
+						94,
+						80,
+						84,
+						81,
+						74,
+						81,
+						64,
+						82,
+						55,
+						83,
+						45,
+						84,
+						35,
+						85,
+						25,
+						85,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5\"/></svg>",
+					"by": "Remove Remove"
+				},
+				{
+					"id": "e4",
+					"box": {
+						"x": 22,
+						"y": 26,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						59,
+						96,
+						69,
+						91,
+						78,
+						84,
+						86,
+						76,
+						93,
+						67,
+						97,
+						57,
+						100,
+						48,
+						100,
+						38,
+						99,
+						29,
+						95,
+						20,
+						90,
+						12,
+						82,
+						6,
+						74,
+						2,
+						64,
+						0,
+						55,
+						0,
+						45,
+						2,
+						36,
+						6,
+						26,
+						12,
+						18,
+						20,
+						10,
+						29,
+						5,
+						38,
+						1,
+						48,
+						0,
+						57,
+						0,
+						67,
+						3,
+						76,
+						7,
+						84,
+						14,
+						91,
+						22,
+						96,
+						31,
+						99,
+						41,
+						100,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5\"/></svg>",
+					"by": "Harness Hub"
+				},
+				{
+					"id": "e11",
+					"box": {
+						"x": 22,
+						"y": 76,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						39,
+						7,
+						34,
+						15,
+						28,
+						22,
+						22,
+						29,
+						17,
+						36,
+						11,
+						44,
+						6,
+						51,
+						2,
+						58,
+						7,
+						66,
+						13,
+						73,
+						18,
+						80,
+						24,
+						88,
+						30,
+						95,
+						35,
+						100,
+						42,
+						100,
+						51,
+						100,
+						60,
+						100,
+						69,
+						100,
+						78,
+						100,
+						88,
+						99,
+						97,
+						90,
+						98,
+						81,
+						98,
+						72,
+						98,
+						64,
+						97,
+						64,
+						88,
+						64,
+						79,
+						64,
+						70,
+						58,
+						66,
+						49,
+						66,
+						40,
+						66,
+						36,
+						72,
+						36,
+						82,
+						36,
+						91,
+						35,
+						98,
+						25,
+						98,
+						16,
+						98,
+						7,
+						98,
+						0,
+						94,
+						0,
+						85,
+						0,
+						76,
+						0,
+						67,
+						0,
+						57,
+						0,
+						48,
+						0,
+						39
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 7 8 2.8 13.5 7v6a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z\"/></svg>",
+					"by": "Home Home"
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 22,
+						"y": 112,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						6,
+						5,
+						16,
+						5,
+						25,
+						6,
+						27,
+						15,
+						27,
+						24,
+						27,
+						34,
+						27,
+						43,
+						27,
+						52,
+						27,
+						61,
+						27,
+						70,
+						27,
+						80,
+						27,
+						89,
+						21,
+						95,
+						12,
+						95,
+						2,
+						94,
+						0,
+						85,
+						0,
+						76,
+						0,
+						66,
+						0,
+						57,
+						0,
+						48,
+						0,
+						39,
+						0,
+						30,
+						0,
+						20,
+						0,
+						11,
+						6,
+						5,
+						43,
+						5,
+						52,
+						5,
+						61,
+						6,
+						64,
+						15,
+						64,
+						25,
+						64,
+						34,
+						64,
+						43,
+						64,
+						52,
+						57,
+						59,
+						48,
+						59,
+						39,
+						58,
+						36,
+						48,
+						36,
+						39,
+						36,
+						30,
+						36,
+						21,
+						36,
+						11,
+						43,
+						5,
+						79,
+						5,
+						88,
+						5,
+						98,
+						6,
+						100,
+						15,
+						100,
+						24,
+						100,
+						34,
+						100,
+						43,
+						100,
+						52,
+						100,
+						61,
+						100,
+						71,
+						94,
+						77,
+						84,
+						77,
+						75,
+						76,
+						73,
+						67,
+						73,
+						57,
+						73,
+						48,
+						73,
+						39,
+						73,
+						30,
+						73,
+						20,
+						73,
+						11,
+						79,
+						5
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3\" width=\"3\" height=\"10\" rx=\".7\"/><rect x=\"6.5\" y=\"3\" width=\"3\" height=\"6\" rx=\".7\"/><rect x=\"10.5\" y=\"3\" width=\"3\" height=\"8\" rx=\".7\"/></svg>",
+					"by": "Tasks Tasks"
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 22,
+						"y": 148,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						16,
+						63,
+						16,
+						54,
+						16,
+						46,
+						16,
+						38,
+						16,
+						29,
+						19,
+						21,
+						23,
+						14,
+						28,
+						8,
+						36,
+						3,
+						44,
+						0,
+						52,
+						0,
+						60,
+						2,
+						68,
+						5,
+						74,
+						11,
+						79,
+						17,
+						82,
+						25,
+						83,
+						34,
+						83,
+						42,
+						83,
+						50,
+						83,
+						59,
+						86,
+						67,
+						90,
+						74,
+						85,
+						75,
+						77,
+						75,
+						69,
+						75,
+						60,
+						75,
+						52,
+						75,
+						43,
+						75,
+						35,
+						75,
+						26,
+						75,
+						18,
+						75,
+						10,
+						75,
+						11,
+						70,
+						16,
+						63,
+						37,
+						88,
+						40,
+						95,
+						46,
+						100,
+						54,
+						100,
+						60,
+						95,
+						62,
+						88
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 10.5V7a4 4 0 0 1 8 0v3.5l1 1.5H3z\"/><path d=\"M6.5 13.5a1.5 1.5 0 0 0 3 0\"/></svg>",
+					"by": "Reminders Reminders"
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 22,
+						"y": 184,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						22,
+						15,
+						33,
+						15,
+						45,
+						15,
+						56,
+						15,
+						67,
+						15,
+						78,
+						15,
+						90,
+						18,
+						98,
+						28,
+						100,
+						40,
+						100,
+						51,
+						100,
+						62,
+						100,
+						73,
+						98,
+						85,
+						89,
+						95,
+						78,
+						98,
+						67,
+						98,
+						55,
+						98,
+						44,
+						98,
+						33,
+						98,
+						22,
+						98,
+						10,
+						94,
+						2,
+						84,
+						0,
+						73,
+						0,
+						61,
+						0,
+						50,
+						0,
+						39,
+						2,
+						27,
+						11,
+						18,
+						22,
+						15,
+						50,
+						15,
+						50,
+						2,
+						70,
+						57
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"3.5\" y=\"5\" width=\"9\" height=\"7.5\" rx=\"2\"/><path d=\"M8 5V2.8M6.2 8.8h.01M9.8 8.8h.01\"/></svg>",
+					"by": "Agents Agents"
+				},
+				{
+					"id": "e31",
+					"box": {
+						"x": 22,
+						"y": 220,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						16,
+						4,
+						8,
+						13,
+						7,
+						22,
+						7,
+						32,
+						7,
+						39,
+						12,
+						45,
+						19,
+						53,
+						20,
+						62,
+						20,
+						72,
+						20,
+						81,
+						20,
+						90,
+						20,
+						98,
+						24,
+						100,
+						33,
+						100,
+						42,
+						100,
+						51,
+						100,
+						60,
+						100,
+						70,
+						100,
+						79,
+						99,
+						88,
+						92,
+						93,
+						83,
+						93,
+						74,
+						93,
+						65,
+						93,
+						55,
+						93,
+						46,
+						93,
+						37,
+						93,
+						28,
+						93,
+						19,
+						93,
+						9,
+						93,
+						2,
+						89,
+						0,
+						80,
+						0,
+						71,
+						0,
+						62,
+						0,
+						53,
+						0,
+						43,
+						0,
+						34,
+						0,
+						25,
+						0,
+						16
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 4.5a1 1 0 0 1 1-1h2.7l1.4 1.5h4.9a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Projects Projects"
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 22,
+						"y": 256,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						9,
+						23,
+						9,
+						32,
+						9,
+						41,
+						9,
+						50,
+						9,
+						60,
+						9,
+						69,
+						9,
+						78,
+						9,
+						87,
+						9,
+						96,
+						14,
+						100,
+						23,
+						100,
+						32,
+						100,
+						41,
+						100,
+						50,
+						100,
+						60,
+						100,
+						69,
+						100,
+						78,
+						100,
+						87,
+						96,
+						96,
+						86,
+						100,
+						77,
+						100,
+						68,
+						100,
+						59,
+						100,
+						50,
+						100,
+						40,
+						100,
+						31,
+						100,
+						22,
+						100,
+						13,
+						100,
+						4,
+						96,
+						0,
+						86,
+						0,
+						77,
+						0,
+						68,
+						0,
+						59,
+						0,
+						49,
+						0,
+						40,
+						0,
+						31,
+						0,
+						22,
+						4,
+						13,
+						14,
+						9,
+						0,
+						36,
+						9,
+						36,
+						18,
+						36,
+						27,
+						36,
+						36,
+						36,
+						45,
+						36,
+						55,
+						36,
+						64,
+						36,
+						73,
+						36,
+						82,
+						36,
+						91,
+						36,
+						100,
+						36,
+						27,
+						5,
+						27,
+						14,
+						73,
+						0,
+						73,
+						9,
+						73,
+						18
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><path d=\"M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5\"/></svg>",
+					"by": "Scheduled Scheduled"
+				},
+				{
+					"id": "e40",
+					"box": {
+						"x": 22,
+						"y": 292,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						0,
+						23,
+						0,
+						32,
+						0,
+						41,
+						0,
+						50,
+						0,
+						59,
+						0,
+						65,
+						6,
+						72,
+						13,
+						78,
+						19,
+						85,
+						25,
+						86,
+						34,
+						86,
+						43,
+						86,
+						52,
+						86,
+						61,
+						86,
+						70,
+						86,
+						79,
+						86,
+						88,
+						86,
+						97,
+						78,
+						100,
+						69,
+						100,
+						60,
+						100,
+						51,
+						100,
+						42,
+						100,
+						33,
+						100,
+						24,
+						100,
+						15,
+						99,
+						14,
+						90,
+						14,
+						81,
+						14,
+						72,
+						14,
+						63,
+						14,
+						54,
+						14,
+						45,
+						14,
+						36,
+						14,
+						27,
+						14,
+						18,
+						14,
+						9,
+						14,
+						0,
+						36,
+						55,
+						45,
+						55,
+						55,
+						55,
+						64,
+						55,
+						45,
+						77,
+						55,
+						77,
+						64,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z\"/><path d=\"M6.5 8.5h3M6.5 11h3\"/></svg>",
+					"by": "Plans Plans"
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 22,
+						"y": 637,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						23,
+						9,
+						23,
+						18,
+						23,
+						26,
+						23,
+						35,
+						23,
+						44,
+						23,
+						53,
+						23,
+						98,
+						23,
+						6,
+						77,
+						56,
+						77,
+						65,
+						77,
+						74,
+						77,
+						82,
+						77,
+						91,
+						77,
+						100,
+						77,
+						91,
+						23,
+						88,
+						32,
+						80,
+						39,
+						70,
+						41,
+						61,
+						37,
+						55,
+						28,
+						55,
+						18,
+						61,
+						9,
+						70,
+						5,
+						80,
+						6,
+						88,
+						13,
+						91,
+						23,
+						55,
+						77,
+						52,
+						87,
+						44,
+						94,
+						34,
+						95,
+						25,
+						91,
+						19,
+						82,
+						19,
+						72,
+						25,
+						63,
+						34,
+						59,
+						44,
+						61,
+						52,
+						68,
+						55,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 5h6M12.5 5h1M2.5 11h1.5M8.5 11h5\"/><circle cx=\"10.5\" cy=\"5\" r=\"2\"/><circle cx=\"6.5\" cy=\"11\" r=\"2\"/></svg>",
+					"by": "Settings Settings"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e55",
+					"box": {
+						"x": 252,
+						"y": 92,
+						"width": 1156,
+						"height": 91
+					},
+					"rows": [
+						"e57",
+						"e59",
+						"e63",
+						"e66"
+					]
+				},
+				{
+					"id": "e70",
+					"box": {
+						"x": 252,
+						"y": 198,
+						"width": 300,
+						"height": 41
+					},
+					"rows": [
+						"e71",
+						"e72",
+						"e73"
+					]
+				},
+				{
+					"id": "e82",
+					"box": {
+						"x": 252,
+						"y": 317,
+						"width": 1156,
+						"height": 264
+					},
+					"rows": [
+						"e85",
+						"e87",
+						"e88",
+						"e89",
+						"e93",
+						"e94",
+						"e97",
+						"e99",
+						"e101",
+						"e103"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"design": "--hx-color-primary-line",
+					"nearest": {
+						"token": "--hx-color-primary-light",
+						"colour": "rgb(186,153,54)"
+					}
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				}
+			],
+			"region": {
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 680
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1120,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "← Back to project",
+						"box": {
+							"x": 38,
+							"y": 21,
+							"width": 116,
+							"height": 17
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Game Views",
+						"box": {
+							"x": 16,
+							"y": 54,
+							"width": 127,
+							"height": 26
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "View",
+						"box": {
+							"x": 33,
+							"y": 127,
+							"width": 31,
+							"height": 16
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "The courtyard",
+						"box": {
+							"x": 46,
+							"y": 163,
+							"width": 96,
+							"height": 18
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Preview",
+						"box": {
+							"x": 63,
+							"y": 227,
+							"width": 52,
+							"height": 17
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Checkpoints",
+						"box": {
+							"x": 154,
+							"y": 227,
+							"width": 82,
+							"height": 17
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Mechanics",
+						"box": {
+							"x": 264,
+							"y": 227,
+							"width": 74,
+							"height": 17
+						},
+						"times": 2
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "New view",
+						"box": {
+							"x": 148,
+							"y": 289,
+							"width": 68,
+							"height": 18
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Rules the game follows in every view. Editing them never changes the checkpoints.",
+						"box": {
+							"x": 16,
+							"y": 387,
+							"width": 324,
+							"height": 37
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Add mechanic",
+						"box": {
+							"x": 157,
+							"y": 454,
+							"width": 102,
+							"height": 18
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Title",
+						"box": {
+							"x": 33,
+							"y": 532,
+							"width": 28,
+							"height": 16
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Remove",
+						"box": {
+							"x": 290,
+							"y": 532,
+							"width": 54,
+							"height": 17
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Movement and collision",
+						"box": {
+							"x": 46,
+							"y": 581,
+							"width": 161,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "movement",
+						"box": {
+							"x": 285,
+							"y": 582,
+							"width": 62,
+							"height": 15
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Description",
+						"box": {
+							"x": 33,
+							"y": 627,
+							"width": 73,
+							"height": 16
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Move independently from the view. Collect the key before passing the door.",
+						"box": {
+							"x": 46,
+							"y": 663,
+							"width": 291,
+							"height": 39
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Inputs",
+						"box": {
+							"x": 33,
+							"y": 754,
+							"width": 40,
+							"height": 16
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "x, y, choice",
+						"box": {
+							"x": 46,
+							"y": 790,
+							"width": 101,
+							"height": 16
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Events",
+						"box": {
+							"x": 33,
+							"y": 836,
+							"width": 43,
+							"height": 16
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "key-collected, door-opened",
+						"box": {
+							"x": 46,
+							"y": 872,
+							"width": 219,
+							"height": 16
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Home",
+						"box": {
+							"x": 25,
+							"y": 1088,
+							"width": 34,
+							"height": 15
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Tasks",
+						"box": {
+							"x": 102,
+							"y": 1088,
+							"width": 33,
+							"height": 15
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Reminders",
+						"box": {
+							"x": 164,
+							"y": 1088,
+							"width": 62,
+							"height": 15
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Agents",
+						"box": {
+							"x": 251,
+							"y": 1088,
+							"width": 41,
+							"height": 15
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "More",
+						"box": {
+							"x": 333,
+							"y": 1088,
+							"width": 30,
+							"height": 15
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "button",
+						"value": "← Back to project",
+						"box": {
+							"x": 16,
+							"y": 8,
+							"width": 138,
+							"height": 44
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "control",
+						"role": "combobox",
+						"value": "View",
+						"box": {
+							"x": 33,
+							"y": 151,
+							"width": 324,
+							"height": 44
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "button",
+						"value": "Preview",
+						"box": {
+							"x": 38,
+							"y": 214,
+							"width": 102,
+							"height": 44
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Checkpoints",
+						"box": {
+							"x": 144,
+							"y": 214,
+							"width": 102,
+							"height": 44
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "control",
+						"role": "button",
+						"value": "Mechanics",
+						"box": {
+							"x": 250,
+							"y": 214,
+							"width": 102,
+							"height": 44
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "control",
+						"role": "button",
+						"value": "New view",
+						"box": {
+							"x": 33,
+							"y": 277,
+							"width": 272,
+							"height": 44
+						}
+					},
+					{
+						"id": "p33",
+						"kind": "control",
+						"role": "button",
+						"value": "View settings",
+						"box": {
+							"x": 313,
+							"y": 277,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "control",
+						"role": "button",
+						"value": "Add mechanic",
+						"box": {
+							"x": 16,
+							"y": 441,
+							"width": 358,
+							"height": 44
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "control",
+						"role": "button",
+						"value": "Remove",
+						"box": {
+							"x": 251,
+							"y": 518,
+							"width": 106,
+							"height": 44
+						}
+					},
+					{
+						"id": "p36",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Title",
+						"box": {
+							"x": 33,
+							"y": 568,
+							"width": 234,
+							"height": 44
+						}
+					},
+					{
+						"id": "p37",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Description",
+						"box": {
+							"x": 33,
+							"y": 651,
+							"width": 324,
+							"height": 88
+						}
+					},
+					{
+						"id": "p38",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Inputs",
+						"box": {
+							"x": 33,
+							"y": 777,
+							"width": 324,
+							"height": 44
+						}
+					},
+					{
+						"id": "p39",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Events",
+						"box": {
+							"x": 33,
+							"y": 859,
+							"width": 324,
+							"height": 44
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "control",
+						"role": "button",
+						"value": "Home",
+						"box": {
+							"x": 4,
+							"y": 1058,
+							"width": 76,
+							"height": 52
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "control",
+						"role": "button",
+						"value": "Tasks",
+						"box": {
+							"x": 80,
+							"y": 1058,
+							"width": 77,
+							"height": 52
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "control",
+						"role": "button",
+						"value": "Reminders",
+						"box": {
+							"x": 157,
+							"y": 1058,
+							"width": 76,
+							"height": 52
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "control",
+						"role": "button",
+						"value": "Agents",
+						"box": {
+							"x": 233,
+							"y": 1058,
+							"width": 77,
+							"height": 52
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "control",
+						"role": "button",
+						"value": "More",
+						"box": {
+							"x": 310,
+							"y": 1058,
+							"width": 76,
+							"height": 52
+						}
+					}
+				],
+				"absent": [
+					"e6",
+					"e30",
+					"e34",
+					"e39"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 16,
+							"y": 22,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							100,
+							48,
+							89,
+							48,
+							79,
+							48,
+							68,
+							48,
+							57,
+							48,
+							46,
+							48,
+							36,
+							48,
+							25,
+							48,
+							14,
+							48,
+							3,
+							48,
+							38,
+							8,
+							30,
+							16,
+							23,
+							23,
+							15,
+							31,
+							8,
+							39,
+							0,
+							46,
+							4,
+							54,
+							11,
+							61,
+							19,
+							69,
+							27,
+							77,
+							34,
+							84,
+							42,
+							92
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg>",
+						"by": "← Back to project"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 326,
+							"y": 164,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							0,
+							27,
+							9,
+							36,
+							18,
+							45,
+							27,
+							55,
+							36,
+							64,
+							45,
+							73,
+							55,
+							73,
+							64,
+							64,
+							73,
+							55,
+							82,
+							45,
+							91,
+							36,
+							100,
+							27
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg>",
+						"by": "The courtyard"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 122,
+							"y": 290,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							47,
+							0,
+							47,
+							11,
+							47,
+							22,
+							47,
+							33,
+							47,
+							44,
+							47,
+							56,
+							47,
+							67,
+							47,
+							78,
+							47,
+							89,
+							47,
+							100,
+							0,
+							53,
+							11,
+							53,
+							22,
+							53,
+							33,
+							53,
+							44,
+							53,
+							56,
+							53,
+							67,
+							53,
+							78,
+							53,
+							89,
+							53,
+							100,
+							53
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>",
+						"by": "New view"
+					},
+					{
+						"id": "pi4",
+						"box": {
+							"x": 325,
+							"y": 289,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							64,
+							50,
+							62,
+							57,
+							57,
+							62,
+							50,
+							64,
+							44,
+							62,
+							38,
+							57,
+							37,
+							50,
+							38,
+							43,
+							44,
+							38,
+							50,
+							36,
+							57,
+							38,
+							62,
+							43,
+							64,
+							50,
+							84,
+							64,
+							84,
+							70,
+							89,
+							76,
+							89,
+							82,
+							85,
+							88,
+							78,
+							88,
+							73,
+							85,
+							66,
+							83,
+							61,
+							86,
+							60,
+							93,
+							56,
+							99,
+							49,
+							100,
+							43,
+							97,
+							42,
+							90,
+							38,
+							84,
+							31,
+							83,
+							26,
+							87,
+							19,
+							89,
+							14,
+							86,
+							11,
+							80,
+							14,
+							73,
+							18,
+							68,
+							15,
+							62,
+							9,
+							59,
+							3,
+							57,
+							0,
+							51,
+							2,
+							44,
+							8,
+							41,
+							15,
+							39,
+							17,
+							33,
+							14,
+							27,
+							11,
+							21,
+							13,
+							14,
+							19,
+							11,
+							25,
+							13,
+							31,
+							17,
+							37,
+							16,
+							41,
+							10,
+							43,
+							4,
+							48,
+							0,
+							55,
+							1,
+							59,
+							6,
+							60,
+							13,
+							66,
+							17,
+							72,
+							15,
+							78,
+							11,
+							84,
+							12,
+							89,
+							17,
+							88,
+							24,
+							84,
+							29,
+							83,
+							36,
+							88,
+							40,
+							95,
+							41,
+							100,
+							46,
+							100,
+							53,
+							96,
+							58,
+							89,
+							59,
+							84,
+							64
+						],
+						"by": "New view"
+					},
+					{
+						"id": "pi5",
+						"box": {
+							"x": 131,
+							"y": 454,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							47,
+							0,
+							47,
+							11,
+							47,
+							22,
+							47,
+							33,
+							47,
+							44,
+							47,
+							56,
+							47,
+							67,
+							47,
+							78,
+							47,
+							89,
+							47,
+							100,
+							0,
+							53,
+							11,
+							53,
+							22,
+							53,
+							33,
+							53,
+							44,
+							53,
+							56,
+							53,
+							67,
+							53,
+							78,
+							53,
+							89,
+							53,
+							100,
+							53
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>",
+						"by": "Add mechanic"
+					},
+					{
+						"id": "pi6",
+						"box": {
+							"x": 264,
+							"y": 531,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							3,
+							19,
+							13,
+							19,
+							22,
+							19,
+							31,
+							19,
+							41,
+							19,
+							50,
+							19,
+							59,
+							19,
+							69,
+							19,
+							78,
+							19,
+							87,
+							19,
+							97,
+							19,
+							41,
+							46,
+							41,
+							56,
+							41,
+							65,
+							41,
+							74,
+							66,
+							46,
+							66,
+							55,
+							66,
+							65,
+							66,
+							74,
+							16,
+							21,
+							17,
+							30,
+							17,
+							39,
+							18,
+							49,
+							19,
+							58,
+							20,
+							67,
+							20,
+							77,
+							21,
+							86,
+							22,
+							95,
+							27,
+							100,
+							36,
+							100,
+							45,
+							100,
+							55,
+							100,
+							64,
+							100,
+							73,
+							100,
+							83,
+							100,
+							85,
+							93,
+							86,
+							83,
+							87,
+							74,
+							87,
+							65,
+							88,
+							56,
+							89,
+							46,
+							89,
+							37,
+							90,
+							28,
+							35,
+							18,
+							35,
+							9,
+							35,
+							0,
+							44,
+							0,
+							54,
+							0,
+							63,
+							0,
+							72,
+							0,
+							72,
+							9,
+							72,
+							19
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"/></svg>",
+						"by": "Remove"
+					},
+					{
+						"id": "pi7",
+						"box": {
+							"x": 31,
+							"y": 1063,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							0,
+							43,
+							7,
+							37,
+							14,
+							31,
+							21,
+							25,
+							28,
+							19,
+							35,
+							13,
+							42,
+							6,
+							49,
+							0,
+							56,
+							5,
+							63,
+							11,
+							70,
+							17,
+							77,
+							24,
+							84,
+							30,
+							91,
+							36,
+							98,
+							42,
+							100,
+							51,
+							100,
+							60,
+							100,
+							69,
+							100,
+							79,
+							100,
+							88,
+							100,
+							97,
+							93,
+							100,
+							84,
+							100,
+							74,
+							100,
+							69,
+							96,
+							69,
+							86,
+							69,
+							77,
+							69,
+							68,
+							65,
+							62,
+							56,
+							62,
+							46,
+							62,
+							37,
+							62,
+							31,
+							66,
+							31,
+							75,
+							31,
+							84,
+							31,
+							94,
+							28,
+							100,
+							18,
+							100,
+							9,
+							100,
+							0,
+							99,
+							0,
+							90,
+							0,
+							81,
+							0,
+							71,
+							0,
+							62,
+							0,
+							53,
+							0,
+							43
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M4 11l8-7 8 7v9h-5v-6H9v6H4z\"/></svg>",
+						"by": "Home"
+					},
+					{
+						"id": "pi8",
+						"box": {
+							"x": 108,
+							"y": 1063,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							6,
+							0,
+							16,
+							0,
+							24,
+							4,
+							25,
+							13,
+							25,
+							23,
+							25,
+							32,
+							25,
+							41,
+							25,
+							51,
+							25,
+							60,
+							25,
+							70,
+							25,
+							79,
+							25,
+							88,
+							23,
+							98,
+							14,
+							100,
+							5,
+							100,
+							0,
+							92,
+							0,
+							82,
+							0,
+							73,
+							0,
+							63,
+							0,
+							54,
+							0,
+							44,
+							0,
+							35,
+							0,
+							26,
+							0,
+							16,
+							0,
+							7,
+							6,
+							0,
+							44,
+							0,
+							53,
+							0,
+							62,
+							4,
+							62,
+							14,
+							62,
+							23,
+							62,
+							33,
+							62,
+							43,
+							62,
+							52,
+							62,
+							62,
+							56,
+							69,
+							47,
+							69,
+							38,
+							65,
+							38,
+							55,
+							38,
+							45,
+							38,
+							36,
+							38,
+							26,
+							38,
+							17,
+							38,
+							7,
+							44,
+							0,
+							81,
+							0,
+							91,
+							0,
+							99,
+							4,
+							100,
+							13,
+							100,
+							23,
+							100,
+							32,
+							98,
+							42,
+							89,
+							44,
+							80,
+							44,
+							75,
+							35,
+							75,
+							26,
+							75,
+							16,
+							75,
+							7,
+							81,
+							0
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/><rect x=\"10\" y=\"4\" width=\"4\" height=\"11\" rx=\"1\"/><rect x=\"16\" y=\"4\" width=\"4\" height=\"7\" rx=\"1\"/></svg>",
+						"by": "Tasks"
+					},
+					{
+						"id": "pi9",
+						"box": {
+							"x": 184,
+							"y": 1063,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							14,
+							65,
+							14,
+							56,
+							14,
+							47,
+							14,
+							38,
+							15,
+							30,
+							17,
+							21,
+							22,
+							14,
+							28,
+							7,
+							35,
+							3,
+							44,
+							0,
+							52,
+							0,
+							61,
+							2,
+							69,
+							6,
+							76,
+							11,
+							81,
+							18,
+							84,
+							26,
+							85,
+							35,
+							85,
+							44,
+							85,
+							53,
+							85,
+							62,
+							88,
+							69,
+							94,
+							76,
+							85,
+							76,
+							77,
+							76,
+							68,
+							76,
+							59,
+							76,
+							50,
+							76,
+							41,
+							76,
+							33,
+							76,
+							24,
+							76,
+							15,
+							76,
+							6,
+							76,
+							10,
+							70,
+							38,
+							90,
+							42,
+							98,
+							51,
+							100,
+							58,
+							96,
+							61,
+							88
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0\"/></svg>",
+						"by": "Reminders"
+					},
+					{
+						"id": "pi10",
+						"box": {
+							"x": 260,
+							"y": 1063,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							28,
+							31,
+							36,
+							31,
+							44,
+							31,
+							52,
+							31,
+							61,
+							31,
+							69,
+							31,
+							77,
+							31,
+							84,
+							36,
+							88,
+							43,
+							89,
+							51,
+							89,
+							59,
+							89,
+							68,
+							89,
+							76,
+							86,
+							84,
+							80,
+							90,
+							72,
+							92,
+							64,
+							92,
+							56,
+							92,
+							48,
+							92,
+							39,
+							92,
+							31,
+							92,
+							23,
+							91,
+							16,
+							87,
+							12,
+							79,
+							11,
+							71,
+							11,
+							63,
+							11,
+							55,
+							11,
+							46,
+							14,
+							39,
+							20,
+							33,
+							28,
+							31,
+							50,
+							8,
+							50,
+							17,
+							50,
+							26,
+							0,
+							63,
+							100,
+							61,
+							100,
+							69,
+							42,
+							61,
+							36,
+							67,
+							31,
+							61,
+							36,
+							56,
+							42,
+							61,
+							69,
+							61,
+							64,
+							67,
+							58,
+							61,
+							64,
+							56,
+							69,
+							61
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"5\" y=\"8\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M12 4v4M3 13v2M21 13v2\"/><circle cx=\"9.5\" cy=\"13.5\" r=\"1\"/><circle cx=\"14.5\" cy=\"13.5\" r=\"1\"/></svg>",
+						"by": "Agents"
+					},
+					{
+						"id": "pi11",
+						"box": {
+							"x": 337,
+							"y": 1063,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							20,
+							50,
+							16,
+							58,
+							7,
+							60,
+							0,
+							54,
+							0,
+							46,
+							7,
+							40,
+							16,
+							42,
+							20,
+							50,
+							60,
+							50,
+							56,
+							58,
+							47,
+							60,
+							40,
+							54,
+							40,
+							46,
+							47,
+							40,
+							56,
+							42,
+							60,
+							50,
+							100,
+							50,
+							96,
+							58,
+							88,
+							60,
+							80,
+							54,
+							80,
+							46,
+							88,
+							40,
+							96,
+							42,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"5\" cy=\"12\" r=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\"/><circle cx=\"19\" cy=\"12\" r=\"1.8\"/></svg>",
+						"by": "More"
+					}
+				],
+				"ground": {
+					"width": 390,
+					"height": 1120,
+					"background": [
+						242,
+						239,
+						227
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								239,
+								227
+							],
+							"share": 0.475
+						},
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.44
+						},
+						{
+							"rgb": [
+								243,
+								195,
+								59
+							],
+							"share": 0.025
+						},
+						{
+							"rgb": [
+								183,
+								193,
+								207
+							],
+							"share": 0.013
+						},
+						{
+							"rgb": [
+								212,
+								218,
+								227
+							],
+							"share": 0.011
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 1,
+						"y": 24,
+						"width": 388,
+						"height": 1079
+					},
+					"ink": 35535
+				},
+				"shares": [
+					{
+						"part": "Top bar",
+						"rows": [
+							"p1",
+							"p2"
+						]
+					},
+					{
+						"part": "View bar",
+						"rows": [
+							"p3",
+							"p4",
+							"p8",
+							"p28",
+							"p33"
+						]
+					},
+					{
+						"part": "Game section navigation",
+						"rows": [
+							"p5",
+							"p6"
+						]
+					},
+					{
+						"part": "Mechanics section",
+						"rows": [
+							"p10"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Top bar",
+			"box": {
+				"x": 220,
+				"y": 0,
+				"width": 1220,
+				"height": 69
+			},
+			"rows": [
+				{
+					"id": "e52",
+					"box": {
+						"x": 252,
+						"y": 14,
+						"width": 100,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "← Back to project",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e52",
+					"box": {
+						"x": 252,
+						"y": 14,
+						"width": 100,
+						"height": 17
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "← Back to project",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e53",
+					"box": {
+						"x": 252,
+						"y": 32,
+						"width": 1156,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Game Views",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1120,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "← Back to project",
+						"box": {
+							"x": 38,
+							"y": 21,
+							"width": 116,
+							"height": 17
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Game Views",
+						"box": {
+							"x": 16,
+							"y": 54,
+							"width": 127,
+							"height": 26
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "button",
+						"value": "← Back to project",
+						"box": {
+							"x": 16,
+							"y": 8,
+							"width": 138,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "View bar",
+			"box": {
+				"x": 252,
+				"y": 92,
+				"width": 1156,
+				"height": 91
+			},
+			"rows": [
+				{
+					"id": "e57",
+					"box": {
+						"x": 269,
+						"y": 107,
+						"width": 360,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "View",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 269,
+						"y": 129,
+						"width": 360,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "The courtyard",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 360,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 1228,
+						"y": 129,
+						"width": 113,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "New view",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 112,
+							"height": 38,
+							"background": "rgb(243,195,59)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 1228,
+						"y": 129,
+						"width": 113,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "New view",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 112,
+							"height": 38
+						},
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1353,
+						"y": 129,
+						"width": 38,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "View settings",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 38,
+							"height": 38
+						},
+						"style": {
+							"width": 38,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e60",
+					"box": {
+						"x": 600,
+						"y": 140,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						27,
+						9,
+						36,
+						18,
+						45,
+						27,
+						55,
+						36,
+						64,
+						45,
+						73,
+						55,
+						73,
+						64,
+						64,
+						73,
+						55,
+						82,
+						45,
+						91,
+						36,
+						100,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 6.5 8 10.5 12 6.5\"/></svg>",
+					"by": "The courtyard"
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 1243,
+						"y": 141,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						45,
+						0,
+						45,
+						10,
+						45,
+						20,
+						45,
+						30,
+						45,
+						40,
+						45,
+						50,
+						45,
+						60,
+						45,
+						70,
+						45,
+						80,
+						45,
+						90,
+						45,
+						100,
+						5,
+						50,
+						15,
+						50,
+						25,
+						50,
+						35,
+						50,
+						45,
+						50,
+						55,
+						50,
+						65,
+						50,
+						75,
+						50,
+						85,
+						50,
+						95,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>",
+					"by": "New view New view"
+				},
+				{
+					"id": "e67",
+					"box": {
+						"x": 1364,
+						"y": 140,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						71,
+						53,
+						68,
+						63,
+						61,
+						70,
+						52,
+						72,
+						43,
+						70,
+						35,
+						63,
+						33,
+						53,
+						35,
+						44,
+						43,
+						37,
+						52,
+						35,
+						61,
+						37,
+						68,
+						44,
+						71,
+						53,
+						52,
+						0,
+						52,
+						9,
+						52,
+						91,
+						52,
+						100,
+						0,
+						53,
+						9,
+						53,
+						91,
+						53,
+						100,
+						53,
+						15,
+						17,
+						21,
+						23,
+						83,
+						84,
+						89,
+						90,
+						17,
+						88,
+						23,
+						82,
+						85,
+						21,
+						91,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"2.2\"/><path d=\"M8 1.8v1.9M8 12.3v1.9M1.8 8h1.9M12.3 8h1.9M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M3.5 12.5l1.3-1.3M11.2 4.8l1.3-1.3\"/></svg>"
+				}
+			],
+			"paints": [
+				{
+					"id": "e63",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 1228,
+						"y": 129,
+						"width": 113,
+						"height": 39
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e55",
+					"box": {
+						"x": 252,
+						"y": 92,
+						"width": 1156,
+						"height": 91
+					},
+					"rows": [
+						"e57",
+						"e59",
+						"e63",
+						"e66"
+					]
+				}
+			],
+			"style": {
+				"id": "e55",
+				"width": 1156,
+				"height": 91,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"design": "--hx-color-primary-line",
+					"nearest": {
+						"token": "--hx-color-primary-light",
+						"colour": "rgb(186,153,54)"
+					}
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 1120,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "View",
+						"box": {
+							"x": 33,
+							"y": 127,
+							"width": 31,
+							"height": 16
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "The courtyard",
+						"box": {
+							"x": 46,
+							"y": 163,
+							"width": 96,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "New view",
+						"box": {
+							"x": 148,
+							"y": 289,
+							"width": 68,
+							"height": 18
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "control",
+						"role": "combobox",
+						"value": "View",
+						"box": {
+							"x": 33,
+							"y": 151,
+							"width": 324,
+							"height": 44
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "control",
+						"role": "button",
+						"value": "New view",
+						"box": {
+							"x": 33,
+							"y": 277,
+							"width": 272,
+							"height": 44
+						}
+					},
+					{
+						"id": "p33",
+						"kind": "control",
+						"role": "button",
+						"value": "View settings",
+						"box": {
+							"x": 313,
+							"y": 277,
+							"width": 44,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Game section navigation",
+			"box": {
+				"x": 252,
+				"y": 198,
+				"width": 300,
+				"height": 41
+			},
+			"rows": [
+				{
+					"id": "e71",
+					"box": {
+						"x": 257,
+						"y": 203,
+						"width": 79,
+						"height": 31
+					},
+					"kind": "text",
+					"value": "Preview",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 257,
+						"y": 203,
+						"width": 79,
+						"height": 31
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Preview",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 339,
+						"y": 203,
+						"width": 108,
+						"height": 31
+					},
+					"kind": "text",
+					"value": "Checkpoints",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 339,
+						"y": 203,
+						"width": 108,
+						"height": 31
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Checkpoints",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e73",
+					"box": {
+						"x": 450,
+						"y": 203,
+						"width": 97,
+						"height": 31
+					},
+					"kind": "text",
+					"value": "Mechanics",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 96,
+							"height": 30,
+							"background": "rgb(228,232,237)",
+							"radius": 7,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e73",
+					"box": {
+						"x": 450,
+						"y": 203,
+						"width": 97,
+						"height": 31
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Mechanics",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 96,
+							"height": 30
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e70",
+					"box": {
+						"x": 252,
+						"y": 198,
+						"width": 300,
+						"height": 41
+					},
+					"rows": [
+						"e71",
+						"e72",
+						"e73"
+					]
+				}
+			],
+			"style": {
+				"id": "e70",
+				"width": 299,
+				"height": 40,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10,
+				"padding": [
+					4,
+					4,
+					4,
+					4
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 1120,
+				"rows": [
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Preview",
+						"box": {
+							"x": 63,
+							"y": 227,
+							"width": 52,
+							"height": 17
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Checkpoints",
+						"box": {
+							"x": 154,
+							"y": 227,
+							"width": 82,
+							"height": 17
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "button",
+						"value": "Preview",
+						"box": {
+							"x": 38,
+							"y": 214,
+							"width": 102,
+							"height": 44
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Checkpoints",
+						"box": {
+							"x": 144,
+							"y": 214,
+							"width": 102,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Mechanics section",
+			"box": {
+				"x": 252,
+				"y": 254,
+				"width": 1156,
+				"height": 327
+			},
+			"rows": [
+				{
+					"id": "e77",
+					"box": {
+						"x": 252,
+						"y": 254,
+						"width": 501,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Mechanics",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 252,
+						"y": 282,
+						"width": 501,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Rules the game follows in every view. Editing them never changes the checkpoints.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e79",
+					"box": {
+						"x": 1266,
+						"y": 254,
+						"width": 142,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Add mechanic",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 142,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e79",
+					"box": {
+						"x": 1266,
+						"y": 254,
+						"width": 142,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add mechanic",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 142,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 273,
+						"y": 336,
+						"width": 996,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Title",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Movement and collision",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 460,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Movement and collision",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 460,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 741,
+						"y": 367,
+						"width": 72,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "movement",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 72,
+							"height": 21,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								3,
+								8,
+								3,
+								8
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 1284,
+						"y": 359,
+						"width": 103,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Remove",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 102,
+							"height": 38,
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 1284,
+						"y": 359,
+						"width": 103,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Remove",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 102,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 273,
+						"y": 413,
+						"width": 1114,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Description",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "text",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 1114,
+							"height": 60,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 1114,
+							"height": 60
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 273,
+						"y": 512,
+						"width": 549,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Inputs",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 273,
+						"y": 535,
+						"width": 86,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "x, y, choice",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 838,
+						"y": 512,
+						"width": 549,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Events",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 838,
+						"y": 535,
+						"width": 180,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "key-collected, door-opened",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 180,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e80",
+					"box": {
+						"x": 1281,
+						"y": 266,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						45,
+						0,
+						45,
+						10,
+						45,
+						20,
+						45,
+						30,
+						45,
+						40,
+						45,
+						50,
+						45,
+						60,
+						45,
+						70,
+						45,
+						80,
+						45,
+						90,
+						45,
+						100,
+						5,
+						50,
+						15,
+						50,
+						25,
+						50,
+						35,
+						50,
+						45,
+						50,
+						55,
+						50,
+						65,
+						50,
+						75,
+						50,
+						85,
+						50,
+						95,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>",
+					"by": "Add mechanic Add mechanic"
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 1299,
+						"y": 371,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						0,
+						15,
+						10,
+						15,
+						20,
+						15,
+						30,
+						15,
+						40,
+						15,
+						50,
+						15,
+						60,
+						15,
+						70,
+						15,
+						80,
+						15,
+						90,
+						15,
+						100,
+						15,
+						35,
+						6,
+						39,
+						0,
+						49,
+						0,
+						59,
+						0,
+						65,
+						4,
+						65,
+						14,
+						16,
+						23,
+						17,
+						33,
+						18,
+						43,
+						19,
+						53,
+						19,
+						63,
+						20,
+						73,
+						21,
+						83,
+						22,
+						93,
+						25,
+						100,
+						35,
+						100,
+						45,
+						100,
+						55,
+						100,
+						65,
+						100,
+						75,
+						100,
+						79,
+						94,
+						80,
+						84,
+						81,
+						74,
+						81,
+						64,
+						82,
+						55,
+						83,
+						45,
+						84,
+						35,
+						85,
+						25,
+						85,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5\"/></svg>",
+					"by": "Remove Remove"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e82",
+					"box": {
+						"x": 252,
+						"y": 317,
+						"width": 1156,
+						"height": 264
+					},
+					"rows": [
+						"e85",
+						"e87",
+						"e88",
+						"e89",
+						"e93",
+						"e94",
+						"e97",
+						"e99",
+						"e101",
+						"e103"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				}
+			],
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 1120,
+				"rows": [
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Rules the game follows in every view. Editing them never changes the checkpoints.",
+						"box": {
+							"x": 16,
+							"y": 387,
+							"width": 324,
+							"height": 37
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Mechanic card",
+			"box": {
+				"x": 252,
+				"y": 317,
+				"width": 1156,
+				"height": 264
+			},
+			"rows": [
+				{
+					"id": "e85",
+					"box": {
+						"x": 273,
+						"y": 336,
+						"width": 996,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Title",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Movement and collision",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 460,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Movement and collision",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 460,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 741,
+						"y": 367,
+						"width": 72,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "movement",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 72,
+							"height": 21,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								3,
+								8,
+								3,
+								8
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 1284,
+						"y": 359,
+						"width": 103,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Remove",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 102,
+							"height": 38,
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 1284,
+						"y": 359,
+						"width": 103,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Remove",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 102,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 273,
+						"y": 413,
+						"width": 1114,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Description",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "text",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 1114,
+							"height": 60,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 1114,
+							"height": 60
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 273,
+						"y": 512,
+						"width": 549,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Inputs",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 273,
+						"y": 535,
+						"width": 86,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "x, y, choice",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 838,
+						"y": 512,
+						"width": 549,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Events",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 838,
+						"y": 535,
+						"width": 180,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "key-collected, door-opened",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 180,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e90",
+					"box": {
+						"x": 1299,
+						"y": 371,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						0,
+						15,
+						10,
+						15,
+						20,
+						15,
+						30,
+						15,
+						40,
+						15,
+						50,
+						15,
+						60,
+						15,
+						70,
+						15,
+						80,
+						15,
+						90,
+						15,
+						100,
+						15,
+						35,
+						6,
+						39,
+						0,
+						49,
+						0,
+						59,
+						0,
+						65,
+						4,
+						65,
+						14,
+						16,
+						23,
+						17,
+						33,
+						18,
+						43,
+						19,
+						53,
+						19,
+						63,
+						20,
+						73,
+						21,
+						83,
+						22,
+						93,
+						25,
+						100,
+						35,
+						100,
+						45,
+						100,
+						55,
+						100,
+						65,
+						100,
+						75,
+						100,
+						79,
+						94,
+						80,
+						84,
+						81,
+						74,
+						81,
+						64,
+						82,
+						55,
+						83,
+						45,
+						84,
+						35,
+						85,
+						25,
+						85,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5\"/></svg>",
+					"by": "Remove Remove"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e82",
+					"box": {
+						"x": 252,
+						"y": 317,
+						"width": 1156,
+						"height": 264
+					},
+					"rows": [
+						"e85",
+						"e87",
+						"e88",
+						"e89",
+						"e93",
+						"e94",
+						"e97",
+						"e99",
+						"e101",
+						"e103"
+					]
+				}
+			],
+			"style": {
+				"id": "e82",
+				"width": 1156,
+				"height": 262,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12,
+				"padding": [
+					18,
+					20,
+					18,
+					20
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-4.png",
+			"phone": {
+				"width": 390,
+				"height": 1120,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Add mechanic button",
+			"box": {
+				"x": 1266,
+				"y": 254,
+				"width": 142,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e79",
+					"box": {
+						"x": 1266,
+						"y": 254,
+						"width": 142,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Add mechanic",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e79",
+					"box": {
+						"x": 1266,
+						"y": 254,
+						"width": 142,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add mechanic",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 142,
+							"height": 38
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e80",
+					"box": {
+						"x": 1281,
+						"y": 266,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						45,
+						0,
+						45,
+						10,
+						45,
+						20,
+						45,
+						30,
+						45,
+						40,
+						45,
+						50,
+						45,
+						60,
+						45,
+						70,
+						45,
+						80,
+						45,
+						90,
+						45,
+						100,
+						5,
+						50,
+						15,
+						50,
+						25,
+						50,
+						35,
+						50,
+						45,
+						50,
+						55,
+						50,
+						65,
+						50,
+						75,
+						50,
+						85,
+						50,
+						95,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e79",
+				"width": 142,
+				"height": 38,
+				"background": "rgb(242,239,227)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(182,200,219)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					14,
+					0,
+					14
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "main-5.png",
+			"phone": {
+				"width": 390,
+				"height": 1120,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Sidebar",
+			"box": {
+				"x": 0,
+				"y": 0,
+				"width": 220,
+				"height": 680
+			},
+			"rows": [
+				{
+					"id": "e6",
+					"box": {
+						"x": 48,
+						"y": 24,
+						"width": 95,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Harness Hub",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 67,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 67,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Home",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 12,
+						"y": 103,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 12,
+						"y": 103,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Tasks",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 12,
+						"y": 139,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 12,
+						"y": 139,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Reminders",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 12,
+						"y": 175,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 12,
+						"y": 175,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Agents",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 12,
+						"y": 211,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 12,
+						"y": 211,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Projects",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e34",
+					"box": {
+						"x": 12,
+						"y": 247,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Scheduled",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e34",
+					"box": {
+						"x": 12,
+						"y": 247,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Scheduled",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e39",
+					"box": {
+						"x": 12,
+						"y": 283,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Plans",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e39",
+					"box": {
+						"x": 12,
+						"y": 283,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Plans",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 12,
+						"y": 628,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Settings",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 12,
+						"y": 628,
+						"width": 195,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Settings",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 680
+			},
+			"shell": {
+				"name": "page-content",
+				"box": {
+					"x": 220,
+					"y": 0,
+					"width": 1220,
+					"height": 680
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e4",
+					"box": {
+						"x": 22,
+						"y": 26,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						59,
+						96,
+						69,
+						91,
+						78,
+						84,
+						86,
+						76,
+						93,
+						67,
+						97,
+						57,
+						100,
+						48,
+						100,
+						38,
+						99,
+						29,
+						95,
+						20,
+						90,
+						12,
+						82,
+						6,
+						74,
+						2,
+						64,
+						0,
+						55,
+						0,
+						45,
+						2,
+						36,
+						6,
+						26,
+						12,
+						18,
+						20,
+						10,
+						29,
+						5,
+						38,
+						1,
+						48,
+						0,
+						57,
+						0,
+						67,
+						3,
+						76,
+						7,
+						84,
+						14,
+						91,
+						22,
+						96,
+						31,
+						99,
+						41,
+						100,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5\"/></svg>",
+					"by": "Harness Hub"
+				},
+				{
+					"id": "e11",
+					"box": {
+						"x": 22,
+						"y": 76,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						39,
+						7,
+						34,
+						15,
+						28,
+						22,
+						22,
+						29,
+						17,
+						36,
+						11,
+						44,
+						6,
+						51,
+						2,
+						58,
+						7,
+						66,
+						13,
+						73,
+						18,
+						80,
+						24,
+						88,
+						30,
+						95,
+						35,
+						100,
+						42,
+						100,
+						51,
+						100,
+						60,
+						100,
+						69,
+						100,
+						78,
+						100,
+						88,
+						99,
+						97,
+						90,
+						98,
+						81,
+						98,
+						72,
+						98,
+						64,
+						97,
+						64,
+						88,
+						64,
+						79,
+						64,
+						70,
+						58,
+						66,
+						49,
+						66,
+						40,
+						66,
+						36,
+						72,
+						36,
+						82,
+						36,
+						91,
+						35,
+						98,
+						25,
+						98,
+						16,
+						98,
+						7,
+						98,
+						0,
+						94,
+						0,
+						85,
+						0,
+						76,
+						0,
+						67,
+						0,
+						57,
+						0,
+						48,
+						0,
+						39
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 7 8 2.8 13.5 7v6a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z\"/></svg>",
+					"by": "Home Home"
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 22,
+						"y": 112,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						6,
+						5,
+						16,
+						5,
+						25,
+						6,
+						27,
+						15,
+						27,
+						24,
+						27,
+						34,
+						27,
+						43,
+						27,
+						52,
+						27,
+						61,
+						27,
+						70,
+						27,
+						80,
+						27,
+						89,
+						21,
+						95,
+						12,
+						95,
+						2,
+						94,
+						0,
+						85,
+						0,
+						76,
+						0,
+						66,
+						0,
+						57,
+						0,
+						48,
+						0,
+						39,
+						0,
+						30,
+						0,
+						20,
+						0,
+						11,
+						6,
+						5,
+						43,
+						5,
+						52,
+						5,
+						61,
+						6,
+						64,
+						15,
+						64,
+						25,
+						64,
+						34,
+						64,
+						43,
+						64,
+						52,
+						57,
+						59,
+						48,
+						59,
+						39,
+						58,
+						36,
+						48,
+						36,
+						39,
+						36,
+						30,
+						36,
+						21,
+						36,
+						11,
+						43,
+						5,
+						79,
+						5,
+						88,
+						5,
+						98,
+						6,
+						100,
+						15,
+						100,
+						24,
+						100,
+						34,
+						100,
+						43,
+						100,
+						52,
+						100,
+						61,
+						100,
+						71,
+						94,
+						77,
+						84,
+						77,
+						75,
+						76,
+						73,
+						67,
+						73,
+						57,
+						73,
+						48,
+						73,
+						39,
+						73,
+						30,
+						73,
+						20,
+						73,
+						11,
+						79,
+						5
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3\" width=\"3\" height=\"10\" rx=\".7\"/><rect x=\"6.5\" y=\"3\" width=\"3\" height=\"6\" rx=\".7\"/><rect x=\"10.5\" y=\"3\" width=\"3\" height=\"8\" rx=\".7\"/></svg>",
+					"by": "Tasks Tasks"
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 22,
+						"y": 148,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						16,
+						63,
+						16,
+						54,
+						16,
+						46,
+						16,
+						38,
+						16,
+						29,
+						19,
+						21,
+						23,
+						14,
+						28,
+						8,
+						36,
+						3,
+						44,
+						0,
+						52,
+						0,
+						60,
+						2,
+						68,
+						5,
+						74,
+						11,
+						79,
+						17,
+						82,
+						25,
+						83,
+						34,
+						83,
+						42,
+						83,
+						50,
+						83,
+						59,
+						86,
+						67,
+						90,
+						74,
+						85,
+						75,
+						77,
+						75,
+						69,
+						75,
+						60,
+						75,
+						52,
+						75,
+						43,
+						75,
+						35,
+						75,
+						26,
+						75,
+						18,
+						75,
+						10,
+						75,
+						11,
+						70,
+						16,
+						63,
+						37,
+						88,
+						40,
+						95,
+						46,
+						100,
+						54,
+						100,
+						60,
+						95,
+						62,
+						88
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 10.5V7a4 4 0 0 1 8 0v3.5l1 1.5H3z\"/><path d=\"M6.5 13.5a1.5 1.5 0 0 0 3 0\"/></svg>",
+					"by": "Reminders Reminders"
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 22,
+						"y": 184,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						22,
+						15,
+						33,
+						15,
+						45,
+						15,
+						56,
+						15,
+						67,
+						15,
+						78,
+						15,
+						90,
+						18,
+						98,
+						28,
+						100,
+						40,
+						100,
+						51,
+						100,
+						62,
+						100,
+						73,
+						98,
+						85,
+						89,
+						95,
+						78,
+						98,
+						67,
+						98,
+						55,
+						98,
+						44,
+						98,
+						33,
+						98,
+						22,
+						98,
+						10,
+						94,
+						2,
+						84,
+						0,
+						73,
+						0,
+						61,
+						0,
+						50,
+						0,
+						39,
+						2,
+						27,
+						11,
+						18,
+						22,
+						15,
+						50,
+						15,
+						50,
+						2,
+						70,
+						57
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"3.5\" y=\"5\" width=\"9\" height=\"7.5\" rx=\"2\"/><path d=\"M8 5V2.8M6.2 8.8h.01M9.8 8.8h.01\"/></svg>",
+					"by": "Agents Agents"
+				},
+				{
+					"id": "e31",
+					"box": {
+						"x": 22,
+						"y": 220,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						16,
+						4,
+						8,
+						13,
+						7,
+						22,
+						7,
+						32,
+						7,
+						39,
+						12,
+						45,
+						19,
+						53,
+						20,
+						62,
+						20,
+						72,
+						20,
+						81,
+						20,
+						90,
+						20,
+						98,
+						24,
+						100,
+						33,
+						100,
+						42,
+						100,
+						51,
+						100,
+						60,
+						100,
+						70,
+						100,
+						79,
+						99,
+						88,
+						92,
+						93,
+						83,
+						93,
+						74,
+						93,
+						65,
+						93,
+						55,
+						93,
+						46,
+						93,
+						37,
+						93,
+						28,
+						93,
+						19,
+						93,
+						9,
+						93,
+						2,
+						89,
+						0,
+						80,
+						0,
+						71,
+						0,
+						62,
+						0,
+						53,
+						0,
+						43,
+						0,
+						34,
+						0,
+						25,
+						0,
+						16
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 4.5a1 1 0 0 1 1-1h2.7l1.4 1.5h4.9a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Projects Projects"
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 22,
+						"y": 256,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						9,
+						23,
+						9,
+						32,
+						9,
+						41,
+						9,
+						50,
+						9,
+						60,
+						9,
+						69,
+						9,
+						78,
+						9,
+						87,
+						9,
+						96,
+						14,
+						100,
+						23,
+						100,
+						32,
+						100,
+						41,
+						100,
+						50,
+						100,
+						60,
+						100,
+						69,
+						100,
+						78,
+						100,
+						87,
+						96,
+						96,
+						86,
+						100,
+						77,
+						100,
+						68,
+						100,
+						59,
+						100,
+						50,
+						100,
+						40,
+						100,
+						31,
+						100,
+						22,
+						100,
+						13,
+						100,
+						4,
+						96,
+						0,
+						86,
+						0,
+						77,
+						0,
+						68,
+						0,
+						59,
+						0,
+						49,
+						0,
+						40,
+						0,
+						31,
+						0,
+						22,
+						4,
+						13,
+						14,
+						9,
+						0,
+						36,
+						9,
+						36,
+						18,
+						36,
+						27,
+						36,
+						36,
+						36,
+						45,
+						36,
+						55,
+						36,
+						64,
+						36,
+						73,
+						36,
+						82,
+						36,
+						91,
+						36,
+						100,
+						36,
+						27,
+						5,
+						27,
+						14,
+						73,
+						0,
+						73,
+						9,
+						73,
+						18
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><path d=\"M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5\"/></svg>",
+					"by": "Scheduled Scheduled"
+				},
+				{
+					"id": "e40",
+					"box": {
+						"x": 22,
+						"y": 292,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						0,
+						23,
+						0,
+						32,
+						0,
+						41,
+						0,
+						50,
+						0,
+						59,
+						0,
+						65,
+						6,
+						72,
+						13,
+						78,
+						19,
+						85,
+						25,
+						86,
+						34,
+						86,
+						43,
+						86,
+						52,
+						86,
+						61,
+						86,
+						70,
+						86,
+						79,
+						86,
+						88,
+						86,
+						97,
+						78,
+						100,
+						69,
+						100,
+						60,
+						100,
+						51,
+						100,
+						42,
+						100,
+						33,
+						100,
+						24,
+						100,
+						15,
+						99,
+						14,
+						90,
+						14,
+						81,
+						14,
+						72,
+						14,
+						63,
+						14,
+						54,
+						14,
+						45,
+						14,
+						36,
+						14,
+						27,
+						14,
+						18,
+						14,
+						9,
+						14,
+						0,
+						36,
+						55,
+						45,
+						55,
+						55,
+						55,
+						64,
+						55,
+						45,
+						77,
+						55,
+						77,
+						64,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z\"/><path d=\"M6.5 8.5h3M6.5 11h3\"/></svg>",
+					"by": "Plans Plans"
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 22,
+						"y": 637,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						23,
+						9,
+						23,
+						18,
+						23,
+						26,
+						23,
+						35,
+						23,
+						44,
+						23,
+						53,
+						23,
+						98,
+						23,
+						6,
+						77,
+						56,
+						77,
+						65,
+						77,
+						74,
+						77,
+						82,
+						77,
+						91,
+						77,
+						100,
+						77,
+						91,
+						23,
+						88,
+						32,
+						80,
+						39,
+						70,
+						41,
+						61,
+						37,
+						55,
+						28,
+						55,
+						18,
+						61,
+						9,
+						70,
+						5,
+						80,
+						6,
+						88,
+						13,
+						91,
+						23,
+						55,
+						77,
+						52,
+						87,
+						44,
+						94,
+						34,
+						95,
+						25,
+						91,
+						19,
+						82,
+						19,
+						72,
+						25,
+						63,
+						34,
+						59,
+						44,
+						61,
+						52,
+						68,
+						55,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 5h6M12.5 5h1M2.5 11h1.5M8.5 11h5\"/><circle cx=\"10.5\" cy=\"5\" r=\"2\"/><circle cx=\"6.5\" cy=\"11\" r=\"2\"/></svg>",
+					"by": "Settings Settings"
+				}
+			],
+			"style": {
+				"id": "e2",
+				"width": 220,
+				"height": 680,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"right": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					18,
+					12,
+					18,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "layout-0.png"
+		},
+		{
+			"part": "Phone tab bar",
+			"box": {
+				"x": 0,
+				"y": 1051,
+				"width": 390,
+				"height": 69
+			},
+			"rows": [
+				{
+					"id": "e52",
+					"box": {
+						"x": 4,
+						"y": 1058,
+						"width": 77,
+						"height": 52
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e52",
+					"box": {
+						"x": 4,
+						"y": 1058,
+						"width": 77,
+						"height": 52
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Home",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 80,
+						"y": 1058,
+						"width": 77,
+						"height": 52
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 80,
+						"y": 1058,
+						"width": 77,
+						"height": 52
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Tasks",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 156,
+						"y": 1058,
+						"width": 78,
+						"height": 52
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 156,
+						"y": 1058,
+						"width": 78,
+						"height": 52
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Reminders",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 233,
+						"y": 1058,
+						"width": 77,
+						"height": 52
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 233,
+						"y": 1058,
+						"width": 77,
+						"height": 52
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Agents",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 309,
+						"y": 1058,
+						"width": 77,
+						"height": 52
+					},
+					"kind": "text",
+					"value": "More",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 309,
+						"y": 1058,
+						"width": 77,
+						"height": 52
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "More",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"view": {
+				"width": 390,
+				"height": 1120
+			},
+			"icons": [
+				{
+					"id": "e53",
+					"box": {
+						"x": 31,
+						"y": 1063,
+						"width": 23,
+						"height": 23
+					},
+					"points": [
+						0,
+						43,
+						7,
+						37,
+						14,
+						31,
+						21,
+						25,
+						28,
+						19,
+						35,
+						13,
+						42,
+						6,
+						49,
+						0,
+						56,
+						5,
+						63,
+						11,
+						70,
+						17,
+						77,
+						24,
+						84,
+						30,
+						91,
+						36,
+						98,
+						42,
+						100,
+						51,
+						100,
+						60,
+						100,
+						69,
+						100,
+						79,
+						100,
+						88,
+						100,
+						97,
+						93,
+						100,
+						84,
+						100,
+						74,
+						100,
+						69,
+						96,
+						69,
+						86,
+						69,
+						77,
+						69,
+						68,
+						65,
+						62,
+						56,
+						62,
+						46,
+						62,
+						37,
+						62,
+						31,
+						66,
+						31,
+						75,
+						31,
+						84,
+						31,
+						94,
+						28,
+						100,
+						18,
+						100,
+						9,
+						100,
+						0,
+						99,
+						0,
+						90,
+						0,
+						81,
+						0,
+						71,
+						0,
+						62,
+						0,
+						53,
+						0,
+						43
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M4 11l8-7 8 7v9h-5v-6H9v6H4z\"/></svg>",
+					"by": "Home Home"
+				},
+				{
+					"id": "e56",
+					"box": {
+						"x": 107,
+						"y": 1063,
+						"width": 23,
+						"height": 23
+					},
+					"points": [
+						6,
+						0,
+						16,
+						0,
+						24,
+						4,
+						25,
+						13,
+						25,
+						23,
+						25,
+						32,
+						25,
+						41,
+						25,
+						51,
+						25,
+						60,
+						25,
+						70,
+						25,
+						79,
+						25,
+						88,
+						23,
+						98,
+						14,
+						100,
+						5,
+						100,
+						0,
+						92,
+						0,
+						82,
+						0,
+						73,
+						0,
+						63,
+						0,
+						54,
+						0,
+						44,
+						0,
+						35,
+						0,
+						26,
+						0,
+						16,
+						0,
+						7,
+						6,
+						0,
+						44,
+						0,
+						53,
+						0,
+						62,
+						4,
+						62,
+						14,
+						62,
+						23,
+						62,
+						33,
+						62,
+						43,
+						62,
+						52,
+						62,
+						62,
+						56,
+						69,
+						47,
+						69,
+						38,
+						65,
+						38,
+						55,
+						38,
+						45,
+						38,
+						36,
+						38,
+						26,
+						38,
+						17,
+						38,
+						7,
+						44,
+						0,
+						81,
+						0,
+						91,
+						0,
+						99,
+						4,
+						100,
+						13,
+						100,
+						23,
+						100,
+						32,
+						98,
+						42,
+						89,
+						44,
+						80,
+						44,
+						75,
+						35,
+						75,
+						26,
+						75,
+						16,
+						75,
+						7,
+						81,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/><rect x=\"10\" y=\"4\" width=\"4\" height=\"11\" rx=\"1\"/><rect x=\"16\" y=\"4\" width=\"4\" height=\"7\" rx=\"1\"/></svg>",
+					"by": "Tasks Tasks"
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 183,
+						"y": 1063,
+						"width": 23,
+						"height": 23
+					},
+					"points": [
+						14,
+						65,
+						14,
+						56,
+						14,
+						47,
+						14,
+						38,
+						15,
+						30,
+						17,
+						21,
+						22,
+						14,
+						28,
+						7,
+						35,
+						3,
+						44,
+						0,
+						52,
+						0,
+						61,
+						2,
+						69,
+						6,
+						76,
+						11,
+						81,
+						18,
+						84,
+						26,
+						85,
+						35,
+						85,
+						44,
+						85,
+						53,
+						85,
+						62,
+						88,
+						69,
+						94,
+						76,
+						85,
+						76,
+						77,
+						76,
+						68,
+						76,
+						59,
+						76,
+						50,
+						76,
+						41,
+						76,
+						33,
+						76,
+						24,
+						76,
+						15,
+						76,
+						6,
+						76,
+						10,
+						70,
+						38,
+						90,
+						42,
+						98,
+						51,
+						100,
+						58,
+						96,
+						61,
+						88
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0\"/></svg>",
+					"by": "Reminders Reminders"
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 260,
+						"y": 1063,
+						"width": 23,
+						"height": 23
+					},
+					"points": [
+						28,
+						31,
+						36,
+						31,
+						44,
+						31,
+						52,
+						31,
+						61,
+						31,
+						69,
+						31,
+						77,
+						31,
+						84,
+						36,
+						88,
+						43,
+						89,
+						51,
+						89,
+						59,
+						89,
+						68,
+						89,
+						76,
+						86,
+						84,
+						80,
+						90,
+						72,
+						92,
+						64,
+						92,
+						56,
+						92,
+						48,
+						92,
+						39,
+						92,
+						31,
+						92,
+						23,
+						91,
+						16,
+						87,
+						12,
+						79,
+						11,
+						71,
+						11,
+						63,
+						11,
+						55,
+						11,
+						46,
+						14,
+						39,
+						20,
+						33,
+						28,
+						31,
+						50,
+						8,
+						50,
+						17,
+						50,
+						26,
+						0,
+						63,
+						100,
+						61,
+						100,
+						69,
+						42,
+						61,
+						36,
+						67,
+						31,
+						61,
+						36,
+						56,
+						42,
+						61,
+						69,
+						61,
+						64,
+						67,
+						58,
+						61,
+						64,
+						56,
+						69,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"5\" y=\"8\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M12 4v4M3 13v2M21 13v2\"/><circle cx=\"9.5\" cy=\"13.5\" r=\"1\"/><circle cx=\"14.5\" cy=\"13.5\" r=\"1\"/></svg>",
+					"by": "Agents Agents"
+				},
+				{
+					"id": "e70",
+					"box": {
+						"x": 336,
+						"y": 1063,
+						"width": 23,
+						"height": 23
+					},
+					"points": [
+						20,
+						50,
+						16,
+						58,
+						7,
+						60,
+						0,
+						54,
+						0,
+						46,
+						7,
+						40,
+						16,
+						42,
+						20,
+						50,
+						60,
+						50,
+						56,
+						58,
+						47,
+						60,
+						40,
+						54,
+						40,
+						46,
+						47,
+						40,
+						56,
+						42,
+						60,
+						50,
+						100,
+						50,
+						96,
+						58,
+						88,
+						60,
+						80,
+						54,
+						80,
+						46,
+						88,
+						40,
+						96,
+						42,
+						100,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"5\" cy=\"12\" r=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\"/><circle cx=\"19\" cy=\"12\" r=\"1.8\"/></svg>",
+					"by": "More More"
+				}
+			],
+			"style": {
+				"id": "e51",
+				"width": 390,
+				"height": 69,
+				"background": "rgb(242,239,227)",
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					6,
+					4,
+					10,
+					4
+				]
+			},
+			"board": {
+				"html": "artboard-1.html",
+				"viewport": {
+					"width": 390,
+					"height": 1120
+				}
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Label value pair",
+			"box": {
+				"x": 269,
+				"y": 107,
+				"width": 360,
+				"height": 61
+			},
+			"rows": [
+				{
+					"id": "e57",
+					"box": {
+						"x": 269,
+						"y": 107,
+						"width": 360,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "View",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 269,
+						"y": 129,
+						"width": 360,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "The courtyard",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 360,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e60",
+					"box": {
+						"x": 600,
+						"y": 140,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						27,
+						9,
+						36,
+						18,
+						45,
+						27,
+						55,
+						36,
+						64,
+						45,
+						73,
+						55,
+						73,
+						64,
+						64,
+						73,
+						55,
+						82,
+						45,
+						91,
+						36,
+						100,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 6.5 8 10.5 12 6.5\"/></svg>",
+					"by": "The courtyard"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Dropdown button",
+			"box": {
+				"x": 269,
+				"y": 129,
+				"width": 360,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e59",
+					"box": {
+						"x": 269,
+						"y": 129,
+						"width": 360,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "The courtyard",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 360,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e60",
+					"box": {
+						"x": 600,
+						"y": 140,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						27,
+						9,
+						36,
+						18,
+						45,
+						27,
+						55,
+						36,
+						64,
+						45,
+						73,
+						55,
+						73,
+						64,
+						64,
+						73,
+						55,
+						82,
+						45,
+						91,
+						36,
+						100,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 6.5 8 10.5 12 6.5\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e58",
+				"width": 360,
+				"height": 38,
+				"background": "rgb(242,239,227)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(182,200,219)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					12,
+					0,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Icon text button",
+			"box": {
+				"x": 1228,
+				"y": 129,
+				"width": 113,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e63",
+					"box": {
+						"x": 1228,
+						"y": 129,
+						"width": 113,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "New view",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 1228,
+						"y": 129,
+						"width": 113,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "New view",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 112,
+							"height": 38
+						},
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e64",
+					"box": {
+						"x": 1243,
+						"y": 141,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						45,
+						0,
+						45,
+						10,
+						45,
+						20,
+						45,
+						30,
+						45,
+						40,
+						45,
+						50,
+						45,
+						60,
+						45,
+						70,
+						45,
+						80,
+						45,
+						90,
+						45,
+						100,
+						5,
+						50,
+						15,
+						50,
+						25,
+						50,
+						35,
+						50,
+						45,
+						50,
+						55,
+						50,
+						65,
+						50,
+						75,
+						50,
+						85,
+						50,
+						95,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>"
+				}
+			],
+			"paints": [
+				{
+					"id": "e63",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 1228,
+						"y": 129,
+						"width": 113,
+						"height": 39
+					}
+				}
+			],
+			"style": {
+				"id": "e63",
+				"width": 112,
+				"height": 38,
+				"background": "rgb(243,195,59)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(226,194,98)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					14,
+					0,
+					14
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"design": "--hx-color-primary-line",
+					"nearest": {
+						"token": "--hx-color-primary-light",
+						"colour": "rgb(186,153,54)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Icon only button",
+			"box": {
+				"x": 1353,
+				"y": 129,
+				"width": 38,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e66",
+					"box": {
+						"x": 1353,
+						"y": 129,
+						"width": 38,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "View settings",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 38,
+							"height": 38
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e67",
+					"box": {
+						"x": 1364,
+						"y": 140,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						71,
+						53,
+						68,
+						63,
+						61,
+						70,
+						52,
+						72,
+						43,
+						70,
+						35,
+						63,
+						33,
+						53,
+						35,
+						44,
+						43,
+						37,
+						52,
+						35,
+						61,
+						37,
+						68,
+						44,
+						71,
+						53,
+						52,
+						0,
+						52,
+						9,
+						52,
+						91,
+						52,
+						100,
+						0,
+						53,
+						9,
+						53,
+						91,
+						53,
+						100,
+						53,
+						15,
+						17,
+						21,
+						23,
+						83,
+						84,
+						89,
+						90,
+						17,
+						88,
+						23,
+						82,
+						85,
+						21,
+						91,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"2.2\"/><path d=\"M8 1.8v1.9M8 12.3v1.9M1.8 8h1.9M12.3 8h1.9M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M3.5 12.5l1.3-1.3M11.2 4.8l1.3-1.3\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e66",
+				"width": 38,
+				"height": 38,
+				"background": "rgb(242,239,227)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(182,200,219)"
+				},
+				"radius": 8
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Tab button",
+			"box": {
+				"x": 257,
+				"y": 203,
+				"width": 79,
+				"height": 31
+			},
+			"rows": [
+				{
+					"id": "e71",
+					"box": {
+						"x": 257,
+						"y": 203,
+						"width": 79,
+						"height": 31
+					},
+					"kind": "text",
+					"value": "Preview",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 257,
+						"y": 203,
+						"width": 79,
+						"height": 31
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Preview",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"style": {
+				"id": "e71",
+				"colour": "rgb(51,65,79)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 252,
+				"y": 254,
+				"width": 501,
+				"height": 25
+			},
+			"rows": [
+				{
+					"id": "e77",
+					"box": {
+						"x": 252,
+						"y": 254,
+						"width": 501,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Mechanics",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e77",
+				"colour": "rgb(13,26,38)",
+				"fontSize": 18,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Mechanic entry card",
+			"box": {
+				"x": 252,
+				"y": 317,
+				"width": 1156,
+				"height": 264
+			},
+			"rows": [
+				{
+					"id": "e85",
+					"box": {
+						"x": 273,
+						"y": 336,
+						"width": 996,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Title",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Movement and collision",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 460,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Movement and collision",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 460,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 741,
+						"y": 367,
+						"width": 72,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "movement",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 72,
+							"height": 21,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								3,
+								8,
+								3,
+								8
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 1284,
+						"y": 359,
+						"width": 103,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Remove",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 102,
+							"height": 38,
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 1284,
+						"y": 359,
+						"width": 103,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Remove",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 102,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 273,
+						"y": 413,
+						"width": 1114,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Description",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "text",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 1114,
+							"height": 60,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 1114,
+							"height": 60
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 273,
+						"y": 512,
+						"width": 549,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Inputs",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 273,
+						"y": 535,
+						"width": 86,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "x, y, choice",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 838,
+						"y": 512,
+						"width": 549,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Events",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 838,
+						"y": 535,
+						"width": 180,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "key-collected, door-opened",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 180,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e90",
+					"box": {
+						"x": 1299,
+						"y": 371,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						0,
+						15,
+						10,
+						15,
+						20,
+						15,
+						30,
+						15,
+						40,
+						15,
+						50,
+						15,
+						60,
+						15,
+						70,
+						15,
+						80,
+						15,
+						90,
+						15,
+						100,
+						15,
+						35,
+						6,
+						39,
+						0,
+						49,
+						0,
+						59,
+						0,
+						65,
+						4,
+						65,
+						14,
+						16,
+						23,
+						17,
+						33,
+						18,
+						43,
+						19,
+						53,
+						19,
+						63,
+						20,
+						73,
+						21,
+						83,
+						22,
+						93,
+						25,
+						100,
+						35,
+						100,
+						45,
+						100,
+						55,
+						100,
+						65,
+						100,
+						75,
+						100,
+						79,
+						94,
+						80,
+						84,
+						81,
+						74,
+						81,
+						64,
+						82,
+						55,
+						83,
+						45,
+						84,
+						35,
+						85,
+						25,
+						85,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5\"/></svg>",
+					"by": "Remove Remove"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e82",
+					"box": {
+						"x": 252,
+						"y": 317,
+						"width": 1156,
+						"height": 264
+					},
+					"rows": [
+						"e85",
+						"e87",
+						"e88",
+						"e89",
+						"e93",
+						"e94",
+						"e97",
+						"e99",
+						"e101",
+						"e103"
+					]
+				}
+			],
+			"style": {
+				"id": "e82",
+				"width": 1156,
+				"height": 262,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12,
+				"padding": [
+					18,
+					20,
+					18,
+					20
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 252,
+				"y": 317,
+				"width": 1156,
+				"height": 264
+			},
+			"rows": [
+				{
+					"id": "e85",
+					"box": {
+						"x": 273,
+						"y": 336,
+						"width": 996,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Title",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Movement and collision",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 460,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Movement and collision",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 460,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 741,
+						"y": 367,
+						"width": 72,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "movement",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 72,
+							"height": 21,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								3,
+								8,
+								3,
+								8
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 1284,
+						"y": 359,
+						"width": 103,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Remove",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 102,
+							"height": 38,
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 1284,
+						"y": 359,
+						"width": 103,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Remove",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 102,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 273,
+						"y": 413,
+						"width": 1114,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Description",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "text",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 1114,
+							"height": 60,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 1114,
+							"height": 60
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 273,
+						"y": 512,
+						"width": 549,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Inputs",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 273,
+						"y": 535,
+						"width": 86,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "x, y, choice",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 838,
+						"y": 512,
+						"width": 549,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Events",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 838,
+						"y": 535,
+						"width": 180,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "key-collected, door-opened",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 180,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e90",
+					"box": {
+						"x": 1299,
+						"y": 371,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						0,
+						15,
+						10,
+						15,
+						20,
+						15,
+						30,
+						15,
+						40,
+						15,
+						50,
+						15,
+						60,
+						15,
+						70,
+						15,
+						80,
+						15,
+						90,
+						15,
+						100,
+						15,
+						35,
+						6,
+						39,
+						0,
+						49,
+						0,
+						59,
+						0,
+						65,
+						4,
+						65,
+						14,
+						16,
+						23,
+						17,
+						33,
+						18,
+						43,
+						19,
+						53,
+						19,
+						63,
+						20,
+						73,
+						21,
+						83,
+						22,
+						93,
+						25,
+						100,
+						35,
+						100,
+						45,
+						100,
+						55,
+						100,
+						65,
+						100,
+						75,
+						100,
+						79,
+						94,
+						80,
+						84,
+						81,
+						74,
+						81,
+						64,
+						82,
+						55,
+						83,
+						45,
+						84,
+						35,
+						85,
+						25,
+						85,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5\"/></svg>",
+					"by": "Remove Remove"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e82",
+					"box": {
+						"x": 252,
+						"y": 317,
+						"width": 1156,
+						"height": 264
+					},
+					"rows": [
+						"e85",
+						"e87",
+						"e88",
+						"e89",
+						"e93",
+						"e94",
+						"e97",
+						"e99",
+						"e101",
+						"e103"
+					]
+				}
+			],
+			"style": {
+				"id": "e82",
+				"width": 1156,
+				"height": 262,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12,
+				"padding": [
+					18,
+					20,
+					18,
+					20
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Text input",
+			"box": {
+				"x": 273,
+				"y": 359,
+				"width": 1114,
+				"height": 138
+			},
+			"rows": [
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Movement and collision",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 460,
+							"height": 38,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 273,
+						"y": 359,
+						"width": 460,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Movement and collision",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 460,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "text",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 1114,
+							"height": 60,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 273,
+						"y": 436,
+						"width": 1114,
+						"height": 61
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Move independently from the view. Collect the key before passing the door.",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 1114,
+							"height": 60
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "shared-8.png"
+		},
+		{
+			"part": "Tag chip",
+			"box": {
+				"x": 741,
+				"y": 367,
+				"width": 72,
+				"height": 23
+			},
+			"rows": [
+				{
+					"id": "e88",
+					"box": {
+						"x": 741,
+						"y": 367,
+						"width": 72,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "movement",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e88",
+				"width": 72,
+				"height": 21,
+				"background": "rgb(228,232,237)",
+				"radius": "pill",
+				"padding": [
+					3,
+					8,
+					3,
+					8
+				],
+				"colour": "rgb(86,96,106)",
+				"fontSize": 11,
+				"fontWeight": 500
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-9.png"
+		},
+		{
+			"part": "Value list",
+			"box": {
+				"x": 273,
+				"y": 535,
+				"width": 549,
+				"height": 27
+			},
+			"rows": [
+				{
+					"id": "e99",
+					"box": {
+						"x": 273,
+						"y": 535,
+						"width": 86,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "x, y, choice",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 26,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-10.png"
+		},
+		{
+			"part": "Value list item",
+			"box": {
+				"x": 273,
+				"y": 535,
+				"width": 86,
+				"height": 27
+			},
+			"rows": [
+				{
+					"id": "e99",
+					"box": {
+						"x": 273,
+						"y": 535,
+						"width": 86,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "x, y, choice",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e99",
+				"width": 85,
+				"height": 26,
+				"background": "rgb(228,232,237)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": "pill",
+				"padding": [
+					0,
+					10,
+					0,
+					10
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 12,
+				"fontWeight": 400
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-11.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Game mechanics API client",
+			"description": "Reads the game's mechanics list and sends create, update and remove requests for the mechanics that apply across every view.",
+			"usedBy": [
+				"Game mechanics store",
+				"Mechanic edit actions"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Game mechanics store",
+			"description": "Holds the game's mechanics list with loading and last complete state, and applies changes returned by the API client.",
+			"usedBy": [
+				"Mechanics section",
+				"Mechanic list helper"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Game views selection store",
+			"description": "Lists the game's views, tracks the selected view from the view bar, and keeps the active game section (Preview, Checkpoints, Mechanics).",
+			"usedBy": [
+				"View bar",
+				"Game section navigation"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Mechanic list helper",
+			"description": "Pure helpers that order mechanics, split and join comma-separated inputs and events, and validate title and description before saving.",
+			"usedBy": [
+				"Mechanic edit actions",
+				"Mechanics section"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Mechanic edit actions",
+			"description": "Add, edit and remove mechanic actions that validate input with the list helper and call the store to persist changes.",
+			"usedBy": [
+				"Add mechanic button",
+				"Mechanics section"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Game views page loader",
+			"description": "Reads the game and project from the route, loads views and mechanics on entry, and provides the back-to-project target.",
+			"usedBy": [
+				"Game views page"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Page API context",
+			"description": "Retrieves the page-scoped API service through Svelte context so the mechanics API client shares the signed-in session.",
+			"usedBy": [
+				"Game mechanics API client",
+				"Game views page loader"
+			],
+			"status": "exists"
+		}
+	],
+	"read": {
+		"blob": "83df0add28ce9d87985d76d4dcf2e36a8f4a6a9d",
+		"viewport": {
+			"width": 1440,
+			"height": 680
+		},
+		"elements": 103,
+		"scheme": "body-document-order"
+	},
+	"pageName": "GameMechanicsPage",
+	"viewport": {
+		"width": 1440,
+		"height": 680
+	}
+}

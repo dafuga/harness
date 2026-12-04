@@ -1,0 +1,159 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e52 text "← Back to project"
+- e52 link "← Back to project"
+- e53 text "Game Views"
+- e57 text "View"
+- e59 text "The courtyard"
+- e63 text "New view"
+- e63 button "New view"
+- e66 button "View settings"
+- e71 text "Preview"
+- e71 button "Preview"
+- e72 text "Checkpoints"
+- e72 button "Checkpoints"
+- e73 text "Mechanics"
+- e73 button "Mechanics"
+- e77 text "Mechanics"
+- e78 text "Rules the game follows in every view. Editing them never changes the checkpoints."
+- e79 text "Add mechanic"
+- e79 button "Add mechanic"
+- e85 text "Title"
+- e87 text "Movement and collision"
+- e87 textbox "Movement and collision"
+- e88 text "movement"
+- e89 text "Remove"
+- e89 button "Remove"
+- e93 text "Description"
+- e94 text "Move independently from the view. Collect the key before passing the door."
+- e94 textbox "Move independently from the view. Collect the key before passing the door."
+- e97 text "Inputs"
+- e99 text "x, y, choice"
+- e101 text "Events"
+- e103 text "key-collected, door-opened"
+- e6 text "Harness Hub"
+- e10 text "Home"
+- e10 link "Home"
+- e14 text "Tasks"
+- e14 link "Tasks"
+- e20 text "Reminders"
+- e20 link "Reminders"
+- e25 text "Agents"
+- e25 link "Agents"
+- e30 text "Projects"
+- e30 link "Projects"
+- e34 text "Scheduled"
+- e34 link "Scheduled"
+- e39 text "Plans"
+- e39 link "Plans"
+- e45 text "Settings"
+- e45 link "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "New view" (e63): background var(--hx-color-primary-fill)
+- button "New view" (e63): background var(--hx-color-primary-fill), filled yellow (hue 44)
+- one box (e55) around the 4 rows from text "View" (e57) to button "View settings" (e66)
+- one box (e70) around the 3 rows from text "Preview" (e71) to button "Mechanics" (e73)
+- one box (e82) around the 10 rows from text "Title" (e85) to text "key-collected, door-opened" (e103)
+- icon beside "The courtyard" (e60): <svg viewBox="0 0 16 16"><path d="M4 6.5 8 10.5 12 6.5"/></svg>
+- icon beside "New view New view" (e64) and 1 more like it: <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
+- icon beside "View The courtyard New view New view" (e67): <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.9M8 12.3v1.9M1.8 8h1.9M12.3 8h1.9M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M3.5 12.5l1.3-1.3M11.2 4.8l1.3-1.3"/></svg>
+- icon beside "Remove Remove" (e90): <svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5"/></svg>
+- icon beside "Harness Hub" (e4): <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/></svg>
+- icon beside "Home Home" (e11): <svg viewBox="0 0 16 16"><path d="M2.5 7 8 2.8 13.5 7v6a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>
+- icon beside "Tasks Tasks" (e15): <svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="3" height="10" rx=".7"/><rect x="6.5" y="3" width="3" height="6" rx=".7"/><rect x="10.5" y="3" width="3" height="8" rx=".7"/></svg>
+- icon beside "Reminders Reminders" (e21): <svg viewBox="0 0 16 16"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1 1.5H3z"/><path d="M6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg>
+- icon beside "Agents Agents" (e26): <svg viewBox="0 0 16 16"><rect x="3.5" y="5" width="9" height="7.5" rx="2"/><path d="M8 5V2.8M6.2 8.8h.01M9.8 8.8h.01"/></svg>
+- icon beside "Projects Projects" (e31): <svg viewBox="0 0 16 16"><path d="M2.5 4.5a1 1 0 0 1 1-1h2.7l1.4 1.5h4.9a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+- icon beside "Scheduled Scheduled" (e35): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5"/></svg>
+- icon beside "Plans Plans" (e40): <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z"/><path d="M6.5 8.5h3M6.5 11h3"/></svg>
+- icon beside "Settings Settings" (e46): <svg viewBox="0 0 16 16"><path d="M2.5 5h6M12.5 5h1M2.5 11h1.5M8.5 11h5"/><circle cx="10.5" cy="5" r="2"/><circle cx="6.5" cy="11" r="2"/></svg>
+- 18px text: "Game Views", "Mechanics"
+- 15px text: "Movement and collision", "Harness Hub"
+- 14px text: "The courtyard"
+- 13px text: "New view", "Preview", "Checkpoints", "Mechanics", "Rules the game follows in eve...", "Add mechanic" and 10 more
+- 12px text: "← Back to project", "View", "Title", "Description", "Inputs", "x, y, choice" and 2 more
+- 11px text: "movement"
+- button "View settings" (e66): its box is drawn 38x38px
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- button "View settings" (e66): 38x38px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px
+- text "movement" (e88): 72x21px, background rgb(228,232,237), radius pill, padding 3px 8px 3px 8px, text rgb(86,96,106) 11px regular
+- text "x, y, choice" (e99): 85x26px, background rgb(228,232,237), border 1px solid rgb(207,214,224), radius pill, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px regular
+- text "Mechanics" (e73): 96x30px, background rgb(228,232,237), radius 7px, padding 0px 14px 0px 14px, text rgb(13,26,38) 13px bold
+- text "Remove" (e89): 102x38px, border 1px solid rgb(207,214,224), radius 8px, padding 0px 14px 0px 14px, text rgb(51,65,79) 13px bold
+- text "New view" (e63): 112x38px, background rgb(243,195,59), border 1px solid rgb(226,194,98), radius 8px, padding 0px 14px 0px 14px, text rgb(13,26,38) 13px bold
+- text "key-collected, door-opened" (e103): 180x26px, background rgb(228,232,237), border 1px solid rgb(207,214,224), radius pill, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px regular
+- text "Add mechanic" (e79): 142x38px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 14px 0px 14px, text rgb(13,26,38) 13px bold
+- text "The courtyard" (e59): 360x38px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 12px 0px 12px, text rgb(13,26,38) 14px regular
+- text "Movement and collision" (e87): 460x38px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 12px 0px 12px, text rgb(13,26,38) 15px bold
+- and 21 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text-muted) = #56606a (board #5a6674)
+- text: var(--hx-color-text) = #0d1a26
+- text: var(--hx-color-chip-grey-text) = #33414f
+- background: var(--hx-color-background) = #f2efe3
+- border: var(--hx-color-info-line) = #b6c8db (board #b7c1cf)
+- background: var(--hx-color-primary-fill) = #f3c33b
+- border #e2c262: no theme token has this value
+- background: var(--hx-color-surface-raised) = #e4e8ed (board #e0e6ef)
+- border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1120: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "← Back to project" (p1) at 38,21, 116x17px
+- text "Game Views" (p2) at 16,54, 127x26px
+- text "View" (p3) at 33,127, 31x16px
+- text "The courtyard" (p4) at 46,163, 96x18px
+- text "Preview" (p5) at 63,227, 52x17px
+- text "Checkpoints" (p6) at 154,227, 82x17px
+- text "Mechanics" (p7) at 264,227, 74x17px
+- text "New view" (p8) at 148,289, 68x18px
+- text "Rules the game follows in every view. Editing..." (p10) at 16,387, 324x37px
+- text "Add mechanic" (p11) at 157,454, 102x18px
+- text "Title" (p12) at 33,532, 28x16px
+- text "Remove" (p13) at 290,532, 54x17px
+- text "Movement and collision" (p14) at 46,581, 161x18px
+- text "movement" (p15) at 285,582, 62x15px
+- text "Description" (p16) at 33,627, 73x16px
+- text "Move independently from the view. Collect the..." (p17) at 46,663, 291x39px
+- text "Inputs" (p18) at 33,754, 40x16px
+- text "x, y, choice" (p19) at 46,790, 101x16px
+- text "Events" (p20) at 33,836, 43x16px
+- text "key-collected, door-opened" (p21) at 46,872, 219x16px
+- text "Home" (p22) at 25,1088, 34x15px
+- text "Tasks" (p23) at 102,1088, 33x15px
+- text "Reminders" (p24) at 164,1088, 62x15px
+- text "Agents" (p25) at 251,1088, 41x15px
+- text "More" (p26) at 333,1088, 30x15px
+- button "← Back to project" (p1) at 16,8, 138x44px
+- combobox "View" (p28) at 33,151, 324x44px
+- button "Preview" (p5) at 38,214, 102x44px
+- button "Checkpoints" (p6) at 144,214, 102x44px
+- button "Mechanics" (p7) at 250,214, 102x44px
+- button "New view" (p8) at 33,277, 272x44px
+- button "View settings" (p33) at 313,277, 44x44px
+- button "Add mechanic" (p11) at 16,441, 358x44px
+- button "Remove" (p13) at 251,518, 106x44px
+- textbox "Title" (p36) at 33,568, 234x44px
+- textbox "Description" (p37) at 33,651, 324x88px
+- textbox "Inputs" (p38) at 33,777, 324x44px
+- textbox "Events" (p39) at 33,859, 324x44px
+- button "Home" (p22) at 4,1058, 76x52px
+- button "Tasks" (p23) at 80,1058, 77x52px
+- button "Reminders" (p24) at 157,1058, 76x52px
+- button "Agents" (p25) at 233,1058, 77x52px
+- button "More" (p26) at 310,1058, 76x52px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Harness Hub" (e6)
+- text "Projects" (e30)
+- text "Scheduled" (e34)
+- text "Plans" (e39)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Top bar: p1, p2
+- View bar: p3, p4, p8, p28, p33
+- Game section navigation: p5, p6
+- Mechanics section: p10
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
