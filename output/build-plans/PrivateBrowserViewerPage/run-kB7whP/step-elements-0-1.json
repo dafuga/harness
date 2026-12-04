@@ -1,0 +1,92 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Browser toolbar\",\"description\":\"Top bar of the viewer (1176x56). Holds the back, forward and reload buttons (32x32 each), the address field showing https://auth.openai.com/log-in with a type button, and the Take over and End session buttons (96x32 and 104x32).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Remote login card\",\"description\":\"Sign-in card (360x128) in the remote page viewport. Shows the Email address and Personal account options and a full-width Continue button (360x48).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Session status footer\",\"description\":\"Single-line status text (1176x16) below the remote page. Reads 'Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key'.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that wraps the email label, the account value and the Continue button in the login area (360x128).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Sign-in card\",\"description\":\"Specific login card built from the card frame. It shows the Email address label, the Personal account value and a Continue button.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label value pair\",\"description\":\"Caption 'Email address' paired with the value 'Personal account' inside the sign-in card.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Address text input\",\"description\":\"Field labeled Address (768x32) that shows a leading 16px icon and the URL https://auth.openai.com/log-in as a link.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Icon-only toolbar button\",\"description\":\"32x32 buttons with accessible labels Back, Forward, Reload and Type. Each shows only a 16px icon and no visible text.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Text toolbar button\",\"description\":\"Buttons labeled Take over (96x32) and End session (104x32) that show visible text in the browser toolbar.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Continue button\",\"description\":\"Button labeled Continue (360x48) at the bottom of the sign-in card.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x800\ne2|e1|aside||||224x800\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|56x24\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x800\ne52|e51|div||||1176x56\ne53|e52|div||||112x32\ne54|e53|button||Back||32x32\ne55|e54|svg||||16x16\ne57|e53|button||Forward||32x32\ne58|e57|svg||||16x16\ne60|e53|button||Reload||32x32\ne61|e60|svg||||16x16\ne64|e52|div||Address||768x32\ne65|e64|svg||||16x16\ne68|e64|a|||https://auth.openai.com/log-in|768x32\ne69|e52|button||Type||32x32\ne70|e69|svg||||16x16\ne73|e52|button|||Take over|96x32\ne74|e52|button|||End session|104x32\ne75|e51|div||||1176x664\ne76|e75|div||||1176x664\ne77|e76|div||||360x128\ne78|e77|div|||Email address|360x16\ne79|e77|div|||Personal account|360x48\ne80|e77|button|||Continue|360x48\ne81|e51|p|||Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key|1176x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.001286,
+    "minutes": 0.1556322742999997,
+    "usage": {
+      "input_tokens": 3435,
+      "output_tokens": 1885,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Browser toolbar",
+        "ids": [
+          "e52"
+        ]
+      },
+      {
+        "name": "Remote login card",
+        "ids": [
+          "e77"
+        ]
+      },
+      {
+        "name": "Session status footer",
+        "ids": [
+          "e81"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e77"
+        ]
+      },
+      {
+        "name": "Sign-in card",
+        "ids": [
+          "e77"
+        ]
+      },
+      {
+        "name": "Label value pair",
+        "ids": [
+          "e78",
+          "e79"
+        ]
+      },
+      {
+        "name": "Address text input",
+        "ids": [
+          "e64"
+        ]
+      },
+      {
+        "name": "Icon-only toolbar button",
+        "ids": [
+          "e54"
+        ]
+      },
+      {
+        "name": "Text toolbar button",
+        "ids": [
+          "e73"
+        ]
+      },
+      {
+        "name": "Continue button",
+        "ids": [
+          "e80"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
