@@ -1,0 +1,1118 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubInviteDialog",
+    "designRevision": "22d3280a664900ee78d936529cc3b0df091925bd",
+    "approvalItem": "qyxc5j2sds",
+    "imageFolder": "output/build-plans/HubInviteDialog/run-NRWc9s",
+    "pictures": [
+      {
+        "name": "HubInviteDialog",
+        "file": "artboard-0.png",
+        "sha256": "5c89f3cddd1174b0cdc12393a7f3f745743eab92e5fa51234034eb6fceb8336a",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "5127e6f243536753606b497a1d7b1d83a992c8c903876fc88f29cadce6490494",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "fdc0f2e55caedb226925f35e3dc5b054324b845b9e253853f4f1cab7596768a6",
+        "width": 520,
+        "height": 476,
+        "x": 460,
+        "y": 212
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "81abd9dd5c37ada43a3c0ecd16f16c55937a4058b9c1de327fc8cc6eedd8bb0c",
+        "width": 518,
+        "height": 71,
+        "x": 461,
+        "y": 213
+      },
+      {
+        "name": "Email field",
+        "file": "main-0.png",
+        "sha256": "6e7960acbea9c88aa5ce4943151dd053f1c0bc856ee5f1e6c35251848e27c109",
+        "width": 478,
+        "height": 74,
+        "x": 481,
+        "y": 296
+      },
+      {
+        "name": "Role selector",
+        "file": "main-1.png",
+        "sha256": "cc2d5ef855599d2d2907a51ae3bc649544562e37a16a5cb5e6f475701cc1ca4e",
+        "width": 478,
+        "height": 214,
+        "x": 481,
+        "y": 380
+      },
+      {
+        "name": "Create invitation footer",
+        "file": "main-2.png",
+        "sha256": "522d033b91e308bf582bdcd113fcd48a3fb9e49fc3e99377e81989104e01129b",
+        "width": 518,
+        "height": 81,
+        "x": 461,
+        "y": 606
+      },
+      {
+        "name": "Invite title heading",
+        "file": "shared-0.png",
+        "sha256": "4f51e183f98480dd3f0346cec4d6293413c48929144a4066c17e27672a6b3f55",
+        "width": 144,
+        "height": 30,
+        "x": 481,
+        "y": 232
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-1.png",
+        "sha256": "262ba47f1ed4f90296020d9f342c599ddd8e2d745956e8fe5827c079966063a6",
+        "width": 40,
+        "height": 40,
+        "x": 925,
+        "y": 227
+      },
+      {
+        "name": "Email text input",
+        "file": "shared-2.png",
+        "sha256": "32ca76cb0c502986f20773a042c62906b1101b55ae0d709c4acdc83acb1d0d2c",
+        "width": 478,
+        "height": 52,
+        "x": 481,
+        "y": 318
+      },
+      {
+        "name": "Role dropdown trigger",
+        "file": "shared-3.png",
+        "sha256": "fc11f6d07702544abc94e0a8e00babf6338346a3382f5f4230520f4d427e020f",
+        "width": 478,
+        "height": 52,
+        "x": 481,
+        "y": 402
+      },
+      {
+        "name": "Role option list",
+        "file": "shared-4.png",
+        "sha256": "b0b390ecfcdb80606cb59fbbe0ff5a2ede837436d1890bf345015af8d06dca57",
+        "width": 478,
+        "height": 142,
+        "x": 481,
+        "y": 452
+      },
+      {
+        "name": "Role option row",
+        "file": "shared-5.png",
+        "sha256": "5138708c2204c0a3249ae80520d0142da763ba2c67b9bf3add028dc6ab533aba",
+        "width": 466,
+        "height": 44,
+        "x": 487,
+        "y": 501
+      },
+      {
+        "name": "Create invitation button",
+        "file": "shared-6.png",
+        "sha256": "858fe0b7eaeefe85c5405a699739003aafb0054257d5908bb7961c720093841a",
+        "width": 156,
+        "height": 48,
+        "x": 803,
+        "y": 623
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0019953,
+          "minutes": 0.2968469361,
+          "usage": {
+            "input_tokens": 5703,
+            "output_tokens": 2850,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010035,
+          "minutes": 0.1584532007,
+          "usage": {
+            "input_tokens": 3025,
+            "output_tokens": 1402,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0022787,
+          "minutes": 0.34690113888333324,
+          "usage": {
+            "input_tokens": 2902,
+            "output_tokens": 3977,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009431000000000001,
+          "minutes": 0.16010759515000003,
+          "usage": {
+            "input_tokens": 3066,
+            "output_tokens": 1273,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00037370000000000003,
+          "minutes": 0.11585962916666662,
+          "usage": {
+            "input_tokens": 2327,
+            "output_tokens": 282,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009232000000000001,
+          "minutes": 0.19584542638333322,
+          "usage": {
+            "input_tokens": 3952,
+            "output_tokens": 1056,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008688,
+          "minutes": 0.22006353124999986,
+          "usage": {
+            "input_tokens": 2908,
+            "output_tokens": 1156,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.4940774576333329,
+      "costUsd": 0.0083863,
+      "artboard": "designs/hub-invite-dialog/Desktop.html",
+      "artboardBlob": "88f5029a3b469de0e22c8036fb32fd65f74b0ee1"
+    },
+    "main": [
+      {
+        "name": "HubInviteDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Email field",
+        "description": "Email address input group with its required-field label and asterisk marker (e74: label e75 with text 'Email' and required marker e76, plus input e77). Spans the full dialog body width at about 472x64.",
+        "usedBy": [
+          "HubInviteDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Role selector",
+        "description": "Role choice control group (e78): 'Role' label (e79), a button trigger (e80) showing the current role 'Comment · read and leave comments' with a chevron icon (e82), and a listbox (e84) of three selectable role options: Write, Comment, and Read. Each option shows the role name with its description. The listbox is about 472x136.",
+        "usedBy": [
+          "HubInviteDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Create invitation footer",
+        "description": "Dialog footer (e90) containing the primary 'Create invitation' button (e91) at about 152x40, sized within a 520x80 footer area.",
+        "usedBy": [
+          "HubInviteDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Invite title heading",
+        "description": "Section heading h2 reading 'Invite someone' at the top of the dialog, 136x24.",
+        "usedBy": [
+          "HubInviteDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button with accessible label 'Close', 32x32, containing a 16x16 icon, placed in the dialog's top bar.",
+        "usedBy": [
+          "HubInviteDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Email text input",
+        "description": "Single-line text input, 472x48, below the 'Email' label with a required asterisk, used to enter the invitee's email address.",
+        "usedBy": [
+          "Email field"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Role dropdown trigger",
+        "description": "Button-styled dropdown trigger, 472x48, showing the currently selected role text 'Comment · read and leave comments' with a 16x16 icon, and controlling the role listbox.",
+        "usedBy": [
+          "Role selector"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Role option list",
+        "description": "Listbox, 472x136, holding the selectable role options Write, Comment and Read.",
+        "usedBy": [
+          "Role selector"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Role option row",
+        "description": "Repeated option item, 464x40, showing a role name and its description text, such as 'Write · read, comment and ask AI', 'Comment · read and leave comments' and 'Read · browse only'. The Comment row also shows a 16x16 icon.",
+        "usedBy": [
+          "Role option list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Create invitation button",
+        "description": "Primary action button labeled 'Create invitation', 152x40, sitting in the dialog's footer.",
+        "usedBy": [
+          "Create invitation footer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Invite form state controller",
+        "description": "Holds the invite form's email, selected role, field error and submitting state, and resets them when the dialog closes.",
+        "usedBy": [
+          "HubInviteDialog email input",
+          "HubInviteDialog role listbox",
+          "Create invitation button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Invite role and email rules helper",
+        "description": "Pure helper that defines the selectable invitation roles with their descriptions and checks that an email address is well formed.",
+        "usedBy": [
+          "Invite form state controller",
+          "HubInviteDialog role listbox"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Invitation API client",
+        "description": "Exposes the signed-in browser's create-invitation call for project membership.",
+        "usedBy": [
+          "Create-invitation action"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Create-invitation action",
+        "description": "Validates the form, submits the invitation for the selected project and role, reports success or failure, and closes the dialog on success.",
+        "usedBy": [
+          "Create invitation button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Invite dialog open and close controller",
+        "description": "Controls whether the invite dialog is open and clears form state when it is dismissed or after an invitation is created.",
+        "usedBy": [
+          "HubInviteDialog close button",
+          "HubInviteDialog open trigger"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project services context",
+        "description": "Retrieves the page-scoped project service from Svelte context so the invite action can reach the signed-in project.",
+        "usedBy": [
+          "Create-invitation action"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubInviteDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-invite-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubInviteDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e67",
+        "rect": {
+          "x": 460,
+          "y": 212,
+          "width": 520,
+          "height": 476
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-invite-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 460,
+          "y": 280,
+          "width": 520,
+          "height": 408
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubInviteDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e68",
+        "rect": {
+          "x": 461,
+          "y": 213,
+          "width": 518,
+          "height": 67
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-invite-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubInviteDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full-page screenshot shows the whole primary page, including the dialog and the surrounding page content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5c89f3cddd1174b0cdc12393a7f3f745743eab92e5fa51234034eb6fceb8336a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "5127e6f243536753606b497a1d7b1d83a992c8c903876fc88f29cadce6490494"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e67"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e67.",
+        "sha256": "fdc0f2e55caedb226925f35e3dc5b054324b845b9e253853f4f1cab7596768a6"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e68"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e68.",
+        "sha256": "81abd9dd5c37ada43a3c0ecd16f16c55937a4058b9c1de327fc8cc6eedd8bb0c"
+      },
+      {
+        "name": "Email field",
+        "image": "main-0.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Email label with its red asterisk and the complete input box with rounded edges, with no cut-off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6e7960acbea9c88aa5ce4943151dd053f1c0bc856ee5f1e6c35251848e27c109",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Role selector",
+        "image": "main-1.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Role label, the trigger with its current value and chevron, and all three listbox options with the listbox border intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cc2d5ef855599d2d2907a51ae3bc649544562e37a16a5cb5e6f475701cc1ca4e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Create invitation footer",
+        "image": "main-2.png",
+        "elementIds": [
+          "e90"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the footer background with the full Create invitation button and the footer's bottom corner, with nothing else beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "522d033b91e308bf582bdcd113fcd48a3fb9e49fc3e99377e81989104e01129b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Invite title heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Enlarged crop shows the full text 'Invite someone' with no clipped letters and no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4f51e183f98480dd3f0346cec4d6293413c48929144a4066c17e27672a6b3f55",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole X icon centred on a plain background; the transparent 32x32 button has no other visible parts, so nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "262ba47f1ed4f90296020d9f342c599ddd8e2d745956e8fe5827c079966063a6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Email text input",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete single-line input box with its rounded border on all sides and no label or other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "32ca76cb0c502986f20773a042c62906b1101b55ae0d709c4acdc83acb1d0d2c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Role dropdown trigger",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e80"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full trigger box with the 'Comment · read and leave comments' text and the chevron icon, with its border intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fc11f6d07702544abc94e0a8e00babf6338346a3382f5f4230520f4d427e020f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Role option list",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e84"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole listbox with its rounded border, holding the Write, Comment (with check) and Read options.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b0b390ecfcdb80606cb59fbbe0ff5a2ede837436d1890bf345015af8d06dca57",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Role option row",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e86"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the single highlighted Comment row with its text and check icon, with no neighbouring rows included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5138708c2204c0a3249ae80520d0142da763ba2c67b9bf3add028dc6ab533aba",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Create invitation button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e91"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full rounded button with its label 'Create invitation' fully visible and all four edges intact. No other content is in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "858fe0b7eaeefe85c5405a699739003aafb0054257d5908bb7961c720093841a",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 14,
+    "layout": 3,
+    "main": 4,
+    "shared": 7,
+    "behaviors": 6,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubInviteDialog.json",
+    "artboards": [
+      {
+        "name": "HubInviteDialog: desktop over Members",
+        "path": "designs/hub-invite-dialog/Desktop.html",
+        "blob": "88f5029a3b469de0e22c8036fb32fd65f74b0ee1"
+      },
+      {
+        "name": "Invite someone: phone sheet",
+        "path": "designs/hub-invite-dialog/Phone.html",
+        "blob": "7e7e299457addbba9309257f102ca54f035c1ea1"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Invite form state controller",
+          "description": "Holds the invite form's email, selected role, field error and submitting state, and resets them when the dialog closes.",
+          "usedBy": [
+            "HubInviteDialog email input",
+            "HubInviteDialog role listbox",
+            "Create invitation button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Invite role and email rules helper",
+          "description": "Pure helper that defines the selectable invitation roles with their descriptions and checks that an email address is well formed.",
+          "usedBy": [
+            "Invite form state controller",
+            "HubInviteDialog role listbox"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Invitation API client",
+          "description": "Exposes the signed-in browser's create-invitation call for project membership.",
+          "usedBy": [
+            "Create-invitation action"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Create-invitation action",
+          "description": "Validates the form, submits the invitation for the selected project and role, reports success or failure, and closes the dialog on success.",
+          "usedBy": [
+            "Create invitation button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Invite dialog open and close controller",
+          "description": "Controls whether the invite dialog is open and clears form state when it is dismissed or after an invitation is created.",
+          "usedBy": [
+            "HubInviteDialog close button",
+            "HubInviteDialog open trigger"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Project services context",
+          "description": "Retrieves the page-scoped project service from Svelte context so the invite action can reach the signed-in project.",
+          "usedBy": [
+            "Create-invitation action"
+          ],
+          "repoPath": "packages/hub/src/utils/browserContext.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Email field",
+          "description": "Email address input group with its required-field label and asterisk marker (e74: label e75 with text 'Email' and required marker e76, plus input e77). Spans the full dialog body width at about 472x64."
+        },
+        {
+          "name": "Role selector",
+          "description": "Role choice control group (e78): 'Role' label (e79), a button trigger (e80) showing the current role 'Comment · read and leave comments' with a chevron icon (e82), and a listbox (e84) of three selectable role options: Write, Comment, and Read. Each option shows the role name with its description. The listbox is about 472x136."
+        },
+        {
+          "name": "Create invitation footer",
+          "description": "Dialog footer (e90) containing the primary 'Create invitation' button (e91) at about 152x40, sized within a 520x80 footer area."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Invite title heading",
+          "description": "Section heading h2 reading 'Invite someone' at the top of the dialog, 136x24.",
+          "usedBy": [
+            "HubInviteDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Close icon button",
+          "description": "Icon-only button with accessible label 'Close', 32x32, containing a 16x16 icon, placed in the dialog's top bar.",
+          "usedBy": [
+            "HubInviteDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Email text input",
+          "description": "Single-line text input, 472x48, below the 'Email' label with a required asterisk, used to enter the invitee's email address.",
+          "usedBy": [
+            "Email field"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Role dropdown trigger",
+          "description": "Button-styled dropdown trigger, 472x48, showing the currently selected role text 'Comment · read and leave comments' with a 16x16 icon, and controlling the role listbox.",
+          "usedBy": [
+            "Role selector"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Role option list",
+          "description": "Listbox, 472x136, holding the selectable role options Write, Comment and Read.",
+          "usedBy": [
+            "Role selector"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Role option row",
+          "description": "Repeated option item, 464x40, showing a role name and its description text, such as 'Write · read, comment and ask AI', 'Comment · read and leave comments' and 'Read · browse only'. The Comment row also shows a 16x16 icon.",
+          "usedBy": [
+            "Role option list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Create invitation button",
+          "description": "Primary action button labeled 'Create invitation', 152x40, sitting in the dialog's footer.",
+          "usedBy": [
+            "Create invitation footer"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubInviteDialog",
+      "file": "artboard-0.png",
+      "sha256": "5c89f3cddd1174b0cdc12393a7f3f745743eab92e5fa51234034eb6fceb8336a",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "5127e6f243536753606b497a1d7b1d83a992c8c903876fc88f29cadce6490494",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "fdc0f2e55caedb226925f35e3dc5b054324b845b9e253853f4f1cab7596768a6",
+      "width": 520,
+      "height": 476,
+      "x": 460,
+      "y": 212
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "81abd9dd5c37ada43a3c0ecd16f16c55937a4058b9c1de327fc8cc6eedd8bb0c",
+      "width": 518,
+      "height": 71,
+      "x": 461,
+      "y": 213
+    },
+    {
+      "name": "Email field",
+      "file": "main-0.png",
+      "sha256": "6e7960acbea9c88aa5ce4943151dd053f1c0bc856ee5f1e6c35251848e27c109",
+      "width": 478,
+      "height": 74,
+      "x": 481,
+      "y": 296
+    },
+    {
+      "name": "Role selector",
+      "file": "main-1.png",
+      "sha256": "cc2d5ef855599d2d2907a51ae3bc649544562e37a16a5cb5e6f475701cc1ca4e",
+      "width": 478,
+      "height": 214,
+      "x": 481,
+      "y": 380
+    },
+    {
+      "name": "Create invitation footer",
+      "file": "main-2.png",
+      "sha256": "522d033b91e308bf582bdcd113fcd48a3fb9e49fc3e99377e81989104e01129b",
+      "width": 518,
+      "height": 81,
+      "x": 461,
+      "y": 606
+    },
+    {
+      "name": "Invite title heading",
+      "file": "shared-0.png",
+      "sha256": "4f51e183f98480dd3f0346cec4d6293413c48929144a4066c17e27672a6b3f55",
+      "width": 144,
+      "height": 30,
+      "x": 481,
+      "y": 232
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-1.png",
+      "sha256": "262ba47f1ed4f90296020d9f342c599ddd8e2d745956e8fe5827c079966063a6",
+      "width": 40,
+      "height": 40,
+      "x": 925,
+      "y": 227
+    },
+    {
+      "name": "Email text input",
+      "file": "shared-2.png",
+      "sha256": "32ca76cb0c502986f20773a042c62906b1101b55ae0d709c4acdc83acb1d0d2c",
+      "width": 478,
+      "height": 52,
+      "x": 481,
+      "y": 318
+    },
+    {
+      "name": "Role dropdown trigger",
+      "file": "shared-3.png",
+      "sha256": "fc11f6d07702544abc94e0a8e00babf6338346a3382f5f4230520f4d427e020f",
+      "width": 478,
+      "height": 52,
+      "x": 481,
+      "y": 402
+    },
+    {
+      "name": "Role option list",
+      "file": "shared-4.png",
+      "sha256": "b0b390ecfcdb80606cb59fbbe0ff5a2ede837436d1890bf345015af8d06dca57",
+      "width": 478,
+      "height": 142,
+      "x": 481,
+      "y": 452
+    },
+    {
+      "name": "Role option row",
+      "file": "shared-5.png",
+      "sha256": "5138708c2204c0a3249ae80520d0142da763ba2c67b9bf3add028dc6ab533aba",
+      "width": 466,
+      "height": 44,
+      "x": 487,
+      "y": 501
+    },
+    {
+      "name": "Create invitation button",
+      "file": "shared-6.png",
+      "sha256": "858fe0b7eaeefe85c5405a699739003aafb0054257d5908bb7961c720093841a",
+      "width": 156,
+      "height": 48,
+      "x": 803,
+      "y": 623
+    }
+  ]
+}

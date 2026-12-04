@@ -1,0 +1,191 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubMembersPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full page is shown, including the sidebar, the page title, the Invite someone button, the People card with its three member rows, and the Settings item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c0115a0c4987331ed7d5e405a9b7828d1df9fa4e4bf0f0e5e061456827cf9a76",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e1"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e1.",
+      "sha256": "b0cfe11925117134eb25167f3da8107fb0c95c6d6ca4ba680a2759e9ae83b7a7"
+    },
+    {
+      "name": "Invite someone button",
+      "image": "main-0.png",
+      "elementIds": [
+        "e43"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole yellow button with its plus icon and the 'Invite someone' label, with only a small margin around it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5daf3626b5e073a7ee6a31cc0f05d28520ecf27d5cbd6dcb07262c77c0403883",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Member list heading",
+      "image": "main-1.png",
+      "elementIds": [
+        "e47"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 'People' heading and the 'All projects' filter with its chevron icon, and nothing from the rows below.",
+      "model": "claude-haiku-5-5",
+      "sha256": "baa91f68fc524864eeaff0138381c7fbc27bbef9eea18ce3369f6ecfc579bbb9",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Member row",
+      "image": "main-2.png",
+      "elementIds": [
+        "e52",
+        "e62",
+        "e72"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows all three member rows (Daniel Fugere, Maya Chen, Luis Ortega) with avatars, names, detail lines, the Pending tag, and role labels. Nothing beside the list is included, and the edges only carry the row dividers.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d0b5de99168cee4592f9a8cdc5da278efbd4dee3c4e04b3fe8e5df28e5b2b2ea",
+      "priorFailures": [
+        "clipped: The section is described as three member rows, but the crop shows only the Daniel Fugere row. The Maya Chen and Luis Ortega rows, which belong to the same section, are missing."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Primary action button",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e43"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole button with its plus icon and 'Invite someone' text, with only a small margin around it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5daf3626b5e073a7ee6a31cc0f05d28520ecf27d5cbd6dcb07262c77c0403883",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project filter",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e49"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full 'All projects' text and the chevron icon beside it, with no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "36ca70c64d8bf9ea9642abd6cf246a5819550b036e15058e798af706d295bba8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e48"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete 'People' heading and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6a669be823cc067120175decd52fbd2da21ce7afdc2c27de261ee96c5e560609",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "People list",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e46"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full card: People heading, All projects link, and the three member rows with the card's border and body intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "484fd2a62a8a8adbf31abee3f2cfad50aedd3de37efa949fdba76a81e44f3261",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Person list item",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole Daniel Fugere row with avatar, name, sign-in line, and Owner badge, with no neighbouring rows.",
+      "model": "claude-haiku-5-5",
+      "sha256": "39c16f4c754d368c4bb26b41d9a3b0b94379fd90662c240b7384135068d40ea4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Avatar",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e53"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete circular avatar with the person icon centred inside and margin around it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a622ccf1bbc0e92d57160b796c255517ad28de6cb930a9e0ca896e332b64870d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Role and status badge",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e61"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole pill-shaped tag with its rounded edges visible on all sides and the Owner label centred inside, with only a small margin of free space around it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a6c1983e1a7bf11bbc214e9a12123392fca22226f8a4512a7d63d0095bb8fea6",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 12,
+  "layout": 1,
+  "main": 4,
+  "shared": 7,
+  "behaviors": 8,
+  "chargedAttempts": 9
+}
