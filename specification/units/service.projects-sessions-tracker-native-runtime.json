@@ -4,7 +4,7 @@
 	"uid": "u_bl6xl2h4a3",
 	"kind": "service",
 	"title": "TrackerNativeRuntimeService",
-	"responsibility": "Owns the TrackerNativeRuntimeService service workflow.",
+	"responsibility": "Compose Tracker node persistence, sync, dispatch, host watchdog, and operator services.",
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"configControls": [
@@ -145,6 +145,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptRecords.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptScan.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerUrgentWorkstreamAlerts.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchAbandonedRuns.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
@@ -485,6 +486,8 @@
 			"trackerTranscriptScan",
 			"transcriptFiles",
 			"urgentWorkstreamAlerts",
+			"abandonedRunAlertKind",
+			"overdueAbandonedRuns",
 			"watchHostSessions",
 			"WatchdogSessionHost",
 			"WatchdogSessionScan",
@@ -3145,6 +3148,24 @@
 				"required": true
 			},
 			{
+				"name": "overdueAbandonedRuns.store",
+				"type": "TrackerPersistenceService",
+				"required": true,
+				"description": "Journal containing open items and local and replicated run receipts."
+			},
+			{
+				"name": "overdueAbandonedRuns.runs",
+				"type": "TrackerRunReadRepository",
+				"required": true,
+				"description": "Run history reader for the same journal and node."
+			},
+			{
+				"name": "overdueAbandonedRuns.now",
+				"type": "number",
+				"required": true,
+				"description": "Watchdog clock in epoch milliseconds."
+			},
+			{
 				"name": "watchHostSessions.hosts",
 				"type": "WatchdogSessionHost",
 				"required": true
@@ -3187,18 +3208,21 @@
 			{
 				"name": "watchLaunchRequests.store",
 				"type": "TrackerPersistenceService",
-				"required": true
+				"required": true,
+				"description": "Tracker journal and durable watchdog alert state."
 			},
 			{
 				"name": "watchLaunchRequests.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Watchdog clock in epoch milliseconds."
 			},
 			{
 				"name": "watchLaunchRequests.canAutoLaunch",
 				"type": "boolean",
 				"required": false,
-				"default": true
+				"default": true,
+				"description": "Whether ordinary automated launch requests are eligible for queue alerts."
 			},
 			{
 				"name": "isContextCheckpoint.text",
@@ -8789,6 +8813,44 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "overdueAbandonedRuns",
+				"inputs": [
+					{
+						"name": "overdueAbandonedRuns.store",
+						"type": "TrackerPersistenceService",
+						"required": true,
+						"description": "Journal containing open items and local and replicated run receipts."
+					},
+					{
+						"name": "overdueAbandonedRuns.runs",
+						"type": "TrackerRunReadRepository",
+						"required": true,
+						"description": "Run history reader for the same journal and node."
+					},
+					{
+						"name": "overdueAbandonedRuns.now",
+						"type": "number",
+						"required": true,
+						"description": "Watchdog clock in epoch milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "overdueAbandonedRuns",
+						"type": "unknown",
+						"description": "Open tasks with an abandoned run past the recovery grace period and no started replacement."
+					}
+				],
+				"errors": [
+					{
+						"name": "SQLiteError",
+						"type": "thrown",
+						"description": "A journal, run history, or alert persistence operation failed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "watchHostSessions",
 				"inputs": [
 					{
@@ -8860,28 +8922,38 @@
 					{
 						"name": "watchLaunchRequests.store",
 						"type": "TrackerPersistenceService",
-						"required": true
+						"required": true,
+						"description": "Tracker journal and durable watchdog alert state."
 					},
 					{
 						"name": "watchLaunchRequests.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Watchdog clock in epoch milliseconds."
 					},
 					{
 						"name": "watchLaunchRequests.canAutoLaunch",
 						"type": "boolean",
 						"required": false,
-						"default": true
+						"default": true,
+						"description": "Whether ordinary automated launch requests are eligible for queue alerts."
 					}
 				],
 				"outputs": [
 					{
 						"name": "watchLaunchRequests",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True when the watchdog records a new queue or abandoned-run alert."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "SQLiteError",
+						"type": "thrown",
+						"description": "A journal, run history, or alert persistence operation failed."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "isContextCheckpoint",

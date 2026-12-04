@@ -2,7 +2,7 @@
 	"name": "tracker-abandoned-run-alert",
 	"goal": "Alert Chief of Staff within ten minutes when an open Tracker task has an abandoned run and no replacement starts.",
 	"createdAt": "2026-12-04T01:53:54.073Z",
-	"updatedAt": "2026-12-04T01:54:52.252Z",
+	"updatedAt": "2026-12-04T01:58:59.831Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,12 +25,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T01:58:58.189Z",
+			"evidence": "9856e9cb63 failed the unchanged host-watchdog test: Chief of Staff received zero abandoned-run alerts for the two seeded tasks."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T01:58:59.831Z",
+			"evidence": "Launch watchdog journals CoS alerts after five minutes without a started replacement. Reports of an operator stop are excluded."
 		},
 		{
 			"id": "green",
