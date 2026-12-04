@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { ShellFields } from './buildLayoutRows.types';
 import type { ReadRows } from './buildLookGate.types';
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
@@ -150,7 +151,7 @@ export interface PhoneFacts {
 	icons?: PartIcon[];
 }
 
-export interface PartRows extends PartFields, PartLookFacts {
+export interface PartRows extends PartFields, PartLookFacts, ShellFields {
 	part: string;
 	/** A page or section: what the approved phone artboard shows of it; absent when none was read. */
 	phone?: PhoneFacts;

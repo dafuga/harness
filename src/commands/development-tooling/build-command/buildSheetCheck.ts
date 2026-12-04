@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { droppedRole } from './buildLayoutSlot';
 import { writeBuildSheet } from './buildSheet';
 import type { SheetPartName } from './buildSheet.types';
 import type { BuildPartKind } from './buildTask.types';
@@ -36,6 +37,12 @@ async function testedParts(tested: string) {
 	return parts;
 }
 
+/** The plan's layout rows the build makes: a top bar is dropped and has no band. */
+const kept = (layout: unknown) =>
+	(Array.isArray(layout) ? (layout as Record<string, unknown>[]) : []).filter(
+		(row) => row?.layoutRole !== droppedRole
+	);
+
 /**
  * The parts of a finished build, read from what it left: the plan run names them with their
  * crops; a part the plan shows no crop of is found by the name its verdict file gives.
@@ -58,7 +65,7 @@ export async function planSheetParts(
 				return { name, kind: kind(used), image, stem };
 			});
 	const planned = [
-		...rows(run?.result?.layout, () => 'layout'),
+		...rows(kept(run?.result?.layout), () => 'layout'),
 		...rows(run?.result?.shared, () => 'component'),
 		...rows(run?.result?.main, (used) => (used ? 'section' : 'page'))
 	];

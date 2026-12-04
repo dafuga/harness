@@ -2,6 +2,7 @@
 import { changeCheckArgv } from './buildChangeCheck';
 import type { ContractRow, PartRows } from './buildPartRows.types';
 import { requiredUses } from './buildPartUses';
+import { shellInput } from './buildShellBrief';
 import { slotInput } from './buildSlotBrief';
 import { buildTaskBrief } from './buildTaskBrief';
 import { partTesterEntry } from './part-tester/partTesterHash';
@@ -80,7 +81,8 @@ const rowInput = (row: ContractRow) => ({
 /** What the build fixed for the part: its rows, and the places it leaves open for other parts. */
 const fixedInputs = (rows?: PartRows) => [
 	...(rows?.rows.map(rowInput) ?? []),
-	...(rows?.slots?.map(slotInput) ?? [])
+	...(rows?.slots?.map(slotInput) ?? []),
+	...(rows?.shell ? [shellInput(rows.shell)] : [])
 ];
 
 const taskTitle = (part: BuildPart) =>

@@ -104,6 +104,9 @@ export const taskBuildSchema = z.object({
 		.optional(),
 	reuse: z.object({ file: z.string(), units: z.array(reuseUnit) }).optional(),
 	selected: z.array(z.string()).min(1).optional(),
+	dropped: z
+		.array(z.object({ part: z.string(), reason: z.string(), target: z.string() }))
+		.optional(),
 	sheet: z.object({ path: z.string().optional(), reason: z.string().optional() }).optional(),
 	parts: z.array(part)
 });

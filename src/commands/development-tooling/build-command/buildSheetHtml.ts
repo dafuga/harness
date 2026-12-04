@@ -54,7 +54,12 @@ export function sheetVerdict(report: unknown): SheetVerdict {
 	const file = fields(report);
 	const verdict = file.verdict === 'pass' || file.verdict === 'fail' ? file.verdict : undefined;
 	const kind = text(file.kind);
-	const built = text(fields(file.picture).built);
+	const screenshots = list(file.screenshots).filter((path) => typeof path === 'string');
+	// A layout with a slot is shown whole, with its dashed placeholder: not its own region alone.
+	const whole = fields(file.shell).name
+		? screenshots.find((path) => /\.example-/.test(path))
+		: undefined;
+	const built = whole ?? text(fields(file.picture).built);
 	const unjudged = list(file.notes).filter(
 		(note): note is string => typeof note === 'string' && /look not judged/i.test(note)
 	);
@@ -63,7 +68,7 @@ export function sheetVerdict(report: unknown): SheetVerdict {
 		...(kind ? { kind } : {}),
 		lines: failureLines(list(file.failures), unjudged),
 		unjudged: unjudged.length > 0,
-		screenshots: list(file.screenshots).filter((path) => typeof path === 'string'),
+		screenshots,
 		...(built ? { built } : {})
 	};
 }

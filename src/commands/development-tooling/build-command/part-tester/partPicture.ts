@@ -7,6 +7,7 @@ import { pictureFailures } from './partPictureChecks';
 import { comparePictures } from './pictureDifference';
 import { ownPicture } from './pictureFacts';
 import { outsideColour } from './pictureFrame';
+import { maskSlot, shellOf } from './partShell';
 import { pngPixels } from './pngPixels';
 import type { CropCut, DesignProof, PartPicture, Picture, ProofShot } from './partPicture.types';
 import type { PartJudgeInput, PartPage, PartReport, RowFailure } from './partTester.types';
@@ -86,7 +87,7 @@ export function boxInCrop(
  * rows that say nothing of pictures goes unjudged when no crop lies beside them.
  */
 export async function readDesignProof(
-	{ picture: asked, rows, out, stem }: PartJudgeInput,
+	{ picture: asked, rows, out, stem, layout }: PartJudgeInput,
 	report: PartReport,
 	viewport: string
 ): Promise<DesignProof | undefined> {
@@ -112,7 +113,9 @@ export async function readDesignProof(
 		];
 		const backdrop = outsideColour(part);
 		const shot = join(out, `${stem}.built.png`);
-		const proof = { crop: asked.crop, picture: part, room, shot, whole: !rows.box };
+		// A layout with a slot: its own region is pictured, and a slot inside it is left out.
+		const { own, mask } = shellOf({ rows, layout }) ?? {};
+		const proof = { crop: asked.crop, picture: part, room, shot, whole: !rows.box, own, mask };
 		return { ...proof, ...(place ? { place } : {}), ...(backdrop ? { backdrop } : {}) };
 	} catch (error) {
 		if (asked.must) fail(name, `${name}: ${firstLine(error)}`);
@@ -121,8 +124,8 @@ export async function readDesignProof(
 }
 
 /** What the browser is asked for beside the example look: the built part with the same room. */
-export const proofShot = ({ shot, room, backdrop, whole }: DesignProof): ProofShot => ({
-	...{ shot, room, whole },
+export const proofShot = ({ shot, room, backdrop, whole, own }: DesignProof): ProofShot => ({
+	...{ shot, room, whole, own },
 	...(backdrop ? { backdrop: `rgb(${backdrop.join(',')})` } : {})
 });
 
@@ -176,7 +179,7 @@ export async function judgePicture(
 	if (drift) return [{ ...row, ...drift }];
 	const [wanted, seen] = proof.whole
 		? [ownPicture(proof.picture), ownPicture(built)]
-		: [proof.picture, built];
+		: maskSlot(proof.mask, [proof.picture, built]);
 	report.picture = { crop: proof.crop, built: sized, ...comparePictures(wanted, seen) };
 	return pictureFailures(report.picture, row.row, viewport);
 }

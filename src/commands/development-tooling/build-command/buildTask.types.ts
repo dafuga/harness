@@ -7,7 +7,7 @@ import type {
 	PlanChangeRow
 } from './buildChange.types';
 import type { PartScaffoldShape } from './buildPartScaffold.types';
-import type { LayoutPort, PartLayout, PlanLayout, PlanLayouts } from './buildLayout.types';
+import type { Dropped, LayoutPort, PartLayout, PlanLayout, PlanLayouts } from './buildLayout.types';
 import type { JudgeNotes, JudgeScope } from './buildLookGate.types';
 import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
 import type { BuildCause, BuildPartKind } from './buildPartKind.types';
@@ -116,7 +116,7 @@ export interface TaskInputOptions {
 }
 
 /** Progress of one page built bottom-up through the Harness task queue, kept in the live receipt. */
-export interface TaskBuild extends SheetedBuild {
+export interface TaskBuild extends SheetedBuild, Dropped {
 	plan: string;
 	target: string;
 	codeModel: string;

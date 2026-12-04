@@ -3,9 +3,10 @@ import { chromium, type Page } from '@playwright/test';
 import type { DesignBox } from '../buildPartRows.types';
 import type { LayoutCopy, LayoutMark } from './partLayout.types';
 import type { BoardShot, ProofShot } from './partPicture.types';
+import { slotMark } from './partShell';
 import { partSightGlobal } from './partSightScript';
 import type { PartLook, PartPage } from './partTester.types';
-import type { PageSight, WantedRow } from './partVisibility.types';
+import type { Edges, PageSight, WantedRow } from './partVisibility.types';
 
 /**
  * The built part alone, as its design crop shows it: on the colour the crop has around the
@@ -14,7 +15,7 @@ import type { PageSight, WantedRow } from './partVisibility.types';
  */
 async function proofPicture(
 	page: Page,
-	{ shot, room, backdrop, whole }: ProofShot,
+	{ shot, room, backdrop, whole, own }: ProofShot,
 	built: () => Promise<PageSight['built']>
 ): Promise<DesignBox | undefined> {
 	const view = page.viewportSize();
@@ -33,8 +34,11 @@ async function proofPicture(
 	);
 	const edges = await built();
 	if (!edges) return undefined;
-	const [left, top] = [Math.floor(edges[0]), Math.floor(edges[1])];
-	const [width, height] = [Math.ceil(edges[2]) - left, Math.ceil(edges[3]) - top];
+	// A shell's own region lies where its design has it inside what the shell rendered.
+	const [left, top] = [Math.floor(edges[0]) + (own?.x ?? 0), Math.floor(edges[1]) + (own?.y ?? 0)];
+	const [width, height] = own
+		? [own.width, own.height]
+		: [Math.ceil(edges[2]) - left, Math.ceil(edges[3]) - top];
 	const clip = {
 		...{ x: left - room[0], y: top - room[1] },
 		...{ width: width + room[0] + room[2], height: height + room[1] + room[3] }
@@ -42,6 +46,13 @@ async function proofPicture(
 	await page.screenshot({ path: shot, clip, fullPage: true });
 	return { x: room[0], y: room[1], width, height };
 }
+
+/** Where the page shows the placeholder child a layout was passed; null when it shows none. */
+const slotEdges = (page: Page) =>
+	page.evaluate((mark): Edges | null => {
+		const rect = globalThis.document.querySelector(`[${mark}]`)?.getBoundingClientRect();
+		return rect?.width && rect.height ? [rect.left, rect.top, rect.right, rect.bottom] : null;
+	}, slotMark);
 
 /** The rows of shared layout parts the page draws outside the shared component's own elements. */
 const copies = (page: Page, layouts: LayoutMark[]) =>
@@ -88,6 +99,7 @@ export async function openPartPage(script: string, libs?: string): Promise<PartP
 				// A part that draws nothing has no picture; its rows already say so.
 				await picture.catch(() => undefined);
 				if (layouts?.length) sight.copies = await copies(page, layouts);
+				if (html.includes(slotMark)) sight.slot = await slotEdges(page);
 				if (!proof) return sight;
 				const built = async () => (await see([], [], [])).built;
 				const box = await proofPicture(page, proof, built).catch(() => undefined);

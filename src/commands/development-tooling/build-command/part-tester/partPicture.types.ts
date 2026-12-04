@@ -141,6 +141,10 @@ export interface DesignProof {
 	whole: boolean;
 	/** The built part's own box in that picture, once the browser has taken it. */
 	seen?: DesignBox;
+	/** A layout with a slot beside it: its own region inside the shell it is rendered as. */
+	own?: DesignBox;
+	/** A layout with a slot inside it: that slot in its own box, left out of the comparison. */
+	mask?: DesignBox;
 }
 
 /** What the browser is asked for beside a look: the built part alone, with the same room. */
@@ -151,4 +155,6 @@ export interface ProofShot {
 	backdrop?: string;
 	/** The part has no box of its own: the picture is the viewport. */
 	whole: boolean;
+	/** Picture this region of what the part rendered, not all of it: a shell's own region. */
+	own?: DesignBox;
 }

@@ -149,7 +149,9 @@ async function register(run: TaskRun, pending: BuildPart[], started: number) {
 /** The registered components the page's package can import, listed and committed once. */
 function reusable({ receipt, build, plan, ports }: TaskRun) {
 	const components = receipt.inventory?.components ?? [];
-	const skip = build.parts.map((part) => part.target);
+	// A dropped layout part is no part of the build, and none is told to import one that exists.
+	const gone = (build.dropped ?? []).map((part) => part.target);
+	const skip = [...build.parts.map((part) => part.target), ...gone];
 	return ports.reuse?.({ plan, target: build.target, components, skip });
 }
 

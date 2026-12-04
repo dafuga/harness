@@ -4,6 +4,7 @@ import { editIntro, editRules, variantRules } from './buildChangeBrief';
 import { briefFactsLimit, partFacts, partFactsPath } from './buildPartFacts';
 import type { PartRows } from './buildPartRows.types';
 import { reuseBrief, scaffoldBrief, sourcesRule } from './buildScaffoldBrief';
+import { shellBrief } from './buildShellBrief';
 import { slotBrief } from './buildSlotBrief';
 import { showsNoText } from './part-tester/partOwnText';
 import { declaredProps } from './partProps';
@@ -72,7 +73,7 @@ export function buildTaskBrief(
 			...(part.image ? [`Design crop: ${plan.folder}/${part.image}\n${cropRule}`] : []),
 			...layoutTargets(plan, part),
 			`Composes: ${composes(build, part, landed)}`,
-			...(rows ? slotBrief(build, rows) : []),
+			...(rows ? [...slotBrief(build, rows), ...shellBrief(build, rows)] : []),
 			page ? `Data it shows:\n${list(plan.data)}` : propsRule,
 			...(edit ? editRules(plan, part) : newRules(build, part, listed)),
 			...(rows ? rowsBrief(plan, part, rows, filed) : []),

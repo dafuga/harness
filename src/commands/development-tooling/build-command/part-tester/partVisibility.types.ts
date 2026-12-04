@@ -68,6 +68,8 @@ export interface PageSight extends Partial<PartLookSight> {
 	over?: string;
 	/** The part's box in the proof picture the tester took of it; never part of the page's answer. */
 	pictured?: DesignBox;
+	/** Where a layout shows the placeholder child it was passed; null when it shows none. */
+	slot?: Edges | null;
 	/** Rows of shared layout parts drawn outside the shared component; set by the tester's page. */
 	copies?: LayoutCopy[];
 }

@@ -1,6 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { posix } from 'node:path';
 import { z } from 'zod';
+import type { DroppedPart, LayoutGeometry } from './buildLayout.types';
+import { droppedRole, withSlots } from './buildLayoutSlot';
 import type { BuildPart, PlanPart, PublishedPlan } from './buildTask.types';
 
 /**
@@ -13,6 +15,8 @@ import type { BuildPart, PlanPart, PublishedPlan } from './buildTask.types';
 export const layoutWord = 'layout';
 
 const gone = (value: string | null | undefined) => value ?? undefined;
+
+const box = { x: z.number(), y: z.number(), width: z.number(), height: z.number() };
 
 /** One row of a plan run's `result.layout`, as the plan publishes it. */
 export const layoutPlanPart = z.object({
@@ -27,7 +31,12 @@ export const layoutPlanPart = z.object({
 	source: z.string().nullish().transform(gone),
 	elementId: z.string().optional(),
 	backdrop: z.boolean().optional(),
-	image: z.string().nullish()
+	image: z.string().nullish(),
+	slot: z
+		.object({ name: z.string(), ...box })
+		.nullable()
+		.optional(),
+	viewport: z.object({ width: z.number(), height: z.number() }).optional()
 });
 
 /**
@@ -43,17 +52,35 @@ export const isLayoutPart = (part: Pick<PlanPart, 'kind'>) => part.kind === layo
 
 /**
  * Pure: the plan with its layout rows among its shared parts, first, so every reader of the
- * plan's parts (order, rows, crops, briefs, the sheet) meets them as parts of the layout kind.
- * A part drawn behind this page only is no child of the page: nothing here uses it. A plan
- * without layout rows, or one already read, is returned as it is.
+ * plan's parts (order, rows, crops, briefs, the sheet) meets them as parts of the layout kind,
+ * each with its content slot: the plan's, or the one `geometry` gives. A top bar is no part: it
+ * is kept aside as dropped and no part is used by it. A part drawn behind this page only is no
+ * child of the page: nothing here uses it. A plan without layout rows, or one already read, is
+ * returned as it is.
  */
-export function withLayoutParts(plan: PublishedPlan): PublishedPlan {
+export function withLayoutParts(plan: PublishedPlan, geometry?: LayoutGeometry): PublishedPlan {
 	if (!plan.layout?.length) return plan;
-	const parts = plan.layout.map(
+	const dropped = plan.layout.filter((row) => row.layoutRole === droppedRole);
+	const gone = new Set(dropped.map((row) => row.name));
+	const kept = plan.layout.filter((row) => !gone.has(row.name));
+	const parts = withSlots(kept, geometry).map(
 		(row): PlanPart => ({ ...row, kind: layoutWord, usedBy: row.backdrop ? [] : row.usedBy })
 	);
-	return { ...plan, layout: undefined, shared: [...parts, ...plan.shared] };
+	const left = (part: PlanPart): PlanPart =>
+		part.usedBy.some((name) => gone.has(name))
+			? { ...part, usedBy: part.usedBy.filter((name) => !gone.has(name)) }
+			: part;
+	const rest = { main: plan.main.map(left), shared: [...parts, ...plan.shared.map(left)] };
+	return { ...plan, layout: undefined, ...(dropped.length ? { dropped } : {}), ...rest };
 }
+
+/** Pure: the dropped layout rows as a build says them once, with where each would have stood. */
+export const droppedParts = (plan: PublishedPlan, folder: string): DroppedPart[] =>
+	(plan.dropped ?? []).map((row) => ({
+		part: row.name,
+		reason: `${row.name} dropped by decision`,
+		target: row.source ?? posix.join(folder, `${row.id ?? row.name}.svelte`)
+	}));
 
 /**
  * Pure: the plan as the judge fixes rows from it: with its layout parts, less those drawn

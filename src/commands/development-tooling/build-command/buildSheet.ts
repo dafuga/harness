@@ -53,7 +53,9 @@ async function builtPicture(tested: string, stem: string, report: SheetVerdict) 
 		.filter(Boolean)
 		.map((path) => basename(path));
 	const kinds = ['.built-', '.example-', ''];
-	for (const name of kinds.flatMap((kind) => named.filter((file) => file.includes(kind)))) {
+	const ordered = kinds.flatMap((kind) => named.filter((file) => file.includes(kind)));
+	// The picture the verdict names comes first: a layout with a slot names its whole render.
+	for (const name of [...named.slice(0, report.built ? 1 : 0), ...ordered]) {
 		const shown = await picture(join(tested, name));
 		if (shown) return shown;
 	}

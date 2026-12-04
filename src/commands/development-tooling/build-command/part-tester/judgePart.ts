@@ -9,6 +9,7 @@ import { containerStyle } from './partContainer';
 import { copyFailures, layoutMarks } from './partLayoutUse';
 import { judgePhone } from './partPhone';
 import { judgePicture, proofShot, readDesignProof } from './partPicture';
+import { shellFailures, shellHtml, shellOf } from './partShell';
 import { slotLook } from './partSlots';
 import { styleFailures } from './partStyleChecks';
 import { surfaceFailures } from './partSurface';
@@ -28,7 +29,7 @@ import { propLeaves, swapProps } from './swapProps';
 
 /** The size a part is rendered at when the build fixed none: plans older than the design size. */
 const wide: Viewport = { width: 1440, height: 900 };
-const desk = (input: PartJudgeInput) => input.viewport ?? wide;
+const desk = (input: PartJudgeInput) => input.rows.view ?? input.viewport ?? wide;
 const size = (view: Viewport) => `${view.width}x${view.height}`;
 const label = (row: ContractRow) =>
 	row.kind === 'text' ? `text "${row.value}"` : `${row.role} "${row.value}"`;
@@ -53,7 +54,8 @@ const box = (edges: Edges | null): DesignBox | null =>
  * and the page is judged against the approved phone artboard when the contract stage read it.
  * Swap render: every example value that was shown is replaced by a marker; each marker must show
  * and no row may remain, so content is props all the way down. Slot render: a part that leaves a
- * place open shows what it is passed there.
+ * place open shows what it is passed there. A layout part with a content slot is rendered at the
+ * size its rows give with a dashed placeholder child, which it must show at the slot's box.
  */
 export async function judgePart(input: PartJudgeInput, tools: PartTools): Promise<PartReport> {
 	const { kind, target, rows: wanted } = input;
@@ -70,7 +72,8 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 		else {
 			const proof = await readDesignProof(input, report, size(desktop));
 			const layouts = await layoutMarks(input.layouts, tools.renderer);
-			const draw = { html: part.html, proof, desktop, layouts };
+			const html = shellHtml(shellOf(input), part.html, tools.renderer.snippet);
+			const draw = { html, proof, desktop, layouts };
 			const look = (rows = wanted) => looker({ ...input, rows }, tools, draw, report);
 			await judgeRenders(input, report, example, look);
 			const slot = { look, snippet: tools.renderer.snippet };
@@ -107,6 +110,7 @@ async function judgeRenders(
 	report.failures.push(...styleFailures(wanted, shown, size(desktop)));
 	report.failures.push(...surfaceFailures(wanted, shown, size(desktop)));
 	report.failures.push(...copyFailures(shown.copies, size(desktop)));
+	report.failures.push(...shellFailures(input, shown, size(desktop), report));
 	if (wanted.box) report.advisory = { design: wanted.box, built: box(shown.built) };
 	if (kind !== 'component') {
 		report.failures.push(...orderFailures(rows, shown.rows, size(desktop)));

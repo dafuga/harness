@@ -8,6 +8,7 @@ import type {
 	PartRowsInput
 } from './buildPartRows.types';
 import { designTree, elementRole } from './buildDesignTree';
+import { shellRows } from './buildLayoutRows';
 import { frameFields, partFrames, partSlots, slotFields } from './buildPartSlots';
 
 const controls = new Set([
@@ -47,7 +48,8 @@ function citedIds(usedBy: string[]) {
  * (the page) holds the rows of the parts that name it in "used by". A data row is attached to the
  * rows it cites by element id; one that cites no part's element stays a page row. A part the
  * design draws between another part's crop pieces becomes that part's slot. A frame is asked for
- * no row: its crop shows the content of a part built on it, which it takes as `children`.
+ * no row: its crop shows the content of a part built on it, which it takes as `children`. A
+ * shared layout part with a content slot is asked for no row the design draws in that slot.
  */
 export function buildPartRows(input: PartRowsInput): BuildRows {
 	const tree = designTree(input.elements);
@@ -70,12 +72,20 @@ export function buildPartRows(input: PartRowsInput): BuildRows {
 	const boxes = new Map(plan.map((part) => [part.name, box(part.name)]));
 	const places = partSlots(input);
 	const frames = partFrames(input);
-	const parts: PartRows[] = plan.map((part) => ({
-		part: part.name,
-		box: boxes.get(part.name),
-		rows: frames.has(part.name) ? [] : (rooted.get(part.name) ?? composed(plan, rooted, part.name)),
-		...frameFields(frames, boxes, part.name, slotFields(places, boxes, part.name))
-	}));
+	const fields = (name: string) =>
+		frameFields(frames, boxes, name, slotFields(places, boxes, name));
+	const parts = plan.map((part) => {
+		const own = rooted.get(part.name) ?? composed(plan, rooted, part.name);
+		const rows = frames.has(part.name) ? [] : own;
+		const read: PartRows = {
+			part: part.name,
+			box: boxes.get(part.name),
+			rows,
+			...fields(part.name)
+		};
+		// A layout part with a slot keeps the rows of its own region; its users are told of it.
+		return shellRows(read, part, plan);
+	});
 	const page = cited.filter(({ ids }) => ![...ids].some((id) => held.has(id)));
 	return { parts, page: page.map(({ row }) => row) };
 }
