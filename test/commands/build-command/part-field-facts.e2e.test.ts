@@ -99,8 +99,11 @@ describe('what the contract stage reads of the fields of an approved artboard', 
 	});
 
 	test('its accessible name and its placeholder apart, and whether it holds the focus', async () => {
-		await load(board);
-		const fields = await page.evaluate(
+		// An artboard is read in a page of its own: only a new document takes its autofocus.
+		const own = await (await browser.newContext()).newPage();
+		await own.setContent(`<!doctype html><html><body>${board}</body></html>`);
+		await own.addScriptTag({ content: script });
+		const fields = await own.evaluate(
 			(run) => (new Function(`return (${run})()`)() as Tester).designFields().filter(Boolean),
 			tester.toString()
 		);
