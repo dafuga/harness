@@ -8,7 +8,6 @@
 	let { label }: { label: string } = $props();
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (The atom renders a native button.) -->
 <hx-button class="add-design-button" type="button" data-harness-component="add-design-button"
 	><hx-svg
 		class="add-design-icon"

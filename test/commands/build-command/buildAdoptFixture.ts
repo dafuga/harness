@@ -62,6 +62,7 @@ export function rig(verdict: PartReport['verdict'] = 'pass', over: Partial<Adopt
 	const effects: AdoptEffects = {
 		has: async () => true,
 		changed: async () => [],
+		companions: async () => [],
 		restore: async (source, files) => void calls.push(`restore ${source} ${files.join(' ')}`),
 		check: vi.fn(async () => (calls.push('check'), verdict === 'pass')),
 		report: async () => report(verdict),
