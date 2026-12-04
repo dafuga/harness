@@ -13,9 +13,16 @@ const visibleText = (body: string) =>
 test('SignOutButton shows its design', () => {
 	const { body } = render(SignOutButton, { props: { label: 'Sign out' } });
 	expect(visibleText(body)).toBe('Sign out');
+	expect(body).toContain('type="button"');
+	expect(body).not.toContain('disabled');
+	expect(body).not.toContain('sign-out-wide');
 });
 
-test('SignOutButton shows the label it is given', () => {
-	const { body } = render(SignOutButton, { props: { label: 'Log out' } });
+test('SignOutButton shows the wide, unavailable action when requested', () => {
+	const { body } = render(SignOutButton, {
+		props: { label: 'Log out', variant: 'wide', disabled: true }
+	});
 	expect(visibleText(body)).toBe('Log out');
+	expect(body).toContain('sign-out-wide');
+	expect(body).toMatch(/<button\b[^>]*\bdisabled(?:=|\s|>)/);
 });
