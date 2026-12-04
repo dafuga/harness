@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignPicture } from './designPlanPictures';
-import type { ExistingLayout, LayoutRole } from './layoutParts.types';
+import type { CropRect } from './designCropCandidates.types';
+import type { ExistingLayout, LayoutRole, LayoutSlot, ViewportSize } from './layoutParts.types';
 
 export type LayoutCheckRow = {
 	id: string;
@@ -10,6 +11,10 @@ export type LayoutCheckRow = {
 	decision: string;
 	designMatch: string | null;
 	elementId?: string;
+	rect?: CropRect;
+	viewport?: ViewportSize;
+	artboardIndex?: number;
+	slot?: LayoutSlot | null;
 	backdrop?: boolean;
 };
 

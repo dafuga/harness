@@ -1,6 +1,13 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
-import type { DetectedLayout, LayoutRole, RawLandmark } from './layoutParts.types';
+import type { CropRect } from './designCropCandidates.types';
+import type {
+	DetectedLayout,
+	LayoutRole,
+	LayoutSlot,
+	RawLandmark,
+	ViewportSize
+} from './layoutParts.types';
 
 export const layoutRoleMeta: Record<LayoutRole, { id: string; name: string; description: string }> =
 	{
@@ -12,12 +19,7 @@ export const layoutRoleMeta: Record<LayoutRole, { id: string; name: string; desc
 		sidebar: {
 			id: 'Sidebar',
 			name: 'Sidebar',
-			description: 'Shared sidebar navigation rail.'
-		},
-		'top-bar': {
-			id: 'TopBar',
-			name: 'Top bar',
-			description: 'Shared top header bar.'
+			description: 'Shared sidebar navigation shell with a page-content slot.'
 		},
 		'page-header': {
 			id: 'PageHeader',
@@ -27,7 +29,7 @@ export const layoutRoleMeta: Record<LayoutRole, { id: string; name: string; desc
 		'dialog-frame': {
 			id: 'DialogFrame',
 			name: 'Dialog frame',
-			description: 'Shared modal dialog or sheet surface frame.'
+			description: 'Shared modal dialog or sheet frame with a dialog-body slot.'
 		},
 		'phone-tab-bar': {
 			id: 'PhoneTabBar',
@@ -46,7 +48,8 @@ function collectLayoutCandidates() {
 		.filter((el) => el.checkVisibility({ checkOpacity: true }))
 		.at(-1);
 	const dlgKids = new Set(openDialog ? Array.from(openDialog.children) : []);
-	const layoutCls = /\b(?:page-?head(?:er)?|tab-?bar|bottom-?nav|app-?shell|hub-?frame)\b/i;
+	const layoutCls =
+		/\b(?:page-?head(?:er)?|tab-?bar|tabs|bottom-?nav|nav|app-?shell|hub-?frame)\b/i;
 	const isInteresting = (el: Element, tag: string, cls: string) => {
 		const role = el.getAttribute('role') ?? '';
 		const named = Boolean(el.getAttribute('data-layout')) || layoutCls.test(cls);
@@ -54,7 +57,7 @@ function collectLayoutCandidates() {
 			el === openDialog ||
 			dlgKids.has(el) ||
 			['aside', 'nav', 'header'].includes(tag) ||
-			['banner', 'tablist'].includes(role) ||
+			['tablist'].includes(role) ||
 			named
 		);
 	};
@@ -98,33 +101,28 @@ function isSidebar(c: RawLandmark, vw: number, vh: number) {
 	return nearEdge && sized;
 }
 
-function isTopBar(c: RawLandmark, vw: number) {
-	const headerLike = c.tag === 'header' || c.role === 'banner';
-	const sized =
-		c.rect.y <= 40 &&
-		c.rect.height >= 36 &&
-		c.rect.height <= 120 &&
-		c.rect.width >= Math.max(480, vw * 0.5);
-	return !c.inDialog && headerLike && sized;
-}
-
 function isDialogHead(c: RawLandmark) {
 	if (!c.isDialogHead || c.rect.height < 32 || c.rect.height > 140) return false;
 	return c.tag === 'header' || /(?:^|\b|-)(?:head|hd|header)(?:\b|-|$)/i.test(c.cls);
 }
 
-function isMainPageHeader(c: RawLandmark, topBarId?: string) {
-	if (c.inDialog || !c.inMain || c.elementId === topBarId) return false;
+function isMainPageHeader(c: RawLandmark) {
+	if (c.inDialog || !c.inMain) return false;
 	const named = c.tag === 'header' || /\bpage-?head(?:er)?\b/i.test(c.cls);
 	return named && c.rect.height >= 36 && c.rect.height <= 140 && c.rect.width >= 480;
 }
 
+function isPhoneTabNavElement(c: RawLandmark, vw: number) {
+	if (vw > 600) return /\b(?:tab-?bar|bottom-?nav)\b/i.test(c.cls);
+	return (
+		c.tag === 'nav' || c.role === 'tablist' || /\b(?:tab-?bar|tabs|bottom-?nav|nav)\b/i.test(c.cls)
+	);
+}
+
 function isPhoneTabBar(c: RawLandmark, vw: number, vh: number) {
-	const named = /\b(?:tab-?bar|bottom-?nav)\b/i.test(c.cls);
-	const navLike = c.tag === 'nav' || c.role === 'tablist' || named;
-	if (c.inDialog || !navLike || (vw > 600 && !named)) return false;
+	if (c.inDialog || !isPhoneTabNavElement(c, vw)) return false;
 	const atBottom = c.rect.y + c.rect.height >= vh - 24;
-	return atBottom && c.rect.height >= 36 && c.rect.height <= 104 && c.rect.width >= vw * 0.7;
+	return atBottom && c.rect.height >= 36 && c.rect.height <= 110 && c.rect.width >= vw * 0.7;
 }
 
 function isAppShell(c: RawLandmark, vw: number, vh: number) {
@@ -132,48 +130,98 @@ function isAppShell(c: RawLandmark, vw: number, vh: number) {
 	return !c.inDialog && explicit && c.rect.width >= vw * 0.8 && c.rect.height >= vh * 0.8;
 }
 
-/** Detects shared layout components on the currently rendered artboard. */
-export async function detectLayoutLandmarks(page: Page): Promise<DetectedLayout[]> {
-	const { vw, vh, hasDialog, items } = await page.evaluate(collectLayoutCandidates);
-	const found: DetectedLayout[] = [];
-	const push = (role: LayoutRole, c: RawLandmark | undefined, backdrop: boolean) => {
-		if (!c || found.some((f) => f.layoutRole === role)) return;
-		found.push({
-			...layoutRoleMeta[role],
-			layoutRole: role,
-			elementId: c.elementId,
-			rect: c.rect,
-			backdrop
-		});
+function sidebarSlot(rect: CropRect, vw: number): LayoutSlot | null {
+	const leftSide = rect.x <= 40;
+	const x = leftSide ? rect.x + rect.width : 0;
+	const width = leftSide ? vw - x : rect.x;
+	return width >= 120 ? { name: 'page-content', x, y: rect.y, width, height: rect.height } : null;
+}
+
+function dialogBodySlot(dlg: CropRect, head?: CropRect): LayoutSlot {
+	if (head) {
+		const y = head.y + head.height;
+		const height = Math.max(24, dlg.y + dlg.height - y);
+		return { name: 'dialog-body', x: dlg.x, y, width: dlg.width, height };
+	}
+	return {
+		name: 'dialog-body',
+		x: dlg.x + 12,
+		y: dlg.y + 12,
+		width: Math.max(24, dlg.width - 24),
+		height: Math.max(24, dlg.height - 24)
 	};
+}
+
+function toDetectedLayout(
+	role: LayoutRole,
+	c: RawLandmark,
+	meta: {
+		viewport: ViewportSize;
+		artboard: string;
+		artboardIndex: number;
+		backdrop: boolean;
+		slot: LayoutSlot | null;
+	}
+): DetectedLayout {
+	return {
+		...layoutRoleMeta[role],
+		layoutRole: role,
+		elementId: c.elementId,
+		rect: c.rect,
+		...meta
+	};
+}
+
+/** Detects shared layout components on the currently rendered artboard (NO top-bar). */
+export async function detectLayoutLandmarks(
+	page: Page,
+	board: { artboard: string; artboardIndex: number; phoneOnly?: boolean }
+): Promise<DetectedLayout[]> {
+	const { vw, vh, hasDialog, items } = await page.evaluate(collectLayoutCandidates);
+	const base = {
+		viewport: { width: vw, height: vh },
+		artboard: board.artboard,
+		artboardIndex: board.artboardIndex
+	};
+	const found: DetectedLayout[] = [];
+	const push = (
+		role: LayoutRole,
+		c: RawLandmark | undefined,
+		backdrop: boolean,
+		slot: LayoutSlot | null
+	) => {
+		if (!c || found.some((f) => f.layoutRole === role)) return;
+		found.push(toDetectedLayout(role, c, { ...base, backdrop, slot }));
+	};
+	if (board.phoneOnly) {
+		if (vw <= 600)
+			push(
+				'phone-tab-bar',
+				items.find((c) => isPhoneTabBar(c, vw, vh)),
+				hasDialog,
+				null
+			);
+		return found;
+	}
 	const sidebar = items.find((c) => isSidebar(c, vw, vh));
-	const topBar = items.find((c) => isTopBar(c, vw));
-	push('sidebar', sidebar, hasDialog);
-	push('top-bar', topBar, hasDialog);
+	push('sidebar', sidebar, hasDialog, sidebar ? sidebarSlot(sidebar.rect, vw) : null);
 	if (hasDialog) {
-		push(
-			'dialog-frame',
-			items.find((c) => c.isOpenDialog),
-			false
-		);
-		push('page-header', items.find(isDialogHead), false);
+		const dlg = items.find((c) => c.isOpenDialog);
+		const head = items.find(isDialogHead);
+		push('dialog-frame', dlg, false, dlg ? dialogBodySlot(dlg.rect, head?.rect) : null);
+		push('page-header', head, false, null);
 	} else {
-		push(
-			'page-header',
-			items.find((c) => isMainPageHeader(c, topBar?.elementId)),
-			false
-		);
+		push('page-header', items.find(isMainPageHeader), false, null);
 	}
 	push(
 		'phone-tab-bar',
 		items.find((c) => isPhoneTabBar(c, vw, vh)),
-		hasDialog
+		hasDialog,
+		null
 	);
-	if (!sidebar && !topBar)
-		push(
-			'app-shell',
-			items.find((c) => isAppShell(c, vw, vh)),
-			hasDialog
-		);
+	if (!sidebar) {
+		const shell = items.find((c) => isAppShell(c, vw, vh));
+		push('app-shell', shell, hasDialog, shell ? { name: 'page-content', ...shell.rect } : null);
+	}
 	return found;
 }

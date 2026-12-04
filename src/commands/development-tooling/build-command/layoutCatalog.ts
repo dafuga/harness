@@ -152,6 +152,11 @@ export function formatLayouts(layouts: PlannedLayout[]) {
 		designMatch: l.designMatch,
 		source: l.source,
 		elementId: l.elementId,
+		rect: l.rect,
+		viewport: l.viewport,
+		artboard: l.artboard,
+		artboardIndex: l.artboardIndex,
+		slot: l.slot,
 		backdrop: l.backdrop,
 		image: l.image
 	}));

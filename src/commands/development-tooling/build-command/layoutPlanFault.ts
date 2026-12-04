@@ -8,7 +8,6 @@ const containerRoles = new Set<LayoutRole>(['dialog-frame', 'app-shell']);
 
 const rolePatterns: [LayoutRole, RegExp][] = [
 	['sidebar', /\b(sidebar|side\s*bar|side\s*nav|navigation\s*rail|app\s*nav)\b/i],
-	['top-bar', /\b(top\s*bar|topbar|global\s*header|app\s*header|app\s*bar)\b/i],
 	[
 		'page-header',
 		/\b(page\s*header|dialog\s*header|panel\s*header|sheet\s*header|modal\s*header)\b/i
@@ -81,9 +80,11 @@ function hitsLayout(
 	part: { box: CropRect | undefined; ids: string[]; isMain: boolean },
 	lBox: CropRect | undefined
 ) {
+	if ((l.artboardIndex ?? 0) > 0) return false;
+	const targetBox = l.rect ?? lBox;
 	const sameEl = Boolean(l.elementId && part.ids.length === 1 && part.ids[0] === l.elementId);
-	const sameBox = Boolean(part.box && lBox && boxIou(part.box, lBox) >= 0.85);
-	return sameEl || sameBox || insideChromeLayout(l.layoutRole, part, lBox);
+	const sameBox = Boolean(part.box && targetBox && boxIou(part.box, targetBox) >= 0.85);
+	return sameEl || sameBox || insideChromeLayout(l.layoutRole, part, targetBox);
 }
 
 function matchesLayoutBox(

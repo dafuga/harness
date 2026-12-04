@@ -56,7 +56,7 @@ export async function checkDesignPlan(
 	const rows = plannedRowFiles(plan);
 	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
 		throw new ExpectedCliError('A visual row lacks a unique picture.');
-	await verifyPictures(run, plan.pictures, rows);
+	await verifyPictures(run, plan, rows);
 	if (visual.length !== rows.length || plan.pictures.some((p, i) => !verifiedCrop(visual[i], p)))
 		throw new ExpectedCliError('Missing or rejected crop content verdict.');
 	await checkPartCrops(run, plan, visual);
@@ -96,17 +96,19 @@ async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 	const duplicate = duplicatePictureFault(plan);
 	if (duplicate) throw new ExpectedCliError(duplicate);
 }
-async function verifyPictures(run: string, pictures: CheckInput['pictures'], rows: string[]) {
-	const primary = pictures[0];
-	for (const p of pictures) {
+async function verifyPictures(run: string, plan: CheckInput, rows: string[]) {
+	const primary = plan.pictures[0];
+	const layoutBounds = new Map((plan.layout ?? []).map((l) => [l.image, l.viewport]));
+	for (const p of plan.pictures) {
 		const bytes = await readFile(join(run, p.file));
-		if (!validPicture(p, primary, bytes, rows))
+		const bounds = layoutBounds.get(p.file) ?? primary;
+		if (!validPicture(p, bounds, bytes, rows))
 			throw new ExpectedCliError('Invalid final crop ' + p.file);
 	}
 }
 function validPicture(
 	p: CheckInput['pictures'][number],
-	primary: CheckInput['pictures'][number],
+	bounds: { width: number; height: number },
 	bytes: Buffer,
 	rows: string[]
 ) {
@@ -114,8 +116,8 @@ function validPicture(
 		!rows.includes(p.file) ||
 		p.x < 0 ||
 		p.y < 0 ||
-		p.x + p.width > primary.width ||
-		p.y + p.height > primary.height ||
+		p.x + p.width > bounds.width ||
+		p.y + p.height > bounds.height ||
 		bytes.readUInt32BE(16) !== p.width ||
 		bytes.readUInt32BE(20) !== p.height ||
 		createHash('sha256').update(bytes).digest('hex') !== p.sha256

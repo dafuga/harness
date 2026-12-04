@@ -37,7 +37,9 @@ function dataPrompt(guidance: string, inventory: string, catalog: RepoModuleCata
 const contentHoldingLayouts = new Set<LayoutRole>(['dialog-frame', 'app-shell']);
 function elementsOutsideLayouts(elements: Elements, layouts: PlannedLayout[]) {
 	const excluded = new Set(
-		layouts.filter((l) => !contentHoldingLayouts.has(l.layoutRole)).map((l) => l.elementId)
+		layouts
+			.filter((l) => l.artboardIndex === 0 && !contentHoldingLayouts.has(l.layoutRole))
+			.map((l) => l.elementId)
 	);
 	if (!excluded.size) return elements;
 	const hidden = new Set(excluded);
@@ -52,7 +54,7 @@ function stageGuidance(layouts: PlannedLayout[]) {
 	return (
 		'Use plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: ' +
 		names +
-		'. Do NOT list any of these layout components (sidebar, top bar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; only list page-specific content sections and reusable UI controls inside sections or layout slots. Ignore hidden dialogs and other screens. Do not speculate about implementation.'
+		'. Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.'
 	);
 }
 function checkNotRedrawn(names: string[], layouts: PlannedLayout[]) {
@@ -121,7 +123,7 @@ export async function runDesignStages(
 		}
 	);
 	const mainStep = layouts.length
-		? 'Step 2. Identify the main page-specific content sections using ONLY elements present in the inventory below. One section per contiguous group. Group repeated instances. Exclude the root, shared controls, and anything inside the shared layout components (never create a section for a header title, header button/action, close button, sidebar nav, or top-bar chip).'
+		? 'Step 2. Identify the main page-specific content sections using ONLY elements present in the inventory below. One section per contiguous group. Group repeated instances. Exclude the root, shared controls, and anything inside the shared layout components (never create a section for sidebar nav or a dialog/page header that is already in Layout components; top-bar elements ARE ordinary page content).'
 		: 'Step 2. Identify the main page-specific sections, including distinct sidebar sections. One section per contiguous group. Group repeated instances. Exclude the root and shared controls.';
 	const main = await proposeDesignPlan(
 		session,

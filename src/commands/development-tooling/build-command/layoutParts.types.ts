@@ -3,13 +3,22 @@ import type { Page } from '@playwright/test';
 import type { CropRect, Elements } from './designCropCandidates.types';
 import type { DesignPicture } from './designPlanPictures';
 
-export type LayoutRole =
-	| 'app-shell'
-	| 'sidebar'
-	| 'top-bar'
-	| 'page-header'
-	| 'dialog-frame'
-	| 'phone-tab-bar';
+export type LayoutRole = 'app-shell' | 'sidebar' | 'page-header' | 'dialog-frame' | 'phone-tab-bar';
+
+export type LayoutSlotName = 'page-content' | 'dialog-body';
+
+export interface LayoutSlot {
+	name: LayoutSlotName;
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+export interface ViewportSize {
+	width: number;
+	height: number;
+}
 
 export interface DetectedLayout {
 	id: string;
@@ -18,6 +27,10 @@ export interface DetectedLayout {
 	description: string;
 	elementId: string;
 	rect: CropRect;
+	viewport: ViewportSize;
+	artboard: string;
+	artboardIndex: number;
+	slot: LayoutSlot | null;
 	backdrop: boolean;
 }
 
@@ -37,10 +50,17 @@ export interface PlannedLayout extends DetectedLayout {
 	image: string;
 }
 
+export interface CapturedBoard {
+	html: string;
+	viewport: ViewportSize;
+	picture: DesignPicture;
+	elements: Elements;
+	detectedLayouts: DetectedLayout[];
+}
+
 export interface LayoutCropContext {
 	page: Page;
-	board: DesignPicture;
-	elements: Elements;
+	boards: CapturedBoard[];
 	run: string;
 }
 

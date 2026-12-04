@@ -36,8 +36,8 @@ async function capture(page: Page, design: Design, kind: 'artboards' | 'library'
 		const html = await design.tree.read(item.path);
 		const viewport = await showArtboard(page, html);
 		const image = await page.screenshot({ animations: 'disabled' });
-		const detectedLayouts =
-			kind === 'artboards' && i === 0 ? await detectLayoutLandmarks(page) : [];
+		const opts = { artboard: item.path, artboardIndex: i, phoneOnly: i > 0 };
+		const detectedLayouts = kind === 'artboards' ? await detectLayoutLandmarks(page, opts) : [];
 		pictures.push({
 			html,
 			viewport,
@@ -74,7 +74,7 @@ async function planOnPage(
 	const { existingLayouts, layoutCrops, repoModules } = await preparePageLayouts(
 		{ page, root, name, run },
 		design,
-		primary
+		boards
 	);
 	const input = { name, cwd, budget, verbose };
 	const stages = await runDesignStages(input, run, boards, library);
@@ -89,8 +89,11 @@ async function planOnPage(
 		{ page, session, board: primary.picture, elements: primary.elements },
 		labels
 	);
-	const listed = [stages.main.sections, stages.shared.components] as const;
-	const drawn = { board: primary.picture.bytes, pictures: review.pictures, listed };
+	const drawn = {
+		board: primary.picture.bytes,
+		pictures: review.pictures,
+		listed: [stages.main.sections, stages.shared.components] as const
+	};
 	const change = await planChange({ root, name, kind, design, page, session, ...drawn });
 	const merged = {
 		pictures: [review.pictures[0], ...layoutCrops.pictures, ...review.pictures.slice(1)],
