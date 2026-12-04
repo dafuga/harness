@@ -1,0 +1,377 @@
+headless-run: local Linux VM, up to 1 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-x6qPxg
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 6 tests using 1 worker
+×F×F×F×F×F×F
+
+  1) tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (desktop, light) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('MOCK', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('MOCK', { exact: true }) with timeout 5000ms
+      - waiting for getByText('MOCK', { exact: true })
+
+
+       98 |
+       99 | 			await page.goto('/');
+    > 100 | 			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
+          | 			                                                      ^
+      101 | 			const scopeGroup = page.getByRole('group', { name: 'Show work, personal or both' });
+      102 | 			await expect(scopeGroup).toBeVisible();
+      103 | 			// No Personal page exists in sidebar or phone tab bar.
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:100:58
+
+    Error Context: test-results/hub-personal-work-switch-P-c86d5-le-Send-card-desktop-light-/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "How is the release going?",
+    -   "The release is ready for review.",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text') with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+        14 × locator resolved to 0 elements
+
+
+      150 | 			await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+      151 | 			const chiefChat = page.getByRole('complementary', { name: 'Chief of Staff chat' });
+    > 152 | 			await expect(chiefChat.locator('.hp-chat-text')).toHaveText([
+          | 			                                                 ^
+      153 | 				'How is the release going?',
+      154 | 				'The release is ready for review.'
+      155 | 			]);
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:152:53
+
+    Error Context: test-results/hub-personal-work-switch-P-c86d5-le-Send-card-desktop-light--retry1/error-context.md
+
+  2) tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (desktop, dark) 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "How is the release going?",
+    -   "The release is ready for review.",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text') with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+        14 × locator resolved to 0 elements
+
+
+      150 | 			await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+      151 | 			const chiefChat = page.getByRole('complementary', { name: 'Chief of Staff chat' });
+    > 152 | 			await expect(chiefChat.locator('.hp-chat-text')).toHaveText([
+          | 			                                                 ^
+      153 | 				'How is the release going?',
+      154 | 				'The release is ready for review.'
+      155 | 			]);
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:152:53
+
+    Error Context: test-results/hub-personal-work-switch-P-5cad2-ble-Send-card-desktop-dark-/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "How is the release going?",
+    -   "The release is ready for review.",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text') with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+        14 × locator resolved to 0 elements
+
+
+      150 | 			await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+      151 | 			const chiefChat = page.getByRole('complementary', { name: 'Chief of Staff chat' });
+    > 152 | 			await expect(chiefChat.locator('.hp-chat-text')).toHaveText([
+          | 			                                                 ^
+      153 | 				'How is the release going?',
+      154 | 				'The release is ready for review.'
+      155 | 			]);
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:152:53
+
+    Error Context: test-results/hub-personal-work-switch-P-5cad2-ble-Send-card-desktop-dark--retry1/error-context.md
+
+  3) tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (tablet, light) 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "How is the release going?",
+    -   "The release is ready for review.",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text') with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+        14 × locator resolved to 0 elements
+
+
+      150 | 			await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+      151 | 			const chiefChat = page.getByRole('complementary', { name: 'Chief of Staff chat' });
+    > 152 | 			await expect(chiefChat.locator('.hp-chat-text')).toHaveText([
+          | 			                                                 ^
+      153 | 				'How is the release going?',
+      154 | 				'The release is ready for review.'
+      155 | 			]);
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:152:53
+
+    Error Context: test-results/hub-personal-work-switch-P-cfaaf-ble-Send-card-tablet-light-/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "How is the release going?",
+    -   "The release is ready for review.",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text') with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+        14 × locator resolved to 0 elements
+
+
+      150 | 			await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+      151 | 			const chiefChat = page.getByRole('complementary', { name: 'Chief of Staff chat' });
+    > 152 | 			await expect(chiefChat.locator('.hp-chat-text')).toHaveText([
+          | 			                                                 ^
+      153 | 				'How is the release going?',
+      154 | 				'The release is ready for review.'
+      155 | 			]);
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:152:53
+
+    Error Context: test-results/hub-personal-work-switch-P-cfaaf-ble-Send-card-tablet-light--retry1/error-context.md
+
+  4) tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (tablet, dark) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('MOCK', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('MOCK', { exact: true }) with timeout 5000ms
+      - waiting for getByText('MOCK', { exact: true })
+
+
+       98 |
+       99 | 			await page.goto('/');
+    > 100 | 			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
+          | 			                                                      ^
+      101 | 			const scopeGroup = page.getByRole('group', { name: 'Show work, personal or both' });
+      102 | 			await expect(scopeGroup).toBeVisible();
+      103 | 			// No Personal page exists in sidebar or phone tab bar.
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:100:58
+
+    Error Context: test-results/hub-personal-work-switch-P-48cab-able-Send-card-tablet-dark-/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "How is the release going?",
+    -   "The release is ready for review.",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text') with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+        14 × locator resolved to 0 elements
+
+
+      150 | 			await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+      151 | 			const chiefChat = page.getByRole('complementary', { name: 'Chief of Staff chat' });
+    > 152 | 			await expect(chiefChat.locator('.hp-chat-text')).toHaveText([
+          | 			                                                 ^
+      153 | 				'How is the release going?',
+      154 | 				'The release is ready for review.'
+      155 | 			]);
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:152:53
+
+    Error Context: test-results/hub-personal-work-switch-P-48cab-able-Send-card-tablet-dark--retry1/error-context.md
+
+  5) tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (phone, light) 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "How is the release going?",
+    -   "The release is ready for review.",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text') with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+        14 × locator resolved to 0 elements
+
+
+      150 | 			await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+      151 | 			const chiefChat = page.getByRole('complementary', { name: 'Chief of Staff chat' });
+    > 152 | 			await expect(chiefChat.locator('.hp-chat-text')).toHaveText([
+          | 			                                                 ^
+      153 | 				'How is the release going?',
+      154 | 				'The release is ready for review.'
+      155 | 			]);
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:152:53
+
+    Error Context: test-results/hub-personal-work-switch-P-6d9d8-able-Send-card-phone-light-/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: page.goto: Page crashed
+    Call log:
+      - navigating to "http://127.0.0.1:5795/", waiting until "load"
+
+
+       97 | 			await mountPersonalMock(page);
+       98 |
+    >  99 | 			await page.goto('/');
+          | 			           ^
+      100 | 			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
+      101 | 			const scopeGroup = page.getByRole('group', { name: 'Show work, personal or both' });
+      102 | 			await expect(scopeGroup).toBeVisible();
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:99:15
+
+    Error Context: test-results/hub-personal-work-switch-P-6d9d8-able-Send-card-phone-light--retry1/error-context.md
+
+  6) tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (phone, dark) 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "How is the release going?",
+    -   "The release is ready for review.",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text') with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+        14 × locator resolved to 0 elements
+
+
+      150 | 			await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+      151 | 			const chiefChat = page.getByRole('complementary', { name: 'Chief of Staff chat' });
+    > 152 | 			await expect(chiefChat.locator('.hp-chat-text')).toHaveText([
+          | 			                                                 ^
+      153 | 				'How is the release going?',
+      154 | 				'The release is ready for review.'
+      155 | 			]);
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:152:53
+
+    Error Context: test-results/hub-personal-work-switch-P-14172-table-Send-card-phone-dark-/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "How is the release going?",
+    -   "The release is ready for review.",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text') with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Chief of Staff chat' }).locator('.hp-chat-text')
+        14 × locator resolved to 0 elements
+
+
+      150 | 			await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+      151 | 			const chiefChat = page.getByRole('complementary', { name: 'Chief of Staff chat' });
+    > 152 | 			await expect(chiefChat.locator('.hp-chat-text')).toHaveText([
+          | 			                                                 ^
+      153 | 				'How is the release going?',
+      154 | 				'The release is ready for review.'
+      155 | 			]);
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:152:53
+
+    Error Context: test-results/hub-personal-work-switch-P-14172-table-Send-card-phone-dark--retry1/error-context.md
+
+  6 failed
+    tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (desktop, light) 
+    tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (desktop, dark) 
+    tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (tablet, light) 
+    tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (tablet, dark) 
+    tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (phone, light) 
+    tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (phone, dark) 
