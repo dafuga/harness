@@ -44,18 +44,18 @@ Look, read from the approved design by script and judged by the shared tester:
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- this part (e203): 638x573px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 10px
-- text "Tue" (e248): 40x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px bold
-- text "Thu" (e258): 41x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px bold
-- text "Mon" (e238): 44x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px bold
-- text "Mon" (e243): 44x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px bold
-- text "Wed" (e253): 45x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px bold
-- text "in 1h" (e218): 49x19px, background rgb(252,242,212), radius pill, padding 3px 9px 3px 9px, text rgb(107,74,0) 11px bold
-- text "in 6h" (e223): 49x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px bold
-- text "in 25m" (e213): 60x19px, background rgb(252,242,212), radius pill, padding 3px 9px 3px 9px, text rgb(107,74,0) 11px bold
-- text "tomorrow" (e233): 78x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px bold
+- this part (e203): 638x584px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 10px
+- text "Tue" (e248): 38x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px, font-weight 600, letter-spacing normal, line-height normal
+- text "Thu" (e258): 39x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px, font-weight 600, letter-spacing normal, line-height normal
+- text "Mon" (e238): 42x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px, font-weight 600, letter-spacing normal, line-height normal
+- text "Mon" (e243): 42x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px, font-weight 600, letter-spacing normal, line-height normal
+- text "Wed" (e253): 42x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px, font-weight 600, letter-spacing normal, line-height normal
+- text "in 1h" (e218): 43x19px, background rgb(252,242,212), radius pill, padding 3px 9px 3px 9px, text rgb(107,74,0) 11px, font-weight 600, letter-spacing normal, line-height normal
+- text "in 6h" (e223): 45x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px, font-weight 600, letter-spacing normal, line-height normal
+- text "in 25m" (e213): 55x19px, background rgb(252,242,212), radius pill, padding 3px 9px 3px 9px, text rgb(107,74,0) 11px, font-weight 600, letter-spacing normal, line-height normal
+- text "tomorrow" (e233): 71x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px, font-weight 600, letter-spacing normal, line-height normal
 - and 24 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-surface-card) = #fafcfe
