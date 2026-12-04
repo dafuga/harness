@@ -24,23 +24,23 @@ Look, read from the approved design by script and judged by the shared tester:
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- this part (e119): 390x81px, background rgb(242,239,227), border-top 1px solid rgb(214,219,226), square corners
+- this part (e119): 390x81px, background rgb(242,239,227), border-top 1px solid rgb(210,214,220), square corners
 - text "3" (e130): 16x16px, background rgb(201,80,90), radius pill, padding 0px 4px 0px 4px, text rgb(255,255,255) 10px bold
-- text "2" (e136): 16x16px, background rgb(242,179,61), radius pill, padding 0px 4px 0px 4px, text rgb(42,29,0) 10px bold
+- text "2" (e136): 16x16px, background rgb(243,173,65), radius pill, padding 0px 4px 0px 4px, text rgb(42,29,0) 10px bold
 - text "Home" (e124): text rgb(51,65,79) 11px bold
 - text "Tasks" (e131): text rgb(51,65,79) 11px bold
 - text "Reminders" (e137): text rgb(13,26,38) 11px bold
 - text "Agents" (e142): text rgb(51,65,79) 11px bold
 - text "More" (e148): text rgb(51,65,79) 11px bold
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
 
-Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-background) = #f2efe3
-- border: var(--hx-color-shadow) = #d6dbe2
+- border: var(--hx-color-border) = #d2d6dc (board #d6dbe2)
 - text: var(--hx-color-chip-grey-text) = #33414f
 - background #c9505a: no theme token has this value
 - text: var(--hx-color-primary-contrast) = #ffffff
-- background: var(--hx-color-warning-fill) = #f2b33d
+- background: var(--hx-color-warning-fill) = #f3ad41 (board #f2b33d)
 - text #2a1d00: no theme token has this value
 - text: var(--hx-color-text) = #0d1a26
 

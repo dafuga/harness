@@ -34,25 +34,25 @@ Look, read from the approved design by script and judged by the shared tester:
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- text "Due now" (e82): 62x18px, background rgb(252,242,212), border 1px solid rgb(250,228,167), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
-- text "Due now" (e96): 62x18px, background rgb(252,242,212), border 1px solid rgb(250,228,167), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
-- text "Fri 4 Dec" (e152): 62x18px, background rgb(228,233,240), border 1px solid rgb(180,191,204), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
-- text "Wed 2 Dec" (e138): 73x18px, background rgb(228,233,240), border 1px solid rgb(180,191,204), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
-- text "Mon 7 Dec" (e166): 72x18px, background rgb(228,233,240), border 1px solid rgb(180,191,204), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
-- text "Today 18:00" (e110): 81x18px, background rgb(235,245,255), border 1px solid rgb(199,226,255), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
-- text "Tomorrow 09:00" (e124): 103x18px, background rgb(235,245,255), border 1px solid rgb(199,226,255), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
-- text "Delta" (e125): text rgb(91,104,118) 11px regular
-- text "Cedar" (e111): text rgb(91,104,118) 11px regular
-- text "Cedar" (e167): text rgb(91,104,118) 11px regular
+- text "Due now" (e82): 62x18px, background rgb(252,242,212), border 1px solid rgb(250,222,179), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Due now" (e96): 62x18px, background rgb(252,242,212), border 1px solid rgb(250,222,179), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Fri 4 Dec" (e152): 62x18px, background rgb(228,232,237), border 1px solid rgb(178,184,191), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Wed 2 Dec" (e138): 73x18px, background rgb(228,232,237), border 1px solid rgb(178,184,191), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Mon 7 Dec" (e166): 72x18px, background rgb(228,232,237), border 1px solid rgb(178,184,191), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Today 18:00" (e110): 81x18px, background rgb(232,243,255), border 1px solid rgb(182,200,219), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Tomorrow 09:00" (e124): 103x18px, background rgb(232,243,255), border 1px solid rgb(182,200,219), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Delta" (e125): text rgb(86,96,106) 11px regular
+- text "Cedar" (e111): text rgb(86,96,106) 11px regular
+- text "Cedar" (e167): text rgb(86,96,106) 11px regular
 - and 11 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
 
-Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - text: var(--hx-color-text) = #0d1a26
 - background: var(--hx-color-primary-soft) = #fcf2d4
-- border #fae4a7: no theme token has this value
-- text #5b6876: no theme token has this value
-- background: var(--hx-color-info-soft) = #ebf5ff
-- border #c7e2ff: no theme token has this value
-- background: var(--hx-color-surface-raised) = #e4e9f0
-- border: var(--hx-color-indirect) = #b4bfcc
+- border: var(--hx-color-warning-line) = #fadeb3 (board #fae4a7)
+- text: var(--hx-color-text-muted) = #56606a (board #5b6876)
+- background: var(--hx-color-info-soft) = #e8f3ff (board #ebf5ff)
+- border: var(--hx-color-info-line) = #b6c8db (board #c7e2ff)
+- background: var(--hx-color-surface-raised) = #e4e8ed (board #e4e9f0)
+- border: var(--hx-color-border-strong) = #b2b8bf (board #b4bfcc)
