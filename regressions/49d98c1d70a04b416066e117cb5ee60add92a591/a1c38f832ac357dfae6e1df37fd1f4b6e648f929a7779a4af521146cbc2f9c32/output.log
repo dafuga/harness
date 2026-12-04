@@ -1,0 +1,68 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'bun run sync:shared && vitest run "$@"' -- test/components/shared-primitives/task-list.test.ts
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/cedac7ef7879ea084c1a449d5d638af2900b689b26b387912b430d6b69bd3d04/tmp/harness-snapshot-liY2MB/source/packages/hub
+
+ ❯ test/components/shared-primitives/task-list.test.ts (2 tests | 2 failed) 15ms
+   × TaskList shows its design with two day rows 11ms
+     → expected [ '<svg', '<svg' ] to have a length of 1 but got 2
+   × TaskList shows a single row with other props 3ms
+     → expected '09:00 Rotate service tokens reminder …' to be '09:00 Rotate service tokens reminder …' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/components/shared-primitives/task-list.test.ts > TaskList shows its design with two day rows
+AssertionError: expected [ '<svg', '<svg' ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ test/components/shared-primitives/task-list.test.ts:35:32
+     33|   '07:30 Morning brief for Daniel Chief of Staff · primary Mac Every d…
+     34|  );
+     35|  expect(body.match(/<svg\b/g)).toHaveLength(1);
+       |                                ^
+     36| });
+     37| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/components/shared-primitives/task-list.test.ts > TaskList shows a single row with other props
+AssertionError: expected '09:00 Rotate service tokens reminder …' to be '09:00 Rotate service tokens reminder …' // Object.is equality
+
+Expected: "09:00 Rotate service tokens reminder Chief of Staff · primary Mac On hold"
+Received: "09:00 Rotate service tokens reminder Chief of Staff · primary Mac Daily"
+
+ ❯ test/components/shared-primitives/task-list.test.ts:48:28
+     46|  };
+     47|  const { body } = render(TaskList, { props: { items: [paused] } });
+     48|  expect(visibleText(body)).toBe(
+       |                            ^
+     49|   '09:00 Rotate service tokens reminder Chief of Staff · primary Mac O…
+     50|  );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  10:00:03
+   Duration  850ms (transform 413ms, setup 247ms, collect 381ms, tests 15ms, environment 0ms, prepare 57ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
+error: script "test:unit" exited with code 1
