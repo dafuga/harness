@@ -1,5 +1,6 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_l7a4xtjv2d -->
 <script module lang="ts">
 	export const example = {
 		title: 'Ship the Delta importer',

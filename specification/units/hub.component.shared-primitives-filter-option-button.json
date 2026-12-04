@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-filter-option-button",
+	"uid": "u_svh2qm42vz",
 	"kind": "component",
 	"title": "FilterOptionButton",
-	"responsibility": "Owns the FilterOptionButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Presents a Blockers filter option with its selected state.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,27 +16,31 @@
 		"symbols": ["FilterOptionButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "FilterOptionButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible filter label and accessible button name."
 			},
 			{
 				"name": "FilterOptionButton.selected",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Whether the button has pressed semantics and the selected visual treatment."
 			}
 		],
 		"outputs": [
 			{
 				"name": "FilterOptionButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native filter button whose aria-pressed value tracks selected."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Representative selected All filter for the part tester."
 			}
 		],
 		"errors": [],

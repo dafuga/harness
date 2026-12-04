@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-column-heading",
+	"uid": "u_s63fspesip",
 	"kind": "component",
 	"title": "ColumnHeading",
-	"responsibility": "Owns the ColumnHeading Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a task-board status label and its count on one line.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -18,27 +19,31 @@
 		"symbols": ["ColumnHeading", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ColumnHeading.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Status column title displayed before the count."
 			},
 			{
 				"name": "ColumnHeading.count",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Formatted count displayed beside the title, including summary text such as 12 today."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ColumnHeading",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup with an emphasized status label and its supporting count."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Representative Needs you column label and count for the part tester."
 			}
 		],
 		"errors": [],

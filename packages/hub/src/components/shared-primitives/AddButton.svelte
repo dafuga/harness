@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_d4hltdft2p -->
 <script module lang="ts">
 	export const example = {
 		label: 'New task'

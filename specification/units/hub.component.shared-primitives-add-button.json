@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-add-button",
+	"uid": "u_d4hltdft2p",
 	"kind": "component",
 	"title": "AddButton",
-	"responsibility": "Owns the AddButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the labeled button used to start creating a Hub task.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +16,25 @@
 		"symbols": ["AddButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "AddButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible button text and accessible name, such as New task."
 			}
 		],
 		"outputs": [
 			{
 				"name": "AddButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native button with the supplied label."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Representative add-action label for the part tester."
 			}
 		],
 		"errors": [],

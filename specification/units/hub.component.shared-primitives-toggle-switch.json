@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-toggle-switch",
+	"uid": "u_thjgybjja7",
 	"kind": "component",
 	"title": "ToggleSwitch",
-	"responsibility": "Owns the ToggleSwitch Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Draws the track and knob for the task-board subtask switch.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +16,25 @@
 		"symbols": ["ToggleSwitch", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ToggleSwitch.checked",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Positions the knob in the on state when true and the off state when false."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ToggleSwitch",
-				"type": "markup"
+				"type": "markup",
+				"description": "Decorative track and knob marked aria-hidden for composition inside the switch control."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Representative off state for the part tester."
 			}
 		],
 		"errors": [],
