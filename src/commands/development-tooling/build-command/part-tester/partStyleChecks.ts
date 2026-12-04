@@ -110,6 +110,28 @@ export function styleMisses(design: StyleFacts, built: StyleFacts): StyleMiss[] 
 const once = (sight: PageSight, index: number) =>
 	sight.rows[index].ok && sight.rows[index].count === 1;
 
+const styleKey = (row: ContractRow) =>
+	`${row.kind}|${row.value.replace(/\s+/g, ' ').trim().toLowerCase()}`;
+
+/** Keys where every design row with that text shares the exact same style. */
+function unanimousStyles(rows: ContractRow[]) {
+	const byKey = new Map<string, ContractRow[]>();
+	for (const row of rows) {
+		const key = styleKey(row);
+		byKey.set(key, [...(byKey.get(key) ?? []), row]);
+	}
+	return new Map(
+		[...byKey]
+			.filter(([, list]) => {
+				const first = JSON.stringify(list[0].look?.style ?? null);
+				return (
+					list.length > 1 && list.every((r) => JSON.stringify(r.look?.style ?? null) === first)
+				);
+			})
+			.map(([key, list]) => [key, list.length])
+	);
+}
+
 const said = (label: string, misses: StyleMiss[]) => ({
 	expected: `${misses.map(([wanted]) => wanted).join(', ')}, as the design draws ${label}`,
 	seen: misses.map(([, seen]) => seen).join(', ')
@@ -117,13 +139,14 @@ const said = (label: string, misses: StyleMiss[]) => ({
 
 /**
  * Pure: the style of the example render against the approved artboard: the part's root, then
- * each design element behind a row the page shows exactly once. One failed check names every
- * property an element draws differently, the design's value and the built one. Only what the
- * contract stage read is judged.
+ * each design element behind a row shown once or a unanimous repeated row. One failed check names
+ * every property an element draws differently, the design's value and the built one.
  */
 export function styleFailures(wanted: PartRows, sight: PageSight, viewport: string): RowFailure[] {
 	const failures: RowFailure[] = [];
 	const judged = new Set<string>();
+	const checkedKeys = new Set<string>();
+	const repeated = unanimousStyles(wanted.rows);
 	const built = (id: string) => {
 		const at = wanted.rows.findIndex((row, index) => row.id === id && once(sight, index));
 		return at < 0 ? undefined : sight.rows[at].style;
@@ -140,7 +163,12 @@ export function styleFailures(wanted: PartRows, sight: PageSight, viewport: stri
 	}
 	wanted.rows.forEach((row: ContractRow, index) => {
 		const design = row.look?.style;
-		if (design && once(sight, index)) judge(row.id, rowLabel(row), design, sight.rows[index].style);
+		if (!design || !sight.rows[index].ok) return;
+		const key = styleKey(row);
+		const matched = once(sight, index) || sight.rows[index].count === repeated.get(key);
+		if (!matched || (sight.rows[index].count > 1 && checkedKeys.has(key))) return;
+		checkedKeys.add(key);
+		judge(row.id, rowLabel(row), design, sight.rows[index].style);
 	});
 	return failures.slice(0, most);
 }
