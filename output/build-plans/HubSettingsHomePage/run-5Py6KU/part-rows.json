@@ -6738,6 +6738,7 @@
 		"elements": 91,
 		"scheme": "body-document-order"
 	},
+	"pageName": "HubSettingsHomePage",
 	"viewport": {
 		"width": 1440,
 		"height": 800
