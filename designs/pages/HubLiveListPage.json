@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "page": "HubLiveListPage",
+  "decision": "approved",
+  "approvalItem": "rkvbena0rh",
+  "revision": "b465618725422f5828e2f18d71eadddf819ce6b6",
+  "artboards": [
+    {
+      "name": "Live list: fields, summary, sorting and refresh (web)",
+      "path": "designs/lists/LiveListDesktop.html",
+      "blob": "52873d680a58b15906892ab6955b5460b0b9ab1a"
+    },
+    {
+      "name": "Live list (Mac)",
+      "path": "designs/lists/LiveListMac.html",
+      "blob": "741288089e05a996f29422e78cc0840b2690c6fe"
+    },
+    {
+      "name": "Live list (iPhone)",
+      "path": "designs/lists/LiveListPhone.html",
+      "blob": "4853beffbdcafb3afb18b55cd1c4bde64bfc4d09"
+    }
+  ],
+  "library": [
+    {
+      "name": "List card",
+      "path": "designs/lists/ListCardStates.html",
+      "blob": "453e22753b6e0c28322d86b24dc9384f9ff2f78c"
+    },
+    {
+      "name": "List items",
+      "path": "designs/lists/ListItemStates.html",
+      "blob": "4cf29eeab1768ce4be1f7da10cb04c5942b5b319"
+    },
+    {
+      "name": "Agent-kept rows",
+      "path": "designs/lists/AgentRowStates.html",
+      "blob": "5996fb7db5137943bec6a83e1ecda1b03f61d403"
+    },
+    {
+      "name": "Refresh states and the live card on the Lists page",
+      "path": "designs/lists/RefreshStates.html",
+      "blob": "498ada81e518f7aff8f4b97d8ef21600db6c8301"
+    },
+    {
+      "name": "Live list on Home, on Scheduled and as a session card",
+      "path": "designs/lists/LiveCardStates.html",
+      "blob": "244e8daf5e75340f94b2f5baef49eea133b9536e"
+    }
+  ]
+}

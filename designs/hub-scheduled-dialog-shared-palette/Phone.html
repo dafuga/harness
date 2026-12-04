@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--bg:var(--hx-color-background);--side:var(--hx-color-surface);--card:var(--hx-color-option);--drawer:var(--hx-color-surface);--text:var(--hx-color-text);--muted:var(--hx-color-text-muted);--border:var(--hx-color-border);--border2:var(--hx-color-surface-card-line);--gold:var(--hx-color-primary-ink);--ask:var(--hx-color-ask);--askline:var(--hx-color-ask-line);--pink:var(--hx-color-error-soft);--pinkt:var(--hx-color-error-ink);--green:var(--hx-color-success-soft);--greent:var(--hx-color-success-ink);--grey:var(--hx-color-chip-grey);--greyt:var(--hx-color-chip-grey-text);--white:var(--hx-color-surface-card);--scrim:rgba(242,239,227,.0);--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;--hx-color-border:#d2d6dc;--hx-color-border-strong:#b2b8bf;--hx-color-primary:#f3c33b;--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-selected:#0d1a2614;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f3c33b38;--hx-color-primary-line:#6e612f73;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#f3ad41;--hx-color-warning-soft:#f3ad4124;--hx-color-warning-ink:#6e4c12;--hx-color-error:#ad434b;--hx-color-error-soft:#f2545b1f;--hx-color-error-line:#ad434b66;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#0c6645;--hx-color-success-soft:#34d3992e;--hx-color-success-ink:#0c6645;--hx-color-info:#1b5a99;--hx-color-info-soft:#73b7ff29;--hx-color-info-line:#4875a466;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#b2b8bf;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#e4e8ed;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x800">
+<title>Scheduled tasks</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:800px;overflow:hidden;background:var(--drawer);font-family:var(--hx-font-family-body);color:var(--hx-color-text)}
+.sheet{width:390px;height:800px;display:flex;flex-direction:column;background:var(--drawer);overflow:hidden}
+
+.head{padding:8px 16px 12px}
+.grab{display:block;width:36px;height:4px;border-radius:2px;background:var(--hx-color-border-strong);margin:0 auto 10px}
+.head-row{display:flex;align-items:center;gap:8px}
+.head-text{flex:1 1 auto;min-width:0}
+h1{font-size:20px;line-height:26px;font-weight:700;color:var(--hx-color-text)}
+.sub{margin-top:2px;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.btn-add{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--hx-color-primary);color:var(--hx-color-on-accent);font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.btn-close{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1px solid var(--hx-color-border);background:var(--drawer);color:var(--hx-color-text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+.filters{display:flex;gap:6px;padding:10px 16px;background:var(--hx-color-option);border-top:1px solid var(--hx-color-option-line);border-bottom:1px solid var(--hx-color-option-line)}
+.pill{flex:1 0 auto;min-height:44px;padding:0 10px;border-radius:999px;border:1px solid var(--hx-color-option-line);background:var(--drawer);color:var(--hx-color-text-supporting);font-family:inherit;font-size:13px;font-weight:600;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.pill .n{font-weight:700;color:var(--hx-color-text-muted)}
+.pill[aria-pressed="true"]{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-ink)}
+.pill[aria-pressed="true"] .n{color:var(--hx-color-primary-ink)}
+
+.list{flex:1 1 auto;display:flex;flex-direction:column;padding:4px 16px 16px;overflow:hidden}
+.day{padding-top:12px}
+.day h2{padding:0 2px 8px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;color:var(--hx-color-text-muted)}
+.rows{list-style:none;display:flex;flex-direction:column;gap:8px}
+
+.row{width:100%;min-height:44px;display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--hx-color-ask-line);background:var(--hx-color-ask);color:var(--hx-color-text);font-family:inherit;text-align:left;cursor:pointer}
+.row.is-paused{opacity:.75}
+.when{flex:0 0 76px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.when time{font-size:15px;line-height:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hx-color-text)}
+.is-paused .when time{color:var(--hx-color-text-muted)}
+.rep{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;color:var(--hx-color-text-muted);white-space:nowrap}
+.status{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:999px;background:var(--hx-color-chip-grey);color:var(--hx-color-chip-grey-text);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.ic{width:12px;height:12px;flex:0 0 12px;display:block}
+.info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.title{font-size:15px;line-height:20px;font-weight:600;color:var(--hx-color-text);overflow-wrap:anywhere}
+.is-paused .title{color:var(--hx-color-text-muted)}
+.agent{font-size:13px;line-height:18px;color:var(--hx-color-text-muted);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sched-title">
+
+  <header class="head">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="head-row">
+      <div class="head-text">
+        <h1 id="sched-title">Scheduled tasks</h1>
+        <p class="sub">6 upcoming · 5 routines</p>
+      </div>
+      <button class="btn-add" type="button">Schedule</button>
+      <button class="btn-close" type="button" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="filters" aria-label="Filters">
+    <button class="pill" type="button" aria-pressed="true">All <span class="n">6</span></button>
+    <button class="pill" type="button" aria-pressed="false">Routines <span class="n">5</span></button>
+    <button class="pill" type="button" aria-pressed="false">One-off <span class="n">1</span></button>
+    <button class="pill" type="button" aria-pressed="false">Paused <span class="n">1</span></button>
+  </nav>
+
+  <main class="list">
+
+    <section class="day" aria-labelledby="d-today">
+      <h2 id="d-today">TODAY</h2>
+      <ul class="rows">
+        <li>
+          <button class="row" type="button" aria-label="Nightly tracker backup">
+            <span class="when">
+              <time>23:00</time>
+              <span class="rep">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                Daily
+              </span>
+            </span>
+            <span class="info">
+              <span class="title">Nightly tracker backup</span>
+              <span class="agent">Tracker keeper · the box</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="day" aria-labelledby="d-tomorrow">
+      <h2 id="d-tomorrow">TOMORROW</h2>
+      <ul class="rows">
+        <li>
+          <button class="row" type="button" aria-label="Morning brief for Daniel">
+            <span class="when">
+              <time>07:30</time>
+              <span class="rep">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                Every day
+              </span>
+            </span>
+            <span class="info">
+              <span class="title">Morning brief for Daniel</span>
+              <span class="agent">Chief of Staff · primary Mac</span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="row" type="button" aria-label="Nudge production call test">
+            <span class="when">
+              <time>09:00</time>
+              <span class="rep">One-off</span>
+            </span>
+            <span class="info">
+              <span class="title">Nudge production call test</span>
+              <span class="agent">Grok Bot · the box</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="day" aria-labelledby="d-mon">
+      <h2 id="d-mon">MON 23 NOV</h2>
+      <ul class="rows">
+        <li>
+          <button class="row" type="button" aria-label="Dependency update sweep">
+            <span class="when">
+              <time>10:00</time>
+              <span class="rep">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                Weekly
+              </span>
+            </span>
+            <span class="info">
+              <span class="title">Dependency update sweep</span>
+              <span class="agent">Harness builder · MB2</span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="row" type="button" aria-label="Weekly cost report">
+            <span class="when">
+              <time>12:00</time>
+              <span class="rep">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                Weekly
+              </span>
+            </span>
+            <span class="info">
+              <span class="title">Weekly cost report</span>
+              <span class="agent">Chief of Staff · primary Mac</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="day" aria-labelledby="d-tue">
+      <h2 id="d-tue">TUE 1 DEC</h2>
+      <ul class="rows">
+        <li>
+          <button class="row is-paused" type="button" aria-label="Rotate service tokens reminder">
+            <span class="when">
+              <time>09:00</time>
+              <span class="status">
+                <svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                Paused
+              </span>
+            </span>
+            <span class="info">
+              <span class="title">Rotate service tokens reminder</span>
+              <span class="agent">Chief of Staff · primary Mac</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubHomePage",
+  "decision": "approved",
+  "approvalItem": "PROVISIONAL-sbk6ze-shared-palette",
+  "revision": "83e6142ed39e74be327c684959a3299e9330cbd5",
+  "artboards": [
+    {
+      "name": "Home: desktop",
+      "path": "designs/hub-drawn-pages-shared-palette/HomeDesktop.html",
+      "blob": "3456631c79ce8f43013bc8248a73659b92d4302d"
+    },
+    {
+      "name": "Home: phone",
+      "path": "designs/hub-drawn-pages-shared-palette/HomePhone.html",
+      "blob": "20d08b712136fb9c0ad734642c632086158086cf"
+    }
+  ],
+  "library": []
+}

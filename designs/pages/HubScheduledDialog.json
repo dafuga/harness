@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubScheduledDialog",
+  "decision": "approved",
+  "approvalItem": "PROVISIONAL-sbk6ze-shared-palette",
+  "revision": "83e6142ed39e74be327c684959a3299e9330cbd5",
+  "artboards": [
+    {
+      "name": "Scheduled tasks: desktop",
+      "path": "designs/hub-scheduled-dialog-shared-palette/Desktop.html",
+      "blob": "11a0dd0f599c9549db3f02d79ec6538d76704bc1"
+    },
+    {
+      "name": "Scheduled tasks: phone",
+      "path": "designs/hub-scheduled-dialog-shared-palette/Phone.html",
+      "blob": "bd1bac49f7956032029cd285d0ff6403183058a0"
+    }
+  ],
+  "library": []
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubTasksPage",
+  "decision": "approved",
+  "approvalItem": "PROVISIONAL-sbk6ze-shared-palette",
+  "revision": "83e6142ed39e74be327c684959a3299e9330cbd5",
+  "artboards": [
+    {
+      "name": "Tasks: desktop",
+      "path": "designs/hub-drawn-pages-shared-palette/TasksDesktop.html",
+      "blob": "56e4646a254724c0c4153b1c0cf4048ba3a08f12"
+    },
+    {
+      "name": "Tasks: phone",
+      "path": "designs/hub-drawn-pages-shared-palette/TasksPhone.html",
+      "blob": "d1edfaae76fbd9546358c8088d98d76d8f576616"
+    }
+  ],
+  "library": []
+}

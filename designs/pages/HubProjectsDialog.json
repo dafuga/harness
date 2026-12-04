@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubProjectsDialog",
+  "decision": "approved",
+  "approvalItem": "PROVISIONAL-sbk6ze-shared-palette",
+  "revision": "83e6142ed39e74be327c684959a3299e9330cbd5",
+  "artboards": [
+    {
+      "name": "HubProjectsDialog: desktop",
+      "path": "designs/hub-projects-dialog-shared-palette/Desktop.html",
+      "blob": "e045c5ee529de13356c9125bb7ad78b3c37d298f"
+    },
+    {
+      "name": "Projects: phone",
+      "path": "designs/hub-projects-dialog-shared-palette/Phone.html",
+      "blob": "626ae273afe9c103fe6e260d0d742844d39e1e4c"
+    }
+  ],
+  "library": []
+}

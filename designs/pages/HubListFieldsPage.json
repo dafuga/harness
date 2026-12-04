@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "page": "HubListFieldsPage",
+  "decision": "approved",
+  "approvalItem": "PROVISIONAL-sbk6ze-shared-palette",
+  "revision": "83e6142ed39e74be327c684959a3299e9330cbd5",
+  "artboards": [
+    {
+      "name": "Fields and summary (web and Mac)",
+      "path": "designs/lists-shared-palette/FieldsDesktop.html",
+      "blob": "48a2680a23de8def3e86b86c71e029c46b68eaa7"
+    },
+    {
+      "name": "Fields and summary (iPhone)",
+      "path": "designs/lists-shared-palette/FieldsPhone.html",
+      "blob": "93653537daa8ba0f04864d7da79eea2ea661ff68"
+    }
+  ],
+  "library": [
+    {
+      "name": "List card",
+      "path": "designs/lists-shared-palette/ListCardStates.html",
+      "blob": "b05bb185a75b0474b76de5acddc8532884b2c3c3"
+    },
+    {
+      "name": "List items",
+      "path": "designs/lists-shared-palette/ListItemStates.html",
+      "blob": "d957df2c52c6343ef0bfe07aa3f0306623f45edb"
+    },
+    {
+      "name": "Agent-kept rows",
+      "path": "designs/lists-shared-palette/AgentRowStates.html",
+      "blob": "7901a8a95bf928f18ca5ed82eaa0d0e102f45e4f"
+    },
+    {
+      "name": "Refresh states and the live card on the Lists page",
+      "path": "designs/lists-shared-palette/RefreshStates.html",
+      "blob": "49cf4ae3cb746cd40e59202bfc9a302cf1295158"
+    },
+    {
+      "name": "Live list on Home, on Scheduled and as a session card",
+      "path": "designs/lists-shared-palette/LiveCardStates.html",
+      "blob": "aba701a8056700f3edc6910a932dacf489021e47"
+    }
+  ]
+}

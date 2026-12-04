@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"title": "Hub pages drawn from the approved reference pictures (shared palette)",
+	"artboards": [
+		{
+			"file": "TasksDesktop.html",
+			"title": "Tasks: desktop"
+		},
+		{
+			"file": "TasksPhone.html",
+			"title": "Tasks: phone"
+		},
+		{
+			"file": "TaskDetailDesktop.html",
+			"title": "Task detail: desktop"
+		},
+		{
+			"file": "TaskDetailPhone.html",
+			"title": "Task detail: phone"
+		},
+		{
+			"file": "HomeDesktop.html",
+			"title": "Home: desktop"
+		},
+		{
+			"file": "HomePhone.html",
+			"title": "Home: phone"
+		},
+		{
+			"file": "AgentsDesktop.html",
+			"title": "Agents: desktop"
+		},
+		{
+			"file": "AgentsPhone.html",
+			"title": "Agents: phone"
+		},
+		{
+			"file": "RemindersDesktop.html",
+			"title": "Reminders: desktop"
+		},
+		{
+			"file": "RemindersPhone.html",
+			"title": "Reminders: phone"
+		}
+	]
+}
