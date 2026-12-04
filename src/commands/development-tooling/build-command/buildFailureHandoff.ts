@@ -27,13 +27,26 @@ function unhanded(part: BuildPart) {
 	return part.handoff?.rows !== part.stages.length;
 }
 
+/** A hand-over is a report: one that has not come back by then is given up, and the build ends. */
+export const handoffLimitMs = 120_000;
+
+/** Wait for a hand-over no longer than its limit; the work itself is left to end on its own. */
+function withinLimit<Sent>(work: Promise<Sent>): Promise<Sent> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const late = new Promise<never>((_, reject) => {
+		const reason = `the hand-off did not return within ${handoffLimitMs / 1000} s`;
+		timer = setTimeout(() => reject(new Error(reason)), handoffLimitMs);
+	});
+	return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+
 /** Mark every part the run left failed and hand it over. A lost handover never changes a verdict. */
 export async function handOffFailures(run: TaskRun, scope: BuildPart[]) {
 	const { build, plan, ports, receipt } = run;
 	if (!ports.handoff) return;
 	for (const part of scope.filter(unhanded)) {
 		try {
-			const sent = await ports.handoff({ item: receipt.item, build, plan, part });
+			const sent = await withinLimit(ports.handoff({ item: receipt.item, build, plan, part }));
 			part.handoff = { ...sent, rows: part.stages.length };
 		} catch (error) {
 			const reason = error instanceof Error ? error.message : String(error);
