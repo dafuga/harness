@@ -2,7 +2,7 @@
 	"name": "ktnmtm-shared-check-workers",
 	"goal": "Check independent exact requests in parallel, fail fast on missing toolchains, and retire verified orphan clients.",
 	"createdAt": "2026-12-04T17:23:26.490Z",
-	"updatedAt": "2026-12-04T20:06:04.761Z",
+	"updatedAt": "2026-12-04T20:07:12.503Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -39,7 +39,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T20:07:12.503Z",
+			"evidence": "Harness replayed the same primary worker test, command and environment at 771abf6e04. The primary worker accepts focused unit work and declines direct Playwright, E2E scripts, E2E Vitest files and browser setup."
 		},
 		{
 			"id": "siblings",
