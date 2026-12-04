@@ -1,0 +1,97 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
+	"kind": "component",
+	"title": "HubBlockersBlockerTypeFilter",
+	"responsibility": "Owns the HubBlockersBlockerTypeFilter Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-filter-option-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubBlockersBlockerTypeFilter.svelte"
+		],
+		"symbols": ["HubBlockersBlockerTypeFilter", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubBlockersBlockerTypeFilter.groupLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubBlockersBlockerTypeFilter.filters",
+				"type": "{ label: string; selected: boolean }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubBlockersBlockerTypeFilter",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-filter-option-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubBlockersBlockerTypeFilter.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubBlockersBlockerTypeFilter.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
