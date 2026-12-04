@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-i4stWP/source
+
+ ✓ test/tracker-node.e2e.test.ts (8 tests | 6 skipped) 19584ms
+   ✓ a spoke inspects the hub queue and lands a rebased PR for fixture/project with an exact pinned receipt  4654ms
+   ✓ a spoke inspects the hub queue and lands a rebased PR for dafuga/fluora with an exact pinned receipt  14926ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 6 skipped (8)
+   Start at  21:13:17
+   Duration  25.18s (transform 1.35s, setup 137ms, collect 1.85s, tests 19.58s, environment 0ms, prepare 30ms)
+
