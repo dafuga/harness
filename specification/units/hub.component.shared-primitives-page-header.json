@@ -68,6 +68,12 @@
 				"required": false,
 				"default": "panel",
 				"description": "Selects the header layout, including toolbar and page-specific dialog variants. Defaults to the panel layout."
+			},
+			{
+				"name": "PageHeader.closeLabel",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
