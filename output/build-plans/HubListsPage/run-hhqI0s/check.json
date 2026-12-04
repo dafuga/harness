@@ -1,0 +1,259 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubListsPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "verdict": "OK",
+      "reason": "Full app screenshot is visible: left sidebar with nav items, header with the Lists title and Work/Personal/Both control, a grid of list cards, and the summary bar. The page is intact and not clipped.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9e714ade80f1ff89428432a83296cbd80007865cedb38e018997a8ff1276db63",
+      "priorFailures": []
+    },
+    {
+      "name": "Page title",
+      "image": "main-0.png",
+      "elementIds": [
+        "e49"
+      ],
+      "verdict": "OK",
+      "reason": "Bold heading text reading \"Lists\" is visible as a standalone heading.",
+      "model": "claude-haiku-5-5",
+      "sha256": "eb763d03cfaf9f4f063210e959cb8d6bc8e6b0384e2f127e07cc57e9f43119bf",
+      "priorFailures": []
+    },
+    {
+      "name": "Scope selection",
+      "image": "main-1.png",
+      "elementIds": [
+        "e50"
+      ],
+      "verdict": "OK",
+      "reason": "The full segmented control is visible with Work, Personal, and Both options, and the Both option is shown selected. The group label \"Show work, personal or both\" is not visible in the crop, but the control itself is complete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "da5b9f432376d057a2dcb460281a283ea0bffbfa1ce1b70621a66c17fa32c103",
+      "priorFailures": []
+    },
+    {
+      "name": "Alerts",
+      "image": "main-2.png",
+      "elementIds": [
+        "e58"
+      ],
+      "verdict": "OK",
+      "reason": "All three attention chips are visible: \"Laptop overloaded\", \"4 need you\" with a count dot, and \"3 reminders due\" with a count. The group is complete, though link destinations cannot be verified from pixels.",
+      "model": "claude-haiku-5-5",
+      "sha256": "62407cb00fd3470265f3e76d3d95a3fefb74657671177b6b8a34ad3909549a54",
+      "priorFailures": []
+    },
+    {
+      "name": "Summary and new list bar",
+      "image": "main-3.png",
+      "elementIds": [
+        "e73"
+      ],
+      "verdict": "OK",
+      "reason": "The full row is visible, showing the summary line \"9 lists · 4 on Home · 55 items left\" and the \"+ New list\" button with its plus icon.",
+      "model": "claude-haiku-5-5",
+      "sha256": "255cf9e6304808b98fccab48e28b61df5bd2c37a6252527dbceff6910dfe0bed",
+      "priorFailures": []
+    },
+    {
+      "name": "List collection",
+      "image": "main-4.png",
+      "elementIds": [
+        "e79",
+        "e99",
+        "e118",
+        "e137",
+        "e156",
+        "e171",
+        "e186",
+        "e201",
+        "e216"
+      ],
+      "verdict": "OK",
+      "reason": "Shows a 3x3 grid of nine list cards with names, progress bars, done counts, Work/Personal tags, On Home labels, and activity notes. Groceries shows a New items marker. Cards are small but intact and in display order.",
+      "model": "claude-haiku-5-5",
+      "sha256": "153450e98862aa1b23ed2cfcd723709f39963da998139fcf51b5a5b0e7f3fe80",
+      "priorFailures": []
+    },
+    {
+      "name": "Page title heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e48"
+      ],
+      "verdict": "OK",
+      "reason": "Shows the full header bar with the 'Lists' h1 at left, followed by the scope control and alert chips. The header frame is complete and not clipped.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1b3a44d87905ac631a5080c68c51d90381a06819d3db64ce6e3f2de660a96e81",
+      "priorFailures": []
+    },
+    {
+      "name": "Scope segmented control",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e50"
+      ],
+      "verdict": "OK",
+      "reason": "Shows the complete group with three tabs: Work (briefcase icon), Personal (person icon), and Both (no icon, selected). The rounded container is fully visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "da5b9f432376d057a2dcb460281a283ea0bffbfa1ce1b70621a66c17fa32c103",
+      "priorFailures": []
+    },
+    {
+      "name": "Alert chip",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e59"
+      ],
+      "verdict": "OK",
+      "reason": "Shows one intact 'Laptop overloaded' chip with a leading monitor icon and label, with its rounded border fully visible. This is a representative instance of the alert chip.",
+      "model": "claude-haiku-5-5",
+      "sha256": "51c9a6b63cd56c545251fc624584df694617209795c0310a96e3863349cf2fbf",
+      "priorFailures": []
+    },
+    {
+      "name": "Summary line",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e74"
+      ],
+      "verdict": "OK",
+      "reason": "Shows the text line '9 lists · 4 on Home · 55 items left' in full, with no clipping. The text is small but legible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1e45bc2902b21b15db2a49695cfa56768e154cab3ebd7b30debfd49c976ea527",
+      "priorFailures": []
+    },
+    {
+      "name": "New list button",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e75"
+      ],
+      "verdict": "OK",
+      "reason": "Shows a complete beige button with a leading plus icon and the label 'New list', with no clipping.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b8ea216f00a422f420c94a77c385dee3d182cb52f9e25e4869b0d0b32fd0a0fb",
+      "priorFailures": []
+    },
+    {
+      "name": "List collection grid",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e78"
+      ],
+      "verdict": "OK",
+      "reason": "Shows a 3x3 grid of nine list cards with visible gaps between columns and rows, and the grid is not clipped.",
+      "model": "claude-haiku-5-5",
+      "sha256": "153450e98862aa1b23ed2cfcd723709f39963da998139fcf51b5a5b0e7f3fe80",
+      "priorFailures": []
+    },
+    {
+      "name": "List card",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e79"
+      ],
+      "verdict": "OK",
+      "reason": "Shows one whole bordered card with a title row (Groceries, badge), a tag row (Personal, On Home), a progress bar, and an activity line ('2 new from Family').",
+      "model": "claude-haiku-5-5",
+      "sha256": "03081bfb59c046c114370ced8c2df2e30881da0add1e2da069ca8b5c063e2ad8",
+      "priorFailures": []
+    },
+    {
+      "name": "Card title heading",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e82"
+      ],
+      "verdict": "OK",
+      "reason": "Shows the bold heading text 'Groceries' as the list name in the card title position.",
+      "model": "claude-haiku-5-5",
+      "sha256": "75a40de5bdea1253326ffb9cbfdb7181f9583abcd84e0c00ff2476e5f3032ee3",
+      "priorFailures": []
+    },
+    {
+      "name": "Card date or status badge",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e83",
+        "e84"
+      ],
+      "verdict": "OK",
+      "reason": "Shows a complete grey pill with the date text 'Sat 5 Dec' beside a chevron in the title row; the leading 16 px icon is not clearly distinguishable at this size, but the badge itself is intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8b9880df8327524808d6e6a3faea7669eaf9448258e9033ad7be1db6f8b28375",
+      "priorFailures": []
+    },
+    {
+      "name": "Card progress meter",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e86"
+      ],
+      "verdict": "OK",
+      "reason": "Shows the full meter: a light gray track, a green fill covering about 40% of it, and the label '5 of 12 done' beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "cc40976e4cfd366f5f52d84370dda3b7e530d61daf5761e4e44571b937a75c8c",
+      "priorFailures": []
+    },
+    {
+      "name": "Card tag chip",
+      "image": "shared-10.png",
+      "elementIds": [
+        "e91"
+      ],
+      "verdict": "OK",
+      "reason": "Shows a small pill chip with a person icon followed by the word 'Personal', consistent with the Work/Personal tag at the start of a tag row.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c59fb2df3f0e0987629b59bd92277f2c39c8330b4cc25056d5dad61d68fd6b0c",
+      "priorFailures": []
+    },
+    {
+      "name": "Card On Home chip",
+      "image": "shared-11.png",
+      "elementIds": [
+        "e94"
+      ],
+      "verdict": "OK",
+      "reason": "Shows a pill chip with a house icon and the text 'On Home', matching the described chip.",
+      "model": "claude-haiku-5-5",
+      "sha256": "360f7db1e32f2959694944b1424c64e79dd3f3857969f66a8af07a15b069a2d3",
+      "priorFailures": []
+    },
+    {
+      "name": "Card activity line",
+      "image": "shared-12.png",
+      "elementIds": [
+        "e136"
+      ],
+      "verdict": "fixed",
+      "reason": "The crop shows the complete, unclipped text 'Changed today 09:12' in small blue-gray type. It matches the activity line pattern like 'Changed today 09:12'. The component is only text, so no other body is needed.",
+      "model": "claude-sonnet-5-5",
+      "sha256": "e11273f5b3bc1a28e56f6dcdda1a5337b6b2bc29e4f70221248ab07d0b5ae5d4",
+      "priorFailures": [
+        "Shows only '2 new from Family' text, which is the new-items text rather than an activity line such as 'Changed today 09:12'."
+      ]
+    },
+    {
+      "name": "New items dot",
+      "image": "shared-13.png",
+      "elementIds": [
+        "e97"
+      ],
+      "verdict": "OK",
+      "reason": "Shows a single solid blue circle of dot size with a clear round shape. It is a plausible 8 px dot, though the crop has no surrounding context to confirm it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ffce1d1811ae834b19b95e73609450498852f8b36285fa700a10f362345f139b",
+      "priorFailures": []
+    }
+  ],
+  "pictures": 20,
+  "main": 6,
+  "shared": 14,
+  "behaviors": 18,
+  "chargedAttempts": 10
+}

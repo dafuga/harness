@@ -141,7 +141,12 @@ async function picturedParts(root: string, plan: PublishedPlan, pages: Published
  */
 async function testerStarts(root: string, env: Record<string, string | undefined>, libs?: string) {
 	const argv = ['run', partTesterEntry, '--selftest', ...(libs ? ['--libs', libs] : [])];
-	const given = { PATH: env.PATH, HOME: env.HOME, TMPDIR: env.TMPDIR };
+	const given = {
+		PATH: env.PATH,
+		HOME: env.HOME,
+		TMPDIR: env.TMPDIR,
+		PLAYWRIGHT_BROWSERS_PATH: env.PLAYWRIGHT_BROWSERS_PATH
+	};
 	await run('bun', argv, { cwd: root, env: given, timeout: 120_000 }).catch(
 		(error: { stdout?: string; message: string }) => {
 			const reason = (error.stdout?.trim() ? error.stdout : error.message).trim().slice(-600);

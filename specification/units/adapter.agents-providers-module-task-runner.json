@@ -1659,6 +1659,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.agents-providers-host-session",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.agents-providers-managed-provider-docker",
 			"via": "import",
 			"origin": "derived"
