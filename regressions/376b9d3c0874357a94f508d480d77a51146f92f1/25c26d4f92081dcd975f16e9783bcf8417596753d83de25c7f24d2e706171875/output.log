@@ -1,0 +1,42 @@
+headless-run: local Linux VM, up to 1 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-aYeemN
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 6 tests using 1 worker
+×±·····
+
+  1) tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (desktop, light) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('MOCK', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('MOCK', { exact: true }) with timeout 5000ms
+      - waiting for getByText('MOCK', { exact: true })
+
+
+       98 |
+       99 | 			await page.goto('/');
+    > 100 | 			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
+          | 			                                                      ^
+      101 | 			const scopeGroup = page.getByRole('group', { name: 'Show work, personal or both' });
+      102 | 			await expect(scopeGroup).toBeVisible();
+      103 | 			// No Personal page exists in sidebar or phone tab bar.
+        at /workspace/packages/hub/tests/e2e/hub-personal-work-switch.spec.ts:100:58
+
+    Error Context: test-results/hub-personal-work-switch-P-c86d5-le-Send-card-desktop-light-/error-context.md
+
+  1 flaky
+    tests/e2e/hub-personal-work-switch.spec.ts:80:3 › PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (desktop, light) 
+  5 passed (50.2s)
