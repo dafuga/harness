@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignSight } from './designSight.types';
+import { partBoxes } from './partBoxes';
 import { iconPaint } from './iconPaint';
 import { fieldRead } from './partField';
 import { seenIcons } from './partIcon';
@@ -146,6 +147,7 @@ export function sightPage(rows: WantedRow[], values: string[], loose: string[] =
 			return (once && textLook(root, { value }).look?.struck) ?? null;
 		}),
 		...partLook(root, (svg) => iconPaint(svg, root)),
+		...partBoxes(root),
 		...sideways(root)
 	};
 }

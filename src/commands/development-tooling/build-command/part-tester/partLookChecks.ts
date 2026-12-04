@@ -3,6 +3,7 @@ import type { ContractRow, PartPaint, PartRows } from '../buildPartRows.types';
 import { hueFamily, hueGap, hueName } from './lookHue';
 import { iconFailures, tokenSaid } from './partIconChecks';
 import type { LookSaid, SeenLook } from './partLook.types';
+import { markFailures } from './partMarks';
 import { rowLabel } from './partOrder';
 import { linesSaid, shapeSaid, sizeSaid } from './partShapeChecks';
 import { sameColour } from './partStyleChecks';
@@ -106,5 +107,5 @@ export function lookFailures(wanted: PartRows, sight: PageSight, viewport: strin
 	for (const paint of wanted.paints ?? [])
 		if (sight.fills && !told.has(paint.id)) tell(paint.id, paintSaid(paint, sight));
 	const icons = iconFailures(wanted.icons, sight.icons, { check: 'look', viewport });
-	return [...failures, ...icons].slice(0, most);
+	return [...failures, ...icons, ...markFailures(wanted, sight, viewport)].slice(0, most);
 }

@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { PartRows } from './buildPartRows.types';
+import type { PartRows, PartSurface } from './buildPartRows.types';
 import type { PartIcon } from './part-tester/partIcon.types';
 import type {
 	ColourToken,
@@ -51,9 +51,19 @@ export function applyColourFacts(part: PartRows, colours: ColourToken[]): PartRo
 		...(value.border ? { border: border(value.border) } : {}),
 		...(value.colour ? { colour: mapped('text', value.colour) } : {})
 	});
+	const box = (entry: PartSurface): PartSurface => ({
+		...entry,
+		...(entry.style ? { style: style(entry.style) } : {}),
+		...(entry.ground ? { ground: mapped('background', entry.ground) } : {})
+	});
 	return {
 		...part,
 		colours,
+		...(part.surfaces ? { surfaces: part.surfaces.map(box) } : {}),
+		...(part.bands ? { bands: part.bands.map(box) } : {}),
+		...(part.marks
+			? { marks: part.marks.map((mark) => ({ ...mark, style: style(mark.style) })) }
+			: {}),
 		...(part.style ? { style: style(part.style) } : {}),
 		rows: part.rows.map((row) =>
 			row.look?.style ? { ...row, look: { ...row.look, style: style(row.look.style) } } : row

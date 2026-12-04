@@ -6,6 +6,7 @@ import type { PartIcon } from './part-tester/partIcon.types';
 import type { InnerContent, PictureFacts } from './part-tester/partPicture.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
+import type { PartMark, PartSurface } from './buildPartSurface.types';
 import type { DesignBox, DesignElement, FieldRow, Focused, PartRoots } from './designElement.types';
 
 export type { DesignBox, DesignElement, PartRoots };
@@ -65,13 +66,7 @@ export interface PartPaint {
 	box: DesignBox;
 }
 
-/** A box the design draws around several of the part's rows. */
-export interface PartSurface {
-	id: string;
-	box: DesignBox;
-	/** The design elements of the rows inside it. */
-	rows: string[];
-}
+export type { PartMark, PartSurface };
 
 /** A plan element the approved artboard does not draw where the plan read it. */
 export interface MovedElement {
@@ -97,6 +92,9 @@ export interface PartLookFacts {
 	struck?: StruckText[];
 	paints?: PartPaint[];
 	surfaces?: PartSurface[];
+	/** The boxes that only fill or rule several of its rows, and the characters drawn as text. */
+	bands?: PartSurface[];
+	marks?: PartMark[];
 	/** The icons the crop draws. */
 	icons?: PartIcon[];
 }

@@ -38,6 +38,10 @@ const fallbackRoles: [ColourRole, RegExp][] = [
 function matchesRole(name: string, use: ColourRole): boolean {
 	// The base success colour also fills status dots and progress bars.
 	if (name === '--hx-color-success') return use === 'background' || use === 'text';
+	// "head" alone in a fill's name (surface-head) is the head of a table or a card, not its text.
+	const headFill =
+		!/(?:^|-)(?:text|ink|contrast|on)(?:-|$)/.test(name) && roles.background.test(name);
+	if (headFill && /(?:^|-)head(?:-|$)/.test(name)) return use === 'background';
 	return fallbackRoles.find(([, words]) => words.test(name))?.[0] === use;
 }
 
@@ -130,7 +134,7 @@ const iconColours = (part: PartRows): Drawn[] =>
 
 /**
  * Pure: every colour one part draws, once for each use: its own box, its rows, its painted
- * fills, its icons and their tiles.
+ * fills, its icons and their tiles, the boxes and bands around its rows, and its marks.
  */
 export function partColours(
 	part: PartRows,
@@ -141,7 +145,10 @@ export function partColours(
 		...drawn(part.style),
 		...part.rows.flatMap((row) => drawn(row.look?.style)),
 		...(part.paints ?? []).flatMap((paint) => drawn({ background: paint.colour })),
-		...iconColours(part)
+		...iconColours(part),
+		// The boxes around and behind its rows, and the characters it draws as text.
+		...[...(part.surfaces ?? []), ...(part.bands ?? [])].flatMap((box) => drawn(box.style)),
+		...(part.marks ?? []).flatMap((mark) => drawn(mark.style))
 	];
 	const once = new Map(all.map((entry) => [entry.join(' '), entry]));
 	return [...once.values()].map((entry) => named(entry, theme, design));

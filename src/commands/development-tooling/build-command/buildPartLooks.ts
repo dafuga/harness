@@ -12,6 +12,7 @@ import type {
 	PartRows
 } from './buildPartRows.types';
 import { withBoards } from './buildLayoutBoardRows';
+import { partBands, partMarks, partSurfaces } from './buildPartBoxes';
 import { partIcons, wordsOf } from './buildPartIcons';
 import { partRegions } from './buildPartSlots';
 import { partStyles } from './buildPartStyles';
@@ -128,6 +129,8 @@ function lookGap(
  * page) takes the boxes from the whole artboard and paints nothing of its own: the artboard
  * also draws the app around it. Struck texts that are no row come from the part's region, or for
  * the page from the regions of the parts built into it. A frame shows only what it is passed.
+ * A box around rows also gets what it paints, a band behind rows that only fills or rules them
+ * is kept too, and a rooted part gets the characters it draws as text that are no word.
  * Each part and row also gets the style its design element draws: colours, border, corners, text.
  * An element the rows name as moved gives no fact, a part whose crop root moved keeps no fact of
  * its crop, and each part names what it is therefore not judged on.
@@ -149,13 +152,7 @@ export function withLooks<Rows extends BuildRows>(
 		const own = rooted ? region(part.part) : built.flatMap((child) => region(child.name));
 		const ids = [...new Set(part.rows.map((row) => row.id))];
 		const within = rooted ? (roots.get(part.part) ?? []).flatMap(tree.under) : input.elements;
-		const surfaces = within
-			.filter((element) => looks.get(element.id)?.surface)
-			.map(({ id, rect }) => ({
-				...{ id, box: rect },
-				rows: ids.filter((row) => tree.inside(new Set([id]), row))
-			}))
-			.filter((surface) => surface.rows.length > 1);
+		const boxes = { looks, tree, roots: roots.get(part.part) ?? [], rows: ids };
 		const found = {
 			icons: partIcons([...new Set(own)], {
 				...{ looks, tree, roots: roots.get(part.part) ?? [] },
@@ -163,7 +160,9 @@ export function withLooks<Rows extends BuildRows>(
 			}),
 			struck: struckTexts([...new Set(own)], part.rows, looks),
 			paints: rooted ? paints(own, looks) : [],
-			surfaces
+			surfaces: partSurfaces(within, boxes),
+			bands: partBands(within, boxes),
+			marks: rooted ? partMarks(within, boxes) : []
 		};
 		return Object.fromEntries(Object.entries(found).filter(([, list]) => list.length));
 	};

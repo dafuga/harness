@@ -66,6 +66,24 @@ export interface PartLookSight {
 	fills: number[];
 	/** Every icon a person can see. */
 	icons?: SeenIcon[];
+	/** Every visible element that paints a background or any side of a border, with what it paints. */
+	boxes?: SeenBox[];
+	/** Every visible character drawn as text that is no word: a separator, an arrow, a dot. */
+	marks?: SeenMark[];
+}
+
+/** One painted element of a built part. */
+export interface SeenBox {
+	edges: Edges;
+	style: StyleFacts;
+	/** It paints no background of its own: the colour of the part that shows through it. */
+	ground?: string;
+}
+
+/** One wordless text of a built part, with the colour and size it is drawn in. */
+export interface SeenMark {
+	text: string;
+	style: StyleFacts;
 }
 
 /** What a look check expected and what the browser showed; nothing when the two agree. */

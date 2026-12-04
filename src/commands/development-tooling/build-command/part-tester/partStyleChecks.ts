@@ -36,7 +36,7 @@ function backgroundMiss(design: StyleFacts, built: StyleFacts): StyleMiss | unde
 	return filled(built.background) ? ['no background fill', seen] : undefined;
 }
 
-function borderMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
+export function borderMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
 	const [wanted, drawn] = [borderSides(design.border), borderSides(built.border)];
 	const same = (['top', 'right', 'bottom', 'left'] as const).every((side) =>
 		sameEdge(wanted[side], drawn[side])
@@ -49,7 +49,7 @@ const pillish = ({ radius, height = Infinity }: StyleFacts) =>
 	radius === 'pill' || (radius ?? 0) >= height / 2 - 2;
 
 /** Square, pill, or rounded within 2px: the three corners a person tells apart. */
-function radiusMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
+export function radiusMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
 	const [wanted, drawn] = [design.radius, built.radius];
 	const pill = wanted === 'pill' || drawn === 'pill';
 	const same = pill
