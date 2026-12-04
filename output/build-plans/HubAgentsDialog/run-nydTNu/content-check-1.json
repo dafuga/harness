@@ -1,0 +1,23 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Message text field",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e271"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "clipped",
+      "reason": "The crop shows only the placeholder text 'Message Chief of Staff...' and no input box, border, or background. A 544x40 field is much larger than this tight crop, so the field's visible bounds are missing.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c6d5bcff0827eb03cf0b17876aa793bdf2dee1df9026c537f954b0340d1be8c1",
+      "priorFailures": [
+        "clipped: Crop shows only the placeholder text 'Message Chief of Staff...' and none of the input box or its border, so the named input is missing.",
+        "clipped: The crop shows only the placeholder text 'Message Chief of Staff...' and no input box, border, or background. A 544x40 field is much larger than this tight crop, so the field's visible bounds are missing."
+      ],
+      "retries": []
+    }
+  ]
+}

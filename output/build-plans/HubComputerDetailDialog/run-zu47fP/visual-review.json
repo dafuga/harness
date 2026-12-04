@@ -1,0 +1,264 @@
+[
+  {
+    "name": "HubComputerDetailDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full screenshot shows the whole primary page: the dialog with computer name, status, the reason and pressure card, resource rows, and running sessions, all uncut, plus the page it sits on.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4ed13b5f819e32c348892c19b57238709ff0d7ec33c10593c85d76df2db68d92",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e190"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+    "sha256": "846f86489f609f44e300d83f49bf7260ab834d9a958c53ab940bcd9f4bfa3389"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e191.",
+    "sha256": "e55ba43de7fc899f753b94bc342196012c433a84f74d0b54dda42a637a055ec9"
+  },
+  {
+    "name": "Computer status",
+    "image": "main-0.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete summary block: the red reason line, the CPU and RAM targets line, and the warning pressure row, all within the card body.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6ef4d94e3ff986876ad684295e9d35cad6f527d1bde47c8cdcbebc5accb81f0b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Resource usage",
+    "image": "main-1.png",
+    "elementIds": [
+      "e205"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all three resource rows (RAM, CPU · 1 minute, Startup disk) with their values, inside the complete card.",
+    "model": "claude-haiku-5-5",
+    "sha256": "dbaf862e34c516f30f9371167af4c135b555a6e0979479db8a371f3c78b5e0ad",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Running sessions",
+    "image": "main-2.png",
+    "elementIds": [
+      "e215"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the Running sessions heading, the session link with its From chip, and the count note, all inside the complete card.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2f19f9dfa27641838e827b54f4f3c223a71908834288312d82c57ead0c63a67e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows a complete card-level group with its border and contents (reason line, usage line, pressure row), which serves as an intact representative instance of the frame.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6ef4d94e3ff986876ad684295e9d35cad6f527d1bde47c8cdcbebc5accb81f0b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status summary card",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full card: the reason line, the CPU/RAM target line, and the pressure message row with its icon and text, with the card's top and bottom edges visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6ef4d94e3ff986876ad684295e9d35cad6f527d1bde47c8cdcbebc5accb81f0b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Resource breakdown card",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e205"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole card with all three rows (RAM, CPU · 1 minute, Startup disk) and their values, with the rounded frame visible on all sides.",
+    "model": "claude-haiku-5-5",
+    "sha256": "dbaf862e34c516f30f9371167af4c135b555a6e0979479db8a371f3c78b5e0ad",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sessions card",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e215"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full card: the 'Running sessions' heading, the session list item with its 'From {origin}' chip, and the '{count} without listed details' line.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2f19f9dfa27641838e827b54f4f3c223a71908834288312d82c57ead0c63a67e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e193"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete pill-shaped badge with the small circle graphic and the '{status}' text, with no part cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4e4ce47b83ea6363bff01f50cb1610a09d2605f9e9b4960726ca7ec706341df8",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e216"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete 'Running sessions' heading text in bold with no clipping of the glyphs and no other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9854fd4e46338f0716db9085fe72506878d37219a3ed2e2bfb2d9c4a7e7f7276",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Resource metrics list",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e206",
+      "e209",
+      "e212"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all three label and value rows (RAM, CPU · 1 minute, Startup disk) with their values, and nothing beyond the list.",
+    "model": "claude-haiku-5-5",
+    "sha256": "200787ec9e4d14d95c9bb07aac3b80cd98db26c9f81b5b0f958c3df577064d5a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Label and value pair",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e206"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one intact RAM label and value pair, which is a valid representative instance of the repeated row.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a4ea061da4699c25a06843c243f2cf7d1c077b59ea1163238a8a4aa54b2f66b3",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Session list",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e218",
+      "e219"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The crop shows one session entry: the link '{session title}' and the 'From {origin}' chip, both fully visible. The list's own contents are present with no clipping, and no neighbouring heading or other section appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "303e8b296444662d1b8f252d971c1b3c42da9f63775d93d408058c6db42e0c8c",
+    "priorFailures": [
+      "unrelated: Session list has the same picture as Session row: pick a container showing multiple items instead of a single item.",
+      "extra: The crop shows the whole Sessions card: the neighbouring h2 'Running sessions' heading sits above the list and the '{count} without listed details' caption sits below it. Neither is part of the Session list, which holds only the session entry row with its title and 'From {origin}' chip.",
+      "unrelated: Session list has the same picture as Session row: pick a container showing multiple items instead of a single item.",
+      "unrelated: Session list has the same picture as Session row: pick a container showing multiple items instead of a single item.",
+      "unrelated: Session list has the same picture as Session row: pick a container showing multiple items instead of a single item."
+    ],
+    "retries": [
+      {
+        "attempt": 1,
+        "reason": "Session list has the same picture as Session row: pick a container showing multiple items instead of a single item.",
+        "model": "claude-opus-5-5"
+      }
+    ]
+  },
+  {
+    "name": "Session row",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e217"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete session row: the session title link on the left and the From {origin} chip on the right.",
+    "model": "claude-haiku-5-5",
+    "sha256": "eb5c67dc0aec4fa0942784f1ccc9addcab804398dbfd3b5c378fcb80818ad963",
+    "priorFailures": [],
+    "retries": []
+  }
+]

@@ -1,0 +1,72 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-resource-metrics-list",
+	"kind": "component",
+	"title": "ResourceMetricsList",
+	"responsibility": "Owns the ResourceMetricsList Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"hub.component.shared-primitives-label-and-value-pair",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/ResourceMetricsList.svelte"],
+		"symbols": ["ResourceMetricsList", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "ResourceMetricsList.rows",
+				"type": "{ label: string; value: string; labelWidth: number; valueWidth: number }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "ResourceMetricsList",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-label-and-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/ResourceMetricsList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/ResourceMetricsList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

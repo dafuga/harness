@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Section heading\",\"description\":\"Page title heading reading \\\"Agents\\\" at the top of the main area, shown as the h1 of the page header.\",\"contains\":[\"h1: Agents\"],\"holdsWhole\":[\"h1\"],\"enlarged\":5},{\"name\":\"Alert chip\",\"description\":\"Small rounded status pill in the top bar with a short text label and a leading icon or dot: \\\"Laptop overloaded\\\", \\\"3 need you\\\", \\\"2 reminders due\\\", and \\\"1 login needed\\\".\",\"contains\":[\"span: Laptop overloaded\",\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Status badge\",\"description\":\"Compact text label showing an agent's state inside its card, such as \\\"Working\\\", \\\"Needs you\\\", \\\"Idle\\\", or \\\"Offline\\\".\",\"contains\":[\"span: Working\"],\"holdsWhole\":[\"span\"],\"enlarged\":6},{\"name\":\"Card frame\",\"description\":\"Rectangular box that wraps a group of agent content and separates it from the page background.\",\"contains\":[\"span: CS\",\"span: Chief of Staff\",\"span: Working\",\"div: Watching 9 sessions · Studio Mac\",\"button: Open chat\"],\"holdsWhole\":[\"article\"]},{\"name\":\"Agent card\",\"description\":\"Specific card built on the card frame for one agent. It shows a two-letter avatar, the agent name with a status badge, a meta line (such as the session watch or last-active text or an \\\"Asked:\\\" question), and a full-width Open chat button.\",\"contains\":[\"span: CS\",\"span: Chief of Staff\",\"span: Working\",\"div: Watching 9 sessions · Studio Mac\",\"button: Open chat\"],\"holdsWhole\":[\"article\"]}]",
+    "images": [
+      "ff607cf31507ea32aedebbc3b5403d8fd5c57a419b0d3c915d74026c1ce20287",
+      "6d320387313ffeaeb517eaf3a25ffda94214e66ff693764d9abe3d2cdaee0ce0",
+      "2e09225f61645e78a51df4530c6ebe2a9529a2fa32df5ee5a2874fdb13ffc0b4",
+      "036eb420a00b56b0e319af44eac85ed2ee74469802010962d46204f4d4c443c4",
+      "036eb420a00b56b0e319af44eac85ed2ee74469802010962d46204f4d4c443c4"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007187000000000001,
+    "minutes": 0.28560315208333314,
+    "usage": {
+      "input_tokens": 3162,
+      "output_tokens": 805,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Crop shows the whole \"Agents\" h1 heading and nothing beside it."
+      },
+      {
+        "name": "Alert chip",
+        "problem": "none",
+        "reason": "Crop shows the complete \"Laptop overloaded\" pill with its leading monitor icon and no other content."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "Crop shows the complete \"Working\" pill with its leading dot and no neighbouring content."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Crop shows the full rounded card border around the avatar, name, badge, meta line and Open chat button, which are its own contents."
+      },
+      {
+        "name": "Agent card",
+        "problem": "none",
+        "reason": "Crop shows the full agent card with avatar, name, status badge, meta line and full-width Open chat button, with no content outside the card."
+      }
+    ]
+  },
+  "validation": "passed"
+}

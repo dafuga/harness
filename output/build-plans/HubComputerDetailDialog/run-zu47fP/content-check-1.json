@@ -1,0 +1,23 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Session list",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e215"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "The crop shows the whole Sessions card: the neighbouring h2 'Running sessions' heading sits above the list and the '{count} without listed details' caption sits below it. Neither is part of the Session list, which holds only the session entry row with its title and 'From {origin}' chip.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2f19f9dfa27641838e827b54f4f3c223a71908834288312d82c57ead0c63a67e",
+      "priorFailures": [
+        "unrelated: Session list has the same picture as Session row: pick a container showing multiple items instead of a single item.",
+        "extra: The crop shows the whole Sessions card: the neighbouring h2 'Running sessions' heading sits above the list and the '{count} without listed details' caption sits below it. Neither is part of the Session list, which holds only the session entry row with its title and 'From {origin}' chip."
+      ],
+      "retries": []
+    }
+  ]
+}

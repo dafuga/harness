@@ -1,0 +1,146 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-role-option-list",
+	"kind": "component",
+	"title": "RoleOptionList",
+	"responsibility": "Owns the RoleOptionList Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"hub.component.shared-primitives-role-option-row",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/RoleOptionList.svelte"],
+		"symbols": ["RoleOptionList", "example", "RoleOptionList.optionContent"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "RoleOptionList.rows",
+				"type": "{ value?: string; text: string; selected: boolean }[]",
+				"required": true
+			},
+			{
+				"name": "RoleOptionList.onselect",
+				"type": "(value: string) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "RoleOptionList.listboxId",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "RoleOptionList.labelledBy",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "RoleOptionList.hidden",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "RoleOptionList.onkeydown",
+				"type": "(event: KeyboardEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "RoleOptionList",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "RoleOptionList.optionContent",
+				"inputs": [
+					{
+						"name": "RoleOptionList.optionContent.row",
+						"type": "{ text: string; selected: boolean }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "RoleOptionList.optionContent",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-role-option-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/RoleOptionList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/RoleOptionList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

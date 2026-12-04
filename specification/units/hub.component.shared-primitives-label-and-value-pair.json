@@ -1,0 +1,72 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-label-and-value-pair",
+	"kind": "component",
+	"title": "LabelAndValuePair",
+	"responsibility": "Owns the LabelAndValuePair Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/LabelAndValuePair.svelte"],
+		"symbols": ["LabelAndValuePair", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "LabelAndValuePair.rows",
+				"type": "{ label: string; value: string; labelWidth: number; valueWidth: number }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "LabelAndValuePair",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/LabelAndValuePair.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/LabelAndValuePair.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
