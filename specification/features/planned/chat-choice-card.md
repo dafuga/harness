@@ -9,7 +9,7 @@ chat are simplified and the font is the system fallback.
 
 ## Images
 
-Each name below has a `-light.png` and a `-dark.png` version.
+The images are in `chat-choice-card/`. Each name below has a `-light.png` and a `-dark.png` version.
 
 | Surface | In the chat           | Dialogs: multi-select, Other, three confirms | All card states   |
 | ------- | --------------------- | -------------------------------------------- | ----------------- |
