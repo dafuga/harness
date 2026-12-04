@@ -3352,7 +3352,16 @@
         "task": "build-0s5hxmrygz-hub-sign-in-sign-in-helper-text",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-0s5hxmrygz-hub-sign-in-sign-in-helper-text for hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text at 11af310e114c09a30facee41f98f792010aadbc0",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.0665500826333333
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
         "registered": "11af310e114c09a30facee41f98f792010aadbc0",
         "scaffold": "atomic"
