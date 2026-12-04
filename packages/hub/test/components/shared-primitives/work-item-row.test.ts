@@ -10,7 +10,24 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('WorkItemRow shows its design', () => {
-	const { body } = render(WorkItemRow, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('WorkItemRow shows its title, meta line and due time', () => {
+	const first = render(WorkItemRow, {
+		props: {
+			title: 'Nudge real-call tests on staging',
+			meta: 'Nudge · Grok Bot · In progress',
+			due: 'in 25m'
+		}
+	});
+	expect(visibleText(first.body)).toBe(
+		'Nudge real-call tests on staging Nudge · Grok Bot · In progress in 25m'
+	);
+
+	const second = render(WorkItemRow, {
+		props: {
+			title: 'Review the release notes',
+			meta: 'Hub · Ana · Blocked',
+			due: 'today'
+		}
+	});
+	expect(visibleText(second.body)).toBe('Review the release notes Hub · Ana · Blocked today');
 });

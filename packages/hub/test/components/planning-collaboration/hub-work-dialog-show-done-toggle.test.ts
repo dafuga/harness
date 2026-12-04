@@ -11,6 +11,11 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('HubWorkDialogShowDoneToggle shows its design', () => {
-	const { body } = render(HubWorkDialogShowDoneToggle, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const { body } = render(HubWorkDialogShowDoneToggle, { props: { text: 'Show done' } });
+	expect(visibleText(body)).toBe('Show done');
+});
+
+test('HubWorkDialogShowDoneToggle shows the label its caller passes', () => {
+	const { body } = render(HubWorkDialogShowDoneToggle, { props: { text: 'Include done' } });
+	expect(visibleText(body)).toBe('Include done');
 });
