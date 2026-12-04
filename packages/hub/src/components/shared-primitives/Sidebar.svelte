@@ -62,8 +62,28 @@
 			],
 			settings: { label: 'Settings', href: '/settings' },
 			variant: 'hub-members-page'
+		},
+		PrivateBrowsersPage: {
+			brand: 'Harness Hub',
+			items: [
+				{ label: 'Home', href: '/' },
+				{ label: 'Tasks', href: '/tracker-overview', count: '3', tone: 'error' },
+				{ label: 'Reminders', href: '/tracker-overview', count: '2', tone: 'primary' },
+				{ label: 'Agents', href: '/devices' },
+				{ label: 'Projects', href: '/projects' },
+				{ label: 'Scheduled', href: '/tracker-overview' },
+				{ label: 'Plans', href: '/projects' }
+			],
+			settings: { label: 'Settings', href: '/settings' },
+			variant: 'private-browsers-page'
 		}
 	} satisfies {
+		PrivateBrowsersPage: {
+			brand: string;
+			items: SidebarItem[];
+			settings: SidebarItem;
+			variant: SidebarVariant;
+		};
 		VaultRequestsPage: {
 			brand: string;
 			items: SidebarItem[];
@@ -108,6 +128,7 @@
 	const vault = $derived(variant === 'vault-requests');
 	const review = $derived(variant === 'vault-request-review-dialog');
 	const members = $derived(variant === 'hub-members-page');
+	const privateBrowsers = $derived(variant === 'private-browsers-page');
 </script>
 
 <!-- Nav icons are fixed design markup chosen by nav position (0-6 in order, 7 for Settings). -->
@@ -345,7 +366,9 @@
 			? 'sidebar sidebar-review'
 			: members
 				? 'sidebar sidebar-members'
-				: 'sidebar'}
+				: privateBrowsers
+					? 'sidebar sidebar-private'
+					: 'sidebar'}
 	data-harness-component="sidebar"
 >
 	<hx-div class="sidebar-brand">
@@ -612,6 +635,46 @@
 		left: 232px;
 		width: 1208px;
 		height: 640px;
+	}
+
+	/* The PrivateBrowsersPage variant: 220x760 with a card-line border, 1.4 line height labels and a primary-contrast error count. */
+	.sidebar-private {
+		height: 760px;
+		border-right: 1px solid var(--hx-color-surface-card-line);
+	}
+	.sidebar-private .sidebar-item {
+		line-height: 1.4;
+	}
+	.sidebar-private .sidebar-icon {
+		color: var(--hx-color-text);
+	}
+	.sidebar-private .sidebar-count-error {
+		color: var(--hx-color-primary-contrast);
+	}
+	.sidebar-private .sidebar-slot {
+		left: 220px;
+		width: 1220px;
+		height: 760px;
+	}
+	@media (max-width: 600px) {
+		.sidebar-private {
+			display: block;
+			width: 100%;
+			height: auto;
+			padding: 0;
+			background: none;
+			border-right: 0;
+		}
+		.sidebar-private .sidebar-brand,
+		.sidebar-private .sidebar-nav,
+		.sidebar-private .sidebar-foot {
+			display: none;
+		}
+		.sidebar-private .sidebar-slot {
+			position: static;
+			width: 100%;
+			height: auto;
+		}
 	}
 
 	/* Phones use their own layout and the tab bar instead of this sidebar: the page takes the full width. */
