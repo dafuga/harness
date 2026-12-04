@@ -30,6 +30,7 @@
 			"PageHeader.inviteActions",
 			"PageHeader.reviewActions",
 			"PageHeader.planDetailActions",
+			"PageHeader.computerDetailActions",
 			"PageHeader.viewerActions"
 		]
 	},
@@ -48,6 +49,12 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "A second line of supporting text. Empty values omit the line."
+			},
+			{
+				"name": "PageHeader.status",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "PageHeader.actions",
@@ -147,6 +154,18 @@
 				"outputs": [
 					{
 						"name": "PageHeader.planDetailActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.computerDetailActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.computerDetailActions",
 						"type": "markup"
 					}
 				],
