@@ -130,6 +130,7 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - BrokerStatusBadge: import BrokerStatusBadge from '../../../../../components/shared-primitives/BrokerStatusBadge.svelte'; Owns the BrokerStatusBadge Svelte component. Props: { text }
 - BrokerStatusList: import BrokerStatusList from '../../../../../components/shared-primitives/BrokerStatusList.svelte'; Owns the BrokerStatusList Svelte component. Props: { rows }
 - BrokerStatusRow: import BrokerStatusRow from '../../../../../components/shared-primitives/BrokerStatusRow.svelte'; Owns the BrokerStatusRow Svelte component. Props: { name, status }
+- DoneButton: import DoneButton from '../../../../../components/shared-primitives/DoneButton.svelte'; Owns the DoneButton Svelte component. Props: { label }
 - HubFrame: import HubFrame from '../../../../../components/shared-primitives/HubFrame.svelte'; Provides the shared-project page frame around supplied content. Props: { children, section = 'Shared projects' }
 - InviteAccept: import InviteAccept from '../../../../../components/shared-primitives/InviteAccept.svelte'; Accepts a project invitation using the signed-in account and the separately supplied code. Props: { projectId, invitationId }
 - MembersPanel: import MembersPanel from '../../../../../components/shared-primitives/MembersPanel.svelte'; Lists project members and exposes invitations to owners. Props: { projectId }
@@ -138,6 +139,7 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - PendingRequestList: import PendingRequestList from '../../../../../components/shared-primitives/PendingRequestList.svelte'; Owns the PendingRequestList Svelte component. Props: { rows }
 - PendingRequestRow: import PendingRequestRow from '../../../../../components/shared-primitives/PendingRequestRow.svelte'; Owns the PendingRequestRow Svelte component. Props: { title, detail, time }
 - PhoneTabBar: import PhoneTabBar from '../../../../../components/shared-primitives/PhoneTabBar.svelte'; Owns the PhoneTabBar Svelte component. Props: { items }
+- RefreshIconButton: import RefreshIconButton from '../../../../../components/shared-primitives/RefreshIconButton.svelte'; Owns the RefreshIconButton Svelte component. Props: { label }
 - ScheduleButton: import ScheduleButton from '../../../../../components/shared-primitives/ScheduleButton.svelte'; Renders the caller-labelled Schedule button with responsive styling and forwards clicks to its calle … Props: { label, onclick }
 - EmailProofPanel: import EmailProofPanel from '../../../../../components/verification-evidence/EmailProofPanel.svelte'; Collects the emailed verification code needed to finish sign-in. Props: { proof }
 - DeviceListRow: import DeviceListRow from '$shared/accounts-access/DeviceListRow.svelte'; Displays a linked device name, status and caller-provided controls as one list row. Props: { name, status, children }
