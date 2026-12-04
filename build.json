@@ -3249,7 +3249,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.032552165966666664,
   "taskBuild": {
@@ -3369,7 +3369,10 @@
         "task": "build-4a3pagyq4y-hub-confirm-answer-dialog-decision-summary",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary",
+        "registered": "62ae46082ad60ded3a3c381e014e3c0813a59dd7",
+        "scaffold": "atomic"
       },
       {
         "name": "Answer actions",
@@ -3405,6 +3408,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
