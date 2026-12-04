@@ -2,12 +2,14 @@ import { readFile } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { EnrollmentCodeStoreAdapter } from '../../../src/adapters/networking-security/EnrollmentCodeStoreAdapter';
-import { EnrollmentCodeService } from '../../../src/services/networking-security/EnrollmentCodeService';
+import * as enrollmentCodes from '../../../src/services/networking-security/EnrollmentCodeService';
 
 let worker: Miniflare;
 let db: D1Database;
+let issuer: CryptoKeyPair;
 
 beforeAll(async () => {
+	issuer = await generateIssuer();
 	worker = new Miniflare({
 		host: '127.0.0.1',
 		workers: [
@@ -44,11 +46,19 @@ afterAll(async () => {
 	await worker?.dispose();
 });
 
+function generateIssuer(): Promise<CryptoKeyPair> {
+	return crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, [
+		'sign',
+		'verify'
+	]);
+}
+
 function fixture(requestId: string) {
 	let now = 1_000;
-	const service = new EnrollmentCodeService({
+	const service = new enrollmentCodes.EnrollmentCodeService({
 		store: new EnrollmentCodeStoreAdapter({ db }),
 		verifierSecret: 'synthetic identity-authority HMAC input',
+		signingKey: issuer.privateKey,
 		now: () => now
 	});
 	return {
@@ -81,11 +91,33 @@ test('issuer grants a single approving device a stable, short-lived confirmation
 		approverId: winner,
 		expiresAt: 61_000
 	};
+	const winnerResult = outcomes.find((outcome) => outcome.status === 'confirmed');
+	expect(Boolean(winnerResult?.confirmation)).toBe(true);
+	if (!winnerResult?.confirmation) throw new Error('Issuer did not sign the confirmation');
+	const { confirmation: proof } = winnerResult;
+	await expectBoundProof(proof, confirmation);
 	setTime(30_000);
-	expect(await service.confirm({ ...request, approverId: winner })).toEqual(confirmation);
+	expect(await service.confirm({ ...request, approverId: winner })).toMatchObject(confirmation);
 	setTime(61_000);
 	expect(await service.confirm({ ...request, approverId: winner })).toEqual({ status: 'invalid' });
 });
+
+async function expectBoundProof(
+	proof: string,
+	expected: { requestId: string; accountId: string; requestDigest: string; approverId: string }
+) {
+	const verify = enrollmentCodes.verifyEnrollmentCodeConfirmation;
+	expect(await verify(proof, expected, issuer.publicKey, 60_999)).toBe(true);
+	expect(await verify(proof, expected, issuer.publicKey, 61_000)).toBe(false);
+	for (const field of ['requestId', 'accountId', 'requestDigest', 'approverId'] as const) {
+		expect(
+			await verify(proof, { ...expected, [field]: 'substituted' }, issuer.publicKey, 1_000)
+		).toBe(false);
+	}
+	const otherIssuer = await generateIssuer();
+	expect(await verify(proof, expected, otherIssuer.publicKey, 1_000)).toBe(false);
+	expect(await verify(proof + '.', expected, issuer.publicKey, 1_000)).toBe(false);
+}
 
 test('wrong attempts are atomic across approvers and a replacement issue cannot reset them', async () => {
 	const { service, binding } = fixture('exhausted-request');
