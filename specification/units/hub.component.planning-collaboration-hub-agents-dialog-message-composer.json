@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-agents-dialog-message-composer",
+	"kind": "component",
+	"title": "HubAgentsDialogMessageComposer",
+	"responsibility": "Owns the HubAgentsDialogMessageComposer Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-message-text-field",
+			"hub.component.shared-primitives-recipient-listbox",
+			"hub.component.shared-primitives-send-icon-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubAgentsDialogMessageComposer.svelte"
+		],
+		"symbols": ["HubAgentsDialogMessageComposer", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubAgentsDialogMessageComposer.recipient",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubAgentsDialogMessageComposer.placeholder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubAgentsDialogMessageComposer.sendLabel",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubAgentsDialogMessageComposer",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-message-text-field",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-recipient-listbox",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-send-icon-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubAgentsDialogMessageComposer.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubAgentsDialogMessageComposer.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
