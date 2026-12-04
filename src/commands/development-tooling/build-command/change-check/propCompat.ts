@@ -5,7 +5,7 @@ const pairs: Record<string, string> = { '{': '}', '(': ')', '[': ']' };
 const quotes = new Set(['"', "'", '`']);
 
 /** Split at the commas of one nesting level: defaults may hold objects, calls and strings. */
-function topLevel(text: string, separator: string) {
+export function topLevel(text: string, separator: string) {
 	const parts: string[] = [];
 	const closing: string[] = [];
 	let quote = '';

@@ -35,8 +35,8 @@ export interface StyleFacts {
 	fontWeight?: number;
 }
 
-/** What a colour paints: a fill, a line, or text. */
-export type ColourUse = 'background' | 'border' | 'text';
+/** What a colour paints: a fill, a line, text, or an icon. */
+export type ColourUse = 'background' | 'border' | 'text' | 'icon';
 
 /** One colour a part draws, with the app theme token of that value for the worker to write. */
 export interface ColourToken {

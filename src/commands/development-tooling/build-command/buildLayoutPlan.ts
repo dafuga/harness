@@ -117,7 +117,8 @@ function layoutTarget(part: BuildPart, row: PlanPart): string {
 /**
  * Pure: what the build does with a layout part. One that is already in the tree (at the plan's
  * `source`, or under its id where an earlier page's build put it) is never built again: it is
- * judged against this page's crop as it is, or, drawn behind this page only, taken as it is. One
+ * judged against this page's crop as it is and, where it differs, extended for this page by an
+ * additive edit (`settleExisting`); drawn behind this page only, it is taken as it is. One
  * the plan reuses that is not there stops as a contract defect naming the page to build first;
  * so does one drawn only behind this page, and one the plan adapts: a shared layout changes
  * with a change plan of its own. Only a new one that is nowhere is built. Other parts are
