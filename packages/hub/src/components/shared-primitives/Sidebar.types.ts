@@ -24,3 +24,11 @@ export interface SidebarItem {
 	active?: boolean;
 	onclick?: (event: MouseEvent) => void;
 }
+
+/** One page's sidebar props, as kept in the examples. */
+export interface SidebarExample {
+	brand: string;
+	items: SidebarItem[];
+	settings: SidebarItem;
+	variant?: SidebarVariant;
+}

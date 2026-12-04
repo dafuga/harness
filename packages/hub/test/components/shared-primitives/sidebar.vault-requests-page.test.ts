@@ -1,6 +1,7 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import Sidebar, { examples } from '../../../src/components/shared-primitives/Sidebar.svelte';
+import Sidebar from '../../../src/components/shared-primitives/Sidebar.svelte';
+import { examples } from '../../../src/components/shared-primitives/Sidebar.examples';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
