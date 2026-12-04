@@ -84,6 +84,8 @@ describe('mapping nearby colours to shared roles', () => {
 			'--hx-color-info-ink': 'rgb(27,90,153)',
 			'--hx-color-badge-slate': 'rgb(93,111,140)',
 			'--hx-color-added': 'rgb(169,200,183)',
+			'--hx-color-success': 'rgb(12,102,69)',
+			'--hx-color-success-ink': 'rgb(12,102,69)',
 			'--hx-color-border-strong': 'rgb(178,184,191)',
 			'--hx-color-text-muted': 'rgb(86,96,106)',
 			'--hx-color-info-soft': 'rgb(233,243,255)'
@@ -114,7 +116,8 @@ describe('mapping nearby colours to shared roles', () => {
 					style: { id: 'e0', background: 'rgb(215,231,248)', border: edge },
 					rows: [
 						...rows,
-						{ ...rows[1], id: 'e3', look: { style: { background: 'rgb(158,194,181)' } } }
+						{ ...rows[1], id: 'e3', look: { style: { background: 'rgb(158,194,181)' } } },
+						{ ...rows[1], id: 'e4', look: { style: { background: 'rgb(34,128,101)' } } }
 					]
 				}
 			]
@@ -126,7 +129,8 @@ describe('mapping nearby colours to shared roles', () => {
 			'--hx-color-border-strong',
 			'--hx-color-info-ink',
 			'--hx-color-text-muted',
-			'--hx-color-added'
+			'--hx-color-added',
+			'--hx-color-success'
 		]);
 		expect(fixed.parts[0].rows[0].look?.style?.colour).toBe('rgb(27,90,153)');
 		expect(rows[0].look.style.colour).toBe('rgb(72,117,164)');
