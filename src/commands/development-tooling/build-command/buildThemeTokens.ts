@@ -54,6 +54,9 @@ export async function withThemeColours<Rows extends BuildRows>(
 	const styled = rows.parts.some((part) =>
 		[part.style, part.paints?.length, part.rows.some((row) => row.look?.style)].some(Boolean)
 	);
-	const theme = styled ? await readThemeTokens(root, target) : undefined;
+	const drawn = rows.parts.some((part) =>
+		part.icons?.some((icon) => Boolean(icon.colour ?? icon.tile))
+	);
+	const theme = styled || drawn ? await readThemeTokens(root, target) : undefined;
 	return theme ? withColourTokens(rows, theme, design) : rows;
 }

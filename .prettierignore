@@ -16,6 +16,9 @@ work
 # Harness writes these records with canonical JSON and checks their bytes.
 /specification/units/**/*.json
 
+# harness plan and harness build write the shared-component list in their own canonical form.
+/harness.build.registry.json
+
 target
 **/src/pages/*/plan.json
 **/src/pages/*/designs/v*/design.json

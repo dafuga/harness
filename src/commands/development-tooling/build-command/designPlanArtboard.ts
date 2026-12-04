@@ -2,6 +2,7 @@
 import { readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
+import { captureLaunch } from './part-tester/captureText';
 import type { RenderedItem } from './designCropCandidates.types';
 import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/EvidenceTreeAdapter';
 import { ExpectedCliError } from '../../../core/errors';
@@ -19,7 +20,7 @@ export async function inspectPlanBoard<T>(
 	html: string,
 	run: (page: Page) => Promise<T>
 ) {
-	const browser = await (await loadChromium(root)).launch();
+	const browser = await (await loadChromium(root)).launch(captureLaunch());
 	try {
 		const context = await browser.newContext({
 			viewport: { width: 1440, height: 900 },

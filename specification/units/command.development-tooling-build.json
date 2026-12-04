@@ -11,6 +11,10 @@
 		"source": [
 			"src/commands/development-tooling/BuildCommand.ts",
 			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
+			"src/commands/development-tooling/build-command/buildAdopt.ts",
+			"src/commands/development-tooling/build-command/buildAdopt.types.ts",
+			"src/commands/development-tooling/build-command/buildAdoptCommand.ts",
+			"src/commands/development-tooling/build-command/buildAdoptEffects.ts",
 			"src/commands/development-tooling/build-command/buildChange.types.ts",
 			"src/commands/development-tooling/build-command/buildChangeBrief.ts",
 			"src/commands/development-tooling/build-command/buildChangeCheck.ts",
@@ -21,6 +25,9 @@
 			"src/commands/development-tooling/build-command/buildDataModules.types.ts",
 			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
 			"src/commands/development-tooling/build-command/buildDesignTree.ts",
+			"src/commands/development-tooling/build-command/buildFailureEvidence.ts",
+			"src/commands/development-tooling/build-command/buildFailureHandoff.ts",
+			"src/commands/development-tooling/build-command/buildFailureHandoff.types.ts",
 			"src/commands/development-tooling/build-command/buildInventory.ts",
 			"src/commands/development-tooling/build-command/buildJudge.ts",
 			"src/commands/development-tooling/build-command/buildLaunchRetry.ts",
@@ -38,6 +45,8 @@
 			"src/commands/development-tooling/build-command/buildPhoneBrief.ts",
 			"src/commands/development-tooling/build-command/buildPlanDetails.ts",
 			"src/commands/development-tooling/build-command/buildPlanInput.ts",
+			"src/commands/development-tooling/build-command/buildRetry.ts",
+			"src/commands/development-tooling/build-command/buildRetry.types.ts",
 			"src/commands/development-tooling/build-command/buildReuse.ts",
 			"src/commands/development-tooling/build-command/buildReuse.types.ts",
 			"src/commands/development-tooling/build-command/buildScaffoldBrief.ts",
@@ -64,6 +73,17 @@
 			"src/commands/development-tooling/build-command/change-check/propCompat.types.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/componentRegistry.ts",
+			"src/commands/development-tooling/build-command/componentRegistry.types.ts",
+			"src/commands/development-tooling/build-command/componentRegistryBuild.ts",
+			"src/commands/development-tooling/build-command/componentRegistryConfig.ts",
+			"src/commands/development-tooling/build-command/componentRegistryGit.ts",
+			"src/commands/development-tooling/build-command/componentRegistryLive.ts",
+			"src/commands/development-tooling/build-command/componentRegistryPlan.ts",
+			"src/commands/development-tooling/build-command/componentRegistryPublish.ts",
+			"src/commands/development-tooling/build-command/componentRegistryRead.ts",
+			"src/commands/development-tooling/build-command/componentRegistryRun.ts",
+			"src/commands/development-tooling/build-command/componentRegistryTable.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.ts",
@@ -83,6 +103,11 @@
 			"src/commands/development-tooling/build-command/designPlanProposal.types.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.types.ts",
+			"src/commands/development-tooling/build-command/eyeRejudge.ts",
+			"src/commands/development-tooling/build-command/eyeRejudge.types.ts",
+			"src/commands/development-tooling/build-command/eyeRejudgeCommand.ts",
+			"src/commands/development-tooling/build-command/eyeRejudgeSheet.ts",
+			"src/commands/development-tooling/build-command/eyeRejudgeTable.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/landBuiltParts.ts",
@@ -101,9 +126,18 @@
 			"src/commands/development-tooling/build-command/part-tester/designSight.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/iconShape.ts",
 			"src/commands/development-tooling/build-command/part-tester/judgePart.ts",
+			"src/commands/development-tooling/build-command/part-tester/loadBuildTool.ts",
 			"src/commands/development-tooling/build-command/part-tester/lookHue.ts",
 			"src/commands/development-tooling/build-command/part-tester/partBeside.ts",
 			"src/commands/development-tooling/build-command/part-tester/partControls.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeCache.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeKinds.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeLines.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeMock.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeModel.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyePrompt.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeReview.types.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeTier.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIcon.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIcon.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIconChecks.ts",
@@ -147,6 +181,14 @@
 			"BuildCommand.registerPlan",
 			"BuildCommand.registerMode",
 			"approvedBuildDesign",
+			"adoptKeptPart",
+			"AdoptRequest",
+			"AdoptEffects",
+			"AdoptRun",
+			"AdoptResult",
+			"adoptLive",
+			"registerAdopt",
+			"adoptEffects",
 			"PartAction",
 			"PlanUser",
 			"PlanChange",
@@ -180,6 +222,7 @@
 			"designTree",
 			"buildInventory",
 			"fixBuildJudge",
+			"forgetVerdict",
 			"judgeVerdict",
 			"lostChild",
 			"relaunched",
@@ -241,6 +284,7 @@
 			"buildPlanInput",
 			"sharedKit",
 			"reuseBriefLimit",
+			"reuseBriefBudget",
 			"configAliases",
 			"reuseImport",
 			"reuseSpecifier",
@@ -255,6 +299,7 @@
 			"BuildReuse",
 			"sourcesRule",
 			"scaffoldBrief",
+			"markedFor",
 			"reuseBrief",
 			"shapeBrief",
 			"slotBrief",
@@ -295,6 +340,7 @@
 			"buildTaskBrief",
 			"checkArgv",
 			"partStem",
+			"taskCheck",
 			"buildTaskInput",
 			"newTaskBuild",
 			"failure",
@@ -327,6 +373,60 @@
 			"checkDesignPlan",
 			"CheckInput",
 			"Visual",
+			"packageOf",
+			"componentKey",
+			"registryRef",
+			"findRow",
+			"registryEntry",
+			"parseRegistryFile",
+			"registryFileText",
+			"upsertEntry",
+			"mergeRegistry",
+			"RegistryStatus",
+			"RegistryEntry",
+			"RegistryRow",
+			"RegistryClaim",
+			"RegistryConfig",
+			"RegistrySwitches",
+			"RegistryShared",
+			"RegistryPort",
+			"SharedMark",
+			"PlanMark",
+			"PlanMarks",
+			"PartRegistry",
+			"MarkedPart",
+			"ListedPart",
+			"ListPort",
+			"ListedRun",
+			"followPlan",
+			"flipPassed",
+			"settleFollowed",
+			"registryConfig",
+			"gitRegistry",
+			"buildRegistry",
+			"markPlanRun",
+			"sharedList",
+			"registerSharedList",
+			"MarkablePart",
+			"MarkablePlan",
+			"sharedName",
+			"sharedTarget",
+			"MarkContext",
+			"markPlan",
+			"markSharedParts",
+			"planMarksPath",
+			"writePlanMarks",
+			"readPlanMarks",
+			"withPlanMarks",
+			"registryIdentity",
+			"sharedTip",
+			"publishComponent",
+			"refRows",
+			"viewRegistry",
+			"listedTaskBuild",
+			"runListedBuild",
+			"registryTable",
+			"marksTable",
 			"renderedCropBoxes",
 			"elementText",
 			"elementUnion",
@@ -382,6 +482,21 @@
 			"runDesignStages",
 			"BoardDesign",
 			"BoardDesign",
+			"rejudgeBundle",
+			"rejudgeBundles",
+			"RejudgeOutcome",
+			"RejudgeRow",
+			"RejudgeTotals",
+			"EyeRejudgeOptions",
+			"RejudgePlace",
+			"RejudgeResults",
+			"runEyeRejudge",
+			"registerEyeReview",
+			"flipSheet",
+			"rejudgeTable",
+			"rejudgeTotals",
+			"rejudgeTotalsLine",
+			"rejudgeReviewerLine",
 			"generateDesignPlan",
 			"designResult",
 			"Design",
@@ -413,6 +528,7 @@
 			"sameIcon",
 			"iconGap",
 			"judgePart",
+			"loadBuildTool",
 			"hueFamily",
 			"hueGap",
 			"hueName",
@@ -519,6 +635,49 @@
 			"clippedEdges",
 			"boxesHidden",
 			"textHidden",
+			"eyeReviewKey",
+			"keptEyeAnswer",
+			"keepEyeAnswer",
+			"isVisualRow",
+			"offPictureRows",
+			"rowKinds",
+			"eyeVerdictWord",
+			"eyeByWords",
+			"eyeReviewLine",
+			"toleratedNote",
+			"eyeNotRunStart",
+			"eyeNotRunNote",
+			"isEyeNote",
+			"toleratedHead",
+			"eyeSummary",
+			"eyeMockSwitch",
+			"mockEyeReviewer",
+			"eyeReviewAsked",
+			"eyeReviewerFrom",
+			"defaultEyeModel",
+			"eyeModelChoice",
+			"buildEyeModel",
+			"modelEyeReviewer",
+			"eyeAnswerSchema",
+			"eyeRowLines",
+			"eyePrompt",
+			"readEyeAnswer",
+			"EyeVerdict",
+			"EyePair",
+			"EyeAnswer",
+			"EyeReply",
+			"EyeModel",
+			"EyeReviewer",
+			"EyeBy",
+			"EyeReview",
+			"EyePorts",
+			"EyeOutcome",
+			"EyeAsk",
+			"EyeLimits",
+			"EyeFlags",
+			"EyeChoice",
+			"settleEyeReview",
+			"eyeTier",
 			"seenTexts",
 			"valuePattern",
 			"findText",
@@ -590,6 +749,56 @@
 				"required": false,
 				"default": "process.cwd()",
 				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
+				"name": "adoptKeptPart.run",
+				"type": "AdoptRun",
+				"required": true,
+				"description": "The build receipt and its plan, the build's own ports, the effects on the tree and how the receipt is saved."
+			},
+			{
+				"name": "adoptKeptPart.request",
+				"type": "AdoptRequest",
+				"required": true,
+				"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+			},
+			{
+				"name": "adoptLive.item",
+				"type": "string",
+				"required": true,
+				"description": "The tracker item of the live build whose receipt keeps the candidate."
+			},
+			{
+				"name": "adoptLive.request",
+				"type": "AdoptRequest",
+				"required": true,
+				"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+			},
+			{
+				"name": "adoptLive.ports",
+				"type": "TaskBuildPorts",
+				"required": false,
+				"default": null,
+				"description": "The build's ports; given by a test to prove no coder is reached. Defaults to the live ports of the working folder."
+			},
+			{
+				"name": "registerAdopt.build",
+				"type": "Command",
+				"required": true,
+				"description": "The build command that receives the adopt subcommand."
+			},
+			{
+				"name": "adoptEffects.root",
+				"type": "string",
+				"required": true,
+				"description": "The build's own tree: where the candidate files are written and the check runs."
+			},
+			{
+				"name": "adoptEffects.env",
+				"type": "Record<string, string | undefined>",
+				"required": false,
+				"default": "process.env",
+				"description": "The environment the check is given PATH, HOME, TMPDIR and the eye review's mock switch from."
 			},
 			{
 				"name": "editIntro.plan",
@@ -854,6 +1063,18 @@
 				"required": false,
 				"default": "process.env",
 				"description": "Environment read for the Chromium library folder and passed to child commands. Defaults to process.env."
+			},
+			{
+				"name": "forgetVerdict.judge",
+				"type": "BuildJudge",
+				"required": true,
+				"description": "The fixed judge of the build: where the tester leaves its reports."
+			},
+			{
+				"name": "forgetVerdict.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part whose report from an earlier build of the same plan run is dropped."
 			},
 			{
 				"name": "judgeVerdict.judge",
@@ -1334,6 +1555,18 @@
 				"description": "The planned part; its scaffold field says how its files were seeded."
 			},
 			{
+				"name": "markedFor.parts",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Every part of the build."
+			},
+			{
+				"name": "markedFor.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part whose brief is written."
+			},
+			{
 				"name": "reuseBrief.reuse",
 				"type": "BuildReuse | undefined",
 				"required": true,
@@ -1350,6 +1583,12 @@
 				"type": "boolean",
 				"required": true,
 				"description": "True when the brief is too long to hold the list and names only the file."
+			},
+			{
+				"name": "reuseBrief.marked",
+				"type": "string[] | undefined",
+				"required": false,
+				"description": "Shared components the plan marked for this part to reuse; undefined for a plan without marks."
 			},
 			{
 				"name": "shapeBrief.rows",
@@ -1508,6 +1747,25 @@
 				"type": "Pick<BuildPart, 'image' | 'component'>",
 				"required": true,
 				"description": "Part with its crop image name and component name."
+			},
+			{
+				"name": "taskCheck.build",
+				"type": "TaskBuild",
+				"required": true,
+				"description": "The build: its base, its eye reviewer and where an edit's change check leaves its report."
+			},
+			{
+				"name": "taskCheck.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part to check, with the children the check is to ask for."
+			},
+			{
+				"name": "taskCheck.judge",
+				"type": "BuildJudge",
+				"required": false,
+				"default": null,
+				"description": "The fixed judge; without one the part's own test is the check."
 			},
 			{
 				"name": "buildTaskInput.plan",
@@ -1857,6 +2115,448 @@
 				"type": "Visual[]",
 				"required": true,
 				"description": "Crop decisions per part with their element ids."
+			},
+			{
+				"name": "packageOf.target",
+				"type": "string",
+				"required": true,
+				"description": "Repository path of a component file."
+			},
+			{
+				"name": "componentKey.target",
+				"type": "string",
+				"required": true,
+				"description": "Repository path of a component file."
+			},
+			{
+				"name": "registryRef.refs",
+				"type": "string",
+				"required": true,
+				"description": "Ref folder the list keeps planned components under."
+			},
+			{
+				"name": "registryRef.target",
+				"type": "string",
+				"required": true,
+				"description": "Repository path of the component file."
+			},
+			{
+				"name": "findRow.rows",
+				"type": "Row[]",
+				"required": true,
+				"description": "Rows of the shared-component list."
+			},
+			{
+				"name": "findRow.target",
+				"type": "string",
+				"required": true,
+				"description": "Repository path of the component looked for; its file name may be an alias of a row in the same package."
+			},
+			{
+				"name": "parseRegistryFile.text",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Text of harness.build.registry.json, or undefined when the shared branch has no such file."
+			},
+			{
+				"name": "registryFileText.entries",
+				"type": "RegistryEntry[]",
+				"required": true,
+				"description": "Entries to write."
+			},
+			{
+				"name": "upsertEntry.entries",
+				"type": "RegistryEntry[]",
+				"required": true,
+				"description": "Entries the file holds."
+			},
+			{
+				"name": "upsertEntry.entry",
+				"type": "RegistryEntry",
+				"required": true,
+				"description": "Entry to add or to put in place of the one with the same key; the old aliases are kept."
+			},
+			{
+				"name": "mergeRegistry.entries",
+				"type": "RegistryEntry[]",
+				"required": true,
+				"description": "EXISTING entries of the committed file."
+			},
+			{
+				"name": "mergeRegistry.refs",
+				"type": "RegistryRow[]",
+				"required": true,
+				"description": "PLANNED and FAIL rows read from the refs."
+			},
+			{
+				"name": "mergeRegistry.tree",
+				"type": "RegistryRow[]",
+				"required": false,
+				"default": [],
+				"description": "Rows for component files found on the shared branches that no entry names."
+			},
+			{
+				"name": "followPlan.run",
+				"type": "ListedRun",
+				"required": true,
+				"description": "The build run: its receipt, parts, plan and ports."
+			},
+			{
+				"name": "followPlan.scope",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Parts this run may build."
+			},
+			{
+				"name": "flipPassed.run",
+				"type": "ListedRun",
+				"required": true,
+				"description": "The build run."
+			},
+			{
+				"name": "flipPassed.targets",
+				"type": "string[]",
+				"required": true,
+				"description": "Component files of the wave that just landed."
+			},
+			{
+				"name": "flipPassed.commit",
+				"type": "string",
+				"required": true,
+				"description": "Commit the wave landed as."
+			},
+			{
+				"name": "settleFollowed.run",
+				"type": "ListedRun",
+				"required": true,
+				"description": "The build run."
+			},
+			{
+				"name": "settleFollowed.scope",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Parts this run could build."
+			},
+			{
+				"name": "registryConfig.text",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Text of harness.build.json, or undefined when the project has none."
+			},
+			{
+				"name": "registryConfig.switches",
+				"type": "RegistrySwitches",
+				"required": false,
+				"default": {},
+				"description": "Environment switches: off turns the list off, publish overrides the setting."
+			},
+			{
+				"name": "gitRegistry.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout the git commands run in."
+			},
+			{
+				"name": "gitRegistry.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "gitRegistry.owner",
+				"type": "string",
+				"required": true,
+				"description": "Page whose plan or build writes entries."
+			},
+			{
+				"name": "gitRegistry.now",
+				"type": "() => number",
+				"required": false,
+				"description": "Clock; the system clock by default."
+			},
+			{
+				"name": "buildRegistry.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout."
+			},
+			{
+				"name": "buildRegistry.page",
+				"type": "string",
+				"required": true,
+				"description": "Page being built."
+			},
+			{
+				"name": "markPlanRun.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout."
+			},
+			{
+				"name": "markPlanRun.plan",
+				"type": "MarkablePlan & { folder: string }",
+				"required": true,
+				"description": "Published plan and its run folder."
+			},
+			{
+				"name": "markPlanRun.target",
+				"type": "string",
+				"required": false,
+				"description": "Route file of the page, when its unit is not registered yet."
+			},
+			{
+				"name": "sharedList.action",
+				"type": "string",
+				"required": false,
+				"default": "list",
+				"description": "list, add or take."
+			},
+			{
+				"name": "sharedList.file",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Component file for add and take."
+			},
+			{
+				"name": "sharedList.options",
+				"type": "ListOptions",
+				"required": true,
+				"description": "Page, aliases, pinning commit and JSON output."
+			},
+			{
+				"name": "registerSharedList.plan",
+				"type": "Command",
+				"required": true,
+				"description": "The harness plan command."
+			},
+			{
+				"name": "sharedName.part",
+				"type": "MarkablePart",
+				"required": true,
+				"description": "A shared or layout part of a plan."
+			},
+			{
+				"name": "sharedTarget.pkg",
+				"type": "string",
+				"required": true,
+				"description": "Package folder of the page."
+			},
+			{
+				"name": "sharedTarget.part",
+				"type": "MarkablePart",
+				"required": true,
+				"description": "A shared or layout part of a plan."
+			},
+			{
+				"name": "markPlan.plan",
+				"type": "MarkablePlan",
+				"required": true,
+				"description": "Published plan."
+			},
+			{
+				"name": "markPlan.rows",
+				"type": "RegistryRow[]",
+				"required": true,
+				"description": "Rows of the shared-component list."
+			},
+			{
+				"name": "markPlan.at",
+				"type": "MarkContext",
+				"required": true,
+				"description": "Page, its package and a check for files in the checkout."
+			},
+			{
+				"name": "markSharedParts.port",
+				"type": "RegistryPort",
+				"required": true,
+				"description": "The shared-component list."
+			},
+			{
+				"name": "markSharedParts.plan",
+				"type": "MarkablePlan",
+				"required": true,
+				"description": "Published plan."
+			},
+			{
+				"name": "markSharedParts.at",
+				"type": "MarkContext",
+				"required": true,
+				"description": "Page, its package and a check for files in the checkout."
+			},
+			{
+				"name": "planMarksPath.folder",
+				"type": "string",
+				"required": true,
+				"description": "Run folder of the plan."
+			},
+			{
+				"name": "writePlanMarks.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout."
+			},
+			{
+				"name": "writePlanMarks.folder",
+				"type": "string",
+				"required": true,
+				"description": "Run folder of the plan."
+			},
+			{
+				"name": "writePlanMarks.marks",
+				"type": "PlanMarks",
+				"required": true,
+				"description": "Marks to save."
+			},
+			{
+				"name": "readPlanMarks.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout."
+			},
+			{
+				"name": "readPlanMarks.folder",
+				"type": "string",
+				"required": true,
+				"description": "Run folder of the plan."
+			},
+			{
+				"name": "withPlanMarks.plan",
+				"type": "Plan",
+				"required": true,
+				"description": "Published plan."
+			},
+			{
+				"name": "withPlanMarks.marks",
+				"type": "PlanMarks | undefined",
+				"required": true,
+				"description": "Saved marks, or undefined."
+			},
+			{
+				"name": "sharedTip.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "sharedTip.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "sharedTip.branch",
+				"type": "unknown",
+				"required": false,
+				"description": "Branch to read; the shared branch by default."
+			},
+			{
+				"name": "publishComponent.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "publishComponent.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "publishComponent.pass",
+				"type": "{ entry: RegistryEntry; source: string }",
+				"required": true,
+				"description": "The EXISTING entry and the commit that holds the passed files."
+			},
+			{
+				"name": "publishComponent.hooks",
+				"type": "{ raced?: (attempt: number) => Promise<void> }",
+				"required": false,
+				"default": {},
+				"description": "Test hook called after a lost push race."
+			},
+			{
+				"name": "refRows.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "refRows.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "refRows.only",
+				"type": "string",
+				"required": false,
+				"description": "One ref to read instead of all."
+			},
+			{
+				"name": "viewRegistry.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "viewRegistry.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "viewRegistry.targets",
+				"type": "string[]",
+				"required": true,
+				"description": "Component files to look for on the shared branches."
+			},
+			{
+				"name": "viewRegistry.time",
+				"type": "string",
+				"required": true,
+				"description": "Time written on rows found as files."
+			},
+			{
+				"name": "runListedBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true,
+				"description": "Receipt of the build."
+			},
+			{
+				"name": "runListedBuild.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan with its marks."
+			},
+			{
+				"name": "runListedBuild.ports",
+				"type": "TaskBuildPorts",
+				"required": true,
+				"description": "Build ports, with the list when the project has one."
+			},
+			{
+				"name": "runListedBuild.save",
+				"type": "SaveReceipt",
+				"required": true,
+				"description": "Saves the receipt."
+			},
+			{
+				"name": "registryTable.rows",
+				"type": "RegistryRow[]",
+				"required": true,
+				"description": "Rows of the list."
+			},
+			{
+				"name": "registryTable.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in milliseconds, for the age column."
+			},
+			{
+				"name": "marksTable.marks",
+				"type": "PlanMark[]",
+				"required": true,
+				"description": "Marks of one plan."
 			},
 			{
 				"name": "renderedCropBoxes.page",
@@ -2312,6 +3012,103 @@
 				"description": "Rendered library sheets offered as reusable components."
 			},
 			{
+				"name": "rejudgeBundle.folder",
+				"type": "string",
+				"required": true,
+				"description": "Evidence bundle folder holding design.png, built.png and verdict.json."
+			},
+			{
+				"name": "rejudgeBundle.ports",
+				"type": "EyePorts",
+				"required": true,
+				"description": "The reviewer and the folder of kept answers."
+			},
+			{
+				"name": "rejudgeBundles.folders",
+				"type": "string[]",
+				"required": true,
+				"description": "Evidence bundle folders, judged in the order given so a budget is spent in that order."
+			},
+			{
+				"name": "rejudgeBundles.ports",
+				"type": "EyePorts",
+				"required": true,
+				"description": "The reviewer and the folder of kept answers."
+			},
+			{
+				"name": "runEyeRejudge.folders",
+				"type": "string[]",
+				"required": true,
+				"description": "Evidence bundle folders to re-judge; at least one."
+			},
+			{
+				"name": "runEyeRejudge.options",
+				"type": "EyeRejudgeOptions",
+				"required": true,
+				"description": "Output and cache folders, the reviewer model or a disputed re-review, rows, the budget in USD and mock mode."
+			},
+			{
+				"name": "runEyeRejudge.place",
+				"type": "RejudgePlace",
+				"required": false,
+				"default": "{ env: process.env, cwd: process.cwd() }",
+				"description": "Environment and working folder paths are resolved against. Defaults to the process environment and current directory."
+			},
+			{
+				"name": "registerEyeReview.build",
+				"type": "Command",
+				"required": true,
+				"description": "The build command that receives the eye-review subcommand."
+			},
+			{
+				"name": "flipSheet.rows",
+				"type": "RejudgeRow[]",
+				"required": true,
+				"description": "Re-judge rows; only those that flip to a pass are drawn."
+			},
+			{
+				"name": "rejudgeTable.rows",
+				"type": "RejudgeRow[]",
+				"required": true,
+				"description": "Re-judge rows, one bundle each."
+			},
+			{
+				"name": "rejudgeTotals.rows",
+				"type": "RejudgeRow[]",
+				"required": true,
+				"description": "Re-judge rows, one bundle each."
+			},
+			{
+				"name": "rejudgeTotalsLine.totals",
+				"type": "RejudgeTotals",
+				"required": true,
+				"description": "The totals of a re-judge."
+			},
+			{
+				"name": "rejudgeReviewerLine.model",
+				"type": "string",
+				"required": true,
+				"description": "The reviewing model."
+			},
+			{
+				"name": "rejudgeReviewerLine.effort",
+				"type": "string",
+				"required": true,
+				"description": "The effort it reviewed at."
+			},
+			{
+				"name": "rejudgeReviewerLine.mock",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the fake reviewer decided."
+			},
+			{
+				"name": "rejudgeReviewerLine.totals",
+				"type": "RejudgeTotals",
+				"required": true,
+				"description": "The totals of a re-judge, for the paid count and cost."
+			},
+			{
 				"name": "generateDesignPlan.name",
 				"type": "string",
 				"required": true,
@@ -2669,6 +3466,12 @@
 				"description": "Renderer, browser page and report folder the judge works with."
 			},
 			{
+				"name": "loadBuildTool.name",
+				"type": "string",
+				"required": true,
+				"description": "Package name of the build tool, such as vite, resolved from where Harness runs."
+			},
+			{
 				"name": "hueGap.one",
 				"type": "number",
 				"required": true,
@@ -2776,6 +3579,333 @@
 				"required": false,
 				"default": [],
 				"description": "Loose texts, such as struck texts that are no row. Defaults to none."
+			},
+			{
+				"name": "eyeReviewKey.pair",
+				"type": "EyePair",
+				"required": true,
+				"description": "The design crop, the built picture and the failed tier-1 rows of one review."
+			},
+			{
+				"name": "eyeReviewKey.model",
+				"type": "string",
+				"required": true,
+				"description": "The reviewing model."
+			},
+			{
+				"name": "eyeReviewKey.effort",
+				"type": "string",
+				"required": true,
+				"description": "The effort it reviews at."
+			},
+			{
+				"name": "eyeReviewKey.rows",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the reviewer is shown the rows; left out, the key is the blind review's."
+			},
+			{
+				"name": "keptEyeAnswer.folder",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Folder of kept answers; undefined keeps nothing."
+			},
+			{
+				"name": "keptEyeAnswer.key",
+				"type": "string",
+				"required": true,
+				"description": "The review key the answer was kept under."
+			},
+			{
+				"name": "keptEyeAnswer.shown",
+				"type": "number",
+				"required": false,
+				"default": "undefined",
+				"description": "The count of rows the reviewer was shown; left out for a blind review."
+			},
+			{
+				"name": "keepEyeAnswer.folder",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Folder of kept answers; undefined keeps nothing."
+			},
+			{
+				"name": "keepEyeAnswer.answer",
+				"type": "EyeAnswer",
+				"required": true,
+				"description": "The sound answer to keep."
+			},
+			{
+				"name": "keepEyeAnswer.by",
+				"type": "EyeBy",
+				"required": true,
+				"description": "Who gave it: key, model, effort, mock, rows and cost."
+			},
+			{
+				"name": "isVisualRow.failure",
+				"type": "RowFailure",
+				"required": true,
+				"description": "One failed tier-1 row."
+			},
+			{
+				"name": "offPictureRows.failures",
+				"type": "RowFailure[]",
+				"required": true,
+				"description": "The failed tier-1 rows of a part."
+			},
+			{
+				"name": "offPictureRows.screenshots",
+				"type": "unknown[]",
+				"required": false,
+				"default": [],
+				"description": "The render files of the part; their names give the screen widths it was pictured at."
+			},
+			{
+				"name": "rowKinds.rows",
+				"type": "RowFailure[]",
+				"required": true,
+				"description": "Failed tier-1 rows."
+			},
+			{
+				"name": "eyeVerdictWord.verdict",
+				"type": "EyeVerdict",
+				"required": true,
+				"description": "The reviewer's verdict."
+			},
+			{
+				"name": "eyeVerdictWord.mock",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the fake decided."
+			},
+			{
+				"name": "eyeByWords.model",
+				"type": "string",
+				"required": true,
+				"description": "The reviewing model."
+			},
+			{
+				"name": "eyeByWords.effort",
+				"type": "string",
+				"required": true,
+				"description": "The effort it reviewed at."
+			},
+			{
+				"name": "eyeByWords.mock",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the fake decided."
+			},
+			{
+				"name": "eyeByWords.cached",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the answer was kept from an earlier review."
+			},
+			{
+				"name": "eyeByWords.rows",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the reviewer was shown the rows."
+			},
+			{
+				"name": "eyeReviewLine.review",
+				"type": "EyeReview",
+				"required": true,
+				"description": "The eye review as the part report keeps it."
+			},
+			{
+				"name": "toleratedNote.row",
+				"type": "RowFailure",
+				"required": true,
+				"description": "The tier-1 row the review tolerated."
+			},
+			{
+				"name": "toleratedNote.passed",
+				"type": "boolean",
+				"required": true,
+				"description": "True when the whole part passed by the review."
+			},
+			{
+				"name": "eyeNotRunNote.why",
+				"type": "string",
+				"required": true,
+				"description": "Why the review did not run."
+			},
+			{
+				"name": "isEyeNote.note",
+				"type": "string",
+				"required": true,
+				"description": "One note of a part report."
+			},
+			{
+				"name": "toleratedHead.verdict",
+				"type": "PartReport[\"verdict\"]",
+				"required": true,
+				"description": "The part verdict."
+			},
+			{
+				"name": "toleratedHead.tolerated",
+				"type": "unknown[]",
+				"required": false,
+				"default": [],
+				"description": "The rows the eye review tolerated."
+			},
+			{
+				"name": "eyeSummary.verdict",
+				"type": "PartReport[\"verdict\"]",
+				"required": true,
+				"description": "The part verdict."
+			},
+			{
+				"name": "eyeSummary.eyeReview",
+				"type": "EyeReview | undefined",
+				"required": true,
+				"description": "The eye review kept in the report, if one ran."
+			},
+			{
+				"name": "eyeSummary.tolerated",
+				"type": "unknown[]",
+				"required": false,
+				"default": [],
+				"description": "The rows the eye review tolerated."
+			},
+			{
+				"name": "mockEyeReviewer.script",
+				"type": "string",
+				"required": true,
+				"description": "What the fake answers: real (also 1) or too-strict."
+			},
+			{
+				"name": "eyeReviewAsked.ask",
+				"type": "EyeAsk",
+				"required": true,
+				"description": "The reviewer a person asked for."
+			},
+			{
+				"name": "eyeReviewAsked.env",
+				"type": "Record<string, string | undefined>",
+				"required": true,
+				"description": "Environment read for the mock switch HARNESS_BUILD_MOCK_EYE."
+			},
+			{
+				"name": "eyeReviewerFrom.ask",
+				"type": "EyeAsk",
+				"required": true,
+				"description": "The reviewer a person asked for: model, disputed, mock and rows."
+			},
+			{
+				"name": "eyeReviewerFrom.env",
+				"type": "Record<string, string | undefined>",
+				"required": true,
+				"description": "Environment read for the mock switch and NODE_ENV."
+			},
+			{
+				"name": "eyeReviewerFrom.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Working folder the model runner is started in."
+			},
+			{
+				"name": "eyeReviewerFrom.limits",
+				"type": "EyeLimits",
+				"required": false,
+				"default": "undefined",
+				"description": "Budget share and time one paid review may take."
+			},
+			{
+				"name": "eyeModelChoice.model",
+				"type": "string | undefined",
+				"required": true,
+				"description": "The reviewer as model[:effort]; Sonnet high when left out."
+			},
+			{
+				"name": "eyeModelChoice.disputed",
+				"type": "string | boolean | undefined",
+				"required": true,
+				"description": "Review with a stronger model: opus (also true) or fable."
+			},
+			{
+				"name": "buildEyeModel.asked",
+				"type": "string",
+				"required": false,
+				"default": "undefined",
+				"description": "The reviewer a build was started with, as model[:effort]."
+			},
+			{
+				"name": "modelEyeReviewer.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Working folder the model runner is started in."
+			},
+			{
+				"name": "modelEyeReviewer.choice",
+				"type": "EyeModel",
+				"required": true,
+				"description": "Model, effort and whether the rows are shown."
+			},
+			{
+				"name": "modelEyeReviewer.limits",
+				"type": "EyeLimits",
+				"required": false,
+				"default": {},
+				"description": "Budget share and time one paid review may take; USD 0.5 and 150 s unless given."
+			},
+			{
+				"name": "eyeRowLines.rows",
+				"type": "RowFailure[]",
+				"required": true,
+				"description": "Failed tier-1 rows."
+			},
+			{
+				"name": "eyePrompt.rows",
+				"type": "RowFailure[]",
+				"required": false,
+				"default": "undefined",
+				"description": "Failed tier-1 rows to show as claims; left out, the instruction is blind."
+			},
+			{
+				"name": "readEyeAnswer.data",
+				"type": "unknown",
+				"required": true,
+				"description": "The reviewer's raw reply."
+			},
+			{
+				"name": "readEyeAnswer.shown",
+				"type": "number",
+				"required": false,
+				"default": "undefined",
+				"description": "The count of rows the reviewer was shown; left out for a blind review, whose real verdict holds every row."
+			},
+			{
+				"name": "settleEyeReview.report",
+				"type": "PartReport",
+				"required": true,
+				"description": "The part report as tier 1 left it; the eye review writes its verdict into it."
+			},
+			{
+				"name": "settleEyeReview.answer",
+				"type": "EyeAnswer",
+				"required": true,
+				"description": "The sound answer of the reviewer."
+			},
+			{
+				"name": "settleEyeReview.by",
+				"type": "EyeBy",
+				"required": true,
+				"description": "Who gave it and what it cost."
+			},
+			{
+				"name": "eyeTier.report",
+				"type": "PartReport",
+				"required": true,
+				"description": "The part report as tier 1 left it; the eye review writes its verdict into it."
+			},
+			{
+				"name": "eyeTier.ports",
+				"type": "EyePorts",
+				"required": true,
+				"description": "The reviewer, the folder of kept answers and, for a re-judge, the bundle's own picture pair."
 			},
 			{
 				"name": "iconLook.svg",
@@ -3356,7 +4486,7 @@
 				"name": "partTesterCheck.argv",
 				"type": "string[]",
 				"required": true,
-				"description": "Check arguments: --part, --target, --rows, --hash, --test, --uses, --selftest."
+				"description": "Check arguments: --part, --target, --rows, --hash, --test, --uses, --selftest, --eye-model, --eye-disputed."
 			},
 			{
 				"name": "partTesterCheck.repo",
@@ -3748,6 +4878,11 @@
 				"name": "Storage or parse failure",
 				"type": "thrown",
 				"description": "An unknown fixture scenario, a file read or link failure, or an unreadable JSON snapshot interrupts execution."
+			},
+			{
+				"name": "RangeError",
+				"type": "thrown",
+				"description": "The eye reviewer asked for is not a Claude model the build can call, or the disputed reviewer is neither opus nor fable. The build command reports it as an ExpectedCliError; a part check lets the tier-1 fail stand."
 			}
 		],
 		"errorStatus": "declared",
@@ -3855,6 +4990,124 @@
 						"description": "Invalid tracker decision, missing Git object, or mismatch in approved canvas or artboard bytes."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "adoptKeptPart",
+				"inputs": [
+					{
+						"name": "adoptKeptPart.run",
+						"type": "AdoptRun",
+						"required": true,
+						"description": "The build receipt and its plan, the build's own ports, the effects on the tree and how the receipt is saved."
+					},
+					{
+						"name": "adoptKeptPart.request",
+						"type": "AdoptRequest",
+						"required": true,
+						"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adoptKeptPart",
+						"type": "Promise<AdoptResult>",
+						"description": "The verdict of the declared check on the kept candidate, recorded as a tester row in the saved receipt: a pass with the commit that landed the candidate's files, a fail with the tree put back. No task is queued, retried or worked."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The build has no parts or was cancelled; the part is unknown, already passed or kept no candidate; the checkpoint given is not the kept one or is not on this computer; a candidate file has uncommitted changes; the plan gives no judge; a part it composes is not built; or the eye reviewer is not one the build can call."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "adoptLive",
+				"inputs": [
+					{
+						"name": "adoptLive.item",
+						"type": "string",
+						"required": true,
+						"description": "The tracker item of the live build whose receipt keeps the candidate."
+					},
+					{
+						"name": "adoptLive.request",
+						"type": "AdoptRequest",
+						"required": true,
+						"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+					},
+					{
+						"name": "adoptLive.ports",
+						"type": "TaskBuildPorts",
+						"required": false,
+						"default": null,
+						"description": "The build's ports; given by a test to prove no coder is reached. Defaults to the live ports of the working folder."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adoptLive",
+						"type": "Promise<AdoptResult>",
+						"description": "What adoptKeptPart gives for the live build, run in the working folder and saved to the build branch receipt."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The build item is unknown, its published plan changed or is missing, or adoptKeptPart refused."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registerAdopt",
+				"inputs": [
+					{
+						"name": "registerAdopt.build",
+						"type": "Command",
+						"required": true,
+						"description": "The build command that receives the adopt subcommand."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerAdopt",
+						"type": "void",
+						"description": "Mounts harness build adopt <item> with --part (required), --checkpoint, --eye-model and --json; a failed adoption sets exit code 1."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "adoptEffects",
+				"inputs": [
+					{
+						"name": "adoptEffects.root",
+						"type": "string",
+						"required": true,
+						"description": "The build's own tree: where the candidate files are written and the check runs."
+					},
+					{
+						"name": "adoptEffects.env",
+						"type": "Record<string, string | undefined>",
+						"required": false,
+						"default": "process.env",
+						"description": "The environment the check is given PATH, HOME, TMPDIR and the eye review's mock switch from."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adoptEffects",
+						"type": "AdoptEffects",
+						"description": "The live effects: whether a commit is here, which files differ from HEAD, files written from a commit in the working tree only, the check run in the tree and the tester's report on a part."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -4440,6 +5693,32 @@
 						"description": "A plan file that is not JSON, a rows or fact file that cannot be written, or a failed Git commit of them."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "forgetVerdict",
+				"inputs": [
+					{
+						"name": "forgetVerdict.judge",
+						"type": "BuildJudge",
+						"required": true,
+						"description": "The fixed judge of the build: where the tester leaves its reports."
+					},
+					{
+						"name": "forgetVerdict.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part whose report from an earlier build of the same plan run is dropped."
+					}
+				],
+				"outputs": [
+					{
+						"name": "forgetVerdict",
+						"type": "Promise<void>",
+						"description": "Resolves once the stored report is gone, also when there was none; the pictures stay."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -5525,6 +6804,32 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "markedFor",
+				"inputs": [
+					{
+						"name": "markedFor.parts",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Every part of the build."
+					},
+					{
+						"name": "markedFor.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part whose brief is written."
+					}
+				],
+				"outputs": [
+					{
+						"name": "markedFor",
+						"type": "string[] | undefined",
+						"description": "Names of the parts it composes that the plan marked reuse-existing or reuse-planned; undefined for a plan without marks."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "reuseBrief",
 				"inputs": [
 					{
@@ -5544,6 +6849,12 @@
 						"type": "boolean",
 						"required": true,
 						"description": "True when the brief is too long to hold the list and names only the file."
+					},
+					{
+						"name": "reuseBrief.marked",
+						"type": "string[] | undefined",
+						"required": false,
+						"description": "Shared components the plan marked for this part to reuse; undefined for a plan without marks."
 					}
 				],
 				"outputs": [
@@ -5920,6 +7231,39 @@
 						"name": "partStem",
 						"type": "unknown",
 						"description": "File stem shared by the part's tester report and screenshots: the crop's name without extension, else the component name."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "taskCheck",
+				"inputs": [
+					{
+						"name": "taskCheck.build",
+						"type": "TaskBuild",
+						"required": true,
+						"description": "The build: its base, its eye reviewer and where an edit's change check leaves its report."
+					},
+					{
+						"name": "taskCheck.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part to check, with the children the check is to ask for."
+					},
+					{
+						"name": "taskCheck.judge",
+						"type": "BuildJudge",
+						"required": false,
+						"default": null,
+						"description": "The fixed judge; without one the part's own test is the check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "taskCheck",
+						"type": "{ argv: string[]; timeoutMs: number }",
+						"description": "The check of a part's task: the shared tester on the fixed judge, behind the change check for an edit, or the part's own test when there is no judge; with its time limit."
 					}
 				],
 				"errors": [],
@@ -6606,6 +7950,902 @@
 						"description": "A final picture, table, decision or cost failed readback."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "packageOf",
+				"inputs": [
+					{
+						"name": "packageOf.target",
+						"type": "string",
+						"required": true,
+						"description": "Repository path of a component file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "packageOf",
+						"type": "unknown",
+						"description": "The package folder the file stands in, or \".\" outside packages."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "componentKey",
+				"inputs": [
+					{
+						"name": "componentKey.target",
+						"type": "string",
+						"required": true,
+						"description": "Repository path of a component file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "componentKey",
+						"type": "unknown",
+						"description": "The key one component has in the list: its package and its file name in lower case."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registryRef",
+				"inputs": [
+					{
+						"name": "registryRef.refs",
+						"type": "string",
+						"required": true,
+						"description": "Ref folder the list keeps planned components under."
+					},
+					{
+						"name": "registryRef.target",
+						"type": "string",
+						"required": true,
+						"description": "Repository path of the component file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registryRef",
+						"type": "unknown",
+						"description": "The one git ref that holds this component while it is PLANNED or FAIL."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findRow",
+				"inputs": [
+					{
+						"name": "findRow.rows",
+						"type": "Row[]",
+						"required": true,
+						"description": "Rows of the shared-component list."
+					},
+					{
+						"name": "findRow.target",
+						"type": "string",
+						"required": true,
+						"description": "Repository path of the component looked for; its file name may be an alias of a row in the same package."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findRow",
+						"type": "Row | undefined",
+						"description": "The row for that component, or undefined when the list does not name it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "parseRegistryFile",
+				"inputs": [
+					{
+						"name": "parseRegistryFile.text",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Text of harness.build.registry.json, or undefined when the shared branch has no such file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseRegistryFile",
+						"type": "RegistryEntry[]",
+						"description": "The EXISTING entries of the file; an absent file is an empty list."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registryFileText",
+				"inputs": [
+					{
+						"name": "registryFileText.entries",
+						"type": "RegistryEntry[]",
+						"required": true,
+						"description": "Entries to write."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registryFileText",
+						"type": "string",
+						"description": "The canonical file text: entries sorted by key, tab indented, one trailing newline."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "upsertEntry",
+				"inputs": [
+					{
+						"name": "upsertEntry.entries",
+						"type": "RegistryEntry[]",
+						"required": true,
+						"description": "Entries the file holds."
+					},
+					{
+						"name": "upsertEntry.entry",
+						"type": "RegistryEntry",
+						"required": true,
+						"description": "Entry to add or to put in place of the one with the same key; the old aliases are kept."
+					}
+				],
+				"outputs": [
+					{
+						"name": "upsertEntry",
+						"type": "RegistryEntry[]",
+						"description": "A new list with the entry in place."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "mergeRegistry",
+				"inputs": [
+					{
+						"name": "mergeRegistry.entries",
+						"type": "RegistryEntry[]",
+						"required": true,
+						"description": "EXISTING entries of the committed file."
+					},
+					{
+						"name": "mergeRegistry.refs",
+						"type": "RegistryRow[]",
+						"required": true,
+						"description": "PLANNED and FAIL rows read from the refs."
+					},
+					{
+						"name": "mergeRegistry.tree",
+						"type": "RegistryRow[]",
+						"required": false,
+						"default": [],
+						"description": "Rows for component files found on the shared branches that no entry names."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeRegistry",
+						"type": "RegistryRow[]",
+						"description": "One row a component; a committed EXISTING entry wins over a ref, a ref over a file in the tree."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "followPlan",
+				"inputs": [
+					{
+						"name": "followPlan.run",
+						"type": "ListedRun",
+						"required": true,
+						"description": "The build run: its receipt, parts, plan and ports."
+					},
+					{
+						"name": "followPlan.scope",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Parts this run may build."
+					}
+				],
+				"outputs": [
+					{
+						"name": "followPlan",
+						"type": "unknown",
+						"description": "Resolves when every marked part is set to reuse, wait or build from the list; existing components are brought from their pins and no model is called."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "flipPassed",
+				"inputs": [
+					{
+						"name": "flipPassed.run",
+						"type": "ListedRun",
+						"required": true,
+						"description": "The build run."
+					},
+					{
+						"name": "flipPassed.targets",
+						"type": "string[]",
+						"required": true,
+						"description": "Component files of the wave that just landed."
+					},
+					{
+						"name": "flipPassed.commit",
+						"type": "string",
+						"required": true,
+						"description": "Commit the wave landed as."
+					}
+				],
+				"outputs": [
+					{
+						"name": "flipPassed",
+						"type": "unknown",
+						"description": "Resolves when each component this page planned and built is written to the list as EXISTING with its pin."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "settleFollowed",
+				"inputs": [
+					{
+						"name": "settleFollowed.run",
+						"type": "ListedRun",
+						"required": true,
+						"description": "The build run."
+					},
+					{
+						"name": "settleFollowed.scope",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Parts this run could build."
+					}
+				],
+				"outputs": [
+					{
+						"name": "settleFollowed",
+						"type": "unknown",
+						"description": "Resolves when a reused component that is not this page's drawing is marked differs and each planned component that failed here is written as FAIL."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registryConfig",
+				"inputs": [
+					{
+						"name": "registryConfig.text",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Text of harness.build.json, or undefined when the project has none."
+					},
+					{
+						"name": "registryConfig.switches",
+						"type": "RegistrySwitches",
+						"required": false,
+						"default": {},
+						"description": "Environment switches: off turns the list off, publish overrides the setting."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registryConfig",
+						"type": "RegistryConfig | undefined",
+						"description": "The list settings with defaults filled in, or undefined when the project names no shared branch."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "gitRegistry",
+				"inputs": [
+					{
+						"name": "gitRegistry.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout the git commands run in."
+					},
+					{
+						"name": "gitRegistry.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "gitRegistry.owner",
+						"type": "string",
+						"required": true,
+						"description": "Page whose plan or build writes entries."
+					},
+					{
+						"name": "gitRegistry.now",
+						"type": "() => number",
+						"required": false,
+						"description": "Clock; the system clock by default."
+					}
+				],
+				"outputs": [
+					{
+						"name": "gitRegistry",
+						"type": "RegistryPort",
+						"description": "The list as kept in git: entries in a file on the shared branch, planned components as refs written by compare-and-swap push."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildRegistry",
+				"inputs": [
+					{
+						"name": "buildRegistry.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout."
+					},
+					{
+						"name": "buildRegistry.page",
+						"type": "string",
+						"required": true,
+						"description": "Page being built."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildRegistry",
+						"type": "RegistryPort | undefined",
+						"description": "The list port of a live build, whose fetch also lands and registers the files; undefined in mock mode and when the project names no list."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "markPlanRun",
+				"inputs": [
+					{
+						"name": "markPlanRun.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout."
+					},
+					{
+						"name": "markPlanRun.plan",
+						"type": "MarkablePlan & { folder: string }",
+						"required": true,
+						"description": "Published plan and its run folder."
+					},
+					{
+						"name": "markPlanRun.target",
+						"type": "string",
+						"required": false,
+						"description": "Route file of the page, when its unit is not registered yet."
+					}
+				],
+				"outputs": [
+					{
+						"name": "markPlanRun",
+						"type": "unknown",
+						"description": "The saved marks file, the marks and their table; new shared parts are written to the list as PLANNED."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sharedList",
+				"inputs": [
+					{
+						"name": "sharedList.action",
+						"type": "string",
+						"required": false,
+						"default": "list",
+						"description": "list, add or take."
+					},
+					{
+						"name": "sharedList.file",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Component file for add and take."
+					},
+					{
+						"name": "sharedList.options",
+						"type": "ListOptions",
+						"required": true,
+						"description": "Page, aliases, pinning commit and JSON output."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedList",
+						"type": "unknown",
+						"description": "The list as a table or JSON; add lists a component a commit already holds, take hands a planned or failed one to another page."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "add without a file or a commit that holds it, take of a component that is not planned, or a project that names no list."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registerSharedList",
+				"inputs": [
+					{
+						"name": "registerSharedList.plan",
+						"type": "Command",
+						"required": true,
+						"description": "The harness plan command."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerSharedList",
+						"type": "unknown",
+						"description": "Mounts harness plan shared on it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sharedName",
+				"inputs": [
+					{
+						"name": "sharedName.part",
+						"type": "MarkablePart",
+						"required": true,
+						"description": "A shared or layout part of a plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedName",
+						"type": "unknown",
+						"description": "The component name the part is built as."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sharedTarget",
+				"inputs": [
+					{
+						"name": "sharedTarget.pkg",
+						"type": "string",
+						"required": true,
+						"description": "Package folder of the page."
+					},
+					{
+						"name": "sharedTarget.part",
+						"type": "MarkablePart",
+						"required": true,
+						"description": "A shared or layout part of a plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedTarget",
+						"type": "string",
+						"description": "Repository path the part's component file has."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "markPlan",
+				"inputs": [
+					{
+						"name": "markPlan.plan",
+						"type": "MarkablePlan",
+						"required": true,
+						"description": "Published plan."
+					},
+					{
+						"name": "markPlan.rows",
+						"type": "RegistryRow[]",
+						"required": true,
+						"description": "Rows of the shared-component list."
+					},
+					{
+						"name": "markPlan.at",
+						"type": "MarkContext",
+						"required": true,
+						"description": "Page, its package and a check for files in the checkout."
+					}
+				],
+				"outputs": [
+					{
+						"name": "markPlan",
+						"type": "PlanMark[]",
+						"description": "One mark a part: reuse-existing, reuse-planned, new-shared or page-specific."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "markSharedParts",
+				"inputs": [
+					{
+						"name": "markSharedParts.port",
+						"type": "RegistryPort",
+						"required": true,
+						"description": "The shared-component list."
+					},
+					{
+						"name": "markSharedParts.plan",
+						"type": "MarkablePlan",
+						"required": true,
+						"description": "Published plan."
+					},
+					{
+						"name": "markSharedParts.at",
+						"type": "MarkContext",
+						"required": true,
+						"description": "Page, its package and a check for files in the checkout."
+					}
+				],
+				"outputs": [
+					{
+						"name": "markSharedParts",
+						"type": "Promise<PlanMarks>",
+						"description": "The marks of the plan after every new-shared part is written as PLANNED; a part another page wrote first becomes reuse-planned."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "planMarksPath",
+				"inputs": [
+					{
+						"name": "planMarksPath.folder",
+						"type": "string",
+						"required": true,
+						"description": "Run folder of the plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planMarksPath",
+						"type": "unknown",
+						"description": "Path of shared-components.json in that folder."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "writePlanMarks",
+				"inputs": [
+					{
+						"name": "writePlanMarks.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout."
+					},
+					{
+						"name": "writePlanMarks.folder",
+						"type": "string",
+						"required": true,
+						"description": "Run folder of the plan."
+					},
+					{
+						"name": "writePlanMarks.marks",
+						"type": "PlanMarks",
+						"required": true,
+						"description": "Marks to save."
+					}
+				],
+				"outputs": [
+					{
+						"name": "writePlanMarks",
+						"type": "unknown",
+						"description": "Resolves to the path written."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readPlanMarks",
+				"inputs": [
+					{
+						"name": "readPlanMarks.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout."
+					},
+					{
+						"name": "readPlanMarks.folder",
+						"type": "string",
+						"required": true,
+						"description": "Run folder of the plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPlanMarks",
+						"type": "Promise<PlanMarks | undefined>",
+						"description": "The saved marks, or undefined for a plan from before marks."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "withPlanMarks",
+				"inputs": [
+					{
+						"name": "withPlanMarks.plan",
+						"type": "Plan",
+						"required": true,
+						"description": "Published plan."
+					},
+					{
+						"name": "withPlanMarks.marks",
+						"type": "PlanMarks | undefined",
+						"required": true,
+						"description": "Saved marks, or undefined."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withPlanMarks",
+						"type": "Plan",
+						"description": "The plan with each part carrying its mark; unchanged without marks."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sharedTip",
+				"inputs": [
+					{
+						"name": "sharedTip.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "sharedTip.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "sharedTip.branch",
+						"type": "unknown",
+						"required": false,
+						"description": "Branch to read; the shared branch by default."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedTip",
+						"type": "unknown",
+						"description": "Commit the branch is at on the remote, fetched when the checkout lacks it; undefined when the remote has no such branch."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "publishComponent",
+				"inputs": [
+					{
+						"name": "publishComponent.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "publishComponent.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "publishComponent.pass",
+						"type": "{ entry: RegistryEntry; source: string }",
+						"required": true,
+						"description": "The EXISTING entry and the commit that holds the passed files."
+					},
+					{
+						"name": "publishComponent.hooks",
+						"type": "{ raced?: (attempt: number) => Promise<void> }",
+						"required": false,
+						"default": {},
+						"description": "Test hook called after a lost push race."
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishComponent",
+						"type": "Promise<{ published: boolean; commit?: string; tries: number }>",
+						"description": "Whether the component's own files and its entry were pushed to the shared branch, the commit, and the tries used; never forced."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "refRows",
+				"inputs": [
+					{
+						"name": "refRows.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "refRows.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "refRows.only",
+						"type": "string",
+						"required": false,
+						"description": "One ref to read instead of all."
+					}
+				],
+				"outputs": [
+					{
+						"name": "refRows",
+						"type": "Promise<RegistryRow[]>",
+						"description": "PLANNED and FAIL rows as the remote holds them, each with the object its ref points at."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "viewRegistry",
+				"inputs": [
+					{
+						"name": "viewRegistry.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "viewRegistry.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "viewRegistry.targets",
+						"type": "string[]",
+						"required": true,
+						"description": "Component files to look for on the shared branches."
+					},
+					{
+						"name": "viewRegistry.time",
+						"type": "string",
+						"required": true,
+						"description": "Time written on rows found as files."
+					}
+				],
+				"outputs": [
+					{
+						"name": "viewRegistry",
+						"type": "Promise<RegistryRow[]>",
+						"description": "The whole list: committed entries, refs and files found in the tree, one row a component."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runListedBuild",
+				"inputs": [
+					{
+						"name": "runListedBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true,
+						"description": "Receipt of the build."
+					},
+					{
+						"name": "runListedBuild.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan with its marks."
+					},
+					{
+						"name": "runListedBuild.ports",
+						"type": "TaskBuildPorts",
+						"required": true,
+						"description": "Build ports, with the list when the project has one."
+					},
+					{
+						"name": "runListedBuild.save",
+						"type": "SaveReceipt",
+						"required": true,
+						"description": "Saves the receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runListedBuild",
+						"type": "unknown",
+						"description": "The receipt after the build followed the plan's marks; without a list or marks it is the ordinary task build."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registryTable",
+				"inputs": [
+					{
+						"name": "registryTable.rows",
+						"type": "RegistryRow[]",
+						"required": true,
+						"description": "Rows of the list."
+					},
+					{
+						"name": "registryTable.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in milliseconds, for the age column."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registryTable",
+						"type": "string",
+						"description": "Text table: component, owner, status, branch and commit, age."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "marksTable",
+				"inputs": [
+					{
+						"name": "marksTable.marks",
+						"type": "PlanMark[]",
+						"required": true,
+						"description": "Marks of one plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "marksTable",
+						"type": "string",
+						"description": "Text table: part, mark, component, built by, pin."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -7550,6 +9790,235 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "rejudgeBundle",
+				"inputs": [
+					{
+						"name": "rejudgeBundle.folder",
+						"type": "string",
+						"required": true,
+						"description": "Evidence bundle folder holding design.png, built.png and verdict.json."
+					},
+					{
+						"name": "rejudgeBundle.ports",
+						"type": "EyePorts",
+						"required": true,
+						"description": "The reviewer and the folder of kept answers."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeBundle",
+						"type": "Promise<RejudgeRow>",
+						"description": "One table row: the part, its tier-1 rows by kind, the outcome (real, too-strict or not-reviewable) and the reason. Never rejects: an unreadable bundle is a not-reviewable row."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rejudgeBundles",
+				"inputs": [
+					{
+						"name": "rejudgeBundles.folders",
+						"type": "string[]",
+						"required": true,
+						"description": "Evidence bundle folders, judged in the order given so a budget is spent in that order."
+					},
+					{
+						"name": "rejudgeBundles.ports",
+						"type": "EyePorts",
+						"required": true,
+						"description": "The reviewer and the folder of kept answers."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeBundles",
+						"type": "Promise<RejudgeRow[]>",
+						"description": "One row per bundle, in the order given."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runEyeRejudge",
+				"inputs": [
+					{
+						"name": "runEyeRejudge.folders",
+						"type": "string[]",
+						"required": true,
+						"description": "Evidence bundle folders to re-judge; at least one."
+					},
+					{
+						"name": "runEyeRejudge.options",
+						"type": "EyeRejudgeOptions",
+						"required": true,
+						"description": "Output and cache folders, the reviewer model or a disputed re-review, rows, the budget in USD and mock mode."
+					},
+					{
+						"name": "runEyeRejudge.place",
+						"type": "RejudgePlace",
+						"required": false,
+						"default": "{ env: process.env, cwd: process.cwd() }",
+						"description": "Environment and working folder paths are resolved against. Defaults to the process environment and current directory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runEyeRejudge",
+						"type": "Promise<string>",
+						"description": "The printed table with the totals line, the reviewer line and the paths of results.json and flips.html, both written to the output folder."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "No bundle folder was given, the budget is not a positive number, or the reviewer model is not one the build can call."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registerEyeReview",
+				"inputs": [
+					{
+						"name": "registerEyeReview.build",
+						"type": "Command",
+						"required": true,
+						"description": "The build command that receives the eye-review subcommand."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerEyeReview",
+						"type": "void",
+						"description": "Mounts harness build eye-review <bundles...> with its --out, --cache, --model, --disputed, --rows, --budget-usd and --mock options."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "flipSheet",
+				"inputs": [
+					{
+						"name": "flipSheet.rows",
+						"type": "RejudgeRow[]",
+						"required": true,
+						"description": "Re-judge rows; only those that flip to a pass are drawn."
+					}
+				],
+				"outputs": [
+					{
+						"name": "flipSheet",
+						"type": "Promise<string>",
+						"description": "One HTML page: a band per flipped part, its design crop beside its built picture under the reason."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rejudgeTable",
+				"inputs": [
+					{
+						"name": "rejudgeTable.rows",
+						"type": "RejudgeRow[]",
+						"required": true,
+						"description": "Re-judge rows, one bundle each."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeTable",
+						"type": "string",
+						"description": "Markdown table: part, tier-1 rows by kind, eye verdict and reason."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rejudgeTotals",
+				"inputs": [
+					{
+						"name": "rejudgeTotals.rows",
+						"type": "RejudgeRow[]",
+						"required": true,
+						"description": "Re-judge rows, one bundle each."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeTotals",
+						"type": "RejudgeTotals",
+						"description": "Counts of fails that stay, fails that flip and bundles not reviewable, with the reviews paid in this run and their cost in USD."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rejudgeTotalsLine",
+				"inputs": [
+					{
+						"name": "rejudgeTotalsLine.totals",
+						"type": "RejudgeTotals",
+						"required": true,
+						"description": "The totals of a re-judge."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeTotalsLine",
+						"type": "string",
+						"description": "The totals as one sentence."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rejudgeReviewerLine",
+				"inputs": [
+					{
+						"name": "rejudgeReviewerLine.model",
+						"type": "string",
+						"required": true,
+						"description": "The reviewing model."
+					},
+					{
+						"name": "rejudgeReviewerLine.effort",
+						"type": "string",
+						"required": true,
+						"description": "The effort it reviewed at."
+					},
+					{
+						"name": "rejudgeReviewerLine.mock",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the fake reviewer decided."
+					},
+					{
+						"name": "rejudgeReviewerLine.totals",
+						"type": "RejudgeTotals",
+						"required": true,
+						"description": "The totals of a re-judge, for the paid count and cost."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeReviewerLine",
+						"type": "string",
+						"description": "Who reviewed and what it cost, or MOCK when no model was called."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "generateDesignPlan",
 				"inputs": [
 					{
@@ -8369,6 +10838,32 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "loadBuildTool",
+				"inputs": [
+					{
+						"name": "loadBuildTool.name",
+						"type": "string",
+						"required": true,
+						"description": "Package name of the build tool, such as vite, resolved from where Harness runs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadBuildTool",
+						"type": "Promise<Tool>",
+						"description": "The tool's module, loaded when first needed so the CLI bundle never contains it."
+					}
+				],
+				"errors": [
+					{
+						"name": "Build tool not loaded",
+						"type": "thrown",
+						"description": "The package is not installed or failed to load: one line naming it, the loader's reason and how to install it ('The part tester could not load vite (...). Install it where Harness runs: bun add -d vite')."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "hueGap",
 				"inputs": [
 					{
@@ -8611,6 +11106,718 @@
 						"name": "designSight",
 						"type": "DesignSight",
 						"description": "The approved artboard's visible texts and controls with edges, without those another layer covers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeReviewKey",
+				"inputs": [
+					{
+						"name": "eyeReviewKey.pair",
+						"type": "EyePair",
+						"required": true,
+						"description": "The design crop, the built picture and the failed tier-1 rows of one review."
+					},
+					{
+						"name": "eyeReviewKey.model",
+						"type": "string",
+						"required": true,
+						"description": "The reviewing model."
+					},
+					{
+						"name": "eyeReviewKey.effort",
+						"type": "string",
+						"required": true,
+						"description": "The effort it reviews at."
+					},
+					{
+						"name": "eyeReviewKey.rows",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the reviewer is shown the rows; left out, the key is the blind review's."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeReviewKey",
+						"type": "string",
+						"description": "SHA-256 hex over both pictures, the row lines, the instruction and model:effort, each hashed with its length."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "keptEyeAnswer",
+				"inputs": [
+					{
+						"name": "keptEyeAnswer.folder",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Folder of kept answers; undefined keeps nothing."
+					},
+					{
+						"name": "keptEyeAnswer.key",
+						"type": "string",
+						"required": true,
+						"description": "The review key the answer was kept under."
+					},
+					{
+						"name": "keptEyeAnswer.shown",
+						"type": "number",
+						"required": false,
+						"default": "undefined",
+						"description": "The count of rows the reviewer was shown; left out for a blind review."
+					}
+				],
+				"outputs": [
+					{
+						"name": "keptEyeAnswer",
+						"type": "Promise<EyeAnswer | undefined>",
+						"description": "The kept answer, or undefined when none is kept or the file is not a sound answer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "keepEyeAnswer",
+				"inputs": [
+					{
+						"name": "keepEyeAnswer.folder",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Folder of kept answers; undefined keeps nothing."
+					},
+					{
+						"name": "keepEyeAnswer.answer",
+						"type": "EyeAnswer",
+						"required": true,
+						"description": "The sound answer to keep."
+					},
+					{
+						"name": "keepEyeAnswer.by",
+						"type": "EyeBy",
+						"required": true,
+						"description": "Who gave it: key, model, effort, mock, rows and cost."
+					}
+				],
+				"outputs": [
+					{
+						"name": "keepEyeAnswer",
+						"type": "Promise<void>",
+						"description": "Resolves once <key>.json is written."
+					}
+				],
+				"errors": [
+					{
+						"name": "File system failure",
+						"type": "propagated",
+						"description": "The cache folder or file cannot be written; the caller treats it as a second review later, never as a lost verdict."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isVisualRow",
+				"inputs": [
+					{
+						"name": "isVisualRow.failure",
+						"type": "RowFailure",
+						"required": true,
+						"description": "One failed tier-1 row."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isVisualRow",
+						"type": "boolean",
+						"description": "True when a person can judge the row from the two pictures: a picture, style, look, surface, beside, order, phone or example row that was read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "offPictureRows",
+				"inputs": [
+					{
+						"name": "offPictureRows.failures",
+						"type": "RowFailure[]",
+						"required": true,
+						"description": "The failed tier-1 rows of a part."
+					},
+					{
+						"name": "offPictureRows.screenshots",
+						"type": "unknown[]",
+						"required": false,
+						"default": [],
+						"description": "The render files of the part; their names give the screen widths it was pictured at."
+					}
+				],
+				"outputs": [
+					{
+						"name": "offPictureRows",
+						"type": "RowFailure[]",
+						"description": "The rows measured at a narrower screen than the picture pair, which the pictures cannot show."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rowKinds",
+				"inputs": [
+					{
+						"name": "rowKinds.rows",
+						"type": "RowFailure[]",
+						"required": true,
+						"description": "Failed tier-1 rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rowKinds",
+						"type": "string",
+						"description": "The rows counted by check in first-seen order, such as \"1 look, 2 picture\"."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeVerdictWord",
+				"inputs": [
+					{
+						"name": "eyeVerdictWord.verdict",
+						"type": "EyeVerdict",
+						"required": true,
+						"description": "The reviewer's verdict."
+					},
+					{
+						"name": "eyeVerdictWord.mock",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the fake decided."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeVerdictWord",
+						"type": "string",
+						"description": "REAL or TOO STRICT, led by MOCK for the fake."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeByWords",
+				"inputs": [
+					{
+						"name": "eyeByWords.model",
+						"type": "string",
+						"required": true,
+						"description": "The reviewing model."
+					},
+					{
+						"name": "eyeByWords.effort",
+						"type": "string",
+						"required": true,
+						"description": "The effort it reviewed at."
+					},
+					{
+						"name": "eyeByWords.mock",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the fake decided."
+					},
+					{
+						"name": "eyeByWords.cached",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the answer was kept from an earlier review."
+					},
+					{
+						"name": "eyeByWords.rows",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the reviewer was shown the rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeByWords",
+						"type": "string",
+						"description": "Who decided, in words: model and effort, shown the rows, kept answer, or the fake."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeReviewLine",
+				"inputs": [
+					{
+						"name": "eyeReviewLine.review",
+						"type": "EyeReview",
+						"required": true,
+						"description": "The eye review as the part report keeps it."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeReviewLine",
+						"type": "string",
+						"description": "One line: verdict, who decided and the reason to act on."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "toleratedNote",
+				"inputs": [
+					{
+						"name": "toleratedNote.row",
+						"type": "RowFailure",
+						"required": true,
+						"description": "The tier-1 row the review tolerated."
+					},
+					{
+						"name": "toleratedNote.passed",
+						"type": "boolean",
+						"required": true,
+						"description": "True when the whole part passed by the review."
+					}
+				],
+				"outputs": [
+					{
+						"name": "toleratedNote",
+						"type": "string",
+						"description": "The note the worker and the receipt read for a tolerated row."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeNotRunNote",
+				"inputs": [
+					{
+						"name": "eyeNotRunNote.why",
+						"type": "string",
+						"required": true,
+						"description": "Why the review did not run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeNotRunNote",
+						"type": "string",
+						"description": "The note saying so and that the tier-1 fail stands."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isEyeNote",
+				"inputs": [
+					{
+						"name": "isEyeNote.note",
+						"type": "string",
+						"required": true,
+						"description": "One note of a part report."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isEyeNote",
+						"type": "boolean",
+						"description": "True for a note the eye review wrote; a re-judge starts again without them."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "toleratedHead",
+				"inputs": [
+					{
+						"name": "toleratedHead.verdict",
+						"type": "PartReport[\"verdict\"]",
+						"required": true,
+						"description": "The part verdict."
+					},
+					{
+						"name": "toleratedHead.tolerated",
+						"type": "unknown[]",
+						"required": false,
+						"default": [],
+						"description": "The rows the eye review tolerated."
+					}
+				],
+				"outputs": [
+					{
+						"name": "toleratedHead",
+						"type": "string",
+						"description": "What the head of a passed verdict adds when the pass is the eye review's; empty otherwise."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeSummary",
+				"inputs": [
+					{
+						"name": "eyeSummary.verdict",
+						"type": "PartReport[\"verdict\"]",
+						"required": true,
+						"description": "The part verdict."
+					},
+					{
+						"name": "eyeSummary.eyeReview",
+						"type": "EyeReview | undefined",
+						"required": true,
+						"description": "The eye review kept in the report, if one ran."
+					},
+					{
+						"name": "eyeSummary.tolerated",
+						"type": "unknown[]",
+						"required": false,
+						"default": [],
+						"description": "The rows the eye review tolerated."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeSummary",
+						"type": "string",
+						"description": "What the receipt line adds: a tolerated pass with its reason, or why the fail is real; empty without a review."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "mockEyeReviewer",
+				"inputs": [
+					{
+						"name": "mockEyeReviewer.script",
+						"type": "string",
+						"required": true,
+						"description": "What the fake answers: real (also 1) or too-strict."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockEyeReviewer",
+						"type": "EyeReviewer",
+						"description": "The deterministic fake reviewer at no cost; its review rejects for a script it does not know."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeReviewAsked",
+				"inputs": [
+					{
+						"name": "eyeReviewAsked.ask",
+						"type": "EyeAsk",
+						"required": true,
+						"description": "The reviewer a person asked for."
+					},
+					{
+						"name": "eyeReviewAsked.env",
+						"type": "Record<string, string | undefined>",
+						"required": true,
+						"description": "Environment read for the mock switch HARNESS_BUILD_MOCK_EYE."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeReviewAsked",
+						"type": "boolean",
+						"description": "True when the check names a reviewer or mock mode is on; otherwise the verdict is tier 1 alone."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeReviewerFrom",
+				"inputs": [
+					{
+						"name": "eyeReviewerFrom.ask",
+						"type": "EyeAsk",
+						"required": true,
+						"description": "The reviewer a person asked for: model, disputed, mock and rows."
+					},
+					{
+						"name": "eyeReviewerFrom.env",
+						"type": "Record<string, string | undefined>",
+						"required": true,
+						"description": "Environment read for the mock switch and NODE_ENV."
+					},
+					{
+						"name": "eyeReviewerFrom.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Working folder the model runner is started in."
+					},
+					{
+						"name": "eyeReviewerFrom.limits",
+						"type": "EyeLimits",
+						"required": false,
+						"default": "undefined",
+						"description": "Budget share and time one paid review may take."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeReviewerFrom",
+						"type": "EyeReviewer",
+						"description": "The fake in mock mode, else the model reviewer, blind unless rows was asked."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The fake reviewer was asked for in production."
+					},
+					{
+						"name": "RangeError",
+						"type": "thrown",
+						"description": "The model is not a Claude model the build can call, or the disputed model is neither opus nor fable."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeModelChoice",
+				"inputs": [
+					{
+						"name": "eyeModelChoice.model",
+						"type": "string | undefined",
+						"required": true,
+						"description": "The reviewer as model[:effort]; Sonnet high when left out."
+					},
+					{
+						"name": "eyeModelChoice.disputed",
+						"type": "string | boolean | undefined",
+						"required": true,
+						"description": "Review with a stronger model: opus (also true) or fable."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeModelChoice",
+						"type": "EyeModel",
+						"description": "The model and effort that review."
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown",
+						"description": "The model is not a Claude model, or the disputed model is neither opus nor fable."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildEyeModel",
+				"inputs": [
+					{
+						"name": "buildEyeModel.asked",
+						"type": "string",
+						"required": false,
+						"default": "undefined",
+						"description": "The reviewer a build was started with, as model[:effort]."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildEyeModel",
+						"type": "string",
+						"description": "The reviewer as model:effort, Sonnet high unless another was asked."
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "propagated",
+						"description": "The model is not one the build's Claude runner can call."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "modelEyeReviewer",
+				"inputs": [
+					{
+						"name": "modelEyeReviewer.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Working folder the model runner is started in."
+					},
+					{
+						"name": "modelEyeReviewer.choice",
+						"type": "EyeModel",
+						"required": true,
+						"description": "Model, effort and whether the rows are shown."
+					},
+					{
+						"name": "modelEyeReviewer.limits",
+						"type": "EyeLimits",
+						"required": false,
+						"default": {},
+						"description": "Budget share and time one paid review may take; USD 0.5 and 150 s unless given."
+					}
+				],
+				"outputs": [
+					{
+						"name": "modelEyeReviewer",
+						"type": "EyeReviewer",
+						"description": "A reviewer that sends the design crop and the built picture, and the rows only when chosen, through the build's structured Claude call; its review rejects when the call fails."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeRowLines",
+				"inputs": [
+					{
+						"name": "eyeRowLines.rows",
+						"type": "RowFailure[]",
+						"required": true,
+						"description": "Failed tier-1 rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeRowLines",
+						"type": "string[]",
+						"description": "One numbered line per row: check, screen size, row, expected and seen."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyePrompt",
+				"inputs": [
+					{
+						"name": "eyePrompt.rows",
+						"type": "RowFailure[]",
+						"required": false,
+						"default": "undefined",
+						"description": "Failed tier-1 rows to show as claims; left out, the instruction is blind."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyePrompt",
+						"type": "string",
+						"description": "The reviewer's instruction: the two definitions and how to look, then the numbered rows when given."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readEyeAnswer",
+				"inputs": [
+					{
+						"name": "readEyeAnswer.data",
+						"type": "unknown",
+						"required": true,
+						"description": "The reviewer's raw reply."
+					},
+					{
+						"name": "readEyeAnswer.shown",
+						"type": "number",
+						"required": false,
+						"default": "undefined",
+						"description": "The count of rows the reviewer was shown; left out for a blind review, whose real verdict holds every row."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readEyeAnswer",
+						"type": "EyeAnswer",
+						"description": "The verdict, a one-line reason and the numbers of the rows held real."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "The reply is not a verdict, a reason and row numbers, names a row beyond those shown, or calls the part too strict while naming real rows."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "settleEyeReview",
+				"inputs": [
+					{
+						"name": "settleEyeReview.report",
+						"type": "PartReport",
+						"required": true,
+						"description": "The part report as tier 1 left it; the eye review writes its verdict into it."
+					},
+					{
+						"name": "settleEyeReview.answer",
+						"type": "EyeAnswer",
+						"required": true,
+						"description": "The sound answer of the reviewer."
+					},
+					{
+						"name": "settleEyeReview.by",
+						"type": "EyeBy",
+						"required": true,
+						"description": "Who gave it and what it cost."
+					}
+				],
+				"outputs": [
+					{
+						"name": "settleEyeReview",
+						"type": "void",
+						"description": "Mutates the report: rows held real stay failed, the rest move to tolerated with a note, and the verdict passes when none is real."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeTier",
+				"inputs": [
+					{
+						"name": "eyeTier.report",
+						"type": "PartReport",
+						"required": true,
+						"description": "The part report as tier 1 left it; the eye review writes its verdict into it."
+					},
+					{
+						"name": "eyeTier.ports",
+						"type": "EyePorts",
+						"required": true,
+						"description": "The reviewer, the folder of kept answers and, for a re-judge, the bundle's own picture pair."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeTier",
+						"type": "Promise<EyeOutcome>",
+						"description": "How the tier ended: pass, unexcused, not-run, real or too-strict. Fails closed: without pictures, a reviewer or a sound answer the tier-1 fail stands and a note says the review did not run."
 					}
 				],
 				"errors": [],
@@ -9738,7 +12945,7 @@
 					{
 						"name": "Tester script build failure",
 						"type": "thrown",
-						"description": "The bundler returned no output for the in-page tester functions ('The in-page tester script was not built.'), or its own build error propagates."
+						"description": "Vite could not be loaded ('The part tester could not load vite ...'), the in-page functions' source is not beside the CLI or in its checkout ('The part tester's in-page functions ... are not beside this CLI.'), the bundler returned no output for the in-page tester functions ('The in-page tester script was not built.'), or its own build error propagates."
 					}
 				],
 				"errorStatus": "declared"
@@ -9878,7 +13085,7 @@
 						"name": "partTesterCheck.argv",
 						"type": "string[]",
 						"required": true,
-						"description": "Check arguments: --part, --target, --rows, --hash, --test, --uses, --selftest."
+						"description": "Check arguments: --part, --target, --rows, --hash, --test, --uses, --selftest, --eye-model, --eye-disputed."
 					},
 					{
 						"name": "partTesterCheck.repo",
@@ -10278,7 +13485,7 @@
 					{
 						"name": "Renderer start failure",
 						"type": "propagated",
-						"description": "The tester's Vite server cannot start or cannot load Svelte's server renderer."
+						"description": "Vite or its Svelte plugin could not be loaded ('The part tester could not load vite ...'), or the tester's Vite server cannot start or cannot load Svelte's server renderer."
 					}
 				],
 				"errorStatus": "declared"
@@ -10632,6 +13839,11 @@
 		},
 		{
 			"unit": "function.units-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.entity-lens",
 			"via": "import",
 			"origin": "derived"
 		},

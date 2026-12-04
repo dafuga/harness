@@ -6,6 +6,7 @@ export const sharedPalette = {
 	'primary-fill': '#f3c33b',
 	'primary-soft': '#f3c33b38',
 	'primary-line': '#6e612f73',
+	'primary-line-strong': '#e2c262',
 	'primary-ink': '#6b4a00',
 	'primary-tint': '#f3c33b57',
 	'primary-wash': '#f3c33b24',
@@ -76,6 +77,7 @@ export const sharedPalette = {
 export const darkForwards = {
 	'primary-ink': 'primary',
 	'primary-fill': 'primary',
+	'primary-line-strong': 'primary-line',
 	'tertiary-fill': 'tertiary',
 	'warning-fill': 'warning',
 	'surface-card': 'surface-raised',
