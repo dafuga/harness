@@ -143,3 +143,23 @@ describe('a built part against the icons and tokens of its design', () => {
 		});
 	}, 180_000);
 });
+
+describe('a built icon against the colour, size and tile of its design', () => {
+	test('an icon button wider than the tile the design draws its icon on cannot pass', async () => {
+		// The contract names what the artboard paints: each icon's colour, its size and its tile.
+		const [, tick] = (named('Reminder card') as never as { icons: object[] }).icons;
+		expect(tick).toMatchObject({
+			...{ id: 'e13', colour: 'rgb(59,70,80)', size: { width: 16, height: 16 } },
+			tile: { id: 'e12', width: 30, height: 30, radius: 'pill' }
+		});
+		const wide = await judged('card-wide', 'wide');
+		expect(wide.told).toEqual([
+			['e13', 'look', desk],
+			['e16', 'look', desk]
+		]);
+		expect(wide.failures[0]).toMatchObject({
+			expected: expect.stringContaining('(e13) on a tile of 30x30px, as the design has it'),
+			seen: 'on a tile of 44x44px'
+		});
+	}, 180_000);
+});

@@ -47,6 +47,8 @@ export function partJudgeArgv(build: TaskBuild, part: BuildPart, judge: BuildJud
 		...['--rows', judge.rows, '--hash', judge.hash],
 		...['--out', judge.out, '--stem', partStem(part)],
 		...(judge.libs ? ['--libs', judge.libs] : []),
+		// The eye reviewer of a tier-1 fail: a build that kept none has its parts judged by tier 1 alone.
+		...(build.eyeModel ? ['--eye-model', build.eyeModel] : []),
 		...(part.scaffold ? ['--scaffold', part.scaffold] : []),
 		// One argument for them all: the task queue takes at most 32, and a page composes many parts.
 		...(used.length ? ['--uses', used.map((child) => child.target).join(',')] : []),
@@ -88,7 +90,7 @@ const fixedInputs = (rows?: PartRows) => [
 const taskTitle = (part: BuildPart) =>
 	`${part.action === 'edit' ? 'Edit' : 'Build'} ${part.kind} ${part.component}`;
 /** The build's check of one part: an edit is checked with every existing test before the tester. */
-function taskCheck(build: TaskBuild, part: BuildPart, judge?: BuildJudge) {
+export function taskCheck(build: TaskBuild, part: BuildPart, judge?: BuildJudge) {
 	const judged = judge ? partJudgeArgv(build, part, judge) : undefined;
 	if (part.action === 'edit')
 		return { argv: changeCheckArgv(build, part, judged), timeoutMs: 600000 };
