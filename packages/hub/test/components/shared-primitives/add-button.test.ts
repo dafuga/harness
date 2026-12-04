@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('AddButton shows its design', () => {
-	const { body } = render(AddButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('AddButton shows the label it is given', () => {
+	const { body } = render(AddButton, { props: { label: 'New task' } });
+	expect(visibleText(body)).toBe('New task');
+});
+
+test('AddButton shows a different label when given different props', () => {
+	const { body } = render(AddButton, { props: { label: 'Create task' } });
+	expect(visibleText(body)).toBe('Create task');
 });
