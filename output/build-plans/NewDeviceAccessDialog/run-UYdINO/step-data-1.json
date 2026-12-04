@@ -1,0 +1,89 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/accounts-access/authFail.ts: Create stable authentication error codes with their mapped HTTP status.\n- packages/hub/src/utils/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSize.ts: Summarize the sizes recorded in the source tree without reading file content.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/utils/accounts-access/browserAuth.ts: Expose the browser-facing authentication endpoints through the supplied API client.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/lib/networking-security/hubPushBrowser.ts: Reads and changes this browser's own push support, subscription and confirmation.\n- packages/hub/src/models/accounts-access/HubAuthValues.ts: Owns the HubAuth data model.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/services/accounts-access/LoginChallengeService.ts: Owns the LoginChallengeService service workflow.\n- packages/hub/src/utils/accounts-access/authCookies.ts: Read opaque authentication cookies and construct secure cookie headers.\n- packages/hub/src/utils/accounts-access/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/adapters/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\nApproved primary design for NewDeviceAccessDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||600x448\ne191|e190|header||||552x24\ne192|e191|h2|||Give this new device access?|552x24\ne193|e190|dl||Account and device details||552x168\ne194|e193|div||||520x40\ne195|e194|dt|||Account|48x16\ne196|e194|dd|||Personal account|120x16\ne197|e193|div||||520x40\ne198|e197|dt|||Name it gave itself|112x16\ne199|e197|dd|||harbor-mbp-2|96x16\ne200|e193|div||||520x40\ne201|e200|dt|||Platform|56x16\ne202|e200|dd|||macOS 26.1, MacBook Pro|176x16\ne203|e193|div||||520x40\ne204|e203|dt|||Requested|64x16\ne205|e203|dd|||23:58 from Lisbon, PT|152x16\ne206|e190|section||Code||552x104\ne207|e206|input||Type the code shown on the new device Type the code shown on the new device||520x48\ne208|e206|p|||Only approve if you just signed in on that device.|520x16\ne209|e190|div|group|Footer buttons||552x40\ne210|e209|button|||Deny|72x40\ne211|e209|button||||208x40\ne212|e211|svg||||16x16\ne218|e211|span|||Confirm with Touch ID|208x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"New device access: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|section|dialog|||392x784\\ne2|e1|div||||392x16\\ne3|e2|span||||40x8\\ne4|e1|header||||392x56\\ne5|e4|h1|||Give this new device access?|352x24\\ne6|e1|main||||392x560\\ne7|e6|dl||Account and device details||360x256\\ne8|e7|div||||360x64\\ne9|e8|dt|||Account|328x16\\ne10|e8|dd|||Personal account|328x24\\ne11|e7|div||||360x64\\ne12|e11|dt|||Name it gave itself|328x16\\ne13|e11|dd|||harbor-mbp-2|328x24\\ne14|e7|div||||360x64\\ne15|e14|dt|||Platform|328x16\\ne16|e14|dd|||macOS 26.1, MacBook Pro|328x24\\ne17|e7|div||||360x64\\ne18|e17|dt|||Requested|328x16\\ne19|e17|dd|||23:58 from Lisbon, PT|328x24\\ne20|e6|div||||360x136\\ne21|e20|label|||Type the code shown on the new device|328x24\\ne22|e20|input||||328x56\\ne23|e20|p|||Only approve if you just signed in on that device.|328x24\\ne24|e1|footer||||392x144\\ne25|e24|button|||Confirm with Face ID|360x48\\nt25|e25|text|||Confirm with Face ID|360x48\\ne26|e25|svg||||24x24\\ne35|e24|button|||Deny|360x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0023805000000000002,
+    "minutes": 0.30654455416666665,
+    "usage": {
+      "input_tokens": 5860,
+      "output_tokens": 3589,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Pending device request API",
+        "description": "Reads the new device's pending access request for the signed-in account (account, device name, platform, requested time and place) through the browser auth endpoints.",
+        "repoPath": "packages/hub/src/utils/accounts-access/browserAuth.ts",
+        "status": "changes",
+        "usedBy": [
+          "NewDeviceAccessDialog details list",
+          "Dialog controller"
+        ]
+      },
+      {
+        "name": "Device code verification",
+        "description": "Checks the code typed from the new device against the pending request so only a matching approval can continue.",
+        "repoPath": "packages/hub/src/services/accounts-access/LoginChallengeService.ts",
+        "status": "changes",
+        "usedBy": [
+          "Code entry",
+          "Approve action"
+        ]
+      },
+      {
+        "name": "Verification error codes",
+        "description": "Maps wrong, expired or missing code failures to stable error codes and their HTTP status for the code entry message.",
+        "repoPath": "packages/hub/src/utils/accounts-access/authFail.ts",
+        "status": "exists",
+        "usedBy": [
+          "Code entry",
+          "Dialog controller"
+        ]
+      },
+      {
+        "name": "Device request summary helper",
+        "description": "Pure formatter that turns the raw request into the platform, requested time and location text shown in the details list.",
+        "repoPath": "NEW",
+        "status": "new",
+        "usedBy": [
+          "NewDeviceAccessDialog details list"
+        ]
+      },
+      {
+        "name": "Approve and deny actions",
+        "description": "Runs the Touch ID confirmation before approving the device, or denies the request, and reports the outcome.",
+        "repoPath": "NEW",
+        "status": "new",
+        "usedBy": [
+          "Confirm button",
+          "Deny button"
+        ]
+      },
+      {
+        "name": "Device access dialog controller",
+        "description": "Holds the code input value, submit-enabled and pending states, error display, and open and close after approve or deny.",
+        "repoPath": "NEW",
+        "status": "new",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ]
+      }
+    ]
+  },
+  "validation": "Correct the measured validation failure: Non-visual modules look like individual UI data fields instead of real code modules (stores, API clients, helpers, state, actions, controllers)."
+}

@@ -12,7 +12,8 @@ const visibleText = (body: string) =>
 
 test('DenyButton shows the label it is given', () => {
 	const first = render(DenyButton, { props: { label: 'Deny' } });
-	const second = render(DenyButton, { props: { label: 'Decline' } });
+	const second = render(DenyButton, { props: { label: 'Decline', disabled: true } });
 	expect(visibleText(first.body)).toBe('Deny');
 	expect(visibleText(second.body)).toBe('Decline');
+	expect(second.body).toContain('disabled');
 });
