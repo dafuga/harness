@@ -1,0 +1,981 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "NewDeviceAccessDialog",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "r3bwezcgyv",
+    "imageFolder": "output/build-plans/NewDeviceAccessDialog/run-UYdINO",
+    "pictures": [
+      {
+        "name": "NewDeviceAccessDialog",
+        "file": "artboard-0.png",
+        "sha256": "90e6c53a97d4f4ee7509a5e530710845f7897ff8a7979424f1cbd87199f05f5c",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "d36d92ae6e6d984acc5fbaba0a1f048365285a8bb2e52804553e4806be47fece",
+        "width": 600,
+        "height": 444,
+        "x": 420,
+        "y": 258
+      },
+      {
+        "name": "Request details",
+        "file": "main-0.png",
+        "sha256": "f6c284041b9abe44c535c7828e866dd10de519db6e2c971e04008fdc48ee535b",
+        "width": 558,
+        "height": 178,
+        "x": 441,
+        "y": 323
+      },
+      {
+        "name": "Approval code entry",
+        "file": "main-1.png",
+        "sha256": "05cde1f0ead5387a38878879cd76311b241701af43efde04a181805e18fa2ace",
+        "width": 558,
+        "height": 113,
+        "x": 441,
+        "y": 510
+      },
+      {
+        "name": "Approval actions",
+        "file": "main-2.png",
+        "sha256": "e644c1e48ee9549b1fa51917d713433f806df096b4bb530d206dcbbaf89e5ce1",
+        "width": 558,
+        "height": 49,
+        "x": 441,
+        "y": 634
+      },
+      {
+        "name": "Details list",
+        "file": "shared-0.png",
+        "sha256": "f6c284041b9abe44c535c7828e866dd10de519db6e2c971e04008fdc48ee535b",
+        "width": 558,
+        "height": 178,
+        "x": 441,
+        "y": 323
+      },
+      {
+        "name": "Detail row",
+        "file": "shared-1.png",
+        "sha256": "59c55d3bd7bb18fba1f5a5b24f85b0de50bcc9d2fabcd197364507cc26aea640",
+        "width": 524,
+        "height": 43,
+        "x": 458,
+        "y": 329
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-2.png",
+        "sha256": "e09db19b4c26a327e296c68610d4f34315137386435b3a918062aca6de1c01d8",
+        "width": 524,
+        "height": 26,
+        "x": 458,
+        "y": 339
+      },
+      {
+        "name": "Approval code input",
+        "file": "shared-3.png",
+        "sha256": "8ad6a5eca2edc2106e18a15c23aaac538ccf200aa0de68ceec9bbbc8c26032e8",
+        "width": 524,
+        "height": 55,
+        "x": 458,
+        "y": 525
+      },
+      {
+        "name": "Deny button",
+        "file": "shared-4.png",
+        "sha256": "d3984512650a0e9901ed78a1d11ee155b526e4821b55914e798232a0b4bc31c9",
+        "width": 77,
+        "height": 49,
+        "x": 705,
+        "y": 634
+      },
+      {
+        "name": "Touch ID confirm button",
+        "file": "shared-5.png",
+        "sha256": "197fa1eaca7dc9ba55f5ffb344056c25b3b418fab4fb043528049bc6f6e87a83",
+        "width": 218,
+        "height": 49,
+        "x": 781,
+        "y": 634
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0023805000000000002,
+          "minutes": 0.30654455416666665,
+          "usage": {
+            "input_tokens": 5860,
+            "output_tokens": 3589,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020779,
+          "minutes": 0.25200117014999995,
+          "usage": {
+            "input_tokens": 5924,
+            "output_tokens": 2971,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008464000000000001,
+          "minutes": 0.13429029443333335,
+          "usage": {
+            "input_tokens": 3094,
+            "output_tokens": 1074,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018491,
+          "minutes": 0.7120050340166667,
+          "usage": {
+            "input_tokens": 3016,
+            "output_tokens": 3095,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011156999999999999,
+          "minutes": 0.33341831181666687,
+          "usage": {
+            "input_tokens": 2982,
+            "output_tokens": 1635,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0006343,
+          "minutes": 0.07709841596666665,
+          "usage": {
+            "input_tokens": 2858,
+            "output_tokens": 697,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0015706000000000001,
+          "minutes": 0.21080595556666668,
+          "usage": {
+            "input_tokens": 4041,
+            "output_tokens": 2333,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 2.026163736116667,
+      "costUsd": 0.0104745,
+      "artboard": "designs/new-device-access-dialog/Desktop.html",
+      "artboardBlob": "5bbf61a028ced26dcfaca48cc2cd258b9792f8d8"
+    },
+    "main": [
+      {
+        "name": "NewDeviceAccessDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Request details",
+        "description": "Definition list of the pending new-device request with four label-value rows: Account (Personal account), Name it gave itself (harbor-mbp-2), Platform (macOS 26.1, MacBook Pro), and Requested (23:58 from Lisbon, PT). Each row is a repeated dt/dd pair inside one list group.",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Approval code entry",
+        "description": "Section under the heading-free 'Code' label containing a text input for the code shown on the new device, with a helper line below it: 'Only approve if you just signed in on that device.'",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Approval actions",
+        "description": "Contiguous footer button group with a Deny button on the left and a wide primary Confirm with Touch ID button on the right, which includes a leading icon and label.",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Details list",
+        "description": "Labeled list (accessible name \"Account and device details\") that groups the request's account, device name, platform, and requested time as label and value entries.",
+        "usedBy": [
+          "Request details"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Detail row",
+        "description": "Repeated row inside the details list, one per item. Each row holds a single label and its value.",
+        "usedBy": [
+          "Details list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "A label followed by its value, such as \"Account\" with \"Personal account\" or \"Platform\" with \"macOS 26.1, MacBook Pro\".",
+        "usedBy": [
+          "Detail row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Approval code input",
+        "description": "Text input for the approval code, with the placeholder \"Type the code shown on the new device\" and a fixed-height field.",
+        "usedBy": [
+          "Approval code entry"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Deny button",
+        "description": "Text button labeled \"Deny\" that declines the request.",
+        "usedBy": [
+          "Approval actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Touch ID confirm button",
+        "description": "Wide button showing a fingerprint icon and the label \"Confirm with Touch ID\" to approve the request.",
+        "usedBy": [
+          "Approval actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "New device request API",
+        "description": "Reads the pending new-device access request for the signed-in account (account, device name, platform, and request time) through the browser auth API client.",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ],
+        "repoPath": "packages/hub/src/utils/accounts-access/browserAuth.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Device access approve and deny actions",
+        "description": "Mutation actions that confirm the new device after biometric confirmation, or deny it, and report the outcome back to the dialog.",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Approval code validation helper",
+        "description": "Normalizes the typed code shown on the new device and decides whether the code is complete enough to enable confirmation.",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Device request formatting helper",
+        "description": "Formats the account, device name, platform, and requested time with its origin location for the details list.",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Access dialog open and code-entry controller",
+        "description": "Holds dialog open state, the typed code, submitting and error state, and closes the dialog after approve, deny, or dismissal.",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/new-device-access-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "NewDeviceAccessDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 420,
+          "y": 258,
+          "width": 600,
+          "height": 444
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/new-device-access-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 432,
+          "y": 270,
+          "width": 576,
+          "height": 420
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "NewDeviceAccessDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full page: sidebar, header, dashboard tiles, and the dimmed background, with the dialog centred on top. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "90e6c53a97d4f4ee7509a5e530710845f7897ff8a7979424f1cbd87199f05f5c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "d36d92ae6e6d984acc5fbaba0a1f048365285a8bb2e52804553e4806be47fece"
+      },
+      {
+        "name": "Request details",
+        "image": "main-0.png",
+        "elementIds": [
+          "e193"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "All four dt/dd rows (Account, Name it gave itself, Platform, Requested) sit inside the list card. Nothing extra is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f6c284041b9abe44c535c7828e866dd10de519db6e2c971e04008fdc48ee535b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Approval code entry",
+        "image": "main-1.png",
+        "elementIds": [
+          "e206"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The text input and its helper line 'Only approve if you just signed in on that device.' are both inside the tinted section card, with no clipping and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "05cde1f0ead5387a38878879cd76311b241701af43efde04a181805e18fa2ace",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Approval actions",
+        "image": "main-2.png",
+        "elementIds": [
+          "e209"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Deny button and the wide Confirm with Touch ID button, including its fingerprint icon, are both fully visible in the footer group. Nothing beside them is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e644c1e48ee9549b1fa51917d713433f806df096b4bb530d206dcbbaf89e5ce1",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Details list",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e193"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The labelled list shows all four entries (Account, Name it gave itself, Platform, Requested) with their values, fully inside the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f6c284041b9abe44c535c7828e866dd10de519db6e2c971e04008fdc48ee535b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Detail row",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e194"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete row with the label 'Account' and its value 'Personal account', with no neighbouring rows or other parts.",
+        "model": "claude-haiku-5-5",
+        "sha256": "59c55d3bd7bb18fba1f5a5b24f85b0de50bcc9d2fabcd197364507cc26aea640",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e195",
+          "e196"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full 'Account' label and its 'Personal account' value, with nothing beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e09db19b4c26a327e296c68610d4f34315137386435b3a918062aca6de1c01d8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Approval code input",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e207"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole text input with its placeholder 'Type the code shown on the new device' and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8ad6a5eca2edc2106e18a15c23aaac538ccf200aa0de68ceec9bbbc8c26032e8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Deny button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e210"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete bordered button with its 'Deny' label, enlarged 3 times, and nothing else.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d3984512650a0e9901ed78a1d11ee155b526e4821b55914e798232a0b4bc31c9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Touch ID confirm button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e211"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole wide button, including the fingerprint icon and the 'Confirm with Touch ID' label, enlarged 3 times.",
+        "model": "claude-haiku-5-5",
+        "sha256": "197fa1eaca7dc9ba55f5ffb344056c25b3b418fab4fb043528049bc6f6e87a83",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 12,
+    "layout": 2,
+    "main": 4,
+    "shared": 6,
+    "behaviors": 5,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/NewDeviceAccessDialog.json",
+    "artboards": [
+      {
+        "name": "New device access: desktop",
+        "path": "designs/new-device-access-dialog/Desktop.html",
+        "blob": "5bbf61a028ced26dcfaca48cc2cd258b9792f8d8"
+      },
+      {
+        "name": "New device access: phone",
+        "path": "designs/new-device-access-dialog/Phone.html",
+        "blob": "bd85271ac80bf68422f7028eb669205566721ad6"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "New device request API",
+          "description": "Reads the pending new-device access request for the signed-in account (account, device name, platform, and request time) through the browser auth API client.",
+          "usedBy": [
+            "NewDeviceAccessDialog"
+          ],
+          "repoPath": "packages/hub/src/utils/accounts-access/browserAuth.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Device access approve and deny actions",
+          "description": "Mutation actions that confirm the new device after biometric confirmation, or deny it, and report the outcome back to the dialog.",
+          "usedBy": [
+            "NewDeviceAccessDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Approval code validation helper",
+          "description": "Normalizes the typed code shown on the new device and decides whether the code is complete enough to enable confirmation.",
+          "usedBy": [
+            "NewDeviceAccessDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Device request formatting helper",
+          "description": "Formats the account, device name, platform, and requested time with its origin location for the details list.",
+          "usedBy": [
+            "NewDeviceAccessDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Access dialog open and code-entry controller",
+          "description": "Holds dialog open state, the typed code, submitting and error state, and closes the dialog after approve, deny, or dismissal.",
+          "usedBy": [
+            "NewDeviceAccessDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Request details",
+          "description": "Definition list of the pending new-device request with four label-value rows: Account (Personal account), Name it gave itself (harbor-mbp-2), Platform (macOS 26.1, MacBook Pro), and Requested (23:58 from Lisbon, PT). Each row is a repeated dt/dd pair inside one list group."
+        },
+        {
+          "name": "Approval code entry",
+          "description": "Section under the heading-free 'Code' label containing a text input for the code shown on the new device, with a helper line below it: 'Only approve if you just signed in on that device.'"
+        },
+        {
+          "name": "Approval actions",
+          "description": "Contiguous footer button group with a Deny button on the left and a wide primary Confirm with Touch ID button on the right, which includes a leading icon and label."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Details list",
+          "description": "Labeled list (accessible name \"Account and device details\") that groups the request's account, device name, platform, and requested time as label and value entries.",
+          "usedBy": [
+            "Request details"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Detail row",
+          "description": "Repeated row inside the details list, one per item. Each row holds a single label and its value.",
+          "usedBy": [
+            "Details list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label value pair",
+          "description": "A label followed by its value, such as \"Account\" with \"Personal account\" or \"Platform\" with \"macOS 26.1, MacBook Pro\".",
+          "usedBy": [
+            "Detail row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Approval code input",
+          "description": "Text input for the approval code, with the placeholder \"Type the code shown on the new device\" and a fixed-height field.",
+          "usedBy": [
+            "Approval code entry"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Deny button",
+          "description": "Text button labeled \"Deny\" that declines the request.",
+          "usedBy": [
+            "Approval actions"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Touch ID confirm button",
+          "description": "Wide button showing a fingerprint icon and the label \"Confirm with Touch ID\" to approve the request.",
+          "usedBy": [
+            "Approval actions"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "NewDeviceAccessDialog",
+      "file": "artboard-0.png",
+      "sha256": "90e6c53a97d4f4ee7509a5e530710845f7897ff8a7979424f1cbd87199f05f5c",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "d36d92ae6e6d984acc5fbaba0a1f048365285a8bb2e52804553e4806be47fece",
+      "width": 600,
+      "height": 444,
+      "x": 420,
+      "y": 258
+    },
+    {
+      "name": "Request details",
+      "file": "main-0.png",
+      "sha256": "f6c284041b9abe44c535c7828e866dd10de519db6e2c971e04008fdc48ee535b",
+      "width": 558,
+      "height": 178,
+      "x": 441,
+      "y": 323
+    },
+    {
+      "name": "Approval code entry",
+      "file": "main-1.png",
+      "sha256": "05cde1f0ead5387a38878879cd76311b241701af43efde04a181805e18fa2ace",
+      "width": 558,
+      "height": 113,
+      "x": 441,
+      "y": 510
+    },
+    {
+      "name": "Approval actions",
+      "file": "main-2.png",
+      "sha256": "e644c1e48ee9549b1fa51917d713433f806df096b4bb530d206dcbbaf89e5ce1",
+      "width": 558,
+      "height": 49,
+      "x": 441,
+      "y": 634
+    },
+    {
+      "name": "Details list",
+      "file": "shared-0.png",
+      "sha256": "f6c284041b9abe44c535c7828e866dd10de519db6e2c971e04008fdc48ee535b",
+      "width": 558,
+      "height": 178,
+      "x": 441,
+      "y": 323
+    },
+    {
+      "name": "Detail row",
+      "file": "shared-1.png",
+      "sha256": "59c55d3bd7bb18fba1f5a5b24f85b0de50bcc9d2fabcd197364507cc26aea640",
+      "width": 524,
+      "height": 43,
+      "x": 458,
+      "y": 329
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-2.png",
+      "sha256": "e09db19b4c26a327e296c68610d4f34315137386435b3a918062aca6de1c01d8",
+      "width": 524,
+      "height": 26,
+      "x": 458,
+      "y": 339
+    },
+    {
+      "name": "Approval code input",
+      "file": "shared-3.png",
+      "sha256": "8ad6a5eca2edc2106e18a15c23aaac538ccf200aa0de68ceec9bbbc8c26032e8",
+      "width": 524,
+      "height": 55,
+      "x": 458,
+      "y": 525
+    },
+    {
+      "name": "Deny button",
+      "file": "shared-4.png",
+      "sha256": "d3984512650a0e9901ed78a1d11ee155b526e4821b55914e798232a0b4bc31c9",
+      "width": 77,
+      "height": 49,
+      "x": 705,
+      "y": 634
+    },
+    {
+      "name": "Touch ID confirm button",
+      "file": "shared-5.png",
+      "sha256": "197fa1eaca7dc9ba55f5ffb344056c25b3b418fab4fb043528049bc6f6e87a83",
+      "width": 218,
+      "height": 49,
+      "x": 781,
+      "y": 634
+    }
+  ]
+}
