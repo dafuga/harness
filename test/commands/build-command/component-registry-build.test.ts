@@ -77,6 +77,23 @@ describe('a part marked reuse-planned', () => {
 		expect(built.list.calls).toContain('fetch StatusChip feed01');
 		expect(built.part('StatusChip').registry).toMatchObject({ state: 'reuse', commit: 'feed01' });
 	});
+
+	test('that arrives looking unlike this page’s drawing fails with the reason, never a second copy', async () => {
+		const differs = { passed: false, detail: 'e2 [fill] expected: #1f2937; seen: #0f766e' };
+		const built = await registryBuild({
+			rows: rows(),
+			judged: (part) => (part.component === 'StatusChip' ? differs : { passed: true, detail: '' })
+		});
+		const chip = built.list.rows.find((row) => row.component === 'StatusChip')!;
+		Object.assign(chip, { status: 'EXISTING', commit: 'feed01', from: 'file' });
+		expect((await built.again()).status).toBe('build-blocked');
+		expect(built.modelCalls('StatusChip')).toEqual([]);
+		expect(built.part('StatusChip').registry).toMatchObject({ state: 'differs' });
+		expect(built.part('StatusChip').stages.at(-1)).toMatchObject({
+			...{ result: 'fail', cause: 'differs' }
+		});
+		expect(built.part('StatusChip').stages.at(-1)?.detail).toContain('expected: #1f2937');
+	});
 });
 
 describe('a part marked new-shared', () => {
