@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-work-item-row",
 	"kind": "component",
 	"title": "WorkItemRow",
-	"responsibility": "Owns the WorkItemRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Presents a Work dialog task’s title, metadata and due badge in one row.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -19,32 +19,37 @@
 		"symbols": ["WorkItemRow", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "WorkItemRow.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Name of the task shown on the first line."
 			},
 			{
 				"name": "WorkItemRow.meta",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Caller-formatted project, owner and status shown below the title."
 			},
 			{
 				"name": "WorkItemRow.due",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Caller-formatted due time or status supplied to the due badge."
 			}
 		],
 		"outputs": [
 			{
 				"name": "WorkItemRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "One horizontal task row with a text group followed by the due badge."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The in-progress task shown in the approved Work dialog."
 			}
 		],
 		"errors": [],

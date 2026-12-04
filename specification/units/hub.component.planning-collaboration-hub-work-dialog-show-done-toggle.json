@@ -3,8 +3,8 @@
 	"id": "hub.component.planning-collaboration-hub-work-dialog-show-done-toggle",
 	"kind": "component",
 	"title": "HubWorkDialogShowDoneToggle",
-	"responsibility": "Owns the HubWorkDialogShowDoneToggle Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Presents the Work dialog’s Show done label in a native button at desktop and phone widths.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -21,22 +21,25 @@
 		"symbols": ["HubWorkDialogShowDoneToggle", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubWorkDialogShowDoneToggle.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible filter label and its accessible button name."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubWorkDialogShowDoneToggle",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native button that contains the styled filter label."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The Show done label used in the approved Work dialog."
 			}
 		],
 		"errors": [],
