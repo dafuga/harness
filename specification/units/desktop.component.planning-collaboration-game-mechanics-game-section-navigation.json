@@ -1,0 +1,80 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.component.planning-collaboration-game-mechanics-game-section-navigation",
+	"kind": "component",
+	"title": "GameMechanicsGameSectionNavigation",
+	"responsibility": "Owns the GameMechanicsGameSectionNavigation Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"desktop.component.shared-primitives-tab-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/desktop/src/components/planning-collaboration/GameMechanicsGameSectionNavigation.svelte"
+		],
+		"symbols": ["GameMechanicsGameSectionNavigation", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "GameMechanicsGameSectionNavigation.tabs",
+				"type": "{ label: string; selected: boolean; disabled?: boolean }[]",
+				"required": true
+			},
+			{
+				"name": "GameMechanicsGameSectionNavigation.onselect",
+				"type": "(label: string) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "GameMechanicsGameSectionNavigation",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.component.shared-primitives-tab-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/components/planning-collaboration/GameMechanicsGameSectionNavigation.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/components/planning-collaboration/GameMechanicsGameSectionNavigation.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

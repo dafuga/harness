@@ -21,6 +21,24 @@
 				"name": "TabButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "TabButton.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "TabButton.pressed",
+				"type": "boolean",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "TabButton.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			}
 		],
 		"outputs": [
