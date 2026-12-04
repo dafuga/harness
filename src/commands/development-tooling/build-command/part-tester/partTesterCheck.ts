@@ -65,11 +65,11 @@ async function verdict(
 	await rm(file, { force: true });
 	const { kind, layout } = askedKind(values.kind);
 	const props = values.props && JSON.parse(await readFile(values.props, 'utf8'));
-	const { viewport } = fixed;
+	const { viewport, pageName } = fixed;
 	const look = lookReason(fixed);
 	const picture = askedCrop(resolve(repo, dirname(values.rows)), rows, stem);
 	const layouts = askedLayouts(values.layouts, fixed);
-	const shown = { rows, props, out, stem, look, viewport, picture, layouts };
+	const shown = { rows, props, out, stem, look, viewport, picture, layouts, pageName };
 	const part = { repo, kind, layout, target, ...shown };
 	const report = await judged(part, libs);
 	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.

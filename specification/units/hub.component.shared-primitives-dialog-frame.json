@@ -4,8 +4,8 @@
 	"uid": "u_qluzdorfdk",
 	"kind": "component",
 	"title": "DialogFrame",
-	"responsibility": "Owns the DialogFrame Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Composes a shared panel header with a scrollable body supplied by the caller.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -18,62 +18,77 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/DialogFrame.svelte"],
-		"symbols": ["DialogFrame", "example", "DialogFrame.scheduledActions"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+		],
+		"symbols": [
+			"DialogFrame",
+			"example",
+			"DialogFrame.scheduledActions"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DialogFrame.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The title passed to the shared PageHeader."
 			},
 			{
 				"name": "DialogFrame.subtitle",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional supporting text. Takes precedence over summary."
 			},
 			{
 				"name": "DialogFrame.actions",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Caller-supplied header actions. Takes precedence over the legacy button labels."
 			},
 			{
 				"name": "DialogFrame.summary",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Fallback supporting text when subtitle is omitted."
 			},
 			{
 				"name": "DialogFrame.scheduleLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional label for the fallback Schedule button."
 			},
 			{
 				"name": "DialogFrame.closeLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional accessible name for the fallback Close button."
 			},
 			{
 				"name": "DialogFrame.children",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "The caller-supplied content rendered in the panel body."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DialogFrame",
-				"type": "markup"
+				"type": "markup",
+				"description": "The panel with a shared heading and a scrollable area for the content snippet."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Scheduled panel fixture with supporting text and fallback header controls."
 			}
 		],
 		"errors": [],
@@ -87,7 +102,8 @@
 				"outputs": [
 					{
 						"name": "DialogFrame.scheduledActions",
-						"type": "markup"
+						"type": "markup",
+						"description": "The configured Schedule and Close controls when a caller supplies no actions snippet."
 					}
 				],
 				"errors": [],

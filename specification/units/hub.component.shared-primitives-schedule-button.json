@@ -4,34 +4,51 @@
 	"uid": "u_geep662i2j",
 	"kind": "component",
 	"title": "ScheduleButton",
-	"responsibility": "Owns the ScheduleButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the caller-labelled Schedule button with responsive styling and forwards clicks to its caller.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
-		"uses": ["reports.component.shared-primitives-atoms-html-button"]
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button"
+		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/ScheduleButton.svelte"],
-		"symbols": ["ScheduleButton", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/ScheduleButton.svelte"
+		],
+		"symbols": [
+			"ScheduleButton",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ScheduleButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The visible label and accessible name of the button."
+			},
+			{
+				"name": "ScheduleButton.onclick",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "An optional callback invoked when the native button is activated."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ScheduleButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native button with the supplied label and the responsive Schedule treatment."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Button fixture with Schedule as its label."
 			}
 		],
 		"errors": [],

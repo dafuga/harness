@@ -38,6 +38,7 @@
 	--hx-color-warning-ink: var(--hx-color-warning);
 	--hx-color-warning-fill: var(--hx-color-warning);
 	--hx-color-tertiary-fill: var(--hx-color-tertiary);
+	--hx-color-error-fill: var(--hx-color-error);
 	--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
 	--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
 	--hx-color-error-ink: var(--hx-color-error);

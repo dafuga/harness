@@ -4,8 +4,8 @@
 	"uid": "u_hfjbd7lkr5",
 	"kind": "component",
 	"title": "Sidebar",
-	"responsibility": "Owns the Sidebar Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders shared Hub navigation links, the active location, and optional count badges beside page content.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -29,38 +29,44 @@
 		"symbols": ["Sidebar", "example", "Sidebar.navIcon", "Sidebar.navLink", "SidebarItem"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "Sidebar.brand",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The visible Hub brand label."
 			},
 			{
 				"name": "Sidebar.items",
 				"type": "SidebarItem[]",
-				"required": true
+				"required": true,
+				"description": "Ordered links with their destinations, active state, optional count and optional click callback."
 			},
 			{
 				"name": "Sidebar.settings",
 				"type": "SidebarItem | string",
-				"required": true
+				"required": true,
+				"description": "The settings link. A string supplies the label for the default settings destination."
 			},
 			{
 				"name": "Sidebar.children",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional page content displayed alongside the navigation."
 			}
 		],
 		"outputs": [
 			{
 				"name": "Sidebar",
-				"type": "markup"
+				"type": "markup",
+				"description": "The navigation landmark and any content supplied beside it."
 			},
 			{
 				"name": "example",
-				"type": "{ brand: string; items: SidebarItem[]; settings: SidebarItem }"
+				"type": "{ brand: string; items: SidebarItem[]; settings: SidebarItem }",
+				"description": "Sample navigation links, including a danger badge and the settings destination."
 			}
 		],
 		"errors": [],
