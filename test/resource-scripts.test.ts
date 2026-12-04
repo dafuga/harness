@@ -1,6 +1,43 @@
+import { spawnSync } from 'node:child_process';
+import { realpath, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { resourceArguments } from '../scripts/with-resources';
 import { checkSteps, runSteps } from '../scripts/run-checks';
+import { withTempDir } from './support/temporary';
+
+test('cloud setup installs locked dependencies before the matching Chromium shell', () =>
+	withTempDir('harness-cloud-setup-', async (fixture) => {
+		const script = fileURLToPath(new URL('../scripts/cloud-setup.sh', import.meta.url));
+		const root = await realpath(join(dirname(script), '..'));
+		await writeFile(
+			join(fixture, 'bun'),
+			[
+				'#!/bin/sh',
+				'set -eu',
+				'test "$(pwd -P)" = "$CHECKOUT"',
+				'printf "%s\\n" "$*"',
+				'exit "$INSTALL_STATUS"'
+			].join('\n') + '\n',
+			{ mode: 0o700 }
+		);
+		const setup = (status: string) =>
+			spawnSync('sh', [script], {
+				cwd: fixture,
+				encoding: 'utf8',
+				env: { PATH: fixture + ':/usr/bin:/bin', CHECKOUT: root, INSTALL_STATUS: status }
+			});
+		const dependencies = 'install --frozen-lockfile --network-concurrency 1\n';
+		const result = setup('0');
+		expect(result.status).toBe(0);
+		expect(result.stdout).toBe(
+			dependencies + 'node_modules/playwright/cli.js install --only-shell chromium\n'
+		);
+		const failed = setup('31');
+		expect(failed.status).toBe(31);
+		expect(failed.stdout).toBe(dependencies);
+	}));
 
 test('resource script preserves argv boundaries, defaults and explicit admission controls', () => {
 	const command = ['sh', '-c', 'printf "%s" "$@"', '--', 'spaces ; $literal'];
