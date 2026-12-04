@@ -11,6 +11,9 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('StatusDotLabel shows its design', () => {
-	const { body } = render(StatusDotLabel, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const blocked = render(StatusDotLabel, { props: { label: 'Blocked' } });
+	expect(visibleText(blocked.body)).toBe('Blocked');
+
+	const computers = render(StatusDotLabel, { props: { label: 'Computers', tone: 'info' } });
+	expect(visibleText(computers.body)).toBe('Computers');
 });
