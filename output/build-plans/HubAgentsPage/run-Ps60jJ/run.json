@@ -379,7 +379,7 @@
       },
       {
         "name": "Roster footnote",
-        "description": "Explanatory text below the agent cards stating the order (Chief of Staff first, then agents that need you, working, idle, offline) and describing the Open chat and Add agent actions.",
+        "description": "The approved desktop supporting note below the cards, with a left border, 9px left padding, 12px normal type, 16px line height and muted text from the design. Take the complete note as one prop and follow the phone artboard, which omits this desktop note.",
         "usedBy": [
           "HubAgentsPage"
         ],
@@ -429,7 +429,7 @@
       },
       {
         "name": "Agent avatar",
-        "description": "Square tile showing the agent's two-letter initials, such as CS, AT, BI, CE, DE, and RE.",
+        "description": "Circular 36px initials badge with a 1px ring and centered 12px semibold letters. Take initials and status appearance as typed props. The approved Chief of Staff example uses the teal success soft surface, success-line ring and success ink, distinct from the neutral card surface.",
         "usedBy": [
           "Agent card"
         ],
