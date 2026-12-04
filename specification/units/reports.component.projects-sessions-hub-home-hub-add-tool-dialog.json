@@ -1,0 +1,254 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-add-tool-dialog",
+	"uid": "u_t5b23rmyog",
+	"kind": "component",
+	"title": "HubAddToolDialog",
+	"responsibility": "Modal dialog for granting a personal agent an unassigned tool and selecting its read scope while enforcing Send card approval.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-dialog",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-form",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubAddToolDialog.svelte"
+		],
+		"symbols": [
+			"HubAddToolDialog",
+			"availableToolKinds",
+			"DEFAULT_READ_SCOPE",
+			"addToolInput",
+			"READ_SCOPE_OPTIONS",
+			"scopeLabel",
+			"SEND_RULE"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubAddToolDialog.open",
+				"type": "boolean",
+				"required": true,
+				"description": "Controls whether the modal dialog is open and resets selections to defaults when opened."
+			},
+			{
+				"name": "HubAddToolDialog.agentName",
+				"type": "string",
+				"required": true,
+				"description": "Display name of the agent receiving the tool, shown in the dialog heading."
+			},
+			{
+				"name": "HubAddToolDialog.followedSummary",
+				"type": "string",
+				"required": true,
+				"description": "Human-readable summary of who the agent follows, interpolated into the 'followed' read scope label."
+			},
+			{
+				"name": "HubAddToolDialog.existingTools",
+				"type": "readonly PersonalToolKind[]",
+				"required": true,
+				"description": "Tool kinds already assigned to the agent, excluded from the selectable options."
+			},
+			{
+				"name": "HubAddToolDialog.onSubmit",
+				"type": "(input: AddAgentToolInput) => Promise<void>",
+				"required": true,
+				"description": "Async callback invoked with the chosen tool kind and read scope when submitted."
+			},
+			{
+				"name": "HubAddToolDialog.onClose",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked when the dialog is cancelled, closed via button, or closed natively."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubAddToolDialog",
+				"type": "markup",
+				"description": "Modal dialog markup with tool radio options, read-scope selector, locked sending rule notice, and action buttons."
+			},
+			{
+				"name": "availableToolKinds",
+				"type": "PersonalToolKind[]",
+				"description": "Returns all personal tool kinds not yet present in existingTools."
+			},
+			{
+				"name": "DEFAULT_READ_SCOPE",
+				"type": "ToolReadScope",
+				"description": "Default read scope selected when opening or resetting the dialog ('followed')."
+			},
+			{
+				"name": "addToolInput",
+				"type": "AddAgentToolInput",
+				"description": "Constructs an AddAgentToolInput payload from the selected tool kind and read scope."
+			},
+			{
+				"name": "READ_SCOPE_OPTIONS",
+				"type": "readonly { value: ToolReadScope; note: string }[]",
+				"description": "Available read scope choices ('followed' and 'all') with explanatory notes."
+			},
+			{
+				"name": "scopeLabel",
+				"type": "string",
+				"description": "Formats a read scope option into a label describing who the tool may read."
+			},
+			{
+				"name": "SEND_RULE",
+				"type": "unknown",
+				"description": "Static notice stating that outgoing messages always wait in a Send card for approval."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "availableToolKinds",
+				"inputs": [
+					{
+						"name": "availableToolKinds.existing",
+						"type": "readonly PersonalToolKind[]",
+						"required": true,
+						"description": "Tool kinds already assigned to the agent."
+					}
+				],
+				"outputs": [
+					{
+						"name": "availableToolKinds",
+						"type": "PersonalToolKind[]",
+						"description": "Remaining personal tool kinds that can still be granted."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "addToolInput",
+				"inputs": [
+					{
+						"name": "addToolInput.tool",
+						"type": "PersonalToolKind",
+						"required": true,
+						"description": "Selected personal tool kind."
+					},
+					{
+						"name": "addToolInput.readScope",
+						"type": "ToolReadScope",
+						"required": true,
+						"description": "Selected read scope for the tool."
+					}
+				],
+				"outputs": [
+					{
+						"name": "addToolInput",
+						"type": "AddAgentToolInput",
+						"description": "Normalized AddAgentToolInput object containing tool and readScope."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "scopeLabel",
+				"inputs": [
+					{
+						"name": "scopeLabel.scope",
+						"type": "ToolReadScope",
+						"required": true,
+						"description": "Read scope value ('followed' or 'all')."
+					},
+					{
+						"name": "scopeLabel.followedSummary",
+						"type": "string",
+						"required": true,
+						"description": "Display summary of followed people used when scope is 'followed'."
+					}
+				],
+				"outputs": [
+					{
+						"name": "scopeLabel",
+						"type": "string",
+						"description": "User-facing label for the read scope option."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-form",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-labels",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubAddToolDialog.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubAddToolDialog.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

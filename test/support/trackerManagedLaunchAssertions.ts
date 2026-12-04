@@ -16,10 +16,10 @@ export async function verifyCancelledClaim(
 	itemId: string
 ) {
 	const tick = () => runtime.scheduler!.tick(new AbortController().signal);
-	expect((await managedTrackerItemRequest(runtime, itemId, 'done')).ok).toBe(true);
-	await tick();
-	for (const action of ['reopen', 'unlaunch', 'launch'])
+	for (const action of ['done', 'reopen', 'unlaunch', 'launch']) {
 		expect((await managedTrackerItemRequest(runtime, itemId, action)).ok).toBe(true);
+		if (action === 'done') await tick();
+	}
 	const token = database.prepare('SELECT auto FROM items WHERE id = ?').get(itemId)!.auto;
 	const directory = join(
 		attempts,
@@ -34,7 +34,7 @@ export async function verifyCancelledClaim(
 	const held = [{ id: 4, state: 'queued', outcome: null, started_at: null }];
 	expect(runs()).toEqual(held);
 	expect((await managedTrackerItemRequest(runtime, itemId, 'unlaunch')).ok).toBe(true);
-	expect((await managedTrackerItemRequest(runtime, itemId, 'launch')).ok).toBe(true);
+	expect((await managedTrackerItemRequest(runtime, itemId, 'launch', true)).ok).toBe(true);
 	expect(database.prepare('SELECT auto FROM items WHERE id = ?').get(itemId)!.auto).not.toBe(token);
 	await tick();
 	expect(runs()).toEqual(held);
@@ -80,12 +80,8 @@ export async function verifyExpiredClaim(
 		for (const action of ['reopen', 'unlaunch', 'schedule-on', 'launch'])
 			expect((await managedTrackerItemRequest(runtime, itemId, action)).ok).toBe(true);
 		const token = database.prepare('SELECT auto FROM items WHERE id = ?').get(itemId)!.auto;
-		mkdirSync(
-			join(attempts, trackerManagedToken(runtime.store.node, JSON.stringify([itemId, token, 1]))),
-			{
-				mode: 0o700
-			}
-		);
+		const claim = trackerManagedToken(runtime.store.node, JSON.stringify([itemId, token, 1]));
+		mkdirSync(join(attempts, claim), { mode: 0o700 });
 		await tick();
 		const runs = () =>
 			database.prepare('SELECT id,state,attempt,started_at FROM runs WHERE id >= 6').all();
@@ -124,7 +120,7 @@ export async function verifyLegacyQueuedClaim(
 		VALUES (8,?,'legacy-claim','sol','codex','gpt-6.2-sol','queued',?)`
 		)
 		.run(itemId, Date.now() - 6 * 60_000);
-	expect((await managedTrackerItemRequest(runtime, itemId, 'launch')).ok).toBe(true);
+	expect((await managedTrackerItemRequest(runtime, itemId, 'launch', true)).ok).toBe(true);
 	const runs = () =>
 		database.prepare('SELECT id,state,outcome FROM runs WHERE id >= 8 ORDER BY id').all();
 	await tick();
@@ -169,7 +165,10 @@ export async function verifyLaunchCliOptions(spoke: TrackerNodeFixture, id: stri
 		project: 'Tracker',
 		model: 'Fable:high'
 	});
-	expect((await trackerProcess(spoke, launch).exited).code).toBe(1);
+	const pending = await trackerProcess(spoke, [...launch, '--force', '--json']).exited;
+	expect(pending.code).toBe(1);
+	expect(JSON.parse(pending.stdout)).toMatchObject({ launch_state: 'pending', launch_eta: null });
+	expect(pending.stdout).toContain(`tracker unlaunch ${id}`);
 	expect(await fixtureTrackerJson(spoke, ['show', short])).toEqual(launched);
 	expect(await fixtureTrackerJson(spoke, ['pick', short])).toMatchObject({
 		rung: 'fable',
@@ -178,9 +177,8 @@ export async function verifyLaunchCliOptions(spoke: TrackerNodeFixture, id: stri
 		pinned: true
 	});
 	await verifyBlockedLaunchCli(spoke, short, launched.auto);
-	expect((await trackerProcess(spoke, ['launch', short, '--model', 'sol:low']).exited).code).toBe(
-		1
-	);
+	const badModel = await trackerProcess(spoke, ['launch', short, '--model', 'sol:low']).exited;
+	expect(badModel.code).toBe(1);
 	await verifyLaunchCliTimeout(spoke, short, id);
 	expect(await fixtureTrackerJson(spoke, ['launch', 'on', short])).toMatchObject({
 		id,

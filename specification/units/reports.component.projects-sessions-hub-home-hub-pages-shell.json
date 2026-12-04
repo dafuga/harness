@@ -1,0 +1,255 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-pages-shell",
+	"uid": "u_tdyzwbeokc",
+	"kind": "component",
+	"title": "HubPagesShell",
+	"responsibility": "Renders the responsive Hub application shell with sidebar and mobile tab-bar navigation, global alert badges, scope switcher, and Home dashboard or page content slot.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-home-dashboard",
+			"reports.component.projects-sessions-hub-home-hub-scope-switch",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-details",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h1",
+			"reports.component.shared-primitives-atoms-html-header",
+			"reports.component.shared-primitives-atoms-html-nav",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-summary"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte"],
+		"symbols": ["HubPagesShell", "HubPagesShell.pageLink", "HubPagesShell.vaultAction"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubPagesShell.activePage",
+				"type": "HubPageId",
+				"required": true,
+				"description": "Identifier of the currently selected Hub page highlighted in navigation and rendered in the main area."
+			},
+			{
+				"name": "HubPagesShell.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Active hub scope ('work', 'personal', or 'both') passed to the scope switch and Home dashboard."
+			},
+			{
+				"name": "HubPagesShell.alerts",
+				"type": "HubGlobalAlerts",
+				"required": true,
+				"description": "Global alert counters for overloaded machines, items needing attention, due reminders, and pending vault items."
+			},
+			{
+				"name": "HubPagesShell.mockMode",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "When true, displays the MOCK status badge in the top bar. Defaults to false."
+			},
+			{
+				"name": "HubPagesShell.tiles",
+				"type": "HubDashboardTile[]",
+				"required": false,
+				"default": [],
+				"description": "Summary tiles forwarded to HubHomeDashboard when activePage is 'home'. Defaults to []."
+			},
+			{
+				"name": "HubPagesShell.onNavigate",
+				"type": "(page: HubPageId) => void",
+				"required": true,
+				"description": "Callback invoked with the target page id when a navigation item is selected."
+			},
+			{
+				"name": "HubPagesShell.onScopeChange",
+				"type": "(next: HubScope) => void",
+				"required": true,
+				"description": "Callback invoked when the user switches the active hub scope."
+			},
+			{
+				"name": "HubPagesShell.onOpenVault",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback enabling and handling the Vault navigation action. Defaults to undefined."
+			},
+			{
+				"name": "HubPagesShell.vaultError",
+				"type": "string",
+				"required": false,
+				"default": "",
+				"description": "Optional vault error message displayed as an alert banner above page content. Defaults to \"\"."
+			},
+			{
+				"name": "HubPagesShell.children",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet rendered as the main content when activePage is not 'home'. Defaults to undefined."
+			},
+			{
+				"name": "HubPagesShell.computers",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet passed through to HubHomeDashboard for the Computers section. Defaults to undefined."
+			},
+			{
+				"name": "HubPagesShell.quota",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet passed through to HubHomeDashboard for the Quota section. Defaults to undefined."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubPagesShell",
+				"type": "markup",
+				"description": "Shell layout containing sidebar navigation, alert topbar, page heading with conditional scope switch, main content region, and mobile tab bar."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubPagesShell.pageLink",
+				"inputs": [
+					{
+						"name": "HubPagesShell.pageLink.page",
+						"type": "HubPageLink",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubPagesShell.pageLink",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubPagesShell.vaultAction",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubPagesShell.vaultAction",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-dashboard",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-scope-switch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-details",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h1",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-header",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-nav",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-pages-shell-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-shell",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-shell-responsive",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-shell-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

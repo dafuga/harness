@@ -30,15 +30,16 @@ const session = generateKeyPairSync('x25519');
 const sessionPublicKey = session.publicKey.export({ format: 'jwk' }).x!;
 const login: SavedLogin = { domain: 'github.com', password: 'synthetic-password' };
 
-function approve(flags: QueuedRequestFlags, saved?: SavedLogin, code?: string): PhoneDecision {
-	const request = {
+/** A request as the broker queues it for the phone. */
+function queued(flags: QueuedRequestFlags, expiresAt = 2_000_000) {
+	return {
 		requestId,
 		itemId: 'demo01',
 		session: 'Synthetic',
 		service: 'github',
 		action: 'automation-login',
 		reason: 'Synthetic release',
-		expiresAt: 2_000_000,
+		expiresAt,
 		sessionPublicKey,
 		sessionKeyFingerprint: createHash('sha256')
 			.update(Buffer.from(sessionPublicKey, 'base64url'))
@@ -46,8 +47,22 @@ function approve(flags: QueuedRequestFlags, saved?: SavedLogin, code?: string): 
 		command: { executable: '/usr/bin/true', args: [], cwd: '/tmp' },
 		...flags
 	};
+}
+
+function approve(flags: QueuedRequestFlags, saved?: SavedLogin, code?: string): PhoneDecision {
+	const request = queued(flags);
 	const input = JSON.stringify({ request, login: saved, code, expiresAt: 1_000_000, origin });
 	return JSON.parse(execFileSync(binary, { input, encoding: 'utf8' })) as PhoneDecision;
+}
+
+/** Whether the inbox shows a sign-in the broker gives each of these lifetimes, in milliseconds. */
+function shown(lifetimes: number[]): boolean[] {
+	const serverTime = 1_000_000;
+	const requests = lifetimes.map((lifetime) =>
+		queued({ deferredOtp: true }, serverTime + lifetime)
+	);
+	const input = JSON.stringify({ serverTime, requests });
+	return JSON.parse(execFileSync(binary, ['--shown'], { input, encoding: 'utf8' })) as boolean[];
 }
 
 /** Opens an envelope the way the requesting client does. */
@@ -85,6 +100,12 @@ afterAll(async () => {
 });
 
 describe.skipIf(!darwin)('Harness iOS approvals for the live broker', () => {
+	test('a queued sign-in is shown for as long as the broker may let it live', () => {
+		// The broker's default is two minutes and its limit ten; the live Mac uses ten.
+		expect(shown([120_000, 600_000])).toEqual([true, true]);
+		expect(shown([0, 600_001])).toEqual([false, false]);
+	});
+
 	test('a deferred sign-in releases the password and keeps the code for later', () => {
 		const result = approve({ deferredOtp: true }, login, '123456');
 		expect(open(result.sealed!)).toEqual({ password: login.password, otp: null });

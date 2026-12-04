@@ -1,10 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import type * as Os from 'node:os';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig';
 import type { TrackerHostStartRequest } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
+import type { trackerManagedHostLauncher as createLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
+import { trackerRouteBackend } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchPort';
 import {
 	fixtureDockerImage as image,
 	managedFixtureBindings
@@ -13,7 +14,12 @@ import {
 	verifyClaudeRefusals,
 	verifyUnusableWorktree
 } from '../../support/trackerClaudeStartupFixture';
-import { verifyNativeInvocations } from '../../support/trackerNativeInvocationAssertions';
+import {
+	managedTrackerTools,
+	verifyNativeInvocations,
+	verifySecretSafety,
+	verifyTrackerCliUpgrade
+} from '../../support/trackerNativeInvocationAssertions';
 import { withTempRepo } from '../../support/temporary';
 import type { TemporaryRepo } from '../../support/temporary.types';
 import { measureWorkload } from '../../support/measureWorkload';
@@ -37,7 +43,8 @@ test(
 async function proveManagedWorker({ root, git }: TemporaryRepo) {
 	git('commit', '--allow-empty', '-m', 'Fixture source');
 	const paths = managedFixtureBindings(root);
-	const managed = loadManagedFixture(root, paths.config);
+	const trackerBinDirectory = managedTrackerTools(root);
+	const managed = loadManagedFixture(root, { ...paths.config, trackerBinDirectory });
 	const { trackerManagedHostLauncher } =
 		await import('../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher');
 	const scoped = {
@@ -81,11 +88,22 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 		{ key: native.key, state: 'exited', exitCode: 0 }
 	]);
 	await restarted.start(docker, signal);
-	verifyWorkerInvocations(paths.profiles);
-	expect(
-		await trackerManagedHostLauncher(managed, { client, platform: 'linux' }).start(native, signal)
-	).toEqual({
-		status: 'rejected'
+	verifyWorkerInvocations(paths.profiles, trackerBinDirectory);
+	await verifyNativeLinux(
+		trackerManagedHostLauncher(managed, { client, platform: 'linux' }),
+		native
+	);
+}
+
+async function verifyNativeLinux(
+	linux: ReturnType<typeof createLauncher>,
+	native: ReturnType<typeof launchInput>
+) {
+	expect(await linux.start(native, signal)).toEqual({ status: 'rejected' });
+	const nuc = { ...native, platform: 'linux' as const, node: 'dcnuc3' };
+	expect(await linux.start(nuc, signal)).toMatchObject({
+		status: 'started',
+		session: { key: nuc.key, state: 'exited', exitCode: 0 }
 	});
 }
 
@@ -111,21 +129,25 @@ function loadManagedFixture(
 			database: join(root, 'fixture-db'),
 			legacyFenceFile: join(root, 'fence'),
 			syncSecretFile: join(root, 'secret'),
-			hostEffects: { mode: 'active', checkpoint: 'fixture', launch: { managed, repositories: {} } }
+			hostEffects: {
+				mode: 'active',
+				checkpoint: 'fixture',
+				launch: {
+					managed,
+					repositories: { Harness: { repo: root, platform: 'linux', nativeBackend: true } }
+				}
+			}
 		}),
 		{ mode: 0o600 }
 	);
 	const effects = loadTrackerNodeConfig(path).hostEffects;
 	if (effects?.mode !== 'active' || !effects.launch || !('managed' in effects.launch))
 		throw new TypeError('Invalid managed fixture');
+	expect(trackerRouteBackend(effects.launch.repositories.Harness)).toBe('native');
 	return effects.launch.managed;
 }
 
-function launchInput(
-	repo: string,
-	runId: number,
-	backend: 'native' | 'docker'
-): TrackerHostStartRequest {
+function launchInput(repo: string, runId: number, backend: 'native' | 'docker') {
 	const itemId = ['abc123def4', 'def123abc4'][runId - 1];
 	const brief =
 		'# Fixture\n' +
@@ -142,10 +164,13 @@ function launchInput(
 		platform: backend === 'docker' ? 'linux' : 'macos',
 		queuedAt: Date.now() - 1000,
 		selection: { provider: 'codex', model: 'gpt-6.2-sol', intelligence: 'high' }
-	};
+	} satisfies TrackerHostStartRequest;
 }
 
-function verifyWorkerInvocations(profiles: ReturnType<typeof managedFixtureBindings>['profiles']) {
+function verifyWorkerInvocations(
+	profiles: ReturnType<typeof managedFixtureBindings>['profiles'],
+	trackerBinDirectory: string
+) {
 	const read = (profile: string) =>
 		readFileSync(join(profile, 'invoked.ndjson'), 'utf8')
 			.trim()
@@ -181,19 +206,5 @@ function verifyWorkerInvocations(profiles: ReturnType<typeof managedFixtureBindi
 	expect(Buffer.byteLength(docker[0].brief)).toBeLessThan(16_000);
 	expect(docker[0].cwd).toMatch(/\/effects\/[a-f0-9]{64}\/worktree$/);
 	verifyNativeInvocations(native[0], claude[0], { dockerWorktree: docker[0].cwd, client });
-}
-
-function verifySecretSafety(profiles: { native: string; docker: string }, briefs: string[]) {
-	const skill = 'skills/secret-safe-computer-use/SKILL.md';
-	const install = spawnSync('/bin/bash', ['deploy/vault/install-secret-safe-skill.sh'], {
-		env: { PATH: process.env.PATH, HOME: profiles.native }
-	});
-	expect(install.status).toBe(0);
-	const codex = readFileSync(join(profiles.native, '.codex', skill), 'utf8');
-	expect(readFileSync(join(profiles.native, '.claude', skill), 'utf8')).toBe(codex);
-	const rule = codex.split('---\n')[2].trim();
-	for (const brief of briefs) {
-		expect(brief.startsWith(rule + '\n\n')).toBe(true);
-		expect(brief.split(rule)).toHaveLength(2);
-	}
+	verifyTrackerCliUpgrade(trackerBinDirectory, profiles.native);
 }

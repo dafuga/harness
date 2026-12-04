@@ -1,0 +1,97 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-build-design-input-resolve-tracker-build-design-decision",
+	"uid": "u_5o4fw4qyxo",
+	"kind": "command",
+	"title": "resolveTrackerBuildDesignDecision",
+	"responsibility": "Owns the resolveTrackerBuildDesignDecision command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/commands/development-tooling/build-design-input/resolveTrackerBuildDesignDecision.ts"
+		],
+		"symbols": ["resolveTrackerBuildDesignDecision"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "resolveTrackerBuildDesignDecision.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveTrackerBuildDesignDecision.readTrackerItem",
+				"type": "(id: string) => unknown",
+				"required": true,
+				"description": "A Tracker reader may return any JSON shape. The resolver validates the returned record and handles incomplete or invalid data as an unresolved decision.",
+				"unknownReason": "A Tracker reader may return any JSON shape. The resolver validates the returned record and handles incomplete or invalid data as an unresolved decision."
+			}
+		],
+		"outputs": [
+			{
+				"name": "resolveTrackerBuildDesignDecision",
+				"type": "Promise<BuildDesignDecision | null>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "resolveTrackerBuildDesignDecision",
+				"inputs": [
+					{
+						"name": "resolveTrackerBuildDesignDecision.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveTrackerBuildDesignDecision.readTrackerItem",
+						"type": "(id: string) => unknown",
+						"required": true,
+						"description": "A Tracker reader may return any JSON shape. The resolver validates the returned record and handles incomplete or invalid data as an unresolved decision.",
+						"unknownReason": "A Tracker reader may return any JSON shape. The resolver validates the returned record and handles incomplete or invalid data as an unresolved decision."
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveTrackerBuildDesignDecision",
+						"type": "Promise<BuildDesignDecision | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-build-design-input-read-approved-build-design",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-delivery-review",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/build-design-input/resolveTrackerBuildDesignDecision.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/build-design-input/resolveTrackerBuildDesignDecision.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -22,7 +22,7 @@ const reportIdle = 15 * 60_000;
 const panes = new WatchdogPaneService();
 /** The watchdog's own context handoff closes its pane itself and asks for a fresh session. */
 const watchdogHandoff = /^stopped: watchdog context handoff/i;
-const contextHandoff = /\bcontext (?:hand-?off|limit)\b|\b150(?:,000|k)\b/i;
+const contextHandoff = /\bcontext (?:hand-?off|limit)\b|\b(?:80|120|150)(?:,000|k)\b/i;
 
 /**
  * Finish runs whose session has waited at its composer with a final report. Returns their pane

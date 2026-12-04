@@ -1,6 +1,11 @@
 // @harness-uid u_4rnjtzp6cn
 import type { TrackerDispatchRepository } from '../../repositories/projects-sessions/TrackerDispatchRepository';
-import type { TrackerRunReceipt } from '../agents-providers/TrackerDispatcherService';
+import type {
+	TrackerDispatchResult,
+	TrackerRunReceipt
+} from '../agents-providers/TrackerDispatcherService';
+import { liveOverdueSuffix } from '../agents-providers/tracker-dispatcher-service/runMonitor';
+import type { TrackerDispatchReconciliation } from './trackerDispatchObservations.types';
 import { attemptKey } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { launchStartupGrace } from '../agents-providers/tracker-dispatcher-service/runClaim';
 import type {
@@ -20,7 +25,54 @@ export function schedulerWaits(
 	};
 }
 
-export async function observeReservedRun(
+/** Record what the host says about each reserved run; one unreadable run leaves the rest alone. */
+export async function reconcileManagedRuns(
+	context: TrackerDispatchReconciliation,
+	signal: AbortSignal
+): Promise<TrackerRunReceipt[]> {
+	const { repository, waits, failures } = context;
+	const queued: TrackerRunReceipt[] = [];
+	for (const run of repository.managedRuns()) {
+		signal.throwIfAborted();
+		if (run.state === 'queued' && run.dispatch_at === undefined) {
+			queued.push(run);
+			continue;
+		}
+		const attempt = { id: run.item_id, token: run.auto_token, waits, signal };
+		await failures.isolate(attempt, () => reconcileRun(context, run, signal));
+	}
+	return queued;
+}
+
+async function reconcileRun(
+	{ dispatcher, options, waits }: TrackerDispatchReconciliation,
+	run: TrackerRunReceipt,
+	signal: AbortSignal
+) {
+	const event = await observeReservedRun(run, options, signal);
+	signal.throwIfAborted();
+	if (event) {
+		const result = await dispatcher.record(run.item_id, run, event);
+		signal.throwIfAborted();
+		reportOverdue(run, result, options);
+	} else if (run.state === 'queued' && !waits.has(run.item_id))
+		waits.set(run.item_id, {
+			token: run.auto_token,
+			reason: 'waiting for host startup evidence'
+		});
+	return true;
+}
+
+function reportOverdue(
+	run: TrackerRunReceipt,
+	result: TrackerDispatchResult,
+	{ runner }: TrackerDispatchSchedulerOptions
+) {
+	if (result.status === 'held' && result.reason.endsWith(liveOverdueSuffix))
+		runner.overdue?.(run, result.reason);
+}
+
+async function observeReservedRun(
 	run: TrackerRunReceipt,
 	options: TrackerDispatchSchedulerOptions,
 	signal: AbortSignal

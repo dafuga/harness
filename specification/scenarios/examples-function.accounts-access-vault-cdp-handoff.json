@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.accounts-access-vault-cdp-handoff",
+	"title": "function.accounts-access-vault-cdp-handoff examples",
+	"kind": "headless",
+	"units": ["function.accounts-access-vault-cdp-handoff"],
+	"builds": [],
+	"states": [
+		{
+			"id": "allows-the-session-user-with-the-right-token",
+			"title": "Allows the session user with the right token",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-an-ended-or-expired-lease",
+			"title": "Refuses an ended or expired lease",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-another-user-or-a-wrong-token",
+			"title": "Refuses another user or a wrong token",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-chromium-args-with-a-tcp-debugging-port",
+			"title": "Rejects Chromium args with a TCP debugging port",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.accounts-access-vault-cdp-handoff.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"allows-the-session-user-with-the-right-token",
+				"refuses-an-ended-or-expired-lease",
+				"refuses-another-user-or-a-wrong-token",
+				"rejects-chromium-args-with-a-tcp-debugging-port"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"allows-the-session-user-with-the-right-token",
+				"refuses-an-ended-or-expired-lease",
+				"refuses-another-user-or-a-wrong-token",
+				"rejects-chromium-args-with-a-tcp-debugging-port"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"allows-the-session-user-with-the-right-token",
+				"refuses-an-ended-or-expired-lease",
+				"refuses-another-user-or-a-wrong-token",
+				"rejects-chromium-args-with-a-tcp-debugging-port"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

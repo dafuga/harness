@@ -6,8 +6,19 @@ import type { WebSocket } from 'ws';
 const maxBuffered = 8 * 1024 * 1024;
 
 /** Copies VNC bytes both ways between an approved viewer and the container's screen. */
-export function bridgeScreen(socket: WebSocket, screen: Duplex): void {
+export function bridgeScreen(
+	socket: WebSocket,
+	screen: Duplex,
+	admitted: () => boolean = () => true
+): void {
+	const allowed = () => {
+		if (admitted()) return true;
+		screen.destroy();
+		socket.terminate();
+		return false;
+	};
 	screen.on('data', (chunk: Buffer) => {
+		if (!allowed()) return;
 		socket.send(chunk, { binary: true });
 		// A slow phone pauses the screen instead of growing this process without bound.
 		if (socket.bufferedAmount > maxBuffered) {
@@ -22,7 +33,9 @@ export function bridgeScreen(socket: WebSocket, screen: Duplex): void {
 	});
 	screen.once('end', () => socket.close());
 	screen.once('error', () => socket.terminate());
-	socket.on('message', (data: Buffer) => void screen.write(data));
+	socket.on('message', (data: Buffer) => {
+		if (allowed()) screen.write(data);
+	});
 	socket.on('error', () => socket.terminate());
 	socket.once('close', () => screen.destroy());
 }

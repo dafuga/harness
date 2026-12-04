@@ -12,6 +12,7 @@
 	import { provideBrowser } from './browserContext';
 	import { provideHomeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import { provideHubHomeSource } from '../components/projects-sessions/hubHomeSource.svelte';
+	import { homeOutgoing } from '../components/projects-sessions/hubHomeClient';
 	import HubAgentDock from '../components/projects-sessions/HubAgentDock.svelte';
 	import { hubDockPage } from '../utils/networking-security/hubDockPage';
 	let { children }: { children: Snippet } = $props();
@@ -24,7 +25,11 @@
 	const docked = $derived(hubDockPage(page.route.id));
 	const source = provideHubHomeSource(browser, () => (docked ? session.actor?.id : undefined));
 	// An answer given on Home and in the dock is the same answer.
-	provideHomeCosChat(source.refresh);
+	const outgoingEnabled = $derived(source.home?.outgoingDrafts === true);
+	const outgoing = $derived(
+		outgoingEnabled && session.actor?.id ? homeOutgoing(browser.api) : undefined
+	);
+	provideHomeCosChat(source.refresh, () => outgoing);
 	onMount(() => void session.refresh());
 
 	$effect(() => {

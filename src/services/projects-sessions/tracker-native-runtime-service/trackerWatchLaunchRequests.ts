@@ -3,6 +3,7 @@ import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrac
 import { trackerManualIntakeProjection } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { randomUUID } from 'node:crypto';
 import { dispatchLaunchSource } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
+import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
@@ -116,9 +117,10 @@ export function watchLaunchRequests(
 	const due = unclaimedRequests(store, now).flatMap((request) => {
 		if (request.source !== 'manual' && !canAutoLaunch && request.priority !== 'urgent') return [];
 
-		const attempts = runs
-			.list({ itemId: request.id })
-			.filter((run) => run.auto_token === request.auto);
+		const history = runs.list({ itemId: request.id });
+		if (history.some((run) => run.started_at != null && liveLaunchRun(run, store.node, now)))
+			return [];
+		const attempts = history.filter((run) => run.auto_token === request.auto);
 		const alert = classifyLaunchWait(request, attempts);
 		return alert ? [{ ...request, ...alert }] : [];
 	});
@@ -200,7 +202,7 @@ function unclaimedRequests(store: TrackerPersistenceService, now: number) {
 	})[];
 	return rows.flatMap((row) => {
 		const { id, auto, clock, target, source, priority, due } = row;
-		if (!auto && trackerScheduleHold(row, now)) return [];
+		if (source !== 'manual' && trackerScheduleHold(row, now)) return [];
 		const at = trackerClockMilliseconds(clock ?? '');
 		return clock && at && (auto || Date.parse(due ?? '') <= now) && now - at >= requestGrace
 			? [{ id, auto, clock, source, priority, age: now - at, computer: canonicalNode(target, {}) }]

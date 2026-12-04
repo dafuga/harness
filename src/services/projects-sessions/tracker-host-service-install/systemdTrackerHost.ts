@@ -10,7 +10,14 @@ import type { TrackerHost } from './trackerHost.types';
 
 const service = 'harness-tracker.service';
 const timer = 'harness-tracker-health.timer';
-const names = [service, 'harness-tracker-health.service', timer];
+const recoveryTimer = 'harness-tracker-recover.timer';
+const names = [
+	service,
+	'harness-tracker-health.service',
+	timer,
+	'harness-tracker-recover.service',
+	recoveryTimer
+];
 
 export const systemdTrackerHost: TrackerHost = {
 	files(input) {
@@ -23,16 +30,16 @@ export const systemdTrackerHost: TrackerHost = {
 	install(input, ports) {
 		writeHostFiles(this.files(input, ports));
 		requireHostCommand(ports, 'systemctl', ['--user', 'daemon-reload']);
-		requireHostCommand(ports, 'systemctl', ['--user', 'enable', service, timer]);
-		requireHostCommand(ports, 'systemctl', ['--user', 'restart', service, timer]);
+		requireHostCommand(ports, 'systemctl', ['--user', 'enable', service, timer, recoveryTimer]);
+		requireHostCommand(ports, 'systemctl', ['--user', 'restart', service, timer, recoveryTimer]);
 		return [
-			`installed and started ${service} and ${timer}`,
+			`installed and started ${service}, ${timer} and ${recoveryTimer}`,
 			'Logs go to the journal, which rotates them: journalctl --user -u harness-tracker',
 			'To start at boot without a login, run once: loginctl enable-linger'
 		];
 	},
 	uninstall(input, ports) {
-		ports.run('systemctl', ['--user', 'disable', '--now', service, timer]);
+		ports.run('systemctl', ['--user', 'disable', '--now', service, timer, recoveryTimer]);
 		for (const { path } of this.files(input, ports)) rmSync(path, { force: true });
 		ports.run('systemctl', ['--user', 'daemon-reload']);
 		return ['removed the Tracker systemd units; data and configuration are unchanged'];
@@ -58,6 +65,8 @@ StartLimitIntervalSec=0
 ExecStart=${command('tracker', 'serve', '--config', config, '--role', role)}
 Restart=always
 RestartSec=5
+# A restart must not end the agent tmux sessions this service started.
+KillMode=process
 
 [Install]
 WantedBy=default.target
@@ -78,6 +87,33 @@ Description=Harness Tracker health schedule
 OnActiveSec=5min
 ${slots.join('\n')}
 Persistent=true
+
+[Install]
+WantedBy=timers.target
+`,
+		...recoveryUnits(command('tracker', 'health', '--recover', '--config', config))
+	];
+}
+
+/** The one-minute self-recovery check, which also restarts a service that is running but hung. */
+function recoveryUnits(check: string): string[] {
+	return [
+		`[Unit]
+Description=Harness Tracker self-recovery check
+
+[Service]
+Type=oneshot
+ExecStart=${check}
+SuccessExitStatus=1
+TimeoutStartSec=180
+`,
+		`[Unit]
+Description=Harness Tracker self-recovery every minute
+
+[Timer]
+OnActiveSec=60
+OnUnitActiveSec=60
+AccuracySec=5
 
 [Install]
 WantedBy=timers.target

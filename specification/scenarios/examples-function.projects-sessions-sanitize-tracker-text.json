@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-sanitize-tracker-text",
+	"title": "function.projects-sessions-sanitize-tracker-text examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-sanitize-tracker-text"],
+	"builds": [],
+	"states": [
+		{
+			"id": "redacts-tokens-and-assigned-secrets",
+			"title": "Redacts tokens and assigned secrets",
+			"coverage": "required"
+		},
+		{
+			"id": "redacts-authorization-header-to-end-of-line",
+			"title": "Redacts an authorization header to end of line",
+			"coverage": "required"
+		},
+		{
+			"id": "redacts-local-callbacks-and-runtime-paths",
+			"title": "Redacts local callbacks and runtime paths",
+			"coverage": "required"
+		},
+		{
+			"id": "leaves-ordinary-words-and-public-urls",
+			"title": "Leaves ordinary words and public urls",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-sanitize-tracker-text.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"redacts-tokens-and-assigned-secrets",
+				"redacts-authorization-header-to-end-of-line",
+				"redacts-local-callbacks-and-runtime-paths",
+				"leaves-ordinary-words-and-public-urls"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"redacts-tokens-and-assigned-secrets",
+				"redacts-authorization-header-to-end-of-line",
+				"redacts-local-callbacks-and-runtime-paths",
+				"leaves-ordinary-words-and-public-urls"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"redacts-tokens-and-assigned-secrets",
+				"redacts-authorization-header-to-end-of-line",
+				"redacts-local-callbacks-and-runtime-paths",
+				"leaves-ordinary-words-and-public-urls"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

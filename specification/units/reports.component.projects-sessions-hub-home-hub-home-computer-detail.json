@@ -24,12 +24,14 @@
 	},
 	"owns": {
 		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubHomeComputerDetail.svelte"
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeComputerDetail.svelte",
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeComputerDetail.types.ts"
 		],
 		"symbols": [
 			"HubHomeComputerDetail",
 			"HubHomeComputerDetail.label",
-			"HubHomeComputerDetail.children"
+			"HubHomeComputerDetail.children",
+			"ResourceReading"
 		]
 	},
 	"contract": {
@@ -152,6 +154,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-linkified-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
 			"via": "import",
 			"origin": "derived"
 		},

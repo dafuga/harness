@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-project-assistant-service-assistant-tool-definition",
+	"title": "service.agents-providers-project-assistant-service-assistant-tool-definition examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-project-assistant-service-assistant-tool-definition"],
+	"builds": [],
+	"states": [
+		{
+			"id": "builds-schema-with-enum-fields",
+			"title": "Builds an object schema and turns piped types into enums",
+			"coverage": "required"
+		},
+		{
+			"id": "defaults-required-and-write",
+			"title": "Defaults to no required fields and a read-only tool",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-project-assistant-service-assistant-tool-definition.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["builds-schema-with-enum-fields", "defaults-required-and-write"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["builds-schema-with-enum-fields", "defaults-required-and-write"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["builds-schema-with-enum-fields", "defaults-required-and-write"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

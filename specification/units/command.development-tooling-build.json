@@ -1,0 +1,2875 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-build",
+	"uid": "u_kw7hf3onif",
+	"kind": "command",
+	"title": "BuildCommand",
+	"responsibility": "Save approved designs by target name, generate measured plans from pictures, and dispatch tracked builds.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/commands/development-tooling/BuildCommand.ts",
+			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
+			"src/commands/development-tooling/build-command/buildDataModules.ts",
+			"src/commands/development-tooling/build-command/buildDataModules.types.ts",
+			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
+			"src/commands/development-tooling/build-command/buildInventory.ts",
+			"src/commands/development-tooling/build-command/buildOutput.ts",
+			"src/commands/development-tooling/build-command/buildOutput.types.ts",
+			"src/commands/development-tooling/build-command/buildPlanDetails.ts",
+			"src/commands/development-tooling/build-command/buildPlanInput.ts",
+			"src/commands/development-tooling/build-command/buildStages.ts",
+			"src/commands/development-tooling/build-command/buildStages.types.ts",
+			"src/commands/development-tooling/build-command/buildTracker.ts",
+			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
+			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
+			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
+			"src/commands/development-tooling/build-command/designPlanModes.ts",
+			"src/commands/development-tooling/build-command/designPlanPictures.ts",
+			"src/commands/development-tooling/build-command/designPlanPictures.types.ts",
+			"src/commands/development-tooling/build-command/designPlanProposal.ts",
+			"src/commands/development-tooling/build-command/designPlanProposal.types.ts",
+			"src/commands/development-tooling/build-command/designPlanStages.ts",
+			"src/commands/development-tooling/build-command/designPlanStages.types.ts",
+			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
+			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/liveBuild.ts",
+			"src/commands/development-tooling/build-command/liveReceipt.ts",
+			"src/commands/development-tooling/build-command/liveReceipt.types.ts",
+			"src/commands/development-tooling/build-command/mockBuild.ts",
+			"src/commands/development-tooling/build-command/mockReceipts.ts",
+			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
+			"src/commands/development-tooling/build-command/pageComposition.ts",
+			"src/commands/development-tooling/build-command/pageComposition.types.ts",
+			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
+			"src/commands/development-tooling/build-command/pageDesignManifest.types.ts",
+			"src/commands/development-tooling/build-command/planBuild.ts",
+			"src/commands/development-tooling/build-command/planBuild.types.ts",
+			"src/commands/development-tooling/build-command/previewBuild.ts",
+			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
+		],
+		"symbols": [
+			"BuildCommand",
+			"BuildCommand.register",
+			"BuildCommand.registerPlan",
+			"BuildCommand.registerMode",
+			"approvedBuildDesign",
+			"buildDataModules",
+			"DataBinding",
+			"routeBuildDesign",
+			"buildInventory",
+			"table",
+			"formatBuildPlan",
+			"Plan",
+			"Part",
+			"Approved",
+			"buildPlanDetails",
+			"validatePictures",
+			"buildPlanInput",
+			"stagePlan",
+			"buildRequest",
+			"assertOfflineEnvironment",
+			"buildEstimate",
+			"BuildKind",
+			"BuildStage",
+			"BuildOptions",
+			"BuildRequest",
+			"BuildObservation",
+			"MockReceipt",
+			"BuildStageAdapter",
+			"trackerBuildCall",
+			"resolveBuildItem",
+			"checkDesignPlan",
+			"CheckInput",
+			"formatDesignOnlyPlan",
+			"inspectPlanBoard",
+			"planTarget",
+			"designTarget",
+			"fullBox",
+			"assertBox",
+			"savePicture",
+			"designCrop",
+			"modelPictures",
+			"Box",
+			"DesignPicture",
+			"Box",
+			"DesignPicture",
+			"dataStage",
+			"mainStage",
+			"sharedStage",
+			"stageSession",
+			"proposeDesignPlan",
+			"ProposalInput",
+			"ProposalInput",
+			"Receipt",
+			"Session",
+			"Step",
+			"runDesignStages",
+			"Session",
+			"Main",
+			"Data",
+			"Inputs",
+			"generateDesignPlan",
+			"designResult",
+			"Design",
+			"startLiveBuild",
+			"manageLiveBuild",
+			"buildBranch",
+			"readLiveReceipt",
+			"writeLiveReceipt",
+			"BuildInventory",
+			"LiveReceipt",
+			"startBuild",
+			"manageBuild",
+			"saveReceipt",
+			"currentReceipt",
+			"mockStageAdapter",
+			"pageComposition",
+			"Bindings",
+			"savePageDesign",
+			"readPageDesign",
+			"Approved",
+			"planBuild",
+			"renderPlan",
+			"activeEntries",
+			"PlanScope",
+			"previewBuild",
+			"visibleBuildPictures"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "BuildCommand.register.program",
+				"type": "Command",
+				"required": true,
+				"description": "Commander root that receives the build subcommands."
+			},
+			{
+				"name": "BuildCommand.registerPlan.program",
+				"type": "Command",
+				"required": true,
+				"description": "CLI program receiving the plan command."
+			},
+			{
+				"name": "BuildCommand.registerMode.command",
+				"type": "Command",
+				"required": true,
+				"description": "Commander group receiving each named target."
+			},
+			{
+				"name": "BuildCommand.registerMode.mode",
+				"type": "'design' | 'plan'",
+				"required": true,
+				"description": "Design or plan command family."
+			},
+			{
+				"name": "approvedBuildDesign.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Requested target category, component, page or feature."
+			},
+			{
+				"name": "approvedBuildDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Exact build target to resolve against the committed request or registry."
+			},
+			{
+				"name": "approvedBuildDesign.root",
+				"type": "string",
+				"required": false,
+				"default": "process.cwd()",
+				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
+				"name": "buildDataModules.entries",
+				"type": "ContractEntry[]",
+				"required": true,
+				"description": "Registered active units at the pinned source revision."
+			},
+			{
+				"name": "buildDataModules.roots",
+				"type": "{ id: string; title: string }[]",
+				"required": true,
+				"description": "Components on this page whose dependencies populate the review table."
+			},
+			{
+				"name": "buildDataModules.bindings",
+				"type": "Record<string, DataBinding>",
+				"required": true,
+				"description": "Reviewed plain names and runtime data consumers from the committed page request."
+			},
+			{
+				"name": "buildDataModules.changes",
+				"type": "string[]",
+				"required": true,
+				"description": "Units explicitly proposed for implementation or adaptation in this request."
+			},
+			{
+				"name": "routeBuildDesign.receipt",
+				"type": "LiveReceipt",
+				"required": true,
+				"description": "Current Git-backed build inventory awaiting its design routing decision."
+			},
+			{
+				"name": "routeBuildDesign.commit",
+				"type": "string",
+				"required": true,
+				"description": "Expected current receipt commit for the compare-and-swap transition."
+			},
+			{
+				"name": "buildInventory.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Whether the request concerns a page, component or feature."
+			},
+			{
+				"name": "buildInventory.name",
+				"type": "string",
+				"required": true,
+				"description": "Requested registered ID, component symbol, feature filename or display title."
+			},
+			{
+				"name": "buildInventory.root",
+				"type": "string",
+				"required": false,
+				"default": "process.cwd()",
+				"description": "Project directory from which Git resolves the revision. Defaults to the current directory."
+			},
+			{
+				"name": "buildInventory.revision",
+				"type": "string",
+				"required": false,
+				"default": "HEAD",
+				"description": "Committed Git snapshot that supplies both registry entries and design files."
+			},
+			{
+				"name": "table.headers",
+				"type": "string[]",
+				"required": true,
+				"description": "Displayed column titles."
+			},
+			{
+				"name": "table.rows",
+				"type": "string[][]",
+				"required": true,
+				"description": "Ordered string cells for the table."
+			},
+			{
+				"name": "table.limits",
+				"type": "number[]",
+				"required": true,
+				"description": "Maximum widths in characters for each column."
+			},
+			{
+				"name": "formatBuildPlan.plan",
+				"type": "Plan",
+				"required": true,
+				"description": "Resolved module graph, source evidence, stage estimates and proposed build scope."
+			},
+			{
+				"name": "formatBuildPlan.design",
+				"type": "Approved",
+				"required": false,
+				"default": "undefined",
+				"description": "Verified committed artboards and the decision that approved their source."
+			},
+			{
+				"name": "buildPlanDetails.base",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Committed request revision containing the plan details and picture files."
+			},
+			{
+				"name": "buildPlanDetails.source",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Pinned implementation revision containing the caller sources."
+			},
+			{
+				"name": "buildPlanDetails.input",
+				"type": "string",
+				"required": false,
+				"default": "undefined",
+				"description": "Optional path of the committed feature request whose companion describes the review."
+			},
+			{
+				"name": "buildPlanDetails.root",
+				"type": "string",
+				"required": false,
+				"default": "process.cwd()",
+				"description": "Git checkout used to resolve the evidence revision and origin. Defaults to the current directory."
+			},
+			{
+				"name": "validatePictures.details",
+				"type": "Awaited<ReturnType<typeof buildPlanDetails>>",
+				"required": true,
+				"description": "Reviewed artboard, page data bindings and verified image filenames for the target."
+			},
+			{
+				"name": "validatePictures.declared",
+				"type": "string[]",
+				"required": true,
+				"description": "Unit identifiers proposed for implementation by the committed page request."
+			},
+			{
+				"name": "buildPlanInput.tree",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Immutable build revision containing the requested feature specification."
+			},
+			{
+				"name": "buildPlanInput.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Requested target category, component, page or feature."
+			},
+			{
+				"name": "buildPlanInput.name",
+				"type": "string",
+				"required": true,
+				"description": "Exact build target to resolve against the committed request or registry."
+			},
+			{
+				"name": "stagePlan.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Component, page or feature requested by the caller."
+			},
+			{
+				"name": "stagePlan.video",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Include a walkthrough after the tester even for a component or page."
+			},
+			{
+				"name": "buildRequest.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Component, page or feature requested by the caller."
+			},
+			{
+				"name": "buildRequest.name",
+				"type": "string",
+				"required": true,
+				"description": "Display name of the unit or feature being built."
+			},
+			{
+				"name": "buildRequest.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Goal or fixture tracker item, budget, design tier, video and execution mode."
+			},
+			{
+				"name": "buildRequest.item",
+				"type": "string",
+				"required": true,
+				"description": "Workspace-local mock tracker identifier used to find its receipt."
+			},
+			{
+				"name": "assertOfflineEnvironment.env",
+				"type": "Record<string, string | undefined>",
+				"required": true,
+				"description": "Process environment checked for production mode or live service destinations."
+			},
+			{
+				"name": "buildEstimate.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Requested build category that selects the planning estimate."
+			},
+			{
+				"name": "trackerBuildCall.args",
+				"type": "string[]",
+				"required": true,
+				"description": "An argument vector for an installed Tracker command."
+			},
+			{
+				"name": "resolveBuildItem.kind",
+				"type": "string",
+				"required": true,
+				"description": "Whether the request concerns a page, component or feature."
+			},
+			{
+				"name": "resolveBuildItem.name",
+				"type": "string",
+				"required": true,
+				"description": "Requested registered ID, component symbol, feature filename or display title."
+			},
+			{
+				"name": "resolveBuildItem.from",
+				"type": "string",
+				"required": false,
+				"default": null,
+				"description": "Existing tracker item ID. If omitted, match an open build request or create one."
+			},
+			{
+				"name": "checkDesignPlan.run",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkDesignPlan.plan",
+				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "checkDesignPlan.tableText",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "formatDesignOnlyPlan.plan",
+				"type": "ReturnType<typeof designResult>",
+				"required": true,
+				"description": "Plan generated from approved visual artifacts."
+			},
+			{
+				"name": "inspectPlanBoard.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout containing the saved designs."
+			},
+			{
+				"name": "inspectPlanBoard.html",
+				"type": "string",
+				"required": true,
+				"description": "Committed artboard HTML to render locally."
+			},
+			{
+				"name": "inspectPlanBoard.run",
+				"type": "(page: Page) => Promise<T>",
+				"required": true,
+				"description": "Callback receiving the isolated browser page."
+			},
+			{
+				"name": "planTarget.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Named target type."
+			},
+			{
+				"name": "planTarget.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name or descriptive picture label."
+			},
+			{
+				"name": "planTarget.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Requested command options and spending limit."
+			},
+			{
+				"name": "designTarget.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Named target type."
+			},
+			{
+				"name": "designTarget.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name or descriptive picture label."
+			},
+			{
+				"name": "designTarget.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Requested command options and spending limit."
+			},
+			{
+				"name": "assertBox.box",
+				"type": "Box",
+				"required": true,
+				"description": "Normalized bounds within the supplied picture."
+			},
+			{
+				"name": "savePicture.dir",
+				"type": "string",
+				"required": true,
+				"description": "Run directory for picture storage."
+			},
+			{
+				"name": "savePicture.file",
+				"type": "string",
+				"required": true,
+				"description": "Destination picture name."
+			},
+			{
+				"name": "savePicture.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name or descriptive picture label."
+			},
+			{
+				"name": "savePicture.bytes",
+				"type": "Buffer",
+				"required": true,
+				"description": "Original encoded PNG."
+			},
+			{
+				"name": "designCrop.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page for design rendering."
+			},
+			{
+				"name": "designCrop.parent",
+				"type": "DesignPicture",
+				"required": true,
+				"description": "Original design or section picture."
+			},
+			{
+				"name": "designCrop.request",
+				"type": "{ box: Box; name: string; file: string }",
+				"required": true,
+				"description": "Crop bounds, plain name and destination filename."
+			},
+			{
+				"name": "designCrop.run",
+				"type": "string",
+				"required": true,
+				"description": "Run directory for artifacts."
+			},
+			{
+				"name": "modelPictures.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page for design rendering."
+			},
+			{
+				"name": "modelPictures.pictures",
+				"type": "DesignPicture[]",
+				"required": true,
+				"description": "Ordered design pictures for this model step."
+			},
+			{
+				"name": "modelPictures.run",
+				"type": "string",
+				"required": true,
+				"description": "Run directory for artifacts."
+			},
+			{
+				"name": "modelPictures.prefix",
+				"type": "string",
+				"required": true,
+				"description": "Filename prefix for model attachments."
+			},
+			{
+				"name": "stageSession.input",
+				"type": "ProposalInput",
+				"required": true,
+				"description": "Target name, isolated model directory and spending limit."
+			},
+			{
+				"name": "stageSession.run",
+				"type": "string",
+				"required": true,
+				"description": "Run directory for artifacts."
+			},
+			{
+				"name": "proposeDesignPlan.session",
+				"type": "Session",
+				"required": true,
+				"description": "Current planning session with its measured attempts."
+			},
+			{
+				"name": "proposeDesignPlan.step",
+				"type": "Step<T>",
+				"required": true,
+				"description": "Structured task, prompt and pictures for this model call."
+			},
+			{
+				"name": "proposeDesignPlan.score",
+				"type": "(result: z.output<T>) => void",
+				"required": true,
+				"description": "Validate the parsed result before allowing the next step."
+			},
+			{
+				"name": "runDesignStages.input",
+				"type": "ProposalInput",
+				"required": true,
+				"description": "Target name, isolated model directory and spending limit."
+			},
+			{
+				"name": "runDesignStages.page",
+				"type": "Page",
+				"required": true,
+				"description": "Isolated browser page for design rendering."
+			},
+			{
+				"name": "runDesignStages.run",
+				"type": "string",
+				"required": true,
+				"description": "Run directory for artifacts."
+			},
+			{
+				"name": "runDesignStages.designs",
+				"type": "{ boards: DesignPicture[]; library: DesignPicture[] }",
+				"required": true,
+				"description": "Rendered page artboards and design-library pictures."
+			},
+			{
+				"name": "generateDesignPlan.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name or descriptive picture label."
+			},
+			{
+				"name": "generateDesignPlan.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout containing the saved designs."
+			},
+			{
+				"name": "generateDesignPlan.budget",
+				"type": "number",
+				"required": true,
+				"description": "Maximum model spend in US dollars."
+			},
+			{
+				"name": "generateDesignPlan.kind",
+				"type": "BuildKind",
+				"required": false,
+				"default": "page",
+				"description": "Named target type."
+			},
+			{
+				"name": "designResult.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "designResult.design",
+				"type": "Design",
+				"required": true
+			},
+			{
+				"name": "designResult.stages",
+				"type": "Awaited<ReturnType<typeof runDesignStages>>",
+				"required": true
+			},
+			{
+				"name": "designResult.imageFolder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "startLiveBuild.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Whether the request concerns a page, component or feature."
+			},
+			{
+				"name": "startLiveBuild.name",
+				"type": "string",
+				"required": true,
+				"description": "Requested registered ID, component symbol, feature filename or display title."
+			},
+			{
+				"name": "startLiveBuild.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+			},
+			{
+				"name": "manageLiveBuild.action",
+				"type": "string",
+				"required": true,
+				"description": "Read status, resume an interrupted inventory or cancel the build."
+			},
+			{
+				"name": "manageLiveBuild.item",
+				"type": "string",
+				"required": true,
+				"description": "Full tracker item ID used to identify the portable build branch."
+			},
+			{
+				"name": "buildBranch.item",
+				"type": "string",
+				"required": true,
+				"description": "Full tracker item ID used to identify the portable build branch."
+			},
+			{
+				"name": "readLiveReceipt.item",
+				"type": "string",
+				"required": true,
+				"description": "Full tracker item ID used to identify the portable build branch."
+			},
+			{
+				"name": "writeLiveReceipt.receipt",
+				"type": "LiveReceipt",
+				"required": true,
+				"description": "Build request, inventory and stage state to commit as build.json."
+			},
+			{
+				"name": "writeLiveReceipt.previous",
+				"type": "string",
+				"required": false,
+				"default": null,
+				"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt."
+			},
+			{
+				"name": "startBuild.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Component, page or feature requested by the caller."
+			},
+			{
+				"name": "startBuild.name",
+				"type": "string",
+				"required": true,
+				"description": "Display name of the unit or feature being built."
+			},
+			{
+				"name": "startBuild.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Goal or fixture tracker item, budget, design tier, video and execution mode."
+			},
+			{
+				"name": "manageBuild.action",
+				"type": "string",
+				"required": true,
+				"description": "Read status, advance eligible stages or cancel the local build."
+			},
+			{
+				"name": "manageBuild.item",
+				"type": "string",
+				"required": true,
+				"description": "Workspace-local mock tracker identifier used to find its receipt."
+			},
+			{
+				"name": "manageBuild.mock",
+				"type": "boolean",
+				"required": false,
+				"default": null,
+				"description": "Select the offline fixture adapters for this invocation."
+			},
+			{
+				"name": "manageBuild.approval",
+				"type": "string",
+				"required": false,
+				"default": null,
+				"description": "Fixture item identifier whose pending mock review is being accepted."
+			},
+			{
+				"name": "saveReceipt.receipt",
+				"type": "MockReceipt",
+				"required": true,
+				"description": "Snapshot containing the request, status and ordered observations."
+			},
+			{
+				"name": "saveReceipt.version",
+				"type": "number",
+				"required": true,
+				"description": "Next consecutive snapshot number, published only if absent."
+			},
+			{
+				"name": "currentReceipt.item",
+				"type": "string",
+				"required": true,
+				"description": "Workspace-local mock tracker identifier used to find its receipt."
+			},
+			{
+				"name": "mockStageAdapter.scenario",
+				"type": "string",
+				"required": true,
+				"description": "Named success, escalation or failure response sequence for the offline adapters."
+			},
+			{
+				"name": "pageComposition.target",
+				"type": "string",
+				"required": true,
+				"description": "Registered or proposed root of the component traversal."
+			},
+			{
+				"name": "pageComposition.entries",
+				"type": "ContractEntry[]",
+				"required": true,
+				"description": "Active unit contracts and their recorded dependency edges at the source revision."
+			},
+			{
+				"name": "pageComposition.bindings",
+				"type": "Bindings",
+				"required": true,
+				"description": "Reviewed section and control patterns, caller relationships and pictures from the request."
+			},
+			{
+				"name": "savePageDesign.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout containing the saved designs."
+			},
+			{
+				"name": "savePageDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name or descriptive picture label."
+			},
+			{
+				"name": "savePageDesign.design",
+				"type": "Approved",
+				"required": true,
+				"description": "Independently approved design decision and immutable artboard pins."
+			},
+			{
+				"name": "savePageDesign.kind",
+				"type": "BuildKind",
+				"required": false,
+				"default": "page",
+				"description": "Named target type."
+			},
+			{
+				"name": "readPageDesign.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout containing the saved designs."
+			},
+			{
+				"name": "readPageDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Target name or descriptive picture label."
+			},
+			{
+				"name": "readPageDesign.kind",
+				"type": "BuildKind",
+				"required": false,
+				"default": "page",
+				"description": "Named target type."
+			},
+			{
+				"name": "planBuild.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Requested target category, component, page or feature."
+			},
+			{
+				"name": "planBuild.name",
+				"type": "string",
+				"required": true,
+				"description": "Exact build target to resolve against the committed request or registry."
+			},
+			{
+				"name": "planBuild.root",
+				"type": "string",
+				"required": false,
+				"default": "process.cwd()",
+				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
+				"name": "renderPlan.plan",
+				"type": "PlanScope",
+				"required": true,
+				"description": "Resolved target, scope, source entries, visual bindings and data modules."
+			},
+			{
+				"name": "activeEntries.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout containing the registry."
+			},
+			{
+				"name": "activeEntries.source",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Git tree from which to read the registry."
+			},
+			{
+				"name": "previewBuild.kind",
+				"type": "BuildKind",
+				"required": true,
+				"description": "Whether the request concerns a page, component or feature."
+			},
+			{
+				"name": "previewBuild.name",
+				"type": "string",
+				"required": true,
+				"description": "Requested registered ID, component symbol, feature filename or display title."
+			},
+			{
+				"name": "previewBuild.options",
+				"type": "BuildOptions",
+				"required": true,
+				"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+			},
+			{
+				"name": "visibleBuildPictures.base",
+				"type": "CommitTreeAdapter",
+				"required": true,
+				"description": "Committed build tree containing the request, image manifest and crops."
+			},
+			{
+				"name": "visibleBuildPictures.input",
+				"type": "string",
+				"required": true,
+				"description": "Path to the committed feature request naming the review artboard."
+			},
+			{
+				"name": "visibleBuildPictures.review",
+				"type": "{ folder: string; designRevision: string; artboard?: string }",
+				"required": true,
+				"description": "Evidence folder, target artboard and immutable design revision declared in the plan."
+			},
+			{
+				"name": "visibleBuildPictures.root",
+				"type": "string",
+				"required": true,
+				"description": "Git checkout containing the review revision and target design."
+			}
+		],
+		"outputs": [
+			{
+				"name": "BuildCommand.register",
+				"type": "void",
+				"description": "Mounts build subcommands on the supplied program. Each action prints JSON and a blocked receipt sets a failing exit code."
+			},
+			{
+				"name": "buildInventory",
+				"type": "Promise<BuildInventory>",
+				"description": "Returns the pinned revision, target, component contract paths and committed design canvases."
+			},
+			{
+				"name": "stagePlan",
+				"type": "BuildStage[]",
+				"description": "Lists stages in execution order. A feature includes E2E and video, and other kinds include video when requested."
+			},
+			{
+				"name": "buildRequest",
+				"type": "BuildRequest",
+				"description": "Normalizes the request and applies a default budget of five dollars or twelve for a feature."
+			},
+			{
+				"name": "assertOfflineEnvironment",
+				"type": "void",
+				"description": "Returns after confirming the fixture environment is isolated."
+			},
+			{
+				"name": "trackerBuildCall",
+				"type": "Promise<string>",
+				"description": "Returns stdout from the bounded Tracker process."
+			},
+			{
+				"name": "resolveBuildItem",
+				"type": "Promise<Tracker item>",
+				"description": "Returns the matching item ID, title and notes after checking the selected project."
+			},
+			{
+				"name": "startLiveBuild",
+				"type": "Promise<LiveReceipt>",
+				"description": "Creates a Git receipt, claims the existing unit paths and records inventory on the item."
+			},
+			{
+				"name": "manageLiveBuild",
+				"type": "Promise<LiveReceipt>",
+				"description": "Reads, cancels or resumes the build from its item branch."
+			},
+			{
+				"name": "buildBranch",
+				"type": "string",
+				"description": "Returns build/<item>, the branch storing the request and stage history."
+			},
+			{
+				"name": "readLiveReceipt",
+				"type": "Promise<{commit: string, receipt: LiveReceipt} | undefined>",
+				"description": "Returns the receipt and its revision from the local or fetched item branch, or undefined for a new request."
+			},
+			{
+				"name": "writeLiveReceipt",
+				"type": "Promise<string>",
+				"description": "Commits build.json while retaining the parent source tree and atomically moving the item branch."
+			},
+			{
+				"name": "startBuild",
+				"type": "MockReceipt | object",
+				"description": "Returns a write-free stage estimate for dry runs or the first durable offline receipt after inventory and design."
+			},
+			{
+				"name": "manageBuild",
+				"type": "MockReceipt",
+				"description": "Reads the latest receipt or advances its snapshots through cancellation, fixture review or the remaining stages."
+			},
+			{
+				"name": "saveReceipt",
+				"type": "void",
+				"description": "Publishes one immutable receipt snapshot atomically."
+			},
+			{
+				"name": "currentReceipt",
+				"type": "{receipt: MockReceipt, version: number}",
+				"description": "Reads the latest complete snapshot for the supplied mock tracker item."
+			},
+			{
+				"name": "mockStageAdapter",
+				"type": "BuildStageAdapter",
+				"description": "Produces the deterministic stage runner for the selected fixture, reporting fixture actor, zero spend, duration and result."
+			},
+			{
+				"name": "previewBuild",
+				"type": "Promise<object>",
+				"description": "Returns the request, ordered stages, estimated spend and inventory without creating an item or receipt."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "Invalid requests, live destinations in mock mode, unavailable adapters and conflicting receipt snapshots prevent the command from proceeding."
+			},
+			{
+				"name": "Storage or parse failure",
+				"type": "thrown",
+				"description": "An unknown fixture scenario, a file read or link failure, or an unreadable JSON snapshot interrupts execution."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "BuildCommand.register",
+				"inputs": [
+					{
+						"name": "BuildCommand.register.program",
+						"type": "Command",
+						"required": true,
+						"description": "Commander root that receives the build subcommands."
+					}
+				],
+				"outputs": [
+					{
+						"name": "BuildCommand.register",
+						"type": "void",
+						"description": "Mounts build subcommands on the supplied program. Each action prints JSON and a blocked receipt sets a failing exit code."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "BuildCommand.registerPlan",
+				"inputs": [
+					{
+						"name": "BuildCommand.registerPlan.program",
+						"type": "Command",
+						"required": true,
+						"description": "CLI program receiving the plan command."
+					}
+				],
+				"outputs": [
+					{
+						"name": "BuildCommand.registerPlan",
+						"type": "unknown",
+						"description": "Register the standalone planning command."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "BuildCommand.registerMode",
+				"inputs": [
+					{
+						"name": "BuildCommand.registerMode.command",
+						"type": "Command",
+						"required": true,
+						"description": "Commander group receiving each named target."
+					},
+					{
+						"name": "BuildCommand.registerMode.mode",
+						"type": "'design' | 'plan'",
+						"required": true,
+						"description": "Design or plan command family."
+					}
+				],
+				"outputs": [
+					{
+						"name": "BuildCommand.registerMode",
+						"type": "unknown",
+						"description": "Register each named target under the design or plan command."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "approvedBuildDesign",
+				"inputs": [
+					{
+						"name": "approvedBuildDesign.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Requested target category, component, page or feature."
+					},
+					{
+						"name": "approvedBuildDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Exact build target to resolve against the committed request or registry."
+					},
+					{
+						"name": "approvedBuildDesign.root",
+						"type": "string",
+						"required": false,
+						"default": "process.cwd()",
+						"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "approvedBuildDesign",
+						"type": "unknown",
+						"description": "Verified tracker decision and artboard pins, or undefined when no approved input exists."
+					}
+				],
+				"errors": [
+					{
+						"name": "Design approval resolution failed",
+						"type": "thrown",
+						"description": "Invalid tracker decision, missing Git object, or mismatch in approved canvas or artboard bytes."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildDataModules",
+				"inputs": [
+					{
+						"name": "buildDataModules.entries",
+						"type": "ContractEntry[]",
+						"required": true,
+						"description": "Registered active units at the pinned source revision."
+					},
+					{
+						"name": "buildDataModules.roots",
+						"type": "{ id: string; title: string }[]",
+						"required": true,
+						"description": "Components on this page whose dependencies populate the review table."
+					},
+					{
+						"name": "buildDataModules.bindings",
+						"type": "Record<string, DataBinding>",
+						"required": true,
+						"description": "Reviewed plain names and runtime data consumers from the committed page request."
+					},
+					{
+						"name": "buildDataModules.changes",
+						"type": "string[]",
+						"required": true,
+						"description": "Units explicitly proposed for implementation or adaptation in this request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildDataModules",
+						"type": "Page data module rows",
+						"description": "Plain name, responsibility, page callers and build, adapt or reuse status for each data dependency."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A reviewed data binding has an unknown module, a visual unit kind, or no known page consumer."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "routeBuildDesign",
+				"inputs": [
+					{
+						"name": "routeBuildDesign.receipt",
+						"type": "LiveReceipt",
+						"required": true,
+						"description": "Current Git-backed build inventory awaiting its design routing decision."
+					},
+					{
+						"name": "routeBuildDesign.commit",
+						"type": "string",
+						"required": true,
+						"description": "Expected current receipt commit for the compare-and-swap transition."
+					}
+				],
+				"outputs": [
+					{
+						"name": "routeBuildDesign",
+						"type": "unknown",
+						"description": "Persisted design child identity, launcher-selected CLI, model and effort."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Unresolved, ambiguous or mismatched tracker child, invalid launcher response, or conflicting receipt revision."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildInventory",
+				"inputs": [
+					{
+						"name": "buildInventory.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Whether the request concerns a page, component or feature."
+					},
+					{
+						"name": "buildInventory.name",
+						"type": "string",
+						"required": true,
+						"description": "Requested registered ID, component symbol, feature filename or display title."
+					},
+					{
+						"name": "buildInventory.root",
+						"type": "string",
+						"required": false,
+						"default": "process.cwd()",
+						"description": "Project directory from which Git resolves the revision. Defaults to the current directory."
+					},
+					{
+						"name": "buildInventory.revision",
+						"type": "string",
+						"required": false,
+						"default": "HEAD",
+						"description": "Committed Git snapshot that supplies both registry entries and design files."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildInventory",
+						"type": "Promise<BuildInventory>",
+						"description": "Returns the pinned revision, target, component contract paths and committed design canvases."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Unknown revisions, malformed registries and ambiguous names stop inventory."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "table",
+				"inputs": [
+					{
+						"name": "table.headers",
+						"type": "string[]",
+						"required": true,
+						"description": "Displayed column titles."
+					},
+					{
+						"name": "table.rows",
+						"type": "string[][]",
+						"required": true,
+						"description": "Ordered string cells for the table."
+					},
+					{
+						"name": "table.limits",
+						"type": "number[]",
+						"required": true,
+						"description": "Maximum widths in characters for each column."
+					}
+				],
+				"outputs": [
+					{
+						"name": "table",
+						"type": "unknown",
+						"description": "Render the supplied rows into a width-limited plain text table."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "formatBuildPlan",
+				"inputs": [
+					{
+						"name": "formatBuildPlan.plan",
+						"type": "Plan",
+						"required": true,
+						"description": "Resolved module graph, source evidence, stage estimates and proposed build scope."
+					},
+					{
+						"name": "formatBuildPlan.design",
+						"type": "Approved",
+						"required": false,
+						"default": "undefined",
+						"description": "Verified committed artboards and the decision that approved their source."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatBuildPlan",
+						"type": "unknown",
+						"description": "Readable build, unchanged reuse, shared component and cost tables with links to pictures."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildPlanDetails",
+				"inputs": [
+					{
+						"name": "buildPlanDetails.base",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Committed request revision containing the plan details and picture files."
+					},
+					{
+						"name": "buildPlanDetails.source",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Pinned implementation revision containing the caller sources."
+					},
+					{
+						"name": "buildPlanDetails.input",
+						"type": "string",
+						"required": false,
+						"default": "undefined",
+						"description": "Optional path of the committed feature request whose companion describes the review."
+					},
+					{
+						"name": "buildPlanDetails.root",
+						"type": "string",
+						"required": false,
+						"default": "process.cwd()",
+						"description": "Git checkout used to resolve the evidence revision and origin. Defaults to the current directory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildPlanDetails",
+						"type": "unknown",
+						"description": "Validated review bindings and their committed image location when a companion exists."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The source revision differs or a declared picture or caller cannot be resolved."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "validatePictures",
+				"inputs": [
+					{
+						"name": "validatePictures.details",
+						"type": "Awaited<ReturnType<typeof buildPlanDetails>>",
+						"required": true,
+						"description": "Reviewed artboard, page data bindings and verified image filenames for the target."
+					},
+					{
+						"name": "validatePictures.declared",
+						"type": "string[]",
+						"required": true,
+						"description": "Unit identifiers proposed for implementation by the committed page request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "validatePictures",
+						"type": "void",
+						"description": "Validation completes when every proposed visual change has a target-page crop."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A proposed visual change has no verified picture of the target artboard."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildPlanInput",
+				"inputs": [
+					{
+						"name": "buildPlanInput.tree",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Immutable build revision containing the requested feature specification."
+					},
+					{
+						"name": "buildPlanInput.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Requested target category, component, page or feature."
+					},
+					{
+						"name": "buildPlanInput.name",
+						"type": "string",
+						"required": true,
+						"description": "Exact build target to resolve against the committed request or registry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildPlanInput",
+						"type": "unknown",
+						"description": "Unique matching committed build specification with source and unit bindings, when present."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid or ambiguous committed build input."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "stagePlan",
+				"inputs": [
+					{
+						"name": "stagePlan.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Component, page or feature requested by the caller."
+					},
+					{
+						"name": "stagePlan.video",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Include a walkthrough after the tester even for a component or page."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stagePlan",
+						"type": "BuildStage[]",
+						"description": "Lists stages in execution order. A feature includes E2E and video, and other kinds include video when requested."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildRequest",
+				"inputs": [
+					{
+						"name": "buildRequest.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Component, page or feature requested by the caller."
+					},
+					{
+						"name": "buildRequest.name",
+						"type": "string",
+						"required": true,
+						"description": "Display name of the unit or feature being built."
+					},
+					{
+						"name": "buildRequest.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Goal or fixture tracker item, budget, design tier, video and execution mode."
+					},
+					{
+						"name": "buildRequest.item",
+						"type": "string",
+						"required": true,
+						"description": "Workspace-local mock tracker identifier used to find its receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildRequest",
+						"type": "BuildRequest",
+						"description": "Normalizes the request and applies a default budget of five dollars or twelve for a feature."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses empty names, a missing request and nonpositive or nonfinite budgets."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "assertOfflineEnvironment",
+				"inputs": [
+					{
+						"name": "assertOfflineEnvironment.env",
+						"type": "Record<string, string | undefined>",
+						"required": true,
+						"description": "Process environment checked for production mode or live service destinations."
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertOfflineEnvironment",
+						"type": "void",
+						"description": "Returns after confirming the fixture environment is isolated."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects production and configured tracker, Hub or evidence destinations."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildEstimate",
+				"inputs": [
+					{
+						"name": "buildEstimate.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Requested build category that selects the planning estimate."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildEstimate",
+						"type": "unknown",
+						"description": "Low and high full-build estimates in US dollars for the requested category."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerBuildCall",
+				"inputs": [
+					{
+						"name": "trackerBuildCall.args",
+						"type": "string[]",
+						"required": true,
+						"description": "An argument vector for an installed Tracker command."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBuildCall",
+						"type": "Promise<string>",
+						"description": "Returns stdout from the bounded Tracker process."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Nonzero exit is reported with the subcommand and exit code."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "resolveBuildItem",
+				"inputs": [
+					{
+						"name": "resolveBuildItem.kind",
+						"type": "string",
+						"required": true,
+						"description": "Whether the request concerns a page, component or feature."
+					},
+					{
+						"name": "resolveBuildItem.name",
+						"type": "string",
+						"required": true,
+						"description": "Requested registered ID, component symbol, feature filename or display title."
+					},
+					{
+						"name": "resolveBuildItem.from",
+						"type": "string",
+						"required": false,
+						"default": null,
+						"description": "Existing tracker item ID. If omitted, match an open build request or create one."
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveBuildItem",
+						"type": "Promise<Tracker item>",
+						"description": "Returns the matching item ID, title and notes after checking the selected project."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "An invalid identifier, ambiguous match, ignored request, different project or unreadable tracker response stops resolution."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkDesignPlan",
+				"inputs": [
+					{
+						"name": "checkDesignPlan.run",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "checkDesignPlan.plan",
+						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "checkDesignPlan.tableText",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkDesignPlan",
+						"type": "unknown",
+						"description": "Validated picture and table counts."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A final picture, table, decision or cost failed readback."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "formatDesignOnlyPlan",
+				"inputs": [
+					{
+						"name": "formatDesignOnlyPlan.plan",
+						"type": "ReturnType<typeof designResult>",
+						"required": true,
+						"description": "Plan generated from approved visual artifacts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatDesignOnlyPlan",
+						"type": "unknown",
+						"description": "Render picture links, model charges, visual design reuse and inferred behavior."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "inspectPlanBoard",
+				"inputs": [
+					{
+						"name": "inspectPlanBoard.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout containing the saved designs."
+					},
+					{
+						"name": "inspectPlanBoard.html",
+						"type": "string",
+						"required": true,
+						"description": "Committed artboard HTML to render locally."
+					},
+					{
+						"name": "inspectPlanBoard.run",
+						"type": "(page: Page) => Promise<T>",
+						"required": true,
+						"description": "Callback receiving the isolated browser page."
+					}
+				],
+				"outputs": [
+					{
+						"name": "inspectPlanBoard",
+						"type": "unknown",
+						"description": "Inspect a design in an isolated browser and close it on completion."
+					}
+				],
+				"errors": [
+					{
+						"name": "Browser inspection failed",
+						"type": "thrown",
+						"description": "Inspect a design in an isolated browser and close it on completion."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "planTarget",
+				"inputs": [
+					{
+						"name": "planTarget.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Named target type."
+					},
+					{
+						"name": "planTarget.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name or descriptive picture label."
+					},
+					{
+						"name": "planTarget.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Requested command options and spending limit."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planTarget",
+						"type": "unknown",
+						"description": "Validate command options and return the design-only plan or its formatted tables."
+					}
+				],
+				"errors": [
+					{
+						"name": "Plan options or generation failed",
+						"type": "thrown",
+						"description": "Validate command options and return the design-only plan or its formatted tables."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid design input or unavailable verified output."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designTarget",
+				"inputs": [
+					{
+						"name": "designTarget.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Named target type."
+					},
+					{
+						"name": "designTarget.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name or descriptive picture label."
+					},
+					{
+						"name": "designTarget.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Requested command options and spending limit."
+					}
+				],
+				"outputs": [
+					{
+						"name": "designTarget",
+						"type": "unknown",
+						"description": "Return an approved design and its saved manifest when available."
+					}
+				],
+				"errors": [
+					{
+						"name": "Design approval could not be verified",
+						"type": "thrown",
+						"description": "Return an approved design and its saved manifest when available."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "assertBox",
+				"inputs": [
+					{
+						"name": "assertBox.box",
+						"type": "Box",
+						"required": true,
+						"description": "Normalized bounds within the supplied picture."
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertBox",
+						"type": "unknown",
+						"description": "Validate the order of the four picture coordinates."
+					}
+				],
+				"errors": [
+					{
+						"name": "Invalid picture bounds",
+						"type": "thrown",
+						"description": "Validate the order of the four picture coordinates."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid design input or unavailable verified output."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "savePicture",
+				"inputs": [
+					{
+						"name": "savePicture.dir",
+						"type": "string",
+						"required": true,
+						"description": "Run directory for picture storage."
+					},
+					{
+						"name": "savePicture.file",
+						"type": "string",
+						"required": true,
+						"description": "Destination picture name."
+					},
+					{
+						"name": "savePicture.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name or descriptive picture label."
+					},
+					{
+						"name": "savePicture.bytes",
+						"type": "Buffer",
+						"required": true,
+						"description": "Original encoded PNG."
+					}
+				],
+				"outputs": [
+					{
+						"name": "savePicture",
+						"type": "unknown",
+						"description": "Store original PNG bytes with dimensions and SHA-256."
+					}
+				],
+				"errors": [
+					{
+						"name": "Picture write failed",
+						"type": "thrown",
+						"description": "Store original PNG bytes with dimensions and SHA-256."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designCrop",
+				"inputs": [
+					{
+						"name": "designCrop.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page for design rendering."
+					},
+					{
+						"name": "designCrop.parent",
+						"type": "DesignPicture",
+						"required": true,
+						"description": "Original design or section picture."
+					},
+					{
+						"name": "designCrop.request",
+						"type": "{ box: Box; name: string; file: string }",
+						"required": true,
+						"description": "Crop bounds, plain name and destination filename."
+					},
+					{
+						"name": "designCrop.run",
+						"type": "string",
+						"required": true,
+						"description": "Run directory for artifacts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "designCrop",
+						"type": "unknown",
+						"description": "Crop the parent picture and record its position on the primary artboard."
+					}
+				],
+				"errors": [
+					{
+						"name": "Crop rendering failed",
+						"type": "thrown",
+						"description": "Crop the parent picture and record its position on the primary artboard."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "modelPictures",
+				"inputs": [
+					{
+						"name": "modelPictures.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page for design rendering."
+					},
+					{
+						"name": "modelPictures.pictures",
+						"type": "DesignPicture[]",
+						"required": true,
+						"description": "Ordered design pictures for this model step."
+					},
+					{
+						"name": "modelPictures.run",
+						"type": "string",
+						"required": true,
+						"description": "Run directory for artifacts."
+					},
+					{
+						"name": "modelPictures.prefix",
+						"type": "string",
+						"required": true,
+						"description": "Filename prefix for model attachments."
+					}
+				],
+				"outputs": [
+					{
+						"name": "modelPictures",
+						"type": "unknown",
+						"description": "Save size-bounded JPEGs for the model and retain their names and bytes."
+					}
+				],
+				"errors": [
+					{
+						"name": "Model attachment rendering failed",
+						"type": "thrown",
+						"description": "Save size-bounded JPEGs for the model and retain their names and bytes."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "stageSession",
+				"inputs": [
+					{
+						"name": "stageSession.input",
+						"type": "ProposalInput",
+						"required": true,
+						"description": "Target name, isolated model directory and spending limit."
+					},
+					{
+						"name": "stageSession.run",
+						"type": "string",
+						"required": true,
+						"description": "Run directory for artifacts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stageSession",
+						"type": "unknown",
+						"description": "Initialize an empty sequence of model call receipts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "proposeDesignPlan",
+				"inputs": [
+					{
+						"name": "proposeDesignPlan.session",
+						"type": "Session",
+						"required": true,
+						"description": "Current planning session with its measured attempts."
+					},
+					{
+						"name": "proposeDesignPlan.step",
+						"type": "Step<T>",
+						"required": true,
+						"description": "Structured task, prompt and pictures for this model call."
+					},
+					{
+						"name": "proposeDesignPlan.score",
+						"type": "(result: z.output<T>) => void",
+						"required": true,
+						"description": "Validate the parsed result before allowing the next step."
+					}
+				],
+				"outputs": [
+					{
+						"name": "proposeDesignPlan",
+						"type": "unknown",
+						"description": "Record measured model attempts and their exact inputs and validate each structured result."
+					}
+				],
+				"errors": [
+					{
+						"name": "Provider or structured validation failure",
+						"type": "thrown",
+						"description": "Record measured model attempts and their exact inputs and validate each structured result."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid design input or unavailable verified output."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runDesignStages",
+				"inputs": [
+					{
+						"name": "runDesignStages.input",
+						"type": "ProposalInput",
+						"required": true,
+						"description": "Target name, isolated model directory and spending limit."
+					},
+					{
+						"name": "runDesignStages.page",
+						"type": "Page",
+						"required": true,
+						"description": "Isolated browser page for design rendering."
+					},
+					{
+						"name": "runDesignStages.run",
+						"type": "string",
+						"required": true,
+						"description": "Run directory for artifacts."
+					},
+					{
+						"name": "runDesignStages.designs",
+						"type": "{ boards: DesignPicture[]; library: DesignPicture[] }",
+						"required": true,
+						"description": "Rendered page artboards and design-library pictures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runDesignStages",
+						"type": "unknown",
+						"description": "Infer behavior, page sections and shared components sequentially from design pictures."
+					}
+				],
+				"errors": [
+					{
+						"name": "Design step failed validation",
+						"type": "thrown",
+						"description": "Infer behavior, page sections and shared components sequentially from design pictures."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "generateDesignPlan",
+				"inputs": [
+					{
+						"name": "generateDesignPlan.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name or descriptive picture label."
+					},
+					{
+						"name": "generateDesignPlan.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout containing the saved designs."
+					},
+					{
+						"name": "generateDesignPlan.budget",
+						"type": "number",
+						"required": true,
+						"description": "Maximum model spend in US dollars."
+					},
+					{
+						"name": "generateDesignPlan.kind",
+						"type": "BuildKind",
+						"required": false,
+						"default": "page",
+						"description": "Named target type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "generateDesignPlan",
+						"type": "unknown",
+						"description": "Resolve an approved design by name and persist pictures, step receipts and plan."
+					}
+				],
+				"errors": [
+					{
+						"name": "Design plan could not be generated",
+						"type": "thrown",
+						"description": "Resolve an approved design by name and persist pictures, step receipts and plan."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designResult",
+				"inputs": [
+					{
+						"name": "designResult.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "designResult.design",
+						"type": "Design",
+						"required": true
+					},
+					{
+						"name": "designResult.stages",
+						"type": "Awaited<ReturnType<typeof runDesignStages>>",
+						"required": true
+					},
+					{
+						"name": "designResult.imageFolder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "designResult",
+						"type": "unknown",
+						"description": "Design plan with step measurements and crop references."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "startLiveBuild",
+				"inputs": [
+					{
+						"name": "startLiveBuild.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Whether the request concerns a page, component or feature."
+					},
+					{
+						"name": "startLiveBuild.name",
+						"type": "string",
+						"required": true,
+						"description": "Requested registered ID, component symbol, feature filename or display title."
+					},
+					{
+						"name": "startLiveBuild.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+					}
+				],
+				"outputs": [
+					{
+						"name": "startLiveBuild",
+						"type": "Promise<LiveReceipt>",
+						"description": "Creates a Git receipt, claims the existing unit paths and records inventory on the item."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A conflicting receipt, invalid request, registry or tracker failure prevents further work."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "manageLiveBuild",
+				"inputs": [
+					{
+						"name": "manageLiveBuild.action",
+						"type": "string",
+						"required": true,
+						"description": "Read status, resume an interrupted inventory or cancel the build."
+					},
+					{
+						"name": "manageLiveBuild.item",
+						"type": "string",
+						"required": true,
+						"description": "Full tracker item ID used to identify the portable build branch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "manageLiveBuild",
+						"type": "Promise<LiveReceipt>",
+						"description": "Reads, cancels or resumes the build from its item branch."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Missing receipts, concurrent changes or an unavailable design runner are reported."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildBranch",
+				"inputs": [
+					{
+						"name": "buildBranch.item",
+						"type": "string",
+						"required": true,
+						"description": "Full tracker item ID used to identify the portable build branch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildBranch",
+						"type": "string",
+						"description": "Returns build/<item>, the branch storing the request and stage history."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses identifiers containing path separators or unsupported characters."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readLiveReceipt",
+				"inputs": [
+					{
+						"name": "readLiveReceipt.item",
+						"type": "string",
+						"required": true,
+						"description": "Full tracker item ID used to identify the portable build branch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readLiveReceipt",
+						"type": "Promise<{commit: string, receipt: LiveReceipt} | undefined>",
+						"description": "Returns the receipt and its revision from the local or fetched item branch, or undefined for a new request."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A branch without a valid matching receipt cannot be resumed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "writeLiveReceipt",
+				"inputs": [
+					{
+						"name": "writeLiveReceipt.receipt",
+						"type": "LiveReceipt",
+						"required": true,
+						"description": "Build request, inventory and stage state to commit as build.json."
+					},
+					{
+						"name": "writeLiveReceipt.previous",
+						"type": "string",
+						"required": false,
+						"default": null,
+						"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeLiveReceipt",
+						"type": "Promise<string>",
+						"description": "Commits build.json while retaining the parent source tree and atomically moving the item branch."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses occupied build.json files, concurrent branch updates and checked-out receipt branches."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "startBuild",
+				"inputs": [
+					{
+						"name": "startBuild.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Component, page or feature requested by the caller."
+					},
+					{
+						"name": "startBuild.name",
+						"type": "string",
+						"required": true,
+						"description": "Display name of the unit or feature being built."
+					},
+					{
+						"name": "startBuild.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Goal or fixture tracker item, budget, design tier, video and execution mode."
+					}
+				],
+				"outputs": [
+					{
+						"name": "startBuild",
+						"type": "MockReceipt | object",
+						"description": "Returns a write-free stage estimate for dry runs or the first durable offline receipt after inventory and design."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects unavailable live adapters, invalid requests, receipt collisions and storage failures."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "manageBuild",
+				"inputs": [
+					{
+						"name": "manageBuild.action",
+						"type": "string",
+						"required": true,
+						"description": "Read status, advance eligible stages or cancel the local build."
+					},
+					{
+						"name": "manageBuild.item",
+						"type": "string",
+						"required": true,
+						"description": "Workspace-local mock tracker identifier used to find its receipt."
+					},
+					{
+						"name": "manageBuild.mock",
+						"type": "boolean",
+						"required": false,
+						"default": null,
+						"description": "Select the offline fixture adapters for this invocation."
+					},
+					{
+						"name": "manageBuild.approval",
+						"type": "string",
+						"required": false,
+						"default": null,
+						"description": "Fixture item identifier whose pending mock review is being accepted."
+					}
+				],
+				"outputs": [
+					{
+						"name": "manageBuild",
+						"type": "MockReceipt",
+						"description": "Reads the latest receipt or advances its snapshots through cancellation, fixture review or the remaining stages."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses unknown items, invalid mock environments and concurrent publication conflicts."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "saveReceipt",
+				"inputs": [
+					{
+						"name": "saveReceipt.receipt",
+						"type": "MockReceipt",
+						"required": true,
+						"description": "Snapshot containing the request, status and ordered observations."
+					},
+					{
+						"name": "saveReceipt.version",
+						"type": "number",
+						"required": true,
+						"description": "Next consecutive snapshot number, published only if absent."
+					}
+				],
+				"outputs": [
+					{
+						"name": "saveReceipt",
+						"type": "void",
+						"description": "Publishes one immutable receipt snapshot atomically."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses invalid identifiers or occupied versions and propagates filesystem failures."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "currentReceipt",
+				"inputs": [
+					{
+						"name": "currentReceipt.item",
+						"type": "string",
+						"required": true,
+						"description": "Workspace-local mock tracker identifier used to find its receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "currentReceipt",
+						"type": "{receipt: MockReceipt, version: number}",
+						"description": "Reads the latest complete snapshot for the supplied mock tracker item."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Refuses invalid identifiers, missing or inconsistent receipts and propagates read and JSON failures."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "mockStageAdapter",
+				"inputs": [
+					{
+						"name": "mockStageAdapter.scenario",
+						"type": "string",
+						"required": true,
+						"description": "Named success, escalation or failure response sequence for the offline adapters."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockStageAdapter",
+						"type": "BuildStageAdapter",
+						"description": "Produces the deterministic stage runner for the selected fixture, reporting fixture actor, zero spend, duration and result."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects an unknown fixture scenario."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pageComposition",
+				"inputs": [
+					{
+						"name": "pageComposition.target",
+						"type": "string",
+						"required": true,
+						"description": "Registered or proposed root of the component traversal."
+					},
+					{
+						"name": "pageComposition.entries",
+						"type": "ContractEntry[]",
+						"required": true,
+						"description": "Active unit contracts and their recorded dependency edges at the source revision."
+					},
+					{
+						"name": "pageComposition.bindings",
+						"type": "Bindings",
+						"required": true,
+						"description": "Reviewed section and control patterns, caller relationships and pictures from the request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageComposition",
+						"type": "unknown",
+						"description": "Reachable component identities, caller sets, proposed ownership and inherited usage pictures."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A referenced component has neither a registered contract nor a proposed change."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "savePageDesign",
+				"inputs": [
+					{
+						"name": "savePageDesign.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout containing the saved designs."
+					},
+					{
+						"name": "savePageDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name or descriptive picture label."
+					},
+					{
+						"name": "savePageDesign.design",
+						"type": "Approved",
+						"required": true,
+						"description": "Independently approved design decision and immutable artboard pins."
+					},
+					{
+						"name": "savePageDesign.kind",
+						"type": "BuildKind",
+						"required": false,
+						"default": "page",
+						"description": "Named target type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "savePageDesign",
+						"type": "unknown",
+						"description": "Save the approved immutable artboards and library sheets under the exact target name."
+					}
+				],
+				"errors": [
+					{
+						"name": "Approved artboard or manifest could not be saved",
+						"type": "thrown",
+						"description": "Save the approved immutable artboards and library sheets under the exact target name."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid design input or unavailable verified output."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readPageDesign",
+				"inputs": [
+					{
+						"name": "readPageDesign.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout containing the saved designs."
+					},
+					{
+						"name": "readPageDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Target name or descriptive picture label."
+					},
+					{
+						"name": "readPageDesign.kind",
+						"type": "BuildKind",
+						"required": false,
+						"default": "page",
+						"description": "Named target type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPageDesign",
+						"type": "unknown",
+						"description": "Verify the named design manifest and pinned picture sources."
+					}
+				],
+				"errors": [
+					{
+						"name": "Approved design missing or invalid",
+						"type": "thrown",
+						"description": "Verify the named design manifest and pinned picture sources."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid design input or unavailable verified output."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "planBuild",
+				"inputs": [
+					{
+						"name": "planBuild.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Requested target category, component, page or feature."
+					},
+					{
+						"name": "planBuild.name",
+						"type": "string",
+						"required": true,
+						"description": "Exact build target to resolve against the committed request or registry."
+					},
+					{
+						"name": "planBuild.root",
+						"type": "string",
+						"required": false,
+						"default": "process.cwd()",
+						"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planBuild",
+						"type": "unknown",
+						"description": "Text mapping requested units, direct dependencies, placement, caller edges, contracts, tester and implementation role."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Invalid registry, missing source revision or target, or an unresolved recorded dependency."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "renderPlan",
+				"inputs": [
+					{
+						"name": "renderPlan.plan",
+						"type": "PlanScope",
+						"required": true,
+						"description": "Resolved target, scope, source entries, visual bindings and data modules."
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderPlan",
+						"type": "unknown",
+						"description": "Visual tables, non-visual modules, build estimates and source identities."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "activeEntries",
+				"inputs": [
+					{
+						"name": "activeEntries.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout containing the registry."
+					},
+					{
+						"name": "activeEntries.source",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Git tree from which to read the registry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "activeEntries",
+						"type": "unknown",
+						"description": "Active unit contracts loaded from the selected tree."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "previewBuild",
+				"inputs": [
+					{
+						"name": "previewBuild.kind",
+						"type": "BuildKind",
+						"required": true,
+						"description": "Whether the request concerns a page, component or feature."
+					},
+					{
+						"name": "previewBuild.name",
+						"type": "string",
+						"required": true,
+						"description": "Requested registered ID, component symbol, feature filename or display title."
+					},
+					{
+						"name": "previewBuild.options",
+						"type": "BuildOptions",
+						"required": true,
+						"description": "Goal, tracker item, budget, requested video and optional design tier supplied by the CLI."
+					}
+				],
+				"outputs": [
+					{
+						"name": "previewBuild",
+						"type": "Promise<object>",
+						"description": "Returns the request, ordered stages, estimated spend and inventory without creating an item or receipt."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The inventory reports invalid revisions, malformed registries or ambiguous names."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "visibleBuildPictures",
+				"inputs": [
+					{
+						"name": "visibleBuildPictures.base",
+						"type": "CommitTreeAdapter",
+						"required": true,
+						"description": "Committed build tree containing the request, image manifest and crops."
+					},
+					{
+						"name": "visibleBuildPictures.input",
+						"type": "string",
+						"required": true,
+						"description": "Path to the committed feature request naming the review artboard."
+					},
+					{
+						"name": "visibleBuildPictures.review",
+						"type": "{ folder: string; designRevision: string; artboard?: string }",
+						"required": true,
+						"description": "Evidence folder, target artboard and immutable design revision declared in the plan."
+					},
+					{
+						"name": "visibleBuildPictures.root",
+						"type": "string",
+						"required": true,
+						"description": "Git checkout containing the review revision and target design."
+					}
+				],
+				"outputs": [
+					{
+						"name": "visibleBuildPictures",
+						"type": "Promise<Set<string>>",
+						"description": "Filenames of verified crops from the selected artboard, or an empty set when none is selected."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects a mismatched artboard, design revision, image hash or evidence filename."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-module-task-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.commit-tree",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-bounded-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-build-design-input-read-approved-build-design",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-build-design-input-resolve-tracker-build-design-decision",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-contracts-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-map-contracts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.case",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.unit-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.units-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.unit-registry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-design-canvas-service-load-chromium",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/BuildCommand.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/BuildCommand.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,5 +1,6 @@
 /* @harness-uid u_36mynxyj2j */
 @import url('$reports/lib/styles/app-tokens.css');
+@import url('$reports/lib/styles/app-theme-light.css');
 /* Desktop, iOS and Hub use the shared app choices; their older names are forwarded there. */
 :root {
 	font-family: var(--hx-font-family-body);

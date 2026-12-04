@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { VaultBrokerClientAdapter } from '../../adapters/accounts-access/VaultBrokerClientAdapter';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { runCredentialRequest } from '../../workflows/accounts-access/runCredentialRequest';
+import { loadPrivateBrowserDriver } from '../../workflows/accounts-access/serve-credential-broker/loadPrivateBrowserDriver';
 import { serveCredentialBroker } from '../../workflows/accounts-access/serveCredentialBroker';
 import type { CredentialCommandOptions as Options } from './CredentialCommand.types';
 import { CredentialRecipeCommand } from './CredentialRecipeCommand';
@@ -34,7 +35,7 @@ export class CredentialCommand {
 	register(program: Command): void {
 		const credential = program
 			.command('credential')
-			.description('Request, attach and finish Credential Vault logins; check site recipes.')
+			.description('Manage Credential Vault requests.')
 			.option('--socket <path>', 'Broker Unix socket; defaults to HARNESS_VAULT_SOCKET.');
 		this.credential = credential;
 		credential
@@ -43,6 +44,8 @@ export class CredentialCommand {
 			.requiredOption('--state <dir>', 'Private state directory for the audit journal.')
 			.requiredOption('--trust <file>', 'Enrolled phone devices JSON.')
 			.requiredOption('--origin <url>', 'Approval origin the phones sign for.')
+			.option('--private-browser-driver <file>', 'Absolute path to the reviewed browser driver.')
+			.option('--private-browser-agent-uid <uid>', 'Kernel UID of the dedicated browser agent.')
 			.action(async (options: Options) => this.serve(options));
 		this.registerRequest(credential);
 		for (const [name, description] of Object.entries(calls)) {
@@ -93,17 +96,28 @@ export class CredentialCommand {
 	}
 
 	private async serve(options: Options): Promise<void> {
-		const served = await serveCredentialBroker({
-			socket: this.socket(),
-			state: resolve(options.state ?? ''),
-			trust: resolve(options.trust ?? ''),
-			origin: options.origin ?? '',
-			onTeardown: print
-		});
-		print({ listening: served.socket });
-		await new Promise<void>((done) =>
-			process.once('SIGTERM', () => void served.close().then(done))
+		const socket = this.socket();
+		const browser = await loadPrivateBrowserDriver(
+			options.privateBrowserDriver,
+			options.privateBrowserAgentUid,
+			socket
 		);
+		try {
+			const served = await serveCredentialBroker({
+				socket,
+				state: resolve(options.state ?? ''),
+				trust: resolve(options.trust ?? ''),
+				origin: options.origin ?? '',
+				privateBrowserExecutor: browser?.executor,
+				onTeardown: print
+			});
+			const stopped = new Promise<void>((done) => process.once('SIGTERM', done));
+			print({ listening: served.socket, viewerPort: served.viewerPort });
+			await stopped;
+			await served.close();
+		} finally {
+			browser?.release();
+		}
 	}
 
 	private call(name: string, id: string, options: Options): Promise<unknown> {

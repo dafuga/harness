@@ -26,6 +26,7 @@ export function recordedTrackerFetch(tracker: RecordedTracker): typeof fetch {
 export const expectedComputerOrder = [
 	'daniel-primary-mbp',
 	'alpha-runner',
+	'dcnuc3',
 	'harbor-mbp-2',
 	'studio-mac',
 	'travel-mac',
@@ -42,15 +43,23 @@ export function seedComputerWork(tracker: RecordedTracker) {
 		{
 			node: 'harbor-mbp-2',
 			status: 'overloaded',
-			reasons: ['memory pressure is critical'],
+			reasons: ['5-min load 18 > 15 (1.5x 10 cores)', 'memory pressure is critical'],
 			remote_runs: 2,
 			remote_run_refs: running.map(({ node, id }) => ({ node, id })),
 			cores: 10,
-			load: [3.5, 3, 2],
-			ram: { available_mb: 12288, total_mb: 65536 },
+			load: [3.5, 18, 2],
+			ram: { available_mb: 12288, total_mb: 65536, pressure: 'critical' },
+			agents: { claude: 1, codex: 1, test_runners: 3, browsers: 0 },
 			disks: [{ mount: '/', free_gb: 45.5 }]
 		},
 		{ node: 'alpha-runner', status: 'ok' },
+		{
+			node: 'dcnuc3',
+			status: 'ok',
+			cores: 8,
+			load: [1.25, 1, 1],
+			agents: { claude: 0, codex: 1, test_runners: 1, browsers: 0 }
+		},
 		{ node: 'daniel-primary-mbp', status: 'ok' }
 	);
 	return running.map((run) => tracker.items.find((item) => item.id === run.item_id)!.title);

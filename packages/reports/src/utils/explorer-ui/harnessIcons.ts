@@ -80,6 +80,9 @@ export const harnessIcons = {
 		'M6 7a2 2 0 1 0 0-4a2 2 0 0 0 0 4zM6 21a2 2 0 1 0 0-4a2 2 0 0 0 0 4z' +
 		'M18 10a2 2 0 1 0 0-4a2 2 0 0 0 0 4zM6 7v10M18 10c0 4.5-12 2.5-12 7',
 	commit: 'M12 15.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7zM12 2.5v6M12 15.5v6',
+	// Outgoing channels.
+	mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+	message: 'M4 4h16v12H9l-5 4V4zM8 9h8M8 12h5',
 	// Controls.
 	'arrow-right': 'M4 12h16M14 6l6 6-6 6',
 	'arrow-left': 'M20 12H4M10 6l-6 6 6 6',
@@ -87,6 +90,7 @@ export const harnessIcons = {
 	'chevron-down': 'M5 9l7 7 7-7',
 	search: 'M10.5 17a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21',
 	close: 'M5 5l14 14M19 5L5 19',
+	check: 'M5 12.5l4.5 4.5L19 7.5',
 	external: 'M14 4h6v6M20 4l-9 9M18 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5.5',
 	expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
 	help: `${ring}M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 16.6v.1`,

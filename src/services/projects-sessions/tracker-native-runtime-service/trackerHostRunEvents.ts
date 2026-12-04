@@ -6,6 +6,9 @@ import type {
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerHostSession } from './trackerHostLaunch.types';
 import { trackerHostStartupEvent, trackerItemStatus } from './trackerHostLaunchPort';
+import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { contextCloseKey } from './trackerContextHandoff';
+import { isContextCheckpoint } from './trackerWatchdogContext';
 
 export function recordedHostEvent(
 	run: TrackerRunReceipt,
@@ -13,11 +16,13 @@ export function recordedHostEvent(
 		key,
 		sessions,
 		items,
+		store,
 		legacySession
 	}: {
 		key: string;
 		sessions: readonly TrackerHostSession[];
 		items: TrackerItemReadRepository;
+		store: TrackerPersistenceService;
 		legacySession: (run: TrackerRunReceipt) => TrackerHostSession | undefined;
 	}
 ): TrackerDispatchEvent | undefined {
@@ -38,8 +43,26 @@ export function recordedHostEvent(
 		session: session.state,
 		activityAt: session.activityAt,
 		exitCode: session.exitCode,
-		diagnostic: session.diagnostic
+		diagnostic: session.diagnostic,
+		contextHandoff: confirmedContextHandoff(run, session, store, items)
 	};
+}
+
+function confirmedContextHandoff(
+	run: TrackerRunReceipt,
+	session: TrackerHostSession,
+	store: TrackerPersistenceService,
+	items: TrackerItemReadRepository
+) {
+	if (session.state === 'live') return false;
+	if (store.getMeta(contextCloseKey(session.id)) === String(run.id)) return true;
+	if (run.cli !== 'gemini' || session.exitCode !== 0) return false;
+	const since = run.resumed_at ?? run.started_at ?? run.queued_at;
+	const item = items.getStored(run.item_id);
+	return item.notes_log.some(
+		({ at, text, node }) =>
+			node === store.node && Date.parse(at) >= since && isContextCheckpoint(text)
+	);
 }
 
 function missingSessionEvent(

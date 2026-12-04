@@ -55,6 +55,7 @@ export async function readHomeSnapshot(
 	return overview
 		? {
 				overview,
+				incomplete: true,
 				agents: [],
 				plans: [],
 				scheduled: [],

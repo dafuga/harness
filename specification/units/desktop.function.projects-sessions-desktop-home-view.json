@@ -8,8 +8,11 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["packages/desktop/src/utils/projects-sessions/desktopHomeView.ts"],
-		"symbols": ["desktopHomeView"]
+		"source": [
+			"packages/desktop/src/utils/projects-sessions/desktopHomeView.ts",
+			"packages/desktop/src/utils/projects-sessions/desktopHomeView.types.ts"
+		],
+		"symbols": ["desktopHomeView", "DesktopHomeReading"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -37,6 +40,13 @@
 				"type": "number",
 				"required": true,
 				"description": "Current Unix time in milliseconds, used to classify scheduled and past-due work."
+			},
+			{
+				"name": "desktopHomeView.surface",
+				"type": "string",
+				"required": false,
+				"default": "mac",
+				"description": "Which app reads the Home, mac by default; it chooses the wording of the board notice while the computer has not answered."
 			}
 		],
 		"outputs": [
@@ -75,6 +85,13 @@
 						"type": "number",
 						"required": true,
 						"description": "Current Unix time in milliseconds, used to classify scheduled and past-due work."
+					},
+					{
+						"name": "desktopHomeView.surface",
+						"type": "string",
+						"required": false,
+						"default": "mac",
+						"description": "Which app reads the Home, mac by default; it chooses the wording of the board notice while the computer has not answered."
 					}
 				],
 				"outputs": [

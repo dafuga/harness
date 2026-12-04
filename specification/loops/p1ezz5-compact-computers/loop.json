@@ -1,0 +1,57 @@
+{
+	"name": "p1ezz5-compact-computers",
+	"goal": "Verify compact, equal-height CPU/RAM computer cards on Hub, Mac and iPhone with inline status and runs, readable bars and the enrolled NUC.",
+	"createdAt": "2026-11-29T16:33:09.032Z",
+	"updatedAt": "2026-11-29T17:55:09.641Z",
+	"template": "visual-change",
+	"templateLineage": ["feature", "visual-change"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:33:23.437Z",
+			"evidence": "Daniel’s 16:31 UTC Tracker instruction defines the compact layout across three surfaces and web-first release; use recorded fleet and installed app proof."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:39:17.500Z",
+			"evidence": "Shared strip places machine, status and active run or worker count on one line. It stacks bars below paired labels and readings and keeps pressure and worker details in the existing dialog."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:39:19.291Z",
+			"evidence": "Strengthened the recorded fleet browser matrix with consistent heights, inline status and runs, two bars, no summary reasons, worker detail and NUC membership. The focused projector unit tests also cover workers with zero runs."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-11-29T16:52:17.708Z",
+			"evidence": "25 focused Hub unit cases passed. Hub and Desktop typecheck each had zero errors; changed-source lint and formatting passed. The same two stale Tracker manifests are reported on the baseline and candidate. The built Hub browser fixture passed 10 cases and the final layout passed 10 more."
+		},
+		{
+			"id": "browser-proof",
+			"title": "Exercise the affected UI path, require no unexpected browser errors, and capture fresh evidence with error diagnostics.",
+			"status": "pending"
+		},
+		{
+			"id": "session-counts",
+			"title": "Show only running Tracker sessions per computer, including 0 sessions when the NUC runs only background workers.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "browser-proof"
+		}
+	]
+}

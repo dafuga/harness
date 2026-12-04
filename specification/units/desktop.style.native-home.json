@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.style.native-home",
+	"uid": "u_nh7cssq2wd",
+	"kind": "style",
+	"title": "native-home",
+	"responsibility": "Owns the native-home stylesheet.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/src/lib/styles/native-home.css"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/styles/native-home.css",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/styles/native-home.css"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

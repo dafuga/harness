@@ -1,0 +1,83 @@
+{
+  "referenceHash": "fedc339f99537c6138004213a26441e6e701271f5b7d396a012243026f9c5630",
+  "generatedHash": "87cb217e1ecdb28f0708fac00a473b3236ee9a5fb4bbd29c1e6eb80b66544b5a",
+  "parts": [
+    {
+      "reference": "Lists index page",
+      "generated": "HubListsPage",
+      "reason": "The complete overview with a card grid."
+    },
+    {
+      "reference": "Lists summary",
+      "generated": "Summary line",
+      "reason": "Summarizes totals in the action row. The New list control is not a separate generated part."
+    },
+    {
+      "reference": "List grid",
+      "generated": "List cards grid",
+      "reason": "The main grid arranges the cards in reading order."
+    },
+    {
+      "reference": "Progress bar",
+      "generated": "List progress bar",
+      "reason": "Encodes the fraction of completed list items on each card."
+    },
+    {
+      "reference": "Status chip",
+      "generated": "List status badge",
+      "reason": "Shows due date, urgency or completion within the card."
+    }
+  ],
+  "needs": [
+    {
+      "reference": "Lists and their scope",
+      "generated": "List",
+      "reason": "Supplies the named checklists."
+    },
+    {
+      "reference": "Lists and their scope",
+      "generated": "List scope (Work / Personal)",
+      "reason": "Defines the card area."
+    },
+    {
+      "reference": "Lists and their scope",
+      "generated": "Scope filter selection",
+      "reason": "Selects which area to show."
+    },
+    {
+      "reference": "Overview totals",
+      "generated": "Scope filter selection",
+      "reason": "Defines the count of lists in the displayed scope."
+    },
+    {
+      "reference": "Home visibility",
+      "generated": "Home link (On Home)",
+      "reason": "Stores whether a list is displayed on Home."
+    },
+    {
+      "reference": "Overview totals",
+      "generated": "Home link (On Home)",
+      "reason": "Counts lists displayed on Home."
+    },
+    {
+      "reference": "Overview totals",
+      "generated": "Items left total",
+      "reason": "Aggregates outstanding items in the active scope."
+    },
+    {
+      "reference": "Per-list progress",
+      "generated": "List progress (done count and total)",
+      "reason": "Supplies the meter numerator and denominator."
+    },
+    {
+      "reference": "Due dates and urgency",
+      "generated": "List deadline or status badge",
+      "reason": "Records a date or urgency state."
+    },
+    {
+      "reference": "Recent list activity",
+      "generated": "Latest activity note",
+      "reason": "Describes changes, actors and timing."
+    }
+  ]
+}

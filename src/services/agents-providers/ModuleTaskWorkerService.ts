@@ -14,8 +14,7 @@ import {
 } from './module-task-worker-service/taskWorkspace';
 import type {
 	ModuleTask,
-	TaskRunner,
-	TaskSelection
+	TaskRunner
 } from '../../repositories/agents-providers/ModuleTaskRepository.types';
 import type { TaskRunInput } from '../../repositories/agents-providers/ModuleTaskRepository.types';
 import { trackerHandoff } from '../../adapters/agents-providers/module-task-runner-adapter/trackerHandoff';
@@ -24,7 +23,14 @@ import { ModuleTaskService } from './ModuleTaskService';
 import { finishTask } from './module-task-worker-service/taskClaim';
 import { preflightClaim } from './module-task-worker-service/preflightClaim';
 import { taskCheckLoop } from './module-task-worker-service/taskCheckLoop';
-import { recordCooldown } from './module-task-worker-service/providerCooldown';
+import { QuotaFallback } from './module-task-worker-service/QuotaFallback';
+import type {
+	CheckedTask,
+	ModuleTaskWorkerOptions,
+	ProviderRejection,
+	TaskDispatch
+} from './module-task-worker-service/taskDispatch.types';
+import { TrackerProviderPreferenceAdapter } from '../../adapters/agents-providers/TrackerProviderPreferenceAdapter';
 /** Foreground workers claim atomically in a shared Git repository and preserve isolated review work. */
 export class ModuleTaskWorkerService {
 	private readonly repository: ModuleTaskRepository;
@@ -32,7 +38,7 @@ export class ModuleTaskWorkerService {
 		private readonly root = process.cwd(),
 		private readonly runner: TaskRunner = new ModuleTaskRunnerAdapter(),
 		private readonly tracker?: string,
-		private readonly allowTaskChecks?: boolean
+		private readonly options: ModuleTaskWorkerOptions = {}
 	) {
 		this.repository = new ModuleTaskRepository(root);
 	}
@@ -43,18 +49,23 @@ export class ModuleTaskWorkerService {
 	) {
 		if (!/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(worker))
 			throw new ExpectedCliError('Worker must be a lowercase dotted or dashed identifier.');
+		const preference = this.options.preference ?? new TrackerProviderPreferenceAdapter();
+		const claudeOnlyUntil = await preference.claudeOnlyUntil();
 		const { claim, blocked } = await preflightClaim(this.root, this.repository, worker, {
 			modules,
-			allowTaskChecks: this.allowTaskChecks
+			allowTaskChecks: this.options.allowTaskChecks,
+			claudeOnly: claudeOnlyUntil !== undefined
 		});
 		if (!claim?.value)
 			return blocked.length
 				? { status: 'blocked' as const, problems: blocked }
 				: { status: 'idle' as const };
-		return this.execute(claim.value, claim.commit!, signal);
+		const quota = new QuotaFallback(this.root, preference, claudeOnlyUntil);
+		return this.execute(claim.value, claim.commit!, { signal, quota });
 	}
-	private async execute(task: ModuleTask, commit: string, signal: AbortSignal) {
-		const { selection, prompt } = new ModuleTaskService(this.root).prepare(task, commit);
+	private async execute(task: ModuleTask, commit: string, { signal, quota }: TaskDispatch) {
+		const service = new ModuleTaskService(this.root);
+		const { selection, prompt } = service.prepare(task, commit, quota.claudeOnly);
 		const result = await taskWorkspace(this.root, task, selection);
 		const { sourceCommit, worktree } = result;
 		try {
@@ -69,7 +80,7 @@ export class ModuleTaskWorkerService {
 				platform: task.platform,
 				onRotation: this.handoff(task, worktree)
 			};
-			await this.runChecked(task, input, result);
+			await this.runChecked(task, input, { result, quota });
 		} catch (error) {
 			result.error = error instanceof Error ? error.message : 'Task worker failed.';
 			if (result.executions.at(-1)?.status !== 'failed')
@@ -87,6 +98,8 @@ export class ModuleTaskWorkerService {
 			(queue) => finishTask(queue, task, result),
 			result.checkpointCommit
 		);
+		if (this.options.pruneWorktree && !result.error && result.checkpointCommit)
+			await pruneTaskWorktree(this.root, result.worktree);
 		await new ModuleTaskAnalyticsService().sync(this.root);
 		const status = result.error ? ('failed' as const) : ('review' as const);
 		return { status, task: task.id, result };
@@ -106,14 +119,10 @@ export class ModuleTaskWorkerService {
 				session
 			);
 	}
-	private async runChecked(
-		task: ModuleTask,
-		input: TaskRunInput,
-		result: Awaited<ReturnType<typeof taskWorkspace>>
-	) {
+	private async runChecked(task: ModuleTask, input: TaskRunInput, { result, quota }: CheckedTask) {
 		const completion = { runner: this.runner, signal: input.signal };
 		const error = await taskCheckLoop(task, input, result, async (turn) => {
-			const execution = await this.run(task, turn, result);
+			const execution = await this.run(task, turn, { result, quota });
 			Object.assign(result, execution);
 			return result.executions.at(-1)!;
 		});
@@ -124,22 +133,14 @@ export class ModuleTaskWorkerService {
 		await snapshotTaskWork(this.root, task, result, error ? undefined : completion);
 	}
 
-	private async run(
-		task: ModuleTask,
-		input: TaskRunInput,
-		result: Awaited<ReturnType<typeof taskWorkspace>>
-	) {
+	private async run(task: ModuleTask, input: TaskRunInput, { result, quota }: CheckedTask) {
 		try {
 			return await dispatchTaskAttempt(this.runner, input, result.executions);
 		} catch (error) {
-			const quota = quotaRejection(error);
-			if (quota) await recordCooldown(this.root, input.provider, quota.resetsAt);
-			if (task.model !== 'auto' || !quota || result.fallback) throw error;
+			const retry = !result.fallback && task.model === 'auto';
+			const choice = await quota.after(error as ProviderRejection, input.provider, retry);
+			if (!choice) throw error;
 			input.signal.throwIfAborted();
-			const choice: TaskSelection =
-				input.provider === 'codex'
-					? { provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' }
-					: { provider: 'codex', model: 'gpt-6-luna', intelligence: 'max' };
 			Object.assign(result, choice, { fallback: true });
 			const session = input.session ? {} : undefined;
 			return dispatchTaskAttempt(this.runner, { ...input, ...choice, session }, result.executions);
@@ -147,10 +148,10 @@ export class ModuleTaskWorkerService {
 	}
 }
 
-/** A structured provider quota rejection, with the reset time the provider reported. */
-function quotaRejection(error: unknown): { resetsAt?: number } | undefined {
-	if (!error || typeof error !== 'object' || !('quotaRejected' in error)) return undefined;
-	if (error.quotaRejected !== true) return undefined;
-	const resetsAt = 'quotaResetsAt' in error ? error.quotaResetsAt : undefined;
-	return { resetsAt: typeof resetsAt === 'number' ? resetsAt : undefined };
+async function pruneTaskWorktree(root: string, worktree: string): Promise<void> {
+	await new GitAdapter(root)
+		.attempt(['worktree', 'remove', '--force', worktree])
+		.catch(() => undefined);
 }
+
+export type { ModuleTaskWorkerOptions } from './module-task-worker-service/taskDispatch.types';

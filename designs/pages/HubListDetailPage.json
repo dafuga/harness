@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "page": "HubListDetailPage",
+  "decision": "approved",
+  "approvalItem": "rkvbena0rh",
+  "revision": "b465618725422f5828e2f18d71eadddf819ce6b6",
+  "artboards": [
+    {
+      "name": "A list: add, tick, reorder and delete items (web)",
+      "path": "designs/lists/ListDesktop.html",
+      "blob": "bd3207a05cf340e38f492c41c2ba92e57d92cf08"
+    },
+    {
+      "name": "A work list an agent keeps up to date (Mac)",
+      "path": "designs/lists/ListMac.html",
+      "blob": "684c9de658103e5552f242342426016e5c8475f7"
+    },
+    {
+      "name": "A list on iPhone: add at the bottom, tick with one tap",
+      "path": "designs/lists/ListPhone.html",
+      "blob": "c85dd121248020ffd5118d049821e6fbcac5f19f"
+    }
+  ],
+  "library": [
+    {
+      "name": "List card",
+      "path": "designs/lists/ListCardStates.html",
+      "blob": "453e22753b6e0c28322d86b24dc9384f9ff2f78c"
+    },
+    {
+      "name": "List items",
+      "path": "designs/lists/ListItemStates.html",
+      "blob": "4cf29eeab1768ce4be1f7da10cb04c5942b5b319"
+    },
+    {
+      "name": "Agent-kept rows",
+      "path": "designs/lists/AgentRowStates.html",
+      "blob": "5996fb7db5137943bec6a83e1ecda1b03f61d403"
+    },
+    {
+      "name": "Refresh states and the live card on the Lists page",
+      "path": "designs/lists/RefreshStates.html",
+      "blob": "498ada81e518f7aff8f4b97d8ef21600db6c8301"
+    },
+    {
+      "name": "Live list on Home, on Scheduled and as a session card",
+      "path": "designs/lists/LiveCardStates.html",
+      "blob": "244e8daf5e75340f94b2f5baef49eea133b9536e"
+    }
+  ]
+}

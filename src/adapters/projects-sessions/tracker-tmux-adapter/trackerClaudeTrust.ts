@@ -1,12 +1,15 @@
 // @harness-uid u_lkvgwgi2xf
 import { realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
 import type { TrackerClaudeTrustPane } from './trackerClaudeTrust.types';
 
 const dialog =
 	/^\s*Accessing workspace:\s*$[\s\S]*^\s*Quick safety check: Is this a project you created or one you trust\?[\s\S]*Enter to confirm\s*·\s*Esc to cancel\s*$/m;
 const noSelected = /^\s*❯\s+No, exit\s*\n\s*Yes, I trust this folder\s*$/m;
+const geminiTrust =
+	/^Accessing workspace:\s*$[\s\S]*^Do you trust the contents of this project\?\s*$[\s\S]*^> Yes, I trust this folder[ \t]*\n[ \t]+No, exit[ \t]*$/m;
 const ownedOrigin =
 	/^(?:(?:https:\/\/|ssh:\/\/git@)github\.com\/|git@github\.com:)dafuga\/[a-z0-9_.-]+$/i;
 
@@ -24,13 +27,40 @@ export async function confirmOwnedWorktreeTrust(
 	signal: AbortSignal
 ): Promise<boolean> {
 	if (!noSelected.test(screen) || !(await ownedWorktree(pane, signal))) return false;
+	return sendTrustKeys(pane, 'Down Enter', signal);
+}
+
+/** Wait briefly for Antigravity’s trust dialog in a launcher-owned checkout. */
+export async function confirmGeminiWorktreeTrust(
+	pane: TrackerClaudeTrustPane,
+	signal: AbortSignal
+) {
+	if (!(await ownedWorktree(pane, signal))) return;
+	const { tmux, socket, name } = pane;
+	for (let attempt = 0; attempt < 8; attempt++) {
+		const screen = await runTrackerHostCommand(
+			tmux,
+			['-L', socket, 'capture-pane', '-p', '-t', `=${name}:`],
+			signal
+		);
+		if (screen.code !== 0 || /^\? for shortcuts\s+.*· Gemini\b/mu.test(screen.stdout)) return;
+		if (geminiTrust.test(screen.stdout)) {
+			await sendTrustKeys(pane, 'Enter', signal);
+			return;
+		}
+		await delay(400, undefined, { signal });
+	}
+}
+
+async function sendTrustKeys(pane: TrackerClaudeTrustPane, keys: string, signal: AbortSignal) {
 	// Claim before sending keys so one launch is never approved twice.
 	writeFileSync(join(pane.directory, 'trust-confirmed'), '', { mode: 0o600, flag: 'wx' });
 	const { tmux, socket, name, token } = pane;
-	const guard = `#{&&:#{==:#{HARNESS_TRACKER_ATTEMPT},${token}},#{==:#{session_attached},0}}`;
+	const detached = `#{&&:#{==:#{HARNESS_TRACKER_ATTEMPT},${token}},#{==:#{session_attached},0}}`;
+	const guard = keys === 'Enter' ? `#{&&:${detached},#{==:#{HARNESS_TRACKER_GEMINI},1}}` : detached;
 	const sent = await runTrackerHostCommand(
 		tmux,
-		['-L', socket, 'if-shell', '-F', '-t', `=${name}:`, guard, `send-keys -t =${name}: Down Enter`],
+		['-L', socket, 'if-shell', '-F', '-t', `=${name}:`, guard, `send-keys -t =${name}: ${keys}`],
 		signal
 	);
 	return sent.code === 0;

@@ -29,6 +29,7 @@ export function trackerUpstreamLink(
 		link,
 		secret,
 		relayOps,
+		nodeScoped: input.nodeScoped,
 		async transport(request, signal) {
 			const response = await fetch(endpoint.origin + request.pathAndQuery, {
 				method: request.method,

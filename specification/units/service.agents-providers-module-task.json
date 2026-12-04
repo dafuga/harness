@@ -147,6 +147,11 @@
 				"examples": ["2222222222222222222222222222222222222222"]
 			},
 			{
+				"name": "ModuleTaskService.prepare.claudeOnly",
+				"type": "boolean",
+				"required": false
+			},
+			{
 				"name": "ModuleTaskService.retry.id",
 				"type": "string",
 				"required": true,
@@ -374,6 +379,12 @@
 						"model": "auto"
 					}
 				]
+			},
+			{
+				"name": "taskSelection.claudeOnly",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			}
 		],
 		"outputs": [
@@ -1322,6 +1333,11 @@
 						"required": true,
 						"description": "Queue commit rendered as the committed task revision in the generated prompt. This string is not validated by prepare.",
 						"examples": ["2222222222222222222222222222222222222222"]
+					},
+					{
+						"name": "ModuleTaskService.prepare.claudeOnly",
+						"type": "boolean",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -1844,6 +1860,12 @@
 								"model": "auto"
 							}
 						]
+					},
+					{
+						"name": "taskSelection.claudeOnly",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [

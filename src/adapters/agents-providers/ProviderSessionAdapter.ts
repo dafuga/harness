@@ -5,6 +5,7 @@ import type {
 } from '../../repositories/agents-providers/ModuleTaskRepository.types';
 import type {
 	ClaudeMessage,
+	GeminiLine,
 	LiveProviderEvent,
 	SessionObservation,
 	TokenCountEvent
@@ -28,16 +29,31 @@ export class ProviderSessionAdapter {
 	) {}
 
 	event(line: string): void {
+		if (this.provider === 'gemini') {
+			this.observeGemini(line);
+			return;
+		}
 		const event = providerEvent(line);
 		if (!event) return;
 		if (this.provider === 'codex') {
-			if (event.type === 'thread.started' && event.thread_id && !this.state.sessionId)
-				this.state.sessionId = event.thread_id;
+			if (event.type === 'thread.started' && event.thread_id)
+				this.state.sessionId ??= event.thread_id;
 			return;
 		}
+		this.observeClaudeEvent(event);
+	}
+
+	private observeClaudeEvent(event: LiveProviderEvent): void {
 		if (event.session_id) this.state.sessionId ??= event.session_id;
 		if (event.type === 'assistant') this.observeClaude(event.message);
 		if (event.type === 'stream_event') this.observeClaudeStream(event.event);
+	}
+
+	private observeGemini(line: string): void {
+		const info = parseGeminiObservation(line);
+		if (!info) return;
+		if (info.sessionId) this.state.sessionId ??= info.sessionId;
+		if (info.peak !== undefined) this.observePeak(info.peak);
 	}
 
 	sample(): SessionObservation {
@@ -101,4 +117,16 @@ function providerEvent(line: string): LiveProviderEvent | undefined {
 	} catch {
 		return undefined;
 	}
+}
+
+function parseGeminiObservation(line: string): { sessionId?: string; peak?: number } | undefined {
+	const raw = providerEvent(line) as GeminiLine | undefined;
+	if (!raw) return undefined;
+	return { sessionId: raw.conversation_id, peak: geminiPeakTokens(raw) };
+}
+
+function geminiPeakTokens(raw: GeminiLine): number | undefined {
+	const tokens = raw.step_update?.usage?.input_tokens ?? raw.result?.usage?.input_tokens;
+	if (typeof tokens === 'number' && Number.isSafeInteger(tokens) && tokens >= 0) return tokens;
+	return raw.event === 'init' ? 0 : undefined;
 }

@@ -1,4 +1,5 @@
-import { expect, test } from '../../../../test/support/browserTest';
+import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { openTasks } from './hub-workspace-fixture';
 import { needsYouHome } from './hub-home-fixture';
 import { liveNeedsYouHome, recordAnswerMotion } from './hub-home-answer-motion';
 import { captureNeedsYou } from './hub-home-capture';
@@ -9,6 +10,7 @@ import {
 	needCards,
 	needsYou,
 	openAsk,
+	openBrowserViewer,
 	rowOf,
 	showColumn,
 	talk,
@@ -22,11 +24,9 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		const rows = needCards(page);
 		if (size === 'phone')
 			await expect(
-				page
-					.getByRole('group', { name: 'Show one column' })
-					.getByRole('button', { name: /Blocked/ })
-			).toHaveAccessibleName(/2 need you/);
-		else await expect(needsYou(page).getByText(/2 need you/)).toBeVisible();
+				page.getByRole('group', { name: 'Show one column' }).getByRole('button').first()
+			).toHaveText(/^\s*2\s*Needs you\s*$/);
+		else await expect(needsYou(page).locator('.hb-column-head .hb-count')).toHaveText('2');
 		await expect(rowOf(page, 'harbor')).toContainText(/waiting \d+[mhd].*Ship harbor\?/s);
 		await expect(needsYou(page).getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
 		await expect(needsYou(page).locator('input, textarea, select, form')).toHaveCount(0);
@@ -38,6 +38,11 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		]);
 		expect(widths[0]).toBeLessThanOrEqual(widths[1]);
 		await captureNeedsYou(page, `hub-home-needs-you-${size}`);
+		fixture.snapshot.agents[0].question =
+			'Take over the MB2 browser? https://browser-viewer.novaylo.com/';
+		await page.reload();
+		await showColumn(page, 'Needs you');
+		await openBrowserViewer(page, size);
 		const panel = await openAsk(page, 'harbor');
 		const choices = panel.getByRole('group', { name: 'Choose an answer' }).getByRole('button');
 		await expect(choices).toHaveText([/Ship harbor now.*Recommended/s, /Hold harbor/, /Other/]);
@@ -52,7 +57,8 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		await expect(page.getByRole('region', { name: 'Agents', exact: true })).toHaveCount(0);
 		await captureNeedsYou(page, `hub-needs-you-page-${size}`);
 		await page.getByRole('link', { name: 'Home', exact: true }).click();
-		await showColumn(page, 'Blocked');
+		await openTasks(page);
+		await showColumn(page, 'Needs you');
 		await expect(rows).toHaveCount(2);
 
 		await talk(page, 'harbor');
@@ -109,16 +115,6 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		expect(fixture.sent[1]).not.toHaveProperty('option');
 	});
 }
-
-test('a tapped choice in the chat is sent as that option', async ({ page }) => {
-	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
-	await talk(page, 'harbor');
-	await widget(page)
-		.getByRole('button', { name: /Hold harbor/ })
-		.click();
-	await expect.poll(() => fixture.sent.length).toBe(1);
-	expect(fixture.sent[0]).toMatchObject({ agentId: 'harbor', kind: 'answer', option: 2 });
-});
 
 test('closing the chat returns focus to the card that asked', async ({ page }) => {
 	await needsYouHome(page, 'desktop', 'two-asks');

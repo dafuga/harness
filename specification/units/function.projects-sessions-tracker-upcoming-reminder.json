@@ -4,8 +4,8 @@
 	"uid": "u_brjohnzsom",
 	"kind": "function",
 	"title": "trackerUpcomingReminder",
-	"responsibility": "Owns the trackerUpcomingReminder shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Classifies open Tracker items into work or personal reminder groups and computes their next upcoming reminder time within the 14-day horizon.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -20,32 +20,37 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "trackerReminderGroup.item",
 				"type": "TrackerReminderSource",
-				"required": true
+				"required": true,
+				"description": "Tracker item with status, kind, agent, owner, title, and autoLaunch fields."
 			},
 			{
 				"name": "trackerUpcomingReminder.item",
 				"type": "TrackerReminderSource",
-				"required": true
+				"required": true,
+				"description": "Tracker item with reminder, due date, repeat interval, and ownership metadata."
 			},
 			{
 				"name": "trackerUpcomingReminder.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current epoch milliseconds used to compare due/reminder timestamps and the 14-day horizon."
 			}
 		],
 		"outputs": [
 			{
 				"name": "trackerReminderGroup",
-				"type": "'work' | 'personal' | undefined"
+				"type": "'work' | 'personal' | undefined",
+				"description": "'personal' for personal-agent items, 'work' for non-auto-launched items for Daniel, or undefined if excluded."
 			},
 			{
 				"name": "trackerUpcomingReminder",
-				"type": "TrackerReminderTime | undefined"
+				"type": "TrackerReminderTime | undefined",
+				"description": "Next listed reminder timestamp, repeat label, group, and optional due metadata, or undefined when outside the horizon or excluded."
 			}
 		],
 		"errors": [],
@@ -57,13 +62,15 @@
 					{
 						"name": "trackerReminderGroup.item",
 						"type": "TrackerReminderSource",
-						"required": true
+						"required": true,
+						"description": "Tracker item with status, kind, agent, owner, title, and autoLaunch fields."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerReminderGroup",
-						"type": "'work' | 'personal' | undefined"
+						"type": "'work' | 'personal' | undefined",
+						"description": "'personal' for personal-agent items, 'work' for non-auto-launched items for Daniel, or undefined if excluded."
 					}
 				],
 				"errors": [],
@@ -75,18 +82,21 @@
 					{
 						"name": "trackerUpcomingReminder.item",
 						"type": "TrackerReminderSource",
-						"required": true
+						"required": true,
+						"description": "Tracker item with reminder, due date, repeat interval, and ownership metadata."
 					},
 					{
 						"name": "trackerUpcomingReminder.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Current epoch milliseconds used to compare due/reminder timestamps and the 14-day horizon."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerUpcomingReminder",
-						"type": "TrackerReminderTime | undefined"
+						"type": "TrackerReminderTime | undefined",
+						"description": "Next listed reminder timestamp, repeat label, group, and optional due metadata, or undefined when outside the horizon or excluded."
 					}
 				],
 				"errors": [],

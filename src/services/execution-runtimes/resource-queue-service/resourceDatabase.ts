@@ -15,6 +15,7 @@ export function resourceDatabase(home: string): ResourceDatabase {
 			? new (require('bun:sqlite').Database)(path)
 			: nodeDatabase(require('node:sqlite').DatabaseSync, path);
 	chmodSync(path, 0o600);
+	db.exec('PRAGMA busy_timeout=3000;');
 	const version = db.query('PRAGMA user_version').get() as { user_version: number };
 	if (![0, 1].includes(version.user_version)) {
 		db.close();

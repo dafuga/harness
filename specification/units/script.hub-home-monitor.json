@@ -1,0 +1,132 @@
+{
+	"schemaVersion": 1,
+	"id": "script.hub-home-monitor",
+	"uid": "u_g5hbodhwzs",
+	"kind": "script",
+	"title": "hub-home-monitor",
+	"responsibility": "Reads production Hub Home in the signed-in automation browser and records a Chief of Staff alert if linked reads fail persistently.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/hub-home-monitor.ts", "scripts/hub-home-monitor.types.ts"],
+		"symbols": ["readHubHome", "observeHome", "HomeCheck", "MonitorState", "Notify"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "observeHome.previous",
+				"type": "MonitorState | undefined",
+				"required": true
+			},
+			{
+				"name": "observeHome.condition",
+				"type": "HomeCheck",
+				"required": true
+			},
+			{
+				"name": "observeHome.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "observeHome.notify",
+				"type": "Notify",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "readHubHome",
+				"type": "Promise<HomeCheck>"
+			},
+			{
+				"name": "observeHome",
+				"type": "Promise<MonitorState>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readHubHome",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "readHubHome",
+						"type": "Promise<HomeCheck>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "observeHome",
+				"inputs": [
+					{
+						"name": "observeHome.previous",
+						"type": "MonitorState | undefined",
+						"required": true
+					},
+					{
+						"name": "observeHome.condition",
+						"type": "HomeCheck",
+						"required": true
+					},
+					{
+						"name": "observeHome.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "observeHome.notify",
+						"type": "Notify",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "observeHome",
+						"type": "Promise<MonitorState>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.needs-you-canary-cdp-connection",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/hub-home-monitor.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/hub-home-monitor.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

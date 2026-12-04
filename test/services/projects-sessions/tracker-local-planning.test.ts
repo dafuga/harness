@@ -51,16 +51,16 @@ test('projects and journals stage artifacts and sequential promotions', async ()
 	expect(await (await request('/digest?format=text')).text()).toContain('build');
 });
 
-function planningFixture() {
+function planningFixture(kind = 'task', chiefReview?: 'local') {
 	const database = new DatabaseSync(':memory:');
 	onTestFinished(() => database.close());
 	const now = () => Date.UTC(2026, 10, 21, 12);
-	const store = new TrackerPersistenceService(database, 'fixture-mac', { now });
+	const store = new TrackerPersistenceService(database, 'fixture-mac', { now, chiefReview });
 	const api = new TrackerLocalApiService(store, new TrackerItemReadRepository(database), { now });
 	const id = 'olditem001';
 	store.appendLocal({
 		itemId: id,
-		fields: { title: 'Existing design', status: 'open', kind: 'task', due: '2026-11-21' }
+		fields: { title: 'Existing design', status: 'open', kind, due: '2026-11-21' }
 	});
 	const item = `/items/${id}`;
 	const request = (path: string, method = 'GET', payload?: object) =>
@@ -109,4 +109,83 @@ test('the Tracker artifact command merges delivery links without replacing the b
 			})
 		).status
 	).toBe(400);
+});
+
+async function holdDesignDraft(
+	item: string,
+	request: ReturnType<typeof planningFixture>['request']
+) {
+	const draft = await request(item + '/flag', 'POST', {
+		question: 'The design is ready for review. Approve it?',
+		options: [
+			{ label: 'Approve', effect: 'Approve the current design', recommended: true },
+			{ label: 'Wait', effect: 'Hold the design' }
+		]
+	});
+	expect(await draft.json()).toMatchObject({
+		needs_daniel: false,
+		review_status: 'awaiting Chief of Staff review'
+	});
+}
+
+test('publishing a pinned canvas opens one review and stores feedback on that version of the item', async () => {
+	const { item, request, artifact } = planningFixture('task', 'local');
+	await holdDesignDraft(item, request);
+	const publish = (ref: string) =>
+		artifact({
+			links: [
+				{ label: 'Canvas', url: `https://github.com/example/private/tree/${ref}/designs/cards` }
+			]
+		});
+	const ready = await (await publish('a'.repeat(40))).json();
+	expect(ready).toMatchObject({
+		needs_daniel: true,
+		resolved: false,
+		attachments: [{ kind: 'design', title: 'cards', bytes: 0 }],
+		options: [{ label: 'Approve', recommended: true }, { label: 'Request changes' }]
+	});
+	expect(ready.review_status).toBeUndefined();
+	expect(await (await request('/items?flagged=true')).json()).toMatchObject([{ id: ready.id }]);
+	const vote = (body: object) => request(item + '/answer', 'POST', body);
+	expect((await vote({ option: 2, review_question: ready.question })).status).toBe(409);
+	const image =
+		'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWMjWwAAAABJRU5ErkJggg==';
+	const result = await vote({
+		review_question: ready.question,
+		answer: 'Request changes\nAdjust screen 2.',
+		review_screenshot: image
+	});
+	expect(result.status).toBe(200);
+	const answered = await result.json();
+	expect(answered).toMatchObject({ needs_daniel: false, resolved: true });
+	expect(answered.answer).toContain('Adjust screen 2.');
+	const screenshot = answered.attachments[1];
+	expect(screenshot.title).toBe('Review screenshot');
+	expect(await (await request(`${item}/attachments/${screenshot.id}`)).json()).toMatchObject({
+		images: { 'review-image': image }
+	});
+	expect(await (await publish('a'.repeat(40))).json()).toMatchObject({ needs_daniel: false });
+	const revised = await (await publish('b'.repeat(40))).json();
+	expect(revised).toMatchObject({ needs_daniel: true });
+	expect((await vote({ option: 1, review_question: ready.question })).status).toBe(409);
+	expect(await (await vote({ option: 1, review_question: revised.question })).json()).toMatchObject(
+		{
+			answer: 'Approve',
+			needs_daniel: false
+		}
+	);
+});
+
+test('publishing a plan makes its summary available as a Tracker review document', async () => {
+	const { item, request, artifact } = planningFixture('plan');
+	const draft = await (await artifact({ summary: 'Open the overview first.' })).json();
+	expect(draft).toMatchObject({
+		needs_daniel: true,
+		attachments: [{ kind: 'doc', title: 'Plan' }]
+	});
+	expect(
+		await (await request(`${item}/attachments/${draft.attachments[0].id}`)).json()
+	).toMatchObject({
+		markdown: '# Plan\n\nOpen the overview first.'
+	});
 });

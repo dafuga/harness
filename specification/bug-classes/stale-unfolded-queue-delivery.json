@@ -1,0 +1,138 @@
+{
+	"schemaVersion": 1,
+	"revision": "290a2d751749be31aaf9a6365b435adb72915d1f",
+	"bugClass": {
+		"id": "stale-unfolded-queue-delivery",
+		"title": "Queued messages become stale and accumulate",
+		"cause": "A FIFO delivery queue sends entries without rechecking whether each entry still reflects the item's current state, and does not coalesce pending entries from the same source. When producers outpace a rate-limited consumer, obsolete updates accumulate and are delivered late.",
+		"criteria": "Include systems where queued entries are sent without validating them against current item state, and pending entries from the same source are not folded or replaced. Either condition may independently contribute to the reported failure: stale entries may be sent after state changes, or uncoalesced entries may accumulate faster than a constrained consumer drains them. Look for an enqueue/dequeue or publish/consume path with no send-time freshness check and no per-source coalescing; rate limits, FIFO ordering, and producer-consumer throughput imbalance strengthen the match.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Array.shift",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "queue.push",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "pending.push",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "Promise.all",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "setInterval",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "isCurrent",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "sourceId",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{@each",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "shift",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "push",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "setTimeout",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "setInterval",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "sendMessage",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "publish",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "splice",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"queue",
+			"pending",
+			"source",
+			"state",
+			"current",
+			"message",
+			"rate",
+			"interval",
+			"consumer",
+			"producer"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			}
+		]
+	}
+}

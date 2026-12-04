@@ -20,11 +20,12 @@ function toInput(raw: {
 	needsYou: number;
 	now: number;
 }): StartColumnInput {
-	const { todo, progress, blocked, done } = raw.counts;
+	const { needs, todo, progress, waiting, done } = raw.counts;
 	const counts = {
+		needs: Number(needs),
 		todo: Number(todo),
 		progress: Number(progress),
-		blocked: Number(blocked),
+		waiting: Number(waiting),
 		done: Number(done)
 	};
 	return { ...raw, counts };
@@ -33,7 +34,7 @@ function toInput(raw: {
 const NONE: Parameters<typeof toInput>[0] = {
 	stored: null,
 	storedAt: null,
-	counts: { todo: 0, progress: 0, blocked: 0, done: 0 },
+	counts: { needs: 0, todo: 0, progress: 0, waiting: 0, done: 0 },
 	needsYou: 0,
 	now: NOW
 };
@@ -63,7 +64,7 @@ function record(state: string, cases: ReturnType<typeof caseList>): void {
 	);
 }
 
-test('Questions waiting always open the Blocked column', () => {
+test('Questions waiting always open the Needs you column', () => {
 	const cases = caseList([
 		{
 			name: 'Two questions waiting over a fresh, busy Done column',
@@ -71,23 +72,23 @@ test('Questions waiting always open the Blocked column', () => {
 				...NONE,
 				stored: 'done',
 				storedAt: NOW - MINUTE,
-				counts: { todo: 0, progress: 0, blocked: 0, done: 3 },
+				counts: { needs: 0, todo: 0, progress: 0, waiting: 0, done: 3 },
 				needsYou: 2
 			},
-			output: 'blocked'
+			output: 'needs'
 		},
 		{
 			name: 'One question waiting with every count at zero',
 			input: { ...NONE, needsYou: 1 },
-			output: 'blocked'
+			output: 'needs'
 		}
 	]);
 	runCases(cases);
-	record('questions-waiting-always-open-the-blocked-column', cases);
+	record('questions-waiting-always-open-the-needs-you-column', cases);
 });
 
 test('A recent remembered column with work is kept', () => {
-	const doneFour = { todo: 0, progress: 0, blocked: 0, done: 4 };
+	const doneFour = { needs: 0, todo: 0, progress: 0, waiting: 0, done: 4 };
 	const cases = caseList([
 		{
 			name: 'Done remembered one hour ago with four done items',
@@ -105,7 +106,7 @@ test('A recent remembered column with work is kept', () => {
 				...NONE,
 				stored: 'todo',
 				storedAt: NOW - 10 * MINUTE,
-				counts: { todo: 3, progress: 0, blocked: 0, done: 0 }
+				counts: { needs: 0, todo: 3, progress: 0, waiting: 0, done: 0 }
 			},
 			output: 'todo'
 		}
@@ -115,37 +116,37 @@ test('A recent remembered column with work is kept', () => {
 });
 
 test('Otherwise the first busy column opens, In progress first', () => {
-	const busy = { todo: 2, progress: 0, blocked: 1, done: 5 };
-	const doneEmpty = { todo: 2, progress: 0, blocked: 1, done: 0 };
+	const busy = { needs: 0, todo: 2, progress: 0, waiting: 1, done: 5 };
+	const doneEmpty = { needs: 0, todo: 2, progress: 0, waiting: 1, done: 0 };
 	const cases = caseList([
 		{
 			name: 'Done remembered thirteen hours ago opens the first busy column',
 			input: { ...NONE, stored: 'done', storedAt: NOW - 13 * HOUR, counts: busy },
-			output: 'blocked'
+			output: 'waiting'
 		},
 		{
 			name: 'Remembered time in the future does not count as recent',
 			input: { ...NONE, stored: 'done', storedAt: NOW + MINUTE, counts: busy },
-			output: 'blocked'
+			output: 'waiting'
 		},
 		{
 			name: 'Unknown stored column is ignored',
 			input: { ...NONE, stored: 'archive', storedAt: NOW - MINUTE, counts: busy },
-			output: 'blocked'
+			output: 'waiting'
 		},
 		{
 			name: 'Remembered column with no work is ignored',
 			input: { ...NONE, stored: 'done', storedAt: NOW - MINUTE, counts: doneEmpty },
-			output: 'blocked'
+			output: 'waiting'
 		},
 		{
 			name: 'No remembered column opens the first busy column',
 			input: { ...NONE, counts: busy },
-			output: 'blocked'
+			output: 'waiting'
 		},
 		{
-			name: 'Todo is the first busy column when Blocked is empty',
-			input: { ...NONE, counts: { todo: 2, progress: 0, blocked: 0, done: 5 } },
+			name: 'Todo is the first busy column when Waiting is empty',
+			input: { ...NONE, counts: { needs: 0, todo: 2, progress: 0, waiting: 0, done: 5 } },
 			output: 'todo'
 		},
 		{
@@ -155,7 +156,7 @@ test('Otherwise the first busy column opens, In progress first', () => {
 		},
 		{
 			name: 'A progress count of NaN is treated as zero',
-			input: { ...NONE, counts: { todo: 0, progress: 'NaN', blocked: 0, done: 2 } },
+			input: { ...NONE, counts: { needs: 0, todo: 0, progress: 'NaN', waiting: 0, done: 2 } },
 			output: 'done'
 		}
 	]);

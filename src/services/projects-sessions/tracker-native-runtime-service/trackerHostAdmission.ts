@@ -1,6 +1,10 @@
 // @harness-uid u_bl6xl2h4a3
 import { statfsSync } from 'node:fs';
-import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
+import { geminiTaskHold } from '../../../utils/agents-providers/trackerModelRoute';
+import type {
+	TrackerDispatchItem,
+	TrackerDispatchPolicy
+} from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerProviderHold } from './trackerProviderHolds';
 import type {
@@ -11,6 +15,7 @@ import type { TrackerHostRoute, TrackerHostTarget } from './trackerHostLaunch.ty
 import type { TrackerOccupiedRun } from './trackerHostAdmission.types';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { trackerHostRamSlots, trackerHostResourceAdmission } from './trackerHostResourceAdmission';
+import { trackerRouteBackend } from './trackerHostLaunchPort';
 import {
 	trackerMachineRole,
 	trackerMacRole
@@ -41,10 +46,10 @@ export function trackerHostAdmission(
 	});
 	return (item, intent, rung) => {
 		const route = routeFor(item);
-		if (!route || !configuredLane(config, route.platform))
+		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
 		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
-		const unavailable = rung && providerAdmissionHold(store, rung.cli, now());
+		const unavailable = providerAdmissionHold(store, rung?.cli, now(), { config, route, item });
 		if (unavailable) return unavailable;
 		const shortage = hostHold(item, route);
 		if (shortage) return shortage;
@@ -66,9 +71,36 @@ export function freeHostSessionSlots(
 	return Math.max(0, Math.min(free, trackerHostRamSlots(store.node, resources)));
 }
 
-function providerAdmissionHold(store: TrackerPersistenceService, cli: string, now: number) {
+function providerAdmissionHold(
+	store: TrackerPersistenceService,
+	cli: string | undefined,
+	now: number,
+	{
+		config,
+		route,
+		item
+	}: { config: TrackerHostLaunchConfig; route: TrackerHostTarget; item: TrackerDispatchItem }
+) {
+	if (!cli) return null;
+	if (cli === 'gemini')
+		return geminiAdmissionHold(config, route, item) ?? trackerProviderHold(store, cli, now);
 	if (cli !== 'codex' && cli !== 'claude') return 'no supported Tracker provider';
 	return trackerProviderHold(store, cli, now);
+}
+
+function geminiAdmissionHold(
+	config: TrackerHostLaunchConfig,
+	route: TrackerHostTarget,
+	item: TrackerDispatchItem
+) {
+	const repo = 'workdir' in route ? route.workdir : route.repo;
+	const taskHold = geminiTaskHold(item, repo);
+	if (taskHold) return taskHold;
+	if ('driver' in config || trackerRouteBackend(route) !== 'native' || !config.managed.native?.agy)
+		return 'this host has no configured native Antigravity CLI';
+	if (config.managed.native.egress?.items.includes(item.id))
+		return 'Gemini is unavailable for this Tracker item’s egress policy';
+	return null;
 }
 
 /** Only runs the launcher is truly running hold a slot; leftover tmux sessions never do. */
@@ -115,11 +147,10 @@ function trackerAdapterDiskHold(
 	}
 }
 
-function configuredLane(config: TrackerHostLaunchConfig, platform: 'linux' | 'macos'): boolean {
-	return (
-		'driver' in config ||
-		Boolean(platform === 'linux' ? config.managed.docker : config.managed.native)
-	);
+function configuredLane(config: TrackerHostLaunchConfig, route: TrackerHostTarget): boolean {
+	if ('driver' in config) return true;
+	if (trackerRouteBackend(route) === 'docker') return !!config.managed.docker;
+	return !!config.managed.native && (route.platform === 'macos' || process.platform === 'linux');
 }
 
 function adapterDueDiskHold({

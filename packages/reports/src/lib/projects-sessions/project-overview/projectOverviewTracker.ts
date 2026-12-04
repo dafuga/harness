@@ -14,21 +14,31 @@ import {
 	TRACKER_GET_URLS,
 	ITEM_STATUSES,
 	MACHINE_STATUSES,
+	trackerMachineAgentsSchema,
+	trackerMachineRamSchema,
 	trackerUtilizationSchema
 } from './trackerReadTargets';
 import { trackerRunDetail } from './projectOverviewRunDetail';
 import { getTrackerJson } from './trackerJsonRead';
 import { readTrackerPreference } from './readTrackerPreference';
 
+// Home reads the full item list and active runs. Leave time for the linked device to send it.
+const homeTrackerReadMs = 8000;
+
 /** Read and validate items, runs and machines. The native tracker exposes machines in /status. */
 export async function readTrackerSources(
 	fetcher: typeof fetch,
 	includeHomeFields = false
 ): Promise<Tracker.TrackerSources> {
+	const timeoutMs = includeHomeFields ? homeTrackerReadMs : undefined;
 	const [items, runs, machines, providerPreference] = await Promise.all([
-		getTrackerJson(fetcher, TRACKER_GET_URLS.items),
-		getTrackerJson(fetcher, includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs),
-		getTrackerJson(fetcher, TRACKER_GET_URLS.machines),
+		getTrackerJson(fetcher, TRACKER_GET_URLS.items, timeoutMs),
+		getTrackerJson(
+			fetcher,
+			includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs,
+			timeoutMs
+		),
+		getTrackerJson(fetcher, TRACKER_GET_URLS.machines, timeoutMs),
 		includeHomeFields ? readTrackerPreference(fetcher) : undefined
 	]);
 	return {
@@ -129,6 +139,7 @@ function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.Track
 	const row = asRecord(value, 'machine');
 	const remoteRuns = z.int().min(0).max(1_000_000).safeParse(row.remote_runs).data;
 	const utilization = trackerUtilizationSchema.safeParse(row.utilization).data;
+	const agents = includeHomeFields && trackerMachineAgentsSchema.safeParse(row.agents).data;
 	return {
 		remoteRuns,
 		...(utilization && { utilization }),
@@ -138,13 +149,16 @@ function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.Track
 			remoteRunRefs: remoteRefs.safeParse(row.remote_run_refs).data,
 			reasons: z.array(z.string()).safeParse(row.reasons).data?.slice(0, 12),
 			resources: machineResources(row)
+		}),
+		...(agents && {
+			modelProcessCount: agents.claude + agents.codex,
+			testRunnerCount: agents.test_runners
 		})
 	};
 }
 
 function machineResources(row: Record<string, unknown>) {
-	const ram = z.object({ available_mb: nonnegative, total_mb: z.number().positive() });
-	const memory = ram.safeParse(row.ram).data;
+	const memory = trackerMachineRamSchema.safeParse(row.ram).data;
 	const disks = z.array(diskRow).safeParse(row.disks).data;
 	const root = disks?.find(({ mount }) => mount === '/') ?? disks?.[0];
 	const cores = z.int().positive().safeParse(row.cores).data;
@@ -152,6 +166,7 @@ function machineResources(row: Record<string, unknown>) {
 	return {
 		ramAvailableMB: memory?.available_mb,
 		ramTotalMB: memory?.total_mb,
+		memoryPressure: memory?.pressure,
 		cores,
 		loadOne: load?.[0],
 		diskFreeGB: root?.free_gb
@@ -165,46 +180,38 @@ function optionalNotes(value: unknown): Tracker.TrackerItemRecord['notes_log'] {
 		return { at: requiredTime(row.at, 'note at'), text: requiredText(row.text, 'note text') };
 	});
 }
-
 function asList(value: unknown, name: string): unknown[] {
 	if (!Array.isArray(value)) throw new Error(`malformed tracker ${name}`);
 	return value;
 }
-
 function asRecord(value: unknown, name: string): Record<string, unknown> {
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
 		throw new Error(`malformed tracker ${name}`);
 	}
 	return value as Record<string, unknown>;
 }
-
 function requiredText(value: unknown, name: string): string {
 	if (typeof value !== 'string' || value.length === 0) throw new Error(`malformed ${name}`);
 	return value;
 }
-
 function optionalText(value: unknown, name: string): string | null | undefined {
 	if (value === undefined || value === null) return value;
 	return requiredText(value, name);
 }
-
 function optionalBoolean(value: unknown, name: string): boolean | undefined {
 	if (value === undefined) return undefined;
 	if (typeof value !== 'boolean') throw new Error(`malformed ${name}`);
 	return value;
 }
-
 function requiredTime(value: unknown, name: string): string {
 	const text = requiredText(value, name);
 	if (Number.isNaN(Date.parse(text))) throw new Error(`malformed ${name}`);
 	return text;
 }
-
 function optionalTime(value: unknown, name: string): string | null | undefined {
 	if (value === undefined || value === null) return value;
 	return requiredTime(value, name);
 }
-
 function oneOf(value: unknown, allowed: ReadonlySet<string>, name: string): string {
 	const text = requiredText(value, name);
 	if (!allowed.has(text)) throw new Error(`unknown ${name}`);

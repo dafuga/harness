@@ -2,6 +2,7 @@
 import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
 import { LinkedHomeService } from '../../services/networking-security/LinkedHomeService';
+import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { TrackerAttachmentDocument } from '../../../../../src/utils/projects-sessions/trackerAttachment.types';
 import { readHome } from './hubHomeClient';
 import type { HubHomeReadOptions, HubHomeReads, LinkedHomeSession } from './hubHomeReads.types';
@@ -33,15 +34,44 @@ function homeDocumentReader(
 	session: () => LinkedHomeSession | undefined,
 	closed: () => boolean
 ): HubHomeReads['readDocument'] {
-	return async ({ id }) => {
+	return async ({ id, kind }) => {
 		const reader = actor();
+		const stillReading = () => !closed() && reader === actor();
 		if (!reader || closed()) return null;
+		if (kind === 'design') {
+			const canvas = await api.get<DesignCanvasData>('/api/hub-home/design', { id });
+			return stillReading() ? { canvas } : null;
+		}
 		const current = session();
 		const linked = current?.actor === reader ? await current.service.readDocument(id) : null;
-		if (closed() || reader !== actor()) return null;
+		if (!stillReading()) return null;
 		const document =
 			linked ?? (await api.get<TrackerAttachmentDocument>('/api/hub-home/doc', { id }));
-		return !closed() && reader === actor() ? document : null;
+		return stillReading() ? document : null;
+	};
+}
+
+function homeSender(
+	{ api, actor }: HubHomeReadOptions,
+	session: () => LinkedHomeSession | undefined,
+	closed: () => boolean,
+	follower: ReturnType<typeof freshFollower>
+): HubHomeReads['send'] {
+	const current = () => (closed() ? undefined : actor());
+	return async (message) => {
+		const reader = current();
+		const refused = { id: message.id, status: 'refused' } as const;
+		if (!reader) return refused;
+		const linked = session();
+		const sent = linked?.actor === reader ? await linked.service.chat(message) : null;
+		const receipt =
+			sent ??
+			(reader !== current()
+				? refused
+				: await api.send<HomeChatReceipt>('POST', '/api/hub-home/chat', message));
+		if (message.kind !== 'note' && ['sent', 'queued'].includes(receipt.status)) follower.start();
+		if (message.kind === 'answer') follower.read();
+		return receipt;
 	};
 }
 
@@ -55,7 +85,10 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 	let closed = false;
 	const stored = coalesced(async () => {
 		const reader = actor();
-		const result = await readHome(api);
+		if (!reader || closed) return;
+		const answer = await readHome(api);
+		const result =
+			answer.actorId && reader !== answer.actorId ? { granted: false, snapshot: null } : answer;
 		if (!closed && reader === actor()) options.home(result);
 	});
 	const linked = coalesced(async () => {
@@ -68,33 +101,23 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 		const result = await linkedHome.service.read();
 		if (!closed && reader === actor()) options.linked(result);
 	});
-	const follower = freshFollower(
-		() => closed,
-		() => {
-			void stored();
-			void linked();
-		}
-	);
+	const follower = freshFollower(() => closed, options.refresh);
 	return {
-		read() {
-			void stored();
-			void linked();
+		async read() {
+			await Promise.all([stored(), linked()]);
 		},
-		async send(message) {
-			const mine = !closed && linkedHome && linkedHome.actor === actor();
-			const receipt =
-				(mine ? await linkedHome?.service.chat(message) : null) ??
-				(await api.send<HomeChatReceipt>('POST', '/api/hub-home/chat', message));
-			if (message.kind !== 'note' && ['sent', 'queued'].includes(receipt.status)) follower.start();
-			if (message.kind === 'answer') follower.read();
-			return receipt;
-		},
+		send: homeSender(
+			options,
+			() => linkedHome,
+			() => closed,
+			follower
+		),
 		readDocument: homeDocumentReader(
 			options,
 			() => linkedHome,
 			() => closed
 		),
-		computers: () => void linked(),
+		computers: linked,
 		close() {
 			closed = true;
 			follower.stop();

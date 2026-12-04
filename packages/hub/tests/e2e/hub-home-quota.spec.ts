@@ -1,65 +1,58 @@
-import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { hubHomeFixture } from './hub-home-fixture';
+import { expect, test } from '../../../../test/support/browserTest';
+import {
+	capture,
+	home,
+	strip,
+	meter,
+	reads,
+	openDialog,
+	twoSubscriptions
+} from './hub-home-quota-fixture';
 
 /** The quota a person reads at a glance: the stats strip and the dialog, down to nothing left. */
 test.setTimeout(60000);
 
-/** Review screenshots are written only when HUB_QUOTA_SHOTS names a directory. */
-async function capture(page: Page, name: string) {
-	const directory = process.env.HUB_QUOTA_SHOTS;
-	if (directory) await page.screenshot({ path: `${directory}/${name}.png` });
-}
-
-async function home(page: Page, width: number) {
-	await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-	const fixture = await hubHomeFixture(page, 'default');
-	await page.goto('/');
-	await expect(strip(page)).toContainText('64%');
-	return fixture;
-}
-
-const strip = (page: Page) => page.getByRole('button', { name: 'Quota details' });
-const meter = (page: Page, provider: 'Claude' | 'Codex') =>
-	strip(page).locator('.hb-meter').filter({ hasText: provider });
-/** The words a person can see: a phone and a wide screen show different ones. */
-const reads = (page: Page, provider: 'Claude' | 'Codex', words: RegExp) =>
-	expect(meter(page, provider)).toHaveText(words, { useInnerText: true });
-
-async function openDialog(page: Page) {
-	await strip(page).click();
-	const dialog = page.getByRole('dialog', { name: 'Quota', exact: true });
-	await expect(dialog).toBeVisible();
-	return dialog;
-}
-
-/** Daniel's own two subscriptions: Claude with room left, Codex with the given weekly room left. */
-async function twoSubscriptions(page: Page, codexLeft: number, width = 1440) {
-	const fixture = await home(page, width);
-	const [first] = fixture.snapshot.providers.quota!;
-	const limit = (id: string, label: string, left: number) => ({
-		id,
-		label,
-		left,
-		resetsAt: '2026-11-24T10:39:00.000Z'
-	});
-	fixture.snapshot.providers.quota = [
-		{
-			...first,
-			id: 'claude',
-			provider: 'claude',
+for (const width of [1440, 768, 390])
+	test(`Antigravity shows both quota groups at ${width}px`, async ({ page }) => {
+		const fixture = await twoSubscriptions(page, 98, width);
+		const quota = fixture.snapshot.providers.quota!;
+		const resetsAt = '2026-11-24T10:39:00.000Z';
+		quota.push({
+			...quota[0],
+			id: 'gemini',
+			provider: 'gemini',
+			plan: 'Google AI Ultra (MOCK)',
+			account: null,
+			history: [],
+			agents: [],
 			limits: [
-				limit('session', '5-hour window', 62),
-				limit('weekly', 'Weekly', 41),
-				limit('weekly-fable', 'Weekly Fable', 80)
+				{ id: 'weekly', label: 'Weekly · Gemini', left: 99.99, resetsAt },
+				{ id: 'session', label: '5-hour · Gemini', left: 99.98, resetsAt },
+				{ id: 'weekly-claude-gpt', label: 'Weekly · Claude and GPT', left: 100, resetsAt: null },
+				{ id: 'session-claude-gpt', label: '5-hour · Claude and GPT', left: 100, resetsAt: null }
 			]
-		},
-		{ ...first, id: 'codex', provider: 'codex', limits: [limit('secondary', 'Weekly', codexLeft)] }
-	];
-	await page.reload();
-	await expect(strip(page)).toContainText('62%');
-	return fixture;
-}
+		});
+		await page.reload();
+		await expect(meter(page, 'Gemini')).toContainText('99.99%');
+		const box = await meter(page, 'Gemini').boundingBox();
+		expect(box!.x).toBeGreaterThanOrEqual(0);
+		expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+		await page.evaluate(() => document.fonts.ready);
+		await capture(page, `quota-strip-gemini-${width}`);
+		const card = (await openDialog(page)).getByRole('region', { name: 'Google Antigravity' });
+		await expect(card.getByText('Google AI Ultra (MOCK)', { exact: false })).toBeVisible();
+		await expect(card.getByRole('meter', { name: 'Weekly · Gemini remaining' })).toHaveAttribute(
+			'aria-valuenow',
+			'99.99'
+		);
+		await expect(card.locator('.hh-q-short')).toContainText('99.98%');
+		for (const window of ['Weekly', '5-hour'])
+			await expect(
+				card.getByRole('meter', { name: `${window} · Claude and GPT remaining` })
+			).toHaveAttribute('aria-valuenow', '100');
+		await card.scrollIntoViewIfNeeded();
+		await capture(page, `quota-dialog-gemini-${width}`);
+	});
 
 for (const width of [1440, 390])
 	test(`the strip shows both subscriptions and an empty one is out of quota at ${width}px`, async ({
@@ -68,7 +61,7 @@ for (const width of [1440, 390])
 		await twoSubscriptions(page, 0, width);
 		await expect(strip(page)).not.toContainText('Almost out');
 		await expect(strip(page).locator('.hb-meter')).toHaveCount(2);
-		await reads(page, 'Claude', /62%/);
+		await reads(page, 'Claude', /41%/);
 		await reads(page, 'Codex', /0%/);
 		await reads(page, 'Codex', /out of quota/i);
 		if (width === 1440) await reads(page, 'Codex', /Out of quota · 0% left · Resets Tue/);
@@ -80,17 +73,50 @@ for (const width of [1440, 390])
 		await capture(page, `quota-strip-out-${width}`);
 	});
 
-test('a spent weekly limit leads the 5-hour one; a single model running out does not', async ({
+for (const width of [1440, 390])
+	test(`weekly leads each provider and the 5-hour line sits under its bar at ${width}px`, async ({
+		page
+	}) => {
+		await twoSubscriptions(page, 98, width);
+		await reads(page, 'Claude', /Claude\s+Current week \(all models\)/);
+		await reads(page, 'Claude', /41% left · Resets Tue [\s\S]*5-hour: 62% left, resets /);
+		await reads(page, 'Codex', /Codex\s+Weekly[\s\S]*98% left · Resets Tue/);
+		await expect(meter(page, 'Codex')).not.toContainText('5-hour');
+		const claude = meter(page, 'Claude');
+		const [bar, line] = await Promise.all([
+			claude.locator('.hb-bar').boundingBox(),
+			claude.locator('.hb-short').boundingBox()
+		]);
+		expect(line!.y).toBeGreaterThan(bar!.y + bar!.height);
+		await expect(strip(page).locator('.hb-phrase')).not.toHaveCount(0);
+		for (const phrase of await strip(page).locator('.hb-phrase').all()) {
+			const height = (await phrase.boundingBox())!.height;
+			expect(height, await phrase.innerText()).toBeLessThan(24);
+		}
+		const other = await meter(page, 'Codex').locator('.hb-bar').boundingBox();
+		expect(Math.abs(other!.y - bar!.y)).toBeLessThan(1);
+		await capture(page, `quota-strip-weekly-${width}`);
+		const region = (await openDialog(page)).getByRole('region', { name: 'Claude' });
+		await expect(region.getByRole('meter').first()).toHaveAccessibleName(
+			'Current week (all models) remaining'
+		);
+		await expect(region.getByRole('meter', { name: /5-hour/ })).toHaveCount(0);
+		await expect(region.locator('.hh-q-short')).toHaveText(/^5-hour: 62% left, resets /);
+		await capture(page, `quota-dialog-weekly-${width}`);
+	});
+
+test('a spent weekly limit reads out of quota; a single model running out does not', async ({
 	page
 }) => {
 	const fixture = await twoSubscriptions(page, 50);
 	const [claude] = fixture.snapshot.providers.quota!;
 	claude.limits[2].left = 0;
 	await page.reload();
-	await reads(page, 'Claude', /62% left/);
+	await reads(page, 'Claude', /41% left/);
+	await expect(meter(page, 'Claude')).not.toContainText('Out of quota');
 	claude.limits[1].left = 0;
 	await page.reload();
-	await reads(page, 'Claude', /weekly[\s\S]*Out of quota · 0% left/i);
+	await reads(page, 'Claude', /Out of quota · 0% left/);
 });
 
 test('an empty limit reads out of quota in the strip and the dialog too', async ({ page }) => {
@@ -128,7 +154,7 @@ test('a subscription with no current reading says its usage is unknown', async (
 		await reads(page, 'Codex', /50% left/);
 	}
 	await page.setViewportSize({ width: 390, height: 844 });
-	await reads(page, 'Claude', /–\s*Claude unknown/);
+	await reads(page, 'Claude', /Claude usage unknown/);
 });
 
 for (const [balance, shown] of [

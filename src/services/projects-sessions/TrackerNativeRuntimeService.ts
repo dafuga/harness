@@ -11,6 +11,7 @@ import { TrackerRecurringRepository } from '../../repositories/projects-sessions
 import { composeTrackerBackups } from './tracker-backup-service/composeTrackerBackups';
 import type { TrackerAdapterPollService } from './TrackerAdapterPollService';
 import type { TrackerHubSyncService } from './TrackerHubSyncService';
+import { composeOutgoingDrafts } from './tracker-native-runtime-service/composeOutgoingDrafts';
 import { TrackerLocalApiService } from './TrackerLocalApiService';
 import { TrackerPhoneReplicaService } from './TrackerPhoneReplicaService';
 import type {
@@ -46,6 +47,7 @@ import { configuredTrackerDestinations } from './tracker-native-runtime-service/
 
 /** Composes the Tracker node's API, delivery and link workers over one SQLite journal. */
 export class TrackerNativeRuntimeService {
+	readonly outgoingDrafts: ReturnType<typeof composeOutgoingDrafts>;
 	readonly role: 'hub' | 'spoke';
 	readonly coordination: ReturnType<typeof composeTrackerDispatch>['coordination'];
 	readonly dispatch?: TrackerDispatcherService;
@@ -68,7 +70,6 @@ export class TrackerNativeRuntimeService {
 	readonly machines: TrackerMachineService;
 	readonly now: () => number;
 	private readonly links: TrackerSpokeLoopService[];
-
 	constructor(database: SqliteDatabase, options: TrackerNativeRuntimeOptions) {
 		validateLinks(options);
 		const { node, now = Date.now, hostEffects, role } = options;
@@ -78,10 +79,7 @@ export class TrackerNativeRuntimeService {
 		this.now = now;
 		this.hostEffectsHeld = options.hostEffectsHeld === true;
 		const runs = new TrackerRunReadRepository(database, node);
-		this.machines = new TrackerMachineService(store, {
-			now: this.now,
-			sampler: options.machineSampler
-		});
+		this.machines = new TrackerMachineService(store, { now, sampler: options.machineSampler });
 		[this.notifications, this.webPush] = composeOutbound(store, options);
 		const recurring = composeTrackerRecurrence(store, options, this.notifications);
 		this.recurring = recurring?.worker;
@@ -99,12 +97,12 @@ export class TrackerNativeRuntimeService {
 		} = composed);
 		const fleet = composeTrackerFleet(runs, { ...options, dispatch }, this);
 		({ tick: this.telemetry, samples: this.fleetSamples } = fleet);
+		this.outgoingDrafts = composeOutgoingDrafts(store, options);
 		this.watchdog = configuredHostWatchdog(this, hostEffects, options.automaticEnabled);
 		this.items = composeItemApi(this, runs, fleet.apiOptions(options), recurring);
 		this.backups = composeTrackerBackups(this, options);
 		this.sync = composeTrackerResponder(this, runs, fleet.syncOptions, composed);
 	}
-
 	get admin() {
 		return trackerAutolaunchAdmin(this.store, this);
 	}
@@ -211,7 +209,7 @@ function composeNotifications(
 export {
 	TrackerLocalApiService,
 	TrackerNotificationService,
-	TrackerPersistenceService,
+	type TrackerPersistenceService,
 	TrackerRecurringRepository,
 	TrackerRecurringService
 };

@@ -27,6 +27,7 @@
 			"TrackerDispatchRepository.constructor",
 			"TrackerDispatchRepository.update",
 			"TrackerDispatchRepository.managedRuns",
+			"TrackerDispatchRepository.rollbackInterruptedWrite",
 			"TrackerDispatchRepository.legacyRuns",
 			"TrackerDispatchRepository.adoptLegacy",
 			"TrackerDispatchRepository.retireLegacy",
@@ -42,6 +43,9 @@
 			"TrackerRunReservation",
 			"dueStartKey",
 			"commitDecision",
+			"retireLegacyRun",
+			"trackerLaunchOverlap",
+			"liveLaunchRun",
 			"TrackerDispatchCommitTarget",
 			"TrackerDispatchCommitRequest",
 			"humanRedoCandidates",
@@ -52,6 +56,7 @@
 			"dispatchLaunchSource",
 			"canRequeueStoppedRun",
 			"canMoveUnclaimedLaunch",
+			"hasUnmanagedSession",
 			"dispatchJournalFields",
 			"trackerDispatchControl",
 			"cancelQueuedDispatchRuns",
@@ -73,7 +78,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerDispatchRepository.constructor.store",
@@ -135,6 +140,61 @@
 			{
 				"name": "commitDecision.decide",
 				"type": "(snapshot: TrackerDispatchSnapshot) => TrackerDispatchDecision",
+				"required": true
+			},
+			{
+				"name": "retireLegacyRun.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "retireLegacyRun.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "retireLegacyRun.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.database",
+				"type": "TrackerPersistenceService[\"database\"]",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.node",
+				"type": "TrackerPersistenceService[\"node\"]",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.startToken",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "liveLaunchRun.run",
+				"type": "TrackerListedRun",
+				"required": true
+			},
+			{
+				"name": "liveLaunchRun.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "liveLaunchRun.now",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -205,6 +265,21 @@
 			{
 				"name": "canMoveUnclaimedLaunch.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "hasUnmanagedSession.db",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "hasUnmanagedSession.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasUnmanagedSession.options",
+				"type": "TrackerDispatchRepositoryOptions",
 				"required": true
 			},
 			{
@@ -373,6 +448,10 @@
 				"type": "TrackerRunReceipt[]"
 			},
 			{
+				"name": "TrackerDispatchRepository.rollbackInterruptedWrite",
+				"type": "boolean"
+			},
+			{
 				"name": "TrackerDispatchRepository.legacyRuns",
 				"type": "TrackerRunReceipt[]"
 			},
@@ -413,6 +492,18 @@
 				"type": "TrackerDispatchResult"
 			},
 			{
+				"name": "retireLegacyRun",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerLaunchOverlap",
+				"type": "unknown"
+			},
+			{
+				"name": "liveLaunchRun",
+				"type": "unknown"
+			},
+			{
 				"name": "humanRedoCandidates",
 				"type": "unknown"
 			},
@@ -443,6 +534,10 @@
 			{
 				"name": "canMoveUnclaimedLaunch",
 				"type": "unknown"
+			},
+			{
+				"name": "hasUnmanagedSession",
+				"type": "boolean"
 			},
 			{
 				"name": "dispatchJournalFields",
@@ -543,6 +638,18 @@
 					{
 						"name": "TrackerDispatchRepository.managedRuns",
 						"type": "TrackerRunReceipt[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerDispatchRepository.rollbackInterruptedWrite",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerDispatchRepository.rollbackInterruptedWrite",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -703,6 +810,100 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "retireLegacyRun",
+				"inputs": [
+					{
+						"name": "retireLegacyRun.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "retireLegacyRun.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "retireLegacyRun.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "retireLegacyRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerLaunchOverlap",
+				"inputs": [
+					{
+						"name": "trackerLaunchOverlap.database",
+						"type": "TrackerPersistenceService[\"database\"]",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.node",
+						"type": "TrackerPersistenceService[\"node\"]",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.startToken",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerLaunchOverlap",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "liveLaunchRun",
+				"inputs": [
+					{
+						"name": "liveLaunchRun.run",
+						"type": "TrackerListedRun",
+						"required": true
+					},
+					{
+						"name": "liveLaunchRun.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "liveLaunchRun.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "liveLaunchRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "humanRedoCandidates",
 				"inputs": [
 					{
@@ -845,6 +1046,34 @@
 					{
 						"name": "canMoveUnclaimedLaunch",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasUnmanagedSession",
+				"inputs": [
+					{
+						"name": "hasUnmanagedSession.db",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "hasUnmanagedSession.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hasUnmanagedSession.options",
+						"type": "TrackerDispatchRepositoryOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasUnmanagedSession",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -1240,6 +1469,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-run-read",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -15,14 +15,17 @@ test('a link naming a decision opens it in Chief of Staff chat, once', async ({ 
 	await expect(chat.getByText('Ship harbor?')).toBeVisible();
 	await expect(page).toHaveURL(/\/$/);
 	await shot(page, 'notification-click-ask-desktop');
+	await page.reload();
+	await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+	await expect(chat).toHaveCount(0);
 });
 
 for (const size of ['desktop', 'phone'] as const) {
 	test(`the summary link lands on the needs-you list (${size})`, async ({ page }) => {
 		await webPushFixture(page, { permission: 'granted' });
 		await open(page, size, '/?needs=all');
-		// On a phone the link also switches the board to its Blocked column.
-		const list = column(page, 'Blocked');
+		// On a phone the link also switches the board to its Needs you column.
+		const list = column(page, 'Needs you');
 		await expect(list.getByRole('button', { name: /^Answer / }).first()).toBeFocused();
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 		await expect(page).toHaveURL(/\/$/);
@@ -72,9 +75,12 @@ test('the service worker shows one replacing notification and a click opens the 
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	const [worker] = context.serviceWorkers();
 	await worker.evaluate(async () => {
-		const scope = self as unknown as ServiceWorkerGlobalScope;
+		const scope = self as unknown as EventTarget & {
+			registration: ServiceWorkerRegistration;
+			NotificationEvent: new (type: string, init: { notification: Notification }) => Event;
+		};
 		const [notification] = await scope.registration.getNotifications();
-		const click = new NotificationEvent('notificationclick', { notification });
+		const click = new scope.NotificationEvent('notificationclick', { notification });
 		scope.dispatchEvent(click);
 	});
 	await expect(

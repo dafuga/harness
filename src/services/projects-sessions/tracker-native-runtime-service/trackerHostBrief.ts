@@ -18,28 +18,24 @@ import { trackerDoneProofRule } from './trackerDoneProofRule';
 import { trackerSecretSafetyRule } from './trackerSecretSafetyRule';
 import { trackerCpuBudgetRule } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerContextCheckpointPrefix } from './trackerWatchdogContext';
+import { trackerContextLimit } from './trackerHandoffTarget';
+import { buildFlexityIssueHandling } from '../tracker-adapter-poll-service/githubIntakeRecord';
 
 const launchRules = [
-	'Never merge into a Greymass repository. For Greymass work, stop at the pull request.',
-	'For other repositories, work on a branch and open a PR within the task scope. Merge only if Daniel explicitly authorized the PR and target on this item, or the standing authorization for Harness PRs covers this merge. Follow the item restrictions and required checks.',
-	'A production deploy or promotion, including a merge that deploys to production, requires Daniel’s explicit approval for the specific release.',
-	'Before raising a problem or asking Daniel, run `tracker check "<topic>"`. Reuse any existing item. If the topic is ignored, do not raise it again.',
+	'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
+	'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
 	'',
 	'## Tests',
-	'Add or update relevant tests for each change and run them before tracker done. Fix failures or record the blocker.',
-	'Run only the tests relevant to your change. Run focused unit and E2E tests for changed modules and their dependents, and typecheck and lint the changed files.',
-	'Reuse GitHub CI results when available. Run the full suite once per combined release.',
-	'For a portable CPU-heavy suite, use `tracker host-work ssh auto -- <command>` to select a Mac with CPU and RAM headroom. Use absolute paths available on either eligible Mac. Follow any suite-specific host restriction.',
-	'For heavy suites with a required host, use `harness resources run --heavy-test -- <command>` on that computer.',
+	'Add or update relevant tests and run them before tracker done. Run only the tests relevant to your change: focused unit and E2E tests for changed modules and their dependents, plus typecheck and lint the changed files. Reuse GitHub CI results when available; run the full suite once per combined release.',
+	'Portable CPU-heavy suites: `tracker host-work ssh auto -- <command>`. Host-bound heavy suites: `harness resources run --heavy-test -- <command>`.',
 	'',
 	'## Video evidence',
-	'If the task asks for a video, deliver a screen recording of the real app.',
-	'Extract and inspect frames that show the requested flow. In the acceptance evidence, list the timestamp of each extracted frame and describe what it shows.',
+	'If the task asks for a video, deliver a screen recording of the real app, extract/inspect key frames, and list the timestamp of each extracted frame with what it shows.',
 	'',
 	'## Keep context small',
-	'A new session already holds about 45,000 of its 150,000 tokens, and every tool result stays in context.',
-	'Start from this brief; `tracker show <id>` adds a bounded view. Do not print or read back a whole item history, `--json` dump or earlier session transcript; filter for the fields you need.',
-	'Find lines with `rg -n` before reading, read large files in ranges, filter or tail command output, and aim to keep each tool result under 8,000 characters.'
+	`Target <=${trackerContextLimit.toLocaleString('en-US')} active context tokens (120,000 hard stop for non-interactive Gemini). Start from this brief; use \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
+	'Use grep/tail/head instead of cat; read files in small ranges; never paste full logs, diffs, or pane dumps (aim <8,000 chars per tool result).',
+	'Coordinators: read `.codex/skills/harness-coordinator/SKILL.md` (not the full UI `SKILL.md`), delegate reading/builds/tests to module jobs, keep state in concise tracker notes rather than chat, stay on Neon medium for coordination, and use Hydrogen/low effort for mechanical steps where quality holds.'
 ].join('\n');
 
 export function formatTrackerHostBrief(
@@ -61,10 +57,11 @@ export function formatTrackerHostBrief(
 		trackerAutomationBrowserRule,
 		'',
 		'## Work on another computer',
-		'Wrap remote checks and builds in `tracker host-work ssh <computer> -- ssh <host> <command>` so their load appears on the executing computer.',
-		'Use `tracker host-work colima <computer> -- ssh <host> <proof-script>` for Colima proofs. Keep VM startup, verification and task-owned teardown within the foreground script.',
+		'Wrap remote checks/builds in `tracker host-work ssh <computer> -- ssh <host> <command>` and Colima proofs in `tracker host-work colima <computer> -- ssh <host> <proof-script>` (with task-owned teardown).',
 		'',
 		launchRules,
+		[item.project, item.agent].some((name) => /^buildflexity(?:-app)?$/i.test(name ?? '')) &&
+			`\n${buildFlexityIssueHandling}\n`,
 		'',
 		'## Mock mode for costly app tests',
 		mockModePlanningRule,
@@ -86,7 +83,7 @@ export function formatTrackerHostBrief(
 		trackerAnswerBrief(item),
 		`Start by running \`tracker start ${id}\`.`,
 		'Keep working through verification. Pause when the task is done, a true blocker prevents further work, or you file a context checkpoint.',
-		`At 150,000 active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item with the same model in a fresh session.`,
+		`At ${trackerContextLimit.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
 		'',
 		completion,
 		'',

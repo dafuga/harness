@@ -88,6 +88,8 @@ function verifyRelease(app: string): void {
 		throw new MacPackageError('Artifact must use the signed Harness Safe Storage namespace.');
 	if (!isRevision(manifest.revision))
 		throw new MacPackageError('Artifact must embed the full git commit it was built from.');
+	if (!Array.isArray(manifest.trackerAncestors) || !manifest.trackerAncestors.every(isRevision))
+		throw new MacPackageError('Artifact must embed signed Tracker revision ancestry.');
 }
 
 async function packageRelease(): Promise<void> {
@@ -102,7 +104,16 @@ async function packageRelease(): Promise<void> {
 	try {
 		const bundles = join(staging, 'bundles');
 		await buildDesktopMain(define, bundles);
-		await assembleMacApp(candidate, { bundles, renderer: resolve('build'), revision });
+		const ancestry = execFileSync('git', ['rev-list', revision], {
+			encoding: 'utf8',
+			maxBuffer: 16 * 1024 * 1024
+		});
+		await assembleMacApp(candidate, {
+			bundles,
+			renderer: resolve('build'),
+			revision,
+			trackerAncestors: ancestry.trim().split('\n').slice(1)
+		});
 		const { sign } = await import('@electron/osx-sign');
 		await sign({
 			app: candidate,

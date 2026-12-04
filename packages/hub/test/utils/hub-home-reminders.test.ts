@@ -175,13 +175,26 @@ test('next times are Lisbon days, mark a passed one overdue and offer two snooze
 		new Date(Date.UTC(2026, 10, day, clock)).toISOString();
 	const label = (value: string, due?: string, allDay?: true) =>
 		reminderNextTime({ at: value, due, allDay }, now);
-	expect(label(time(26, 18))).toEqual({ due: false, label: 'Today 18:00', deadline: null });
+	expect(label(time(26, 18))).toEqual({
+		due: false,
+		label: 'Today 18:00',
+		tone: 'today',
+		when: 'Today 18:00',
+		deadline: null
+	});
+	expect(label(time(27, 9)).tone).toBe('later');
 	expect(label(time(27, 9)).label).toBe('Tomorrow 09:00');
 	expect(label(time(29, 10), time(29, 10)).label).toBe('Due Sun 29 Nov 10:00');
 	expect(label(time(27, 9), time(29, 10)).deadline).toBe('Due Sun 29 Nov 10:00');
 	expect(label(time(29, 23), time(29, 23), true).label).toBe('Due Sun 29 Nov');
-	expect(label(time(25, 9))).toMatchObject({ due: true, label: 'Overdue · Wed 25 Nov 09:00' });
-	expect(label(time(26, 12))).toMatchObject({ due: true, label: 'Overdue · Today 12:00' });
+	// A passed time reads "Due now" and never counts the delay; the detail view keeps the time.
+	expect(label(time(25, 9))).toMatchObject({
+		due: true,
+		label: 'Due now',
+		tone: 'now',
+		when: 'Wed 25 Nov 09:00'
+	});
+	expect(label(time(26, 12))).toMatchObject({ due: true, label: 'Due now', when: 'Today 12:00' });
 	expect(label('2026-12-05T10:00:00.000Z', '2026-12-05T10:00:00.000Z').label).toBe(
 		'Due Sat 5 Dec 10:00'
 	);

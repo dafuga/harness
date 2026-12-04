@@ -1,0 +1,65 @@
+{
+	"name": "yw4q4z-dispatch-timeout",
+	"goal": "Keep Tracker SQLite writable and roll back partial changes when a dispatch tick times out or a host command fails",
+	"createdAt": "2026-11-29T15:18:14.930Z",
+	"updatedAt": "2026-11-29T15:20:52.594Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:18:16.142Z",
+			"evidence": "The primary hub twice reported cannot start a transaction within a transaction after timed-out dispatch or host commands. Once a failed dispatch attempt returns, roll back any still-open transaction on its shared journal connection so the next write works."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:18:17.128Z",
+			"evidence": "The existing proveTickRecovery lifecycle only stalls refresh; it never models the SQLite state reported during the incident. Give the stalled fixture an open transaction with a partial write and assert rollback, a fresh journal write, and the next valid launch."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:19:21.108Z",
+			"evidence": "Unchanged scheduler regression at 7bf89c307f reproduced cannot start a transaction within a transaction on the next journal write after the dispatch watchdog fired."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:20:49.347Z",
+			"evidence": "The failed dispatch boundary checks the shared SQLite driver transaction state and rolls back an open transaction before clearing the tick. The original error is preserved."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:20:52.594Z",
+			"evidence": "Green 1c4e00135d passed the unchanged test: it rolled back the partial write, accepted a new journal note, and dispatched on the next tick."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

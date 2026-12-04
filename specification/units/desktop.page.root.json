@@ -10,23 +10,23 @@
 	"composition": {
 		"level": "page",
 		"uses": [
-			"desktop.component.development-tooling-tracker-inbox-tracker-inbox",
 			"desktop.component.project-gate",
 			"desktop.component.projects-sessions-desktop-home",
 			"desktop.component.remote-connection",
 			"desktop.component.workspace-shell",
-			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-details",
 			"reports.component.shared-primitives-atoms-html-div",
-			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-img",
+			"reports.component.shared-primitives-atoms-html-main",
 			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-section",
-			"reports.component.shared-primitives-atoms-html-span"
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-summary"
 		]
 	},
 	"owns": {
 		"source": ["packages/desktop/src/routes/+page.svelte"],
-		"symbols": ["+page", "+page.blockers", "+page.phoneAccess"]
+		"symbols": ["+page", "+page.connection"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -44,23 +44,11 @@
 		"initialization": [],
 		"snippets": [
 			{
-				"name": "+page.blockers",
+				"name": "+page.connection",
 				"inputs": [],
 				"outputs": [
 					{
-						"name": "+page.blockers",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "+page.phoneAccess",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "+page.phoneAccess",
+						"name": "+page.connection",
 						"type": "markup"
 					}
 				],
@@ -70,11 +58,6 @@
 		]
 	},
 	"dependencies": [
-		{
-			"unit": "desktop.component.development-tooling-tracker-inbox-tracker-inbox",
-			"via": "import",
-			"origin": "derived"
-		},
 		{
 			"unit": "desktop.component.project-gate",
 			"via": "import",
@@ -106,12 +89,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "desktop.module.development-tooling-tracker-inbox-phone-tracker-inbox-source",
+			"unit": "desktop.service.project-sync",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "desktop.service.project-sync",
+			"unit": "desktop.store.projects-sessions-native-home",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -141,12 +124,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"unit": "reports.component.shared-primitives-atoms-html-details",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -156,7 +139,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "reports.component.shared-primitives-atoms-html-img",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-main",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -166,12 +154,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"unit": "reports.component.shared-primitives-atoms-html-summary",
 			"via": "import",
 			"origin": "derived"
 		}

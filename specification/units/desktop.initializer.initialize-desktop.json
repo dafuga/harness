@@ -63,7 +63,9 @@
 				"name": "initializeDesktop",
 				"type": "Promise<BrowserWindow | null>",
 				"description": "The desktop window after its renderer loads, or null when another instance owns the profile lock or when the signed Mac app cannot migrate existing encrypted data. Either null path quits before starting the backend.",
-				"examples": [null]
+				"examples": [
+					null
+				]
 			}
 		],
 		"errors": [
@@ -101,7 +103,9 @@
 						"name": "initializeDesktop",
 						"type": "Promise<BrowserWindow | null>",
 						"description": "The desktop window after its renderer loads, or null when another instance owns the profile lock or when the signed Mac app cannot migrate existing encrypted data. Either null path quits before starting the backend.",
-						"examples": [null]
+						"examples": [
+							null
+						]
 					}
 				],
 				"errors": [
@@ -205,17 +209,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "desktop.module.development-tooling-desktop-initialization-initialize-desktop-desktop-approval-notifications",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "desktop.module.development-tooling-desktop-initialization-initialize-desktop-desktop-remote",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "desktop.module.development-tooling-desktop-initialization-initialize-desktop-device-approval-input",
+			"unit": "desktop.module.development-tooling-desktop-initialization-initialize-desktop-follow-app-theme",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -293,6 +292,21 @@
 			"unit": "remote.entry.index",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.app-theme",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-desktop-initialization-initialize-desktop-desktop-approval-notifications",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-desktop-initialization-initialize-desktop-device-approval-input",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {
@@ -305,7 +319,10 @@
 			}
 		]
 	},
-	"scenarios": ["desktop-native", "desktop-project-runs"],
+	"scenarios": [
+		"desktop-native",
+		"desktop-project-runs"
+	],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

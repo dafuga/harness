@@ -25,6 +25,7 @@
 			"ClaudeMessage",
 			"LiveProviderEvent",
 			"TokenCountEvent",
+			"GeminiLine",
 			"ProviderSessionTelemetryError",
 			"findCodexRollout",
 			"CodexRolloutReader",

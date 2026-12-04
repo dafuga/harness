@@ -7,16 +7,16 @@ import { hostVerify, hostWorktrees, noVerify } from './trackerHostVerifyPolicy';
 
 const absolutePath = z.string().refine(isAbsolute);
 const driver = absolutePath;
+const githubLogin = z
+	.string()
+	.regex(/^(?:[a-z0-9][a-z0-9-]{0,38}(?:\[bot\])?|app\/[a-z0-9][a-z0-9-]{0,38})$/i);
 const adapterPolicy = {
 	manual: z.literal(true).optional(),
 	followUp: z
 		.strictObject({
 			target: z.string().regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/),
-			author: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/),
-			additionalAuthors: z
-				.array(z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/))
-				.max(10)
-				.optional(),
+			author: githubLogin,
+			additionalAuthors: z.array(githubLogin).max(10).optional(),
 			titlePrefix: z.string().trim().min(1).max(80),
 			issueInstructions: z.string().trim().min(1).max(6000),
 			instructions: z.string().trim().min(1).max(6000),
@@ -53,6 +53,7 @@ const launchPolicy = {
 				.strictObject({ executable: absolutePath, configDirectory: absolutePath })
 				.optional(),
 			platform: z.enum(['linux', 'macos']),
+			nativeBackend: z.literal(true).optional(),
 			verify: z.string().trim().min(1).max(2000).optional(),
 			worktree: z.boolean().optional()
 		})
@@ -88,6 +89,7 @@ const managedLauncher = z
 			.strictObject({
 				codex: absolutePath,
 				claude: absolutePath,
+				agy: absolutePath.optional(),
 				profile: absolutePath,
 				egress: egressPilot.optional()
 			})
@@ -118,6 +120,12 @@ export const trackerHostEffectsSchema = z.discriminatedUnion('mode', [
 					.refine(...hostWorktrees),
 				z
 					.strictObject({ managed: managedLauncher, ...launchPolicy })
+					.refine(
+						({ managed, repositories }) =>
+							Boolean(managed.native) ||
+							Object.values(repositories).every(({ nativeBackend }) => !nativeBackend),
+						'native repositories require a native launcher profile'
+					)
 					.refine(...hostVerify)
 					.refine(...hostWorktrees)
 			])

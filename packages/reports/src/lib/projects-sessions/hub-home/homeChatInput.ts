@@ -1,5 +1,10 @@
 // @harness-uid u_shlebgkfvv
 import { z } from 'zod';
+import {
+	deliveryReviewKind,
+	isReviewScreenshot,
+	reviewScreenshotMax
+} from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
 import { sanitizeText } from '../project-overview/projectOverviewPrivacy';
 
 const text = z
@@ -27,6 +32,7 @@ export const homeChatInput = z
 		text: text.refine((value) => value.trim().length > 0),
 		option: z.number().int().min(1).max(4).optional(),
 		confirmed: z.literal(true).optional(),
+		reviewScreenshot: z.string().max(reviewScreenshotMax).refine(isReviewScreenshot).optional(),
 		runId: homeRunId.optional(),
 		armed: z.string().datetime().optional(),
 		until: z.string().datetime().optional()
@@ -35,6 +41,14 @@ export const homeChatInput = z
 	.refine((value) => (value.kind === 'answer') === Boolean(value.question))
 	.refine((value) => value.option === undefined || value.kind === 'answer')
 	.refine((value) => value.confirmed === undefined || value.option !== undefined)
+	.refine(
+		(value) =>
+			!value.reviewScreenshot ||
+			(value.kind === 'answer' &&
+				!value.option &&
+				Boolean(deliveryReviewKind(value.question)) &&
+				value.text.startsWith('Request changes\n'))
+	)
 	.refine((value) => value.runId === undefined || value.kind === 'message')
 	.refine(
 		(value) =>

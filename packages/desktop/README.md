@@ -69,14 +69,14 @@ Expect zero events for `/usr/bin/codesign`, `/Applications/Harness.app`, and `Ha
 
 `Harness.app` carries the Tracker: the compiled Harness CLI at `Contents/Helpers/harness` (the same executable `harness tracker serve` runs, signed with the app's Developer ID and hardened runtime, with the entitlements in `scripts/mac-tracker-entitlements.plist` that Bun's JIT needs) and the `tracker` shim at `Contents/Resources/tracker-shim.sh`. `bun run package:mac --verify` refuses an app without them, with the wrong signature, or whose executable does not report a version.
 
-Installing or replacing the app is the only step. Each packaged launch starts `startBundledTracker` in the background, which:
+Installing or replacing the app is the only step. Each packaged launch starts `startBundledTracker` in the background. A launch verifies the installed Tracker revision against the Git history sealed into the signed app, then:
 
 1. Copies the executable and shim to an immutable release at `~/.local/state/tracker/harness-releases/<id>/` (content-named, `SHA256SUMS`, `BUILD_COMMIT`), so the running service survives the app being replaced, and keeps the last three releases it staged.
 2. Points `~/.local/libexec/harness/harness` and `~/.local/bin/tracker` at that release with atomic link swaps. A regular file at either path is never replaced; the install stops and reports it.
 3. Repoints only the executable (`ProgramArguments[0]`) of the existing `local.harness.tracker` LaunchAgent, then reloads it. The `--config` path, role, environment, logs, SQLite journal, secrets and fence files are not touched. If there is no agent but `~/.config/harness/tracker.json` exists, it writes one for that file's role; with no configuration it installs the command line only.
 4. Waits for `harness tracker ensure` to report ready. If the new release does not become ready in 30 seconds, it restores the previous executable, links and agent and reports `rolled-back`.
 
-A launch with its own `--user-data-dir` (tests, or a candidate run beside the installed app) skips all of this. A second launch with the same app changes and restarts nothing. Another app instance or an installer already running holds a lock, so two installs never interleave. A LaunchAgent whose command is not `tracker serve` is refused. Rollback of a bad app is the previous release directory plus `launchctl bootout`/`bootstrap` of the previous agent file; the previous app bundle remains the rollback source for the executable.
+A launch with its own `--user-data-dir` (tests, or a candidate run beside the installed app) skips all of this. A second launch with the same app changes and restarts nothing. Packaged startup and the [native release installer](#native-release-activation) share the Mac activation lock. A LaunchAgent whose command is not `tracker serve` is refused. Rollback of a bad app is the previous release directory plus `launchctl bootout`/`bootstrap` of the previous agent file; the previous app bundle remains the rollback source for the executable.
 
 ## Projects and shared collaboration
 
@@ -150,6 +150,8 @@ The UI suites inject a deterministic bridge only into their test pages. The nati
 
 Outside a verification both commands start their own preview on `127.0.0.1:5796` and refuse a server that is already there; `HARNESS_DESKTOP_TEST_PORT=<port>` names another free port. Screenshots are opt-in with `TAKE_SCREENSHOT=true` and go to `test-results/`; do not commit generated visual evidence. The browser preview has no writable mock backend.
 
+The board Home of the Mac and iPhone apps has a **MOCK mode** for tests: `tests/e2e/app-board-fixture.ts` gives the built renderer a made-up computer, so no computer, relay or Tracker is contacted and nothing is sent. Every page it draws wears a **MOCK DATA** badge, the console says `MOCK`, and the switch exists only under `tests/`, so no shipped app can turn it on. `bun run test:e2e app-board-home.spec.ts` covers success, an unanswering computer and the phone's connect gate; `BOARD_SHOTS=<folder> bun run test:e2e app-board-shots.spec.ts` captures each approved screen of `specification/designs/hub-board` for a side-by-side comparison. The sample in `app-board-sample*.ts` is typed against the Tracker records it imitates, so a changed record shape fails the typecheck of whoever changes it next. A capture in MOCK mode is not proof of a live app.
+
 Recorded runtime evidence is read for local projects and for shared ones, and is shown in Overview and Evidence. A branch view shows what is recorded for its tip; an explicit commit is compared with its actual first parent. Evidence that is missing, invalid or incompatible is shown as that gap, and a connection that cannot read evidence says so. A passing test, a design approval, a readable PNG or agent completion does not stand in for recorded evidence.
 
 These readers and views are exercised against fixtures. A final clean verification, the baseline review, manual and native acceptance, and any live hosted service are separate proof; this package claims neither a complete delivery nor a live hosted setup.
@@ -209,3 +211,71 @@ The first plugin supports Cloudflare Workers with explicit named environments an
 ```
 
 Add stage, preprod and prod entries for configured targets. Worker mappings must match an explicit `env.<name>.name` in Wrangler and use distinct Worker identities. Pages mappings instead name a `branch` and the Pages project `name`; output comes from `pages_build_output_dir`. The adapter checks the live Pages production branch before upload. Provider credentials are read only in the host, passed only to the adapter subprocess and removed from agent/check subprocess environments. Set the dedicated variables in the desktop host's managed launch environment; do not put tokens in this JSON. A repository needs its normal `check` and `build` scripts and locally installed Wrangler. Receipts live in the Git common directory's `harness-deployments/receipts.json` and are shared across worktrees. Remote phones and hosted read-only projects cannot execute deployment operations.
+
+## Native release activation
+
+Build, sign, verify, and stage artifacts before acquiring an activation lock. Run the
+approved activation plan through `bun scripts/native-install.ts` from the repository
+root on the computer named for each target. Start from the same plan on both Macs.
+A plan pins one Git revision, an owner, and the release approval reference. Each
+target has a stable ID, an absolute canonical artifact path, the expected code
+signature CDHash, and instructions or an artifact location for rollback.
+
+```text
+bun scripts/native-install.ts activate /path/to/release.json primary
+bun scripts/native-install.ts activate /path/to/release.json mb2 /path/to/primary.json
+bun scripts/native-install.ts activate /path/to/release.json iphone
+bun scripts/native-install.ts status /path/to/release.json
+```
+
+The plan has `id`, `revision`, `owner`, `approval`, `targets`, and optionally
+`primaryFirst` set to the primary Mac target ID. Each target has `id`, `kind`,
+`computer` (the local Tracker node), `artifact`, `signature`, and `rollback`.
+Use a separate ID for each release and each target. Set `primaryFirst` when the
+release order requires it. The other targets require that release's exact
+primary receipt. On MB2 pass the primary receipt from the completed primary
+activation, using the approved host-work path for remote operations.
+
+- **`mac`** uses a signed `Harness.app` and an `activate` argument array beginning
+  with the absolute path to the approved bundle replacement script. The script
+  keeps the previous app, quits Harness normally, swaps the bundle, and returns.
+  Launch Harness after the command reports installed. App startup takes the same
+  Mac lock and handles the bundled Tracker separately. Mac readback checks the
+  installed app's actual code signature and revision and verifies that the
+  Tracker stayed at the pre-install revision during the bundle swap.
+- **`tracker`** uses the staged release directory and an `activate` argument
+  array for the approved standalone activation script. Preserve the
+  restart-before-repoint sequence and its health and rollback checks inside the
+  script. Set `checksums` to the SHA-256 of `SHA256SUMS`; that file must cover
+  `harness`, `tracker-shim.sh`, and `SOURCE_COMMIT`. For a separately approved
+  deliberate Tracker rollback, create its own plan and set the target's
+  `rollbackFrom` to the exact live revision that the approval names.
+- **`iphone`** runs on `daniel-primary-mbp` with the paired physical device's
+  CoreDevice UUID in `device`. Use the signed `.app`, a unique fourteen-digit
+  build number in `build`. Build the renderer from the clean pinned checkout, then
+  run `bun scripts/native-install.ts stamp-ios packages/desktop/build` before
+  running `cap sync ios` from the desktop package. Sync copies the revision stamp
+  into the web assets that Xcode seals inside the signed app. The installed
+  build number is read directly from the requested physical iPhone via
+  `devicectl`.
+
+Both Mac activation paths share the same lock on that Mac. The primary Mac
+holds the distinct lock for the paired iPhone. The release command waits up to
+five minutes for an ongoing activation. The kernel releases a lock when
+its last holder exits. The lease expiry in the receipt is for diagnosis. A retry
+takes the same lock, reads the target again, and reconciles any interrupted
+attempt against that observation. Keep the old release artifacts until the
+release is verified and its rollback window has closed.
+
+Receipts are under `~/.local/state/tracker/native-install/<release-id>/<target-id>.json`.
+They record the owner, approval, artifact, expected and previous revisions,
+Tracker compatibility floor, lease, rollback, and actual readback. To combine
+status across the Macs, copy the receipts into one private directory with the
+same release/target layout and pass its root to `status`. A target with no receipt
+is pending. A failed or interrupted readback is unconfirmed. An installed receipt
+reports what the target returned at its recorded observation time.
+
+The Mac bundle installer rejects a candidate whose Git history excludes the
+active Tracker revision. For rollback of the desktop app, keep a verified
+compatible app artifact and follow the approved rollback instructions. Legacy
+Mac bundles built before this guard can replace Tracker on launch.

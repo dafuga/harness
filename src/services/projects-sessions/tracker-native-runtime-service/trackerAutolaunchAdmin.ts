@@ -33,7 +33,8 @@ export function trackerAutolaunchAdmin(
 		prefer(request: unknown) {
 			const at = now();
 			const next = preferenceFrom(request, at);
-			const since = trackerClaudePreferredSince(store, at) ?? at;
+			const since =
+				(next.provider ? trackerClaudePreferredSince(store, at, next.provider) : undefined) ?? at;
 			writeTrackerProviderPreference(store, next.provider ? { ...next, since } : next);
 			return {
 				provider_preference: activeTrackerProviderPreference(store, now()),
@@ -42,7 +43,8 @@ export function trackerAutolaunchAdmin(
 		},
 		clearQuota(provider: unknown) {
 			const cli = trackerProviders.find((name) => name === provider);
-			if (!cli) throw trackerItemError('quota provider must be codex or claude', 400);
+			if (!cli)
+				throw trackerItemError(`quota provider must be ${trackerProviders.join(', ')}`, 400);
 			clearTrackerQuotaHold(store, cli);
 			return {
 				provider: cli,
@@ -57,9 +59,13 @@ function preferenceFrom(request: unknown, now: number) {
 	const { provider, until } = (request ?? {}) as { provider?: unknown; until?: unknown };
 	if (provider === null) return { provider, until: null, set_at: now };
 	const end = z.iso.datetime({ offset: true }).safeParse(until).data;
-	if (provider !== 'claude' || !end || Date.parse(end) <= now)
-		throw trackerItemError('prefer claude needs a future ISO --until time with an offset', 400);
-	return { provider: 'claude' as const, until: new Date(end).toISOString(), set_at: now };
+	if ((provider !== 'claude' && provider !== 'gemini') || !end || Date.parse(end) <= now)
+		throw trackerItemError(
+			'prefer claude|gemini needs a future ISO --until time with an offset',
+			400
+		);
+	const chosen: 'claude' | 'gemini' = provider;
+	return { provider: chosen, until: new Date(end).toISOString(), set_at: now };
 }
 
 /** What the hub tells each spoke with every journal pull. */

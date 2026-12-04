@@ -121,3 +121,8 @@ Plan and schedule click-through retains implementation commits `8713ce6311`, `5c
 
 Hub Home ask documents retain implementation commit `abbae47c79` for the `homeDocument` device method in the
 desktop device session and operations services; the earlier `homeChat` reviews remain present.
+
+The app theme retains its implementation commit for the Mac window that follows the page's theme.
+
+Home answer attribution retains implementation commit `1e44ed4e40` for the device session that
+passes the paired platform to the shared Home chat; the earlier reviews remain present.

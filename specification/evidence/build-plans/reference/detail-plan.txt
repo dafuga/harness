@@ -1,0 +1,120 @@
+List detail page: Haiku would implement 14 visible parts and reuse 2 unchanged. Estimated build: about $2.22 before overhead and retries.
+Render one list with item editing, ordering, completion, tracking, and reversible deletion.
+
+Will build
+Part                | Kind          | What changes                          | Used by                      | Image
+--------------------+---------------+---------------------------------------+------------------------------+------------
+List detail page    | page part     | Show progress and grouped items.      | Target page                  | [View][P1]
+                    |               | Restore saved changes on reopen.      |                              |
+List detail sidebar | page part     | Compose three page-specific sections  | List detail page             | [View][P3]
+                    |               | in the detail sidebar.                |                              |
+Agents that can add | page-specific | Bind the allowed agents, remove       | List detail sidebar          | [View][P5]
+                    |               | action and add picker to this list.   |                              |
+Progress section    | page-specific | Show completed and remaining counts,  | List detail sidebar          | [View][P6]
+                    |               | the last change and progress.         |                              |
+Tracking section    | page-specific | Bind Show on Home, Due and Reminder   | List detail sidebar          | [View][P7]
+                    |               | to the selected list.                 |                              |
+List item row       | shared        | Share To do and Done rows. Show the   | List detail page             | [View][P4]
+                    |               | New badge and Family added time       |                              |
+                    |               | alongside editing and undo.           |                              |
+Add agent button    | shared        | Open the agent picker from the dashed | Agents that can add          | [View][P8]
+                    |               | add control.                          |                              |
+Add item input      | shared        | Add one or several items by keyboard  | List detail page             | [View][P9]
+                    |               | or button.                            |                              |
+Agent chip          | shared        | Show initials, agent name and an      | Agents that can add          | [View][P10]
+                    |               | accessible remove button.             |                              |
+Progress bar        | shared        | Expose completion and render the      | Progress section             | [View][P12]
+                    |               | measured fraction.                    |                              |
+Section heading     | shared        | Render a label, optional count and    | List detail page, Progress   | [View][P13]
+                    |               | trailing action.                      | section, Agents that can     |
+                    |               |                                       | add, Settings list           |
+Setting toggle      | shared        | Expose an accessible on/off switch    | Tracking section             | [View][P14]
+                    |               | and disabled state.                   |                              |
+Settings list       | shared        | Frame settings rows with a labelled   | Tracking section             | [View][P15]
+                    |               | card header and optional action.      |                              |
+Settings row        | shared        | Render a title and optional subtitle  | Tracking section, Settings   | [View][P16]
+                    |               | beside a value or control.            | list                         |
+
+Reused unchanged
+Part                 | Kind   | Used by                                              | Image
+---------------------+--------+------------------------------------------------------+------------
+Card frame           | shared | Progress section, Agents that can add, Settings list | [View][P2]
+Label and value pair | shared | Settings row                                         | [View][P11]
+
+Shared components
+Part                 | Status           | Used by                                         | Image
+---------------------+------------------+-------------------------------------------------+------------
+Card frame           | existing / reuse | Progress section, Agents that can add, Settings | [View][P2]
+                     |                  | list                                            |
+List item row        | existing / adapt | List detail page                                | [View][P4]
+Add agent button     | new              | Agents that can add                             | [View][P8]
+Add item input       | new              | List detail page                                | [View][P9]
+Agent chip           | new              | Agents that can add                             | [View][P10]
+Label and value pair | existing / reuse | Settings row                                    | [View][P11]
+Progress bar         | new              | Progress section                                | [View][P12]
+Section heading      | new              | List detail page, Progress section, Agents that | [View][P13]
+                     |                  | can add, Settings list                          |
+Setting toggle       | new              | Tracking section                                | [View][P14]
+Settings list        | new              | Tracking section                                | [View][P15]
+Settings row         | new              | Tracking section, Settings list                 | [View][P16]
+
+Opened from: Lists section.
+
+Pictures: specification/evidence/build-plans/list-detail
+Every picture is a crop of ListDesktop.html.
+[P1]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/list-detail.png
+[P2]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/card-frame.png
+[P3]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/sidebar.png
+[P4]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/item-row.png
+[P5]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/agents-section.png
+[P6]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/progress-section.png
+[P7]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/tracking-section.png
+[P8]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/add-agent.png
+[P9]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/add-item.png
+[P10]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/agent-chip.png
+[P11]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/detail-list.png
+[P12]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/progress-bar.png
+[P13]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/section-heading.png
+[P14]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/tracking-toggle.png
+[P15]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/settings-list.png
+[P16]: https://github.com/dafuga/harness/blob/c4ed4e63337b97f1116d839b00ad139a92606b8e/specification/evidence/build-plans/list-detail/settings-row.png
+
+Daniel, approve this scope or name a change. After approval, Sonnet prepares the contracts and Haiku implements the agreed changes.
+
+Non-visual modules
+Module                 | What it does                                  | Used by                                     | Status
+-----------------------+-----------------------------------------------+---------------------------------------------+-------
+List detail helpers    | Groups items, delays completion, restores     | List detail page, List detail sidebar       | reuse
+                       | ordering and prepares agent controls.         |                                             |
+Lists data             | Calculates list counts, completion, due       | List detail page, List detail sidebar, List | reuse
+                       | labels and recent activity.                   | item row, List detail helpers, List item    |
+                       |                                               | row logic                                   |
+List item row logic    | Shows item attribution and handles keyboard,  | List item row                               | reuse
+                       | swipe and editing actions.                    |                                             |
+Calendar helpers       | Matches a list to a scope and formats due     | List detail helpers, Lists data             | reuse
+                       | dates in Lisbon time.                         |                                             |
+Calendar types         | Defines the dates, areas and reminder entries | Lists data, Calendar helpers                | reuse
+                       | used by the date helpers.                     |                                             |
+Scope types            | Defines the Work, Personal and Both choices.  | Lists data                                  | reuse
+Lists client           | Loads the current list snapshot, caches       | Lists section                               | reuse
+                       | offline reads and sends edits.                |                                             |
+Lists client types     | Defines the snapshot, connection state and    | Lists client                                | reuse
+                       | mutation callbacks.                           |                                             |
+List actions           | Turns create, update and undo requests into   | Lists client                                | reuse
+                       | list mutations.                               |                                             |
+Lists API              | Reads the signed-in owner’s snapshot and      | Lists client                                | reuse
+                       | sends writes to the selected store.           |                                             |
+Saved lists store      | Reads and saves versioned snapshots in R2 on  | Lists API                                   | reuse
+                       | the live path.                                |                                             |
+Mock lists store       | Serves the same snapshot and actions in mock  | Lists API                                   | reuse
+                       | mode.                                         |                                             |
+Lists store types      | Defines the read and write interface shared   | Lists API, Saved lists store, Mock lists    | reuse
+                       | by both stores.                               | store                                       |
+Lists storage errors   | Reports conflicting revisions, rejected       | Lists API, Saved lists store, Mock lists    | reuse
+                       | changes and storage failures.                 | store                                       |
+List changes           | Applies list creation, edits, tracking and    | Saved lists store, Mock lists store         | reuse
+                       | undo to a snapshot.                           |                                             |
+List item changes      | Updates items and calculates the next list    | List changes                                | reuse
+                       | snapshot.                                     |                                             |
+List permission errors | Describes rejected list edits when the actor  | List changes, List item changes             | reuse
+                       | lacks permission.                             |                                             |

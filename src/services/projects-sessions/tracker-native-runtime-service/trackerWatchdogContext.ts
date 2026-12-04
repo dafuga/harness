@@ -1,6 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import { constants } from 'node:fs';
-import { open } from 'node:fs/promises';
+import { open, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { transcriptFiles } from './trackerTranscriptScan';
 
@@ -28,7 +29,7 @@ export async function sampleTrackerContexts(
 	const activeSince = Math.min(...candidates.map(({ createdAt }) => createdAt - 1000));
 	const samples = new Map<string, TrackerContextSample[]>();
 	for (const root of new Set(roots)) {
-		for await (const file of transcriptFiles(root)) {
+		for await (const file of contextTranscriptFiles(root)) {
 			signal.throwIfAborted();
 			const sample = await contextSample(file, activeSince, candidates);
 			if (sample) {
@@ -39,6 +40,12 @@ export async function sampleTrackerContexts(
 		}
 	}
 	return panes.map((pane) => withContext(pane, samples));
+}
+
+async function* contextTranscriptFiles(root: string): AsyncGenerator<string> {
+	yield* transcriptFiles(root);
+	for (const entry of await readdir(root).catch(() => [] as string[]))
+		yield join(root, entry, '.system_generated', 'logs', 'transcript.jsonl');
 }
 
 function withContext(
@@ -99,27 +106,45 @@ async function readLines(file: Awaited<ReturnType<typeof open>>, offset: number,
 function transcriptIdentity(lines: readonly string[]) {
 	for (const line of lines) {
 		const row = record(line);
+		const agy = agyIdentity(row);
+		if (agy) return agy;
 		const payload = row.type === 'session_meta' ? object(row.payload) : row;
 		const { cwd, timestamp } = payload;
-		if (typeof cwd !== 'string' || typeof timestamp !== 'string') continue;
-		const started = Date.parse(timestamp);
-		if (Number.isFinite(started)) return { cwd, started };
+		const started = typeof timestamp === 'string' ? Date.parse(timestamp) : NaN;
+		if (typeof cwd === 'string' && Number.isFinite(started)) return { cwd, started };
 	}
 	return undefined;
+}
+
+function agyIdentity(row: TrackerTranscriptRecord) {
+	if (row.type !== 'USER_INPUT' || typeof row.content !== 'string') return undefined;
+	const match = /Read your brief at ([^"\r\n]+)\/brief\.md/.exec(row.content);
+	const started = typeof row.created_at === 'string' ? Date.parse(row.created_at) : NaN;
+	return match && Number.isFinite(started) ? { cwd: `${match[1]}/worktree`, started } : undefined;
 }
 
 function lastProviderSelection(lines: readonly string[]) {
 	for (let index = lines.length - 1; index >= 0; index--) {
 		const line = lines[index];
 		if (!line.includes('"model"')) continue;
-		const row = record(line);
-		if (row.type !== 'turn_context' && row.type !== 'assistant') continue;
-		const source = row.type === 'turn_context' ? object(row.payload) : object(row.message);
-		const { model, effort = source.reasoning_effort } = source;
-		if (typeof model !== 'string' || !/^(?:gpt|claude)-[a-z0-9._-]{1,72}$/.test(model)) continue;
-		return { model, effort: sampledEffort(effort) };
+		const selection = rowProviderSelection(record(line));
+		if (selection) return selection;
 	}
 	return undefined;
+}
+
+function rowProviderSelection(row: TrackerTranscriptRecord) {
+	if (row.type === 'PLANNER_RESPONSE') {
+		if (typeof row.model !== 'string' || !/^gemini-[a-z0-9._-]{1,72}$/.test(row.model))
+			return undefined;
+		return { model: row.model, effort: sampledEffort(row.model.split('-').at(-1)) };
+	}
+	if (row.type !== 'turn_context' && row.type !== 'assistant') return undefined;
+	const source = row.type === 'turn_context' ? object(row.payload) : object(row.message);
+	const { model, effort = source.reasoning_effort } = source;
+	if (typeof model !== 'string' || !/^(?:gpt|claude|gemini)-[a-z0-9._-]{1,72}$/.test(model))
+		return undefined;
+	return { model, effort: sampledEffort(effort) };
 }
 
 function sampledEffort(effort: unknown) {
@@ -130,15 +155,32 @@ function sampledEffort(effort: unknown) {
 
 function lastContextTokens(lines: readonly string[]) {
 	for (let index = lines.length - 1; index >= 0; index--) {
+		// Claude records no usage until its next reply, so the compaction itself is the reading.
+		const compacted = compactedTokens(lines[index]);
+		if (compacted !== undefined) return compacted;
 		const tokens = contextTokens(lines[index]);
 		if (tokens > 0) return tokens;
 	}
 	return 0;
 }
 
-function contextTokens(line: string): number {
-	if (!line.includes('"token_count"') && !line.includes('"usage"')) return 0;
+function compactedTokens(line: string): number | undefined {
+	if (!line.includes('"compact_boundary"')) return undefined;
 	const row = record(line);
+	if (row.type !== 'system' || row.subtype !== 'compact_boundary') return undefined;
+	return count(object(row.compactMetadata).postTokens);
+}
+
+function contextTokens(line: string): number {
+	if (
+		!line.includes('"token_count"') &&
+		!line.includes('"usage"') &&
+		!line.includes('"PLANNER_RESPONSE"')
+	)
+		return 0;
+	const row = record(line);
+	if (row.type === 'PLANNER_RESPONSE')
+		return count(row.input_tokens) + count(row.cache_read_tokens);
 	const payload = object(row.payload);
 	if (row.type === 'event_msg' && payload.type === 'token_count') {
 		return count(object(object(payload.info).last_token_usage).input_tokens);

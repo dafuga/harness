@@ -15,6 +15,8 @@ const item = {
 test('every session brief tells the agent to flag with 2 to 4 options and one recommendation', () => {
 	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
 	expect(brief).toContain('## Asking Daniel');
+	expect(brief).toContain('tracker draft create <file.json>');
+	expect(brief).toContain('Daniel approves the exact draft by tapping Send');
 	expect(brief).toContain('--option "<label>=<what happens if chosen>"');
 	expect(brief).toContain('--recommend');
 	expect(brief).toContain('--confirm deploy|money|secret');
@@ -36,6 +38,20 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	);
 	expect(harness).toContain('bun run check --item abcdef');
 	expect(harness).toContain('host queue with `--release` for the combined release');
+	expect(harness).not.toContain('BuildFlexity issue handling');
+	for (const recovery of [false, true]) {
+		const buildFlexity = formatTrackerHostBrief(
+			{ ...item, project: 'buildflexity', agent: 'fixture' },
+			'Finish by running tracker done.',
+			{ recovery }
+		);
+		expect(buildFlexity).toContain('buildflexity-qa-bot');
+		expect(buildFlexity).toContain('Keep Andriy’s issues open');
+		expect(buildFlexity).toContain('Refs #N');
+		expect(buildFlexity).toContain('closing references');
+		expect(buildFlexity).toContain('live on staging');
+		expect(buildFlexity).toContain('needs testing on staging');
+	}
 });
 
 test('every session brief points browser work at the automation Chrome, not the main profile', () => {

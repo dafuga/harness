@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.accounts-access-vault-teardown",
+	"title": "function.accounts-access-vault-teardown examples",
+	"kind": "headless",
+	"units": ["function.accounts-access-vault-teardown"],
+	"builds": [],
+	"states": [
+		{
+			"id": "orders-full-browser-teardown-with-two-log-reads",
+			"title": "Orders a full browser teardown with two security log reads",
+			"coverage": "required"
+		},
+		{
+			"id": "flags-unverifiable-without-a-security-log",
+			"title": "Flags the teardown unverifiable without a security log",
+			"coverage": "required"
+		},
+		{
+			"id": "exposes-completion-and-recheck-limits",
+			"title": "Exposes the completion and recheck limits",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.accounts-access-vault-teardown.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"orders-full-browser-teardown-with-two-log-reads",
+				"flags-unverifiable-without-a-security-log",
+				"exposes-completion-and-recheck-limits"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"orders-full-browser-teardown-with-two-log-reads",
+				"flags-unverifiable-without-a-security-log",
+				"exposes-completion-and-recheck-limits"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"orders-full-browser-teardown-with-two-log-reads",
+				"flags-unverifiable-without-a-security-log",
+				"exposes-completion-and-recheck-limits"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

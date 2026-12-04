@@ -57,11 +57,11 @@
 			},
 			{
 				"name": "XTabReader.selectTab",
-				"type": "Promise<void>"
+				"type": "Promise<XBlock | undefined>"
 			},
 			{
 				"name": "XTabReader.collect",
-				"type": "Promise<XPost[]>"
+				"type": "Promise<{ posts: XPost[]; blocked?: XBlock }>"
 			}
 		],
 		"errors": [
@@ -102,7 +102,7 @@
 				"outputs": [
 					{
 						"name": "XTabReader.selectTab",
-						"type": "Promise<void>"
+						"type": "Promise<XBlock | undefined>"
 					}
 				],
 				"errors": [
@@ -125,7 +125,7 @@
 				"outputs": [
 					{
 						"name": "XTabReader.collect",
-						"type": "Promise<XPost[]>"
+						"type": "Promise<{ posts: XPost[]; blocked?: XBlock }>"
 					}
 				],
 				"errors": [],

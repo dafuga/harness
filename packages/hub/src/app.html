@@ -4,6 +4,31 @@
 		<meta charset="utf-8" />
 		<meta name="referrer" content="no-referrer" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#0d1a26" />
+		<!-- Paints this device's theme before any stylesheet loads, so the other one never flashes. -->
+		<style>
+			html {
+				background: #0d1a26;
+				color-scheme: dark;
+			}
+			html[data-theme='light'] {
+				background: #f2f1eb;
+				color-scheme: light;
+			}
+		</style>
+		<script>
+			(function () {
+				var theme = 'dark';
+				try {
+					if (localStorage.getItem('harness.theme') === 'light') theme = 'light';
+				} catch (error) {
+					/* Storage can be unreadable; dark is the default. */
+				}
+				document.documentElement.dataset.theme = theme;
+				if (theme === 'light')
+					document.querySelector('meta[name="theme-color"]').content = '#f2f1eb';
+			})();
+		</script>
 		<meta
 			name="harness-build"
 			content="harness-build:0000000000000000000000000000000000000000000000000000000000000000"

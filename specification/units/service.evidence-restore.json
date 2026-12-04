@@ -29,6 +29,13 @@
 				"required": true,
 				"description": "Filesystem root passed unchanged to the verification store, history status, and history note repositories. It determines where restore reads history and writes the local cache; the constructor does not validate it.",
 				"examples": ["/workspace/project"]
+			},
+			{
+				"name": "EvidenceRestoreService.restore.commit",
+				"type": "string",
+				"required": false,
+				"default": null,
+				"description": "Full source commit ID whose attached verification records should be restored. Omitting it restores attached records across repository history."
 			}
 		],
 		"outputs": [
@@ -55,7 +62,15 @@
 		"operations": [
 			{
 				"name": "EvidenceRestoreService.restore",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "EvidenceRestoreService.restore.commit",
+						"type": "string",
+						"required": false,
+						"default": null,
+						"description": "Full source commit ID whose attached verification records should be restored. Omitting it restores attached records across repository history."
+					}
+				],
 				"outputs": [
 					{
 						"name": "EvidenceRestoreService.restore",

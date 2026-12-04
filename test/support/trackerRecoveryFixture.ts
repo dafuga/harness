@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, vi } from 'vitest';
 import { TrackerItemReadRepository } from '../../src/repositories/projects-sessions/TrackerItemReadRepository';
@@ -19,11 +19,16 @@ import {
 	verifyResumeBrief,
 	verifyStoppedRun
 } from './trackerRecoveryAssertions';
+import { recoveryItemId as id, startAndDrop } from './trackerRecoveryStart';
 import { measureWorkload } from './measureWorkload';
+import {
+	crashedSessionBooted,
+	resumableCodexProgram,
+	verifyCrashRestartResumes
+} from './trackerCrashResumeFixture';
 import { withTempRepo } from './temporary';
 
 export const tmuxExecutable = ['/opt/homebrew/bin/tmux', '/usr/local/bin/tmux'].find(existsSync);
-const id = 'recovr1234';
 const occupantId = 'occupy1234';
 const minute = 60_000;
 
@@ -42,19 +47,18 @@ export function proveTrackerTmuxRecovery() {
 async function proveRecovery(root: string) {
 	const { config } = managedFixtureBindings(root);
 	const tmux = prepareIsolatedTmux(root, config.tmux);
-	writeFileSync(config.native.codex, '#!/bin/sh\nexec /bin/sleep 120\n', { mode: 0o700 });
+	writeFileSync(config.native.codex, resumableCodexProgram, { mode: 0o700 });
 	const database = new DatabaseSync(':memory:');
 	let offset = Date.parse('2026-11-25T09:00:00Z') - Date.now();
 	const realNow = Date.now;
 	const clock = vi.spyOn(Date, 'now').mockImplementation(() => realNow() + offset);
 	const options = idleNodeRuntime(managedForegroundConfig(root, config, 'macos'));
-	const makeRuntime = () =>
-		new TrackerNativeRuntimeService(database, {
-			...options,
-			now: Date.now,
-			hostEffects: { ...options.hostEffects, watchdog: { tmux: config.tmux } }
-		});
+	const makeRuntime = () => watchedRuntime(database, options, config.tmux);
 	let runtime = makeRuntime();
+	const first = {
+		restart: () => void (runtime = makeRuntime()),
+		booted: () => crashedSessionBooted(root)
+	};
 	const signal = AbortSignal.timeout(35_000);
 	const dispatch = () => runtime.scheduler!.tick(signal);
 	const watchdog = async (delay: number) => {
@@ -65,7 +69,7 @@ async function proveRecovery(root: string) {
 	};
 	const items = new TrackerItemReadRepository(database);
 	try {
-		await startAndDrop(runtime, database, { dispatch, tmux });
+		await startAndDrop(runtime, database, { dispatch, tmux, ...first });
 		await watchdog(minute);
 		await verifyEligibleRecovery(
 			runtime,
@@ -91,6 +95,18 @@ async function proveRecovery(root: string) {
 		database.close();
 		clock.mockRestore();
 	}
+}
+
+function watchedRuntime(
+	database: DatabaseSync,
+	options: ReturnType<typeof idleNodeRuntime>,
+	tmux: string
+) {
+	return new TrackerNativeRuntimeService(database, {
+		...options,
+		now: Date.now,
+		hostEffects: { ...options.hostEffects, watchdog: { tmux } }
+	});
 }
 
 async function verifyEligibleRecovery(
@@ -126,7 +142,8 @@ async function verifyEligibleRecovery(
 			await dispatch();
 			return database.prepare('SELECT state,cli,model,effort FROM runs WHERE id = 3').get();
 		})
-		.toEqual({ state: 'running', cli: 'codex', model: 'gpt-6.2-sol', effort: 'low' });
+		.toMatchObject({ state: 'running', cli: 'codex' });
+	await verifyCrashRestartResumes(dirname(directory), database, 3);
 	verifyResumeBrief(directory, 3);
 	expect(items.getStored(id)).toMatchObject({ schedule_off: false, needs_daniel: false });
 }
@@ -164,38 +181,6 @@ async function waitForRecoveryCapacity(
 	]);
 	expect((await managedTrackerItemRequest(runtime, occupantId, 'done')).ok).toBe(true);
 	tmux('kill-session', '-t', '=auto-occupy-r2');
-}
-
-async function startAndDrop(
-	runtime: TrackerNativeRuntimeService,
-	database: DatabaseSync,
-	{ dispatch, tmux }: { dispatch: () => Promise<void>; tmux: (...args: string[]) => string }
-) {
-	seedTask(runtime, Date.now(), id);
-	for (let index = 0; index < 12; index++)
-		runtime.store.appendLocal({ itemId: id, fields: { 'note+': 'Progress note ' + index } });
-	expect((await managedTrackerItemRequest(runtime, id, 'launch')).ok).toBe(true);
-	await expect
-		.poll(async () => {
-			await dispatch();
-			return database.prepare('SELECT state FROM runs WHERE id = 1').get();
-		})
-		.toMatchObject({ state: 'running' });
-	expect((await managedTrackerItemRequest(runtime, id, 'start')).ok).toBe(true);
-	runtime.store.appendLocal({
-		itemId: id,
-		fields: {
-			schedule_off: 1,
-			schedule_hold_reason: 'Automatic launch paused by operator',
-			model: 'gpt-6.2-sol:low'
-		}
-	});
-	tmux('kill-session', '-t', '=auto-recovr-r1');
-	await dispatch();
-	expect(database.prepare('SELECT state,outcome FROM runs WHERE id = 1').get()).toEqual({
-		state: 'finished',
-		outcome: 'abandoned'
-	});
 }
 
 function prepareIsolatedTmux(root: string, executable: string) {

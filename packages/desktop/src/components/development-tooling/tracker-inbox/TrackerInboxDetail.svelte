@@ -148,7 +148,7 @@
 {#if detail}
 	<hx-article class="detail" aria-label="Item {detail.header.title}">
 		<hx-header>
-			<hx-h2>{detail.header.title}</hx-h2>
+			<hx-h2 class="item-title" title={detail.header.title}>{detail.header.title}</hx-h2>
 			<hx-p class="meta">{detail.header.project} · {detail.header.id} · {detail.header.status}</hx-p
 			>
 		</hx-header>

@@ -26,6 +26,8 @@ export const trackerItemFields = [
 	'agent',
 	'notes',
 	'parent',
+	'workstream',
+	'workstream_evidence',
 	'needs_daniel',
 	'chief_review',
 	'chief_answer',
@@ -34,6 +36,7 @@ export const trackerItemFields = [
 	'answer',
 	'answered_at',
 	'answered_by',
+	'answer_origin',
 	'options',
 	'confirm',
 	'answer_option',
@@ -57,6 +60,7 @@ export const trackerItemFields = [
 	'launch_source',
 	'launch_pick',
 	'schedule_off',
+	'schedule_never',
 	'schedule_hold_reason',
 	'schedule_status',
 	'every',
@@ -97,6 +101,8 @@ CREATE TABLE IF NOT EXISTS ops(
 	hlc TEXT NOT NULL, node TEXT NOT NULL, received_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS ops_node ON ops(node, seq);
+CREATE INDEX IF NOT EXISTS ops_workstream_evidence ON ops(item_id, hlc)
+	WHERE json_type(fields, '$.status') IS NOT NULL OR json_type(fields, '$.workstream_evidence') IS NOT NULL;
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS agents(name TEXT PRIMARY KEY, target TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS deliveries(
@@ -188,7 +194,9 @@ export class TrackerSchemaAdapter {
 			this.database
 				.prepare(`UPDATE items SET ${field} = ?, clocks = ? WHERE id = ?`)
 				.run(
-					typeof value === 'boolean' ? String(Number(value)) : (value ?? null),
+					typeof value === 'boolean' || typeof value === 'number'
+						? String(Number(value))
+						: (value ?? null),
 					JSON.stringify(clocks),
 					operation.item_id
 				);

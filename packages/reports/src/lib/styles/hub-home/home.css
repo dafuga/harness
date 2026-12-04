@@ -35,6 +35,15 @@
 	margin-left: auto;
 	font-size: var(--hx-type-size-sm);
 }
+.hh-home .hh-freshness {
+	flex: none;
+	inline-size: 10.5ch;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-xs);
+	font-variant-numeric: var(--hx-style-numeric-tabular);
+	text-align: end;
+	white-space: nowrap;
+}
 /* The account menu button: avatar and name in one 44px target. The negative margin keeps both
    where the mockup draws them; the padding is room for the hover wash and the focus ring. */
 .hh-home .hh-account > button,
@@ -133,7 +142,22 @@
    The two-row cut is the overview's [data-extra] rule, repeated here so the home owns it. */
 @media (max-width: 560px) {
 	.hh-home .hh-topbar {
+		gap: var(--hx-space-8);
 		min-height: 60px;
+	}
+	.hh-home .hh-topbar:has(.hb-nav .po-action) {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		row-gap: 0;
+	}
+	.hh-home .hh-topbar .hb-nav {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		margin: 0 0 var(--hx-space-8);
+	}
+	.hh-home .hb-nav + .hh-account {
+		grid-column: 3;
+		grid-row: 1;
 	}
 	.hh-home .hh-crumb,
 	.hh-home .hh-account-name {

@@ -1,0 +1,131 @@
+{
+	"schemaVersion": 1,
+	"revision": "7fb8e35f1d893ea5346fcfcb996360daced34459",
+	"bugClass": {
+		"id": "shell-assumption",
+		"title": "Commands rely on the account’s default shell being POSIX",
+		"cause": "A POSIX command is passed as a single string to a process or terminal API that evaluates it using the account’s configurable default shell. When that shell is non-POSIX, parsing or startup fails and the launched process may exit immediately.",
+		"criteria": "Include a site when it passes POSIX command strings to tmux session or pane commands, or other APIs that evaluate command strings through the user’s default shell, without selecting a compatible shell or avoiding shell parsing. Either mechanism can independently exhibit the cause. Exclude explicit shell selection or direct executable-plus-argument invocation that does not depend on the default shell.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "new-session",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "respawn-pane",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "exec",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "default-shell",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "shell:",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "shell: true",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "spawn(",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawn",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "execSync",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "execFile",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "execFileSync",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "Command",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "tmux",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "new-session",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "respawn-pane",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "-c",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["tmux", "shell", "default-shell", "launchd", "posix"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -1
+			},
+			{
+				"contains": "server",
+				"weight": -1
+			}
+		]
+	}
+}

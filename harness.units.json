@@ -80,6 +80,24 @@
 			"reason": "The approval inbox uses the canonical shared Modal for device comparison."
 		},
 		{
+			"from": "packages/desktop/src/lib/styles/workspace-0.css",
+			"specifier": "$reports/lib/styles/app-theme-light.css",
+			"to": "packages/reports/src/lib/styles/app-theme-light.css",
+			"reason": "The shared app stylesheet loads the light theme through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/settings/+page.svelte",
+			"specifier": "$reports/components/shared-primitives/AppearanceSettings.svelte",
+			"to": "packages/reports/src/components/shared-primitives/AppearanceSettings.svelte",
+			"reason": "The Settings page offers the shared appearance switch through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/routes/settings/+page.svelte",
+			"specifier": "$reports/components/shared-primitives/AppearanceSettings.svelte",
+			"to": "packages/reports/src/components/shared-primitives/AppearanceSettings.svelte",
+			"reason": "The Settings page offers the shared appearance switch through the app build alias."
+		},
+		{
 			"from": "packages/hub/src/components/projects-sessions/DeliveredFeatures.svelte",
 			"specifier": "$shared/verification-evidence/VideoEvidence.svelte",
 			"to": "packages/reports/src/components/verification-evidence/VideoEvidence.svelte",
@@ -3651,20 +3669,8 @@
 		},
 		{
 			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
-			"specifier": "$shared/explorer-ui/explorer-kit/SpecDocumentView.types",
-			"to": "packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.types.ts",
-			"reason": "Resolve the Reports source used by Home through the workspace build alias."
-		},
-		{
-			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
-			"reason": "Resolve the Reports source used by Home through the workspace build alias."
-		},
-		{
-			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
-			"specifier": "$reports/lib/projects-sessions/realtime/realtime.types",
-			"to": "packages/reports/src/lib/projects-sessions/realtime/realtime.types.ts",
 			"reason": "Resolve the Reports source used by Home through the workspace build alias."
 		},
 		{
@@ -3921,20 +3927,8 @@
 		},
 		{
 			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
-			"specifier": "$reports/components/projects-sessions/hub-home/HubHomeLive.svelte",
-			"to": "packages/reports/src/components/projects-sessions/hub-home/HubHomeLive.svelte",
-			"reason": "Resolves the shared Home dependency through the Reports build alias."
-		},
-		{
-			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
 			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte",
 			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts",
-			"reason": "Resolves the shared Home dependency through the Reports build alias."
-		},
-		{
-			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
-			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeView.types",
-			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeView.types.ts",
 			"reason": "Resolves the shared Home dependency through the Reports build alias."
 		},
 		{
@@ -3954,6 +3948,66 @@
 			"specifier": "$reports/lib/styles/hub-home/index.css",
 			"to": "packages/reports/src/lib/styles/hub-home/index.css",
 			"reason": "Resolves the shared Home dependency through the Reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubHomeBoard.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoard.svelte",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/test/utils/projects-sessions/desktop-home-view.test.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeBoardText",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardText.ts",
+			"reason": "Resolve the Reports board notice the native Home test reads through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubDock.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubSpecDocument",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubSpecDocument.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/NativeHomeShell.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/realtime/realtime.types",
+			"to": "packages/reports/src/lib/projects-sessions/realtime/realtime.types.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.ts",
+			"specifier": "$shared/explorer-ui/explorer-kit/SpecDocumentView.types",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.types.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolve the Reports source used by the Mac and iPhone Home through the workspace build alias."
 		},
 		{
 			"from": "packages/desktop/src/utils/projects-sessions/desktopHomeView.ts",
@@ -4020,6 +4074,852 @@
 			"specifier": "$reports/components/explorer-ui/explorer-kit/SpecDocumentView.types",
 			"to": "packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.types.ts",
 			"reason": "Resolves the shared Home dependency through the Reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxAsk.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubSpecDocument",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubSpecDocument.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/NativeAuthService.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/NativeAuthService.ts",
+			"specifier": "$reports/utils/planning-collaboration/designCanvas.types",
+			"to": "packages/reports/src/utils/planning-collaboration/designCanvas.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeSnapshotReader.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/readTrackerQuotaUsage",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/readTrackerQuotaUsage.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/geminiQuotaSource.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/models/development-tooling/DesktopBridge.types.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/utils/projects-sessions/nativePersonalActions.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/utils/projects-sessions/nativePersonalActions.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/utils/projects-sessions/nativePersonalActions.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/agents-providers/XfeedPanel.svelte",
+			"specifier": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/agents-providers/XfeedPanel.svelte",
+			"specifier": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubAgentDock.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubDock.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubAgentDock.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubSpecDocument",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubSpecDocument.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubHome.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubHome.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubPagesShell.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubPagesShell.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+			"specifier": "$reports/utils/planning-collaboration/designCanvas.types",
+			"to": "packages/reports/src/utils/planning-collaboration/designCanvas.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/+layout.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/api/hub-home/homePayload.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeTrackerThread",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeTrackerThread.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/api/hub-home/homePolicy.types.ts",
+			"specifier": "$reports/utils/planning-collaboration/designCanvas.types",
+			"to": "packages/reports/src/utils/planning-collaboration/designCanvas.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/tests/e2e/hub-realtime.spec.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeLive.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeLive.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubAreaTag.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubAreaTag.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarItemRow.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarPage.svelte",
+			"specifier": "$reports/lib/styles/hub-home/personal-calendar.css",
+			"to": "packages/reports/src/lib/styles/hub-home/personal-calendar.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarPage.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarPage.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarPhone.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"specifier": "$reports/components/explorer-ui/HarnessIcon.svelte",
+			"to": "packages/reports/src/components/explorer-ui/HarnessIcon.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"specifier": "$reports/components/explorer-ui/explorer-kit/Pill.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"specifier": "$reports/lib/styles/home-scheme.css",
+			"to": "packages/reports/src/lib/styles/home-scheme.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"specifier": "$reports/lib/styles/project-overview-cards.css",
+			"to": "packages/reports/src/lib/styles/project-overview-cards.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"specifier": "$reports/lib/styles/project-overview-controls.css",
+			"to": "packages/reports/src/lib/styles/project-overview-controls.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"specifier": "$reports/lib/styles/hub-home/index.css",
+			"to": "packages/reports/src/lib/styles/hub-home/index.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"specifier": "$reports/lib/styles/hub-home/dock.css",
+			"to": "packages/reports/src/lib/styles/hub-home/dock.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"specifier": "$reports/lib/styles/hub-home/dock-list.css",
+			"to": "packages/reports/src/lib/styles/hub-home/dock-list.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
+			"specifier": "$reports/lib/styles/hub-home/dock-chat.css",
+			"to": "packages/reports/src/lib/styles/hub-home/dock-chat.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDockChat.svelte",
+			"specifier": "$reports/components/shared-primitives/LinkifiedText.svelte",
+			"to": "packages/reports/src/components/shared-primitives/LinkifiedText.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDockChat.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDockList.svelte",
+			"specifier": "$reports/components/explorer-ui/explorer-kit/Pill.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubDockPick.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAgentsSection.svelte",
+			"specifier": "$reports/components/explorer-ui/explorer-kit/Pill.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAgentsSection.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoard.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCard.svelte",
+			"specifier": "$reports/components/shared-primitives/LinkifiedText.svelte",
+			"to": "packages/reports/src/components/shared-primitives/LinkifiedText.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCard.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/waitAge",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/waitAge.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte",
+			"specifier": "$reports/components/Modal.svelte",
+			"to": "packages/reports/src/components/Modal.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte",
+			"specifier": "$reports/components/explorer-ui/explorer-kit/Pill.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte",
+			"specifier": "$reports/components/shared-primitives/LinkifiedText.svelte",
+			"to": "packages/reports/src/components/shared-primitives/LinkifiedText.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/waitAge",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/waitAge.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardStrip.svelte",
+			"specifier": "$reports/lib/projects-sessions/project-overview/projectOverviewItems",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewItems.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardStrip.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/waitAge",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/waitAge.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardStrip.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeLive.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeLive.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeDashboard.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeDashboard.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminder.svelte",
+			"specifier": "$reports/components/explorer-ui/HarnessIcon.svelte",
+			"to": "packages/reports/src/components/explorer-ui/HarnessIcon.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminder.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/reminderShortTitle",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/reminderShortTitle.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte",
+			"specifier": "$reports/components/Modal.svelte",
+			"to": "packages/reports/src/components/Modal.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte",
+			"specifier": "$reports/components/shared-primitives/DetailList.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte",
+			"specifier": "$reports/components/shared-primitives/LinkifiedText.svelte",
+			"to": "packages/reports/src/components/shared-primitives/LinkifiedText.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/reminderTimes",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/reminderTimes.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeUsage.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeQuotaUsage",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeQuotaUsage.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubNewReminderDialog.svelte",
+			"specifier": "$reports/components/Modal.svelte",
+			"to": "packages/reports/src/components/Modal.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubNewReminderDialog.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubNewReminderDialog.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte",
+			"specifier": "$reports/lib/styles/hub-home/personal-shell.css",
+			"to": "packages/reports/src/lib/styles/hub-home/personal-shell.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte",
+			"specifier": "$reports/lib/styles/hub-home/personal-shell-scope.css",
+			"to": "packages/reports/src/lib/styles/hub-home/personal-shell-scope.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte",
+			"specifier": "$reports/lib/styles/hub-home/personal-shell-responsive.css",
+			"to": "packages/reports/src/lib/styles/hub-home/personal-shell-responsive.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalAgentsView.svelte",
+			"specifier": "$reports/lib/styles/hub-home/personal-agents.css",
+			"to": "packages/reports/src/lib/styles/hub-home/personal-agents.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalAgentsView.svelte",
+			"specifier": "$reports/lib/styles/hub-home/personal-workspace.css",
+			"to": "packages/reports/src/lib/styles/hub-home/personal-workspace.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalAgentsView.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalAgentsView.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalBoardView.svelte",
+			"specifier": "$reports/lib/styles/hub-home/personal-workspace.css",
+			"to": "packages/reports/src/lib/styles/hub-home/personal-workspace.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalBoardView.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalBoardView.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalBoardView.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalChatOverlay.svelte",
+			"specifier": "$reports/lib/styles/hub-home/personal-workspace.css",
+			"to": "packages/reports/src/lib/styles/hub-home/personal-workspace.css",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubScopeSwitch.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubScopeSwitch.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubDockModel.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubDockModel.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubDockModel.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeAgentCards.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardAsks.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeBoardCards",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeBoardCards.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardAsks.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeBoard.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeBoard.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardAsks.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardText.ts",
+			"specifier": "$reports/utils/strings/linkSegments",
+			"to": "packages/reports/src/utils/strings/linkSegments.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeBoardCards",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeBoardCards.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeBoard.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeBoard.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeLive.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeLive.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeBoard.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeBoard.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubQuotaWindows.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubUsageRows.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeQuotaUsage.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeQuotaUsage.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/test/components/hub-calendar-page.test.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubCalendarPage.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarPage.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/test/components/hub-calendar-page.test.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubNewReminderDialog.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubNewReminderDialog.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/test/components/hub-calendar-page.test.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/test/utils/projects-sessions/hub-calendar-model.test.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/test/utils/projects-sessions/hub-calendar-model.test.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/followAppTheme.ts",
+			"specifier": "$reports/utils/shared-primitives/readAppTheme",
+			"to": "packages/reports/src/utils/shared-primitives/readAppTheme.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
+			"specifier": "$reports/utils/shared-primitives/readAppTheme",
+			"to": "packages/reports/src/utils/shared-primitives/readAppTheme.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/realtime/coalesced",
+			"to": "packages/reports/src/lib/projects-sessions/realtime/coalesced.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/stores/projects-sessions/desktopHomeReading.svelte.ts",
+			"specifier": "$reports/utils/projects-sessions/homeSnapshotCache",
+			"to": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/routes/+layout.svelte",
+			"specifier": "$reports/utils/projects-sessions/homeSnapshotCache",
+			"to": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+			"specifier": "$reports/utils/projects-sessions/homeSnapshotCache",
+			"to": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+			"specifier": "$reports/utils/projects-sessions/homeSnapshotCache",
+			"to": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.types.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeView.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeView.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.types.ts",
+			"specifier": "$reports/lib/projects-sessions/realtime/realtime.types",
+			"to": "packages/reports/src/lib/projects-sessions/realtime/realtime.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.types.ts",
+			"specifier": "$reports/utils/projects-sessions/homeSnapshotCache.types",
+			"to": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+			"specifier": "$reports/utils/projects-sessions/homeSnapshotCache",
+			"to": "packages/reports/src/utils/projects-sessions/homeSnapshotCache.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/trackerReadTargets",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/trackerReadTargets.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/desktopRemote.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeChat.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeChat.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeChat.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeChat.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeTrackerChat.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeChat.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeChat.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
 		}
 	]
 }

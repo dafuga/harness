@@ -11,6 +11,7 @@ struct VaultRootView: View {
     @State var notificationReview: InboxItem?
     @AppStorage("vault-request-notifications") var alertsEnabled = false
     let notifications: VaultNotifications
+    var pairingHandoff: String?
     let close: () -> Void
 
     var body: some View {
@@ -47,6 +48,7 @@ struct VaultRootView: View {
                     }
             }
         }
+        .modifier(VaultPairingHandoffSheet(model: model, offer: pairingHandoff))
         .alert("Harness Vault", isPresented: Binding(
             get: { model.error != nil },
             set: { if !$0 { model.error = nil } }

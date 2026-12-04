@@ -14,10 +14,20 @@ export interface TrackerModelSelectionOptions {
 	now?: number;
 	/** The operator's Claude preference: automatic and Codex choices go to Claude before this. */
 	claudePreferredUntil?: string;
+	/** The operator's Gemini preference: automatic and Codex choices go to Neon medium before this. */
+	geminiPreferredUntil?: string;
+	/** True when Gemini is unavailable on this host so prefer-gemini falls back to Claude. */
+	geminiPreferredFallback?: boolean;
+	/** True when Codex weekly/session quota is at 100%; refuses Codex and reroutes to preferred provider. */
+	codexExhausted?: boolean;
 	/** The coordinator, design and deploy models model-status.md names. */
 	taskTable?: TrackerTaskTable;
 	/** Failed attempts and quality incidents on this item; they climb and escalate the route. */
 	evidence?: TrackerModelEvidence;
+	/** The Gemini route supported by the receiving host and its current policy. */
+	geminiPlacement?: 'simple' | 'overflow' | 'neon';
+	/** Use the Claude fallback while the Neon default and Codex are both held. */
+	geminiClaudeFallback?: boolean;
 	/** When that preference began. A model named on an item since then is kept. */
 	claudePreferredSince?: number;
 }
@@ -43,6 +53,7 @@ export interface TrackerRouteContext {
 	/** The coordinator, design and deploy models model-status.md names. */
 	table?: TrackerTaskTable;
 	claudeOnly?: boolean;
+	geminiPreferredFallback?: boolean;
 }
 
 export interface ClaudeRoute {
@@ -60,8 +71,13 @@ export type SelectionContext = PinContext & {
 	kind: TrackerTaskKind;
 	size: TrackerTaskSize;
 	preferred?: string;
+	geminiPreferred?: string;
+	geminiPreferredFallback?: boolean;
+	codexExhausted?: boolean;
 	cfg?: TrackerLadderConfig;
 	table?: TrackerTaskTable;
+	geminiPlacement?: TrackerModelSelectionOptions['geminiPlacement'];
+	geminiClaudeFallback?: boolean;
 	/** When the preference began. */
 	since?: number;
 };

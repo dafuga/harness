@@ -22,14 +22,14 @@ when the Mac is offline.
 
 ## Threat model
 
-| Party                                           | Can                                                                             | Cannot                                                                                   |
-| ----------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Party                                           | Can                                                                                                            | Cannot                                                                                   |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Cloudflare, or anyone with Hub/D1/R2 access     | See account id, device ids and public keys, opaque ids, padded sizes, times, platform and approximate location | Read titles, notes, statuses, projects, computer or device names, session output         |
-|                                                 | Withhold, delay or reorder data; serve an old chain head to a new device        | Forge or alter data, inject a key, enroll a device, roll a known device back unnoticed   |
-| Someone with Daniel's Google session only       | Download ciphertext; write garbage that clients reject                          | Decrypt anything: Google sign-in never unlocks keys                                      |
-| A revoked device                                | Keep what it already downloaded and decrypted                                   | Read anything written after the revocation rotates its scopes                            |
-| A stolen, unlocked enrolled device              | Read its scopes until revoked from another device                               | Act on scopes it was never granted (the box only holds its project scopes)               |
-| A malicious Harness build or compromised client | Everything that device can do                                                   | Out of scope: we trust the code that runs on enrolled devices (signed builds, no CDN JS) |
+|                                                 | Withhold, delay or reorder data; serve an old chain head to a new device                                       | Forge or alter data, inject a key, enroll a device, roll a known device back unnoticed   |
+| Someone with Daniel's Google session only       | Download ciphertext; write garbage that clients reject                                                         | Decrypt anything: Google sign-in never unlocks keys                                      |
+| A revoked device                                | Keep what it already downloaded and decrypted                                                                  | Read anything written after the revocation rotates its scopes                            |
+| A stolen, unlocked enrolled device              | Read its scopes until revoked from another device                                                              | Act on scopes it was never granted (the box only holds its project scopes)               |
+| A malicious Harness build or compromised client | Everything that device can do                                                                                  | Out of scope: we trust the code that runs on enrolled devices (signed builds, no CDN JS) |
 
 Residual risks, accepted for v1: traffic analysis from sizes and timing;
 the web app trusts the Hub to serve honest JavaScript (mitigated by the
@@ -89,6 +89,22 @@ key, so it could wrap keys of its own; the commitment stops that without a
 grant signature.
 
 ## Enrollment, revocation, recovery
+
+[Automatic device trust](google-device-linking.md) defines the enrollment
+protocol, biometric approval, Vault migration and recovery. New native devices
+bind their public keys to a verified Google handoff and receive the scope keys
+only after a trusted device accepts the one-time code displayed on the new
+device and confirms with biometrics. The approval flow uses the existing HPKE
+grant format. The typed code is bound to the Google sign-in request and replaces
+the commit/reveal code comparison.
+
+Revoking appends `revoke`, then `rotate` for every scope that device held, with
+fresh grants for the remaining devices. Older epochs stay readable by remaining
+devices. The recovery device's private keys remain encrypted under
+`HKDF(recoverySecret, salt, "harness/sealed/v1/recovery")` as salt 16 ‖
+nonce 12 ‖ AES-GCM ciphertext. Its grants follow the same scope and epoch rules.
+
+### Existing commit/reveal flow during migration
 
 1. A new app signs in with Google (or the device code flow on the box),
    creates its two key pairs and a secret 32-byte nonce, and posts its public
@@ -215,26 +231,26 @@ session's actor and nothing in a request names another. Project-scoped sessions 
 do not reach `/api/sync` yet. Answers are `Cache-Control: private, no-store`; no CORS header.
 Scope ids, device ids and object ids are base64url (16, 16 and 32 bytes); envelopes are base64url text.
 
-| Call                          | Body and answer                                                                                                                                                                     |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET chain?after=N`           | `{entries, head, more}`, 200 entries a page, oldest first                                                                                                                           |
-| `POST chain`                  | One entry signed by the named device and verified against the account and stored chain. 201 `{seq, hash}`. Existing positions, gaps and mismatched previous hashes return 409.      |
-| `POST bootstrap`              | `{entry, grants, recovery}` on an empty account. 201 `{seq: 0, hash}`; an exact retry returns 200, and a competing or changed request returns 409.                                  |
-| `GET bootstrap`               | `{recovery}` for the signed-in account, or 404 when the account has no stored recovery blob.                                                                                        |
-| `GET device-session`          | A stage from `first-device`, `waiting-for-approval`, `proof-required`, or `approved`. Only the proof stage carries a challenge.                                                     |
-| `POST device-session`         | `{challenge, signature}` proves the enrolled device's signing key for the current Google session. On success the session records the approved device.                               |
-| `POST devices`                | `{entries, grants, enrollment?}` commits a verified device change and its wrapped grants together. Mailbox approval supplies the request id. 201 on creation and 200 on exact retry. |
-| `POST grants`                 | A grant or an array of up to 32. First write per scope, epoch and device stays; `account` must be the session's. 201 `{stored}`                                                     |
-| `GET grants?device=ID`        | `{grants}` for that device                                                                                                                                                          |
-| `POST ops/:scope`             | JSON array of up to 64 record envelopes (base64url). Header scope must match; the header object id is the retry key. 201 `{ops: [{opId, seq}], head}`; seq is per scope from 1      |
-| `GET ops/:scope?after&limit`  | `{ops: [{seq, opId, device, receivedAt, envelope}], next, more}`, 200 entries or 2 MiB a page                                                                                       |
-| `PUT objects/:scope/:id`      | Body is the base64url record envelope; header scope, object id and revision are checked against the path. Up to 4 MiB; over 32 KiB it goes to R2. 409 `stale-revision` unless newer |
-| `GET objects/:scope/:id`      | The envelope as base64url text, revision in `X-Sealed-Revision`                                                                                                                     |
-| `GET objects/:scope?after=N`  | `{objects: [{id, revision, size, change}], next, more}`: what changed since the scope's change counter N                                                                            |
-| `POST enroll`                 | Public keys and commitment, at most 4 KiB. 201 opens a mailbox. An identical live opening by the same device returns the existing mailbox (200) without notifying again. A new opening at capacity returns 429.                                              |
-| `GET enroll`, `GET enroll/ID` | Pending requests in the approved inbox, or the steps and outcome of one request. Requests expire after 10 minutes. |
-| `POST enroll/ID`              | Appends a claim, reveal or receipt. An approved installation can send `{deny: true}` before publication is reserved. |
-| `GET live` (WebSocket)        | Upgrade to the account's `AccountSyncObject`                                                                                                                                        |
+| Call                          | Body and answer                                                                                                                                                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET chain?after=N`           | `{entries, head, more}`, 200 entries a page, oldest first                                                                                                                                                       |
+| `POST chain`                  | One entry signed by the named device and verified against the account and stored chain. 201 `{seq, hash}`. Existing positions, gaps and mismatched previous hashes return 409.                                  |
+| `POST bootstrap`              | `{entry, grants, recovery}` on an empty account. 201 `{seq: 0, hash}`; an exact retry returns 200, and a competing or changed request returns 409.                                                              |
+| `GET bootstrap`               | `{recovery}` for the signed-in account, or 404 when the account has no stored recovery blob.                                                                                                                    |
+| `GET device-session`          | A stage from `first-device`, `waiting-for-approval`, `proof-required`, or `approved`. Only the proof stage carries a challenge.                                                                                 |
+| `POST device-session`         | `{challenge, signature}` proves the enrolled device's signing key for the current Google session. On success the session records the approved device.                                                           |
+| `POST devices`                | `{entries, grants, enrollment?}` commits a verified device change and its wrapped grants together. Mailbox approval supplies the request id. 201 on creation and 200 on exact retry.                            |
+| `POST grants`                 | A grant or an array of up to 32. First write per scope, epoch and device stays; `account` must be the session's. 201 `{stored}`                                                                                 |
+| `GET grants?device=ID`        | `{grants}` for that device                                                                                                                                                                                      |
+| `POST ops/:scope`             | JSON array of up to 64 record envelopes (base64url). Header scope must match; the header object id is the retry key. 201 `{ops: [{opId, seq}], head}`; seq is per scope from 1                                  |
+| `GET ops/:scope?after&limit`  | `{ops: [{seq, opId, device, receivedAt, envelope}], next, more}`, 200 entries or 2 MiB a page                                                                                                                   |
+| `PUT objects/:scope/:id`      | Body is the base64url record envelope; header scope, object id and revision are checked against the path. Up to 4 MiB; over 32 KiB it goes to R2. 409 `stale-revision` unless newer                             |
+| `GET objects/:scope/:id`      | The envelope as base64url text, revision in `X-Sealed-Revision`                                                                                                                                                 |
+| `GET objects/:scope?after=N`  | `{objects: [{id, revision, size, change}], next, more}`: what changed since the scope's change counter N                                                                                                        |
+| `POST enroll`                 | Public keys and commitment, at most 4 KiB. 201 opens a mailbox. An identical live opening by the same device returns the existing mailbox (200) without notifying again. A new opening at capacity returns 429. |
+| `GET enroll`, `GET enroll/ID` | Pending requests in the approved inbox, or the steps and outcome of one request. Requests expire after 10 minutes.                                                                                              |
+| `POST enroll/ID`              | Appends a claim, reveal or receipt. An approved installation can send `{deny: true}` before publication is reserved.                                                                                            |
+| `GET live` (WebSocket)        | Upgrade to the account's `AccountSyncObject`                                                                                                                                                                    |
 
 The device signs `harness/sealed/v1/session` followed by a zero byte and the
 base64url challenge using its P-256 signing key. The server binds the challenge
@@ -242,6 +258,10 @@ to the account, device, Google session and a short time window. Standalone
 legacy chain and grant writes are disabled after recoverable bootstrap. The
 sealed HTTP log and object routes then require the matching approved session
 and an active grant for the requested scope. The recoverable account also requires an active, session-bound admin device to list all pending approvals or open its live WebSocket. A waiting device can still submit its opening and poll the individual mailbox.
+The enrollment entries in this table describe the existing opaque relay API.
+[Automatic device trust](google-device-linking.md) requires an authenticated
+request and a single conditional commit for the result, signed chain entry and
+grants before the new flow can ship.
 
 Revisions are limited to 2^53 - 1. Live socket: the client sends `{"t":"subscribe","scopes":[...],
 "after":ring}`; the server answers `{"t":"subscribed","ring":n}` and then sends text

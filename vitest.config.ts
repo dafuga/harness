@@ -35,6 +35,7 @@ export default defineConfig(async () => ({
 	},
 	test: {
 		...testWorkers,
+		...resourceWorkers(process.env, Number(process.env.HARNESS_RESOURCE_UNIT_WORKERS) || 1),
 		// A fresh checkout has no generated SvelteKit configs; root tests resolve them.
 		globalSetup: [owned('./test/svelteKitConfigs.ts')],
 		setupFiles: ['test/setup.ts'],

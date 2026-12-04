@@ -1,0 +1,22 @@
+{
+	"name": "module-pipeline-efficiency",
+	"goal": "Reduce time and model turns per accepted examples-only module while preserving its checks, source boundary and independent review.",
+	"createdAt": "2026-11-28T23:33:38.316Z",
+	"updatedAt": "2026-11-29T00:10:10.043Z",
+	"steps": [
+		{
+			"id": "baseline",
+			"title": "Measure real accepted modules and identify avoidable work",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:33:41.381Z",
+			"evidence": "PR 533 accepted three modules, seven verified states each. Tracker tkbvwk reports 4, 26 and 38 worker minutes and up to 23 minutes in a reduction turn."
+		},
+		{
+			"id": "replay",
+			"title": "Compare the same modules and verify normal worker checks",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:10:10.043Z",
+			"evidence": "Paired replay on MB2 accepted the same three PR 533 blobs with seven states each before and after. Six→three mock calls. Mean end-to-end 151.84→146.27 s; placement took 4.33 s longer. Isolated completion 4319/4445/4522→20/22/19 ms; unrelated restore 1012/1028/997→12/13/12 ms. Full table on Tracker 1z667v."
+		}
+	]
+}

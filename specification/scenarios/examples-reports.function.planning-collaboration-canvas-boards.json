@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-reports.function.planning-collaboration-canvas-boards",
+	"title": "reports.function.planning-collaboration-canvas-boards examples",
+	"kind": "headless",
+	"units": ["reports.function.planning-collaboration-canvas-boards"],
+	"builds": [],
+	"states": [
+		{
+			"id": "keeps-explicitly-positioned-artboards",
+			"title": "Keeps explicitly positioned artboards",
+			"coverage": "required"
+		},
+		{
+			"id": "places-automatic-artboards-to-the-right-of-the-fixed-one",
+			"title": "Places automatic artboards to the right of the fixed one",
+			"coverage": "required"
+		},
+		{
+			"id": "starts-at-the-origin-when-an-artboard-has-no-position",
+			"title": "Starts at the origin when an artboard has no position",
+			"coverage": "required"
+		},
+		{
+			"id": "reports-missing-or-unsized-artboard-files",
+			"title": "Reports missing or unsized artboard files",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/reports.function.planning-collaboration-canvas-boards.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"keeps-explicitly-positioned-artboards",
+				"places-automatic-artboards-to-the-right-of-the-fixed-one",
+				"starts-at-the-origin-when-an-artboard-has-no-position",
+				"reports-missing-or-unsized-artboard-files"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"keeps-explicitly-positioned-artboards",
+				"places-automatic-artboards-to-the-right-of-the-fixed-one",
+				"starts-at-the-origin-when-an-artboard-has-no-position",
+				"reports-missing-or-unsized-artboard-files"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"keeps-explicitly-positioned-artboards",
+				"places-automatic-artboards-to-the-right-of-the-fixed-one",
+				"starts-at-the-origin-when-an-artboard-has-no-position",
+				"reports-missing-or-unsized-artboard-files"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -7,7 +7,9 @@ import type {
 	HomeReminder,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { deliveryReviewKind } from '../../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
+import type { HomeAnswerOrigin } from '$reports/lib/projects-sessions/hub-home/homeChat.types';
 import { deliverHomeMessage } from './homeTrackerMessage';
 
 const trackerOrigin = 'http://127.0.0.1:7701';
@@ -16,11 +18,12 @@ const trackerOrigin = 'http://127.0.0.1:7701';
 export async function deliverHomeChat(
 	input: HomeChatInput,
 	home: Pick<OwnerHomeSnapshot, 'agents' | 'openAsks' | 'reminders'>,
-	fetcher: typeof fetch = fetch
+	fetcher: typeof fetch = fetch,
+	origin?: HomeAnswerOrigin
 ): Promise<HomeChatReceipt> {
 	if (input.kind === 'message') return deliverHomeMessage(input, home, fetcher);
 	const id = input.id;
-	const write = input.armed ? reminderWrite(input, home.reminders) : chatWrite(input, home);
+	const write = input.armed ? reminderWrite(input, home.reminders) : chatWrite(input, home, origin);
 	if (!write) return { id, status: 'refused' };
 	const { path, body } = write;
 	try {
@@ -39,13 +42,17 @@ export async function deliverHomeChat(
 	}
 }
 
-function chatWrite(input: HomeChatInput, home: Pick<OwnerHomeSnapshot, 'agents' | 'openAsks'>) {
+function chatWrite(
+	input: HomeChatInput,
+	home: Pick<OwnerHomeSnapshot, 'agents' | 'openAsks'>,
+	origin: HomeAnswerOrigin | undefined
+) {
 	const ask = home.openAsks?.find(
 		(entry) => entry.itemId === input.itemId && entry.agentId === input.agentId
 	);
 	const path = chatPath(input, home.agents, ask);
 	const text = path ? deliverableText(input, ask) : null;
-	return path && text !== null ? { path, body: chatBody(input, text, ask) } : null;
+	return path && text !== null ? { path, body: chatBody(input, text, ask, origin) } : null;
 }
 
 /** Done and snooze go only to a listed personal reminder still armed for the time shown. */
@@ -74,13 +81,27 @@ function deliveryStatus(response: Response): HomeChatReceipt['status'] {
 	return response.status < 500 ? 'refused' : 'unconfirmed';
 }
 
-function chatBody(input: HomeChatInput, text: string, ask: HomeOpenAsk | undefined) {
+function chatBody(
+	input: HomeChatInput,
+	text: string,
+	ask: HomeOpenAsk | undefined,
+	origin: HomeAnswerOrigin | undefined
+) {
 	if (input.kind !== 'answer') return { text: 'Hub message: ' + text };
 	// Only the fresh Tracker item can mark a disposable question as automation-owned.
 	const by = ask?.title.startsWith('[QA automation] ') ? 'QA automation via Hub' : 'Daniel via Hub';
+	const source = {
+		by,
+		answer_origin: origin,
+		...(deliveryReviewKind(ask?.question) && { review_question: ask?.question })
+	};
 	return input.option === undefined
-		? { answer: text, by }
-		: { option: input.option, confirmed: input.confirmed === true, by };
+		? {
+				answer: text,
+				...source,
+				...(input.reviewScreenshot && { review_screenshot: input.reviewScreenshot })
+			}
+		: { option: input.option, confirmed: input.confirmed === true, ...source };
 }
 
 /** A tap names one of the open ask's own options, and a deploy, money or secret ask is confirmed. */

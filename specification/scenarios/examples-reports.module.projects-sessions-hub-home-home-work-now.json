@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-reports.module.projects-sessions-hub-home-home-work-now",
+	"title": "reports.module.projects-sessions-hub-home-home-work-now examples",
+	"kind": "headless",
+	"units": ["reports.module.projects-sessions-hub-home-home-work-now"],
+	"builds": [],
+	"states": [
+		{
+			"id": "shows-the-blocker-reason-when-present",
+			"title": "Shows the blocker reason when present",
+			"coverage": "required"
+		},
+		{
+			"id": "skips-system-notes-when-finding-the-last-progress-update",
+			"title": "Skips system notes when finding the last progress update",
+			"coverage": "required"
+		},
+		{
+			"id": "combines-the-claim-and-last-progress-note",
+			"title": "Combines the claim and last progress note",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-the-claim-or-null-when-progress-has-no-note",
+			"title": "Returns the claim or null when progress has no note",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/reports.module.projects-sessions-hub-home-home-work-now.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"shows-the-blocker-reason-when-present",
+				"skips-system-notes-when-finding-the-last-progress-update",
+				"combines-the-claim-and-last-progress-note",
+				"returns-the-claim-or-null-when-progress-has-no-note"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"shows-the-blocker-reason-when-present",
+				"skips-system-notes-when-finding-the-last-progress-update",
+				"combines-the-claim-and-last-progress-note",
+				"returns-the-claim-or-null-when-progress-has-no-note"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"shows-the-blocker-reason-when-present",
+				"skips-system-notes-when-finding-the-last-progress-update",
+				"combines-the-claim-and-last-progress-note",
+				"returns-the-claim-or-null-when-progress-has-no-note"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

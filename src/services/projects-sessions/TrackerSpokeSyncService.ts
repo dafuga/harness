@@ -41,7 +41,7 @@ export class TrackerSpokeSyncService {
 	readonly #store: TrackerSpokeStore;
 	readonly #request: ReturnType<typeof createTrackerSpokeRequester>;
 	readonly #keys: ReturnType<typeof trackerMetaKeys>;
-	readonly #relayOps: boolean;
+	readonly #canRelay: (replay: boolean) => boolean;
 	readonly #wait: number;
 	readonly #onPushAcknowledged?: () => void;
 	#identityVersion = 0;
@@ -53,7 +53,7 @@ export class TrackerSpokeSyncService {
 		this.#store = options.store;
 		this.#request = createTrackerSpokeRequester(options);
 		this.#keys = trackerMetaKeys(peer ? 'peer_' : '');
-		this.#relayOps = options.relayOps ?? peer;
+		this.#canRelay = (replay) => !options.nodeScoped && (replay || (options.relayOps ?? peer));
 		this.#wait = options.pullWaitSeconds ?? 25;
 		this.#onPushAcknowledged = options.onPushAcknowledged;
 	}
@@ -96,7 +96,7 @@ export class TrackerSpokeSyncService {
 		let acknowledged = 0;
 		for (;;) {
 			const sendAll = this.#store.getMeta(replay) === '1';
-			const filter = sendAll || this.#relayOps ? undefined : { onlyNode: this.#store.node };
+			const filter = this.#canRelay(sendAll) ? undefined : { onlyNode: this.#store.node };
 			const ops = this.#store.opsSince(this.#cursor(push), pushBatchSize, filter);
 			const tail = ops.at(-1);
 			if (!tail) {

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, test } from 'vitest';
-import { readFile } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { baselineRepo, cloneRepo, type VerifyRepo } from './support/verifyRepo';
 import { evidenceRef, noteLines, lfsObjectPath } from './support/historyRepo';
@@ -72,13 +72,21 @@ test(
 test('repeating entity verification keeps one attached record for identical proof', async () => {
 	const repo = await cloneRepo(baseline);
 	try {
+		const older = await entityRun(repo, {}, 'service.clock');
+		await repo.git(['commit', '--allow-empty', '-qm', 'test: move to another revision']);
 		const first = await entityRun(repo);
+		// A cold worktree has attached notes but no local record directories.
+		await rm(older.directory, { recursive: true });
+		await rm(first.directory, { recursive: true });
 		const evidence = await repo.git(['rev-parse', evidenceRef]);
 		const notes = await noteLines(repo);
 		const again = await entityRun(repo);
 		expect(again.attachment).toMatchObject({ status: 'unchanged', record: first.record.id });
 		expect(await repo.git(['rev-parse', evidenceRef])).toBe(evidence);
 		expect(await noteLines(repo)).toEqual(notes);
+		await expect(readFile(join(older.directory, 'record.json'))).rejects.toMatchObject({
+			code: 'ENOENT'
+		});
 	} finally {
 		await repo.dispose();
 	}

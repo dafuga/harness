@@ -1,5 +1,6 @@
 import type { Call } from './ui-remote-cache.spec.types';
 import { expect, test, type Page, type TestInfo } from '../../../../test/support/browserTest';
+import { openHomeProjects } from './support/homeProjects';
 import { alpha, reopenAway, remoteCacheFixture } from './ui-remote-cache-fixture';
 /** Screenshots are opt-in test output; they are never part of the source tree. */
 const shot = async (page: Page, info: TestInfo, name: string) => {
@@ -25,6 +26,7 @@ test('a phone opened while its computer is away shows saved copies, dated and re
 }, testInfo) => {
 	await remoteCacheFixture(page);
 	await page.goto('/');
+	await openHomeProjects(page);
 	await page.getByRole('button', { name: 'Open Alpha', exact: true }).click();
 	await page.getByRole('link', { name: 'Open Alpha activity' }).click();
 	await expect.poll(() => loaded(page)).not.toBe(0);
@@ -52,6 +54,7 @@ test('what was never read is not invented, and no change is offered from a saved
 }) => {
 	await remoteCacheFixture(page);
 	await page.goto('/');
+	await openHomeProjects(page);
 	await page.getByRole('button', { name: 'Open Alpha', exact: true }).click();
 	await page.getByRole('link', { name: 'Open Alpha activity' }).click();
 	await expect.poll(() => loaded(page)).not.toBe(0);

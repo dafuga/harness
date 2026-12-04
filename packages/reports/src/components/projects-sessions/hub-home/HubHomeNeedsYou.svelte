@@ -4,7 +4,9 @@
 <script lang="ts">
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { askKey, homeCosChat, provideHomeCosChat } from './hubHomeChatContext.svelte';
-	import type { Snippet } from 'svelte';
+	import Modal from '../../Modal.svelte';
+	import { browserViewerUrl } from '../../../lib/projects-sessions/hub-home/homeOpenAsks';
+	import { tick, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { slide } from 'svelte/transition';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
@@ -32,6 +34,9 @@
 	} = $props();
 	const chat = homeCosChat() ?? provideHomeCosChat();
 	let detail = $state<{ key: string; content: Snippet } | null>(null);
+	let viewerKey = $state<string>();
+	let viewerOpener: HTMLButtonElement | undefined;
+	const viewerAsk = $derived(asks.find((ask) => askKey(ask) === viewerKey));
 	const reduceMotion = new MediaQuery('(prefers-reduced-motion: reduce)');
 	// Keep existing rows in place as snapshots arrive, including when a different ask is reflagged.
 	let order = new Map<string, number>();
@@ -55,6 +60,11 @@
 	const activeDetail = $derived(
 		asks.some((ask) => askKey(ask) === detail?.key) ? detail?.content : undefined
 	);
+	async function closeViewer() {
+		viewerKey = undefined;
+		await tick();
+		viewerOpener?.focus();
+	}
 </script>
 
 <hx-section class="hh-needs" aria-labelledby="hh-needs-title">
@@ -68,13 +78,20 @@
 	</hx-div>
 	{#if shown.length}<hx-ul class="hh-needs-list">
 			{#each shown as ask (ask.itemId)}
+				{@const viewerUrl = browserViewerUrl(ask.question)}
 				<hx-li
 					class="hh-needs-item"
 					out:slide|global={{ duration: reduceMotion.current ? 0 : 320 }}
 				>
 					<hx-div class="hh-needs-row hh-needs-linked">
 						<hx-strong class="hh-needs-project">{ask.agentName}</hx-strong>
-						<hx-span class="hh-needs-question"><LinkifiedText text={ask.question} /></hx-span>
+						<hx-span class="hh-needs-question"
+							><LinkifiedText
+								text={viewerUrl
+									? ask.question.replace(viewerUrl, '').trim() || ask.title
+									: ask.question}
+							/></hx-span
+						>
 						<hx-span class="hh-needs-age">waiting {waitAge(ask.since, now)}</hx-span>
 						<hx-button
 							id={`hh-ask-${ask.itemId}`}
@@ -85,12 +102,24 @@
 							>Talk to Chief of Staff</hx-button
 						>
 					</hx-div>
-					<HubHomeAsk
-						{ask}
-						{send}
-						{receipt}
-						present={(content) => (detail = content ? { key: askKey(ask), content } : null)}
-					/>
+					{#if viewerUrl}
+						<hx-button
+							type="button"
+							class="po-action hh-needs-talk"
+							aria-haspopup="dialog"
+							onclick={(event) => {
+								viewerOpener = event.currentTarget;
+								viewerKey = askKey(ask);
+							}}>Open browser viewer</hx-button
+						>
+					{:else}
+						<HubHomeAsk
+							{ask}
+							{send}
+							{receipt}
+							present={(content) => (detail = content ? { key: askKey(ask), content } : null)}
+						/>
+					{/if}
 				</hx-li>
 			{/each}
 		</hx-ul>
@@ -104,4 +133,14 @@
 		>
 	{/if}
 	{@render activeDetail?.()}
+	{#if viewerAsk}
+		<Modal isOpen title="Browser viewer" variant="section" onClose={closeViewer}>
+			<HubHomeAsk
+				ask={viewerAsk}
+				{send}
+				{receipt}
+				viewerUrl={browserViewerUrl(viewerAsk.question)}
+			/>
+		</Modal>
+	{/if}
 </hx-section>

@@ -1,6 +1,8 @@
+import type { ColumnName } from './hub-home-click-through.types';
 import { readFileSync } from 'node:fs';
 import type { HomePlan } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { expect, type Locator, type Page } from '../../../../test/support/browserTest';
+import { workspaceDialog } from './hub-workspace-fixture';
 import { capture, captureNeedsYou } from './hub-home-capture';
 import type { CapturePosition, HomeFixture } from './hub-home-fixture.types';
 
@@ -10,8 +12,7 @@ export async function planClickThrough(
 	fixture: HomeFixture
 ) {
 	const plan = fixture.snapshot.plans[0];
-	const all = headerButton(page, 'Plans');
-	await all.click();
+	const all = await workspaceDialog(page, 'Plans');
 	const list = page.getByRole('dialog', { name: 'Plans', exact: true });
 	await checkPlan(
 		page,
@@ -55,8 +56,7 @@ export async function scheduledClickThrough(
 	fixture: HomeFixture
 ) {
 	const run = fixture.snapshot.scheduled.find(({ source }) => source === 'tracker')!;
-	const all = headerButton(page, 'Scheduled');
-	await all.click();
+	const all = await workspaceDialog(page, 'Scheduled');
 	const list = page.getByRole('dialog', { name: 'Scheduled', exact: true });
 	const opener = list.getByRole('button', { name: run.title, exact: true });
 	await expect(opener).toBeVisible({ timeout: 3000 });
@@ -163,11 +163,9 @@ export async function expectAnswerDialogs(
 	await expect(other).toBeFocused();
 }
 
-export const headerButton = (page: Page, name: 'Projects' | 'Scheduled' | 'Plans' | 'Agents') =>
-	page.getByRole('navigation', { name: 'Pages' }).getByRole('button', { name, exact: true });
-export const column = (page: Page, name: 'To do' | 'In progress' | 'Blocked' | 'Done') =>
+export const column = (page: Page, name: ColumnName) =>
 	page.getByRole('region', { name, exact: true });
-export const needsYou = (page: Page) => column(page, 'Blocked');
+export const needsYou = (page: Page) => column(page, 'Needs you');
 export const needCards = (page: Page) => needsYou(page).locator('.hb-card[data-needs]');
 export const rowOf = (page: Page, project: string) => needCards(page).filter({ hasText: project });
 export const widget = (page: Page) =>
@@ -176,8 +174,8 @@ export const widget = (page: Page) =>
 export const cardPanel = (page: Page) =>
 	page.getByRole('dialog').filter({ has: page.locator('[data-harness-component="board-detail"]') });
 
-/** A phone shows one column at a time, picked from the four-part switch. */
-export async function showColumn(page: Page, name: 'In progress' | 'Blocked' | 'Done' | 'To do') {
+/** A phone shows one column at a time, picked from the five-part switch. */
+export async function showColumn(page: Page, name: ColumnName) {
 	await expect(page.locator('.hb-columns')).toBeVisible();
 	const picker = page.getByRole('group', { name: 'Show one column' });
 	if (await picker.isVisible())
@@ -186,13 +184,31 @@ export async function showColumn(page: Page, name: 'In progress' | 'Blocked' | '
 }
 
 export async function openAsk(page: Page, project: string) {
-	await showColumn(page, 'Blocked');
+	await showColumn(page, 'Needs you');
 	await rowOf(page, project)
 		.getByRole('button', { name: /^Answer / })
 		.click();
 	const panel = cardPanel(page);
 	await expect(panel).toBeVisible();
 	return panel;
+}
+
+export async function openBrowserViewer(page: Page, viewport: string) {
+	const url = 'https://browser-viewer.novaylo.com/';
+	const detail = await openAsk(page, 'Take over the MB2 browser?');
+	await expect(detail).toContainText('Take over the MB2 browser?');
+	await captureNeedsYou(page, `hub-browser-viewer-${viewport}`);
+	const link = detail.getByRole('link', { name: 'Continue to browser viewer' });
+	await expect(link).toHaveAttribute('href', url);
+	await page.context().route(url, (route) => route.fulfill({ body: 'Synthetic viewer origin' }));
+	const opened = page.context().waitForEvent('page');
+	await link.click();
+	const viewer = await opened;
+	await expect(viewer).toHaveURL(url);
+	await expect(viewer.locator('body')).toHaveText('Synthetic viewer origin');
+	await viewer.close();
+	await page.keyboard.press('Escape');
+	await expect(detail).toBeHidden();
 }
 
 /** A card's question reaches Chief of Staff through its panel. */

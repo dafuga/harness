@@ -48,7 +48,10 @@ class RemotePhoneState {
 		const port = this.port;
 		if (!port || this.release) return;
 		this.release = port.onStatus((status) => this.accept(status));
-		await this.ask(() => port.status());
+		await this.retry();
+	}
+	retry() {
+		return this.ask((port) => port.status());
 	}
 	/** Whatever is still under way is not shown when it answers. */
 	dispose() {
