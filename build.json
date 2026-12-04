@@ -3278,7 +3278,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.04260081,
+  "costUsd": 0.057242940000000006,
   "inventoryMinutes": 0.09817401795000001,
   "taskBuild": {
     "plan": "output/build-plans/HubDesignsPage/run-1Yf6Zw",
@@ -3473,11 +3473,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.1119203840833332
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed f9096c3af911c07a26fd8aec4d795f85297d6143",
+            "costUsd": 0.01464213,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 3.1058212426833345
           }
         ],
         "module": "hub.component.shared-primitives-icon-tile",
         "registered": "38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "f9096c3af911c07a26fd8aec4d795f85297d6143"
       },
       {
         "name": "Canvas list row",
