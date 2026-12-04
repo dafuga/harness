@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "page": "NewDeviceCodePage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "NewDeviceCodePage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Page heading and account",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Pairing code",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Approval status and expiry",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Get new code action",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Pairing instructions",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Requesting device",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Main heading",
+      "component": "MainHeading",
+      "target": "packages/hub/src/components/shared-primitives/MainHeading.svelte",
+      "owner": "NewDeviceCodePage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Pairing code card",
+      "component": "PairingCodeCard",
+      "target": "packages/hub/src/components/shared-primitives/PairingCodeCard.svelte",
+      "owner": "NewDeviceCodePage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Device label and value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Text button",
+      "component": "TextButton",
+      "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+      "owner": "s7weq1",
+      "mark": "reuse-existing",
+      "branch": "share/s7weq1-textbutton-variants",
+      "commit": "7c39484d5706267c2addd7b9de3aa071d0428863"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "page": "HubSettingsHomePage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubSettingsHomePage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Account card",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Settings destinations list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Content card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Signed-in account panel",
+      "component": "SignedInAccountPanel",
+      "target": "packages/hub/src/components/shared-primitives/SignedInAccountPanel.svelte",
+      "owner": "HubSettingsHomePage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Signed-in status badge",
+      "component": "SignedInStatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/SignedInStatusBadge.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Sign out button",
+      "component": "SignOutButton",
+      "target": "packages/hub/src/components/shared-primitives/SignOutButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Destinations menu",
+      "component": "DestinationsMenu",
+      "target": "packages/hub/src/components/shared-primitives/DestinationsMenu.svelte",
+      "owner": "HubSettingsHomePage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Destination row",
+      "component": "DestinationRow",
+      "target": "packages/hub/src/components/shared-primitives/DestinationRow.svelte",
+      "owner": "HubSettingsHomePage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Label and value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    }
+  ]
+}
