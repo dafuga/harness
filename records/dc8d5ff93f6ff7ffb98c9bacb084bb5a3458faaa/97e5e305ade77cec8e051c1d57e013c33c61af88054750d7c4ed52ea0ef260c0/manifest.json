@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"record": "97e5e305ade77cec8e051c1d57e013c33c61af88054750d7c4ed52ea0ef260c0",
+	"source": {
+		"commit": "dc8d5ff93f6ff7ffb98c9bacb084bb5a3458faaa",
+		"tree": "fd8fe687991ea2c8e557721a5616d938ab2efc0e"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "71d590d53ad34d5fdb574cd30fb75beeaf661de4250b21ba4d13b6c92e8d8476",
+			"bytes": 9164,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/dc8d5ff93f6ff7ffb98c9bacb084bb5a3458faaa/component-catalog-previews/previews/hub-component-planning-collaboration-hub-task-detail-task-header-desktop.png",
+			"sha256": "6c638859b71188b0b74ddf7568e44b9ca951f2484d4ac0ac3c2f6cae395d4b21",
+			"bytes": 7736,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/dc8d5ff93f6ff7ffb98c9bacb084bb5a3458faaa/component-catalog-previews/previews/hub-component-planning-collaboration-hub-task-detail-task-header-profile.json",
+			"sha256": "6c2cf42ac9f9250b0d8ca52ac4e90ec2e92315913a75a73137fc12d74dc1a4d0",
+			"bytes": 797,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/dc8d5ff93f6ff7ffb98c9bacb084bb5a3458faaa/component-catalog-previews/previews/hub-component-planning-collaboration-hub-task-detail-task-header-tablet.png",
+			"sha256": "a13d7fad5ae870b4d2356b7f01ada07e500d151549a838c04a235489f2a6486e",
+			"bytes": 7655,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/dc8d5ff93f6ff7ffb98c9bacb084bb5a3458faaa/component-catalog-previews/previews/hub-component-planning-collaboration-hub-task-detail-task-header-mobile.png",
+			"sha256": "c6b23d743b45a1a1ec53f82e0fbbcb86a9f2b5469552d5582d687ecd6e3036d0",
+			"bytes": 6928,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "f465fb12f1869a26286a55b006fa81f80cbd467a628f95d304318932b4732c56",
+			"bytes": 673,
+			"storage": "git"
+		}
+	]
+}
