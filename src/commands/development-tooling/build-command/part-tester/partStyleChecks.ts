@@ -94,14 +94,16 @@ function textMisses(design: StyleFacts, built: StyleFacts): (StyleMiss | undefin
  * built part paints no box, its missing background and border say so and the rest is left out.
  * A box the design does not paint must not be filled or bordered. Text is compared on colour,
  * size within 1px, and weight as bold (600 or more) against regular: weights in between are
- * what one font file draws for both, and a person does not tell 400 from 500.
+ * what one font file draws for both, and a person does not tell 400 from 500. `sized` false
+ * leaves the size out: that of a reused component follows from the content it is given.
  */
-export function styleMisses(design: StyleFacts, built: StyleFacts): StyleMiss[] {
+export function styleMisses(design: StyleFacts, built: StyleFacts, sized = true): StyleMiss[] {
 	const both = design.width !== undefined && built.width !== undefined;
+	const boxed = [radiusMiss, paddingMiss, ...(sized ? [sizeMiss] : [])];
 	const box = [
 		backgroundMiss(design, built),
 		borderMiss(design, built),
-		...(both ? [radiusMiss, paddingMiss, sizeMiss].map((miss) => miss(design, built)) : [])
+		...(both ? boxed.map((miss) => miss(design, built)) : [])
 	];
 	return [...box, ...textMisses(design, built)].filter((miss): miss is StyleMiss => Boolean(miss));
 }
@@ -124,6 +126,8 @@ const said = (label: string, misses: StyleMiss[]) => ({
 export function styleFailures(wanted: PartRows, sight: PageSight, viewport: string): RowFailure[] {
 	const failures: RowFailure[] = [];
 	const judged = new Set<string>();
+	// A reused component judged on its own rows: the size of its root follows from its content.
+	const unsized = wanted.own ? wanted.style?.id : undefined;
 	const built = (id: string) => {
 		const at = wanted.rows.findIndex((row, index) => row.id === id && once(sight, index));
 		return at < 0 ? undefined : sight.rows[at].style;
@@ -131,7 +135,7 @@ export function styleFailures(wanted: PartRows, sight: PageSight, viewport: stri
 	const judge = (id: string, label: string, design: StyleFacts, seen?: StyleFacts | null) => {
 		if (judged.has(id) || !seen) return;
 		judged.add(id);
-		const misses = styleMisses(design, seen);
+		const misses = styleMisses(design, seen, id !== unsized);
 		if (misses.length) failures.push({ row: id, check: 'style', viewport, ...said(label, misses) });
 	};
 	if (wanted.style && sight.root !== undefined) {
