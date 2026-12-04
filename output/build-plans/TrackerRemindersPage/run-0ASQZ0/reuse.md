@@ -103,13 +103,16 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - MeasuresPanel: import MeasuresPanel from '../../shared-primitives/MeasuresPanel.svelte'; Displays recorded size and performance without estimating missing measurements. Props: { size, performance }
 - MessageList: import MessageList from '../../shared-primitives/MessageList.svelte'; Shows conversation entries with authors, timestamps, optional status details and entity-reference li … Props: { messages, workspace, entity = null }
 - MetaTag: import MetaTag from '../../shared-primitives/MetaTag.svelte'; Owns the MetaTag Svelte component. Props: { label = 'MetaTag' }
+- NoteTextInput: import NoteTextInput from '../../shared-primitives/NoteTextInput.svelte'; Owns the NoteTextInput Svelte component. Props: { label = 'NoteTextInput' }
 - PriorImage: import PriorImage from '../../shared-primitives/PriorImage.svelte'; Shows an earlier committed design image without annotation controls. Props: { workspace, entityId, version, sha256, title, caption = '', note = '' }
+- RecommendedTag: import RecommendedTag from '../../shared-primitives/RecommendedTag.svelte'; Owns the RecommendedTag Svelte component. Props: { label = 'RecommendedTag' }
 - RecordedPreview: import RecordedPreview from '../../shared-primitives/recorded-preview/RecordedPreview.svelte'; Shows the pinned runtime screenshot of an implemented visual unit. Props: { workspace, entityId, title, thumbnail, compact = false }
 - RelationshipsPanel: import RelationshipsPanel from '../../shared-primitives/RelationshipsPanel.svelte'; Shows recorded dependencies or the entities recorded as using the current entity. Props: { relationships, workspace, direction, label }
 - RevisionPicker: import RevisionPicker from '../../shared-primitives/RevisionPicker.svelte'; Shows the selected branch, commit or environment with its update time and opens revision choices. Props: { workspace }
 - SearchInput: import SearchInput from '../../shared-primitives/SearchInput.svelte'; Owns the SearchInput Svelte component. Props: { label = 'SearchInput' }
 - StatusBadge: import StatusBadge from '../../shared-primitives/StatusBadge.svelte'; Owns the StatusBadge Svelte component. Props: { label = 'StatusBadge' }
 - StatusBar: import StatusBar from '../../shared-primitives/StatusBar.svelte'; Summarizes revision, access limits, cache provenance and connection controls for the displayed proje … Props: { workspace }
+- TextButton: import TextButton from '../../shared-primitives/TextButton.svelte'; Owns the TextButton Svelte component. Props: { label = 'TextButton' }
 - RuntimeEvidence: import RuntimeEvidence from '../../verification-evidence/RuntimeEvidence.svelte'; Combines recorded screenshots, behavior and audio while identifying evidence gaps and offline copies … Props: { entity, workspace, evidence }
 - DeviceListRow: import DeviceListRow from '$shared/accounts-access/DeviceListRow.svelte'; Displays a linked device name, status and caller-provided controls as one list row. Props: { name, status, children }
 - ProviderPicker: import ProviderPicker from '$shared/agents-providers/provider-picker/ProviderPicker.svelte'; Lets a user inspect a session and queue or cancel its provider, model and reasoning-effort change. Props: { label = 'Model picker' }
