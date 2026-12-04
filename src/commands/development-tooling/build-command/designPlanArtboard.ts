@@ -2,6 +2,7 @@
 import { readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
+import type { CropCandidate } from './designCropCandidates.types';
 import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/EvidenceTreeAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
@@ -51,7 +52,7 @@ export async function saveRenderedArtboard(
 	primary: {
 		html: string;
 		viewport: { width: number; height: number };
-		elements: unknown;
+		elements: CropCandidate[];
 		picture: { file: string };
 	}
 ) {

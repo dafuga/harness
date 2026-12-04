@@ -320,9 +320,13 @@
 			"layoutRoleMeta",
 			"detectLayoutLandmarks",
 			"LayoutRole",
+			"LayoutSlotName",
+			"LayoutSlot",
+			"ViewportSize",
 			"DetectedLayout",
 			"ExistingLayout",
 			"PlannedLayout",
+			"CapturedBoard",
 			"LayoutCropContext",
 			"RawLandmark",
 			"layoutRoleFromName",
@@ -1156,7 +1160,7 @@
 			},
 			{
 				"name": "saveRenderedArtboard.primary",
-				"type": "{ html: string; viewport: { width: number; height: number }; elements: unknown; picture: { file: string }; }",
+				"type": "{ html: string; viewport: { width: number; height: number }; elements: CropCandidate[]; picture: { file: string }; }",
 				"required": true
 			},
 			{
@@ -1834,8 +1838,8 @@
 				"required": true
 			},
 			{
-				"name": "preparePageLayouts.primary",
-				"type": "BoardDesign & { html: string; detectedLayouts: DetectedLayout[] }",
+				"name": "preparePageLayouts.boards",
+				"type": "(BoardDesign & CapturedBoard)[]",
 				"required": true
 			},
 			{
@@ -1851,6 +1855,11 @@
 			{
 				"name": "detectLayoutLandmarks.page",
 				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "detectLayoutLandmarks.board",
+				"type": "{ artboard: string; artboardIndex: number; phoneOnly?: boolean }",
 				"required": true
 			},
 			{
@@ -4116,7 +4125,7 @@
 					},
 					{
 						"name": "saveRenderedArtboard.primary",
-						"type": "{ html: string; viewport: { width: number; height: number }; elements: unknown; picture: { file: string }; }",
+						"type": "{ html: string; viewport: { width: number; height: number }; elements: CropCandidate[]; picture: { file: string }; }",
 						"required": true
 					}
 				],
@@ -5581,8 +5590,8 @@
 						"required": true
 					},
 					{
-						"name": "preparePageLayouts.primary",
-						"type": "BoardDesign & { html: string; detectedLayouts: DetectedLayout[] }",
+						"name": "preparePageLayouts.boards",
+						"type": "(BoardDesign & CapturedBoard)[]",
 						"required": true
 					}
 				],
@@ -5624,6 +5633,11 @@
 					{
 						"name": "detectLayoutLandmarks.page",
 						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "detectLayoutLandmarks.board",
+						"type": "{ artboard: string; artboardIndex: number; phoneOnly?: boolean }",
 						"required": true
 					}
 				],
