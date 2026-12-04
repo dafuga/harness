@@ -3375,7 +3375,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.07571117153333333,
   "taskBuild": {
@@ -3533,7 +3533,10 @@
           "owner": "HubDesignsPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-canvas-list-row",
+        "registered": "3cbb9fadd6240e2ce8bca69d2d11232cf9dca8ac",
+        "scaffold": "atomic"
       },
       {
         "name": "Item list",
@@ -3556,7 +3559,10 @@
           "owner": "HubDesignsPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-item-list",
+        "registered": "3cbb9fadd6240e2ce8bca69d2d11232cf9dca8ac",
+        "scaffold": "atomic"
       },
       {
         "name": "New design button",
@@ -3586,7 +3592,10 @@
           "Item list"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-designs-design-canvas-list",
+        "registered": "3cbb9fadd6240e2ce8bca69d2d11232cf9dca8ac",
+        "scaffold": "atomic"
       },
       {
         "name": "HubDesignsPage",
@@ -3606,6 +3615,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
