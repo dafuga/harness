@@ -18,6 +18,7 @@ test('NewDeviceAccessDialogApprovalCodeEntry shows its design', () => {
 			helper: 'Only approve if you just signed in on that device.'
 		}
 	});
+	expect(body.match(/<input /g)).toHaveLength(1);
 	expect(visibleText(body)).toBe(
 		'Type the code shown on the new device Only approve if you just signed in on that device.'
 	);
@@ -31,6 +32,7 @@ test('NewDeviceAccessDialogApprovalCodeEntry renders other supplied text', () =>
 			helper: 'Approve only if you signed in on the other device.'
 		}
 	});
+	expect(body.match(/<input /g)).toHaveLength(1);
 	expect(visibleText(body)).toBe(
 		'Enter the code from the other device Approve only if you signed in on the other device.'
 	);
