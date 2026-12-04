@@ -1,0 +1,130 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Page title and summary\",\"description\":\"Top-bar content with the PROJECTS eyebrow label, the headline '1 project is waiting on you', and the summary line '5 projects · 1 live session' (e47–e50).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Computer status\",\"description\":\"Top-bar content with a computer icon, the linked computer name 'fixture-computer', and a 'busy' status badge (e51–e56).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"State filter\",\"description\":\"Group of six selectable filter buttons (All, Needs you, Blocked, Active, Quiet, Done), each with a count badge. All is the selected filter with a count of 5 (e58–e76).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Needs attention\",\"description\":\"Section headed NEEDS ATTENTION with a count of 2, containing two project cards: fixture-needs (Needs you state, question item fx-1) and fixture-blocked (Blocked state, blocked item fx-2). Each card has an Open item button (e77–e107).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Active\",\"description\":\"Section headed ACTIVE with a count of 1, containing one project card for fixture-active. The card shows Active state, 1 live session, an in-progress item with no ETA, and the last milestone (e109–e128).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Quiet\",\"description\":\"Section headed QUIET with a count of 1, containing one project card for fixture-quiet. The card shows Quiet state, no live session, and 1 item in progress (e129–e138).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Done\",\"description\":\"Section headed DONE with a count of 1, containing one project card for fixture-done. The card shows Done state, no live session, and 2 done items (e139–e148).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Uppercase heading text (NEEDS ATTENTION, ACTIVE, QUIET, DONE) that titles a group of project cards. The count beside it is separate text and is not part of this component.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Box that wraps one project's content, rendered as an article element. Every project card is built on this frame.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Project card\",\"description\":\"Card built on the card frame. It shows a project name heading, a project state status badge, a live session line (No live session or 1 live session), and one or more item or milestone text blocks. Needs-attention cards also show an Open item button.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Project card list\",\"description\":\"Group that holds the repeated project cards in the Needs attention section, currently two cards (fixture-needs and fixture-blocked).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small pill-style label with short uppercase or title-case text. It appears as the busy computer status, project states (Needs you, Blocked, Active, Quiet, Done), item states (NEEDS YOU, BLOCKED), and the No ETA estimate value.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter button\",\"description\":\"Button in the state filter group. It shows a text label (All, Needs you, Blocked, Active, Quiet, Done) followed by a separate count value. One button is marked as the selected filter.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Open item button\",\"description\":\"Text button labeled Open item that opens the item in a detail view. It appears inside needs-attention project cards.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|aside||||224x904\ne3|e2|a||Logo; links to home|Harness|192x48\nt3|e3|text|||Harness|56x16\ne4|e3|span||||8x8\ne5|e2|ul||||192x264\ne6|e5|li||||192x32\ne7|e6|a|||Home|192x32\nt8|e7|text|||Home|40x16\ne8|e7|svg||||16x16\ne10|e5|li||||192x32\ne11|e10|a|||Tasks|192x32\nt12|e11|text|||Tasks|32x16\ne12|e11|svg||||16x16\ne16|e5|li||||192x40\ne17|e16|a|||Reminders|192x40\nt16|e17|text|||Reminders|64x16\ne18|e17|svg||||16x16\ne21|e5|li||||192x32\ne22|e21|a|||Agents|192x32\nt20|e22|text|||Agents|40x16\ne23|e22|svg||||16x16\ne26|e5|li||||192x32\ne27|e26|a|||Projects|192x32\nt24|e27|text|||Projects|192x32\ne28|e27|svg||||16x16\ne30|e5|li||||192x32\ne31|e30|a|||Scheduled|192x32\nt28|e31|text|||Scheduled|64x16\ne32|e31|svg||||16x16\ne35|e5|li||||192x32\ne36|e35|a|||Plans|192x32\nt32|e36|text|||Plans|32x16\ne37|e36|svg||||16x16\ne40|e2|a|||Settings|192x32\nt35|e40|text|||Settings|48x16\ne41|e40|svg||||16x16\ne45|e1|main||||1224x904\ne46|e45|header||||1224x112\ne47|e46|div||||264x72\ne48|e47|p|||PROJECTS|264x16\ne49|e47|h1|||1 project is waiting on you|264x24\ne50|e47|p|||5 projects · 1 live session|264x16\ne51|e46|div||||216x40\ne52|e51|svg||||16x16\ne55|e51|span||Computer name|fixture-computer|104x16\ne56|e51|span||Status|busy|56x24\ne57|e45|div||||1224x704\ne58|e57|div|group|||1160x32\ne59|e58|button||||56x32\ne60|e59|span||Selected filter|All|16x16\ne61|e59|span||Count for All|5|8x16\ne62|e58|button||||104x32\ne63|e62|span|||Needs you|64x16\ne64|e62|span||Count for Needs you|1|8x16\ne65|e58|button||||88x32\ne66|e65|span|||Blocked|48x16\ne67|e65|span||Count for Blocked|1|8x16\ne68|e58|button||||80x32\ne69|e68|span|||Active|40x16\ne70|e68|span||Count for Active|1|8x16\ne71|e58|button||||72x32\ne72|e71|span|||Quiet|32x16\ne73|e71|span||Count for Quiet|1|8x16\ne74|e58|button||||72x32\ne75|e74|span|||Done|32x16\ne76|e74|span||Count for Done|1|8x16\ne77|e57|section||||1160x264\ne78|e77|div||||1160x16\ne79|e78|h2|||NEEDS ATTENTION|120x16\ne80|e78|span||Count of projects in this section|2|8x16\ne81|e77|div||||1160x232\ne82|e81|article||||568x232\ne83|e82|div||||536x24\ne84|e83|h3|||fixture-needs|104x24\ne85|e83|span||Project state|Needs you|88x24\ne86|e82|p|||No live session|536x16\ne87|e82|div||||536x112\ne88|e87|div||||512x24\ne89|e88|span||Item state|NEEDS YOU|80x24\ne90|e88|span|||updated 20 Nov, 20:41|120x16\ne91|e88|span||Item id|fx-1|32x16\ne92|e87|p|||Synthetic question for the owner?|512x16\ne93|e87|div||||512x32\ne94|e93|button||Opens the item in a detail view|Open item|88x32\ne95|e81|article||||568x232\ne96|e95|div||||536x24\ne97|e96|h3|||fixture-blocked|112x24\ne98|e96|span||Project state|Blocked|72x24\ne99|e95|p|||No live session|536x16\ne100|e95|div||||536x112\ne101|e100|div||||512x24\ne102|e101|span||Item state|BLOCKED|72x24\ne103|e101|span|||updated 20 Nov, 20:41|120x16\ne104|e101|span||Item id|fx-2|24x16\ne105|e100|p|||Synthetic blocked reason|512x16\ne106|e100|div||||512x32\ne107|e106|button||Opens the item in a detail view|Open item|88x32\ne108|e57|div||||1160x320\ne109|e108|section||||376x320\ne110|e109|div||||376x16\ne111|e110|h2|||ACTIVE|48x16\ne112|e110|span||Count of projects in this section|1|8x16\ne113|e109|article||||376x288\ne114|e113|div||||344x24\ne115|e114|h3|||fixture-active|104x24\ne116|e114|span||Project state|Active|64x24\ne117|e113|p|||1 live session|344x16\ne118|e113|div||||344x168\ne119|e118|span|||IN PROGRESS|312x16\ne120|e118|p|||Synthetic live item|312x16\ne121|e118|div||||312x24\ne122|e121|span||Item estimate|No ETA|56x24\ne123|e121|span|||In progress · Live · updated 20 Nov, 20:41|216x16\ne124|e118|div||||312x64\ne125|e124|span|||LAST MILESTONE|312x16\ne126|e124|div||||312x16\ne127|e126|span|||20 Nov, 20:41|88x16\ne128|e124|p|||Synthetic milestone|312x16\ne129|e108|section||||376x320\ne130|e129|div||||376x16\ne131|e130|h2|||QUIET|40x16\ne132|e130|span||Count of projects in this section|1|8x16\ne133|e129|article||||376x136\ne134|e133|div||||344x24\ne135|e134|h3|||fixture-quiet|96x24\ne136|e134|span||Project state|Quiet|56x24\ne137|e133|p|||No live session|344x16\ne138|e133|p|||1 in progress|344x16\ne139|e108|section||||376x320\ne140|e139|div||||376x16\ne141|e140|h2|||DONE|40x16\ne142|e140|span||Count of projects in this section|1|8x16\ne143|e139|article||||376x136\ne144|e143|div||||344x24\ne145|e144|h3|||fixture-done|96x24\ne146|e144|span||Project state|Done|56x24\ne147|e143|p|||No live session|344x16\ne148|e143|p|||2 done|344x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.002006,
+    "minutes": 0.23446307570000013,
+    "usage": {
+      "input_tokens": 5465,
+      "output_tokens": 2919,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Page title and summary",
+        "ids": [
+          "e47"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Computer status",
+        "ids": [
+          "e51"
+        ],
+        "separate": false
+      },
+      {
+        "name": "State filter",
+        "ids": [
+          "e58"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Needs attention",
+        "ids": [
+          "e77"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Active",
+        "ids": [
+          "e109"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Quiet",
+        "ids": [
+          "e129"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Done",
+        "ids": [
+          "e139"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e79"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e82"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Project card",
+        "ids": [
+          "e82"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Project card list",
+        "ids": [
+          "e82",
+          "e95"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e56"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Filter button",
+        "ids": [
+          "e59"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Open item button",
+        "ids": [
+          "e94"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}

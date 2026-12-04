@@ -1,0 +1,1203 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "ProjectOverviewPage",
+    "designRevision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+    "approvalItem": "34dvdks3sh",
+    "imageFolder": "output/build-plans/ProjectOverviewPage/run-TZkGVc",
+    "pictures": [
+      {
+        "name": "ProjectOverviewPage",
+        "file": "artboard-0.png",
+        "sha256": "eef42819d25adfa6861f95b58ab09879cd41aa6f78ffde4446ec5c6c0aca3426",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "19efba33e7aa291acd5452b4ab76c426240ef319584cdc08a0182a50dc9a0556",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page title and summary",
+        "file": "main-0.png",
+        "sha256": "f5d32f03b3ca38f4e61eaea3166ee1cc91308e7405d5fff144d0cccb4848094f",
+        "width": 271,
+        "height": 76,
+        "x": 248,
+        "y": 18
+      },
+      {
+        "name": "Computer status",
+        "file": "main-1.png",
+        "sha256": "f40808a7b28d1d0c41982df83c3cf9284adccffa6442c0787e7fcb359de09be9",
+        "width": 220,
+        "height": 44,
+        "x": 1192,
+        "y": 34
+      },
+      {
+        "name": "State filter",
+        "file": "main-2.png",
+        "sha256": "4c674077d5206e0b1c9d461f32b523619779ed157eef624808b3b05b7c5d590a",
+        "width": 1164,
+        "height": 42,
+        "x": 248,
+        "y": 132
+      },
+      {
+        "name": "Needs attention",
+        "file": "main-3.png",
+        "sha256": "e10da3d63e7426b2a95950179f866c3957d970cf093ab5a77b31785e8c4b887d",
+        "width": 1164,
+        "height": 269,
+        "x": 248,
+        "y": 187
+      },
+      {
+        "name": "Active",
+        "file": "main-4.png",
+        "sha256": "3d3d63ba253bf2a80dbbb245e9a9c48f838bb1c47691b90fca05e7a2f86d0377",
+        "width": 383,
+        "height": 325,
+        "x": 248,
+        "y": 469
+      },
+      {
+        "name": "Quiet",
+        "file": "main-5.png",
+        "sha256": "f35c801735d8069ea14f2439ce5b6ca7620bac94dad23be81b0b8a1c7058894d",
+        "width": 384,
+        "height": 325,
+        "x": 638,
+        "y": 469
+      },
+      {
+        "name": "Done",
+        "file": "main-6.png",
+        "sha256": "6c98e70752e8caa729a1cf8522ad96b36921e98396b6b5f9c6158987b12c342e",
+        "width": 383,
+        "height": 325,
+        "x": 1029,
+        "y": 469
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "e25088d51fd99e97c0842c4e2983edd13f6bc2d7b6b4c741b064ec90f2c312de",
+        "width": 128,
+        "height": 24,
+        "x": 248,
+        "y": 188
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-1.png",
+        "sha256": "0c75cfcfe005ab5fa93c1c8e6505059cc08fadfd4b3895b7cd22fade2b517de6",
+        "width": 578,
+        "height": 242,
+        "x": 248,
+        "y": 214
+      },
+      {
+        "name": "Project card",
+        "file": "shared-2.png",
+        "sha256": "0c75cfcfe005ab5fa93c1c8e6505059cc08fadfd4b3895b7cd22fade2b517de6",
+        "width": 578,
+        "height": 242,
+        "x": 248,
+        "y": 214
+      },
+      {
+        "name": "Project card list",
+        "file": "shared-3.png",
+        "sha256": "249a24deb102729f7e1d6f96a9d768c863ed24b1dffa8103c405589bf4ce3a77",
+        "width": 1164,
+        "height": 242,
+        "x": 248,
+        "y": 214
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-4.png",
+        "sha256": "3b3ee6b9937c02e5a81e24d9dae15027dfdb16bd1e585ff22f420b2d8af61ebe",
+        "width": 63,
+        "height": 30,
+        "x": 1340,
+        "y": 41
+      },
+      {
+        "name": "Filter button",
+        "file": "shared-5.png",
+        "sha256": "e60ffa96eb635924736f9043ddd0c4da7dbde63338cc942a92b0f18914780f3e",
+        "width": 66,
+        "height": 42,
+        "x": 248,
+        "y": 132
+      },
+      {
+        "name": "Open item button",
+        "file": "shared-6.png",
+        "sha256": "1d95a29b9baae59ec7d838b4a205c4b49325a328a6cd6d4e43ce58df1c9a48d9",
+        "width": 95,
+        "height": 40,
+        "x": 278,
+        "y": 386
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0023086,
+          "minutes": 0.23046942568333334,
+          "usage": {
+            "input_tokens": 8911,
+            "output_tokens": 2835,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0022687000000000002,
+          "minutes": 0.26401254651666667,
+          "usage": {
+            "input_tokens": 5882,
+            "output_tokens": 3361,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0054093,
+          "minutes": 0.7212203083333334,
+          "usage": {
+            "input_tokens": 6213,
+            "output_tokens": 9576,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.002006,
+          "minutes": 0.23446307570000013,
+          "usage": {
+            "input_tokens": 5465,
+            "output_tokens": 2919,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008235,
+          "minutes": 0.10418846805000018,
+          "usage": {
+            "input_tokens": 3630,
+            "output_tokens": 921,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011041,
+          "minutes": 0.1250399430499999,
+          "usage": {
+            "input_tokens": 4476,
+            "output_tokens": 1313,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010129000000000002,
+          "minutes": 0.1279425541666666,
+          "usage": {
+            "input_tokens": 3764,
+            "output_tokens": 1273,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.8073363215000002,
+      "costUsd": 0.0149331,
+      "artboard": "designs/project-overview-page/Desktop.html",
+      "artboardBlob": "9515d941efee1b4ad568fd0c33e426d5926b7887"
+    },
+    "main": [
+      {
+        "name": "ProjectOverviewPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Page title and summary",
+        "description": "Top-bar content with the PROJECTS eyebrow label, the headline '1 project is waiting on you', and the summary line '5 projects · 1 live session' (e47–e50).",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Computer status",
+        "description": "Top-bar content with a computer icon, the linked computer name 'fixture-computer', and a 'busy' status badge (e51–e56).",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "State filter",
+        "description": "Group of six selectable filter buttons (All, Needs you, Blocked, Active, Quiet, Done), each with a count badge. All is the selected filter with a count of 5 (e58–e76).",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Needs attention",
+        "description": "Section headed NEEDS ATTENTION with a count of 2, containing two project cards: fixture-needs (Needs you state, question item fx-1) and fixture-blocked (Blocked state, blocked item fx-2). Each card has an Open item button (e77–e107).",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Active",
+        "description": "Section headed ACTIVE with a count of 1, containing one project card for fixture-active. The card shows Active state, 1 live session, an in-progress item with no ETA, and the last milestone (e109–e128).",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Quiet",
+        "description": "Section headed QUIET with a count of 1, containing one project card for fixture-quiet. The card shows Quiet state, no live session, and 1 item in progress (e129–e138).",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "image": "main-5.png"
+      },
+      {
+        "name": "Done",
+        "description": "Section headed DONE with a count of 1, containing one project card for fixture-done. The card shows Done state, no live session, and 2 done items (e139–e148).",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "image": "main-6.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Uppercase heading text (NEEDS ATTENTION, ACTIVE, QUIET, DONE) that titles a group of project cards. The count beside it is separate text and is not part of this component.",
+        "usedBy": [
+          "Needs attention",
+          "Active",
+          "Quiet",
+          "Done"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Box that wraps one project's content, rendered as an article element. Every project card is built on this frame.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Project card",
+        "description": "Card built on the card frame. It shows a project name heading, a project state status badge, a live session line (No live session or 1 live session), and one or more item or milestone text blocks. Needs-attention cards also show an Open item button.",
+        "usedBy": [
+          "Needs attention",
+          "Active",
+          "Quiet",
+          "Done"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Project card list",
+        "description": "Group that holds the repeated project cards in the Needs attention section, currently two cards (fixture-needs and fixture-blocked).",
+        "usedBy": [
+          "Needs attention"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small pill-style label with short uppercase or title-case text. It appears as the busy computer status, project states (Needs you, Blocked, Active, Quiet, Done), item states (NEEDS YOU, BLOCKED), and the No ETA estimate value.",
+        "usedBy": [
+          "Computer status",
+          "Needs attention",
+          "Active",
+          "Quiet",
+          "Done"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Filter button",
+        "description": "Button in the state filter group. It shows a text label (All, Needs you, Blocked, Active, Quiet, Done) followed by a separate count value. One button is marked as the selected filter.",
+        "usedBy": [
+          "State filter"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Open item button",
+        "description": "Text button labeled Open item that opens the item in a detail view. It appears inside needs-attention project cards.",
+        "usedBy": [
+          "Needs attention"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Tracker overview snapshot API",
+        "description": "Serves the stored Project Overview snapshot that the page reads for every project, its state, items, live session and milestone.",
+        "usedBy": [
+          "Project overview page data load"
+        ],
+        "repoPath": "packages/hub/src/routes/api/tracker-overview/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Project overview page client",
+        "description": "Loads the overview snapshot for the page, holds loading and error state, and exposes the project list to the page sections.",
+        "usedBy": [
+          "Project overview page data load",
+          "Needs attention section",
+          "Active section",
+          "Quiet section",
+          "Done section"
+        ],
+        "repoPath": "packages/hub/src/routes/tracker-overview/overviewClient.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Project grouping and summary helper",
+        "description": "Pure helper that sorts projects into the Needs attention, Active, Quiet and Done groups, computes per-group and per-filter counts, and derives the header summary line and waiting-on-you headline.",
+        "usedBy": [
+          "Page header summary",
+          "Filter count badges",
+          "Needs attention section",
+          "Active section",
+          "Quiet section",
+          "Done section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project state filter",
+        "description": "Holds the currently selected state filter (All, Needs you, Blocked, Active, Quiet, Done) and applies it to the grouped projects so only matching sections show.",
+        "usedBy": [
+          "Filter button group"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Open item action",
+        "description": "Navigates from a project item card to that item's detail view when the owner activates Open item.",
+        "usedBy": [
+          "Needs attention section item cards"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Linked computer status source",
+        "description": "Reads the signed-in account's linked computer name and its current busy status shown in the page header.",
+        "usedBy": [
+          "Page header computer status"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/project-overview-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 900
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "ProjectOverviewPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page screenshot shows the sidebar, top bar, filter row, needs-attention section, active/quiet/done cards, and settings link with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "eef42819d25adfa6861f95b58ab09879cd41aa6f78ffde4446ec5c6c0aca3426",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "19efba33e7aa291acd5452b4ab76c426240ef319584cdc08a0182a50dc9a0556"
+      },
+      {
+        "name": "Page title and summary",
+        "image": "main-0.png",
+        "elementIds": [
+          "e47"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the PROJECTS eyebrow, the full headline '1 project is waiting on you', and the summary line '5 projects · 1 live session', with no other content beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f5d32f03b3ca38f4e61eaea3166ee1cc91308e7405d5fff144d0cccb4848094f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Computer status",
+        "image": "main-1.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the computer icon, 'fixture-computer' name, and 'busy' badge together as one complete status pill.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f40808a7b28d1d0c41982df83c3cf9284adccffa6442c0787e7fcb359de09be9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "State filter",
+        "image": "main-2.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows all six filter buttons (All 5, Needs you 1, Blocked 1, Active 1, Quiet 1, Done 1) with the selected All state, and nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4c674077d5206e0b1c9d461f32b523619779ed157eef624808b3b05b7c5d590a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Needs attention",
+        "image": "main-3.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the NEEDS ATTENTION heading with count 2 and both project cards, fixture-needs and fixture-blocked, including their Open item buttons, fully within the frame.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e10da3d63e7426b2a95950179f866c3957d970cf093ab5a77b31785e8c4b887d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Active",
+        "image": "main-4.png",
+        "elementIds": [
+          "e109"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the ACTIVE heading with count 1 and the complete fixture-active card, including its live item and last milestone. No neighbouring section is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3d3d63ba253bf2a80dbbb245e9a9c48f838bb1c47691b90fca05e7a2f86d0377",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Quiet",
+        "image": "main-5.png",
+        "elementIds": [
+          "e129"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the QUIET heading with count 1 and the full fixture-quiet card with its state, session text and item count. Nothing beside the section is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f35c801735d8069ea14f2439ce5b6ca7620bac94dad23be81b0b8a1c7058894d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Done",
+        "image": "main-6.png",
+        "elementIds": [
+          "e139"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the DONE heading with count 1 and the full fixture-done card with its state, session text and done count. Nothing beside the section is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6c98e70752e8caa729a1cf8522ad96b36921e98396b6b5f9c6158987b12c342e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete uppercase NEEDS ATTENTION heading with no clipping of its letters and no count or card included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e25088d51fd99e97c0842c4e2983edd13f6bc2d7b6b4c741b064ec90f2c312de",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full fixture-needs article frame with its border, title, Needs you chip, status line, item row and Open item button. The frame is not cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0c75cfcfe005ab5fa93c1c8e6505059cc08fadfd4b3895b7cd22fade2b517de6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full card frame with the fixture-needs heading, Needs you badge, No live session line, and the NEEDS YOU item block with its Open item button; all edges are visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0c75cfcfe005ab5fa93c1c8e6505059cc08fadfd4b3895b7cd22fade2b517de6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project card list",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e82",
+          "e95"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows both repeated cards, fixture-needs and fixture-blocked, each with its frame, heading, badge, session line, and item block fully visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "249a24deb102729f7e1d6f96a9d768c863ed24b1dffa8103c405589bf4ce3a77",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete pill-shaped badge with a dot and the text busy, with its rounded edges visible and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3b3ee6b9937c02e5a81e24d9dae15027dfdb16bd1e585ff22f420b2d8af61ebe",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete pill-shaped filter button with the All label and the 5 count, with the full outline visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e60ffa96eb635924736f9043ddd0c4da7dbde63338cc942a92b0f18914780f3e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Open item button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e94"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete rounded button labeled Open item with its full border visible and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1d95a29b9baae59ec7d838b4a205c4b49325a328a6cd6d4e43ce58df1c9a48d9",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 16,
+    "layout": 1,
+    "main": 8,
+    "shared": 7,
+    "behaviors": 6,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/ProjectOverviewPage.json",
+    "artboards": [
+      {
+        "name": "Projects: desktop",
+        "path": "designs/project-overview-page/Desktop.html",
+        "blob": "9515d941efee1b4ad568fd0c33e426d5926b7887"
+      },
+      {
+        "name": "Projects overview: phone",
+        "path": "designs/project-overview-page/Phone.html",
+        "blob": "6272c7f69caf814696742ecfa73ee9a7c655c891"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Tracker overview snapshot API",
+          "description": "Serves the stored Project Overview snapshot that the page reads for every project, its state, items, live session and milestone.",
+          "usedBy": [
+            "Project overview page data load"
+          ],
+          "repoPath": "packages/hub/src/routes/api/tracker-overview/+server.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Project overview page client",
+          "description": "Loads the overview snapshot for the page, holds loading and error state, and exposes the project list to the page sections.",
+          "usedBy": [
+            "Project overview page data load",
+            "Needs attention section",
+            "Active section",
+            "Quiet section",
+            "Done section"
+          ],
+          "repoPath": "packages/hub/src/routes/tracker-overview/overviewClient.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Project grouping and summary helper",
+          "description": "Pure helper that sorts projects into the Needs attention, Active, Quiet and Done groups, computes per-group and per-filter counts, and derives the header summary line and waiting-on-you headline.",
+          "usedBy": [
+            "Page header summary",
+            "Filter count badges",
+            "Needs attention section",
+            "Active section",
+            "Quiet section",
+            "Done section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Project state filter",
+          "description": "Holds the currently selected state filter (All, Needs you, Blocked, Active, Quiet, Done) and applies it to the grouped projects so only matching sections show.",
+          "usedBy": [
+            "Filter button group"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Open item action",
+          "description": "Navigates from a project item card to that item's detail view when the owner activates Open item.",
+          "usedBy": [
+            "Needs attention section item cards"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Linked computer status source",
+          "description": "Reads the signed-in account's linked computer name and its current busy status shown in the page header.",
+          "usedBy": [
+            "Page header computer status"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Page title and summary",
+          "description": "Top-bar content with the PROJECTS eyebrow label, the headline '1 project is waiting on you', and the summary line '5 projects · 1 live session' (e47–e50)."
+        },
+        {
+          "name": "Computer status",
+          "description": "Top-bar content with a computer icon, the linked computer name 'fixture-computer', and a 'busy' status badge (e51–e56)."
+        },
+        {
+          "name": "State filter",
+          "description": "Group of six selectable filter buttons (All, Needs you, Blocked, Active, Quiet, Done), each with a count badge. All is the selected filter with a count of 5 (e58–e76)."
+        },
+        {
+          "name": "Needs attention",
+          "description": "Section headed NEEDS ATTENTION with a count of 2, containing two project cards: fixture-needs (Needs you state, question item fx-1) and fixture-blocked (Blocked state, blocked item fx-2). Each card has an Open item button (e77–e107)."
+        },
+        {
+          "name": "Active",
+          "description": "Section headed ACTIVE with a count of 1, containing one project card for fixture-active. The card shows Active state, 1 live session, an in-progress item with no ETA, and the last milestone (e109–e128)."
+        },
+        {
+          "name": "Quiet",
+          "description": "Section headed QUIET with a count of 1, containing one project card for fixture-quiet. The card shows Quiet state, no live session, and 1 item in progress (e129–e138)."
+        },
+        {
+          "name": "Done",
+          "description": "Section headed DONE with a count of 1, containing one project card for fixture-done. The card shows Done state, no live session, and 2 done items (e139–e148)."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Uppercase heading text (NEEDS ATTENTION, ACTIVE, QUIET, DONE) that titles a group of project cards. The count beside it is separate text and is not part of this component.",
+          "usedBy": [
+            "Needs attention",
+            "Active",
+            "Quiet",
+            "Done"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Box that wraps one project's content, rendered as an article element. Every project card is built on this frame.",
+          "usedBy": [
+            "Project card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Project card",
+          "description": "Card built on the card frame. It shows a project name heading, a project state status badge, a live session line (No live session or 1 live session), and one or more item or milestone text blocks. Needs-attention cards also show an Open item button.",
+          "usedBy": [
+            "Needs attention",
+            "Active",
+            "Quiet",
+            "Done"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Project card list",
+          "description": "Group that holds the repeated project cards in the Needs attention section, currently two cards (fixture-needs and fixture-blocked).",
+          "usedBy": [
+            "Needs attention"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small pill-style label with short uppercase or title-case text. It appears as the busy computer status, project states (Needs you, Blocked, Active, Quiet, Done), item states (NEEDS YOU, BLOCKED), and the No ETA estimate value.",
+          "usedBy": [
+            "Computer status",
+            "Needs attention",
+            "Active",
+            "Quiet",
+            "Done"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter button",
+          "description": "Button in the state filter group. It shows a text label (All, Needs you, Blocked, Active, Quiet, Done) followed by a separate count value. One button is marked as the selected filter.",
+          "usedBy": [
+            "State filter"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Open item button",
+          "description": "Text button labeled Open item that opens the item in a detail view. It appears inside needs-attention project cards.",
+          "usedBy": [
+            "Needs attention"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "ProjectOverviewPage",
+      "file": "artboard-0.png",
+      "sha256": "eef42819d25adfa6861f95b58ab09879cd41aa6f78ffde4446ec5c6c0aca3426",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "19efba33e7aa291acd5452b4ab76c426240ef319584cdc08a0182a50dc9a0556",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page title and summary",
+      "file": "main-0.png",
+      "sha256": "f5d32f03b3ca38f4e61eaea3166ee1cc91308e7405d5fff144d0cccb4848094f",
+      "width": 271,
+      "height": 76,
+      "x": 248,
+      "y": 18
+    },
+    {
+      "name": "Computer status",
+      "file": "main-1.png",
+      "sha256": "f40808a7b28d1d0c41982df83c3cf9284adccffa6442c0787e7fcb359de09be9",
+      "width": 220,
+      "height": 44,
+      "x": 1192,
+      "y": 34
+    },
+    {
+      "name": "State filter",
+      "file": "main-2.png",
+      "sha256": "4c674077d5206e0b1c9d461f32b523619779ed157eef624808b3b05b7c5d590a",
+      "width": 1164,
+      "height": 42,
+      "x": 248,
+      "y": 132
+    },
+    {
+      "name": "Needs attention",
+      "file": "main-3.png",
+      "sha256": "e10da3d63e7426b2a95950179f866c3957d970cf093ab5a77b31785e8c4b887d",
+      "width": 1164,
+      "height": 269,
+      "x": 248,
+      "y": 187
+    },
+    {
+      "name": "Active",
+      "file": "main-4.png",
+      "sha256": "3d3d63ba253bf2a80dbbb245e9a9c48f838bb1c47691b90fca05e7a2f86d0377",
+      "width": 383,
+      "height": 325,
+      "x": 248,
+      "y": 469
+    },
+    {
+      "name": "Quiet",
+      "file": "main-5.png",
+      "sha256": "f35c801735d8069ea14f2439ce5b6ca7620bac94dad23be81b0b8a1c7058894d",
+      "width": 384,
+      "height": 325,
+      "x": 638,
+      "y": 469
+    },
+    {
+      "name": "Done",
+      "file": "main-6.png",
+      "sha256": "6c98e70752e8caa729a1cf8522ad96b36921e98396b6b5f9c6158987b12c342e",
+      "width": 383,
+      "height": 325,
+      "x": 1029,
+      "y": 469
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "e25088d51fd99e97c0842c4e2983edd13f6bc2d7b6b4c741b064ec90f2c312de",
+      "width": 128,
+      "height": 24,
+      "x": 248,
+      "y": 188
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-1.png",
+      "sha256": "0c75cfcfe005ab5fa93c1c8e6505059cc08fadfd4b3895b7cd22fade2b517de6",
+      "width": 578,
+      "height": 242,
+      "x": 248,
+      "y": 214
+    },
+    {
+      "name": "Project card",
+      "file": "shared-2.png",
+      "sha256": "0c75cfcfe005ab5fa93c1c8e6505059cc08fadfd4b3895b7cd22fade2b517de6",
+      "width": 578,
+      "height": 242,
+      "x": 248,
+      "y": 214
+    },
+    {
+      "name": "Project card list",
+      "file": "shared-3.png",
+      "sha256": "249a24deb102729f7e1d6f96a9d768c863ed24b1dffa8103c405589bf4ce3a77",
+      "width": 1164,
+      "height": 242,
+      "x": 248,
+      "y": 214
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-4.png",
+      "sha256": "3b3ee6b9937c02e5a81e24d9dae15027dfdb16bd1e585ff22f420b2d8af61ebe",
+      "width": 63,
+      "height": 30,
+      "x": 1340,
+      "y": 41
+    },
+    {
+      "name": "Filter button",
+      "file": "shared-5.png",
+      "sha256": "e60ffa96eb635924736f9043ddd0c4da7dbde63338cc942a92b0f18914780f3e",
+      "width": 66,
+      "height": 42,
+      "x": 248,
+      "y": 132
+    },
+    {
+      "name": "Open item button",
+      "file": "shared-6.png",
+      "sha256": "1d95a29b9baae59ec7d838b4a205c4b49325a328a6cd6d4e43ce58df1c9a48d9",
+      "width": 95,
+      "height": 40,
+      "x": 278,
+      "y": 386
+    }
+  ]
+}

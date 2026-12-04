@@ -1,0 +1,248 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "ProjectOverviewPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full page screenshot shows the sidebar, top bar, filter row, needs-attention section, active/quiet/done cards, and settings link with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "eef42819d25adfa6861f95b58ab09879cd41aa6f78ffde4446ec5c6c0aca3426",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "19efba33e7aa291acd5452b4ab76c426240ef319584cdc08a0182a50dc9a0556"
+    },
+    {
+      "name": "Page title and summary",
+      "image": "main-0.png",
+      "elementIds": [
+        "e47"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the PROJECTS eyebrow, the full headline '1 project is waiting on you', and the summary line '5 projects · 1 live session', with no other content beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f5d32f03b3ca38f4e61eaea3166ee1cc91308e7405d5fff144d0cccb4848094f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Computer status",
+      "image": "main-1.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the computer icon, 'fixture-computer' name, and 'busy' badge together as one complete status pill.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f40808a7b28d1d0c41982df83c3cf9284adccffa6442c0787e7fcb359de09be9",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "State filter",
+      "image": "main-2.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows all six filter buttons (All 5, Needs you 1, Blocked 1, Active 1, Quiet 1, Done 1) with the selected All state, and nothing extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4c674077d5206e0b1c9d461f32b523619779ed157eef624808b3b05b7c5d590a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Needs attention",
+      "image": "main-3.png",
+      "elementIds": [
+        "e77"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the NEEDS ATTENTION heading with count 2 and both project cards, fixture-needs and fixture-blocked, including their Open item buttons, fully within the frame.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e10da3d63e7426b2a95950179f866c3957d970cf093ab5a77b31785e8c4b887d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Active",
+      "image": "main-4.png",
+      "elementIds": [
+        "e109"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the ACTIVE heading with count 1 and the complete fixture-active card, including its live item and last milestone. No neighbouring section is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3d3d63ba253bf2a80dbbb245e9a9c48f838bb1c47691b90fca05e7a2f86d0377",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Quiet",
+      "image": "main-5.png",
+      "elementIds": [
+        "e129"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the QUIET heading with count 1 and the full fixture-quiet card with its state, session text and item count. Nothing beside the section is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f35c801735d8069ea14f2439ce5b6ca7620bac94dad23be81b0b8a1c7058894d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Done",
+      "image": "main-6.png",
+      "elementIds": [
+        "e139"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the DONE heading with count 1 and the full fixture-done card with its state, session text and done count. Nothing beside the section is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6c98e70752e8caa729a1cf8522ad96b36921e98396b6b5f9c6158987b12c342e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e79"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete uppercase NEEDS ATTENTION heading with no clipping of its letters and no count or card included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e25088d51fd99e97c0842c4e2983edd13f6bc2d7b6b4c741b064ec90f2c312de",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e82"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full fixture-needs article frame with its border, title, Needs you chip, status line, item row and Open item button. The frame is not cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0c75cfcfe005ab5fa93c1c8e6505059cc08fadfd4b3895b7cd22fade2b517de6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project card",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e82"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full card frame with the fixture-needs heading, Needs you badge, No live session line, and the NEEDS YOU item block with its Open item button; all edges are visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0c75cfcfe005ab5fa93c1c8e6505059cc08fadfd4b3895b7cd22fade2b517de6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project card list",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e82",
+        "e95"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows both repeated cards, fixture-needs and fixture-blocked, each with its frame, heading, badge, session line, and item block fully visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "249a24deb102729f7e1d6f96a9d768c863ed24b1dffa8103c405589bf4ce3a77",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e56"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete pill-shaped badge with a dot and the text busy, with its rounded edges visible and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3b3ee6b9937c02e5a81e24d9dae15027dfdb16bd1e585ff22f420b2d8af61ebe",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Filter button",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e59"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete pill-shaped filter button with the All label and the 5 count, with the full outline visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e60ffa96eb635924736f9043ddd0c4da7dbde63338cc942a92b0f18914780f3e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Open item button",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e94"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete rounded button labeled Open item with its full border visible and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1d95a29b9baae59ec7d838b4a205c4b49325a328a6cd6d4e43ce58df1c9a48d9",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 16,
+  "layout": 1,
+  "main": 8,
+  "shared": 7,
+  "behaviors": 6,
+  "chargedAttempts": 7
+}

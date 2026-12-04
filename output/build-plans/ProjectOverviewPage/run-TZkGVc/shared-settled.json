@@ -1,0 +1,78 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Uppercase heading text (NEEDS ATTENTION, ACTIVE, QUIET, DONE) that titles a group of project cards. The count beside it is separate text and is not part of this component.",
+      "usedBy": [
+        "Needs attention",
+        "Active",
+        "Quiet",
+        "Done"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Box that wraps one project's content, rendered as an article element. Every project card is built on this frame.",
+      "usedBy": [
+        "Project card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project card",
+      "description": "Card built on the card frame. It shows a project name heading, a project state status badge, a live session line (No live session or 1 live session), and one or more item or milestone text blocks. Needs-attention cards also show an Open item button.",
+      "usedBy": [
+        "Needs attention",
+        "Active",
+        "Quiet",
+        "Done"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project card list",
+      "description": "Group that holds the repeated project cards in the Needs attention section, currently two cards (fixture-needs and fixture-blocked).",
+      "usedBy": [
+        "Needs attention"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small pill-style label with short uppercase or title-case text. It appears as the busy computer status, project states (Needs you, Blocked, Active, Quiet, Done), item states (NEEDS YOU, BLOCKED), and the No ETA estimate value.",
+      "usedBy": [
+        "Computer status",
+        "Needs attention",
+        "Active",
+        "Quiet",
+        "Done"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter button",
+      "description": "Button in the state filter group. It shows a text label (All, Needs you, Blocked, Active, Quiet, Done) followed by a separate count value. One button is marked as the selected filter.",
+      "usedBy": [
+        "State filter"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Open item button",
+      "description": "Text button labeled Open item that opens the item in a detail view. It appears inside needs-attention project cards.",
+      "usedBy": [
+        "Needs attention"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

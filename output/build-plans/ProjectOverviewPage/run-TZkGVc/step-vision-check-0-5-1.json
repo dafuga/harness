@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 6 shows its crop at 6 times its design size, each design pixel drawn as a block of 6 by 6 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Active\",\"description\":\"Section headed ACTIVE with a count of 1, containing one project card for fixture-active. The card shows Active state, 1 live session, an in-progress item with no ETA, and the last milestone (e109–e128).\",\"contains\":[\"h2: ACTIVE\",\"span: 1\",\"h3: fixture-active\",\"span: Active\",\"p: 1 live session\",\"span: IN PROGRESS\",\"p: Synthetic live item\",\"span: No ETA\",\"span: In progress · Live · updated 20 Nov, 20:41\",\"span: LAST MILESTONE\",\"span: 20 Nov, 20:41\",\"p: Synthetic milestone\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Quiet\",\"description\":\"Section headed QUIET with a count of 1, containing one project card for fixture-quiet. The card shows Quiet state, no live session, and 1 item in progress (e129–e138).\",\"contains\":[\"h2: QUIET\",\"span: 1\",\"h3: fixture-quiet\",\"span: Quiet\",\"p: No live session\",\"p: 1 in progress\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Done\",\"description\":\"Section headed DONE with a count of 1, containing one project card for fixture-done. The card shows Done state, no live session, and 2 done items (e139–e148).\",\"contains\":[\"h2: DONE\",\"span: 1\",\"h3: fixture-done\",\"span: Done\",\"p: No live session\",\"p: 2 done\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Section heading\",\"description\":\"Uppercase heading text (NEEDS ATTENTION, ACTIVE, QUIET, DONE) that titles a group of project cards. The count beside it is separate text and is not part of this component.\",\"contains\":[\"h2: NEEDS ATTENTION\"],\"holdsWhole\":[\"h2\"],\"enlarged\":6},{\"name\":\"Card frame\",\"description\":\"Box that wraps one project's content, rendered as an article element. Every project card is built on this frame.\",\"contains\":[\"h3: fixture-needs\",\"span: Needs you\",\"p: No live session\",\"span: NEEDS YOU\",\"span: updated 20 Nov, 20:41\",\"span: fx-1\",\"p: Synthetic question for the owner?\",\"button: Open item\"],\"holdsWhole\":[\"article\"]}]",
+    "images": [
+      "49855cc2649fc0b1fc613cf083bc8a5ecf8cdfafe8a043e6fbb1fb3d750c3f12",
+      "05bfd076d32c66e361f29d4e8ca98918409a1a72d23476d78db994d71ed92e96",
+      "92ec5103ef0fc3e46f41658d61161e2f693166c861795e07c254adc871978666",
+      "214e8992dd008f0f3ed3e5536f902631706e77257363cc258d7730ba14ed510d",
+      "42a16a092d23678927a29877ec7a0063bfa513a78d04c057e3a099806c9fff0d"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010129000000000002,
+    "minutes": 0.1279425541666666,
+    "usage": {
+      "input_tokens": 3764,
+      "output_tokens": 1273,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Active",
+        "problem": "none",
+        "reason": "Crop shows the ACTIVE heading with count 1 and the complete fixture-active card, including its live item and last milestone. No neighbouring section is included."
+      },
+      {
+        "name": "Quiet",
+        "problem": "none",
+        "reason": "Crop shows the QUIET heading with count 1 and the full fixture-quiet card with its state, session text and item count. Nothing beside the section is included."
+      },
+      {
+        "name": "Done",
+        "problem": "none",
+        "reason": "Crop shows the DONE heading with count 1 and the full fixture-done card with its state, session text and done count. Nothing beside the section is included."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Crop shows the complete uppercase NEEDS ATTENTION heading with no clipping of its letters and no count or card included."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Crop shows the full fixture-needs article frame with its border, title, Needs you chip, status line, item row and Open item button. The frame is not cut off."
+      }
+    ]
+  },
+  "validation": "passed"
+}

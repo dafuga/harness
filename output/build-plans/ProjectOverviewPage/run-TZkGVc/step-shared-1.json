@@ -1,0 +1,104 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for ProjectOverviewPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|aside||||224x904\ne3|e2|a||Logo; links to home|Harness|192x48\nt3|e3|text|||Harness|56x16\ne4|e3|span||||8x8\ne5|e2|ul||||192x264\ne6|e5|li||||192x32\ne7|e6|a|||Home|192x32\nt8|e7|text|||Home|40x16\ne8|e7|svg||||16x16\ne10|e5|li||||192x32\ne11|e10|a|||Tasks|192x32\nt12|e11|text|||Tasks|32x16\ne12|e11|svg||||16x16\ne16|e5|li||||192x40\ne17|e16|a|||Reminders|192x40\nt16|e17|text|||Reminders|64x16\ne18|e17|svg||||16x16\ne21|e5|li||||192x32\ne22|e21|a|||Agents|192x32\nt20|e22|text|||Agents|40x16\ne23|e22|svg||||16x16\ne26|e5|li||||192x32\ne27|e26|a|||Projects|192x32\nt24|e27|text|||Projects|192x32\ne28|e27|svg||||16x16\ne30|e5|li||||192x32\ne31|e30|a|||Scheduled|192x32\nt28|e31|text|||Scheduled|64x16\ne32|e31|svg||||16x16\ne35|e5|li||||192x32\ne36|e35|a|||Plans|192x32\nt32|e36|text|||Plans|32x16\ne37|e36|svg||||16x16\ne40|e2|a|||Settings|192x32\nt35|e40|text|||Settings|48x16\ne41|e40|svg||||16x16\ne45|e1|main||||1224x904\ne46|e45|header||||1224x112\ne47|e46|div||||264x72\ne48|e47|p|||PROJECTS|264x16\ne49|e47|h1|||1 project is waiting on you|264x24\ne50|e47|p|||5 projects · 1 live session|264x16\ne51|e46|div||||216x40\ne52|e51|svg||||16x16\ne55|e51|span||Computer name|fixture-computer|104x16\ne56|e51|span||Status|busy|56x24\ne57|e45|div||||1224x704\ne58|e57|div|group|||1160x32\ne59|e58|button||||56x32\ne60|e59|span||Selected filter|All|16x16\ne61|e59|span||Count for All|5|8x16\ne62|e58|button||||104x32\ne63|e62|span|||Needs you|64x16\ne64|e62|span||Count for Needs you|1|8x16\ne65|e58|button||||88x32\ne66|e65|span|||Blocked|48x16\ne67|e65|span||Count for Blocked|1|8x16\ne68|e58|button||||80x32\ne69|e68|span|||Active|40x16\ne70|e68|span||Count for Active|1|8x16\ne71|e58|button||||72x32\ne72|e71|span|||Quiet|32x16\ne73|e71|span||Count for Quiet|1|8x16\ne74|e58|button||||72x32\ne75|e74|span|||Done|32x16\ne76|e74|span||Count for Done|1|8x16\ne77|e57|section||||1160x264\ne78|e77|div||||1160x16\ne79|e78|h2|||NEEDS ATTENTION|120x16\ne80|e78|span||Count of projects in this section|2|8x16\ne81|e77|div||||1160x232\ne82|e81|article||||568x232\ne83|e82|div||||536x24\ne84|e83|h3|||fixture-needs|104x24\ne85|e83|span||Project state|Needs you|88x24\ne86|e82|p|||No live session|536x16\ne87|e82|div||||536x112\ne88|e87|div||||512x24\ne89|e88|span||Item state|NEEDS YOU|80x24\ne90|e88|span|||updated 20 Nov, 20:41|120x16\ne91|e88|span||Item id|fx-1|32x16\ne92|e87|p|||Synthetic question for the owner?|512x16\ne93|e87|div||||512x32\ne94|e93|button||Opens the item in a detail view|Open item|88x32\ne95|e81|article||||568x232\ne96|e95|div||||536x24\ne97|e96|h3|||fixture-blocked|112x24\ne98|e96|span||Project state|Blocked|72x24\ne99|e95|p|||No live session|536x16\ne100|e95|div||||536x112\ne101|e100|div||||512x24\ne102|e101|span||Item state|BLOCKED|72x24\ne103|e101|span|||updated 20 Nov, 20:41|120x16\ne104|e101|span||Item id|fx-2|24x16\ne105|e100|p|||Synthetic blocked reason|512x16\ne106|e100|div||||512x32\ne107|e106|button||Opens the item in a detail view|Open item|88x32\ne108|e57|div||||1160x320\ne109|e108|section||||376x320\ne110|e109|div||||376x16\ne111|e110|h2|||ACTIVE|48x16\ne112|e110|span||Count of projects in this section|1|8x16\ne113|e109|article||||376x288\ne114|e113|div||||344x24\ne115|e114|h3|||fixture-active|104x24\ne116|e114|span||Project state|Active|64x24\ne117|e113|p|||1 live session|344x16\ne118|e113|div||||344x168\ne119|e118|span|||IN PROGRESS|312x16\ne120|e118|p|||Synthetic live item|312x16\ne121|e118|div||||312x24\ne122|e121|span||Item estimate|No ETA|56x24\ne123|e121|span|||In progress · Live · updated 20 Nov, 20:41|216x16\ne124|e118|div||||312x64\ne125|e124|span|||LAST MILESTONE|312x16\ne126|e124|div||||312x16\ne127|e126|span|||20 Nov, 20:41|88x16\ne128|e124|p|||Synthetic milestone|312x16\ne129|e108|section||||376x320\ne130|e129|div||||376x16\ne131|e130|h2|||QUIET|40x16\ne132|e130|span||Count of projects in this section|1|8x16\ne133|e129|article||||376x136\ne134|e133|div||||344x24\ne135|e134|h3|||fixture-quiet|96x24\ne136|e134|span||Project state|Quiet|56x24\ne137|e133|p|||No live session|344x16\ne138|e133|p|||1 in progress|344x16\ne139|e108|section||||376x320\ne140|e139|div||||376x16\ne141|e140|h2|||DONE|40x16\ne142|e140|span||Count of projects in this section|1|8x16\ne143|e139|article||||376x136\ne144|e143|div||||344x24\ne145|e144|h3|||fixture-done|96x24\ne146|e144|span||Project state|Done|56x24\ne147|e143|p|||No live session|344x16\ne148|e143|p|||2 done|344x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Projects overview: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x1392\\ne2|e1|header||||392x160\\ne3|e2|div||||360x48\\ne4|e3|a||Harness||104x48\\ne5|e4|svg||||24x24\\ne8|e4|span|||Harness|72x24\\ne9|e3|div||||168x24\\ne10|e9|span|||fixture-computer|104x24\\ne11|e9|span|||busy|64x24\\ne12|e2|p|||PROJECTS|360x16\\ne13|e2|h1|||1 project is waiting on you|360x32\\ne14|e2|p|||5 projects · 1 live session|360x24\\ne15|e1|div|group|||392x120\\ne16|e15|button||||72x48\\ne17|e16|span|||All|16x16\\ne18|e16|data|||5|24x24\\ne19|e15|button||||128x48\\ne20|e19|span|||Needs you|72x16\\ne21|e19|data|||1|24x24\\ne22|e15|button||||112x48\\ne23|e22|span|||Blocked|56x16\\ne24|e22|data|||1|24x24\\ne25|e15|button||||96x48\\ne26|e25|span|||Active|40x16\\ne27|e25|data|||1|24x24\\ne28|e15|button||||96x48\\ne29|e28|span|||Quiet|40x16\\ne30|e28|data|||1|24x24\\ne31|e15|button||||96x48\\ne32|e31|span|||Done|40x16\\ne33|e31|data|||1|24x24\\ne34|e1|section||||392x448\\ne35|e34|div||||360x24\\ne36|e35|h2|||NEEDS ATTENTION|136x16\\ne37|e35|data|||2|24x24\\ne38|e34|article||||360x200\\ne39|e38|div||||328x24\\ne40|e39|h3|||fixture-needs|104x24\\ne41|e39|span|||Needs you|96x24\\ne42|e38|p|||No live session|328x16\\ne43|e38|div||||328x112\\ne44|e43|div||||328x24\\ne45|e44|span|||NEEDS YOU|104x24\\ne46|e44|data|||updated 20 Nov, 20:41|128x16\\ne47|e44|data|||fx-1|24x16\\ne48|e43|p|||Synthetic question for the owner?|328x24\\ne49|e43|button||Opens the item in a detail view|Open item|328x48\\ne50|e34|article||||360x208\\ne51|e50|div||||328x24\\ne52|e51|h3|||fixture-blocked|120x24\\ne53|e51|span|||Blocked|80x24\\ne54|e50|p|||No live session|328x24\\ne55|e50|div||||328x112\\ne56|e55|div||||328x24\\ne57|e56|span|||BLOCKED|88x24\\ne58|e56|data|||updated 20 Nov, 20:41|128x16\\ne59|e56|data|||fx-2|24x16\\ne60|e55|p|||Synthetic blocked reason|328x24\\ne61|e55|button||Opens the item in a detail view|Open item|328x48\\ne62|e1|section||||392x312\\ne63|e62|div||||360x24\\ne64|e63|h2|||ACTIVE|56x16\\ne65|e63|data|||1|24x24\\ne66|e62|article||||360x280\\ne67|e66|div||||328x24\\ne68|e67|h3|||fixture-active|104x24\\ne69|e67|span|||Active|72x24\\ne70|e66|p|||1 live session|328x16\\ne71|e66|div||||328x104\\ne72|e71|p|||IN PROGRESS|328x16\\ne73|e71|p|||Synthetic live item|328x24\\ne74|e71|div||||328x24\\ne75|e74|span|||No ETA|72x24\\ne76|e71|p|||In progress · Live · updated 20 Nov, 20:41|328x16\\ne77|e66|div||||328x80\\ne78|e77|p|||LAST MILESTONE|328x16\\ne79|e77|data|||20 Nov, 20:41|328x24\\ne80|e77|p|||Synthetic milestone|328x24\\ne81|e1|section||||392x144\\ne82|e81|div||||360x24\\ne83|e82|h2|||QUIET|48x16\\ne84|e82|data|||1|24x24\\ne85|e81|article||||360x112\\ne86|e85|div||||328x24\\ne87|e86|h3|||fixture-quiet|96x24\\ne88|e86|span|||Quiet|64x24\\ne89|e85|p|||No live session|328x16\\ne90|e85|p|||1 in progress|328x24\\ne91|e1|section||||392x144\\ne92|e91|div||||360x24\\ne93|e92|h2|||DONE|40x16\\ne94|e92|data|||1|24x24\\ne95|e91|article||||360x112\\ne96|e95|div||||328x24\\ne97|e96|h3|||fixture-done|96x24\\ne98|e96|span|||Done|64x24\\ne99|e95|p|||No live session|328x16\\ne100|e95|p|||2 done|328x24\"}]\nPage sections [\"ProjectOverviewPage\",\"Sidebar\",\"Page title and summary\",\"Computer status\",\"State filter\",\"Needs attention\",\"Active\",\"Quiet\",\"Done\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0054093,
+    "minutes": 0.7212203083333334,
+    "usage": {
+      "input_tokens": 6213,
+      "output_tokens": 9576,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Section heading",
+        "description": "Uppercase heading text (NEEDS ATTENTION, ACTIVE, QUIET, DONE) that titles a group of project cards. The count beside it is separate text and is not part of this component.",
+        "usedBy": [
+          "Needs attention",
+          "Active",
+          "Quiet",
+          "Done"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Card frame",
+        "description": "Box that wraps one project's content, rendered as an article element. Every project card is built on this frame.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Project card",
+        "description": "Card built on the card frame. It shows a project name heading, a project state status badge, a live session line (No live session or 1 live session), and one or more item or milestone text blocks. Needs-attention cards also show an Open item button.",
+        "usedBy": [
+          "Needs attention",
+          "Active",
+          "Quiet",
+          "Done"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Project card list",
+        "description": "Group that holds the repeated project cards in the Needs attention section, currently two cards (fixture-needs and fixture-blocked).",
+        "usedBy": [
+          "Needs attention"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status badge",
+        "description": "Small pill-style label with short uppercase or title-case text. It appears as the busy computer status, project states (Needs you, Blocked, Active, Quiet, Done), item states (NEEDS YOU, BLOCKED), and the No ETA estimate value.",
+        "usedBy": [
+          "Computer status",
+          "Needs attention",
+          "Active",
+          "Quiet",
+          "Done"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Filter button",
+        "description": "Button in the state filter group. It shows a text label (All, Needs you, Blocked, Active, Quiet, Done) followed by a separate count value. One button is marked as the selected filter.",
+        "usedBy": [
+          "State filter"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Open item button",
+        "description": "Text button labeled Open item that opens the item in a detail view. It appears inside needs-attention project cards.",
+        "usedBy": [
+          "Needs attention"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}
