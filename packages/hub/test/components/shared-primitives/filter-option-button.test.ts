@@ -11,6 +11,9 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('FilterOptionButton shows its design', () => {
-	const { body } = render(FilterOptionButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const first = render(FilterOptionButton, { props: { label: 'All', selected: true } });
+	expect(visibleText(first.body)).toBe('All');
+
+	const second = render(FilterOptionButton, { props: { label: 'Technical', selected: false } });
+	expect(visibleText(second.body)).toBe('Technical');
 });
