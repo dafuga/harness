@@ -165,6 +165,7 @@
 		"hub.component.shared-primitives-close-icon-button",
 		"hub.component.shared-primitives-column-heading",
 		"hub.component.shared-primitives-dialog-frame",
+		"hub.component.shared-primitives-filter-option-button",
 		"hub.component.shared-primitives-page-header",
 		"hub.component.shared-primitives-phone-tab-bar",
 		"hub.component.shared-primitives-schedule-button",
@@ -2556,6 +2557,12 @@
 			"title": "DialogFrame",
 			"coverage": "required",
 			"units": ["hub.component.shared-primitives-dialog-frame"]
+		},
+		{
+			"id": "hub-component-shared-primitives-filter-option-button",
+			"title": "FilterOptionButton",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-filter-option-button"]
 		},
 		{
 			"id": "hub-component-shared-primitives-page-header",

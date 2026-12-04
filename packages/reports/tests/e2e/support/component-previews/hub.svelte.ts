@@ -102,6 +102,7 @@ function hubWorkCases(): PreviewCases {
 			closeLabel: 'Close',
 			children: childContent
 		},
+		'hub.component.shared-primitives-filter-option-button': { label: 'All', selected: true },
 		'hub.component.shared-primitives-page-header': {
 			title: 'Scheduled tasks',
 			subtitle: '6 upcoming · 5 routines'

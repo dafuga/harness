@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-task-list-item",
+	"uid": "u_l7a4xtjv2d",
 	"kind": "component",
 	"title": "TaskListItem",
-	"responsibility": "Owns the TaskListItem Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a Hub task with its status, project, subsession question and subsession count.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -22,47 +23,55 @@
 		"symbols": ["TaskListItem", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TaskListItem.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Task name shown as the heading."
 			},
 			{
 				"name": "TaskListItem.stateLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Task status displayed in the status pill."
 			},
 			{
 				"name": "TaskListItem.project",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Project label displayed beside the status pill."
 			},
 			{
 				"name": "TaskListItem.askLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Emphasized text introducing the subsession question."
 			},
 			{
 				"name": "TaskListItem.question",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Question text displayed beneath the task metadata."
 			},
 			{
 				"name": "TaskListItem.subsessionsLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Formatted count displayed on the subsession button."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TaskListItem",
-				"type": "markup"
+				"type": "markup",
+				"description": "A card containing a task heading, status and project metadata, question text and a subsession button."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Representative task-card content including a pending subsession question for the part tester."
 			}
 		],
 		"errors": [],
