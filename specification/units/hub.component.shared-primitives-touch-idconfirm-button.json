@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-touch-idconfirm-button",
+	"uid": "u_spzjf6wujb",
 	"kind": "component",
 	"title": "TouchIDConfirmButton",
 	"responsibility": "Owns the TouchIDConfirmButton Svelte component.",
@@ -26,6 +27,18 @@
 				"name": "TouchIDConfirmButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "TouchIDConfirmButton.method",
+				"type": "'touchId' | 'faceId'",
+				"required": false,
+				"default": "touchId"
+			},
+			{
+				"name": "TouchIDConfirmButton.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "TouchIDConfirmButton.onclick",

@@ -1,0 +1,175 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.accounts-access-new-device-access-dialog",
+	"uid": "u_qetbho7ler",
+	"kind": "component",
+	"title": "NewDeviceAccessDialog",
+	"responsibility": "Owns the NewDeviceAccessDialog Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.planning-collaboration-new-device-access-dialog-approval-actions",
+			"hub.component.planning-collaboration-new-device-access-dialog-approval-code-entry",
+			"hub.component.planning-collaboration-new-device-access-dialog-request-details",
+			"hub.component.shared-primitives-dialog-frame",
+			"reports.component.shared-primitives-atoms-html-dialog",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-p"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/accounts-access/NewDeviceAccessDialog.svelte"],
+		"symbols": ["NewDeviceAccessDialog", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "NewDeviceAccessDialog.title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialog.rows",
+				"type": "{ label: string; value: string }[]",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialog.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialog.fieldName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialog.helper",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialog.denyLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialog.open",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialog.method",
+				"type": "'touchId' | 'faceId'",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "NewDeviceAccessDialog.busy",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "NewDeviceAccessDialog.error",
+				"type": "string",
+				"required": false,
+				"default": ""
+			},
+			{
+				"name": "NewDeviceAccessDialog.onConfirm",
+				"type": "(code: string) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "NewDeviceAccessDialog.onDeny",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "NewDeviceAccessDialog.onDismiss",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "NewDeviceAccessDialog",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.planning-collaboration-new-device-access-dialog-approval-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-new-device-access-dialog-approval-code-entry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-new-device-access-dialog-request-details",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-dialog-frame",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/accounts-access/NewDeviceAccessDialog.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/accounts-access/NewDeviceAccessDialog.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

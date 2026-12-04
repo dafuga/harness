@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_qetbho7ler -->
 <script module lang="ts">
 	import { example as requestDetails } from '../planning-collaboration/NewDeviceAccessDialogRequestDetails.svelte';
 	import { example as codeEntry } from '../planning-collaboration/NewDeviceAccessDialogApprovalCodeEntry.svelte';

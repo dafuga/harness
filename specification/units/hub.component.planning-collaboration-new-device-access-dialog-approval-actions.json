@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-new-device-access-dialog-approval-actions",
+	"uid": "u_mc7ydojj3y",
 	"kind": "component",
 	"title": "NewDeviceAccessDialogApprovalActions",
 	"responsibility": "Owns the NewDeviceAccessDialogApprovalActions Svelte component.",
@@ -32,6 +33,30 @@
 				"name": "NewDeviceAccessDialogApprovalActions.confirmLabel",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.method",
+				"type": "'touchId' | 'faceId'",
+				"required": false,
+				"default": "touchId"
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.busy",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.confirmDisabled",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.onDeny",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "NewDeviceAccessDialogApprovalActions.onConfirm",

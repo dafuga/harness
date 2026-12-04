@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-approval-code-input",
+	"uid": "u_rzoha2mrvb",
 	"kind": "component",
 	"title": "ApprovalCodeInput",
 	"responsibility": "Owns the ApprovalCodeInput Svelte component.",
@@ -26,6 +27,36 @@
 				"name": "ApprovalCodeInput.ariaLabel",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "ApprovalCodeInput.value",
+				"type": "string",
+				"required": false,
+				"default": ""
+			},
+			{
+				"name": "ApprovalCodeInput.numeric",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "ApprovalCodeInput.describedBy",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "ApprovalCodeInput.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "ApprovalCodeInput.oninput",
+				"type": "(value: string) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

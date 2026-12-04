@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-new-device-access-dialog-request-details",
+	"uid": "u_yaxbvkoavh",
 	"kind": "component",
 	"title": "NewDeviceAccessDialogRequestDetails",
 	"responsibility": "Owns the NewDeviceAccessDialogRequestDetails Svelte component.",

@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_spzjf6wujb -->
 <script module lang="ts">
 	export const example = { label: 'Confirm with Touch ID' };
 </script>

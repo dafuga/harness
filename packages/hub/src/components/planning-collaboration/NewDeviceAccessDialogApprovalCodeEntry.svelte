@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_sqcmmgsty7 -->
 <script module lang="ts">
 	export const example = {
 		label: 'Type the code shown on the new device',

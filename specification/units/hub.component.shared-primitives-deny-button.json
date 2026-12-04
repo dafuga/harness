@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-deny-button",
+	"uid": "u_hqddw36tsl",
 	"kind": "component",
 	"title": "DenyButton",
 	"responsibility": "Owns the DenyButton Svelte component.",
@@ -21,6 +22,18 @@
 				"name": "DenyButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "DenyButton.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "DenyButton.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
