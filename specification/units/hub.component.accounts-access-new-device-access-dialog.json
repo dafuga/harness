@@ -16,6 +16,7 @@
 			"hub.component.shared-primitives-dialog-frame",
 			"reports.component.shared-primitives-atoms-html-dialog",
 			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-form",
 			"reports.component.shared-primitives-atoms-html-h2",
 			"reports.component.shared-primitives-atoms-html-p"
 		]
@@ -142,6 +143,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-form",
 			"via": "import",
 			"origin": "derived"
 		},
