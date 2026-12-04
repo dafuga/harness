@@ -9,28 +9,31 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"desktop.component.shared-primitives-value-list-item",
+			"reports.component.shared-primitives-atoms-html-ul"
 		]
 	},
 	"owns": {
 		"source": ["packages/desktop/src/components/shared-primitives/ValueList.svelte"],
-		"symbols": ["ValueList"]
+		"symbols": ["ValueList", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "ValueList.label",
-				"type": "string",
-				"required": false,
-				"default": "ValueList"
+				"name": "ValueList.values",
+				"type": "string[]",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "ValueList",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +43,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "desktop.component.shared-primitives-value-list-item",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
 			"via": "import",
 			"origin": "derived"
 		}
