@@ -9,28 +9,51 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-card-frame",
+			"hub.component.shared-primitives-label-value-pair",
+			"hub.component.shared-primitives-status-dot-label",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/StatCard.svelte"],
-		"symbols": ["StatCard"]
+		"symbols": ["StatCard", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
+				"name": "StatCard.status",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
 				"name": "StatCard.label",
 				"type": "string",
 				"required": false,
-				"default": "StatCard"
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "StatCard.value",
+				"type": "string | number",
+				"required": true
+			},
+			{
+				"name": "StatCard.caption",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "StatCard",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +63,27 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-card-frame",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "hub.component.shared-primitives-label-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-status-dot-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
