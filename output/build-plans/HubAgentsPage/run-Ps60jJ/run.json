@@ -72,7 +72,7 @@
         "y": 763
       },
       {
-        "name": "Agents page header",
+        "name": "Alert top bar",
         "file": "main-0.png",
         "sha256": "80fb09040bfe519678e7b627456a733099e93d846d693b975f9c8fe79edd8333",
         "width": 1220,
@@ -108,22 +108,13 @@
         "y": 448
       },
       {
-        "name": "Section heading",
+        "name": "Page header",
         "file": "shared-0.png",
         "sha256": "8e0d895b88c256e11b8e609ea558f94dfe3c47aed973ab84427476047a4b4ba3",
         "width": 66,
         "height": 29,
         "x": 248,
         "y": 16
-      },
-      {
-        "name": "Alert chip",
-        "file": "shared-1.png",
-        "sha256": "b5cf3b1413bbd2840f7125e7cee83b65ab894435b029b707827eeabd3f8f2532",
-        "width": 165,
-        "height": 42,
-        "x": 845,
-        "y": 10
       },
       {
         "name": "Status badge",
