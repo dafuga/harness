@@ -23,20 +23,44 @@
 	},
 	"owns": {
 		"source": [
+			"packages/hub/src/components/shared-primitives/Sidebar.BaseStyles.svelte",
+			"packages/hub/src/components/shared-primitives/Sidebar.DefaultIcon.svelte",
+			"packages/hub/src/components/shared-primitives/Sidebar.HubMembersIcon.svelte",
+			"packages/hub/src/components/shared-primitives/Sidebar.VariantStyles.svelte",
+			"packages/hub/src/components/shared-primitives/Sidebar.VaultRequestReviewIcon.svelte",
+			"packages/hub/src/components/shared-primitives/Sidebar.VaultRequestsIcon.svelte",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/HubBrowserViewerDialog.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/HubMembersPage.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/PrivateBrowserViewerPage.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/PrivateBrowsersPage.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestReviewDialog.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestsPage.ts",
 			"packages/hub/src/components/shared-primitives/Sidebar.svelte",
 			"packages/hub/src/components/shared-primitives/Sidebar.types.ts"
 		],
 		"symbols": [
+			"Sidebar.BaseStyles",
+			"Sidebar.DefaultIcon",
+			"Sidebar.HubMembersIcon",
+			"Sidebar.VariantStyles",
+			"Sidebar.VaultRequestReviewIcon",
+			"Sidebar.VaultRequestsIcon",
+			"example",
+			"examples",
+			"HubBrowserViewerDialog",
+			"HubMembersPage",
+			"PrivateBrowserViewerPage",
+			"PrivateBrowsersPage",
+			"VaultRequestReviewDialog",
+			"VaultRequestsPage",
 			"Sidebar",
 			"example",
 			"examples",
-			"Sidebar.navIcon",
-			"Sidebar.vaultNavIcon",
-			"Sidebar.reviewNavIcon",
-			"Sidebar.membersNavIcon",
 			"Sidebar.navLink",
 			"SidebarVariant",
-			"SidebarItem"
+			"SidebarItem",
+			"SidebarExample"
 		]
 	},
 	"contract": {
@@ -92,78 +116,6 @@
 		"operations": [],
 		"initialization": [],
 		"snippets": [
-			{
-				"name": "Sidebar.navIcon",
-				"inputs": [
-					{
-						"name": "Sidebar.navIcon.index",
-						"type": "number | undefined",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "Sidebar.navIcon",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "Sidebar.vaultNavIcon",
-				"inputs": [
-					{
-						"name": "Sidebar.vaultNavIcon.index",
-						"type": "number | undefined",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "Sidebar.vaultNavIcon",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "Sidebar.reviewNavIcon",
-				"inputs": [
-					{
-						"name": "Sidebar.reviewNavIcon.index",
-						"type": "number | undefined",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "Sidebar.reviewNavIcon",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "Sidebar.membersNavIcon",
-				"inputs": [
-					{
-						"name": "Sidebar.membersNavIcon.index",
-						"type": "number | undefined",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "Sidebar.membersNavIcon",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
 			{
 				"name": "Sidebar.navLink",
 				"inputs": [
