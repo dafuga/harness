@@ -1,0 +1,43 @@
+{
+  "item": "xjy5xdwy32",
+  "plan": "HubAgentsDialog",
+  "folder": "output/build-plans/HubAgentsDialog/run-nydTNu",
+  "name": "Group heading",
+  "component": "GroupHeading",
+  "kind": "component",
+  "target": "packages/hub/src/components/shared-primitives/GroupHeading.svelte",
+  "test": "packages/hub/test/components/shared-primitives/group-heading.change.test.ts",
+  "model": "claude-haiku-5-5",
+  "turns": 2,
+  "judge": "a12614124ea589cf02bac48fa3fd7cd522ba546722b1fd8513d93fc6c0c16e2b",
+  "checkpoint": "7be515ba39618025dca65263821dff4e0b53cd7c",
+  "stages": [
+    {
+      "stage": "contracts",
+      "actor": "harness task add",
+      "detail": "task build-xjy5xdwy32-group-heading for hub.component.shared-primitives-group-heading at its registered unit",
+      "costUsd": 0,
+      "result": "pass",
+      "minutes": 0.0517391868
+    },
+    {
+      "stage": "code",
+      "actor": "claude-haiku-5-5",
+      "detail": "worker failed: Declared task check failed after 2 rounds.",
+      "costUsd": 0.03759192,
+      "turns": 2,
+      "result": "fail",
+      "cause": "code",
+      "minutes": 7.42179149445
+    },
+    {
+      "stage": "tester",
+      "actor": "harness part tester",
+      "result": "fail",
+      "detail": "judge a12614124ea589cf02bac48fa3fd7cd522ba546722b1fd8513d93fc6c0c16e2b: shared-2.png expected text and icons as heavy as in the design crop: 115.3 pixels of full contrast against the background (within 15%); seen 136 pixels: 18% heavier (bolder, larger or darker); change check: the shared tester did not pass the new rows",
+      "costUsd": 0,
+      "cause": "contract",
+      "minutes": 6.249999957314382e-8
+    }
+  ]
+}

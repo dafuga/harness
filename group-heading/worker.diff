@@ -1,0 +1,87 @@
+diff --git a/packages/hub/src/components/shared-primitives/GroupHeading.svelte b/packages/hub/src/components/shared-primitives/GroupHeading.svelte
+index e2b8608da6..31795a7863 100644
+--- a/packages/hub/src/components/shared-primitives/GroupHeading.svelte
++++ b/packages/hub/src/components/shared-primitives/GroupHeading.svelte
+@@ -2,13 +2,24 @@
+ <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+ <script module lang="ts">
+ 	export const example = { name: 'Work', count: '7 · 2 due now' };
++	export const examples = {
++		HubAgentsDialog: { name: 'NEEDS YOU', count: '1', appearance: 'agents' as const }
++	};
+ </script>
+ 
+ <script lang="ts">
+-	let { name, count }: { name: string; count: string } = $props();
++	let {
++		name,
++		count,
++		appearance = 'reminders'
++	}: { name: string; count: string; appearance?: 'reminders' | 'agents' } = $props();
+ </script>
+ 
+-<hx-h2 class="group-heading" data-harness-component="group-heading">
++<hx-h2
++	class="group-heading"
++	class:group-heading-agents={appearance === 'agents'}
++	data-harness-component="group-heading"
++>
+ 	<hx-span class="group-heading-name">{name}</hx-span>
+ 	<hx-span class="group-heading-count">{count}</hx-span>
+ </hx-h2>
+@@ -41,4 +52,23 @@
+ 		font-size: 12px;
+ 		font-weight: 400;
+ 	}
++
++	.group-heading-agents {
++		height: 34px;
++		padding: 6px 13px 0;
++		background: none;
++		border-bottom: 0;
++		color: var(--hx-color-text-muted);
++		text-transform: uppercase;
++		letter-spacing: 0.04em;
++		font-size: 11px;
++		font-weight: 600;
++	}
++
++	.group-heading-agents .group-heading-name,
++	.group-heading-agents .group-heading-count {
++		color: var(--hx-color-text-muted);
++		font-size: 11px;
++		font-weight: 600;
++	}
+ </style>
+diff --git a/packages/hub/test/components/shared-primitives/group-heading.change.test.ts b/packages/hub/test/components/shared-primitives/group-heading.change.test.ts
+new file mode 100644
+index 0000000000..db6424f5f5
+--- /dev/null
++++ b/packages/hub/test/components/shared-primitives/group-heading.change.test.ts
+@@ -0,0 +1,26 @@
++import { render } from 'svelte/server';
++import { expect, test } from 'vitest';
++import GroupHeading, {
++	examples
++} from '../../../src/components/shared-primitives/GroupHeading.svelte';
++
++/** The text a person reads in the rendered markup. */
++const visibleText = (body: string) =>
++	body
++		.replace(/<style[\s\S]*?<\/style>/g, '')
++		.replace(/<[^>]+>/g, ' ')
++		.replace(/\s+/g, ' ')
++		.trim();
++
++test('GroupHeading renders the Agents appearance for the HubAgentsDialog example', () => {
++	const { body } = render(GroupHeading, { props: examples.HubAgentsDialog });
++	expect(visibleText(body)).toBe('NEEDS YOU 1');
++	expect(body).toContain('group-heading-agents');
++});
++
++test('GroupHeading renders the Agents appearance with other name and count values', () => {
++	const { body } = render(GroupHeading, {
++		props: { name: 'IDLE', count: '3', appearance: 'agents' }
++	});
++	expect(visibleText(body)).toBe('IDLE 3');
++});

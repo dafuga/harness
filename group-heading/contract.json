@@ -1,0 +1,29 @@
+{
+  "responsibility": "Group heading: Uppercase h3 heading that names an agent state group with its count, such as NEEDS YOU 1, WORKING 3, IDLE 1 and OFFLINE 1. Sized 336x32. Add an opt-in Agents appearance, preserving the original default and test. Export an examples entry keyed HubAgentsDialog using name NEEDS YOU and count 1 with the opt-in shape so Harness compares the correct context. Use the existing theme tokens and exact hatched-free crop.",
+  "inputs": [
+    {
+      "name": "props",
+      "type": "unknown",
+      "required": true,
+      "description": "Every text, count and state the design crop shows, passed in by the part that composes it.",
+      "unknownReason": "The published plan lists page data by element, not by part."
+    },
+    {
+      "name": "row e202 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "NEEDS YOU 1"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "markup",
+      "type": "Svelte component",
+      "description": "The Group heading markup."
+    }
+  ],
+  "errors": []
+}

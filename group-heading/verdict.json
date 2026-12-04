@@ -1,0 +1,126 @@
+{
+	"part": "Group heading",
+	"kind": "component",
+	"target": "packages/hub/src/components/shared-primitives/GroupHeading.svelte",
+	"verdict": "fail",
+	"rows": 1,
+	"failures": [
+		{
+			"row": "shared-2.png",
+			"check": "picture",
+			"viewport": "1440x960",
+			"expected": "text and icons as heavy as in the design crop: 115.3 pixels of full contrast against the background (within 15%)",
+			"seen": "136 pixels: 18% heavier (bolder, larger or darker)"
+		}
+	],
+	"notes": [],
+	"screenshots": [
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/message-bubble-worktree/.cache/harness/part-tester/HubAgentsDialog/run-nydTNu/shared-2.example-1440x960.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/message-bubble-worktree/.cache/harness/part-tester/HubAgentsDialog/run-nydTNu/shared-2.swap-1440x960.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/message-bubble-worktree/.cache/harness/part-tester/HubAgentsDialog/run-nydTNu/shared-2.built-347x39.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/message-bubble-worktree/.cache/harness/part-tester/HubAgentsDialog/run-nydTNu/shared-2.design-347x39.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 171,
+			"y": 136,
+			"width": 339,
+			"height": 34
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 339,
+			"height": 34
+		}
+	},
+	"picture": {
+		"crop": "/Users/danielfugere/projects/harness/.cache/harness/task-worktrees/661eb3ec-db5c-4f4c-aa97-95565b642641/output/build-plans/HubAgentsDialog/run-nydTNu/shared-2.png",
+		"built": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/message-bubble-worktree/.cache/harness/part-tester/HubAgentsDialog/run-nydTNu/shared-2.built-347x39.png",
+		"design": {
+			"width": 339,
+			"height": 34,
+			"outside": [
+				242,
+				240,
+				231
+			],
+			"background": [
+				242,
+				240,
+				231
+			],
+			"filled": false,
+			"palette": [
+				{
+					"rgb": [
+						242,
+						240,
+						231
+					],
+					"share": 0.971
+				}
+			],
+			"frame": {
+				"sides": []
+			},
+			"content": {
+				"x": 13,
+				"y": 17,
+				"width": 80,
+				"height": 8
+			},
+			"ink": 115.3
+		},
+		"seen": {
+			"width": 339,
+			"height": 34,
+			"outside": [
+				242,
+				240,
+				231
+			],
+			"background": [
+				242,
+				240,
+				231
+			],
+			"filled": false,
+			"palette": [
+				{
+					"rgb": [
+						242,
+						240,
+						231
+					],
+					"share": 0.972
+				},
+				{
+					"rgb": [
+						86,
+						96,
+						106
+					],
+					"share": 0.014
+				}
+			],
+			"frame": {
+				"sides": []
+			},
+			"content": {
+				"x": 14,
+				"y": 17,
+				"width": 79,
+				"height": 8
+			},
+			"ink": 136
+		},
+		"difference": 0.014,
+		"where": {
+			"x": 82,
+			"y": 17,
+			"width": 1,
+			"height": 6
+		}
+	}
+}
