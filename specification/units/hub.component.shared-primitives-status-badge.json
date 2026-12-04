@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-status-badge",
+	"uid": "u_pohjlbui32",
 	"kind": "component",
 	"title": "StatusBadge",
-	"responsibility": "Owns the StatusBadge Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows caller-supplied status text beside a green status dot.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -18,22 +19,25 @@
 		"symbols": ["StatusBadge", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "StatusBadge.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Text shown beside the green status dot."
 			}
 		],
 		"outputs": [
 			{
 				"name": "StatusBadge",
-				"type": "markup"
+				"type": "markup",
+				"description": "A themed inline badge with visible status text and a decorative dot hidden from assistive technology."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Uses the status text live in the component preview."
 			}
 		],
 		"errors": [],
