@@ -1,0 +1,33 @@
+<!-- @harness-tier organism -->
+<!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<script module lang="ts">
+	export const example = { label: 'Invite someone' };
+</script>
+
+<script lang="ts">
+	import PrimaryActionButton from '../shared-primitives/PrimaryActionButton.svelte';
+
+	let { label }: { label: string } = $props();
+</script>
+
+<hx-div
+	class="hub-members-invite-someone-button"
+	data-harness-component="hub-members-invite-someone-button"
+>
+	<PrimaryActionButton {label} />
+</hx-div>
+
+<style>
+	.hub-members-invite-someone-button {
+		display: inline-block;
+		margin: 0;
+		padding: 0;
+	}
+
+	@media (max-width: 600px) {
+		.hub-members-invite-someone-button :global(.primary-action-button) {
+			width: 167px;
+			height: 44px;
+		}
+	}
+</style>
