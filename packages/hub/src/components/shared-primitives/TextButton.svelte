@@ -74,6 +74,10 @@
 	.text-button-primary {
 		border-color: var(--hx-color-primary-fill);
 		background: var(--hx-color-primary-fill);
+		color: var(--hx-color-on-accent);
+	}
+
+	:global(html[data-theme='light']) .text-button-primary {
 		color: var(--hx-color-primary-ink);
 	}
 
