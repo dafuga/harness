@@ -133,3 +133,22 @@ describe('a plan from before marks', () => {
 		expect(built.part('StatusChip').registry).toBeUndefined();
 	});
 });
+
+describe('a change plan: the page is a registered unit and its plan decides on existing units', () => {
+	test('a part it calls new, which the list holds on another branch, is reused and not built again', async () => {
+		const built = await registryBuild({ rows: existing(), start: false });
+		built.part('StatusChip').action = 'new';
+		expect((await built.again()).status).toBe('built');
+		expect(built.modelCalls('StatusChip')).toEqual([]);
+		expect(built.list.calls).toContain('fetch StatusChip c0de10');
+		expect(built.part('StatusChip').registry).toMatchObject({ state: 'reuse', owner: 'xy6k6y' });
+	});
+
+	test('a unit of this checkout it adapts stays the change plan’s own to edit', async () => {
+		const built = await registryBuild({ rows: existing(), start: false });
+		built.part('StatusChip').action = 'edit';
+		await built.again();
+		expect(built.list.calls).not.toContain('fetch StatusChip c0de10');
+		expect(built.part('StatusChip').registry?.state).toBeUndefined();
+	});
+});
