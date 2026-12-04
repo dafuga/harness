@@ -163,6 +163,7 @@ describe('a frame several parts are built on', () => {
 		expect(input.instructions).toContain('{@render children?.()}');
 		expect(input.instructions).toContain('`tone`');
 		expect(input.instructions).toContain('`flush`');
+		expect(input.instructions).toContain('`height: 100%`');
 		expect(input.instructions).toContain('Draw none of the text or controls the crop shows');
 		expect(input.instructions).not.toContain('Slot:');
 		expect(input.wantedContract.inputs.at(-1)).toMatchObject({
