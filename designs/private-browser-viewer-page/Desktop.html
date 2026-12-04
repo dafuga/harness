@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--bg:rgb(242,239,227);--side:rgb(242,240,231);--card:rgb(242,238,223);--drawer:rgb(242,245,250);--text:#1a2330;--muted:#6f7683;--border:#d9d5c4;--border2:#cfd6e0;--gold:#8a6a10;--ask:#f1e9cf;--askline:#d6c48a;--pink:#f6d9dc;--pinkt:#a3222e;--green:#cdeee0;--greent:#0c6645;--grey:#e3e6ea;--greyt:#444d58;--white:#fafcfe;--scrim:rgba(242,239,227,.0);--hx-color-background:#f2f5fa;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary:#755200;--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-selected:#e0e6ef;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x800">
+<title>Private browser viewer: desktop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:800px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);font-size:14px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+.app{display:flex;width:1440px;height:800px;background:var(--bg)}
+.side{width:220px;flex:none;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 12px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;padding:4px 10px 18px;white-space:nowrap}
+.mark{width:12px;height:12px;border-radius:3px;background:var(--hx-color-primary);flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.item{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;font-size:14px;color:var(--hx-color-text-supporting);white-space:nowrap}
+.item.on{background:var(--hx-color-selected);color:var(--text);font-weight:600}
+.foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;padding:20px 24px}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--drawer);border:1px solid var(--border2);border-radius:12px;flex:none}
+.grp{display:flex;align-items:center;gap:4px;flex:none}
+.ib{width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border2);border-radius:8px;background:var(--white);color:var(--text);cursor:pointer}
+.addr{flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--white);border:1px solid var(--border2);border-radius:8px;font-size:13.5px}
+.addr .ico{width:14px;height:14px;color:var(--muted)}
+.addr a{color:var(--hx-color-info-ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.primary{height:34px;padding:0 16px;border:0;border-radius:8px;background:var(--hx-color-primary);color:var(--hx-color-on-accent);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;flex:none}
+.plain{height:34px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;flex:none}
+.viewer{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--white);border:1px solid var(--border2);border-radius:14px;overflow:hidden}
+.remote{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--white)}
+.signin{width:360px;display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:13px;font-weight:600;color:var(--hx-color-text-supporting)}
+.input{height:44px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--hx-color-border-strong);border-radius:8px;background:var(--white);font-size:15px;color:var(--text)}
+.cont{height:44px;width:100%;border:0;border-radius:8px;background:var(--hx-color-primary-contrast);color:var(--white);font-size:15px;font-weight:600;cursor:pointer}
+.status{flex:none;font-size:12.5px;color:var(--muted);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="mark"></span>Harness Hub</div>
+    <nav class="nav">
+      <div class="item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</div>
+      <div class="item on"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-3M4 14l2 2 3-3M12 7h8M12 15h8"/></svg>Tasks</div>
+      <div class="item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20h4"/></svg>Reminders</div>
+      <div class="item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>Agents</div>
+      <div class="item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</div>
+      <div class="item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Scheduled</div>
+      <div class="item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Plans</div>
+    </nav>
+    <div class="foot">
+      <div class="item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="bar">
+      <div class="grp">
+        <button type="button" class="ib" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="ib" aria-label="Forward"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button type="button" class="ib" aria-label="Reload"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+      </div>
+      <div class="addr" aria-label="Address">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <a href="https://auth.openai.com/log-in">https://auth.openai.com/log-in</a>
+      </div>
+      <button type="button" class="ib" aria-label="Type"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+      <button type="button" class="primary">Take over</button>
+      <button type="button" class="plain">End session</button>
+    </div>
+
+    <div class="viewer">
+      <div class="remote">
+        <div class="signin">
+          <div class="lbl">Email address</div>
+          <div class="input">daniel.fugere@gmail.com</div>
+          <button type="button" class="cont">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="status">Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key</p>
+  </main>
+</div>
+</body>
+</html>
