@@ -29,14 +29,18 @@
       "component": "PageTitleHeading",
       "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
       "owner": "HubDesignsPage",
-      "mark": "new-shared"
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa"
     },
     {
       "part": "Add design button",
       "component": "AddDesignButton",
       "target": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
       "owner": "HubDesignsPage",
-      "mark": "new-shared"
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "2fee7c9888f651e10d54ff5c3c825752aa28da75"
     },
     {
       "part": "Item list",
@@ -66,7 +70,9 @@
       "component": "IconTile",
       "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
       "owner": "HubDesignsPage",
-      "mark": "new-shared"
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "1af1db960ae621828b24f240ad597c32fb78c984"
     }
   ]
 }
