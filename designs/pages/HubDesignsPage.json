@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubDesignsPage",
+  "decision": "approved",
+  "approvalItem": "rf9k48s679",
+  "revision": "22d3280a664900ee78d936529cc3b0df091925bd",
+  "artboards": [
+    {
+      "name": "Harness Designs: desktop",
+      "path": "designs/hub-designs-page/Desktop.html",
+      "blob": "464574fbf26c1dc363b0b5f157c3316a26970783"
+    },
+    {
+      "name": "Harness Designs: phone",
+      "path": "designs/hub-designs-page/Phone.html",
+      "blob": "c4441279db9aa85b956b4d1b589fad7d41289b34"
+    }
+  ],
+  "library": []
+}
