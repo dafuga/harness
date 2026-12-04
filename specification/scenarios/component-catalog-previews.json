@@ -176,6 +176,7 @@
 		"hub.component.shared-primitives-phone-tab-bar",
 		"hub.component.shared-primitives-row-list",
 		"hub.component.shared-primitives-schedule-button",
+		"hub.component.shared-primitives-search-input",
 		"hub.component.shared-primitives-sidebar",
 		"hub.component.shared-primitives-status-chip",
 		"hub.page.accounts-access-devices",
@@ -2628,6 +2629,12 @@
 			"title": "ScheduleButton",
 			"coverage": "required",
 			"units": ["hub.component.shared-primitives-schedule-button"]
+		},
+		{
+			"id": "hub-component-shared-primitives-search-input",
+			"title": "SearchInput",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-search-input"]
 		},
 		{
 			"id": "hub-component-shared-primitives-sidebar",
@@ -9689,6 +9696,7 @@
 				"hub-component-shared-primitives-phone-tab-bar",
 				"hub-component-shared-primitives-row-list",
 				"hub-component-shared-primitives-schedule-button",
+				"hub-component-shared-primitives-search-input",
 				"hub-component-shared-primitives-sidebar",
 				"hub-component-shared-primitives-status-chip",
 				"hub-page-accounts-access-devices",

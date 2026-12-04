@@ -70,6 +70,7 @@ export function hubWorkCases(): PreviewCases {
 		},
 		'hub.component.shared-primitives-row-list': rowListPreview,
 		'hub.component.shared-primitives-schedule-button': { label: 'Schedule' },
+		'hub.component.shared-primitives-search-input': { label: 'Search tasks' },
 		'hub.component.shared-primitives-sidebar': {
 			brand: 'Harness Hub',
 			items: [

@@ -3,40 +3,55 @@
 	"id": "hub.component.shared-primitives-search-input",
 	"kind": "component",
 	"title": "SearchInput",
-	"responsibility": "Owns the SearchInput Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Expose a named search field with the approved Hub search appearance and an editable query.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
 		"uses": [
 			"reports.component.shared-primitives-atoms-html-div",
-			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-input",
 			"reports.component.shared-primitives-atoms-svg-circle",
 			"reports.component.shared-primitives-atoms-svg-path",
 			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/SearchInput.svelte"],
-		"symbols": ["SearchInput", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/SearchInput.svelte"
+		],
+		"symbols": [
+			"SearchInput",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "SearchInput.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Accessible name and visible placeholder for the query."
+			},
+			{
+				"name": "SearchInput.value",
+				"type": "string",
+				"required": false,
+				"default": "",
+				"description": "Bindable query text. Defaults to an empty query."
 			}
 		],
 		"outputs": [
 			{
 				"name": "SearchInput",
-				"type": "markup"
+				"type": "markup",
+				"description": "The search landmark and its native search field with a decorative icon."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The approved Tasks Board example with an empty query."
 			}
 		],
 		"errors": [],
@@ -51,7 +66,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"unit": "reports.component.shared-primitives-atoms-html-input",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -86,5 +101,6 @@
 		"size": "frozen",
 		"complexity": "frozen",
 		"performance": []
-	}
+	},
+	"uid": "u_354bfdfvso"
 }

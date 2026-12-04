@@ -59,6 +59,7 @@ async function assertHubWorkBeforeCapture(component: Locator, id: string) {
 	if (id === 'hub.component.shared-primitives-initials-avatar')
 		await expect(component.getByText('HC', { exact: true })).toBeVisible();
 	if (id === 'hub.component.shared-primitives-row-list') await assertHubRowListTones(component);
+	if (id === 'hub.component.shared-primitives-search-input') await assertHubSearchInput(component);
 	if (id === 'hub.component.planning-collaboration-hub-task-detail-task-header') {
 		await expect(component.getByRole('heading', { name: 'Ship the Delta importer' })).toBeVisible();
 		await expect(component.getByText('Delta · started 14:05')).toBeVisible();
@@ -72,6 +73,17 @@ async function assertHubWorkBeforeCapture(component: Locator, id: string) {
 			component.getByText('Needs you', { exact: true }),
 			'--hx-color-chip-need'
 		);
+}
+
+async function assertHubSearchInput(component: Locator) {
+	const search = component.getByRole('searchbox', { name: 'Search tasks', exact: true });
+	await expect(search).toBeEditable();
+	await expect(search).toHaveValue('');
+	await search.press('a');
+	await expect(search).toHaveValue('a');
+	await search.press('Backspace');
+	await expect(search).toHaveValue('');
+	await search.blur();
 }
 
 async function assertHubRowListTones(component: Locator) {
