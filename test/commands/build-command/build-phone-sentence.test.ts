@@ -57,7 +57,7 @@ const row = (id: string, value: string, runs?: string[]) => ({
 const sight = (...texts: string[]) =>
 	phoneOf(texts.map((text, index) => [text, 16 + index * 90, 20, 80, 18]));
 const section = (rows: PartRows['rows']) => {
-	const part = { part: 'Sign-in', rows };
+	const part: PartRows = { part: 'Sign-in', rows };
 	const plan = { name: 'Sign-in', description: 'The sign-in copy.', usedBy: ['Page'] };
 	return (phone: typeof plainPhone) => ({
 		whole: phoneFacts(part, phone),
