@@ -1,0 +1,38 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e135 text "Harness"
+- e136 text "Structure, loops and proof for software built with coding agents."
+- e138 text "How it works"
+- e138 link "How it works"
+- e139 text "Download"
+- e139 link "Download"
+- e140 text "Log in"
+- e140 link "Log in"
+
+Look, read from the approved design by script and judged by the shared tester:
+- icon beside "Harness" (e132): <svg viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M6 7l3 2.5L6 12M10.5 13h3.5"/></svg>
+- 16px text: "Harness"
+- 14px text: "How it works", "Download", "Log in"
+- 13px text: "Structure, loops and proof fo..."
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- this part (e129): 1220x107px, background rgb(242,245,250), border-top 1px solid rgb(212,218,227), square corners, padding 28px 40px 28px 40px
+- text "Log in" (e140): 75x36px, background rgb(242,245,250), border 1px solid rgb(183,193,207), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px bold
+- text "Download" (e139): text rgb(51,65,79) 14px regular
+- text "Harness" (e135): text rgb(13,26,38) 16px bold
+- text "How it works" (e138): text rgb(51,65,79) 14px regular
+- text "Structure, loops and proof for software built..." (e136): text rgb(90,102,116) 13px regular
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+
+Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+- background: var(--hx-color-surface) = #f2f5fa
+- border: var(--hx-color-surface-card-line) = #d4dae3
+- text: var(--hx-color-text) = #0d1a26
+- text #5a6674: no theme token has this value
+- text: var(--hx-color-chip-grey-text) = #33414f
+- border: var(--hx-color-indirect) = #b7c1cf
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x2400: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Structure, loops and proof for software built..." (p50) at 16,2289, 339x34px
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

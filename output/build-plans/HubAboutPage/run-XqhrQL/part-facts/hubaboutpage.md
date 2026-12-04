@@ -1,0 +1,212 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e57 text "Harness"
+- e59 text "How it works"
+- e59 link "How it works"
+- e60 text "Download"
+- e60 link "Download"
+- e61 text "Log in"
+- e61 link "Log in"
+- e64 text "FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS"
+- e65 text "Build with agents."
+- e66 text "Ship what you can prove."
+- e67 text "Harness gives every project a clear shape (small focused files, generators and specs) and runs each change as a loop: a failing test first,"
+- e69 text "Log in"
+- e69 link "Log in"
+- e70 text "Mac app coming soon"
+- e70 button "Mac app coming soon"
+- e71 text "Mac app · Shared projects in any browser · iPhone app coming soon"
+- e74 text "Harness loop · checkout-flow"
+- e76 text "Spec: customers can check out"
+- e77 text "spec"
+- e79 text "Failing test recorded first"
+- e80 text "red"
+- e82 text "Repair passes the same test"
+- e83 text "green"
+- e85 text "Audit, tests and screenshots"
+- e86 text "proof"
+- e87 text "Every change carries its own evidence."
+- e89 text "HOW IT WORKS"
+- e90 text "From an idea to a proven change in three steps"
+- e93 text "1"
+- e94 text "Describe the change"
+- e95 text "Write the goal as a short spec. Harness generators lay out the files the way your project expects, so nothing starts from a blank page."
+- e97 text "2"
+- e98 text "Run the loop"
+- e99 text "Your agent works in small steps: it records a failing test first, then repairs the code until that same, unchanged test passes."
+- e101 text "3"
+- e102 text "Ship the proof"
+- e103 text "Each change lands with its tests, audit and screenshots attached. Reviewers see what was proven, not just what was claimed."
+- e105 text "WHY HARNESS"
+- e106 text "Built for people and agents working together"
+- e109 text "One structure agents can follow"
+- e110 text "Generators, specs and audit limits keep files small and predictable, so an agent reads the project the way you do."
+- e112 text "Proof, not promises"
+- e113 text "Loops keep the failing run, the repair and the passing run, with fresh screenshots for every UI change."
+- e115 text "Shared with your team"
+- e116 text "Invite readers, commenters and writers. Everyone browses the same pages, components and history."
+- e118 text "On your Mac and in the browser"
+- e119 text "The Mac app runs your local projects with your agents. Shared projects open in any browser, with iPhone next."
+- e122 text "DOWNLOAD"
+- e123 text "Get Harness on your Mac"
+- e124 text "The desktop app opens your projects, runs loops with your coding agents and keeps shared projects in sync with this Hub."
+- e126 text "Mac app coming soon"
+- e126 button "Mac app coming soon"
+- e127 text "iPhone app · Coming soon"
+- e128 text "The Mac build is being prepared and will be posted here."
+- e135 text "Harness"
+- e136 text "Structure, loops and proof for software built with coding agents."
+- e138 text "How it works"
+- e138 link "How it works"
+- e139 text "Download"
+- e139 link "Download"
+- e140 text "Log in"
+- e140 link "Log in"
+- e9 text "Home"
+- e14 text "Tasks"
+- e20 text "Reminders"
+- e26 text "Agents"
+- e31 text "Projects"
+- e37 text "Scheduled"
+- e43 text "Plans"
+- e50 text "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Log in" (e61): background var(--hx-color-primary)
+- link "Log in" (e61): background var(--hx-color-primary), filled yellow (hue 44)
+- text "Ship what you can prove." (e66): background var(--hx-color-primary-soft)
+- text "Log in" (e69): background var(--hx-color-primary)
+- link "Log in" (e69): background var(--hx-color-primary), filled yellow (hue 44)
+- text "spec" (e77): background var(--hx-color-info-soft)
+- text "red" (e80): background var(--hx-color-error-soft)
+- text "green" (e83): background var(--hx-color-success-soft)
+- text "proof" (e86): background var(--hx-color-primary-soft)
+- text "1" (e93): background var(--hx-color-primary)
+- text "2" (e97): background var(--hx-color-primary)
+- text "3" (e101): background var(--hx-color-primary)
+- text "iPhone app · Coming soon" (e127): background var(--hx-color-info-soft)
+- one box (e72) around the 10 rows from text "Harness loop · checkout-flow" (e74) to text "Every change carries its own evidence." (e87)
+- one box (e92) around the 3 rows from text "1" (e93) to text "Write the goal as a short spec. Harness gener..." (e95)
+- one box (e96) around the 3 rows from text "2" (e97) to text "Your agent works in small steps: it records a..." (e99)
+- one box (e100) around the 3 rows from text "3" (e101) to text "Each change lands with its tests, audit and s..." (e103)
+- one box (e108) around the 2 rows from text "One structure agents can follow" (e109) to text "Generators, specs and audit limits keep files..." (e110)
+- one box (e111) around the 2 rows from text "Proof, not promises" (e112) to text "Loops keep the failing run, the repair and th..." (e113)
+- one box (e114) around the 2 rows from text "Shared with your team" (e115) to text "Invite readers, commenters and writers. Every..." (e116)
+- one box (e117) around the 2 rows from text "On your Mac and in the browser" (e118) to text "The Mac app runs your local projects with you..." (e119)
+- one box (e121) around the 6 rows from text "DOWNLOAD" (e122) to text "The Mac build is being prepared and will be p..." (e128)
+- icon beside "Harness" (e54) and 1 more like it: <svg viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M6 7l3 2.5L6 12M10.5 13h3.5"/></svg>
+- icon beside "Home" (e7): <svg viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg>
+- icon beside "Tasks" (e12): <svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/></svg>
+- icon beside "Reminders" (e17): <svg viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1.5H3z"/><path d="M6.5 14.5a1.5 1.5 0 0 0 3 0"/></svg>
+- icon beside "Agents" (e23): <svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5V5M6 9h.01M10 9h.01"/></svg>
+- icon beside "Projects" (e29): <svg viewBox="0 0 16 16"><path d="M2.5 4.5A1 1 0 0 1 3.5 3.5H6l1.5 1.5h5a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+- icon beside "Scheduled" (e34): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>
+- icon beside "Plans" (e40): <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z"/><path d="M6 9h4M6 11.5h3"/></svg>
+- icon beside "Settings" (e46): <svg viewBox="0 0 16 16"><path d="M3 5h5M12 5h1M3 11h1M8 11h5"/><circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/></svg>
+- 46px text: "Build with agents.", "Ship what you can prove."
+- 30px text: "From an idea to a proven chan...", "Built for people and agents w...", "Get Harness on your Mac"
+- 17px text: "Harness gives every project a...", "Describe the change", "Run the loop", "Ship the proof", "One structure agents can follow", "Proof, not promises" and 2 more
+- 16px text: "Harness"
+- 14px text: "How it works", "Download", "Log in", "Mac app coming soon", "Harness loop · checkout-flow", "Spec: customers can check out" and 27 more
+- 13px text: "Mac app · Shared projects in ...", "1", "2", "3", "Structure, loops and proof fo..."
+- 12px text: "FOR PEOPLE WHO BUILD SOFTWARE...", "spec", "red", "green", "proof", "HOW IT WORKS" and 2 more
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "1" (e93): 28x28px, background rgb(243,195,59), radius pill, text rgb(13,26,38) 13px bold
+- text "2" (e97): 28x28px, background rgb(243,195,59), radius pill, text rgb(13,26,38) 13px bold
+- text "3" (e101): 28x28px, background rgb(243,195,59), radius pill, text rgb(13,26,38) 13px bold
+- text "red" (e80): 38x22px, background rgb(248,214,215), radius pill, padding 0px 9px 0px 9px, text rgb(161,24,31) 12px bold
+- text "spec" (e77): 46x22px, background rgb(215,231,248), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
+- text "proof" (e86): 50x22px, background rgb(246,231,180), radius pill, padding 0px 9px 0px 9px, text rgb(107,74,0) 12px bold
+- text "green" (e83): 52x22px, background rgb(210,239,225), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px bold
+- text "Log in" (e61): 75x36px, background rgb(243,195,59), border 1px solid rgb(226,194,98), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px bold
+- text "Log in" (e69): 75x36px, background rgb(243,195,59), border 1px solid rgb(226,194,98), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px bold
+- text "Log in" (e140): 75x36px, background rgb(242,245,250), border 1px solid rgb(183,193,207), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px bold
+- and 51 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+
+Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text) = #0d1a26
+- text: var(--hx-color-chip-grey-text) = #33414f
+- background: var(--hx-color-primary-fill) = #f3c33b
+- border #e2c262: no theme token has this value
+- text: var(--hx-color-primary-ink) = #6b4a00
+- background #f6e7b4: no theme token has this value
+- background: var(--hx-color-surface) = #f2f5fa
+- border: var(--hx-color-surface-card-line) = #d4dae3
+- text #5a6674: no theme token has this value
+- background #d7e7f8: no theme token has this value
+- text: var(--hx-color-info-ink) = #1b5a99
+- background #f8d6d7: no theme token has this value
+- text: var(--hx-color-error-ink) = #a1181f
+- background: var(--hx-color-chip-run) = #d2efe1
+- text: var(--hx-color-success-ink) = #0c6645
+- border: var(--hx-color-indirect) = #b7c1cf
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x2400: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Harness" (p1) at 46,13, 69x20px
+- text "Log in" (p2) at 316,15, 41x17px
+- text "How it works" (p3) at 16,62, 81x16px
+- text "Download" (p4) at 121,62, 63x16px
+- text "FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS" (p5) at 29,120, 324x27px
+- text "Build with agents." (p6) at 29,155, 220x30px
+- text "Ship what you can prove." (p7) at 33,155, 275x60px
+- text "Harness gives every project a clear shape (sm..." (p8) at 29,227, 310x89px
+- text "Mac app coming soon" (p10) at 129,346, 150x17px
+- text "Mac app · Shared projects in any browser · iP..." (p11) at 29,388, 307x32px
+- text "Harness loop · checkout-flow" (p12) at 42,451, 189x16px
+- text "Spec: customers can check out" (p13) at 53,486, 198x16px
+- text "spec" (p14) at 302,488, 27x13px
+- text "Failing test recorded first" (p15) at 53,528, 159x16px
+- text "red" (p16) at 310,530, 19x13px
+- text "Repair passes the same test" (p17) at 53,570, 178x16px
+- text "green" (p18) at 297,572, 32x13px
+- text "Audit, tests and screenshots" (p19) at 53,612, 181x16px
+- text "proof" (p20) at 299,614, 30x13px
+- text "Every change carries its own evidence." (p21) at 42,650, 235x16px
+- text "From an idea to a proven change in three steps" (p23) at 29,740, 318x45px
+- text "1" (p24) at 53,818, 6x16px
+- text "Describe the change" (p25) at 80,812, 142x17px
+- text "Write the goal as a short spec. Harness gener..." (p26) at 80,835, 246x71px
+- text "2" (p27) at 52,947, 8x16px
+- text "Run the loop" (p28) at 80,941, 86x17px
+- text "Your agent works in small steps: it records a..." (p29) at 80,964, 266x53px
+- text "3" (p30) at 52,1058, 8x16px
+- text "Ship the proof" (p31) at 80,1052, 98x17px
+- text "Each change lands with its tests, audit and s..." (p32) at 80,1075, 258x52px
+- text "WHY HARNESS" (p33) at 29,1180, 95x13px
+- text "Built for people and agents working together" (p34) at 29,1202, 327x45px
+- text "One structure agents can follow" (p35) at 44,1274, 220x17px
+- text "Generators, specs and audit limits keep files..." (p36) at 44,1297, 268x53px
+- text "Proof, not promises" (p37) at 44,1385, 135x17px
+- text "Loops keep the failing run, the repair and th..." (p38) at 44,1408, 289x52px
+- text "Shared with your team" (p39) at 44,1496, 155x17px
+- text "Invite readers, commenters and writers. Every..." (p40) at 44,1519, 299x52px
+- text "On your Mac and in the browser" (p41) at 44,1606, 217x17px
+- text "The Mac app runs your local projects with you..." (p42) at 44,1630, 301x52px
+- text "Get Harness on your Mac" (p44) at 29,1756, 230x22px
+- text "The desktop app opens your projects, runs loo..." (p45) at 29,1793, 326x52px
+- text "The Mac build is being prepared and will be p..." (p47) at 29,1917, 320x15px
+- text "iPhone app · Coming soon" (p48) at 38,1948, 144x13px
+- text "Structure, loops and proof for software built..." (p50) at 16,2289, 339x34px
+- button "Harness" (p1) at 16,2, 99x44px
+- button "Log in" (p2) at 299,2, 75x44px
+- button "How it works" (p3) at 6,48, 101x44px
+- button "Download" (p4) at 111,48, 83x44px
+- button "Mac app coming soon" (p10) at 112,333, 184x44px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Home" (e9)
+- text "Tasks" (e14)
+- text "Reminders" (e20)
+- text "Scheduled" (e37)
+- text "Plans" (e43)
+- text "Settings" (e50)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Hero: p5, p6, p7, p11
+- Loop preview: p12, p13, p14, p15, p16, p17, p18, p19, p20, p21
+- How it works: p23, p24, p25, p26, p27, p28, p29, p30, p31, p32
+- Why Harness: p33, p34, p35, p36, p37, p38, p39, p40, p41, p42
+- Download: p44, p45, p47, p48
+- Footer: p50
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
