@@ -37,15 +37,42 @@ function overlap(one: DesignBox, other: DesignBox): DesignBox | undefined {
 	return width > 0 && height > 0 ? { x, y, width, height } : undefined;
 }
 
+/** Inset from a frame's outer box to its content interior, keeping border and padding visible. */
+function frameInset(style: PartJudgeInput['rows']['style']): [number, number, number, number] {
+	const pad = style?.padding ?? [0, 0, 0, 0];
+	const edge = style?.border ? 1 : 0;
+	return [0, 1, 2, 3].map((i) => Math.max(4, (pad[i] ?? 0) + edge)) as [
+		number,
+		number,
+		number,
+		number
+	];
+}
+
+/** A frame component with a design picture: pass a placeholder for its interior and mask its content. */
+function framePlace(rows: PartJudgeInput['rows']): ShellPlace | undefined {
+	if (!rows.picture || !rows.box || !rows.slots?.some((slot) => slot.frame)) return undefined;
+	const [top, right, bottom, left] = frameInset(rows.style);
+	const width = rows.box.width - right - left;
+	const height = rows.box.height - top - bottom;
+	if (width < 4 || height < 4) return undefined;
+	const box = { x: rows.box.x + left, y: rows.box.y + top, width, height };
+	return {
+		shell: { name: 'card-content', box, from: 'derived' },
+		around: rows.box,
+		mask: { x: left, y: top, width, height }
+	};
+}
+
 /**
- * Pure: how a layout part with a content slot is judged; nothing for any other part. It is
- * rendered as the shell around its own region and its slot. A slot beside the part's crop (a
- * sidebar's, a tab bar's) leaves the crop's region to picture; one inside it (a dialog frame's
- * body) is left out of the picture proof.
+ * Pure: how a layout part with a content slot (or a pictured frame component) is judged; nothing
+ * for any other part. A layout is rendered as the shell around its own region and its slot; a
+ * frame component receives a placeholder of its padded interior and leaves that interior out of
+ * the picture proof so its border, corners and background are judged cleanly.
  */
 export function shellOf({ layout, rows }: Pick<PartJudgeInput, 'layout' | 'rows'>) {
 	const { shell, box } = rows;
-	if (!layout || !shell || !box) return undefined;
+	if (!layout || !shell || !box) return framePlace(rows);
 	const around = boxAround(box, shell.box);
 	const cut = overlap(box, shell.box);
 	const larger = around.width !== box.width || around.height !== box.height;
@@ -69,7 +96,7 @@ export const shellHtml = (
 	html: PartHtml,
 	snippet: PartRenderer['snippet']
 ): PartHtml =>
-	place ? (props) => html({ ...props, children: snippet(placeholder(place)) }) : html;
+	place ? (props) => html({ children: snippet(placeholder(place)), ...props }) : html;
 
 const near = (seen: number, wanted: number, size: number) =>
 	Math.abs(seen - wanted) <= Math.max(limits.sizePx, limits.sizeShare * size);
