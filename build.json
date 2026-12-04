@@ -8,7 +8,7 @@
   "budgetUsd": 0.5,
   "costUsd": 0,
   "inventoryMinutes": 0.0348494125,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/NewDeviceAccessDialog/run-UYdINO",
     "target": "packages/hub/src/components/accounts-access/NewDeviceAccessDialog.svelte",
@@ -446,7 +446,10 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/c2644fc5fc1f64a24e0b0bf00da010fbef646698170f16ef0e55d6c52c0c69f8/batch5-access-leaves/.cache/harness/part-tester/NewDeviceAccessDialog/run-UYdINO/sheet.png"
+    }
   },
   "stages": [
     "inventory",
