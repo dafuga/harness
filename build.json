@@ -3271,7 +3271,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.015608789999999999,
+  "costUsd": 0.02823767,
   "inventoryMinutes": 0.0507472007,
   "taskBuild": {
     "plan": "output/build-plans/HubAboutPage/run-XqhrQL",
@@ -3325,6 +3325,15 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.3162476118
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "result": "fail",
+            "costUsd": 0.01262888,
+            "cause": "code",
+            "minutes": 17.026346280549998
           }
         ],
         "module": "hub.component.shared-primitives-text-link",
