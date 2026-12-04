@@ -53,18 +53,13 @@ export class BrowserDeviceSessionService {
 			if (call.action === 'list') return this.list(options);
 			const review =
 				this.reviews.get(call.id) ?? new SealedEnrollmentReviewService(options, call.id);
-			if (call.action === 'review') {
-				this.reviews.set(call.id, review);
-				await review.claim();
-				const code = await review.comparison();
-				return code ? { state: 'compare', code } : { state: 'waiting' };
-			}
+			if (call.action === 'review') return this.prepareReview(call.id, review);
 			if (call.action === 'deny') {
 				await review.deny();
 				this.reviews.delete(call.id);
 				return { state: 'denied' };
 			}
-			if (!('code' in call)) throw new SealedError('Compare the codes before approving.');
+			if (!('code' in call)) throw new SealedError('Enter the code before approving.');
 			const confirmed = await review.approve(call.code, async () => !signal.aborted);
 			if (!confirmed) return { state: 'waiting' };
 			signal.throwIfAborted();
@@ -75,6 +70,15 @@ export class BrowserDeviceSessionService {
 			this.reviews.delete(call.id);
 			return { state: 'approved' };
 		});
+	}
+
+	private async prepareReview(
+		id: string,
+		review: SealedEnrollmentReviewService
+	): Promise<DeviceApprovalResult> {
+		this.reviews.set(id, review);
+		await review.claim();
+		return { state: (await review.comparison()) ? 'ready' : 'waiting' };
 	}
 
 	private async list(options: EnrollmentTransportOptions): Promise<DeviceApprovalResult> {

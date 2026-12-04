@@ -72,7 +72,7 @@
 			{#if approval?.state === 'waiting-for-approval'}
 				<hx-p>Open Harness on an approved device to review this sign-in.</hx-p>
 				{#if approval.code}
-					<hx-p>Check that both devices show the same code.</hx-p>
+					<hx-p>Enter this code on the approved device.</hx-p>
 					<hx-strong class="approval-code">{approval.code}</hx-strong>
 				{/if}
 			{:else if approval?.state === 'approval-denied' || approval?.state === 'approval-expired'}

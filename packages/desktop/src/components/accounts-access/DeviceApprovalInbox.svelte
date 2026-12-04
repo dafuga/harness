@@ -14,13 +14,15 @@
 	let requests = $state<DeviceApprovalRequest[]>([]);
 	let selected = $state<DeviceApprovalRequest>();
 	let code = $state('');
+	let ready = $state(false);
+	const complete = $derived(/^[0-9]{6}$/.test(code));
 	let busy = $state(false);
 	let notice = $state('');
 	let error = $state('');
 	let active = false;
 	let reading = false;
 	let turn = 0;
-	let comparing = false;
+	let preparing = false;
 	let reducedMotion = $state(false);
 	const regions = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
 	const time = new Intl.DateTimeFormat('en', {
@@ -28,11 +30,9 @@
 		timeStyle: 'short',
 		timeZone: 'Europe/Lisbon'
 	});
-	function device(item: DeviceApprovalRequest) {
-		if (item.platform === 'iphone') return 'Harness iPhone';
-		if (item.platform === 'mac') return 'Harness Mac';
-		return item.platform === 'web' ? 'Harness Hub' : 'Harness device';
-	}
+	const devices = { iphone: 'Harness iPhone', mac: 'Harness Mac', web: 'Harness Hub' };
+	const device = (item: DeviceApprovalRequest) =>
+		item.platform ? (devices[item.platform] ?? 'Harness device') : 'Harness device';
 	function details(item: DeviceApprovalRequest) {
 		const country = item.country ? regions.of(item.country) : undefined;
 		return [country, time.format(item.createdAt)].filter(Boolean).join(' · ');
@@ -50,17 +50,17 @@
 			reading = false;
 		}
 	}
-	async function compare(item: DeviceApprovalRequest) {
-		if (!active || comparing || busy) return;
-		comparing = true;
+	async function prepare(item: DeviceApprovalRequest) {
+		if (!active || preparing || busy) return;
+		preparing = true;
 		try {
 			const answer = await request({ action: 'review', id: item.id });
-			if (active && selected?.id === item.id && 'state' in answer && answer.state === 'compare')
-				code = answer.code;
+			if (active && selected?.id === item.id && 'state' in answer)
+				ready = answer.state === 'ready' || answer.state === 'compare';
 		} catch {
 			if (active && selected?.id === item.id) error = 'Could not review this request.';
 		} finally {
-			comparing = false;
+			preparing = false;
 		}
 	}
 	function review(item: DeviceApprovalRequest) {
@@ -68,11 +68,13 @@
 		notice = '';
 		error = '';
 		code = '';
-		void compare(item);
+		ready = false;
+		void prepare(item);
 	}
 	function close() {
 		if (busy) return;
 		selected = undefined;
+		code = '';
 		error = '';
 	}
 	async function decide(
@@ -80,7 +82,7 @@
 		action: 'approve' | 'deny',
 		event: MouseEvent
 	) {
-		if (busy || (action === 'approve' && !code)) return;
+		if (busy || (action === 'approve' && (!ready || !complete))) return;
 		busy = true;
 		turn++;
 		error = '';
@@ -91,13 +93,12 @@
 				event
 			);
 			if (!active) return;
-			if (!('state' in answer) || answer.state !== (action === 'approve' ? 'approved' : 'denied')) {
-				error = 'Could not complete this decision. Try again.';
-				return;
-			}
+			if (!('state' in answer) || answer.state !== (action === 'approve' ? 'approved' : 'denied'))
+				throw new Error('Decision was not confirmed.');
 			notice = action === 'approve' ? 'Device approved.' : 'Device denied.';
 			requests = requests.filter(({ id }) => id !== item.id);
 			selected = undefined;
+			code = '';
 		} catch {
 			if (active) error = 'Could not complete this decision. Try again.';
 		} finally {
@@ -110,7 +111,7 @@
 		void refresh();
 		const listTimer = setInterval(() => void refresh(), 15_000);
 		const reviewTimer = setInterval(() => {
-			if (selected && !code && !error) void compare(selected);
+			if (selected && !ready && !error) void prepare(selected);
 		}, 1500);
 		return () => {
 			active = false;
@@ -158,26 +159,28 @@
 {#if selected}
 	{@const item = selected}
 	<Modal open title={'Approve ' + device(item)} variant="text" onClose={close}>
-		<hx-div class="approval-detail">
+		<hx-form class="approval-detail" onsubmit={(event) => event.preventDefault()}>
 			<hx-p>{details(item)}</hx-p>
-			{#if code}
-				<hx-p>Approve only if this code matches the code on the new device.</hx-p>
-				<hx-strong class="approval-code">{code}</hx-strong>
+			{#if ready}
+				<hx-label class="approval-detail">
+					Six-digit code from the new device
+					<hx-input bind:value={code} inputmode="numeric" maxlength={6} disabled={busy} />
+				</hx-label>
 			{:else if !error}
 				<hx-p role="status">Waiting for the new device to show its code…</hx-p>
 			{/if}
 			{#if error}<hx-p class="error" role="alert">{error}</hx-p>{/if}
 			<hx-div class="approval-actions">
 				<hx-button
-					type="button"
+					type="submit"
 					class="primary"
-					disabled={busy || !code}
+					disabled={busy || !ready || !complete}
 					onclick={(event) => void decide(item, 'approve', event)}
 					>{busy ? 'Approving…' : 'Approve device'}</hx-button
 				>
 				<hx-button type="button" disabled={busy} onclick={close}>Cancel</hx-button>
 			</hx-div>
-		</hx-div>
+		</hx-form>
 	</Modal>
 {/if}
 
@@ -211,9 +214,5 @@
 	}
 	.approval-actions :global(button) {
 		min-height: 44px;
-	}
-	.approval-code {
-		font-variant-numeric: tabular-nums;
-		letter-spacing: 0.12em;
 	}
 </style>
