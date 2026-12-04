@@ -3389,7 +3389,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0,
   "inventoryMinutes": 0.03490942708333333,
   "taskBuild": {
@@ -3953,6 +3953,9 @@
           "props": "{ label, onclick }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/b582bc669867233f2cfdc2b34a4d1e127f2c48a5a330933e411883d40960c58f/review-worktree/.cache/harness/part-tester/VaultRequestReviewDialog/run-VjJbA4/sheet.png"
     }
   }
 }
