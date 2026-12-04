@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('ApproveButton shows its design', () => {
-	const { body } = render(ApproveButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('ApproveButton shows the label it is given', () => {
+	const { body } = render(ApproveButton, {
+		props: { label: 'Approve with Touch ID', disabled: true, onApprove: () => {} }
+	});
+	expect(visibleText(body)).toBe('Approve with Touch ID');
+
+	const other = render(ApproveButton, {
+		props: { label: 'Approve with passkey', disabled: false, onApprove: () => {} }
+	});
+	expect(visibleText(other.body)).toBe('Approve with passkey');
 });
