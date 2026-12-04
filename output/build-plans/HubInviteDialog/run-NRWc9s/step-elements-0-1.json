@@ -1,0 +1,101 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Email field\",\"description\":\"Email address input group with its required-field label and asterisk marker (e74: label e75 with text 'Email' and required marker e76, plus input e77). Spans the full dialog body width at about 472x64.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Role selector\",\"description\":\"Role choice control group (e78): 'Role' label (e79), a button trigger (e80) showing the current role 'Comment · read and leave comments' with a chevron icon (e82), and a listbox (e84) of three selectable role options: Write, Comment, and Read. Each option shows the role name with its description. The listbox is about 472x136.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Create invitation footer\",\"description\":\"Dialog footer (e90) containing the primary 'Create invitation' button (e91) at about 152x40, sized within a 520x80 footer area.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Invite title heading\",\"description\":\"Section heading h2 reading 'Invite someone' at the top of the dialog, 136x24.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Close icon button\",\"description\":\"Icon-only button with accessible label 'Close', 32x32, containing a 16x16 icon, placed in the dialog's top bar.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Email text input\",\"description\":\"Single-line text input, 472x48, below the 'Email' label with a required asterisk, used to enter the invitee's email address.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Role dropdown trigger\",\"description\":\"Button-styled dropdown trigger, 472x48, showing the currently selected role text 'Comment · read and leave comments' with a 16x16 icon, and controlling the role listbox.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Role option list\",\"description\":\"Listbox, 472x136, holding the selectable role options Write, Comment and Read.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Role option row\",\"description\":\"Repeated option item, 464x40, showing a role name and its description text, such as 'Write · read, comment and ask AI', 'Comment · read and leave comments' and 'Read · browse only'. The Comment row also shows a 16x16 icon.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Create invitation button\",\"description\":\"Primary action button labeled 'Create invitation', 152x40, sitting in the dialog's footer.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne67|-|section|dialog|||520x480\ne68|e67|header||||520x64\ne69|e68|h2|||Invite someone|136x24\ne70|e68|button||Close||32x32\ne71|e70|svg||||16x16\ne73|e67|div||||520x328\ne74|e73|div||||472x64\ne75|e74|label|||Email|472x16\nt8|e75|text|||Email|32x16\ne76|e75|span|||*|8x16\ne77|e74|input||||472x48\ne78|e73|div||||472x208\ne79|e78|div|||Role|472x16\ne80|e78|button||||472x48\ne81|e80|span|||Comment · read and leave comments|472x48\ne82|e80|svg||||16x16\ne84|e78|ul|listbox|||472x136\ne85|e84|li|option||Write · read, comment and ask AI|464x40\ne86|e84|li|option||Comment · read and leave comments|464x40\nt19|e86|text|||Comment · read and leave comments|464x40\ne87|e86|svg||||16x16\ne89|e84|li|option||Read · browse only|464x40\ne90|e67|footer||||520x80\ne91|e90|button|||Create invitation|152x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009431000000000001,
+    "minutes": 0.16010759515000003,
+    "usage": {
+      "input_tokens": 3066,
+      "output_tokens": 1273,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Email field",
+        "ids": [
+          "e74"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Role selector",
+        "ids": [
+          "e78"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Create invitation footer",
+        "ids": [
+          "e90"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Invite title heading",
+        "ids": [
+          "e69"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Close icon button",
+        "ids": [
+          "e70"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Email text input",
+        "ids": [
+          "e77"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Role dropdown trigger",
+        "ids": [
+          "e80"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Role option list",
+        "ids": [
+          "e84"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Role option row",
+        "ids": [
+          "e86"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Create invitation button",
+        "ids": [
+          "e91"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,98 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Generic box that surrounds and groups content. On the primary it shows as the box behind each agent tile and each chat message bubble.",
+      "usedBy": [
+        "Agent status tile",
+        "Message bubble"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Agent status tile",
+      "description": "Clickable 336x88 box for one agent. Shows the agent name, a Status badge, a task line, and a meta line with machine, model and elapsed time, such as 'primary Mac · Opus 5.5 · 4m'. Appears in the NEEDS YOU, WORKING, IDLE and OFFLINE groups.",
+      "usedBy": [
+        "Agent card",
+        "Agent list column"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Group heading",
+      "description": "Uppercase h3 heading that names an agent state group with its count, such as NEEDS YOU 1, WORKING 3, IDLE 1 and OFFLINE 1. Sized 336x32.",
+      "usedBy": [
+        "Agent list column"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small label holding one agent state text: Needs you (80x24), Working (64x24), Idle (40x24) or Offline (56x24). Used inside agent tiles and in the Chief of Staff chat header.",
+      "usedBy": [
+        "Agent card",
+        "Chief of Staff chat header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Message bubble",
+      "description": "Box holding one chat message: a paragraph of text and its timestamp, such as 22:04. Sized from 392x64 to 512x88 on the primary.",
+      "usedBy": [
+        "Chief of Staff message thread"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Decision action button",
+      "description": "Text button for answering a pending decision. Two appear: one labelled Approve Sat 09:00 (152x40) and one labelled Not yet (80x40).",
+      "usedBy": [
+        "Needs-you decision actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Message text field",
+      "description": "Single text input (544x40) with the placeholder 'Message Chief of Staff...' for typing a message.",
+      "usedBy": [
+        "Message composer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Recipient listbox",
+      "description": "Listbox (104x32) with one option labelled Chief of Staff, showing which agent the message is addressed to.",
+      "usedBy": [
+        "Message composer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Send icon button",
+      "description": "Icon-only 40x40 button holding a 16x16 icon, with the accessible label Send, used to submit the typed message.",
+      "usedBy": [
+        "Message composer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only 32x32 button holding a 16x16 icon, with the accessible label Close, placed in the dialog's top bar.",
+      "usedBy": [
+        "HubAgentsDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

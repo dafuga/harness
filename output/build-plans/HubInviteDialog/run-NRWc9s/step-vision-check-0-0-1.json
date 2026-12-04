@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubInviteDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h2: Invite someone\",\"svg\",\"label: Email\",\"span: *\",\"input\",\"div: Role\",\"span: Comment · read and leave comments\",\"li: Write · read, comment and ask AI\",\"li: Comment · read and leave comments\",\"li: Read · browse only\",\"button: Create invitation\"],\"holdsWhole\":[]},{\"name\":\"Email field\",\"description\":\"Email address input group with its required-field label and asterisk marker (e74: label e75 with text 'Email' and required marker e76, plus input e77). Spans the full dialog body width at about 472x64.\",\"contains\":[\"label: Email\",\"span: *\",\"input\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Role selector\",\"description\":\"Role choice control group (e78): 'Role' label (e79), a button trigger (e80) showing the current role 'Comment · read and leave comments' with a chevron icon (e82), and a listbox (e84) of three selectable role options: Write, Comment, and Read. Each option shows the role name with its description. The listbox is about 472x136.\",\"contains\":[\"div: Role\",\"span: Comment · read and leave comments\",\"svg\",\"li: Write · read, comment and ask AI\",\"li: Comment · read and leave comments\",\"li: Read · browse only\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Create invitation footer\",\"description\":\"Dialog footer (e90) containing the primary 'Create invitation' button (e91) at about 152x40, sized within a 520x80 footer area.\",\"contains\":[\"button: Create invitation\"],\"holdsWhole\":[\"footer\"],\"section\":true},{\"name\":\"Invite title heading\",\"description\":\"Section heading h2 reading 'Invite someone' at the top of the dialog, 136x24.\",\"contains\":[\"h2: Invite someone\"],\"holdsWhole\":[\"h2\"],\"enlarged\":5}]",
+    "images": [
+      "08f3ed434ac049a457e9ace68489ae295807e5bf79f5cdebae949cf82de01021",
+      "de9daf648f7848d1b014839294b0421fbf9c7470f60b95ce0197a00d94f02c82",
+      "37a660d3c27a787d08d98a5a0d7477868342d1883716d76727278e55a7c1b4cc",
+      "a8a40e91eb27f1f0a57ccc7059f3d60db2d729101614b7f762530ad09b65dad7",
+      "d77532795c67561baf0e279d0f4f93ed150c5422fc57ed25f3e2db8d2b432f07"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009232000000000001,
+    "minutes": 0.19584542638333322,
+    "usage": {
+      "input_tokens": 3952,
+      "output_tokens": 1056,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubInviteDialog",
+        "problem": "none",
+        "reason": "Full-page screenshot shows the whole primary page, including the dialog and the surrounding page content."
+      },
+      {
+        "name": "Email field",
+        "problem": "none",
+        "reason": "Crop shows the Email label with its red asterisk and the complete input box with rounded edges, with no cut-off."
+      },
+      {
+        "name": "Role selector",
+        "problem": "none",
+        "reason": "Crop shows the Role label, the trigger with its current value and chevron, and all three listbox options with the listbox border intact."
+      },
+      {
+        "name": "Create invitation footer",
+        "problem": "none",
+        "reason": "Crop shows the footer background with the full Create invitation button and the footer's bottom corner, with nothing else beside it."
+      },
+      {
+        "name": "Invite title heading",
+        "problem": "none",
+        "reason": "Enlarged crop shows the full text 'Invite someone' with no clipped letters and no extra content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

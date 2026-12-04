@@ -87,9 +87,20 @@ test('an owner invites by a link and a code that are shown apart, and no email i
 	);
 	await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveCount(0);
 	await page.getByRole('button', { name: 'Invite someone', exact: true }).click();
-	await expect(page.getByRole('dialog', { name: 'Invite someone' })).toBeVisible();
+	const dialog = page.getByRole('dialog', { name: 'Invite someone' });
+	await expect(dialog).toBeVisible();
 	await page.getByRole('textbox', { name: 'Email', exact: true }).fill('cara@example.invalid');
-	await page.getByLabel('Role', { exact: true }).selectOption('viewer');
+	const roleButton = dialog.getByRole('button', {
+		name: 'Comment · read and leave comments',
+		exact: true
+	});
+	await roleButton.focus();
+	await page.keyboard.press('Enter');
+	await dialog.getByRole('option', { name: 'Read · browse only', exact: true }).focus();
+	await page.keyboard.press('Enter');
+	await expect(
+		dialog.getByRole('button', { name: 'Read · browse only', exact: true })
+	).toBeFocused();
 	await page.getByRole('button', { name: 'Create invitation', exact: true }).click();
 	const link = page.getByRole('textbox', { name: 'Invitation link', exact: true });
 	const origin = new URL(page.url()).origin;

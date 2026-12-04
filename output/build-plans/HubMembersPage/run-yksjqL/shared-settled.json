@@ -1,0 +1,68 @@
+{
+  "components": [
+    {
+      "name": "Primary action button",
+      "description": "Button sized 160x40 showing a 16x16 icon and the visible text 'Invite someone'.",
+      "usedBy": [
+        "Invite someone button"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project filter",
+      "description": "Control showing the visible text 'All projects' (72x16) with a 16x16 icon, placed beside the People heading.",
+      "usedBy": [
+        "Member list heading"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading reading 'People' at 56x24 that titles the member list.",
+      "usedBy": [
+        "Member list heading"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "People list",
+      "description": "Container for the member list, holding the People heading row and the repeated person rows. Rough size 1112x280.",
+      "usedBy": [
+        "HubMembersPage"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Person list item",
+      "description": "Repeated member row, rough size 1112x72. Shows an avatar, a name with a secondary line (sign-in method, join date, or invite time), and one or more role or status badges.",
+      "usedBy": [
+        "Member row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Avatar",
+      "description": "40x40 container holding a 24x24 icon, shown in each member row.",
+      "usedBy": [
+        "Member row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Role and status badge",
+      "description": "Small labeled tag, 24 high, showing text such as Owner, Maintainer, Viewer, or Pending.",
+      "usedBy": [
+        "Member row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
