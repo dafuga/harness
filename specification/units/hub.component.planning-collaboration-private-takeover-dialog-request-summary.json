@@ -9,7 +9,8 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
+			"hub.component.shared-primitives-request-card",
+			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
@@ -17,22 +18,35 @@
 		"source": [
 			"packages/hub/src/components/planning-collaboration/PrivateTakeoverDialogRequestSummary.svelte"
 		],
-		"symbols": ["PrivateTakeoverDialogRequestSummary"]
+		"symbols": ["PrivateTakeoverDialogRequestSummary", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "PrivateTakeoverDialogRequestSummary.label",
+				"name": "PrivateTakeoverDialogRequestSummary.site",
 				"type": "string",
-				"required": false,
-				"default": "PrivateTakeoverDialogRequestSummary"
+				"required": true
+			},
+			{
+				"name": "PrivateTakeoverDialogRequestSummary.title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PrivateTakeoverDialogRequestSummary.detail",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "PrivateTakeoverDialogRequestSummary",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,7 +56,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-request-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
 			"via": "import",
 			"origin": "derived"
 		},
