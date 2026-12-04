@@ -35,6 +35,7 @@
 			"Sidebar.reviewNavIcon",
 			"Sidebar.membersNavIcon",
 			"Sidebar.navLink",
+			"SidebarVariant",
 			"SidebarItem"
 		]
 	},
