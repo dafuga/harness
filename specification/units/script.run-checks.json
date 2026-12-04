@@ -593,6 +593,7 @@
 				"name": "queueCheckRequest.supersede",
 				"type": "string",
 				"required": false,
+				"default": null,
 				"description": "Request ID to replace atomically on admission. Defaults to no supersession."
 			},
 			{
@@ -617,6 +618,7 @@
 				"name": "waitForCheck.id",
 				"type": "string",
 				"required": false,
+				"default": null,
 				"description": "Request ID to wait for. Defaults to serving the queue until cancellation."
 			},
 			{
@@ -1911,6 +1913,7 @@
 						"name": "queueCheckRequest.supersede",
 						"type": "string",
 						"required": false,
+						"default": null,
 						"description": "Request ID to replace atomically on admission. Defaults to no supersession."
 					}
 				],
@@ -1955,6 +1958,7 @@
 						"name": "waitForCheck.id",
 						"type": "string",
 						"required": false,
+						"default": null,
 						"description": "Request ID to wait for. Defaults to serving the queue until cancellation."
 					}
 				],
