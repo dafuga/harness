@@ -67,10 +67,11 @@ export const appStyleColorRolesConfig = [
 	},
 	{
 		name: 'Error',
-		use: 'failed checks, errors and broken states that stopped the work. on-error is the text on an error fill; chip-need with its -text marks work that needs the person.',
+		use: 'failed checks, errors and broken states that stopped the work. The error-fill treatment highlights danger badges and carries on-error text; chip-need with its -text marks work that needs the person.',
 		where: 'Failed badges and verdicts, error messages and notices, failed deployment steps.',
 		base: '--hx-color-error',
 		tokens: [
+			'--hx-color-error-fill',
 			'--hx-color-error-soft',
 			'--hx-color-error-line',
 			'--hx-color-error-ink',

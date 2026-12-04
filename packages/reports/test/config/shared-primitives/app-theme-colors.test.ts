@@ -148,6 +148,7 @@ const filled = [
 	['on-accent', 'accent'],
 	['on-accent', 'badge-slate'],
 	['on-error', 'error'],
+	['on-error', 'error-fill'],
 	['text', 'control'],
 	['text', 'option'],
 	['text-muted', 'option'],

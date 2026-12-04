@@ -4,13 +4,14 @@
 	"uid": "u_laftdpmrbz",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Renders a full-width heading, optional subtitle, and caller-supplied actions for pages, dialogs, or panels.",
+	"responsibility": "Renders a heading within its layout slot, with optional supporting text and caller-supplied controls.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-close-icon-button",
+			"hub.component.shared-primitives-page-header-toolbar",
 			"hub.component.shared-primitives-schedule-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
@@ -20,9 +21,7 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/PageHeader.svelte"
-		],
+		"source": ["packages/hub/src/components/shared-primitives/PageHeader.svelte"],
 		"symbols": [
 			"PageHeader",
 			"example",
@@ -55,11 +54,18 @@
 				"description": "A Svelte snippet with the actions supplied by the caller."
 			},
 			{
+				"name": "PageHeader.leading",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Caller controls rendered before the title in the toolbar variant."
+			},
+			{
 				"name": "PageHeader.variant",
-				"type": "'panel' | 'dialog' | 'page'",
+				"type": "'panel' | 'dialog' | 'page' | 'title' | 'toolbar'",
 				"required": false,
 				"default": "panel",
-				"description": "Page heading, dialog heading, or panel heading with mobile chrome. Defaults to panel."
+				"description": "Page, dialog, panel, title-only crop, or a toolbar with leading and trailing controls. Defaults to panel."
 			}
 		],
 		"outputs": [
@@ -76,7 +82,7 @@
 			{
 				"name": "examples",
 				"type": "unknown",
-				"description": "Page-specific fixture props keyed by the approved page name."
+				"description": "Page-specific test props for the Agents, Invite, Settings and Requests crops."
 			}
 		],
 		"errors": [],
@@ -90,8 +96,7 @@
 				"outputs": [
 					{
 						"name": "PageHeader.exampleActions",
-						"type": "markup",
-						"description": "Schedule and Close controls shown by the default panel fixture."
+						"type": "markup"
 					}
 				],
 				"errors": [],
@@ -103,8 +108,7 @@
 				"outputs": [
 					{
 						"name": "PageHeader.inviteActions",
-						"type": "markup",
-						"description": "The plain Close control shown by the approved Invite fixture."
+						"type": "markup"
 					}
 				],
 				"errors": [],
@@ -115,6 +119,11 @@
 	"dependencies": [
 		{
 			"unit": "hub.component.shared-primitives-close-icon-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-toolbar",
 			"via": "import",
 			"origin": "derived"
 		},
