@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('PageTitleHeading shows its design', () => {
-	const { body } = render(PageTitleHeading, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('PageTitleHeading shows the title it is given', () => {
+	const { body } = render(PageTitleHeading, { props: { label: 'Harness · Designs' } });
+	expect(visibleText(body)).toBe('Harness · Designs');
+});
+
+test('PageTitleHeading shows a different title when given different props', () => {
+	const { body } = render(PageTitleHeading, { props: { label: 'Tracker · Inbox' } });
+	expect(visibleText(body)).toBe('Tracker · Inbox');
 });
