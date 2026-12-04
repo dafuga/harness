@@ -9,12 +9,15 @@ import type {
 import type { PartScaffoldShape } from './buildPartScaffold.types';
 import type { Dropped, LayoutPort, PartLayout, PlanLayout, PlanLayouts } from './buildLayout.types';
 import type { JudgeNotes, JudgeScope } from './buildLookGate.types';
+import type { HandedPart, HandoffPort } from './buildFailureHandoff.types';
 import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
+import type { WorkerOutcome } from './buildRetry.types';
 import type { BuildCause, BuildPartKind } from './buildPartKind.types';
 import type { JudgedPartRows } from './buildPartUses.types';
 import type { BuildReuse, ReuseCandidate } from './buildReuse.types';
 import type { SheetedBuild, SheetPort } from './buildSheet.types';
 export type { BuildCause, BuildPartKind } from './buildPartKind.types';
+export type { WorkerOutcome } from './buildRetry.types';
 export interface PlanPart extends PlanChange, PlanLayout {
 	name: string;
 	description: string;
@@ -49,6 +52,8 @@ export interface TaskBuildStage {
 	/** Time spent waiting for CPU/memory admission before work started, recorded separately. */
 	queuedMinutes?: number;
 	costUsd: number;
+	/** Judged coder turns a code row spent: a part is given two. */
+	turns?: number;
 	/** Why a failed row failed: Haiku's code (retry it), the contract or test, the budget, auth, infra, a broken user of a shared unit, or an existing component that differs from the design. */
 	cause?: BuildCause;
 	way?: BuildWay;
@@ -65,7 +70,7 @@ export interface BuildPlace {
 }
 
 /** One planned part, built as its own module task from its own contract. */
-export interface BuildPart extends PartChange, PartLayout {
+export interface BuildPart extends PartChange, PartLayout, HandedPart {
 	name: string;
 	kind: BuildPartKind;
 	component: string;
@@ -151,17 +156,6 @@ export type BuildCoder = Pick<
 		parts?: string;
 	};
 
-export interface WorkerOutcome {
-	status: string;
-	error?: string;
-	checkpoint?: string;
-	model?: string;
-	costUsd: number;
-	checkPassed: boolean;
-	/** Admission wait before the worker started, recorded separately from work time. */
-	queuedMinutes?: number;
-}
-
 export interface BuildTargetInput {
 	target: string;
 	title: string;
@@ -194,7 +188,7 @@ export interface ReuseListInput {
 }
 
 /** Effects of the task build; the live build uses Harness services and tests use fakes. */
-export interface TaskBuildPorts extends SheetPort, LayoutPort {
+export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort {
 	/** Register every target in one index pass and one commit, in the order given. */
 	registerTargets(targets: BuildTargetInput[]): Promise<RegisteredTarget[]>;
 	/** List and commit the registered components the page's package can import; undefined when none. */
@@ -203,7 +197,8 @@ export interface TaskBuildPorts extends SheetPort, LayoutPort {
 	add(input: Record<string, unknown>): Promise<void>;
 	/** The source of a part's file on the build branch, once its wave has landed. */
 	source(path: string): Promise<string | undefined>;
-	work(worker: string, module: string, files: string[]): Promise<WorkerOutcome>;
+	/** Run the part's task; `turns` caps its judged coder turns, repairs included. */
+	work(worker: string, module: string, files: string[], turns?: number): Promise<WorkerOutcome>;
 	retry(task: string): Promise<void>;
 	/** Fix and commit every part's rows; undefined when the plan holds no design tree. */
 	judge(plan: PublishedPlan, scope?: JudgeScope): Promise<BuildJudge | undefined>;
