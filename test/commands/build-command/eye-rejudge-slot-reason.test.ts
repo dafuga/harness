@@ -27,10 +27,10 @@ const frame = (seen?: { x: number; y: number; width: number; height: number }): 
 		built: { x: 0, y: 0, width: 480, height: 960 }
 	},
 	shell: {
-		...{ name: 'dialog-body', from: 'plan' },
+		...{ name: 'dialog-body', from: 'plan' as const },
 		box: { x: 492, y: 287, width: 456, height: 386 },
 		...(seen ? { seen } : {})
-	} as PartReport['shell']
+	}
 });
 
 async function rejudged(report: PartReport) {
