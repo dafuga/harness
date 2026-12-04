@@ -127,9 +127,10 @@ describe('selected part outcomes', () => {
 describe('continue on a build of selected parts', () => {
 	test('retries the blocked selected part and never starts the parts left out', async () => {
 		const receipt = selected('Pill, Header');
+		const stopped = { status: 'failed', error: 'stopped at the 17 min part limit' };
 		await run(
 			receipt,
-			fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' }))
+			fakePorts((module) => (module === 'hub.Pill' ? { ...stopped, checkPassed: false } : {}))
 		);
 		const { result, calls, untouched } = await run(receipt);
 		expect(calls).toEqual(['retry build-zv81my49pj-pill', 'work hub.Pill', 'land Pill']);

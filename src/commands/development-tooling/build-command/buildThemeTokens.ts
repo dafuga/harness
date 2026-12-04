@@ -13,13 +13,13 @@ const hubTarget = 'packages/hub/';
  * The app's theme as the tester renders a built part in it: every token the project's global
  * style sheets declare that is a colour, with its value on white. The sheets are rendered with
  * the project's own html attributes (the light theme) and read by script; no app config runs.
- * Nothing for a project the tester knows no style sheets of.
+ * Nothing for a project that loads no global style sheet: a package without a root layout.
  */
 export async function readThemeTokens(
 	root: string,
 	target = hubTarget
 ): Promise<Record<string, string> | undefined> {
-	const project = partTesterProject(target);
+	const project = partTesterProject(target, root);
 	if (!project.styles.length) return undefined;
 	const renderer = await openPartRenderer(root, project);
 	try {

@@ -21,6 +21,9 @@
 			"src/commands/development-tooling/build-command/buildDataModules.types.ts",
 			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
 			"src/commands/development-tooling/build-command/buildDesignTree.ts",
+			"src/commands/development-tooling/build-command/buildFailureEvidence.ts",
+			"src/commands/development-tooling/build-command/buildFailureHandoff.ts",
+			"src/commands/development-tooling/build-command/buildFailureHandoff.types.ts",
 			"src/commands/development-tooling/build-command/buildInventory.ts",
 			"src/commands/development-tooling/build-command/buildJudge.ts",
 			"src/commands/development-tooling/build-command/buildLaunchRetry.ts",
@@ -38,6 +41,8 @@
 			"src/commands/development-tooling/build-command/buildPhoneBrief.ts",
 			"src/commands/development-tooling/build-command/buildPlanDetails.ts",
 			"src/commands/development-tooling/build-command/buildPlanInput.ts",
+			"src/commands/development-tooling/build-command/buildRetry.ts",
+			"src/commands/development-tooling/build-command/buildRetry.types.ts",
 			"src/commands/development-tooling/build-command/buildReuse.ts",
 			"src/commands/development-tooling/build-command/buildReuse.types.ts",
 			"src/commands/development-tooling/build-command/buildScaffoldBrief.ts",
@@ -3382,6 +3387,13 @@
 				"type": "string",
 				"required": true,
 				"description": "Repository path of the part's file."
+			},
+			{
+				"name": "partTesterProject.repo",
+				"type": "string",
+				"required": false,
+				"default": "process.cwd()",
+				"description": "Repository the part is built in, where the package's root layout is read. Defaults to process.cwd()."
 			},
 			{
 				"name": "composeFailures.source",
@@ -9937,13 +9949,20 @@
 						"type": "string",
 						"required": true,
 						"description": "Repository path of the part's file."
+					},
+					{
+						"name": "partTesterProject.repo",
+						"type": "string",
+						"required": false,
+						"default": "process.cwd()",
+						"description": "Repository the part is built in, where the package's root layout is read. Defaults to process.cwd()."
 					}
 				],
 				"outputs": [
 					{
 						"name": "partTesterProject",
 						"type": "TesterProject",
-						"description": "The project root and global styles to load; an unknown package loads none."
+						"description": "The project root, light theme attributes and global styles to load: the Hub's as declared, another package's as its root layout imports them; none without a root layout."
 					}
 				],
 				"errors": [],

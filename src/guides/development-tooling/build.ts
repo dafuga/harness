@@ -13,6 +13,7 @@ export const buildGuide: Guide = {
 		'A built part the pixel and geometry checks fail on visual rows only is shown to an eye reviewer (--eye-model, default claude-sonnet-5-5:high) that judges the design crop beside the built picture blind, at normal viewing size, without the failed rows: only what it holds REAL fails and is retried; TOO STRICT passes, with the rows kept as tolerated. Rows a picture cannot settle, or measured at another screen size than the pictures, are never excused.',
 		'Re-judge stored evidence bundles by eye only with harness build eye-review <bundles...>: no rebuild, no browser. It prints a table with totals and writes results.json and flips.html. Pass --disputed for Opus or Fable, and --rows to show the reviewer the failed rows.',
 		'Start an offline run with --mock. Save the item ID printed in the JSON receipt.',
+		'A part gets one coder turn and at most one Haiku retry, kept over every continue. A part still failed is marked and handed to the tracker item harness.build.json names as failureDoctor, with its design crop, built picture, verdict, brief, contract and diff. Fix the script, then start a new build to run it again.',
 		'Read status or continue the item. To exercise an approval in the offline tracker, pass its ID to --mock-review on continue.'
 	],
 	rules: [
