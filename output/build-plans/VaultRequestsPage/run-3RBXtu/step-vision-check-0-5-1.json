@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Broker list\",\"description\":\"Group of two broker status rows that sits beneath the 'Brokers' heading.\",\"contains\":[\"span: Atlas-Mac\",\"span: Online, checked 12s ago\",\"svg\",\"span: dcnuc3\",\"span: Online, checked 40s ago\"],\"holdsWhole\":[\"div\",\"div\"],\"enlarged\":2},{\"name\":\"Broker row\",\"description\":\"One broker entry showing a broker name ('Atlas-Mac' or 'dcnuc3') and that broker's online status with a checked-time.\",\"contains\":[\"span: Atlas-Mac\",\"span: Online, checked 12s ago\",\"svg\"],\"holdsWhole\":[\"div\"],\"enlarged\":2},{\"name\":\"Label and value pair\",\"description\":\"A broker name text paired with its status text inside a broker row.\",\"contains\":[\"span: Atlas-Mac\",\"span: Online, checked 12s ago\",\"svg\"],\"holdsWhole\":[\"span\",\"span\"],\"enlarged\":2},{\"name\":\"Status badge\",\"description\":\"Small status indicator with a dot and text, reading 'Online, checked 12s ago' or 'Online, checked 40s ago'.\",\"contains\":[\"span: Online, checked 12s ago\",\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Pending request list\",\"description\":\"Group of three pending request rows listed beneath the 'Pending requests' heading.\",\"contains\":[\"span: Sign in to github.com\",\"span: Atlas-Mac, tracker item TRK-2041, needs a verifi\",\"span: 42s\",\"span: Open AWS console\",\"span: dcnuc3, approval only\",\"span: 180s\",\"span: Import 14 passwords from Chrome\",\"span: Waiting for confirmation\",\"span: 95s\"],\"holdsWhole\":[\"button\",\"button\",\"button\"]}]",
+    "images": [
+      "455cdba0bf3ca53c7a9d382864a33347a3a5bc03dabd871c1985b5d6c7a192fc",
+      "3622b0b85cc031287a33b09f10435e13ca6ce4d1cd79faa8188209d7ec361111",
+      "0d55990c941431b1ec2eaaf86125d68f938d49f74c016723f34a094a4a422e41",
+      "4a53a03eecf22e5c11b5368f21ac725dceeb99bae8eb231113f5f4692aac25f7",
+      "99d7ffd7f49a642c8b21d2309b5097b65e8850774fd534e4bca0ef0da50b4d01"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008918000000000001,
+    "minutes": 2.054866688199999,
+    "usage": {
+      "input_tokens": 3418,
+      "output_tokens": 1100,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Broker list",
+        "problem": "none",
+        "reason": "Shows both broker rows, Atlas-Mac and dcnuc3, each with its status badge. Both divs are whole and nothing else appears beside them."
+      },
+      {
+        "name": "Broker row",
+        "problem": "none",
+        "reason": "Shows one complete Atlas-Mac row with its name and Online, checked 12s ago badge. Nothing beyond the row is included."
+      },
+      {
+        "name": "Label and value pair",
+        "problem": "none",
+        "reason": "Shows the Atlas-Mac name span and its Online, checked 12s ago status span, both whole. No other part of the row is included."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "Shows the complete Online, checked 12s ago badge with its dot and text, with the pill edges intact."
+      },
+      {
+        "name": "Pending request list",
+        "problem": "none",
+        "reason": "Shows all three pending request rows (Sign in to github.com, Open AWS console, Import 14 passwords from Chrome) with their subtext and timers. All three buttons are whole."
+      }
+    ]
+  },
+  "validation": "passed"
+}
