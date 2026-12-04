@@ -6,10 +6,10 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let { label, onclick }: { label: string; onclick?: () => void } = $props();
 </script>
 
-<hx-button class="schedule-button" type="button" data-harness-component="schedule-button"
+<hx-button class="schedule-button" type="button" {onclick} data-harness-component="schedule-button"
 	>{label}</hx-button
 >
 
@@ -30,8 +30,19 @@
 		border-radius: 8px;
 		color: var(--hx-color-primary-ink);
 		font-size: 14px;
-		font-weight: 700;
+		font-family: inherit;
+		font-weight: var(--hx-style-weight-semibold);
 		line-height: 1;
 		white-space: nowrap;
+	}
+	@media (max-width: 600px) {
+		.schedule-button {
+			width: auto;
+			height: var(--hx-space-44);
+			border: 0;
+			border-radius: var(--hx-radius-large);
+			background: var(--hx-color-primary-fill);
+			color: var(--hx-color-on-accent);
+		}
 	}
 </style>
