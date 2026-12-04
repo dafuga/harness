@@ -1,40 +1,60 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script module lang="ts">
-	/** Example props that reproduce the design crop: a check icon and an accessible name. */
-	export const example = { label: 'Mark done' };
+	export const example = { snooze: false, label: 'Mark done' };
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let {
+		snooze = false,
+		label,
+		onclick
+	}: {
+		snooze?: boolean;
+		label: string;
+		onclick?: (event: MouseEvent) => void;
+	} = $props();
 </script>
 
-<hx-button class="icon-action-button" type="button" aria-label={label}>
-	<hx-svg class="icon" viewBox="0 0 16 16" aria-hidden="true"
-		><hx-svg-path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></hx-svg
-	>
+<hx-button
+	class="icon-action"
+	type="button"
+	aria-label={label}
+	data-variant={snooze ? 'snooze' : 'done'}
+	{onclick}
+>
+	{#if snooze}
+		<hx-svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+			<hx-svg-circle cx="8" cy="8" r="5.5" />
+			<hx-svg-path d="M8 5.2V8l2 1.4" />
+		</hx-svg>
+	{:else}
+		<hx-svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+			<hx-svg-path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+		</hx-svg>
+	{/if}
 </hx-button>
 
 <style>
-	.icon-action-button {
+	.icon-action {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		width: 28px;
-		height: 28px;
+		width: var(--hx-space-28);
+		height: var(--hx-space-28);
 		padding: 0;
-		margin: 0;
-		background: var(--hx-color-surface);
-		border: 1px solid var(--hx-color-border-strong);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-surface);
+		font-family: var(--hx-font-family-sans);
+		font-size: var(--hx-type-size-xs);
 		color: var(--hx-color-text-muted);
-		cursor: pointer;
 	}
 
 	.icon {
-		width: 16px;
-		height: 16px;
+		width: var(--hx-space-16);
+		height: var(--hx-space-16);
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 1;

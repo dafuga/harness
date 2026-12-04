@@ -10,6 +10,7 @@
 		"level": "molecule",
 		"uses": [
 			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-svg-circle",
 			"reports.component.shared-primitives-atoms-svg-path",
 			"reports.component.shared-primitives-atoms-svg-svg"
 		]
@@ -22,9 +23,21 @@
 		"origin": "derived",
 		"inputs": [
 			{
+				"name": "IconActionButton.snooze",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
 				"name": "IconActionButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "IconActionButton.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -45,6 +58,11 @@
 	"dependencies": [
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
 			"via": "import",
 			"origin": "derived"
 		},
