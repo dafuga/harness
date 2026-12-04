@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubLinkedComputerDialog\",\"description\":\"The entire primary page\",\"contains\":[\"span: Harness Hub\",\"svg\",\"span: Home\",\"span: Tasks\",\"span: Reminders\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h2: Linked computers\",\"span: Office Mac\",\"span: Online\",\"button: Connect\"],\"holdsWhole\":[]},{\"name\":\"Linked computers list\",\"description\":\"Vertical list of linked computers on the dialog body, one row per linked computer. The approved design shows one row, Office Mac, which is online. Its data comes from the linked computers read source through the linked computers list store, and the section renders it. The dialog title is part of the shared dialog header and is not included here.\",\"contains\":[\"svg\",\"span: Office Mac\",\"span: Online\",\"button: Connect\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Linked computer row\",\"description\":\"One row for a linked computer. It shows a computer icon in a 40x40 tile, the computer name (Office Mac), and an online status with a small green dot and the label Online. The Linked computer row helper supplies the display name, online or offline state, and whether Connect is available.\",\"contains\":[\"svg\",\"span: Office Mac\",\"span: Online\",\"button: Connect\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Connect button\",\"description\":\"Reusable button that starts a connection to the linked computer in its row. Visible label is Connect, and its accessible label is Connect to Office Mac. Pressing it triggers the Connect to computer action. It is shown only when the computer is online, as reported by the row helper.\",\"contains\":[\"button: Connect\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":4},{\"name\":\"Section heading\",\"description\":\"Heading element with the visible text \\\"Linked computers\\\", sized 912x24, inside the linked computers list section.\",\"contains\":[\"h2: Linked computers\"],\"holdsWhole\":[\"h2\"]}]",
+    "images": [
+      "92060611b9270b998b34c8e4bf2de2d6f3554e7d3585faf23ae4a7df586f43f1",
+      "908c30e20f735ee03beba3db159e281d5a5aa4600011cfe84bc7883519f6b059",
+      "908c30e20f735ee03beba3db159e281d5a5aa4600011cfe84bc7883519f6b059",
+      "8d3bec7be49581a51834f48bcd334ce505460bf88d352ce3de5a4baee12b3ebb",
+      "36d8859ad3b71c558dc659ace6efd0b8157411bc98a5db6918d80b0e1de2d602"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0012344,
+    "minutes": 1.7407385756833333,
+    "usage": {
+      "input_tokens": 3954,
+      "output_tokens": 1678,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubLinkedComputerDialog",
+        "problem": "none",
+        "reason": "The crop shows the full page: sidebar with all nav items and Settings, the Linked computers card with its heading, the Office Mac row and Connect button."
+      },
+      {
+        "name": "Linked computers list",
+        "problem": "none",
+        "reason": "The crop shows the single list row for Office Mac, the one representative row the section draws, with its full card body and no neighbouring heading or title."
+      },
+      {
+        "name": "Linked computer row",
+        "problem": "none",
+        "reason": "The crop holds the whole row: 40x40 computer icon tile, Office Mac name, green dot Online badge, and the Connect action on the right, with no content from outside the row."
+      },
+      {
+        "name": "Connect button",
+        "problem": "none",
+        "reason": "The enlarged crop shows the whole Connect button with its rounded corners and label, with no part of it cut off."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The crop shows the full heading text Linked computers with no clipping and no other content beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

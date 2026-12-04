@@ -1,0 +1,852 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubLinkedComputerDialog",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "4xf35faymj",
+    "imageFolder": "output/build-plans/HubLinkedComputerDialog/run-lhGv99",
+    "pictures": [
+      {
+        "name": "HubLinkedComputerDialog",
+        "file": "artboard-0.png",
+        "sha256": "d7b5c37ce2a2f86b4092e60914a516c03d974a12d1d3c2b3a41a99ab4675347d",
+        "width": 1440,
+        "height": 720,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "b0959a7f15cf2ae77d96836d379b9ccbc7b0099fdcd3d5fbd0b19219742c5e39",
+        "width": 1440,
+        "height": 720,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Linked computers list",
+        "file": "main-0.png",
+        "sha256": "2e7895fe4ee253f09d2b8298dfe3f342286f3418a89067679800dab8fa8b75ae",
+        "width": 958,
+        "height": 74,
+        "x": 281,
+        "y": 90
+      },
+      {
+        "name": "Linked computer row",
+        "file": "main-1.png",
+        "sha256": "529d1308ac527cf2cf2bc945bff2b128c7a7ce07784c1bff9d4f3af863734619",
+        "width": 218,
+        "height": 46,
+        "x": 301,
+        "y": 106
+      },
+      {
+        "name": "Connect button",
+        "file": "main-2.png",
+        "sha256": "3ba9d988dad506220e43682ba0fd0d489a70e889080b3ebe9a4a4f67aff5df1c",
+        "width": 99,
+        "height": 42,
+        "x": 1120,
+        "y": 108
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "47b38feafe129f02197ca08504c026d461ebe6c43af3ecfd93407f49868b2fb9",
+        "width": 918,
+        "height": 28,
+        "x": 301,
+        "y": 51
+      },
+      {
+        "name": "Computer list item",
+        "file": "shared-1.png",
+        "sha256": "2e7895fe4ee253f09d2b8298dfe3f342286f3418a89067679800dab8fa8b75ae",
+        "width": 958,
+        "height": 74,
+        "x": 281,
+        "y": 90
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-2.png",
+        "sha256": "4197a5090fd7ac5b907bf69b6b7a9a1626d67f24d90a426d7270d1c41c1ba443",
+        "width": 79,
+        "height": 30,
+        "x": 440,
+        "y": 114
+      },
+      {
+        "name": "Text button",
+        "file": "shared-3.png",
+        "sha256": "3ba9d988dad506220e43682ba0fd0d489a70e889080b3ebe9a4a4f67aff5df1c",
+        "width": 99,
+        "height": 42,
+        "x": 1120,
+        "y": 108
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0021177,
+          "minutes": 0.9545894972166667,
+          "usage": {
+            "input_tokens": 5462,
+            "output_tokens": 3143,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0015859000000000001,
+          "minutes": 0.7778657416666667,
+          "usage": {
+            "input_tokens": 2654,
+            "output_tokens": 2641,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0038594,
+          "minutes": 1.2586477986166666,
+          "usage": {
+            "input_tokens": 2944,
+            "output_tokens": 7130,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009143,
+          "minutes": 1.9403294555500004,
+          "usage": {
+            "input_tokens": 3173,
+            "output_tokens": 1194,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005836000000000001,
+          "minutes": 1.5730723666666668,
+          "usage": {
+            "input_tokens": 2736,
+            "output_tokens": 620,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012344,
+          "minutes": 1.7407385756833333,
+          "usage": {
+            "input_tokens": 3954,
+            "output_tokens": 1678,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007451000000000001,
+          "minutes": 0.8035817548499996,
+          "usage": {
+            "input_tokens": 2656,
+            "output_tokens": 959,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005073,
+          "minutes": 1.1741731312500003,
+          "usage": {
+            "input_tokens": 2408,
+            "output_tokens": 533,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 10.2229983215,
+      "costUsd": 0.011547700000000001,
+      "artboard": "designs/hub-linked-computer-dialog/Desktop.html",
+      "artboardBlob": "87273982e4b33599d2dc0d5f7f604805ccd5437d"
+    },
+    "main": [
+      {
+        "name": "HubLinkedComputerDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Linked computers list",
+        "description": "Vertical list of linked computers on the dialog body, one row per linked computer. The approved design shows one row, Office Mac, which is online. Its data comes from the linked computers read source through the linked computers list store, and the section renders it. The dialog title is part of the shared dialog header and is not included here.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Linked computer row",
+        "description": "One row for a linked computer. It shows a computer icon in a 40x40 tile, the computer name (Office Mac), and an online status with a small green dot and the label Online. The Linked computer row helper supplies the display name, online or offline state, and whether Connect is available.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Connect button",
+        "description": "Reusable button that starts a connection to the linked computer in its row. Visible label is Connect, and its accessible label is Connect to Office Mac. Pressing it triggers the Connect to computer action. It is shown only when the computer is online, as reported by the row helper.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Heading element with the visible text \"Linked computers\", sized 912x24, inside the linked computers list section.",
+        "usedBy": [
+          "Linked computers list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Computer list item",
+        "description": "Repeated entry for one linked computer, sized 960x72. It contains an icon container (40x40 holding a 24x24 icon), the name \"Office Mac\", a status badge reading \"Online\", and a \"Connect\" text button.",
+        "usedBy": [
+          "Linked computers list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Badge sized 72x24 showing an 8x8 status dot beside the visible text \"Online\".",
+        "usedBy": [
+          "Computer list item"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Text button",
+        "description": "Labeled button with the visible text \"Connect\", sized 88x32, with the accessible label \"Connect to Office Mac\". It shows no icon.",
+        "usedBy": [
+          "Connect button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Linked computers read source",
+        "description": "Reads the Home view of each online computer linked to the signed-in account and supplies the list of linked computers with their online state.",
+        "usedBy": [
+          "Linked computers list store",
+          "Linked computers section"
+        ],
+        "repoPath": "packages/hub/src/services/networking-security/LinkedHomeService.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Linked computers list store",
+        "description": "Holds the reactive list of linked computers for the dialog, including loading state and the last complete snapshot, and shares it with the section.",
+        "usedBy": [
+          "Linked computers section"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Linked computer row helper",
+        "description": "Pure helper that turns each linked computer record into a row view model: display name, online or offline state, and whether Connect is available.",
+        "usedBy": [
+          "Linked computers section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Connect to computer action",
+        "description": "Starts a connection to the chosen online linked computer when the Connect button is pressed.",
+        "usedBy": [
+          "Connect button"
+        ],
+        "repoPath": "packages/hub/src/services/networking-security/BrowserComputerService.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Device key storage",
+        "description": "Keeps one device key pair per account and computer in browser storage so a reconnect uses the same device identity.",
+        "usedBy": [
+          "Connect to computer action"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Linked computers dialog controller",
+        "description": "Controls the open and closed state of the linked computers dialog and resets its transient state on close.",
+        "usedBy": [
+          "Linked computers section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubLinkedComputerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 720
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 720
+        },
+        "artboard": "designs/hub-linked-computer-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 720
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubLinkedComputerDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full page: sidebar with all nav items and Settings, the Linked computers card with its heading, the Office Mac row and Connect button.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d7b5c37ce2a2f86b4092e60914a516c03d974a12d1d3c2b3a41a99ab4675347d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "b0959a7f15cf2ae77d96836d379b9ccbc7b0099fdcd3d5fbd0b19219742c5e39"
+      },
+      {
+        "name": "Linked computers list",
+        "image": "main-0.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the single list row for Office Mac, the one representative row the section draws, with its full card body and no neighbouring heading or title.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2e7895fe4ee253f09d2b8298dfe3f342286f3418a89067679800dab8fa8b75ae",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Linked computer row",
+        "image": "main-1.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows the full row: the computer icon in its tile, the name Office Mac, and the Online chip with its green dot. The tile edges and the chip's right edge sit inside the crop, and nothing beyond the row appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "529d1308ac527cf2cf2bc945bff2b128c7a7ce07784c1bff9d4f3af863734619",
+        "priorFailures": [
+          "unrelated: Linked computer row has the same picture as Linked computers list: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Connect button",
+        "image": "main-2.png",
+        "elementIds": [
+          "e61"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the whole Connect button with its rounded corners and label, with no part of it cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3ba9d988dad506220e43682ba0fd0d489a70e889080b3ebe9a4a4f67aff5df1c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full heading text Linked computers with no clipping and no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "47b38feafe129f02197ca08504c026d461ebe6c43af3ecfd93407f49868b2fb9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Computer list item",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole row: the icon container, the \"Office Mac\" name, the \"Online\" badge and the \"Connect\" button, with no cut-off edges and no content beyond the row.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2e7895fe4ee253f09d2b8298dfe3f342286f3418a89067679800dab8fa8b75ae",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete pill with its 8x8 dot and the \"Online\" text, with the rounded edges fully visible and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4197a5090fd7ac5b907bf69b6b7a9a1626d67f24d90a426d7270d1c41c1ba443",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e61"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete brown button with the \"Connect\" label and rounded corners intact, with no icon or other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3ba9d988dad506220e43682ba0fd0d489a70e889080b3ebe9a4a4f67aff5df1c",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 9,
+    "layout": 1,
+    "main": 4,
+    "shared": 4,
+    "behaviors": 6,
+    "chargedAttempts": 8
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubLinkedComputerDialog.json",
+    "artboards": [
+      {
+        "name": "Linked computers: desktop",
+        "path": "designs/hub-linked-computer-dialog/Desktop.html",
+        "blob": "87273982e4b33599d2dc0d5f7f604805ccd5437d"
+      },
+      {
+        "name": "Linked computers: phone",
+        "path": "designs/hub-linked-computer-dialog/Phone.html",
+        "blob": "64b90d40292d71c4d5bce31e33e499559c9005b9"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Linked computers read source",
+          "description": "Reads the Home view of each online computer linked to the signed-in account and supplies the list of linked computers with their online state.",
+          "usedBy": [
+            "Linked computers list store",
+            "Linked computers section"
+          ],
+          "repoPath": "packages/hub/src/services/networking-security/LinkedHomeService.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Linked computers list store",
+          "description": "Holds the reactive list of linked computers for the dialog, including loading state and the last complete snapshot, and shares it with the section.",
+          "usedBy": [
+            "Linked computers section"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Linked computer row helper",
+          "description": "Pure helper that turns each linked computer record into a row view model: display name, online or offline state, and whether Connect is available.",
+          "usedBy": [
+            "Linked computers section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Connect to computer action",
+          "description": "Starts a connection to the chosen online linked computer when the Connect button is pressed.",
+          "usedBy": [
+            "Connect button"
+          ],
+          "repoPath": "packages/hub/src/services/networking-security/BrowserComputerService.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Device key storage",
+          "description": "Keeps one device key pair per account and computer in browser storage so a reconnect uses the same device identity.",
+          "usedBy": [
+            "Connect to computer action"
+          ],
+          "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Linked computers dialog controller",
+          "description": "Controls the open and closed state of the linked computers dialog and resets its transient state on close.",
+          "usedBy": [
+            "Linked computers section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Linked computers list",
+          "description": "Vertical list of linked computers on the dialog body, one row per linked computer. The approved design shows one row, Office Mac, which is online. Its data comes from the linked computers read source through the linked computers list store, and the section renders it. The dialog title is part of the shared dialog header and is not included here."
+        },
+        {
+          "name": "Linked computer row",
+          "description": "One row for a linked computer. It shows a computer icon in a 40x40 tile, the computer name (Office Mac), and an online status with a small green dot and the label Online. The Linked computer row helper supplies the display name, online or offline state, and whether Connect is available."
+        },
+        {
+          "name": "Connect button",
+          "description": "Reusable button that starts a connection to the linked computer in its row. Visible label is Connect, and its accessible label is Connect to Office Mac. Pressing it triggers the Connect to computer action. It is shown only when the computer is online, as reported by the row helper."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Heading element with the visible text \"Linked computers\", sized 912x24, inside the linked computers list section.",
+          "usedBy": [
+            "Linked computers list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Computer list item",
+          "description": "Repeated entry for one linked computer, sized 960x72. It contains an icon container (40x40 holding a 24x24 icon), the name \"Office Mac\", a status badge reading \"Online\", and a \"Connect\" text button.",
+          "usedBy": [
+            "Linked computers list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Badge sized 72x24 showing an 8x8 status dot beside the visible text \"Online\".",
+          "usedBy": [
+            "Computer list item"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Text button",
+          "description": "Labeled button with the visible text \"Connect\", sized 88x32, with the accessible label \"Connect to Office Mac\". It shows no icon.",
+          "usedBy": [
+            "Connect button"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubLinkedComputerDialog",
+      "file": "artboard-0.png",
+      "sha256": "d7b5c37ce2a2f86b4092e60914a516c03d974a12d1d3c2b3a41a99ab4675347d",
+      "width": 1440,
+      "height": 720,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "b0959a7f15cf2ae77d96836d379b9ccbc7b0099fdcd3d5fbd0b19219742c5e39",
+      "width": 1440,
+      "height": 720,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Linked computers list",
+      "file": "main-0.png",
+      "sha256": "2e7895fe4ee253f09d2b8298dfe3f342286f3418a89067679800dab8fa8b75ae",
+      "width": 958,
+      "height": 74,
+      "x": 281,
+      "y": 90
+    },
+    {
+      "name": "Linked computer row",
+      "file": "main-1.png",
+      "sha256": "529d1308ac527cf2cf2bc945bff2b128c7a7ce07784c1bff9d4f3af863734619",
+      "width": 218,
+      "height": 46,
+      "x": 301,
+      "y": 106
+    },
+    {
+      "name": "Connect button",
+      "file": "main-2.png",
+      "sha256": "3ba9d988dad506220e43682ba0fd0d489a70e889080b3ebe9a4a4f67aff5df1c",
+      "width": 99,
+      "height": 42,
+      "x": 1120,
+      "y": 108
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "47b38feafe129f02197ca08504c026d461ebe6c43af3ecfd93407f49868b2fb9",
+      "width": 918,
+      "height": 28,
+      "x": 301,
+      "y": 51
+    },
+    {
+      "name": "Computer list item",
+      "file": "shared-1.png",
+      "sha256": "2e7895fe4ee253f09d2b8298dfe3f342286f3418a89067679800dab8fa8b75ae",
+      "width": 958,
+      "height": 74,
+      "x": 281,
+      "y": 90
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-2.png",
+      "sha256": "4197a5090fd7ac5b907bf69b6b7a9a1626d67f24d90a426d7270d1c41c1ba443",
+      "width": 79,
+      "height": 30,
+      "x": 440,
+      "y": 114
+    },
+    {
+      "name": "Text button",
+      "file": "shared-3.png",
+      "sha256": "3ba9d988dad506220e43682ba0fd0d489a70e889080b3ebe9a4a4f67aff5df1c",
+      "width": 99,
+      "height": 42,
+      "x": 1120,
+      "y": 108
+    }
+  ]
+}

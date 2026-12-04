@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Linked computer row",
+      "image": "main-1.png",
+      "elementIds": [
+        "e50"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Linked computer row has the same picture as Linked computers list: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2e7895fe4ee253f09d2b8298dfe3f342286f3418a89067679800dab8fa8b75ae",
+      "priorFailures": [
+        "unrelated: Linked computer row has the same picture as Linked computers list: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}
