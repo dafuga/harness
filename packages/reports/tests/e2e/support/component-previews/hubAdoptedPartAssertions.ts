@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect } from '../../../../../../test/support/browserTest';
 import type { CatalogCheckContext } from './catalogChecks.types';
 import { hubAddButtonIsOmitted, hubAddButtonUnits } from './hubWorkCases';
@@ -32,7 +32,12 @@ const labels: Record<string, { text: string; token: string }> = {
 	}
 };
 
-export async function assertHubAdoptedParts({ component, unit, viewport }: CatalogCheckContext) {
+export async function assertHubAdoptedParts({
+	page,
+	component,
+	unit,
+	viewport
+}: CatalogCheckContext) {
 	const label = labels[unit.id];
 	if (label) await assertHubFill(component.getByText(label.text, { exact: true }), label.token);
 	if (unit.id === showDoneSection)
@@ -54,18 +59,48 @@ export async function assertHubAdoptedParts({ component, unit, viewport }: Catal
 	}
 	await expect(component.getByRole('button', { name: 'New task', exact: true })).toBeVisible();
 	await assertHubFill(button, '--hx-color-primary-fill');
+	await assertAddButtonInk(page, button);
 }
 
 export async function assertHubFill(control: Locator, token: string) {
+	await assertHubPaint(control, token, 'background-color');
+}
+
+async function assertAddButtonInk(page: Page, button: Locator) {
+	await assertHubPaint(button, '--hx-color-primary-contrast', 'color');
+	const root = page.locator('html');
+	const previous = await root.evaluate((element) => {
+		const theme = element.getAttribute('data-theme');
+		element.setAttribute('data-theme', 'light');
+		return theme;
+	});
+	try {
+		await assertHubPaint(button, '--hx-color-text', 'color');
+	} finally {
+		await root.evaluate((element, theme) => {
+			if (theme === null) element.removeAttribute('data-theme');
+			else element.setAttribute('data-theme', theme);
+		}, previous);
+	}
+}
+
+async function assertHubPaint(
+	control: Locator,
+	token: string,
+	property: 'background-color' | 'color'
+) {
 	await expect(control).toBeVisible();
-	const fill = await control.evaluate((node, colorToken) => {
-		const probe = document.createElement('span');
-		probe.style.backgroundColor = `var(${colorToken})`;
-		node.append(probe);
-		const paint = getComputedStyle(probe).backgroundColor;
-		probe.remove();
-		return paint;
-	}, token);
-	expect(fill).not.toBe('rgba(0, 0, 0, 0)');
-	await expect(control).toHaveCSS('background-color', fill);
+	const paint = await control.evaluate(
+		(node, { token, property }) => {
+			const probe = document.createElement('span');
+			probe.style.setProperty(property, `var(${token})`);
+			node.append(probe);
+			const paint = getComputedStyle(probe).getPropertyValue(property);
+			probe.remove();
+			return paint;
+		},
+		{ token, property }
+	);
+	expect(paint).not.toBe('rgba(0, 0, 0, 0)');
+	await expect(control).toHaveCSS(property, paint);
 }
