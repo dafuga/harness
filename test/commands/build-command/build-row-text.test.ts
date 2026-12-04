@@ -89,6 +89,9 @@ describe('what a person reads at an element with elements drawn in its lines', (
 		expect(reads.get('e2')?.value).toBe('big bad');
 	});
 
+});
+
+describe('what is not put into the line of an element', () => {
 	test('an element drawn under the text is not in its line, unless text follows it', () => {
 		const reads = read([
 			['e1', '-', 'div', 'Title', 0, 0, 200, 40],
