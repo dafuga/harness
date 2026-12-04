@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { basename } from 'node:path';
 import type { BuildRows, PartRows } from './buildPartRows.types';
+import { turnsLeft } from './buildRetry';
 import type { BuildPart } from './buildTask.types';
 import type { TaskRun } from './buildTaskRun.types';
 import { built } from './buildTaskWaves';
@@ -67,10 +68,11 @@ export async function requeueBlamedChildren(
 ): Promise<BuildPart[]> {
 	const page = scope.find((part) => part.kind === 'page' && !built(part));
 	const lastTester = page?.stages.filter((row) => row.stage === 'tester').at(-1);
-	if (!page || lastTester?.result !== 'fail') return [];
+	// A rebuild is a retry: both the child and the page it would be rebuilt for need one left.
+	if (!page || !turnsLeft(page) || lastTester?.result !== 'fail') return [];
 	const fixed = await loadFixedRows(run);
 	const targets = blamedChildren(page, lastTester.detail, scope, fixed).filter(
-		(child) => !requeued.has(child.name)
+		(child) => !requeued.has(child.name) && turnsLeft(child)
 	);
 	for (const child of targets) {
 		requeued.add(child.name);

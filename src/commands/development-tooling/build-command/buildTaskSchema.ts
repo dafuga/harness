@@ -19,6 +19,7 @@ const stage = z.object({
 	minutes: z.number().nonnegative(),
 	queuedMinutes: z.number().nonnegative().optional(),
 	costUsd: z.number().nonnegative(),
+	turns: z.number().int().nonnegative().optional(),
 	cause: z
 		.enum(['code', 'contract', 'budget', 'spawn', 'compat', 'auth', 'infra', 'differs'])
 		.optional(),
@@ -53,6 +54,14 @@ const part = z.object({
 	way: way.optional(),
 	step: ladderStep.optional(),
 	computer: z.string().optional(),
+	handoff: z
+		.object({
+			evidence: z.string().optional(),
+			doctor: z.string().optional(),
+			reason: z.string().optional(),
+			rows: z.number().int().nonnegative().optional()
+		})
+		.optional(),
 	action: z.enum(['keep', 'edit', 'new', 'replace']).optional(),
 	base: z.string().optional(),
 	unit: z.string().optional(),

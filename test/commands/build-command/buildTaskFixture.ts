@@ -153,6 +153,9 @@ export function fakePorts(
 ) {
 	const calls: string[] = [];
 	const notes: string[] = [];
+	/** Each worker run with the judged turns the build allowed it. */
+	const turns: [string, number | undefined][] = [];
+	const handed: string[] = [];
 	const added: Record<string, unknown>[] = [];
 	const landed = new Set<string>();
 	let clock = 0;
@@ -173,8 +176,9 @@ export function fakePorts(
 		add: fakeAdd(fail, calls, added),
 		// A part's file is on the build branch only once its wave has landed.
 		source: async (path: string) => (landed.has(path) ? partSourceFixture(path) : undefined),
-		work: async (worker: string, module: string, files: string[]) => {
+		work: async (worker: string, module: string, files: string[], allowed?: number) => {
 			calls.push(`work ${worker} ${module} ${files.join(',')}`);
+			turns.push([module, allowed]);
 			peak = Math.max(peak, ++flying);
 			for (let left = ticks(started++); left > 0; left--) await turn();
 			flying--;
@@ -199,8 +203,12 @@ export function fakePorts(
 			return `/tested/${plan.name}/sheet-of-${build.parts.length}.png`;
 		},
 		note: async (text: string) => void notes.push(text),
+		handoff: async ({ part }: { part: { component: string } }) => {
+			handed.push(part.component);
+			return { evidence: `/evidence/${part.component}`, doctor: 'doctor1234' };
+		},
 		now: () => (clock += 60_000)
 	};
 	const ports: TaskBuildPorts = effects;
-	return { ports, calls, notes, added, peak: () => peak };
+	return { ports, calls, notes, turns, handed, added, peak: () => peak };
 }
