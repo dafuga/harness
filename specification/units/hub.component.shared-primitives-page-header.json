@@ -28,6 +28,7 @@
 			"examples",
 			"PageHeader.exampleActions",
 			"PageHeader.inviteActions",
+			"PageHeader.reviewActions",
 			"PageHeader.viewerActions"
 		]
 	},
@@ -63,7 +64,7 @@
 			},
 			{
 				"name": "PageHeader.variant",
-				"type": "| 'panel'\n\t\t\t| 'dialog'\n\t\t\t| 'page'\n\t\t\t| 'title'\n\t\t\t| 'toolbar'\n\t\t\t| 'takeover'\n\t\t\t| 'docked'\n\t\t\t| 'notification-settings'",
+				"type": "| 'panel'\n\t\t\t| 'dialog'\n\t\t\t| 'page'\n\t\t\t| 'title'\n\t\t\t| 'toolbar'\n\t\t\t| 'takeover'\n\t\t\t| 'docked'\n\t\t\t| 'notification-settings'\n\t\t\t| 'vault-approval'",
 				"required": false,
 				"default": "panel",
 				"description": "Page, dialog, panel, title-only crop, or a toolbar with leading and trailing controls. Defaults to panel."
@@ -109,6 +110,18 @@
 				"outputs": [
 					{
 						"name": "PageHeader.inviteActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.reviewActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.reviewActions",
 						"type": "markup"
 					}
 				],
