@@ -1,0 +1,10 @@
+{
+	"name": "review-shell-1",
+	"page": "VaultRequestReviewDialog",
+	"target": "packages/hub/src/routes/(accounts-access)/vault/requests/review/+page.svelte",
+	"parts": ["Dialog frame", "Page header", "Close icon button"],
+	"budgetUsd": 1.0,
+	"concurrency": 3,
+	"goal": "Build the approved VaultRequestReviewDialog design with synthetic data",
+	"owner": "tp8tf9"
+}
