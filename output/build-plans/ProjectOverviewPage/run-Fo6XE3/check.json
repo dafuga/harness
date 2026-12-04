@@ -1,0 +1,190 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "ProjectOverviewPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full-page crop shows the sidebar, header, tabs, all 10 project cards and the New project button, with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "858359c91424cc503b4472b38e0d93af421cae56539e2d89da2496399b980c46",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671"
+    },
+    {
+      "name": "Page header",
+      "image": "main-0.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole top bar: the Projects heading on the left and the New project button with plus icon on the right, with no extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status filter tabs",
+      "image": "main-1.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete segmented control with the All and Active tabs and its border, with no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project card grid",
+      "image": "main-2.png",
+      "elementIds": [
+        "e61"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows all 10 project cards in two rows of five, each with avatar, name, status and session or No sessions line, and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "11ec4751285d5b367cf8ec55fc0c7e08c370d85358908df739a23eb05c40c9a7",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Projects heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e53"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete 'Projects' heading text alone, with no clipping or extra elements.",
+      "model": "claude-haiku-5-5",
+      "sha256": "73453f26be660415a15a5d358456ac5b9fd3a6afa9b9f24e3b465edbd18c032a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "New project button",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e54"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole yellow button with its leading plus icon and the 'New project' label, with no clipping and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Segmented filter control",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full segmented control with both 'All' (selected) and 'Active' tabs inside its rounded container, nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows one complete project tile: the H avatar, the Harness name, the Active badge and the '3 sessions' caption, with the card's border intact on all sides.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b7b306512a7196f34128e511113e675151751d96f97fa22c5e20d6d1471b7d1a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project card",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows one complete project card with avatar, name, Active status badge and session count caption, with its full border visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b7b306512a7196f34128e511113e675151751d96f97fa22c5e20d6d1471b7d1a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project grid list",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e62",
+        "e90"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows five intact project cards (Harness, Fluora, BuildFlexity, Elan, Nudge) with their avatars, names, status, and session text, and the edges sit within the 4px margin. Showing five of the ten announced projects is a count mismatch, which is not a crop fault, and the cards hold no neighbouring heading, title, or tab.",
+      "model": "claude-haiku-5-5",
+      "sha256": "eab65f9855f81f61f8ee2a7d80093fccd5404c17f1490c2c96e3e95fba44d9f6",
+      "priorFailures": [
+        "unrelated: Project grid list has the same picture as Card frame: each part must picture its own element."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e66"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole badge: the leading green dot is complete and the 'Active' label is fully visible, with only blank margin around them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 12,
+  "layout": 1,
+  "main": 4,
+  "shared": 7,
+  "behaviors": 7,
+  "chargedAttempts": 13
+}

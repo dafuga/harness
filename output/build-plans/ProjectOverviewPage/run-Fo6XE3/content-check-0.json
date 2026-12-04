@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Project grid list",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Project grid list has the same picture as Card frame: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b7b306512a7196f34128e511113e675151751d96f97fa22c5e20d6d1471b7d1a",
+      "priorFailures": [
+        "unrelated: Project grid list has the same picture as Card frame: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}

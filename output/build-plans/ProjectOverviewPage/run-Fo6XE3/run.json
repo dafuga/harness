@@ -1,0 +1,1127 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "ProjectOverviewPage",
+    "designRevision": "372471b25ab523fbdb4bb1072d7d1577a4162ae3",
+    "approvalItem": "0a0ap0rgf5",
+    "imageFolder": "output/build-plans/ProjectOverviewPage/run-Fo6XE3",
+    "pictures": [
+      {
+        "name": "ProjectOverviewPage",
+        "file": "artboard-0.png",
+        "sha256": "858359c91424cc503b4472b38e0d93af421cae56539e2d89da2496399b980c46",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "main-0.png",
+        "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+        "width": 1220,
+        "height": 76,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Status filter tabs",
+        "file": "main-1.png",
+        "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+        "width": 129,
+        "height": 46,
+        "x": 248,
+        "y": 72
+      },
+      {
+        "name": "Project card grid",
+        "file": "main-2.png",
+        "sha256": "11ec4751285d5b367cf8ec55fc0c7e08c370d85358908df739a23eb05c40c9a7",
+        "width": 1220,
+        "height": 477,
+        "x": 220,
+        "y": 114
+      },
+      {
+        "name": "Projects heading",
+        "file": "shared-0.png",
+        "sha256": "73453f26be660415a15a5d358456ac5b9fd3a6afa9b9f24e3b465edbd18c032a",
+        "width": 92,
+        "height": 34,
+        "x": 248,
+        "y": 19
+      },
+      {
+        "name": "New project button",
+        "file": "shared-1.png",
+        "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+        "width": 146,
+        "height": 46,
+        "x": 1266,
+        "y": 13
+      },
+      {
+        "name": "Segmented filter control",
+        "file": "shared-2.png",
+        "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+        "width": 129,
+        "height": 46,
+        "x": 248,
+        "y": 72
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-3.png",
+        "sha256": "b7b306512a7196f34128e511113e675151751d96f97fa22c5e20d6d1471b7d1a",
+        "width": 227,
+        "height": 227,
+        "x": 248,
+        "y": 130
+      },
+      {
+        "name": "Project card",
+        "file": "shared-4.png",
+        "sha256": "b7b306512a7196f34128e511113e675151751d96f97fa22c5e20d6d1471b7d1a",
+        "width": 227,
+        "height": 227,
+        "x": 248,
+        "y": 130
+      },
+      {
+        "name": "Project grid list",
+        "file": "shared-5.png",
+        "sha256": "eab65f9855f81f61f8ee2a7d80093fccd5404c17f1490c2c96e3e95fba44d9f6",
+        "width": 1164,
+        "height": 227,
+        "x": 248,
+        "y": 130
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-6.png",
+        "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+        "width": 193,
+        "height": 23,
+        "x": 265,
+        "y": 221
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0026766000000000003,
+          "minutes": 1.9482766993,
+          "usage": {
+            "input_tokens": 7501,
+            "output_tokens": 3853,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0014965999999999998,
+          "minutes": 1.79379278055,
+          "usage": {
+            "input_tokens": 4336,
+            "output_tokens": 2126,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0040215,
+          "minutes": 1.8220630520833336,
+          "usage": {
+            "input_tokens": 4635,
+            "output_tokens": 7116,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0016192000000000001,
+          "minutes": 0.8115521222166668,
+          "usage": {
+            "input_tokens": 4327,
+            "output_tokens": 2373,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0017506000000000002,
+          "minutes": 0.5909716388999998,
+          "usage": {
+            "input_tokens": 4366,
+            "output_tokens": 2628,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0003618,
+          "minutes": 0.5068149360999998,
+          "usage": {
+            "input_tokens": 2333,
+            "output_tokens": 257,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007735000000000001,
+          "minutes": 0.6376775257000001,
+          "usage": {
+            "input_tokens": 3065,
+            "output_tokens": 934,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008958000000000001,
+          "minutes": 0.7372004243166661,
+          "usage": {
+            "input_tokens": 4643,
+            "output_tokens": 863,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005283,
+          "minutes": 1.1816983673666672,
+          "usage": {
+            "input_tokens": 3628,
+            "output_tokens": 331,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007012,
+          "minutes": 1.2633126826500016,
+          "usage": {
+            "input_tokens": 3667,
+            "output_tokens": 669,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 3,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.010988,
+          "minutes": 0.5288332166666669,
+          "usage": {
+            "input_tokens": 3669,
+            "output_tokens": 365,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 4,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.012928,
+          "minutes": 0.32195814583333365,
+          "usage": {
+            "input_tokens": 3669,
+            "output_tokens": 559,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011604,
+          "minutes": 0.4520040805500001,
+          "usage": {
+            "input_tokens": 2599,
+            "output_tokens": 1801,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 12.596155672233337,
+      "costUsd": 0.0399015,
+      "artboard": "designs/project-overview-session-tiles/Desktop.html",
+      "artboardBlob": "994a2f3606684e53a917e5a00008247c0860f715"
+    },
+    "main": [
+      {
+        "name": "ProjectOverviewPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Page header",
+        "description": "Top bar of the Projects page showing the 'Projects' title and a 'New project' button with a plus icon on the right. The button opens the create-project flow.",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Status filter tabs",
+        "description": "Segmented tab list with 'All' and 'Active' tabs for filtering projects by status. 'All' is the default tab in the primary design. Reusable control.",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Project card grid",
+        "description": "Grid of 10 project cards in a single contiguous list. Each card shows a single-letter avatar initial, the project name, and a status line: 'Active' with an indicator dot, or 'No sessions'. Cards with sessions also show a session count such as '3 sessions' or '1 session'. Cards are the same component repeated per project.",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Projects heading",
+        "description": "Heading text reading 'Projects' that serves as the page title inside the top bar. It is the only heading element in the approved primary design.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "New project button",
+        "description": "Button labeled 'New project' with a small leading icon. It is the add action for creating a project and is the only button visible in the primary design.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Segmented filter control",
+        "description": "Tab list holding two tab options, 'All' and 'Active', that filter the project cards by status.",
+        "usedBy": [
+          "Status filter tabs"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "The box that wraps the content of a single project tile. It contains a letter avatar, the project name, a status badge, and a session count caption.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Project card",
+        "description": "Project tile built from the card frame. It shows a letter avatar, the project name, a status badge when the project is active, and a session count caption such as '3 sessions', '1 session', or 'No sessions'.",
+        "usedBy": [
+          "Project grid list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Project grid list",
+        "description": "List container that holds one project card per project. The primary design shows ten projects: Harness, Fluora, BuildFlexity, Elan, Nudge, Harbor, Stepwise, Novaylo, Entrywise, and RNG.",
+        "usedBy": [
+          "Project card grid"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small label reading 'Active' with a leading 8 by 8 dot indicator. It marks a project as active.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Projects API client",
+        "description": "Reads the signed-in browser's project list and creates new projects through the existing project calls.",
+        "usedBy": [
+          "Projects overview store",
+          "Create-project dialog controller"
+        ],
+        "repoPath": "packages/hub/src/utils/projects-sessions/browserProjects.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Projects overview store",
+        "description": "Holds the loaded project list with loading and error state, and reloads it when the page needs fresh data.",
+        "usedBy": [
+          "Projects overview page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Page services lookup",
+        "description": "Retrieves the page-scoped project service from Svelte context so the page reads projects through the shared client.",
+        "usedBy": [
+          "Projects overview store"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Session activity source",
+        "description": "Supplies per-project session counts and active state that the project cards summarize.",
+        "usedBy": [
+          "Projects overview store"
+        ],
+        "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Project status filter",
+        "description": "Holds the selected All or Active filter and applies it as a pure filter over the project list.",
+        "usedBy": [
+          "Projects overview page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project card view-model helper",
+        "description": "Derives each card's avatar initial, active flag, and session-count wording from a project and its session counts.",
+        "usedBy": [
+          "Projects overview page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Create-project dialog controller",
+        "description": "Opens and closes the create-project flow from the New project button and hands the result back to the project list.",
+        "usedBy": [
+          "Projects overview page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "ProjectOverviewPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 600
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 600
+        },
+        "artboard": "designs/project-overview-session-tiles/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 600
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "ProjectOverviewPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full-page crop shows the sidebar, header, tabs, all 10 project cards and the New project button, with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "858359c91424cc503b4472b38e0d93af421cae56539e2d89da2496399b980c46",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671"
+      },
+      {
+        "name": "Page header",
+        "image": "main-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole top bar: the Projects heading on the left and the New project button with plus icon on the right, with no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status filter tabs",
+        "image": "main-1.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete segmented control with the All and Active tabs and its border, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project card grid",
+        "image": "main-2.png",
+        "elementIds": [
+          "e61"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows all 10 project cards in two rows of five, each with avatar, name, status and session or No sessions line, and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "11ec4751285d5b367cf8ec55fc0c7e08c370d85358908df739a23eb05c40c9a7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Projects heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e53"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete 'Projects' heading text alone, with no clipping or extra elements.",
+        "model": "claude-haiku-5-5",
+        "sha256": "73453f26be660415a15a5d358456ac5b9fd3a6afa9b9f24e3b465edbd18c032a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "New project button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole yellow button with its leading plus icon and the 'New project' label, with no clipping and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Segmented filter control",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full segmented control with both 'All' (selected) and 'Active' tabs inside its rounded container, nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e62"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete project tile: the H avatar, the Harness name, the Active badge and the '3 sessions' caption, with the card's border intact on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b7b306512a7196f34128e511113e675151751d96f97fa22c5e20d6d1471b7d1a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project card",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e62"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete project card with avatar, name, Active status badge and session count caption, with its full border visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b7b306512a7196f34128e511113e675151751d96f97fa22c5e20d6d1471b7d1a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project grid list",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e62",
+          "e90"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows five intact project cards (Harness, Fluora, BuildFlexity, Elan, Nudge) with their avatars, names, status, and session text, and the edges sit within the 4px margin. Showing five of the ten announced projects is a count mismatch, which is not a crop fault, and the cards hold no neighbouring heading, title, or tab.",
+        "model": "claude-haiku-5-5",
+        "sha256": "eab65f9855f81f61f8ee2a7d80093fccd5404c17f1490c2c96e3e95fba44d9f6",
+        "priorFailures": [
+          "unrelated: Project grid list has the same picture as Card frame: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole badge: the leading green dot is complete and the 'Active' label is fully visible, with only blank margin around them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 12,
+    "layout": 1,
+    "main": 4,
+    "shared": 7,
+    "behaviors": 7,
+    "chargedAttempts": 13
+  },
+  "inputs": {
+    "manifest": "designs/pages/ProjectOverviewPage.json",
+    "artboards": [
+      {
+        "name": "Projects overview: desktop, live session counts",
+        "path": "designs/project-overview-session-tiles/Desktop.html",
+        "blob": "994a2f3606684e53a917e5a00008247c0860f715"
+      },
+      {
+        "name": "Projects: phone, live session counts",
+        "path": "designs/project-overview-session-tiles/Phone.html",
+        "blob": "13d14aa086d35a9d24c83ddc8d37739ddf6ac941"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Projects API client",
+          "description": "Reads the signed-in browser's project list and creates new projects through the existing project calls.",
+          "usedBy": [
+            "Projects overview store",
+            "Create-project dialog controller"
+          ],
+          "repoPath": "packages/hub/src/utils/projects-sessions/browserProjects.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Projects overview store",
+          "description": "Holds the loaded project list with loading and error state, and reloads it when the page needs fresh data.",
+          "usedBy": [
+            "Projects overview page"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Page services lookup",
+          "description": "Retrieves the page-scoped project service from Svelte context so the page reads projects through the shared client.",
+          "usedBy": [
+            "Projects overview store"
+          ],
+          "repoPath": "packages/hub/src/utils/browserContext.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Session activity source",
+          "description": "Supplies per-project session counts and active state that the project cards summarize.",
+          "usedBy": [
+            "Projects overview store"
+          ],
+          "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Project status filter",
+          "description": "Holds the selected All or Active filter and applies it as a pure filter over the project list.",
+          "usedBy": [
+            "Projects overview page"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Project card view-model helper",
+          "description": "Derives each card's avatar initial, active flag, and session-count wording from a project and its session counts.",
+          "usedBy": [
+            "Projects overview page"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Create-project dialog controller",
+          "description": "Opens and closes the create-project flow from the New project button and hands the result back to the project list.",
+          "usedBy": [
+            "Projects overview page"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Page header",
+          "description": "Top bar of the Projects page showing the 'Projects' title and a 'New project' button with a plus icon on the right. The button opens the create-project flow."
+        },
+        {
+          "name": "Status filter tabs",
+          "description": "Segmented tab list with 'All' and 'Active' tabs for filtering projects by status. 'All' is the default tab in the primary design. Reusable control."
+        },
+        {
+          "name": "Project card grid",
+          "description": "Grid of 10 project cards in a single contiguous list. Each card shows a single-letter avatar initial, the project name, and a status line: 'Active' with an indicator dot, or 'No sessions'. Cards with sessions also show a session count such as '3 sessions' or '1 session'. Cards are the same component repeated per project."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Projects heading",
+          "description": "Heading text reading 'Projects' that serves as the page title inside the top bar. It is the only heading element in the approved primary design.",
+          "usedBy": [
+            "Page header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "New project button",
+          "description": "Button labeled 'New project' with a small leading icon. It is the add action for creating a project and is the only button visible in the primary design.",
+          "usedBy": [
+            "Page header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Segmented filter control",
+          "description": "Tab list holding two tab options, 'All' and 'Active', that filter the project cards by status.",
+          "usedBy": [
+            "Status filter tabs"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "The box that wraps the content of a single project tile. It contains a letter avatar, the project name, a status badge, and a session count caption.",
+          "usedBy": [
+            "Project card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Project card",
+          "description": "Project tile built from the card frame. It shows a letter avatar, the project name, a status badge when the project is active, and a session count caption such as '3 sessions', '1 session', or 'No sessions'.",
+          "usedBy": [
+            "Project grid list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Project grid list",
+          "description": "List container that holds one project card per project. The primary design shows ten projects: Harness, Fluora, BuildFlexity, Elan, Nudge, Harbor, Stepwise, Novaylo, Entrywise, and RNG.",
+          "usedBy": [
+            "Project card grid"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small label reading 'Active' with a leading 8 by 8 dot indicator. It marks a project as active.",
+          "usedBy": [
+            "Project card"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "ProjectOverviewPage",
+      "file": "artboard-0.png",
+      "sha256": "858359c91424cc503b4472b38e0d93af421cae56539e2d89da2496399b980c46",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "main-0.png",
+      "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+      "width": 1220,
+      "height": 76,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Status filter tabs",
+      "file": "main-1.png",
+      "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+      "width": 129,
+      "height": 46,
+      "x": 248,
+      "y": 72
+    },
+    {
+      "name": "Project card grid",
+      "file": "main-2.png",
+      "sha256": "11ec4751285d5b367cf8ec55fc0c7e08c370d85358908df739a23eb05c40c9a7",
+      "width": 1220,
+      "height": 477,
+      "x": 220,
+      "y": 114
+    },
+    {
+      "name": "Projects heading",
+      "file": "shared-0.png",
+      "sha256": "73453f26be660415a15a5d358456ac5b9fd3a6afa9b9f24e3b465edbd18c032a",
+      "width": 92,
+      "height": 34,
+      "x": 248,
+      "y": 19
+    },
+    {
+      "name": "New project button",
+      "file": "shared-1.png",
+      "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+      "width": 146,
+      "height": 46,
+      "x": 1266,
+      "y": 13
+    },
+    {
+      "name": "Segmented filter control",
+      "file": "shared-2.png",
+      "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+      "width": 129,
+      "height": 46,
+      "x": 248,
+      "y": 72
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-3.png",
+      "sha256": "b7b306512a7196f34128e511113e675151751d96f97fa22c5e20d6d1471b7d1a",
+      "width": 227,
+      "height": 227,
+      "x": 248,
+      "y": 130
+    },
+    {
+      "name": "Project card",
+      "file": "shared-4.png",
+      "sha256": "b7b306512a7196f34128e511113e675151751d96f97fa22c5e20d6d1471b7d1a",
+      "width": 227,
+      "height": 227,
+      "x": 248,
+      "y": 130
+    },
+    {
+      "name": "Project grid list",
+      "file": "shared-5.png",
+      "sha256": "eab65f9855f81f61f8ee2a7d80093fccd5404c17f1490c2c96e3e95fba44d9f6",
+      "width": 1164,
+      "height": 227,
+      "x": 248,
+      "y": 130
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-6.png",
+      "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+      "width": 193,
+      "height": 23,
+      "x": 265,
+      "y": 221
+    }
+  ]
+}

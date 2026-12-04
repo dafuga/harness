@@ -1,0 +1,95 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hubCache.ts: Provide disposable projection caching in R2 or an in-memory fallback.\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/tracker-overview/overviewClient.ts: Owns the /tracker-overview route page.\n- packages/hub/src/utils/networking-security/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/utils/verification-evidence/authConfig.ts: Validate supplied authentication settings and disable unavailable integrations without fallback credentials.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/HubEvidenceService.ts: Owns the HubEvidenceService service workflow.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts: hub Design Canvases\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntityContract.ts: Prefer the plan contract, otherwise hash the registered unit contract.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\nApproved primary design for ProjectOverviewPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne2|e1|aside||||224x600\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|192x40\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x600\ne52|e51|header||||1224x72\ne53|e52|h1|||Projects|88x24\ne54|e52|button|||New project|136x40\nt37|e54|text|||New project|136x40\ne55|e54|svg||||16x16\ne57|e51|div||||1224x40\ne58|e57|div|tablist|||120x40\ne59|e58|div|tab||All|48x32\ne60|e58|div|tab||Active|64x32\ne61|e51|ul||||1224x472\ne62|e61|li||||216x216\ne63|e62|span|||H|40x40\ne64|e62|div||||184x40\ne65|e64|span|||Harness|184x16\ne66|e64|span|||Active|184x16\nt49|e66|text|||Active|40x16\ne67|e66|i||||8x8\ne68|e62|span|||3 sessions|184x16\nt52|e68|text|||3 sessions|64x16\ne69|e68|i||||8x8\ne70|e61|li||||216x216\ne71|e70|span|||F|40x40\ne72|e70|div||||184x40\ne73|e72|span|||Fluora|184x16\ne74|e72|span|||Active|184x16\nt59|e74|text|||Active|40x16\ne75|e74|i||||8x8\ne76|e70|span|||1 session|184x16\nt62|e76|text|||1 session|56x16\ne77|e76|i||||8x8\ne78|e61|li||||224x216\ne79|e78|span|||B|40x40\ne80|e78|div||||184x40\ne81|e80|span|||BuildFlexity|184x16\ne82|e80|span|||Active|184x16\nt69|e82|text|||Active|40x16\ne83|e82|i||||8x8\ne84|e78|span|||No sessions|184x16\ne85|e61|li||||216x216\ne86|e85|span|||E|40x40\ne87|e85|div||||184x16\ne88|e87|span|||Elan|184x16\ne89|e85|span|||No sessions|184x16\ne90|e61|li||||216x216\ne91|e90|span|||N|40x40\ne92|e90|div||||184x40\ne93|e92|span|||Nudge|184x16\ne94|e92|span|||Active|184x16\nt82|e94|text|||Active|40x16\ne95|e94|i||||8x8\ne96|e90|span|||No sessions|184x16\ne97|e61|li||||216x216\ne98|e97|span|||H|40x40\ne99|e97|div||||184x16\ne100|e99|span|||Harbor|184x16\ne101|e97|span|||No sessions|184x16\ne102|e61|li||||216x216\ne103|e102|span|||S|40x40\ne104|e102|div||||184x16\ne105|e104|span|||Stepwise|184x16\ne106|e102|span|||No sessions|184x16\ne107|e61|li||||224x216\ne108|e107|span|||N|40x40\ne109|e107|div||||184x16\ne110|e109|span|||Novaylo|184x16\ne111|e107|span|||No sessions|184x16\ne112|e61|li||||216x216\ne113|e112|span|||E|40x40\ne114|e112|div||||184x16\ne115|e114|span|||Entrywise|184x16\ne116|e112|span|||No sessions|184x16\ne117|e61|li||||216x216\ne118|e117|span|||R|40x40\ne119|e117|div||||184x16\ne120|e119|span|||RNG|184x16\ne121|e117|span|||No sessions|184x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Projects: phone, live session counts\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|main||||392x760\\ne2|e1|header||||360x48\\ne3|e2|h1|||Projects|104x32\\ne4|e2|button||||144x48\\ne5|e4|svg||||16x16\\ne7|e4|span|||New project|144x48\\ne8|e1|div|tablist|||360x56\\ne9|e8|button|tab||All|176x48\\ne10|e8|button|tab||Active|176x48\\ne11|e1|section||Projects grid||360x608\\ne12|e11|article||||176x176\\ne13|e12|span|||H|32x32\\ne14|e12|div|||Harness|144x24\\ne15|e12|div|||Active|144x16\\nt14|e15|text|||Active|40x16\\ne16|e15|span||||8x8\\ne17|e12|div|||3 sessions|144x16\\nt17|e17|text|||3 sessions|64x16\\ne18|e17|span||||8x8\\ne19|e11|article||||176x176\\ne20|e19|span|||F|32x32\\ne21|e19|div|||Fluora|144x24\\ne22|e19|div|||Active|144x16\\nt23|e22|text|||Active|40x16\\ne23|e22|span||||8x8\\ne24|e19|div|||1 session|144x16\\nt26|e24|text|||1 session|56x16\\ne25|e24|span||||8x8\\ne26|e11|article||||176x176\\ne27|e26|span|||B|32x32\\ne28|e26|div|||BuildFlexity|144x24\\ne29|e26|div|||Active|144x16\\nt32|e29|text|||Active|40x16\\ne30|e29|span||||8x8\\ne31|e26|div|||No sessions|144x16\\ne32|e11|article||||176x176\\ne33|e32|span|||E|32x32\\ne34|e32|div|||Elan|144x24\\ne35|e32|div|||No sessions|144x16\\ne36|e11|article||||176x176\\ne37|e36|span|||N|32x32\\ne38|e36|div|||Nudge|144x24\\ne39|e36|div|||Active|144x16\\nt43|e39|text|||Active|40x16\\ne40|e39|span||||8x8\\ne41|e36|div|||No sessions|144x16\\ne42|e11|article||||176x176\\ne43|e42|span|||H|32x32\\ne44|e42|div|||Harbor|144x24\\ne45|e42|div|||No sessions|144x16\\ne46|e11|article||||176x56\\ne47|e46|span|||S|32x32\\ne48|e46|div|||Stepwise|144x8\\ne50|e11|article||||176x56\\ne51|e50|span|||N|32x32\\ne52|e50|div|||Novaylo|144x8\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0026766000000000003,
+    "minutes": 1.9482766993,
+    "usage": {
+      "input_tokens": 7501,
+      "output_tokens": 3853,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Projects API client",
+        "description": "Reads the signed-in browser's project list and creates new projects through the existing project calls.",
+        "usedBy": [
+          "Projects overview store",
+          "Create-project dialog controller"
+        ],
+        "repoPath": "packages/hub/src/utils/projects-sessions/browserProjects.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Projects overview store",
+        "description": "Holds the loaded project list with loading and error state, and reloads it when the page needs fresh data.",
+        "usedBy": [
+          "Projects overview page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Page services lookup",
+        "description": "Retrieves the page-scoped project service from Svelte context so the page reads projects through the shared client.",
+        "usedBy": [
+          "Projects overview store"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Session activity source",
+        "description": "Supplies per-project session counts and active state that the project cards summarize.",
+        "usedBy": [
+          "Projects overview store"
+        ],
+        "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Project status filter",
+        "description": "Holds the selected All or Active filter and applies it as a pure filter over the project list.",
+        "usedBy": [
+          "Projects overview page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project card view-model helper",
+        "description": "Derives each card's avatar initial, active flag, and session-count wording from a project and its session counts.",
+        "usedBy": [
+          "Projects overview page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Create-project dialog controller",
+        "description": "Opens and closes the create-project flow from the New project button and hands the result back to the project list.",
+        "usedBy": [
+          "Projects overview page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

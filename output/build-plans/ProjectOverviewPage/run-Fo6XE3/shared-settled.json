@@ -1,0 +1,68 @@
+{
+  "components": [
+    {
+      "name": "Projects heading",
+      "description": "Heading text reading 'Projects' that serves as the page title inside the top bar. It is the only heading element in the approved primary design.",
+      "usedBy": [
+        "Page header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "New project button",
+      "description": "Button labeled 'New project' with a small leading icon. It is the add action for creating a project and is the only button visible in the primary design.",
+      "usedBy": [
+        "Page header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Segmented filter control",
+      "description": "Tab list holding two tab options, 'All' and 'Active', that filter the project cards by status.",
+      "usedBy": [
+        "Status filter tabs"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "The box that wraps the content of a single project tile. It contains a letter avatar, the project name, a status badge, and a session count caption.",
+      "usedBy": [
+        "Project card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project card",
+      "description": "Project tile built from the card frame. It shows a letter avatar, the project name, a status badge when the project is active, and a session count caption such as '3 sessions', '1 session', or 'No sessions'.",
+      "usedBy": [
+        "Project grid list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project grid list",
+      "description": "List container that holds one project card per project. The primary design shows ten projects: Harness, Fluora, BuildFlexity, Elan, Nudge, Harbor, Stepwise, Novaylo, Entrywise, and RNG.",
+      "usedBy": [
+        "Project card grid"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small label reading 'Active' with a leading 8 by 8 dot indicator. It marks a project as active.",
+      "usedBy": [
+        "Project card"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,91 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Page header\",\"description\":\"Top bar of the Projects page showing the 'Projects' title and a 'New project' button with a plus icon on the right. The button opens the create-project flow.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Status filter tabs\",\"description\":\"Segmented tab list with 'All' and 'Active' tabs for filtering projects by status. 'All' is the default tab in the primary design. Reusable control.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Project card grid\",\"description\":\"Grid of 10 project cards in a single contiguous list. Each card shows a single-letter avatar initial, the project name, and a status line: 'Active' with an indicator dot, or 'No sessions'. Cards with sessions also show a session count such as '3 sessions' or '1 session'. Cards are the same component repeated per project.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Projects heading\",\"description\":\"Heading text reading 'Projects' that serves as the page title inside the top bar. It is the only heading element in the approved primary design.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"New project button\",\"description\":\"Button labeled 'New project' with a small leading icon. It is the add action for creating a project and is the only button visible in the primary design.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Segmented filter control\",\"description\":\"Tab list holding two tab options, 'All' and 'Active', that filter the project cards by status.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"The box that wraps the content of a single project tile. It contains a letter avatar, the project name, a status badge, and a session count caption.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Project card\",\"description\":\"Project tile built from the card frame. It shows a letter avatar, the project name, a status badge when the project is active, and a session count caption such as '3 sessions', '1 session', or 'No sessions'.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Project grid list\",\"description\":\"List container that holds one project card per project. The primary design shows ten projects: Harness, Fluora, BuildFlexity, Elan, Nudge, Harbor, Stepwise, Novaylo, Entrywise, and RNG.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small label reading 'Active' with a leading 8 by 8 dot indicator. It marks a project as active.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne2|e1|aside||||224x600\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|192x40\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x600\ne52|e51|header||||1224x72\ne53|e52|h1|||Projects|88x24\ne54|e52|button|||New project|136x40\nt37|e54|text|||New project|136x40\ne55|e54|svg||||16x16\ne57|e51|div||||1224x40\ne58|e57|div|tablist|||120x40\ne59|e58|div|tab||All|48x32\ne60|e58|div|tab||Active|64x32\ne61|e51|ul||||1224x472\ne62|e61|li||||216x216\ne63|e62|span|||H|40x40\ne64|e62|div||||184x40\ne65|e64|span|||Harness|184x16\ne66|e64|span|||Active|184x16\nt49|e66|text|||Active|40x16\ne67|e66|i||||8x8\ne68|e62|span|||3 sessions|184x16\nt52|e68|text|||3 sessions|64x16\ne69|e68|i||||8x8\ne70|e61|li||||216x216\ne71|e70|span|||F|40x40\ne72|e70|div||||184x40\ne73|e72|span|||Fluora|184x16\ne74|e72|span|||Active|184x16\nt59|e74|text|||Active|40x16\ne75|e74|i||||8x8\ne76|e70|span|||1 session|184x16\nt62|e76|text|||1 session|56x16\ne77|e76|i||||8x8\ne78|e61|li||||224x216\ne79|e78|span|||B|40x40\ne80|e78|div||||184x40\ne81|e80|span|||BuildFlexity|184x16\ne82|e80|span|||Active|184x16\nt69|e82|text|||Active|40x16\ne83|e82|i||||8x8\ne84|e78|span|||No sessions|184x16\ne85|e61|li||||216x216\ne86|e85|span|||E|40x40\ne87|e85|div||||184x16\ne88|e87|span|||Elan|184x16\ne89|e85|span|||No sessions|184x16\ne90|e61|li||||216x216\ne91|e90|span|||N|40x40\ne92|e90|div||||184x40\ne93|e92|span|||Nudge|184x16\ne94|e92|span|||Active|184x16\nt82|e94|text|||Active|40x16\ne95|e94|i||||8x8\ne96|e90|span|||No sessions|184x16\ne97|e61|li||||216x216\ne98|e97|span|||H|40x40\ne99|e97|div||||184x16\ne100|e99|span|||Harbor|184x16\ne101|e97|span|||No sessions|184x16\ne102|e61|li||||216x216\ne103|e102|span|||S|40x40\ne104|e102|div||||184x16\ne105|e104|span|||Stepwise|184x16\ne106|e102|span|||No sessions|184x16\ne107|e61|li||||224x216\ne108|e107|span|||N|40x40\ne109|e107|div||||184x16\ne110|e109|span|||Novaylo|184x16\ne111|e107|span|||No sessions|184x16\ne112|e61|li||||216x216\ne113|e112|span|||E|40x40\ne114|e112|div||||184x16\ne115|e114|span|||Entrywise|184x16\ne116|e112|span|||No sessions|184x16\ne117|e61|li||||216x216\ne118|e117|span|||R|40x40\ne119|e117|div||||184x16\ne120|e119|span|||RNG|184x16\ne121|e117|span|||No sessions|184x16\nCorrect the measured validation failure: Shared part Project grid list covers 67% of the artboard: show one instance of it.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 2,
+    "try": 2,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0017506000000000002,
+    "minutes": 0.5909716388999998,
+    "usage": {
+      "input_tokens": 4366,
+      "output_tokens": 2628,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Page header",
+        "ids": [
+          "e52"
+        ]
+      },
+      {
+        "name": "Status filter tabs",
+        "ids": [
+          "e58"
+        ]
+      },
+      {
+        "name": "Project card grid",
+        "ids": [
+          "e61"
+        ]
+      },
+      {
+        "name": "Projects heading",
+        "ids": [
+          "e53"
+        ]
+      },
+      {
+        "name": "New project button",
+        "ids": [
+          "e54"
+        ]
+      },
+      {
+        "name": "Segmented filter control",
+        "ids": [
+          "e58"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e62"
+        ]
+      },
+      {
+        "name": "Project card",
+        "ids": [
+          "e62"
+        ]
+      },
+      {
+        "name": "Project grid list",
+        "ids": [
+          "e62"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e66"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,94 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for ProjectOverviewPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne2|e1|aside||||224x600\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|192x40\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x600\ne52|e51|header||||1224x72\ne53|e52|h1|||Projects|88x24\ne54|e52|button|||New project|136x40\nt37|e54|text|||New project|136x40\ne55|e54|svg||||16x16\ne57|e51|div||||1224x40\ne58|e57|div|tablist|||120x40\ne59|e58|div|tab||All|48x32\ne60|e58|div|tab||Active|64x32\ne61|e51|ul||||1224x472\ne62|e61|li||||216x216\ne63|e62|span|||H|40x40\ne64|e62|div||||184x40\ne65|e64|span|||Harness|184x16\ne66|e64|span|||Active|184x16\nt49|e66|text|||Active|40x16\ne67|e66|i||||8x8\ne68|e62|span|||3 sessions|184x16\nt52|e68|text|||3 sessions|64x16\ne69|e68|i||||8x8\ne70|e61|li||||216x216\ne71|e70|span|||F|40x40\ne72|e70|div||||184x40\ne73|e72|span|||Fluora|184x16\ne74|e72|span|||Active|184x16\nt59|e74|text|||Active|40x16\ne75|e74|i||||8x8\ne76|e70|span|||1 session|184x16\nt62|e76|text|||1 session|56x16\ne77|e76|i||||8x8\ne78|e61|li||||224x216\ne79|e78|span|||B|40x40\ne80|e78|div||||184x40\ne81|e80|span|||BuildFlexity|184x16\ne82|e80|span|||Active|184x16\nt69|e82|text|||Active|40x16\ne83|e82|i||||8x8\ne84|e78|span|||No sessions|184x16\ne85|e61|li||||216x216\ne86|e85|span|||E|40x40\ne87|e85|div||||184x16\ne88|e87|span|||Elan|184x16\ne89|e85|span|||No sessions|184x16\ne90|e61|li||||216x216\ne91|e90|span|||N|40x40\ne92|e90|div||||184x40\ne93|e92|span|||Nudge|184x16\ne94|e92|span|||Active|184x16\nt82|e94|text|||Active|40x16\ne95|e94|i||||8x8\ne96|e90|span|||No sessions|184x16\ne97|e61|li||||216x216\ne98|e97|span|||H|40x40\ne99|e97|div||||184x16\ne100|e99|span|||Harbor|184x16\ne101|e97|span|||No sessions|184x16\ne102|e61|li||||216x216\ne103|e102|span|||S|40x40\ne104|e102|div||||184x16\ne105|e104|span|||Stepwise|184x16\ne106|e102|span|||No sessions|184x16\ne107|e61|li||||224x216\ne108|e107|span|||N|40x40\ne109|e107|div||||184x16\ne110|e109|span|||Novaylo|184x16\ne111|e107|span|||No sessions|184x16\ne112|e61|li||||216x216\ne113|e112|span|||E|40x40\ne114|e112|div||||184x16\ne115|e114|span|||Entrywise|184x16\ne116|e112|span|||No sessions|184x16\ne117|e61|li||||216x216\ne118|e117|span|||R|40x40\ne119|e117|div||||184x16\ne120|e119|span|||RNG|184x16\ne121|e117|span|||No sessions|184x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Projects: phone, live session counts\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|main||||392x760\\ne2|e1|header||||360x48\\ne3|e2|h1|||Projects|104x32\\ne4|e2|button||||144x48\\ne5|e4|svg||||16x16\\ne7|e4|span|||New project|144x48\\ne8|e1|div|tablist|||360x56\\ne9|e8|button|tab||All|176x48\\ne10|e8|button|tab||Active|176x48\\ne11|e1|section||Projects grid||360x608\\ne12|e11|article||||176x176\\ne13|e12|span|||H|32x32\\ne14|e12|div|||Harness|144x24\\ne15|e12|div|||Active|144x16\\nt14|e15|text|||Active|40x16\\ne16|e15|span||||8x8\\ne17|e12|div|||3 sessions|144x16\\nt17|e17|text|||3 sessions|64x16\\ne18|e17|span||||8x8\\ne19|e11|article||||176x176\\ne20|e19|span|||F|32x32\\ne21|e19|div|||Fluora|144x24\\ne22|e19|div|||Active|144x16\\nt23|e22|text|||Active|40x16\\ne23|e22|span||||8x8\\ne24|e19|div|||1 session|144x16\\nt26|e24|text|||1 session|56x16\\ne25|e24|span||||8x8\\ne26|e11|article||||176x176\\ne27|e26|span|||B|32x32\\ne28|e26|div|||BuildFlexity|144x24\\ne29|e26|div|||Active|144x16\\nt32|e29|text|||Active|40x16\\ne30|e29|span||||8x8\\ne31|e26|div|||No sessions|144x16\\ne32|e11|article||||176x176\\ne33|e32|span|||E|32x32\\ne34|e32|div|||Elan|144x24\\ne35|e32|div|||No sessions|144x16\\ne36|e11|article||||176x176\\ne37|e36|span|||N|32x32\\ne38|e36|div|||Nudge|144x24\\ne39|e36|div|||Active|144x16\\nt43|e39|text|||Active|40x16\\ne40|e39|span||||8x8\\ne41|e36|div|||No sessions|144x16\\ne42|e11|article||||176x176\\ne43|e42|span|||H|32x32\\ne44|e42|div|||Harbor|144x24\\ne45|e42|div|||No sessions|144x16\\ne46|e11|article||||176x56\\ne47|e46|span|||S|32x32\\ne48|e46|div|||Stepwise|144x8\\ne50|e11|article||||176x56\\ne51|e50|span|||N|32x32\\ne52|e50|div|||Novaylo|144x8\"}]\nPage sections [\"ProjectOverviewPage\",\"Sidebar\",\"Page header\",\"Status filter tabs\",\"Project card grid\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0040215,
+    "minutes": 1.8220630520833336,
+    "usage": {
+      "input_tokens": 4635,
+      "output_tokens": 7116,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Projects heading",
+        "description": "Heading text reading 'Projects' that serves as the page title inside the top bar. It is the only heading element in the approved primary design.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "New project button",
+        "description": "Button labeled 'New project' with a small leading icon. It is the add action for creating a project and is the only button visible in the primary design.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Segmented filter control",
+        "description": "Tab list holding two tab options, 'All' and 'Active', that filter the project cards by status.",
+        "usedBy": [
+          "Status filter tabs"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Card frame",
+        "description": "The box that wraps the content of a single project tile. It contains a letter avatar, the project name, a status badge, and a session count caption.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Project card",
+        "description": "Project tile built from the card frame. It shows a letter avatar, the project name, a status badge when the project is active, and a session count caption such as '3 sessions', '1 session', or 'No sessions'.",
+        "usedBy": [
+          "Project grid list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Project grid list",
+        "description": "List container that holds one project card per project. The primary design shows ten projects: Harness, Fluora, BuildFlexity, Elan, Nudge, Harbor, Stepwise, Novaylo, Entrywise, and RNG.",
+        "usedBy": [
+          "Project card grid"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status badge",
+        "description": "Small label reading 'Active' with a leading 8 by 8 dot indicator. It marks a project as active.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}
