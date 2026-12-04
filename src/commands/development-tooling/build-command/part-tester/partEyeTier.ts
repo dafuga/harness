@@ -5,6 +5,7 @@ import { eyeReviewKey, keepEyeAnswer, keptEyeAnswer } from './partEyeCache';
 import { isVisualRow, offPictureRows } from './partEyeKinds';
 import { eyeNotRunNote, toleratedNote } from './partEyeLines';
 import { readEyeAnswer } from './partEyePrompt';
+import { coverSlot } from './partEyeSlot';
 import type {
 	EyeAnswer,
 	EyeBy,
@@ -26,11 +27,14 @@ async function pictureBytes(path: string | undefined, what: string): Promise<Buf
 	throw new Error(`no picture pair: the ${what} ${why}`);
 }
 
-/** The design crop and the built picture of a tier-1 fail: the report's own, or a bundle's. */
+/**
+ * The design crop and the built picture of a tier-1 fail, as a reviewer is shown them: the
+ * report's own, or a bundle's, and a layout's slot covered alike in both.
+ */
 async function picturePair(report: PartReport, given: EyePorts['pictures']): Promise<EyePair> {
 	const design = await pictureBytes(given?.design ?? report.picture?.crop, 'design crop');
 	const built = await pictureBytes(given?.built ?? report.picture?.built, 'built picture');
-	return { design, built, rows: report.failures };
+	return coverSlot(report, { design, built, rows: report.failures });
 }
 
 /** The answer on a pair: the one kept for exactly this pair, rows and model, else a paid one. */
@@ -40,7 +44,8 @@ async function answered(
 	cache?: string
 ): Promise<{ answer: EyeAnswer; by: EyeBy }> {
 	const { model, effort, mock, rows } = reviewer;
-	const who = { model, effort, ...(mock ? { mock } : {}), ...(rows ? { rows } : {}) };
+	const told = { ...(rows ? { rows } : {}), ...(pair.slot ? { slot: pair.slot } : {}) };
+	const who = { model, effort, ...(mock ? { mock } : {}), ...told };
 	const key = eyeReviewKey(pair, reviewer);
 	// Only a reviewer that was shown the rows may number them.
 	const shown = rows ? pair.rows.length : undefined;
@@ -80,9 +85,10 @@ export function settleEyeReview(report: PartReport, answer: EyeAnswer, by: EyeBy
  * (render, compose, scaffold, swap, slot, a look nobody read, a row measured at another screen
  * size than the pictures): it fails as before. Any other tier-1 fail is shown to the
  * reviewer: the design crop beside the built picture, blind, without the failed rows unless
- * the reviewer is one that reads them. Only what it holds real still fails. It fails closed:
- * without a picture pair, a reviewer or a sound answer the tier-1 fail stands, and a note
- * says the review did not run.
+ * the reviewer is one that reads them. A layout's slot is covered in both pictures first: what
+ * it holds is a stand-in, not the part. Only what the reviewer holds real still fails. It fails
+ * closed: without a picture pair, a slot that can be covered, a reviewer or a sound answer the
+ * tier-1 fail stands, and a note says the review did not run.
  */
 export async function eyeTier(report: PartReport, ports: EyePorts): Promise<EyeOutcome> {
 	if (!report.failures.length) return 'pass';
