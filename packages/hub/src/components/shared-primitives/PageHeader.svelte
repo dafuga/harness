@@ -17,7 +17,8 @@
 		| 'notification-settings'
 		| 'vault-approval'
 		| 'heading'
-		| 'agents-dialog';
+		| 'agents-dialog'
+		| 'plans-page';
 
 	export const example = {
 		title: 'Scheduled tasks',
@@ -64,6 +65,13 @@
 			subtitle: '3 working · 6 agents on 3 computers',
 			variant: 'agents-dialog',
 			closeLabel: 'Close'
+		},
+		HubPlansPage: {
+			title: 'Plans',
+			subtitle: '4 open · 1 done',
+			variant: 'plans-page',
+			primaryLabel: 'New plan',
+			closeLabel: 'Close'
 		}
 	} satisfies Record<
 		string,
@@ -72,6 +80,7 @@
 			subtitle?: string;
 			variant?: PageHeaderVariant;
 			actions?: Snippet;
+			primaryLabel?: string;
 			closeLabel?: string;
 		}
 	>;
@@ -86,7 +95,8 @@
 		actions,
 		leading,
 		variant = 'panel',
-		closeLabel
+		closeLabel,
+		primaryLabel
 	}: {
 		title: string;
 		subtitle?: string;
@@ -94,6 +104,7 @@
 		leading?: Snippet;
 		variant?: PageHeaderVariant;
 		closeLabel?: string;
+		primaryLabel?: string;
 	} = $props();
 </script>
 
@@ -170,6 +181,34 @@
 		{#if actions}
 			<hx-div class="page-header-actions">
 				{@render actions()}
+			</hx-div>
+		{:else if variant === 'plans-page'}
+			<hx-div class="page-header-actions">
+				{#if primaryLabel}
+					<button type="button" class="plans-new">
+						<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"
+							><path
+								d="M8 3v10M3 8h10"
+								stroke="currentColor"
+								stroke-width="1.8"
+								fill="none"
+								stroke-linecap="round"
+							/></svg
+						>
+						{primaryLabel}
+					</button>
+				{/if}
+				<button type="button" class="plans-close" aria-label={closeLabel}>
+					<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"
+						><path
+							d="M4 4l8 8M12 4l-8 8"
+							stroke="currentColor"
+							stroke-width="1.8"
+							fill="none"
+							stroke-linecap="round"
+						/></svg
+					>
+				</button>
 			</hx-div>
 		{:else if variant === 'agents-dialog'}
 			<hx-div class="page-header-actions">
@@ -383,6 +422,85 @@
 		white-space: nowrap;
 		color: var(--hx-color-text-muted);
 	}
+	.page-header[data-variant='plans-page'] {
+		align-items: center;
+		padding: var(--hx-space-18) var(--hx-space-24);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text);
+	}
+	.page-header[data-variant='plans-page'] .page-header-actions {
+		gap: var(--hx-space-10);
+	}
+	.page-header[data-variant='plans-page'] .page-header-title {
+		font-size: var(--hx-type-size-xl);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: var(--hx-style-leading-tight);
+		letter-spacing: var(--hx-style-tracking-normal);
+		white-space: nowrap;
+	}
+	.page-header[data-variant='plans-page'] .page-header-subtitle {
+		margin: var(--hx-space-2) 0 0;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-regular);
+		line-height: var(--hx-style-leading-snug);
+		letter-spacing: var(--hx-style-tracking-normal);
+		white-space: nowrap;
+		color: var(--hx-color-text-muted);
+	}
+	.plans-new {
+		box-sizing: content-box;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: var(--hx-space-6);
+		height: var(--hx-space-32);
+		min-width: 0;
+		min-height: 0;
+		margin: 0;
+		padding: 0 var(--hx-space-14);
+		border: var(--hx-border-thin) solid var(--hx-color-primary-line-strong);
+		border-radius: var(--hx-radius-small);
+		background: var(--hx-color-primary-fill);
+		color: var(--hx-color-text);
+		font-family: inherit;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-semibold);
+		line-height: normal;
+		letter-spacing: var(--hx-style-tracking-normal);
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.plans-new svg {
+		display: block;
+		flex: none;
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
+		color: var(--hx-color-text);
+	}
+	.plans-close {
+		box-sizing: content-box;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: var(--hx-space-32);
+		height: var(--hx-space-32);
+		min-width: 0;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		background: var(--hx-color-background);
+		border: var(--hx-border-thin) solid var(--hx-color-info-line);
+		border-radius: var(--hx-radius-small);
+		cursor: pointer;
+	}
+	.plans-close svg {
+		display: block;
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
+		color: var(--hx-color-chip-grey-text);
+	}
 	.agents-close {
 		box-sizing: border-box;
 		display: inline-flex;
@@ -494,6 +612,14 @@
 			width: var(--hx-space-44);
 			height: var(--hx-space-44);
 			border-radius: var(--hx-radius-large);
+		}
+		.page-header[data-variant='plans-page'] {
+			gap: var(--hx-space-12);
+			padding: var(--hx-space-12) var(--hx-space-16);
+			border-bottom: 0;
+		}
+		.page-header[data-variant='plans-page'] .page-header-actions {
+			gap: var(--hx-space-6);
 		}
 		.page-header[data-variant='panel'] {
 			align-items: center;
