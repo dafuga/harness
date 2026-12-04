@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "ProjectOverviewPage",
+  "decision": "approved",
+  "approvalItem": "34dvdks3sh",
+  "revision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+  "artboards": [
+    {
+      "name": "Projects: desktop",
+      "path": "designs/project-overview-page/Desktop.html",
+      "blob": "9515d941efee1b4ad568fd0c33e426d5926b7887"
+    },
+    {
+      "name": "Projects overview: phone",
+      "path": "designs/project-overview-page/Phone.html",
+      "blob": "6272c7f69caf814696742ecfa73ee9a7c655c891"
+    }
+  ],
+  "library": []
+}
