@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-card-frame",
+	"uid": "u_ojypl7vd5g",
 	"kind": "component",
 	"title": "CardFrame",
-	"responsibility": "Owns the CardFrame Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Wraps caller content in the shared card, phone or row surface.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,29 +16,33 @@
 		"symbols": ["CardFrame", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "CardFrame.appearance",
 				"type": "'card' | 'phone' | 'row'",
 				"required": false,
-				"default": "card"
+				"default": "card",
+				"description": "Selects the standard card, phone surface, or row appearance."
 			},
 			{
 				"name": "CardFrame.children",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Content supplied by the caller and rendered inside the frame."
 			}
 		],
 		"outputs": [
 			{
 				"name": "CardFrame",
-				"type": "markup"
+				"type": "markup",
+				"description": "A themed frame containing the caller’s content in the selected appearance."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Uses the standard card appearance."
 			}
 		],
 		"errors": [],

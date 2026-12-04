@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_ojypl7vd5g -->
 <script module lang="ts">
 	export const example = {
 		appearance: 'card' as const
