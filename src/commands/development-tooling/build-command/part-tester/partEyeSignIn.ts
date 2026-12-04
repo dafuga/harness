@@ -1,11 +1,20 @@
 // @harness-uid u_kw7hf3onif
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { userInfo } from 'node:os';
 
 type Environment = Record<string, string | undefined>;
 
-/** The account this process runs as, as the operating system names it; none when it names none. */
+/**
+ * The account this process runs as, asked of the operating system itself: `id` names the user
+ * of this process from the system's own records. `os.userInfo()` is asked only outside Bun:
+ * Bun answers it from USER and calls a user it is not told "unknown", which is a guess. None
+ * when the system names none.
+ */
 function accountName(): string | undefined {
+	const options = { encoding: 'utf8' as const, timeout: 5000, env: { PATH: '/usr/bin:/bin' } };
+	const asked = spawnSync('id', ['-un'], options);
+	const name = asked.status === 0 ? asked.stdout.trim() : '';
+	if (name || process.versions.bun) return name || undefined;
 	try {
 		return userInfo().username || undefined;
 	} catch {
