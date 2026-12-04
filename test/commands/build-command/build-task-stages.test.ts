@@ -191,12 +191,73 @@ describe('bottom-up task build part limit', () => {
 	});
 });
 
+/** ListRow as the worker leaves it after its first turn and its one retry both fail the check. */
+const spentListRow = (module: string) =>
+	module === 'hub.ListRow'
+		? {
+				status: 'failed',
+				error: 'Declared task check failed after 2 rounds.',
+				checkPassed: false,
+				turns: 2
+			}
+		: { checkPassed: true, turns: 1 };
+const turnsOf = (fake: ReturnType<typeof fakePorts>, module: string) =>
+	fake.turns.filter(([name]) => name === module).map(([, allowed]) => allowed);
+
+describe('one Haiku retry per part', () => {
+	test('a part gets two judged turns at most, and continue never gives it more', async () => {
+		const receipt = receiptFixture();
+		const first = fakePorts(spentListRow);
+		await run(receipt, first);
+		expect(turnsOf(first, 'hub.ListRow')).toEqual([2]);
+		const again = fakePorts();
+		const { result } = await run(receipt, again);
+		expect(works(again.calls)).not.toContain('hub.ListRow');
+		expect(result.status).toBe('build-blocked');
+		expect(again.notes.join('\n')).toContain('ListRow | none | retry spent');
+	});
+
+	test('a part judged once is retried with the one turn it has left', async () => {
+		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill', turns: 1 }));
+		await run(receiptFixture(), fake);
+		expect(turnsOf(fake, 'hub.Pill')).toEqual([2, 1]);
+	});
+
+	test('a part that stays failed is marked and handed to the failure doctor once', async () => {
+		const receipt = receiptFixture();
+		const first = fakePorts(spentListRow);
+		const { result } = await run(receipt, first);
+		expect(first.handed).toEqual(['ListRow']);
+		const failed = result.taskBuild!.parts.find((part) => part.component === 'ListRow')!;
+		expect(failed.handoff).toMatchObject({ evidence: '/evidence/ListRow', doctor: 'doctor1234' });
+		const again = fakePorts();
+		await run(receipt, again);
+		expect(again.handed).toEqual([]);
+	});
+
+	test('a lost network or a refused budget is not handed over as the part failing', async () => {
+		const receipt = receiptFixture();
+		receipt.budgetUsd = 1;
+		const fake = fakePorts();
+		await run(receipt, fake);
+		expect(fake.handed).toEqual([]);
+		const offline = fakePorts((module) =>
+			module === 'hub.Pill'
+				? { status: 'failed', error: 'fetch failed', checkPassed: false, turns: 0 }
+				: {}
+		);
+		await run(receiptFixture(), offline);
+		expect(offline.handed).toEqual([]);
+	});
+});
+
 describe('task build continue', () => {
 	test('continue retries the blocked part and keeps the parts that passed', async () => {
 		const receipt = receiptFixture();
+		const stopped = { status: 'failed', error: 'stopped at the 17 min part limit' };
 		await run(
 			receipt,
-			fakePorts((module) => ({ checkPassed: module !== 'hub.ListRow' }))
+			fakePorts((module) => (module === 'hub.ListRow' ? { ...stopped, checkPassed: false } : {}))
 		);
 		const again = fakePorts();
 		const { result } = await run(receipt, again);

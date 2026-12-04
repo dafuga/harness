@@ -9,7 +9,10 @@ import { taskEvents } from '../../src/services/agents-providers/module-task-anal
 import { taskRunRecords } from '../../src/services/agents-providers/module-task-analytics-service/taskRunRecords';
 import { observedTaskOperation } from './taskProfiles';
 
-export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted') {
+/** The judged turns a worker is given in each case; unset keeps the loop's own four. */
+const turnLimits = { repaired: undefined, exhausted: undefined, capped: 2 };
+
+export async function assertDeclaredTaskCheck(outcome: keyof typeof turnLimits) {
 	const f = await moduleTaskFixture();
 	try {
 		const service = new ModuleTaskService(f.root);
@@ -28,16 +31,14 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted')
 			status: 'blocked'
 		});
 		expect(calls).toHaveLength(0);
-		const worker = new ModuleTaskWorkerService(f.root, runner, undefined, {
-			allowTaskChecks: true
-		});
+		const worker = checkedWorker(f.root, runner, outcome);
 		const result = await observedTaskOperation(
 			'service.agents-providers-module-task-worker',
 			'declared-check-with-synthetic-provider',
 			() => worker.once('owner')
 		);
 		const shown = (await service.show('orders-validation')).task;
-		const repaired = outcome === 'repaired';
+		const [repaired, failedTurns] = [outcome === 'repaired', turnLimits[outcome] ?? 4];
 		expect(result.status).toBe(repaired ? 'review' : 'failed');
 		expect(shown.result?.checkRounds).toMatchObject(
 			repaired
@@ -45,9 +46,9 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted')
 						{ status: 'failed', exitCode: 1 },
 						{ status: 'passed', exitCode: 0 }
 					]
-				: Array.from({ length: 4 }, () => ({ status: 'failed', exitCode: 1 }))
+				: Array.from({ length: failedTurns }, () => ({ status: 'failed', exitCode: 1 }))
 		);
-		expect(shown.result?.executions).toHaveLength(repaired ? 2 : 4);
+		expect(shown.result?.executions).toHaveLength(repaired ? 2 : failedTurns);
 		const events = taskEvents([shown], f.root);
 		expect(taskRunRecords(events, events)).toMatchObject([
 			{ attempt: 1, escalations: 0, outcome: repaired ? 'pending_review' : 'failed' }
@@ -63,6 +64,15 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted')
 	} finally {
 		await f.dispose();
 	}
+}
+
+function checkedWorker(
+	root: string,
+	runner: ModuleTaskRunnerAdapter,
+	outcome: keyof typeof turnLimits
+) {
+	const options = { allowTaskChecks: true, checkRounds: turnLimits[outcome] };
+	return new ModuleTaskWorkerService(root, runner, undefined, options);
 }
 
 function checkedTaskRunner(repair: boolean) {
