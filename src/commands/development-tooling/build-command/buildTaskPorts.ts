@@ -8,8 +8,12 @@ import { ModuleTaskService } from '../../../services/agents-providers/ModuleTask
 import { ModuleTaskWorkerService } from '../../../services/agents-providers/ModuleTaskWorkerService';
 import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
 import { changeVerdict } from './buildChangeLookup';
+import { handOffPart } from './buildFailureHandoff';
+import type { HandoffInput } from './buildFailureHandoff.types';
 import { judgeExistingFile } from './buildExistingJudge';
 import { fixBuildJudge, judgeVerdict } from './buildJudge';
+import { judgedTurns } from './buildRetry';
+import type { Worked } from './buildRetry.types';
 import { buildSheetRequest, writeBuildSheet } from './buildSheet';
 import { atomsLookup, listReuse, seedTarget } from './buildTargetSeed';
 import { commitPaths, indexBuiltUnits, landBuiltParts } from './landBuiltParts';
@@ -52,29 +56,42 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		feature: async (input) => void (await service.feature(input)),
 		add: async (input) => void (await service.add(input)),
 		retry: async (task) => void (await service.retry(task)),
-		work: async (worker, module, files) => {
-			const runner = mockTaskRunner(files);
-			const workers = runner
-				? new ModuleTaskWorkerService(root, runner, tracker, { allowTaskChecks: true })
-				: new ModuleTaskWorkerService(root, undefined, tracker, { allowTaskChecks: true });
+		handoff: async (input) => handOff(root, service, input),
+		work: async (worker, module, files, checkRounds) => {
+			const options = { allowTaskChecks: true, checkRounds };
+			const workers = new ModuleTaskWorkerService(root, mockTaskRunner(files), tracker, options);
 			const limit = partLimit();
 			const outcome = await workers.once(worker, [module], limit.signal).finally(limit.clear);
-			if (!('task' in outcome))
-				return { status: outcome.status, costUsd: 0, checkPassed: false, error: problems(outcome) };
-			const result = outcome.result;
-			const executions = result.executions ?? [];
-			return {
-				status: outcome.status,
-				// A turn the limit stopped fails with the limit, in place of the CLI's interruption.
-				error: limit.signal.aborted && result.error ? limit.reason : result.error,
-				checkpoint: result.checkpointCommit,
-				model: result.reportedModel ?? result.model,
-				costUsd: executions.reduce((sum, row) => sum + (row.apiCost?.usd ?? 0), 0),
-				checkPassed: result.checkRounds?.at(-1)?.status === 'passed'
-			};
+			return workerOutcome(outcome, limit);
 		},
 		now: () => performance.now()
 	};
+}
+
+function workerOutcome(outcome: Worked, limit: ReturnType<typeof partLimit>) {
+	// A worker that claimed nothing ran no coder turn.
+	if (!('task' in outcome)) {
+		const none = { costUsd: 0, checkPassed: false, turns: 0 };
+		return { ...none, status: outcome.status, error: problems(outcome) };
+	}
+	const result = outcome.result;
+	const executions = result.executions ?? [];
+	return {
+		status: outcome.status,
+		// A turn the limit stopped fails with the limit, in place of the CLI's interruption.
+		error: limit.signal.aborted && result.error ? limit.reason : result.error,
+		checkpoint: result.checkpointCommit,
+		model: result.reportedModel ?? result.model,
+		costUsd: executions.reduce((sum, row) => sum + (row.apiCost?.usd ?? 0), 0),
+		checkPassed: result.checkRounds?.at(-1)?.status === 'passed',
+		turns: judgedTurns(result.checkRounds?.length ?? 0, executions.length)
+	};
+}
+
+async function handOff(root: string, service: ModuleTaskService, input: HandoffInput) {
+	const shown = await service.show(input.part.task).catch(() => undefined);
+	const effects = { env: process.env, call: trackerBuildCall };
+	return handOffPart({ ...input, root, task: shown?.task }, effects);
 }
 
 function problems(outcome: { problems?: unknown }) {
