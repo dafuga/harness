@@ -14,7 +14,7 @@
 	type="button"
 	{onclick}
 	data-harness-component="open-plan-button"
-	><hx-svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+	><hx-svg class="open-plan-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
 		<hx-svg-path
 			d="M6 4h6v6M12 4L4 12"
 			stroke="currentColor"
@@ -32,7 +32,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: var(--hx-space-4);
+		gap: var(--hx-space-6);
 		width: 124px;
 		height: var(--hx-space-32);
 		min-width: 0;
@@ -43,16 +43,16 @@
 		border: 1px solid var(--hx-color-info-line);
 		border-radius: var(--hx-radius-small);
 		color: var(--hx-color-text);
-		font-size: 12px;
+		font-size: var(--hx-type-size-xs);
 		font-family: inherit;
 		font-weight: var(--hx-style-weight-semibold);
-		line-height: 1;
 		white-space: nowrap;
 		cursor: pointer;
 	}
-	.open-plan-button :global(svg) {
-		width: var(--hx-space-16);
-		height: var(--hx-space-16);
+	.open-plan-icon {
 		flex: none;
+		display: block;
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
 	}
 </style>
