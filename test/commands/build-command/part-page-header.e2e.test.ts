@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
@@ -22,6 +23,27 @@ const cases = [
 	{ pageName: 'HubSettingsHomePage', selectors: ['header.topbar', 'header.topbar'] },
 	{ pageName: 'HubScheduledDialog', selectors: ['header.head', 'header.head'] }
 ];
+
+async function headerRows(header: Locator) {
+	return (await header.evaluate((header) => {
+		const elements = header.matches('.title')
+			? [header]
+			: [...header.querySelectorAll('h1,h2,p,button')];
+		return elements.map((element) => {
+			const { x, y, width, height } = element.getBoundingClientRect();
+			const button = element.tagName === 'BUTTON';
+			const value = element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
+			return {
+				id:
+					'e' + (Array.from(element.ownerDocument.body.querySelectorAll('*')).indexOf(element) + 1),
+				kind: button ? 'control' : 'text',
+				...(button ? { role: 'button' } : {}),
+				value,
+				box: { x, y, width, height }
+			};
+		});
+	})) as ContractRow[];
+}
 
 async function approvedCrop(pageName: string, selector: string, phone: boolean, crop: string) {
 	const repo = process.cwd();
@@ -54,25 +76,7 @@ async function approvedCrop(pageName: string, selector: string, phone: boolean, 
 			expect(layouts.find(({ layoutRole }) => layoutRole === 'page-header')?.elementId).toBe(id);
 		}
 		const { looks, tokens } = await pageLooks(page);
-		const rows = (await header.evaluate((header) => {
-			const elements = header.matches('.title')
-				? [header]
-				: [...header.querySelectorAll('h1,h2,p,button')];
-			return elements.map((element) => {
-				const { x, y, width, height } = element.getBoundingClientRect();
-				const button = element.tagName === 'BUTTON';
-				const value = element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
-				return {
-					id:
-						'e' +
-						(Array.from(element.ownerDocument.body.querySelectorAll('*')).indexOf(element) + 1),
-					kind: button ? 'control' : 'text',
-					...(button ? { role: 'button' } : {}),
-					value,
-					box: { x, y, width, height }
-				};
-			});
-		})) as ContractRow[];
+		const rows = await headerRows(header);
 		expect(failures).toEqual([]);
 		const style = { id, ...(looks.get(id)?.style ?? {}) };
 		const styled = rows.map((row) => ({ ...row, look: looks.get(row.id) }));

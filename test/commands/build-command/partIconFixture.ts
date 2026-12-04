@@ -5,14 +5,13 @@
  * a phone tab bar without icons or badges. The token values are the Hub's light theme, the one
  * the tester renders a built part in: a design drawn on other values is another look.
  */
-const tokens = `:root { --hx-color-primary: #755200; --hx-color-info: #1b5a99; --hx-color-error: #ad1f28;
---hx-color-surface: #ffffff; --hx-color-border-strong: #a9b1bb;
---hx-color-primary-tint: color-mix(in srgb, var(--hx-color-primary) 22%, transparent);
---hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent); }
+const tokens = `:root { --hx-color-primary: #755200; --hx-color-info: #1b5a99; --hx-color-error: #ad434b;
+--hx-color-surface: #f2f5fa; --hx-color-border-strong: #b2b8bf;
+--hx-color-primary-tint: #f3c33b57; --hx-color-info-soft: #73b7ff29; }
 body { margin: 0; font: 13px/18px sans-serif; background: #f2efe3; color: #0d1a26; }
-svg { width: 16px; height: 16px; fill: none; stroke: #33414f; stroke-width: 1.5; }
+svg { width: 16px; height: 16px; fill: none; stroke: #3b4650; stroke-width: 1.5; }
 .chip { display: inline-flex; gap: 6px; align-items: center; height: 30px; padding: 0 12px;
-box-sizing: border-box; width: 160px; color: #33414f;
+box-sizing: border-box; width: 160px; color: #3b4650;
 border: 1px solid #a9b1bb; border-radius: 15px; background: var(--hx-color-primary-tint); }
 .row { display: flex; gap: 12px; align-items: center; width: 360px; padding: 12px; }
 .rt { flex: 1; }

@@ -12,6 +12,7 @@ import { pageShares, phoneOwners, sectionShare } from './designPhoneShares';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { readPageDesign } from './pageDesignManifest';
 import type { DesignSeen, DesignSight } from './part-tester/designSight.types';
+import { screenFacts } from './part-tester/partPhoneGround';
 import { partSightGlobal, partSightScript } from './part-tester/partSightScript';
 
 const declared = /<meta[^>]+name=["']artboard-size["'][^>]+content=["'](\d{2,4})x(\d{2,4})["']/i;
@@ -42,18 +43,20 @@ export async function readPhoneDesign(root: string, name: string): Promise<Phone
 			const view = phoneSize(html);
 			if (!view) continue;
 			const script = await partSightScript();
-			const sight = await inspectPlanBoard(root, html, async (page) => {
+			const read = await inspectPlanBoard(root, html, async (page) => {
 				await page.setViewportSize(view);
+				const ground = screenFacts(await page.screenshot());
 				await page.evaluate(script);
-				return page.evaluate(
+				const sight = await page.evaluate(
 					(global) =>
 						(globalThis as unknown as Record<string, { designSight(): DesignSight }>)[
 							global
 						].designSight(),
 					partSightGlobal
 				);
+				return { sight, ground };
 			});
-			return { ...view, sight };
+			return { ...view, ...read };
 		}
 		return { reason: 'the approved design has no phone artboard' };
 	} catch (error) {
@@ -107,7 +110,9 @@ export function phoneFacts(part: PartRows, phone: Exclude<PhoneDesign, { reason:
 		points ? [{ id: `pi${index + 1}`, box: boxOf(edges), points, mark, by }] : []
 	);
 	const drawn = icons.length ? { icons } : {};
-	const facts: PhoneFacts = { width: phone.width, height: phone.height, rows, absent, ...drawn };
+	const painted = phone.ground ? { ground: phone.ground } : {};
+	const { width, height } = phone;
+	const facts: PhoneFacts = { width, height, rows, absent, ...drawn, ...painted };
 	return facts;
 }
 

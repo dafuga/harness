@@ -1,0 +1,124 @@
+{
+	"schemaVersion": 1,
+	"revision": "b12e736ff771f3bce22cf01118eb324ce0a178fa",
+	"bugClass": {
+		"id": "background-visual-check-omission",
+		"title": "Visual checks omit the page background",
+		"cause": "The phone-viewport visual checker evaluates element rows but does not inspect the painted page or viewport background, so incorrect background colors can pass.",
+		"criteria": "Classify another site when its visual evaluation samples or compares foreground elements, rows, or components without checking the rendered page or viewport background color. Admit either a checker that never captures background pixels or one whose comparison masks/excludes the background area.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "getComputedStyle(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "backgroundColor",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "background-color",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "background-image",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "toHaveScreenshot(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "toMatchImageSnapshot(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "page.screenshot(",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getComputedStyle",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "toHaveScreenshot",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "toMatchImageSnapshot",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "screenshot",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "toHaveStyle",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"background",
+			"backgroundcolor",
+			"viewport",
+			"screenshot",
+			"element",
+			"row",
+			"color",
+			"phone"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/designs/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -2
+			}
+		]
+	}
+}

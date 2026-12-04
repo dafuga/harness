@@ -3,7 +3,10 @@ import { planTarget, designTarget } from './build-command/designPlanModes';
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
 import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
+import { registerSharedList } from './build-command/componentRegistryLive';
 
+import { registerAdopt } from './build-command/buildAdoptCommand';
+import { registerEyeReview } from './build-command/eyeRejudgeCommand';
 import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
@@ -21,6 +24,7 @@ function codeOptions(command: Command) {
 				'max'
 			])
 		)
+		.option('--eye-model <id>', 'Eye reviewer of failed parts (default claude-sonnet-5-5:high).')
 		.option('--target <path>', 'Route file to create when the page has none yet.')
 		.option('--parts <names>', 'Build only these named parts from the plan, comma-separated.')
 		.option('--concurrency <count>', 'Part tasks that run at once in a wave (default 12).')
@@ -63,6 +67,8 @@ export class BuildCommand {
 				);
 		}
 		this.registerActions(build);
+		registerEyeReview(build);
+		registerAdopt(build);
 	}
 
 	private registerActions(build: Command) {
@@ -94,12 +100,11 @@ export class BuildCommand {
 	}
 
 	registerPlan(program: Command) {
-		this.registerMode(
-			program
-				.command('plan')
-				.description('Plan a page, component or feature from its approved designs.'),
-			'plan'
-		);
+		const plan = program
+			.command('plan')
+			.description('Plan a page, component or feature from its approved designs.');
+		this.registerMode(plan, 'plan');
+		registerSharedList(plan);
 	}
 
 	registerMode(command: Command, mode: 'design' | 'plan') {
@@ -109,6 +114,10 @@ export class BuildCommand {
 				.option('--json', 'Print the complete receipt.')
 				.option('--verbose', 'Include the run directory, model, routing and cost receipts.')
 				.option('--budget-usd <amount>', 'Maximum model spend.');
+			if (mode === 'plan')
+				target
+					.option('--shared-only', 'Mark the published plan against the shared list; no model.')
+					.option('--target <path>', 'Route file of a page that has none yet: names its package.');
 			if (mode === 'design')
 				target
 					.option('--goal <text>', 'Design request.')

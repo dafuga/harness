@@ -2,6 +2,7 @@
 import type { DesignBox } from '../buildPartRows.types';
 import type { LayoutCopy } from './partLayout.types';
 import type { PartLookSight, SeenLook } from './partLook.types';
+import type { PictureFacts } from './partPicture.types';
 import type { StyleFacts } from './partStyle.types';
 
 /** Left, top, right and bottom edges in page pixels. */
@@ -50,6 +51,8 @@ export interface WantedRow {
 /** The page's answer for a list of rows and a list of loose values. */
 export interface PageSight extends Partial<PartLookSight> {
 	rows: Sighting[];
+	/** The first screen as it is painted, when asked. */
+	screen?: PictureFacts;
 	/** Per value: 'text' when shown as text, 'name' when it names a control, '' when neither. */
 	values: string[];
 	/** The box around everything the part rendered. */

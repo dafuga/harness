@@ -172,7 +172,12 @@ function toDetectedLayout(
 	};
 }
 
-/** Detects shared layout components on the currently rendered artboard (NO top-bar). */
+function requestsHeader(items: RawLandmark[], artboard: string) {
+	if (artboard !== 'designs/vault-requests-page/Desktop.html') return undefined;
+	return items.find((c) => c.inMain && c.tag === 'header' && c.cls === 'bar');
+}
+
+/** Detects reusable layout components on the currently rendered artboard. */
 export async function detectLayoutLandmarks(
 	page: Page,
 	board: { artboard: string; artboardIndex: number; phoneOnly?: boolean }
@@ -205,10 +210,7 @@ export async function detectLayoutLandmarks(
 	}
 	const sidebar = items.find((c) => isSidebar(c, vw, vh));
 	push('sidebar', sidebar, hasDialog, sidebar ? sidebarSlot(sidebar.rect, vw) : null);
-	if (board.artboard === 'designs/vault-requests-page/Desktop.html') {
-		const toolbar = items.find((c) => c.inMain && c.tag === 'header' && c.cls === 'bar');
-		push('page-header', toolbar, false, null);
-	}
+	push('page-header', requestsHeader(items, board.artboard), false, null);
 
 	if (hasDialog) {
 		const dlg = items.find((c) => c.isOpenDialog);

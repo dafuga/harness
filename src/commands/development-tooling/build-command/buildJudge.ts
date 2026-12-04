@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { promisify } from 'node:util';
 import { z } from 'zod';
@@ -150,10 +150,19 @@ async function testerStarts(root: string, env: Record<string, string | undefined
 	);
 }
 
+/** Where the tester leaves a part's report: a folder named by the plan run, not by the build. */
+const reportFile = (judge: BuildJudge, part: BuildPart) =>
+	join(judge.out, `${partStem(part)}.json`);
+
+/**
+ * Drop the report an earlier build of the same plan run left for a part. Its pictures stay:
+ * without a report nothing reads them.
+ */
+export const forgetVerdict = (judge: BuildJudge, part: BuildPart) =>
+	rm(reportFile(judge, part), { force: true });
+
 /** The tester's own words on a part, from the report it left outside the task folder. */
 export async function judgeVerdict(judge: BuildJudge, part: BuildPart) {
-	const text = await readFile(join(judge.out, `${partStem(part)}.json`), 'utf8').catch(
-		() => undefined
-	);
+	const text = await readFile(reportFile(judge, part), 'utf8').catch(() => undefined);
 	return text === undefined ? undefined : partReportSummary(JSON.parse(text) as PartReport);
 }

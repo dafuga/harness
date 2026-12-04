@@ -1,0 +1,147 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-page-header-toolbar",
+	"uid": "u_7wuj2yjd6u",
+	"kind": "component",
+	"title": "PageHeaderToolbar",
+	"responsibility": "Positions a page heading between optional leading and trailing controls, with a centered phone layout.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h1",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeaderToolbar.svelte"
+		],
+		"symbols": [
+			"PageHeaderToolbar",
+			"example",
+			"PageHeaderToolbar.done",
+			"PageHeaderToolbar.refresh"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PageHeaderToolbar.title",
+				"type": "string",
+				"required": true,
+				"description": "The visible page heading."
+			},
+			{
+				"name": "PageHeaderToolbar.leading",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "An optional snippet rendered before the heading."
+			},
+			{
+				"name": "PageHeaderToolbar.actions",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "An optional snippet rendered at the far edge of the toolbar."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PageHeaderToolbar",
+				"type": "markup",
+				"description": "The full-width toolbar, with a centered heading between the controls on phones."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The Requests comparison fixture with Done, a Requests heading, and Refresh requests."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "PageHeaderToolbar.done",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeaderToolbar.done",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeaderToolbar.refresh",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeaderToolbar.refresh",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h1",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeaderToolbar.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeaderToolbar.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

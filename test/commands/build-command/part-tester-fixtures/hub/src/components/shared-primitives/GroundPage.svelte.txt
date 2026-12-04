@@ -1,0 +1,58 @@
+<script lang="ts">
+	let {
+		title,
+		note,
+		wrong = ''
+	}: {
+		title: string;
+		note: string;
+		/**
+		 * The wrong build the tester must refuse: surface, the page painted in the card's colour
+		 * at the phone size only, as the built HubHomePage was.
+		 */
+		wrong?: string;
+	} = $props();
+</script>
+
+<div class="ground-page" class:ground-surface={wrong === 'surface'}>
+	<section class="ground-card">
+		<h2>{title}</h2>
+		<p>{note}</p>
+	</section>
+</div>
+
+<style>
+	/* The design's own values: the tester holds the picture, not the tokens, against the artboard. */
+	.ground-page {
+		box-sizing: border-box;
+		min-height: 100vh;
+		padding: 16px;
+		background: #f2efe3;
+		color: #0d1a26;
+		font: 14px/20px sans-serif;
+		letter-spacing: 0;
+	}
+
+	.ground-card {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 360px;
+		height: 160px;
+		padding: 16px;
+		background: #f2f5fa;
+	}
+
+	h2,
+	p {
+		margin: 0 0 8px;
+		padding: 0;
+		font: inherit;
+		letter-spacing: 0;
+	}
+
+	@media (max-width: 600px) {
+		.ground-surface {
+			background: #f2f5fa;
+		}
+	}
+</style>

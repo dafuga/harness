@@ -3,6 +3,7 @@ import type { PartRows } from '../buildPartRows.types';
 import { besideFailures } from './partBeside';
 import { iconFailures } from './partIconChecks';
 import { orderFailures, rowLabel } from './partOrder';
+import { groundFailures } from './partPhoneGround';
 import type { PartReport, PhoneLooks, RowFailure, Viewport } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
 
@@ -91,6 +92,7 @@ export async function judgePhone(
 		const part = { part: wanted.part, rows: facts.rows };
 		const shown = await at(part)(example, view, 'phone', []);
 		report.failures.push(...phoneFailures(wanted, small, shown, view));
+		report.failures.push(...groundFailures(facts.ground, shown.screen, target, size(view)));
 		report.notes.push(
 			`At ${size(view)} the ${facts.rows.length} rows of the approved phone artboard were judged; ${facts.absent.length} desktop elements it leaves out must not be shown there.`
 		);

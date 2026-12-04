@@ -23,24 +23,50 @@ export function scaffoldBrief(part: BuildPart): string[] {
 	];
 }
 
+const reuseRule =
+	'where the design shows what one of them draws, import it and render it instead of drawing it again; never copy its markup.';
+
 /**
- * Pure: the reusable components a part should import instead of rewriting. A brief already too
- * long for the task queue names only the committed list.
+ * Pure: the shared components a marked plan gave a part to reuse, by component name: the parts
+ * it composes that the plan marked reuse-existing or reuse-planned. Undefined for a plan from
+ * before marks, whose briefs name the kit instead.
+ */
+export function markedFor(parts: BuildPart[], part: BuildPart): string[] | undefined {
+	if (!parts.some((row) => row.registry)) return undefined;
+	const reused = (row: BuildPart) =>
+		row.registry?.mark === 'reuse-existing' || row.registry?.mark === 'reuse-planned';
+	return parts
+		.filter((row) => part.uses.includes(row.name) && reused(row))
+		.map((row) => row.component);
+}
+
+/** Pure: a marked plan decided the reuse: the brief names what it marked for this part, nothing else. */
+function markedBrief(reuse: BuildReuse, marked: string[]): string {
+	const told = marked.length
+		? `It marked ${marked.join(', ')} for this part: import each from its file under Composes and render it as it is; never draw it again.`
+		: 'It marked none for this part.';
+	return `Shared components: the plan decided what this part reuses. ${told} Every other component this package can import is listed in ${reuse.file}: read it before you draw a control, chip, card, table or dialog yourself; ${reuseRule}`;
+}
+
+/**
+ * Pure: the reusable components a part should import instead of rewriting. A part of a marked
+ * plan is told only of the shared components the plan marked for it. Without marks the brief
+ * names the kit; one already too long for the task queue names only the committed list.
  */
 export function reuseBrief(
 	reuse: BuildReuse | undefined,
 	part: BuildPart,
-	filed: boolean
+	filed: boolean,
+	marked?: string[]
 ): string[] {
 	if (!reuse?.units.length) return [];
-	const rule =
-		'where the design shows what one of them draws, import it and render it instead of drawing it again; never copy its markup.';
+	if (marked) return [markedBrief(reuse, marked)];
 	if (filed)
 		return [
-			`Reusable components the project already has are listed in ${reuse.file}: read it before you draw a control, chip, card, table or dialog yourself; ${rule}`
+			`Reusable components the project already has are listed in ${reuse.file}: read it before you draw a control, chip, card, table or dialog yourself; ${reuseRule}`
 		];
 	const named = briefReuse(part.target, reuse.units).filter((unit) => unit.source !== part.target);
 	return [
-		`Reusable components: ${rule}\n${named.map((unit) => reuseLine(unit, part.target)).join('\n')}\nEvery other component this package can import: ${reuse.file}`
+		`Reusable components: ${reuseRule}\n${named.map((unit) => reuseLine(unit, part.target)).join('\n')}\nEvery other component this package can import: ${reuse.file}`
 	];
 }

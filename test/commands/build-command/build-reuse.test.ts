@@ -130,12 +130,12 @@ describe('the reusable components a brief and the committed list hold', () => {
 	});
 });
 
-describe('a brief that lists reusable components', () => {
-	const reuse = (): BuildReuse => ({
-		file: 'output/build-plans/HubListsPage/run-test/reuse.md',
-		units: briefReuse(target, units)
-	});
+const reuse = (): BuildReuse => ({
+	file: 'output/build-plans/HubListsPage/run-test/reuse.md',
+	units: briefReuse(target, units)
+});
 
+describe('a brief that lists reusable components', () => {
 	test('the build lists them once, skips its own parts and tells every new part', async () => {
 		const plan = buildPlanFixture();
 		const receipt = receiptFixture(plan);
@@ -182,5 +182,24 @@ describe('a brief that lists reusable components', () => {
 		expect(input.instructions).not.toContain('- Pill: import Pill');
 		expect(input.instructions).toContain('Start from the scaffold: ');
 		expect(input.instructions.length).toBeLessThan(16_000);
+	});
+});
+
+describe('a brief of a plan marked against the shared-component list', () => {
+	test('a part of a marked plan is told only of the shared components its plan marked for it', () => {
+		const plan = buildPlanFixture();
+		const build = { ...receiptFixture(plan).taskBuild!, reuse: reuse() };
+		const part = (name: string) => build.parts.find((row) => row.name === name)!;
+		part('Pill').registry = { mark: 'reuse-existing', component: 'Pill', owner: 'xy6k6y' };
+		part('List row').registry = { mark: 'new-shared', component: 'ListRow', owner: plan.name };
+		const brief = (name: string) =>
+			buildTaskInput(plan, build, part(name), { module: 'm' }).instructions;
+		expect(brief('List row')).toContain('It marked Pill for this part');
+		expect(brief('Lists table')).toContain('It marked none for this part');
+		for (const name of ['List row', 'Lists table', plan.name]) {
+			expect(brief(name)).not.toContain('- Card: import Card');
+			expect(brief(name)).not.toContain('Reusable components:');
+			expect(brief(name)).toContain(`is listed in ${reuse().file}`);
+		}
 	});
 });

@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
@@ -12,6 +13,8 @@ import {
 	proofStem,
 	saveProofRender
 } from './partPictureFixture';
+import { groundPage, groundSheet, groundTexts } from './partGroundFixture';
+import { planLookArtboard } from './partLookFixture';
 import { fixtureCheckArgv, partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 
 let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
@@ -123,4 +126,39 @@ describe('a part that cannot be proven against a design picture', () => {
 		);
 		expect(drifted.report.picture).toBeUndefined();
 	}, 240_000);
+});
+
+describe('the page against the approved phone artboard, as it is painted', () => {
+	let phoned: Awaited<ReturnType<typeof partTesterWorkspace>>;
+	const { PATH, HOME, TMPDIR, LD_LIBRARY_PATH } = process.env;
+
+	/** The page judged on the rows the contract stage fixed; its desktop crop here is a dot. */
+	async function painted(stem: string, wrong = '') {
+		const folder = join(phoned.root, '.cache/out');
+		const argv = fixtureCheckArgv(folder, groundPage, stem, { ...groundTexts, wrong });
+		await partTesterCheck(argv, phoned.root);
+		const report = JSON.parse(readFileSync(join(folder, `${stem}.json`), 'utf8')) as PartReport;
+		return report.failures.filter((failure) => failure.check !== 'picture');
+	}
+
+	beforeAll(async () => {
+		phoned = await partTesterWorkspace();
+		const planned = await planLookArtboard(phoned.root, { phone: true }, groundSheet);
+		await fixBuildJudge(phoned.root, planned, { PATH, HOME, TMPDIR, LD_LIBRARY_PATH });
+	}, 240_000);
+	afterAll(() => phoned?.remove());
+
+	test('a page painted as its phone design is passes there', async () => {
+		expect(await painted('ground')).toEqual([]);
+	}, 180_000);
+
+	test("a page painting the card's colour behind everything on the phone cannot pass", async () => {
+		// Daniel, 4 December: the Home phone page passed with the wrong background.
+		expect(await painted('ground-surface', 'surface')).toContainEqual(
+			expect.objectContaining({
+				...{ check: 'phone', viewport: '390x844' },
+				expected: expect.stringContaining('background rgb(242,239,227)')
+			})
+		);
+	}, 180_000);
 });

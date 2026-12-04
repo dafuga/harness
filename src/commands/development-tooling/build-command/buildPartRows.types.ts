@@ -3,6 +3,7 @@ import type { ShellFields } from './buildLayoutRows.types';
 import type { ReadRows } from './buildLookGate.types';
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
+import type { PictureFacts } from './part-tester/partPicture.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
 import type { DesignBox, DesignElement, PartRoots } from './designElement.types';
@@ -149,6 +150,8 @@ export interface PhoneFacts {
 	shares?: PhoneShare[];
 	/** The icons the phone artboard draws, as `pi<n>`. */
 	icons?: PartIcon[];
+	/** The page only: its first screen as the phone artboard paints it. */
+	ground?: PictureFacts;
 }
 
 export interface PartRows extends PartFields, PartLookFacts, ShellFields {
