@@ -10,7 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('NewListButton shows its design', () => {
-	const { body } = render(NewListButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('NewListButton shows its label from each set of props', () => {
+	const design = render(NewListButton, { props: { label: 'New list', href: '/lists/new' } });
+	const other = render(NewListButton, { props: { label: 'Start a list', href: '/lists/start' } });
+	expect(visibleText(design.body)).toBe('New list');
+	expect(visibleText(other.body)).toBe('Start a list');
 });

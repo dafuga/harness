@@ -1,6 +1,6 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import OnHomeChip from '../../../src/components/shared-primitives/OnHomeChip.svelte';
+import OnHomeChip, { example } from '../../../src/components/shared-primitives/OnHomeChip.svelte';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('OnHomeChip shows its design', () => {
-	const { body } = render(OnHomeChip, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('OnHomeChip shows its design with the example props', () => {
+	const { body } = render(OnHomeChip, { props: example });
+	expect(visibleText(body)).toBe('On Home');
+});
+
+test('OnHomeChip shows the text a caller passes', () => {
+	const { body } = render(OnHomeChip, { props: { text: 'Shared list' } });
+	expect(visibleText(body)).toBe('Shared list');
 });
