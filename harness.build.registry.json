@@ -135,6 +135,20 @@
 			"at": "2026-12-04T18:57:38.497Z"
 		},
 		{
+			"component": "MilestoneItem",
+			"target": "packages/hub/src/components/shared-primitives/MilestoneItem.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MilestoneItem.svelte",
+				"packages/hub/test/components/shared-primitives/milestone-item.test.ts"
+			],
+			"owner": "HubPlansPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "26ea2c13ba11585752c0e5d62ec90d19f146fbe5",
+			"receipt": "972d9f80fe7ec092dda64c770fb7c907e3b662a16be55e48723423d7ee99092c",
+			"at": "2026-12-04T19:14:38.088Z"
+		},
+		{
 			"component": "PageHeader",
 			"target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
 			"files": [
