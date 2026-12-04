@@ -1,0 +1,393 @@
+[
+  {
+    "id": "e240",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "480x408",
+    "rect": {
+      "x": 480,
+      "y": 275,
+      "width": 480,
+      "height": 410
+    }
+  },
+  {
+    "id": "e241",
+    "parent": "e240",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "New reminder",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x32",
+    "rect": {
+      "x": 509,
+      "y": 304,
+      "width": 422,
+      "height": 28
+    }
+  },
+  {
+    "id": "e242",
+    "parent": "e240",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x248",
+    "rect": {
+      "x": 509,
+      "y": 352,
+      "width": 422,
+      "height": 244
+    }
+  },
+  {
+    "id": "e243",
+    "parent": "e242",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x64",
+    "rect": {
+      "x": 509,
+      "y": 352,
+      "width": 422,
+      "height": 62
+    }
+  },
+  {
+    "id": "e244",
+    "parent": "e243",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "Reminder",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x16",
+    "rect": {
+      "x": 509,
+      "y": 352,
+      "width": 422,
+      "height": 16
+    }
+  },
+  {
+    "id": "e245",
+    "parent": "e243",
+    "tag": "input",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "424x40",
+    "rect": {
+      "x": 509,
+      "y": 374,
+      "width": 422,
+      "height": 40
+    }
+  },
+  {
+    "id": "e246",
+    "parent": "e242",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x64",
+    "rect": {
+      "x": 509,
+      "y": 432,
+      "width": 422,
+      "height": 62
+    }
+  },
+  {
+    "id": "e247",
+    "parent": "e246",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Area",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x16",
+    "rect": {
+      "x": 509,
+      "y": 432,
+      "width": 422,
+      "height": 16
+    }
+  },
+  {
+    "id": "e248",
+    "parent": "e246",
+    "tag": "div",
+    "role": "group",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x40",
+    "rect": {
+      "x": 509,
+      "y": 454,
+      "width": 422,
+      "height": 40
+    }
+  },
+  {
+    "id": "e249",
+    "parent": "e248",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Work",
+    "painted": true,
+    "trimmed": false,
+    "size": "208x40",
+    "rect": {
+      "x": 509,
+      "y": 454,
+      "width": 207,
+      "height": 40
+    }
+  },
+  {
+    "id": "e250",
+    "parent": "e248",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Personal",
+    "painted": true,
+    "trimmed": false,
+    "size": "208x40",
+    "rect": {
+      "x": 724,
+      "y": 454,
+      "width": 207,
+      "height": 40
+    }
+  },
+  {
+    "id": "e251",
+    "parent": "e242",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x88",
+    "rect": {
+      "x": 509,
+      "y": 512,
+      "width": 422,
+      "height": 84
+    }
+  },
+  {
+    "id": "e252",
+    "parent": "e251",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "When",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x16",
+    "rect": {
+      "x": 509,
+      "y": 512,
+      "width": 422,
+      "height": 16
+    }
+  },
+  {
+    "id": "e253",
+    "parent": "e251",
+    "tag": "div",
+    "role": "group",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x64",
+    "rect": {
+      "x": 509,
+      "y": 534,
+      "width": 422,
+      "height": 62
+    }
+  },
+  {
+    "id": "e254",
+    "parent": "e253",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "208x64",
+    "rect": {
+      "x": 509,
+      "y": 534,
+      "width": 205,
+      "height": 62
+    }
+  },
+  {
+    "id": "e255",
+    "parent": "e254",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "Date",
+    "painted": false,
+    "trimmed": false,
+    "size": "208x16",
+    "rect": {
+      "x": 509,
+      "y": 534,
+      "width": 205,
+      "height": 16
+    }
+  },
+  {
+    "id": "e256",
+    "parent": "e254",
+    "tag": "input",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "208x40",
+    "rect": {
+      "x": 509,
+      "y": 556,
+      "width": 205,
+      "height": 40
+    }
+  },
+  {
+    "id": "e257",
+    "parent": "e253",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "208x64",
+    "rect": {
+      "x": 726,
+      "y": 534,
+      "width": 205,
+      "height": 62
+    }
+  },
+  {
+    "id": "e258",
+    "parent": "e257",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "Time (optional)",
+    "painted": false,
+    "trimmed": false,
+    "size": "208x16",
+    "rect": {
+      "x": 726,
+      "y": 534,
+      "width": 205,
+      "height": 16
+    }
+  },
+  {
+    "id": "e259",
+    "parent": "e257",
+    "tag": "input",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "208x40",
+    "rect": {
+      "x": 726,
+      "y": 556,
+      "width": 205,
+      "height": 40
+    }
+  },
+  {
+    "id": "e260",
+    "parent": "e240",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x40",
+    "rect": {
+      "x": 509,
+      "y": 620,
+      "width": 422,
+      "height": 40
+    }
+  },
+  {
+    "id": "e261",
+    "parent": "e260",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Cancel",
+    "painted": true,
+    "trimmed": false,
+    "size": "88x40",
+    "rect": {
+      "x": 709,
+      "y": 620,
+      "width": 85,
+      "height": 40
+    }
+  },
+  {
+    "id": "e262",
+    "parent": "e260",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Add reminder",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x40",
+    "rect": {
+      "x": 801,
+      "y": 620,
+      "width": 130,
+      "height": 40
+    }
+  }
+]

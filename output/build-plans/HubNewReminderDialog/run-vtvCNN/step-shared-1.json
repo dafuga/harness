@@ -1,0 +1,107 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubNewReminderDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne240|-|div|dialog|||480x408\ne241|e240|h2|||New reminder|424x32\ne242|e240|div||||424x248\ne243|e242|div||||424x64\ne244|e243|label|||Reminder|424x16\ne245|e243|input||||424x40\ne246|e242|div||||424x64\ne247|e246|div|||Area|424x16\ne248|e246|div|group|||424x40\ne249|e248|button|||Work|208x40\ne250|e248|button|||Personal|208x40\ne251|e242|div||||424x88\ne252|e251|div|||When|424x16\ne253|e251|div|group|||424x64\ne254|e253|div||||208x64\ne255|e254|label|||Date|208x16\ne256|e254|input||||208x40\ne257|e253|div||||208x64\ne258|e257|label|||Time (optional)|208x16\ne259|e257|input||||208x40\ne260|e240|div||||424x40\ne261|e260|button|||Cancel|88x40\ne262|e260|button|||Add reminder|128x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"New reminder: phone sheet\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div|dialog|||392x664\\ne2|e1|h1|||New reminder|352x32\\ne3|e1|div||||352x72\\ne4|e3|label|||Reminder|352x24\\ne5|e3|input||||352x48\\ne6|e1|div|group|Area||352x112\\ne7|e6|button|||Work|352x56\\ne8|e6|button|||Personal|352x56\\ne9|e1|div|group|When||352x176\\ne10|e9|div||||352x72\\ne11|e10|label|||Date|352x24\\ne12|e10|input||||352x48\\ne13|e9|div||||352x72\\ne14|e13|label|||Time (optional)|352x24\\ne15|e13|input||||352x48\\ne16|e1|div|group|Actions||352x112\\ne17|e16|button|||Cancel|352x56\\ne18|e16|button|||Add reminder|352x56\"}]\nPage sections [\"HubNewReminderDialog\",\"Sidebar\",\"Dialog frame\",\"Reminder title field\",\"Area selector\",\"Date and time fields\",\"Form actions\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0036072,
+    "minutes": 0.9647070902666667,
+    "usage": {
+      "input_tokens": 2682,
+      "output_tokens": 6678,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Text input",
+        "description": "Input field, about 40px tall, with its visible label paired to it. Used for the reminder title (424 wide) and for the date and optional time entries (each 208 wide). No other visible styling is specified in the inventory.",
+        "usedBy": [
+          "Reminder title field",
+          "Date and time fields"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Area option button",
+        "description": "One of two buttons in the Area group, labeled Work and Personal, each about 208x40. Both share the same size and sit in a group.",
+        "usedBy": [
+          "Area selector"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Section heading",
+        "description": "Plain heading text, about 16px tall, that names a group of fields: Area above the area options and When above the date and time fields.",
+        "usedBy": [
+          "Area selector",
+          "Date and time fields"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Form field list",
+        "description": "Vertical list of label and control rows in the dialog body, holding the reminder title, the area options, and the when date and time group.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Labeled form row",
+        "description": "Repeated row that pairs a field label or section heading with its control, such as the Reminder title input, the Area option group, or the Date and Time inputs.",
+        "usedBy": [
+          "Reminder title field",
+          "Area selector",
+          "Date and time fields"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Date and time list",
+        "description": "Group of two label and input rows, Date and Time (optional), placed within the When section.",
+        "usedBy": [
+          "Date and time fields"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Cancel button",
+        "description": "Button labeled Cancel, about 88x40, in the form action row.",
+        "usedBy": [
+          "Form actions"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Add reminder button",
+        "description": "Button labeled Add reminder, about 128x40, in the form action row.",
+        "usedBy": [
+          "Form actions"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

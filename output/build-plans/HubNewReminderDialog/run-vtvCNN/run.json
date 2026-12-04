@@ -1,0 +1,1202 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubNewReminderDialog",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "f6tw28d2fc",
+    "imageFolder": "output/build-plans/HubNewReminderDialog/run-vtvCNN",
+    "pictures": [
+      {
+        "name": "HubNewReminderDialog",
+        "file": "artboard-0.png",
+        "sha256": "89f35cd40f174d424ea7255cd2c735eae6da2f2d40adf4487f535e10d13ea560",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "97fd002e0969a47640215319d1eaf2d57526891ef767c13ab89d6c012b83ea45",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "aba670f8932c7112272e6d1092ea42df90f62bbacf7ec8e224d4b9fabcdd5543",
+        "width": 480,
+        "height": 410,
+        "x": 480,
+        "y": 275
+      },
+      {
+        "name": "Reminder title field",
+        "file": "main-0.png",
+        "sha256": "9bcb013aca4a4e9f9965fcd75b48aa9070086330944a2ecff36f762587b80a1c",
+        "width": 430,
+        "height": 70,
+        "x": 505,
+        "y": 348
+      },
+      {
+        "name": "Area selector",
+        "file": "main-1.png",
+        "sha256": "74b5f7f40da4e95e075e37d344833ad9e6c79f8dbb0d47e763fc3a6fd2bdb484",
+        "width": 430,
+        "height": 70,
+        "x": 505,
+        "y": 428
+      },
+      {
+        "name": "Date and time fields",
+        "file": "main-2.png",
+        "sha256": "6caedaa6028ac1c19a238e37d1f0f8a05ea54fce32ad884087089de50380d4d3",
+        "width": 430,
+        "height": 92,
+        "x": 505,
+        "y": 508
+      },
+      {
+        "name": "Form actions",
+        "file": "main-3.png",
+        "sha256": "3b7e9b0a91d94a6d717575cf7f621d92d2fa4f596ee99a3bf7206321fce24f62",
+        "width": 430,
+        "height": 48,
+        "x": 505,
+        "y": 616
+      },
+      {
+        "name": "Text input",
+        "file": "shared-0.png",
+        "sha256": "9bcb013aca4a4e9f9965fcd75b48aa9070086330944a2ecff36f762587b80a1c",
+        "width": 430,
+        "height": 70,
+        "x": 505,
+        "y": 348
+      },
+      {
+        "name": "Area option button",
+        "file": "shared-1.png",
+        "sha256": "fbeaa5c6c5e8bbc028216469990326e73ed180cf21edb728b709444797ec7b2d",
+        "width": 215,
+        "height": 48,
+        "x": 505,
+        "y": 450
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-2.png",
+        "sha256": "9f589faecc82315778d7670bb9639044e01a2b5217b699deab36b448804beafd",
+        "width": 430,
+        "height": 24,
+        "x": 505,
+        "y": 428
+      },
+      {
+        "name": "Form field list",
+        "file": "shared-3.png",
+        "sha256": "67f13c6f51bf8c0b6c2875056af2c02e7dab76872bbf00e0b9b7173093c70f4d",
+        "width": 430,
+        "height": 252,
+        "x": 505,
+        "y": 348
+      },
+      {
+        "name": "Labeled form row",
+        "file": "shared-4.png",
+        "sha256": "74b5f7f40da4e95e075e37d344833ad9e6c79f8dbb0d47e763fc3a6fd2bdb484",
+        "width": 430,
+        "height": 70,
+        "x": 505,
+        "y": 428
+      },
+      {
+        "name": "Date and time list",
+        "file": "shared-5.png",
+        "sha256": "c5271431924e503bfe14e3bc501f628ee2deb74698ef3bddaa2c4a8234e774a3",
+        "width": 430,
+        "height": 70,
+        "x": 505,
+        "y": 530
+      },
+      {
+        "name": "Cancel button",
+        "file": "shared-6.png",
+        "sha256": "f77efdf090d2a44243c199755b1556ae1129bb08c24501d26327bcd6993eccfa",
+        "width": 93,
+        "height": 48,
+        "x": 705,
+        "y": 616
+      },
+      {
+        "name": "Add reminder button",
+        "file": "shared-7.png",
+        "sha256": "123e4caa83f83e515fc9a32246edc54afa143af9882e470175316c0582645c98",
+        "width": 138,
+        "height": 48,
+        "x": 797,
+        "y": 616
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020208,
+          "minutes": 0.7668222458333332,
+          "usage": {
+            "input_tokens": 5328,
+            "output_tokens": 2976,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011108,
+          "minutes": 1.0179504263833332,
+          "usage": {
+            "input_tokens": 2803,
+            "output_tokens": 1661,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0036072,
+          "minutes": 0.9647070902666667,
+          "usage": {
+            "input_tokens": 2682,
+            "output_tokens": 6678,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0013366,
+          "minutes": 2.4418175076333335,
+          "usage": {
+            "input_tokens": 3051,
+            "output_tokens": 2063,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0019450000000000001,
+          "minutes": 3.017685977083334,
+          "usage": {
+            "input_tokens": 3105,
+            "output_tokens": 3269,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005078999999999999,
+          "minutes": 3.6156137,
+          "usage": {
+            "input_tokens": 2564,
+            "output_tokens": 503,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001106,
+          "minutes": 4.223842427783334,
+          "usage": {
+            "input_tokens": 3555,
+            "output_tokens": 1501,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008885,
+          "minutes": 4.3456567139,
+          "usage": {
+            "input_tokens": 3030,
+            "output_tokens": 1171,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005211,
+          "minutes": 1.6448318708333343,
+          "usage": {
+            "input_tokens": 2276,
+            "output_tokens": 587,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00041160000000000003,
+          "minutes": 1.9362970659833323,
+          "usage": {
+            "input_tokens": 2171,
+            "output_tokens": 389,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 23.975225025700006,
+      "costUsd": 0.0134555,
+      "artboard": "designs/hub-new-reminder-dialog/Desktop.html",
+      "artboardBlob": "50e718f03bed2bc967fe5aa787503422a9ddf10b"
+    },
+    "main": [
+      {
+        "name": "HubNewReminderDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Reminder title field",
+        "description": "Labeled text input for the reminder title, shown at the top of the form body under the dialog title. Element e243 with its \"Reminder\" label (e244) and input (e245).",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Area selector",
+        "description": "\"Area\" label above a two-option group of Work and Personal buttons, each 208x40, for choosing the reminder's area. Elements e247 through e250.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Date and time fields",
+        "description": "\"When\" heading above a row of two fields: a required Date input (e255, e256) and an optional Time input labeled \"Time (optional)\" (e258, e259). Elements e251 through e259.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Form actions",
+        "description": "Footer row inside the dialog content with a Cancel button (88x40) and an Add reminder button (128x40). Elements e260 through e262.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "image": "main-3.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Text input",
+        "description": "Input field, about 40px tall, with its visible label paired to it. Used for the reminder title (424 wide) and for the date and optional time entries (each 208 wide). No other visible styling is specified in the inventory.",
+        "usedBy": [
+          "Reminder title field",
+          "Date and time fields"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Area option button",
+        "description": "One of two buttons in the Area group, labeled Work and Personal, each about 208x40. Both share the same size and sit in a group.",
+        "usedBy": [
+          "Area selector"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Plain heading text, about 16px tall, that names a group of fields: Area above the area options and When above the date and time fields.",
+        "usedBy": [
+          "Area selector",
+          "Date and time fields"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Form field list",
+        "description": "Vertical list of label and control rows in the dialog body, holding the reminder title, the area options, and the when date and time group.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Labeled form row",
+        "description": "Repeated row that pairs a field label or section heading with its control, such as the Reminder title input, the Area option group, or the Date and Time inputs.",
+        "usedBy": [
+          "Reminder title field",
+          "Area selector",
+          "Date and time fields"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Date and time list",
+        "description": "Group of two label and input rows, Date and Time (optional), placed within the When section.",
+        "usedBy": [
+          "Date and time fields"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Cancel button",
+        "description": "Button labeled Cancel, about 88x40, in the form action row.",
+        "usedBy": [
+          "Form actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Add reminder button",
+        "description": "Button labeled Add reminder, about 128x40, in the form action row.",
+        "usedBy": [
+          "Form actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Personal workspace client store",
+        "description": "Reactive client for the personal workspace endpoint. Exposes the create-reminder request and persists the selected Work/Personal area scope.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Personal workspace endpoint",
+        "description": "HTTP endpoint that receives new reminder requests for the signed-in personal workspace.",
+        "usedBy": [
+          "Personal workspace client store"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-personal/+server.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Personal API handlers",
+        "description": "Validates reminder create payloads (title, area, date, optional time) and returns the created reminder or a validation error.",
+        "usedBy": [
+          "Personal workspace endpoint"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-personal/personalApiHandlers.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Reminder form validation helper",
+        "description": "Pure helper that checks the required title, area and date, validates the optional time, and combines date and time into a due value.",
+        "usedBy": [
+          "New reminder dialog controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "New reminder dialog controller",
+        "description": "Owns dialog open/close, the draft state for title, area, date and time, submit pending state, cancel reset, and the create-reminder action.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-new-reminder-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e240",
+        "rect": {
+          "x": 480,
+          "y": 275,
+          "width": 480,
+          "height": 410
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-new-reminder-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 492,
+          "y": 287,
+          "width": 456,
+          "height": 386
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubNewReminderDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full dialog is visible with its title, Reminder, Area, When, Date, Time, Cancel and Add reminder controls, plus the page behind it. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "89f35cd40f174d424ea7255cd2c735eae6da2f2d40adf4487f535e10d13ea560",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "97fd002e0969a47640215319d1eaf2d57526891ef767c13ab89d6c012b83ea45"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e240"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e240.",
+        "sha256": "aba670f8932c7112272e6d1092ea42df90f62bbacf7ec8e224d4b9fabcdd5543"
+      },
+      {
+        "name": "Reminder title field",
+        "image": "main-0.png",
+        "elementIds": [
+          "e243"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Reminder label and the full text input with its border are shown, with only a small margin around them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9bcb013aca4a4e9f9965fcd75b48aa9070086330944a2ecff36f762587b80a1c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Area selector",
+        "image": "main-1.png",
+        "elementIds": [
+          "e246"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Area label and both Work and Personal buttons are fully visible, with no other content included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "74b5f7f40da4e95e075e37d344833ad9e6c79f8dbb0d47e763fc3a6fd2bdb484",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Date and time fields",
+        "image": "main-2.png",
+        "elementIds": [
+          "e251"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The When heading, the Date label and input, and the Time (optional) label and input are all fully visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6caedaa6028ac1c19a238e37d1f0f8a05ea54fce32ad884087089de50380d4d3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Form actions",
+        "image": "main-3.png",
+        "elementIds": [
+          "e260"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both the Cancel and Add reminder buttons are fully shown with their edges visible. The description names only these two buttons, so the likeLeftOut count does not make this clipped.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3b7e9b0a91d94a6d717575cf7f621d92d2fa4f596ee99a3bf7206321fce24f62",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text input",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e243"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the visible Reminder label paired with a complete, empty input field at its full height and width. Nothing is cut off and no other content appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9bcb013aca4a4e9f9965fcd75b48aa9070086330944a2ecff36f762587b80a1c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Area option button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e249"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole Work button with its rounded border and centered label. Nothing is clipped, and the Personal button is not included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fbeaa5c6c5e8bbc028216469990326e73ed180cf21edb728b709444797ec7b2d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e247"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows only the plain Area heading text, which is the whole heading with a small margin. No option buttons or other content are included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9f589faecc82315778d7670bb9639044e01a2b5217b699deab36b448804beafd",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Form field list",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e243",
+          "e246",
+          "e251"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full list from Reminder through Area, Work, Personal, When, Date, and Time (optional), with the date and time inputs. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "67f13c6f51bf8c0b6c2875056af2c02e7dab76872bbf00e0b9b7173093c70f4d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Labeled form row",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e246"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows the 'Area' field label above the complete Work and Personal option group, with both buttons' borders and rounded corners fully visible. Nothing beside the row is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "74b5f7f40da4e95e075e37d344833ad9e6c79f8dbb0d47e763fc3a6fd2bdb484",
+        "priorFailures": [
+          "unrelated: Labeled form row has the same picture as Text input: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Date and time list",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e254",
+          "e257"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows both label and input rows, Date with input value 3 Dec 2026 and Time (optional) with an empty input. Nothing beside the group is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c5271431924e503bfe14e3bc501f628ee2deb74698ef3bddaa2c4a8234e774a3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Cancel button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e261"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole Cancel button with its border and rounded corners, with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f77efdf090d2a44243c199755b1556ae1129bb08c24501d26327bcd6993eccfa",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Add reminder button",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e262"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole Add reminder button with its filled background and rounded corners, with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "123e4caa83f83e515fc9a32246edc54afa143af9882e470175316c0582645c98",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 15,
+    "layout": 2,
+    "main": 5,
+    "shared": 8,
+    "behaviors": 5,
+    "chargedAttempts": 10
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubNewReminderDialog.json",
+    "artboards": [
+      {
+        "name": "New reminder dialog: desktop",
+        "path": "designs/hub-new-reminder-dialog/Desktop.html",
+        "blob": "50e718f03bed2bc967fe5aa787503422a9ddf10b"
+      },
+      {
+        "name": "New reminder: phone sheet",
+        "path": "designs/hub-new-reminder-dialog/Phone.html",
+        "blob": "e6f1fcb3b646db1f85afdda05a87035e1315d05a"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Personal workspace client store",
+          "description": "Reactive client for the personal workspace endpoint. Exposes the create-reminder request and persists the selected Work/Personal area scope.",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Personal workspace endpoint",
+          "description": "HTTP endpoint that receives new reminder requests for the signed-in personal workspace.",
+          "usedBy": [
+            "Personal workspace client store"
+          ],
+          "repoPath": "packages/hub/src/routes/api/hub-personal/+server.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Personal API handlers",
+          "description": "Validates reminder create payloads (title, area, date, optional time) and returns the created reminder or a validation error.",
+          "usedBy": [
+            "Personal workspace endpoint"
+          ],
+          "repoPath": "packages/hub/src/routes/api/hub-personal/personalApiHandlers.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Reminder form validation helper",
+          "description": "Pure helper that checks the required title, area and date, validates the optional time, and combines date and time into a due value.",
+          "usedBy": [
+            "New reminder dialog controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "New reminder dialog controller",
+          "description": "Owns dialog open/close, the draft state for title, area, date and time, submit pending state, cancel reset, and the create-reminder action.",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Reminder title field",
+          "description": "Labeled text input for the reminder title, shown at the top of the form body under the dialog title. Element e243 with its \"Reminder\" label (e244) and input (e245)."
+        },
+        {
+          "name": "Area selector",
+          "description": "\"Area\" label above a two-option group of Work and Personal buttons, each 208x40, for choosing the reminder's area. Elements e247 through e250."
+        },
+        {
+          "name": "Date and time fields",
+          "description": "\"When\" heading above a row of two fields: a required Date input (e255, e256) and an optional Time input labeled \"Time (optional)\" (e258, e259). Elements e251 through e259."
+        },
+        {
+          "name": "Form actions",
+          "description": "Footer row inside the dialog content with a Cancel button (88x40) and an Add reminder button (128x40). Elements e260 through e262."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Text input",
+          "description": "Input field, about 40px tall, with its visible label paired to it. Used for the reminder title (424 wide) and for the date and optional time entries (each 208 wide). No other visible styling is specified in the inventory.",
+          "usedBy": [
+            "Reminder title field",
+            "Date and time fields"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Area option button",
+          "description": "One of two buttons in the Area group, labeled Work and Personal, each about 208x40. Both share the same size and sit in a group.",
+          "usedBy": [
+            "Area selector"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Plain heading text, about 16px tall, that names a group of fields: Area above the area options and When above the date and time fields.",
+          "usedBy": [
+            "Area selector",
+            "Date and time fields"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Form field list",
+          "description": "Vertical list of label and control rows in the dialog body, holding the reminder title, the area options, and the when date and time group.",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Labeled form row",
+          "description": "Repeated row that pairs a field label or section heading with its control, such as the Reminder title input, the Area option group, or the Date and Time inputs.",
+          "usedBy": [
+            "Reminder title field",
+            "Area selector",
+            "Date and time fields"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Date and time list",
+          "description": "Group of two label and input rows, Date and Time (optional), placed within the When section.",
+          "usedBy": [
+            "Date and time fields"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Cancel button",
+          "description": "Button labeled Cancel, about 88x40, in the form action row.",
+          "usedBy": [
+            "Form actions"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Add reminder button",
+          "description": "Button labeled Add reminder, about 128x40, in the form action row.",
+          "usedBy": [
+            "Form actions"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubNewReminderDialog",
+      "file": "artboard-0.png",
+      "sha256": "89f35cd40f174d424ea7255cd2c735eae6da2f2d40adf4487f535e10d13ea560",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "97fd002e0969a47640215319d1eaf2d57526891ef767c13ab89d6c012b83ea45",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "aba670f8932c7112272e6d1092ea42df90f62bbacf7ec8e224d4b9fabcdd5543",
+      "width": 480,
+      "height": 410,
+      "x": 480,
+      "y": 275
+    },
+    {
+      "name": "Reminder title field",
+      "file": "main-0.png",
+      "sha256": "9bcb013aca4a4e9f9965fcd75b48aa9070086330944a2ecff36f762587b80a1c",
+      "width": 430,
+      "height": 70,
+      "x": 505,
+      "y": 348
+    },
+    {
+      "name": "Area selector",
+      "file": "main-1.png",
+      "sha256": "74b5f7f40da4e95e075e37d344833ad9e6c79f8dbb0d47e763fc3a6fd2bdb484",
+      "width": 430,
+      "height": 70,
+      "x": 505,
+      "y": 428
+    },
+    {
+      "name": "Date and time fields",
+      "file": "main-2.png",
+      "sha256": "6caedaa6028ac1c19a238e37d1f0f8a05ea54fce32ad884087089de50380d4d3",
+      "width": 430,
+      "height": 92,
+      "x": 505,
+      "y": 508
+    },
+    {
+      "name": "Form actions",
+      "file": "main-3.png",
+      "sha256": "3b7e9b0a91d94a6d717575cf7f621d92d2fa4f596ee99a3bf7206321fce24f62",
+      "width": 430,
+      "height": 48,
+      "x": 505,
+      "y": 616
+    },
+    {
+      "name": "Text input",
+      "file": "shared-0.png",
+      "sha256": "9bcb013aca4a4e9f9965fcd75b48aa9070086330944a2ecff36f762587b80a1c",
+      "width": 430,
+      "height": 70,
+      "x": 505,
+      "y": 348
+    },
+    {
+      "name": "Area option button",
+      "file": "shared-1.png",
+      "sha256": "fbeaa5c6c5e8bbc028216469990326e73ed180cf21edb728b709444797ec7b2d",
+      "width": 215,
+      "height": 48,
+      "x": 505,
+      "y": 450
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-2.png",
+      "sha256": "9f589faecc82315778d7670bb9639044e01a2b5217b699deab36b448804beafd",
+      "width": 430,
+      "height": 24,
+      "x": 505,
+      "y": 428
+    },
+    {
+      "name": "Form field list",
+      "file": "shared-3.png",
+      "sha256": "67f13c6f51bf8c0b6c2875056af2c02e7dab76872bbf00e0b9b7173093c70f4d",
+      "width": 430,
+      "height": 252,
+      "x": 505,
+      "y": 348
+    },
+    {
+      "name": "Labeled form row",
+      "file": "shared-4.png",
+      "sha256": "74b5f7f40da4e95e075e37d344833ad9e6c79f8dbb0d47e763fc3a6fd2bdb484",
+      "width": 430,
+      "height": 70,
+      "x": 505,
+      "y": 428
+    },
+    {
+      "name": "Date and time list",
+      "file": "shared-5.png",
+      "sha256": "c5271431924e503bfe14e3bc501f628ee2deb74698ef3bddaa2c4a8234e774a3",
+      "width": 430,
+      "height": 70,
+      "x": 505,
+      "y": 530
+    },
+    {
+      "name": "Cancel button",
+      "file": "shared-6.png",
+      "sha256": "f77efdf090d2a44243c199755b1556ae1129bb08c24501d26327bcd6993eccfa",
+      "width": 93,
+      "height": 48,
+      "x": 705,
+      "y": 616
+    },
+    {
+      "name": "Add reminder button",
+      "file": "shared-7.png",
+      "sha256": "123e4caa83f83e515fc9a32246edc54afa143af9882e470175316c0582645c98",
+      "width": 138,
+      "height": 48,
+      "x": 797,
+      "y": 616
+    }
+  ]
+}

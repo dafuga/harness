@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Labeled form row",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e243"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Labeled form row has the same picture as Text input: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9bcb013aca4a4e9f9965fcd75b48aa9070086330944a2ecff36f762587b80a1c",
+      "priorFailures": [
+        "unrelated: Labeled form row has the same picture as Text input: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}

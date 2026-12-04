@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Text input\",\"description\":\"Input field, about 40px tall, with its visible label paired to it. Used for the reminder title (424 wide) and for the date and optional time entries (each 208 wide). No other visible styling is specified in the inventory.\",\"contains\":[\"label: Reminder\",\"input\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Area option button\",\"description\":\"One of two buttons in the Area group, labeled Work and Personal, each about 208x40. Both share the same size and sit in a group.\",\"contains\":[\"button: Work\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Section heading\",\"description\":\"Plain heading text, about 16px tall, that names a group of fields: Area above the area options and When above the date and time fields.\",\"contains\":[\"div: Area\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Form field list\",\"description\":\"Vertical list of label and control rows in the dialog body, holding the reminder title, the area options, and the when date and time group.\",\"contains\":[\"label: Reminder\",\"input\",\"div: Area\",\"button: Work\",\"button: Personal\",\"div: When\",\"label: Date\",\"label: Time (optional)\"],\"holdsWhole\":[\"div\",\"div\",\"div\"]},{\"name\":\"Labeled form row\",\"description\":\"Repeated row that pairs a field label or section heading with its control, such as the Reminder title input, the Area option group, or the Date and Time inputs.\",\"contains\":[\"label: Reminder\",\"input\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "0ee21c83d6102bcf7ca635c782d8f4bd7c0330fd235e42ba10ffc8f71ea0dcbf",
+      "a1547d57b058c35b71fda8a26b4c150a0cc39e7b12324e47da4db6cfc7949819",
+      "f7a01e9cb7a78d31ff27424b5bde1ec2e26b8c53060c69ceb97de4986e17f871",
+      "e873ed1525a4bc13c7f1a5b1ef071b81a6e4cef3359e40a49eebeefe17b14023",
+      "0ee21c83d6102bcf7ca635c782d8f4bd7c0330fd235e42ba10ffc8f71ea0dcbf"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008885,
+    "minutes": 4.3456567139,
+    "usage": {
+      "input_tokens": 3030,
+      "output_tokens": 1171,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Text input",
+        "problem": "none",
+        "reason": "Shows the visible Reminder label paired with a complete, empty input field at its full height and width. Nothing is cut off and no other content appears."
+      },
+      {
+        "name": "Area option button",
+        "problem": "none",
+        "reason": "Shows the whole Work button with its rounded border and centered label. Nothing is clipped, and the Personal button is not included."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Shows only the plain Area heading text, which is the whole heading with a small margin. No option buttons or other content are included."
+      },
+      {
+        "name": "Form field list",
+        "problem": "none",
+        "reason": "Shows the full list from Reminder through Area, Work, Personal, When, Date, and Time (optional), with the date and time inputs. Nothing is cut off."
+      },
+      {
+        "name": "Labeled form row",
+        "problem": "none",
+        "reason": "Shows the Reminder label paired with its complete input field. This is a whole instance of the repeated label-and-control row."
+      }
+    ]
+  },
+  "validation": "passed"
+}
