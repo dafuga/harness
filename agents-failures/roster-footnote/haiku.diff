@@ -1,0 +1,89 @@
+diff --git a/packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte b/packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte
+index 4ad1930748..08b787f1d8 100644
+--- a/packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte
++++ b/packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte
+@@ -1,9 +1,47 @@
+ <!-- @harness-tier organism -->
+ <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
++<script module lang="ts">
++	export const example = {
++		note: 'Chief of Staff first, then agents that need you, working, idle, offline. Open chat opens the chat dock in the bottom-right corner; Add agent opens the existing dialog for adding or removing a session.'
++	};
++</script>
++
+ <script lang="ts">
+-	let { label = 'HubAgentsRosterFootnote' }: { label?: string } = $props();
++	let { note }: { note: string } = $props();
+ </script>
+ 
+-<hx-section data-harness-component="hub-agents-roster-footnote">
+-	<hx-h2>{label}</hx-h2>
++<hx-section class="roster-footnote" data-harness-component="hub-agents-roster-footnote">
++	<hx-p class="roster-footnote-note">{note}</hx-p>
+ </hx-section>
++
++<style>
++	.roster-footnote {
++		margin: 0;
++		padding: 0;
++	}
++
++	.roster-footnote-note {
++		margin: 0;
++		box-sizing: border-box;
++		width: 100%;
++		height: 16px;
++		border-left: 1px solid var(--hx-color-border-strong);
++		border-radius: 0;
++		padding: 0 0 0 9px;
++		font-family: var(--hx-font-family-body);
++		font-size: 12px;
++		font-weight: 400;
++		font-style: normal;
++		letter-spacing: 0;
++		line-height: 16px;
++		color: var(--hx-color-text-muted);
++		white-space: nowrap;
++		-webkit-font-smoothing: antialiased;
++	}
++
++	@media (max-width: 600px) {
++		.roster-footnote {
++			display: none;
++		}
++	}
++</style>
+diff --git a/packages/hub/test/components/planning-collaboration/hub-agents-roster-footnote.test.ts b/packages/hub/test/components/planning-collaboration/hub-agents-roster-footnote.test.ts
+index c607d91e0c..af73b46449 100644
+--- a/packages/hub/test/components/planning-collaboration/hub-agents-roster-footnote.test.ts
++++ b/packages/hub/test/components/planning-collaboration/hub-agents-roster-footnote.test.ts
+@@ -1,6 +1,8 @@
+ import { render } from 'svelte/server';
+-import { expect, test } from 'vitest';
+-import HubAgentsRosterFootnote from '../../../src/components/planning-collaboration/HubAgentsRosterFootnote.svelte';
++import { describe, expect, test } from 'vitest';
++import HubAgentsRosterFootnote, {
++	example
++} from '../../../src/components/planning-collaboration/HubAgentsRosterFootnote.svelte';
+ 
+ /** The text a person reads in the rendered markup. */
+ const visibleText = (body: string) =>
+@@ -10,7 +12,15 @@ const visibleText = (body: string) =>
+ 		.replace(/\s+/g, ' ')
+ 		.trim();
+ 
+-test('HubAgentsRosterFootnote shows its design', () => {
+-	const { body } = render(HubAgentsRosterFootnote, { props: {} as never });
+-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
++describe('HubAgentsRosterFootnote', () => {
++	test('shows the roster order and action note from its design props', () => {
++		const { body } = render(HubAgentsRosterFootnote, { props: example });
++		expect(visibleText(body)).toBe(example.note);
++	});
++
++	test('shows a different note when the composing part passes other props', () => {
++		const note = 'Chief of Staff first, then agents that need you. Add agent opens the dialog.';
++		const { body } = render(HubAgentsRosterFootnote, { props: { note } });
++		expect(visibleText(body)).toBe(note);
++	});
+ });

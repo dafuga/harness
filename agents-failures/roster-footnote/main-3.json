@@ -1,0 +1,202 @@
+{
+	"part": "Roster footnote",
+	"kind": "section",
+	"target": "packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte",
+	"verdict": "fail",
+	"rows": 1,
+	"failures": [
+		{
+			"row": "main-3.png",
+			"check": "picture",
+			"viewport": "1440x960",
+			"expected": "rgb(115,124,131) (grey) over 7% of the part, as in the design crop",
+			"seen": "that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow)"
+		}
+	],
+	"notes": [
+		"At 390x844 the 0 rows of the approved phone artboard were judged; 1 desktop elements it leaves out must not be shown there."
+	],
+	"screenshots": [
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.example-1440x960.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.example-390x844.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.phone-390x844.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.swap-1440x960.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.built-1164x24.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.design-1164x24.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 252,
+			"y": 452,
+			"width": 1156,
+			"height": 16
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 1156,
+			"height": 16
+		}
+	},
+	"picture": {
+		"crop": "/Users/danielfugere/projects/harness/.cache/harness/task-worktrees/d38b2116-2a5c-4ad2-99aa-11d977557f22/output/build-plans/HubAgentsPage/run-Ps60jJ/main-3.png",
+		"built": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.built-1164x24.png",
+		"design": {
+			"width": 1156,
+			"height": 16,
+			"outside": [
+				242,
+				239,
+				227
+			],
+			"background": [
+				242,
+				239,
+				227
+			],
+			"filled": false,
+			"palette": [
+				{
+					"rgb": [
+						242,
+						239,
+						227
+					],
+					"share": 0.775
+				},
+				{
+					"rgb": [
+						115,
+						124,
+						131
+					],
+					"share": 0.074
+				},
+				{
+					"rgb": [
+						203,
+						203,
+						197
+					],
+					"share": 0.052
+				},
+				{
+					"rgb": [
+						178,
+						181,
+						179
+					],
+					"share": 0.034
+				},
+				{
+					"rgb": [
+						86,
+						97,
+						107
+					],
+					"share": 0.033
+				},
+				{
+					"rgb": [
+						139,
+						145,
+						149
+					],
+					"share": 0.032
+				}
+			],
+			"frame": {
+				"sides": [
+					"left"
+				],
+				"colour": [
+					178,
+					184,
+					191
+				]
+			},
+			"content": {
+				"x": 10,
+				"y": 4,
+				"width": 1112,
+				"height": 8
+			},
+			"ink": 1390.5
+		},
+		"seen": {
+			"width": 1156,
+			"height": 16,
+			"outside": [
+				242,
+				239,
+				227
+			],
+			"background": [
+				242,
+				239,
+				227
+			],
+			"filled": false,
+			"palette": [
+				{
+					"rgb": [
+						242,
+						239,
+						227
+					],
+					"share": 0.775
+				},
+				{
+					"rgb": [
+						99,
+						109,
+						116
+					],
+					"share": 0.073
+				},
+				{
+					"rgb": [
+						140,
+						146,
+						148
+					],
+					"share": 0.067
+				},
+				{
+					"rgb": [
+						210,
+						210,
+						203
+					],
+					"share": 0.047
+				},
+				{
+					"rgb": [
+						178,
+						181,
+						178
+					],
+					"share": 0.038
+				}
+			],
+			"frame": {
+				"sides": [
+					"left"
+				],
+				"colour": [
+					178,
+					184,
+					191
+				]
+			},
+			"content": {
+				"x": 10,
+				"y": 4,
+				"width": 1112,
+				"height": 8
+			},
+			"ink": 1342.2
+		},
+		"difference": 0
+	}
+}
