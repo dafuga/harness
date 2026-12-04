@@ -27,13 +27,14 @@ const contextStyles: Plugin = {
 	}
 };
 export default defineConfig(async (): Promise<UserConfig> => {
+	const revisionStamp = fixtureRevision();
 	const data = page === 'catalog' ? await loadCatalogData() : '';
 	return {
 		define: {
 			'process.env.NODE_ENV': JSON.stringify('production'),
 			...(data ? { __COMPONENT_PREVIEW_DATA__: data } : {})
 		},
-		plugins: [page === 'catalog' && contextStyles, fixtureMedia(data), fixtureRevision(), svelte()],
+		plugins: [page === 'catalog' && contextStyles, fixtureMedia(data), revisionStamp, svelte()],
 		resolve: ['components', 'catalog', 'outgoing'].includes(page)
 			? {
 					alias: {
@@ -97,7 +98,8 @@ function fixtureRevision(): Plugin | false {
 	return {
 		name: 'shell-fixture-revision',
 		generateBundle() {
-			this.emitFile({ type: 'asset', fileName: shellFixtureRevisionFile, source: revision });
+			if (currentShellRevision() === revision)
+				this.emitFile({ type: 'asset', fileName: shellFixtureRevisionFile, source: revision });
 		}
 	};
 }
