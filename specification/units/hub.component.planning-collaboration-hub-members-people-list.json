@@ -41,7 +41,7 @@
 			},
 			{
 				"name": "HubMembersPeopleList.members",
-				"type": "{ name: string; detail: string; role: string; status?: string }[]",
+				"type": "MemberView[]",
 				"required": true
 			}
 		],

@@ -17,7 +17,12 @@ const designProps = {
 	members: [
 		{ name: 'Daniel Fugere', detail: 'Signed in with Google', role: 'Owner' },
 		{ name: 'Maya Chen', detail: 'Joined 12 Nov', role: 'Maintainer' },
-		{ name: 'Luis Ortega', detail: 'Invited 2 days ago', role: 'Viewer', status: 'Pending' }
+		{
+			name: 'Luis Ortega',
+			detail: 'Invited 2 days ago',
+			role: 'Viewer',
+			invite: { status: 'pending' as const, invitedAt: '2026-12-02T09:00:00Z' }
+		}
 	]
 };
 

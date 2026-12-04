@@ -18,6 +18,14 @@
 	import ProjectFilter from '../shared-primitives/ProjectFilter.svelte';
 	import HubMembersMemberRow from './HubMembersMemberRow.svelte';
 
+	type MemberView = {
+		name: string;
+		detail: string;
+		role: string;
+		status?: string;
+		invite?: { status: 'pending'; invitedAt: string };
+	};
+
 	let {
 		heading,
 		scopeHref,
@@ -27,8 +35,16 @@
 		heading: string;
 		scopeHref: string;
 		scopeLabel: string;
-		members: { name: string; detail: string; role: string; status?: string }[];
+		members: MemberView[];
 	} = $props();
+
+	// A pending invitation shows the Pending badge; detail and role stay as the caller gave them.
+	function toRow(member: MemberView) {
+		const status = member.invite?.status === 'pending' ? 'Pending' : member.status;
+		return { name: member.name, detail: member.detail, role: member.role, status };
+	}
+
+	const rows = $derived(members.map(toRow));
 </script>
 
 <hx-section class="people-card" data-harness-component="hub-members-people-list">
@@ -38,7 +54,7 @@
 			<ProjectFilter label={scopeLabel} />
 		</hx-a>
 	</hx-div>
-	<HubMembersMemberRow {members} />
+	<HubMembersMemberRow members={rows} />
 </hx-section>
 
 <style>
@@ -87,6 +103,25 @@
 		.scope-link {
 			min-height: 44px;
 			padding: 0 8px;
+		}
+
+		/* Phone artboard: the role is plain bold text in the row, not a pill. */
+		.people-card :global([data-harness-component='role-and-status-badge']) {
+			min-width: 0;
+			height: auto;
+			padding: 0;
+			border-radius: 0;
+			background: transparent;
+			color: var(--hx-color-text-supporting);
+			font-size: 13px;
+			font-weight: 600;
+			line-height: 18px;
+		}
+
+		.people-card :global(.person-list-item) {
+			gap: 12px;
+			min-height: 72px;
+			padding: 14px 16px;
 		}
 	}
 </style>
