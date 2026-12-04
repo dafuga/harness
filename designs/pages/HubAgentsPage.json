@@ -3,18 +3,19 @@
   "page": "HubAgentsPage",
   "decision": "approved",
   "approvalItem": "ex5yh1g1nn",
-  "revision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+  "revision": "7abde94840e7eb307345afe991c36e5ac836727d",
   "artboards": [
     {
       "name": "Agents: desktop",
-      "path": "designs/hub-drawn-pages/AgentsDesktop.html",
-      "blob": "ad8407d5d12c7099b08e23307ca2c4eab1124e13"
+      "path": "designs/xy6k6y-agents-proof/AgentsDesktop.html",
+      "blob": "0da9fd08cac50cce0d83f7521bfd24e7d9b8723f"
     },
     {
       "name": "Agents: phone",
-      "path": "designs/hub-drawn-pages/AgentsPhone.html",
-      "blob": "09c186bb95848218b0e6dea0ee21c13f3e938f0d"
+      "path": "designs/xy6k6y-agents-proof/AgentsPhone.html",
+      "blob": "42d4e791fca90434588d48046dc7ea2dc653cd7e"
     }
   ],
-  "library": []
+  "library": [],
+  "proofOnly": "Local token-mapping rehearsal requested by Chief of Staff. Original Tracker approval applies to the source boards. Do not publish."
 }
