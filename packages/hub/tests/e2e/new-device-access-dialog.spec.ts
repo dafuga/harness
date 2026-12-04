@@ -26,6 +26,24 @@ async function screenshot(page: Page, directory: string, name: string) {
 	await page.screenshot({ path: join(directory, `${name}.png`), animations: 'disabled' });
 }
 
+/** Both actions stay whole inside the card, and line up with the card's side padding. */
+async function expectActionsInside(page: Page, padding: number) {
+	const dialog = page.getByRole('dialog');
+	const card = (await dialog.boundingBox())!;
+	for (const button of await dialog.getByRole('button').all()) {
+		await expect(button).toBeInViewport({ ratio: 1 });
+		const box = (await button.boundingBox())!;
+		expect(box.y + box.height).toBeLessThanOrEqual(card.y + card.height - 12);
+		const visible = await button.evaluate((element) => {
+			const { x, y, width, height } = element.getBoundingClientRect();
+			return element.contains(document.elementFromPoint(x + width / 2, y + height - 2));
+		});
+		expect(visible, 'the bottom of the button is not clipped').toBe(true);
+	}
+	const approve = (await dialog.getByRole('button', { name: /^Confirm with/ }).boundingBox())!;
+	expect(Math.abs(card.x + card.width - (approve.x + approve.width) - padding)).toBeLessThan(3);
+}
+
 for (const { name, width, height, method } of views) {
 	test(`device access approval in the ${name} layout`, async ({ page }, info) => {
 		await page.setViewportSize({ width, height });
@@ -57,6 +75,7 @@ for (const { name, width, height, method } of views) {
 		await field.press('Enter');
 		await expect(dialog.getByRole('alert')).toHaveText('The code did not match. Try again.');
 		await screenshot(page, directory, `device-access-${name}-error`);
+		await expectActionsInside(page, name === 'phone' ? 16 : 24);
 		await field.fill('000123');
 		await approve.click();
 		await expect(field).toBeDisabled();
