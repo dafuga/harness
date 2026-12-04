@@ -1,0 +1,45 @@
+{
+	"name": "334cpx-pending-invites",
+	"goal": "Prove the owner sees active pending invites from real membership reads while other accounts and projects cannot read them.",
+	"createdAt": "2026-12-04T15:52:06.176Z",
+	"updatedAt": "2026-12-04T16:00:27.415Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-04T15:52:55.127Z",
+			"evidence": "Owner-only roster snapshot with an opt-in pending summary, active same-project invites, explicit safe fields, and a browser check using stored invitations. Local fixture adapters keep email and GitHub activity at zero."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-04T16:00:26.192Z",
+			"evidence": "Membership requests return one owner-authorized snapshot with explicitly selected active invite fields. The Members page renders a Pending pill and refreshes after creation."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-04T16:00:27.415Z",
+			"evidence": "17 focused tests passed, including expiry equality, accepted invitations, project scope, owner, viewer, signed-out access and exact public response shape. The Hub browser matrix uses stored invitations."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

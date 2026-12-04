@@ -44,7 +44,7 @@ export const unit = JSON.parse(
 	)
 ) as { id: string; title: string };
 export const unitPath = 'specification/units/' + unit.id + '.json';
-export function projectionFixture() {
+export function projectionFixture(now?: () => Date) {
 	let revision = 'e'.repeat(40),
 		activeActor: Actor | null = actor;
 	const records = fixtureRecords();
@@ -70,6 +70,7 @@ export function projectionFixture() {
 		source,
 		cache,
 		repository,
+		now,
 		authorizeRepository: async () => project.sourceRepository
 	});
 	const projection = new HubProjectionService({ source, cache, api });

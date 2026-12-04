@@ -7,7 +7,7 @@
 	import type { Invitation } from 'collaboration';
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
 	import { invitationLink } from './browserProjects';
-	let { projectId }: { projectId: string } = $props();
+	let { projectId, onCreated }: { projectId: string; onCreated?: () => void } = $props();
 	const { projects } = browserContext();
 	let email = $state('');
 	let role = $state('commenter');
@@ -30,6 +30,7 @@
 				projectId,
 				input as { email: string; role: 'viewer' | 'commenter' | 'writer' }
 			);
+			onCreated?.();
 		} catch (cause) {
 			invitation = null;
 			error = String(cause);

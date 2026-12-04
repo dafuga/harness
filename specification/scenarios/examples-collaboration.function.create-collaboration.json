@@ -8,7 +8,7 @@
 	"states": [
 		{
 			"id": "creates-the-nine-operation-api-without-calling-adapters",
-			"title": "Creates the nine-operation API without calling adapters",
+			"title": "Creates the collaboration API without calling adapters",
 			"coverage": "required"
 		},
 		{

@@ -87,6 +87,11 @@ async function freezeCalendar(page: Page, id: string) {
 export async function readyPreview(page: Page, id: string, variant = '') {
 	const content = page.locator(`[data-preview-unit="${id}"]`);
 	await expect(content).toBeAttached();
+	if (id === 'hub.component.members-panel' || id === 'hub.page.projects-project-id-members') {
+		await expect(content.getByText('ada@example.invalid', { exact: true })).toBeVisible();
+		const invite = content.getByRole('listitem').filter({ hasText: 'pending@example.invalid' });
+		await expect(invite.getByText('Pending', { exact: true })).toBeVisible();
+	}
 	if (['desktop.page.root', 'desktop.component.projects-sessions-desktop-home'].includes(id))
 		await expect(content.getByRole('list', { name: 'Project directory' })).toBeVisible();
 	if (id === 'hub.component.projects-sessions-hub-home-dialogs')
@@ -144,10 +149,6 @@ async function readyRoute(page: Page, id: string) {
 		await expect(page.getByRole('heading', { name: headings[id], exact: true })).toBeVisible();
 	if (id === 'hub.page.projects-project-id-harness-path')
 		await expect(page.getByRole('heading', { name: 'Pages', exact: true })).toBeVisible();
-	if (id === 'hub.page.projects-project-id-members')
-		await expect(
-			page.getByRole('cell', { name: 'ada@example.invalid', exact: true })
-		).toBeVisible();
 	if (['hub.page.root', 'hub.component.projects-sessions-hub-home'].includes(id))
 		await expect(page.getByRole('heading', { name: hubHeadline })).toBeVisible();
 	else if (isHubHomePreview(id))

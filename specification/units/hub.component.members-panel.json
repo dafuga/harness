@@ -4,13 +4,14 @@
 	"uid": "u_pmdjhvtebz",
 	"kind": "component",
 	"title": "Members panel",
-	"responsibility": "Lists project members and exposes invitations to owners.",
+	"responsibility": "Shows the project roster and active pending invitations to owners.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
 			"hub.component.invitation-form",
+			"reports.component.explorer-ui-explorer-kit-pill",
 			"reports.component.modal",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
@@ -32,13 +33,13 @@
 	},
 	"contract": {
 		"origin": "declared",
-		"primitives": [],
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
 		"inputs": [
 			{
 				"name": "MembersPanel.projectId",
 				"type": "string",
 				"required": true,
-				"description": "Identifier of the project to display: a UUID that createProject generates with crypto.randomUUID, read on mount through projects.get and projects.members and passed unchanged to InvitationForm for owners. The component does not validate it, and a later change to the prop does not repeat the reads, although the invitation form gets the new value.",
+				"description": "Project identifier passed to projects.get on mount and to projects.membership and InvitationForm for the owner. The caller remounts the panel when the project or signed-in account changes.",
 				"examples": [
 					"5b1e8c2a-94f3-4d7e-a6b0-2c8f19d4e7a3",
 					"e0c4a7f2-1b9d-4c36-8f5a-7d2e6b03c9b1",
@@ -50,14 +51,14 @@
 			{
 				"name": "MembersPanel",
 				"type": "markup",
-				"description": "Renders the heading 'Members', or 'Members of <project name>' once the project has loaded, and, when a read fails, an element with role 'alert' that shows the error text. Once the project has loaded it also renders a 'Project members' table with Name, Email and Role columns, one row per member or a 'No members are listed.' row (which also shows when only the members read fails), followed by an invitation form for owners or the note 'Only an owner of this project invites people.' for any other role."
+				"description": "Shows the project heading and People list. For owners, member rows show name, email and role. Pending invitations show email, role and a Pending pill. The Invite someone button opens a dialog. A successful invitation refreshes the roster. Non-owners see the owner-only invitation note. Failed reads appear in an alert."
 			}
 		],
 		"errors": [
 			{
 				"name": "TypeError",
 				"type": "thrown",
-				"description": "Thrown during component initialization when no hosted browser context is provided above the component, because browserContext() returns undefined and destructuring its projects property fails. Failed project or member reads are caught in onMount and shown in an alert instead of being thrown."
+				"description": "Thrown when no browser context supplies projects during initialization. Failed project and membership reads are caught and shown in an alert."
 			}
 		],
 		"errorStatus": "declared",
@@ -86,6 +87,11 @@
 		},
 		{
 			"unit": "hub.function.browser-context",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
 			"via": "import",
 			"origin": "derived"
 		},

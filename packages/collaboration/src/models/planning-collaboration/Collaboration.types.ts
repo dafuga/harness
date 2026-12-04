@@ -37,6 +37,16 @@ export interface Invitation {
 	expiresAt: string;
 	code: string;
 }
+export interface PendingInvitationSummary {
+	id: string;
+	email: string;
+	role: Exclude<Role, 'owner'>;
+	expiresAt: string;
+}
+export interface ProjectMembership {
+	members: Member[];
+	pendingInvitations: PendingInvitationSummary[];
+}
 export interface Anchor {
 	branch: string;
 	commit: string;
@@ -154,6 +164,7 @@ export interface CollaborationApi {
 	): Promise<ProjectSummary>;
 	getProject(actor: Actor, projectId: string): Promise<ProjectSummary>;
 	listMembers(actor: Actor, projectId: string): Promise<Member[]>;
+	listMembership(actor: Actor, projectId: string): Promise<ProjectMembership>;
 	removeMember(actor: Actor, input: { projectId: string; memberId: string }): Promise<void>;
 	createInvitation(
 		actor: Actor,

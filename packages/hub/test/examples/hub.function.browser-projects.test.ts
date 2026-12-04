@@ -86,12 +86,14 @@ test('Project reads call the project and GitHub routes', async () => {
 	await api.list();
 	await api.get(PROJECT);
 	await api.members(PROJECT);
+	await api.membership(PROJECT);
 	await api.github();
 	await api.repositories();
 	expect(calls).toEqual([
 		{ method: 'GET', path: '/api/projects' },
 		{ method: 'GET', path: `/api/projects/${PROJECT}` },
 		{ method: 'GET', path: `/api/projects/${PROJECT}/members` },
+		{ method: 'GET', path: `/api/projects/${PROJECT}/members?include=pending-invitations` },
 		{ method: 'GET', path: '/api/github/status' },
 		{ method: 'GET', path: '/api/github/repositories' }
 	]);
@@ -103,8 +105,13 @@ test('Project reads call the project and GitHub routes', async () => {
 			input: { call: 'members', projectId: PROJECT },
 			output: calls[2]
 		},
-		{ name: 'read GitHub connection status', input: { call: 'github' }, output: calls[3] },
-		{ name: 'list GitHub repositories', input: { call: 'repositories' }, output: calls[4] }
+		{
+			name: 'read the owner roster with pending invitations',
+			input: { call: 'membership', projectId: PROJECT },
+			output: calls[3]
+		},
+		{ name: 'read GitHub connection status', input: { call: 'github' }, output: calls[4] },
+		{ name: 'list GitHub repositories', input: { call: 'repositories' }, output: calls[5] }
 	]);
 });
 

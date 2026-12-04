@@ -87,8 +87,13 @@ function read(state: HostedState, project: HostedProject, call: HostedCall): Ans
 	const operation = call.path.split('/')[4] ?? '';
 	const threads = state.data.threads[project.id];
 	if (!operation) return { json: project };
-	if (operation === 'members')
-		return { json: state.data.members.filter((item) => item.projectId === project.id) };
+	if (operation === 'members') {
+		const members = state.data.members.filter((item) => item.projectId === project.id);
+		return {
+			json:
+				call.query.include === 'pending-invitations' ? { members, pendingInvitations: [] } : members
+		};
+	}
 	if (operation === 'snapshot') return snapshot(project, call);
 	if (operation === 'evidence') return { json: hostedEvidence(project, call) };
 	if (operation === 'image') return { bytes: image };

@@ -20,7 +20,7 @@ const deps = {
 	}
 } as unknown as Parameters<typeof createCollaboration>[0];
 
-test('Creates the nine-operation API without calling adapters', () => {
+test('Creates the collaboration API without calling adapters', () => {
 	const api = createCollaboration({} as Parameters<typeof createCollaboration>[0]);
 	const methods = Object.keys(api);
 	const state = 'creates-the-nine-operation-api-without-calling-adapters';
@@ -30,6 +30,7 @@ test('Creates the nine-operation API without calling adapters', () => {
 		'createProject',
 		'getProject',
 		'listMembers',
+		'listMembership',
 		'removeMember',
 		'createInvitation',
 		'acceptInvitation',

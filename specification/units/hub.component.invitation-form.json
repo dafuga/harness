@@ -36,6 +36,13 @@
 				"required": true,
 				"description": "Project identifier passed unchanged to projects.invite when an invitation is submitted; the component does not validate its format.",
 				"examples": ["project-123"]
+			},
+			{
+				"name": "InvitationForm.onCreated",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback called after the server creates the invitation. No invitation or code is passed to the callback."
 			}
 		],
 		"outputs": [

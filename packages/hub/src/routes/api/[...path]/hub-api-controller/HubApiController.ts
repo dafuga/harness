@@ -90,7 +90,7 @@ async function readProject(c: Context, operation: string): Promise<Response> {
 		return hubHttp({ ...project, executionAvailable: await executable(c, project) });
 	}
 	if (operation === 'designs') return hubDesignCanvasRead(c);
-	if (operation === 'members') return hubHttp(await api.listMembers(actor, projectId));
+	if (operation === 'members') return readMembership(c);
 	if (operation === 'registry') {
 		const commit = new URL(request.url).searchParams.get('commit');
 		if (!commit || !/^[a-f0-9]{40}$/.test(commit)) return hubFail('invalid-input');
@@ -111,6 +111,15 @@ async function readProject(c: Context, operation: string): Promise<Response> {
 		});
 	}
 	return readEntity(c, operation);
+}
+
+async function readMembership({ actor, api, projectId, request }: Context): Promise<Response> {
+	const include = new URL(request.url).searchParams.get('include');
+	const roster =
+		include === 'pending-invitations'
+			? await api.listMembership(actor, projectId)
+			: await api.listMembers(actor, projectId);
+	return hubHttp(roster);
 }
 
 async function readEntity(c: Context, operation: string): Promise<Response> {

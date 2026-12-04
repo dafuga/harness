@@ -13,12 +13,14 @@ test('membership and invitations use the addresses of the project', async () => 
 	await projects.list();
 	await projects.get(project);
 	await projects.members(project);
+	await projects.membership(project);
 	await projects.github();
 	await projects.repositories();
 	expect(get.mock.calls.map((call) => call[0])).toEqual([
 		'/api/projects',
 		`/api/projects/${project}`,
 		`/api/projects/${project}/members`,
+		`/api/projects/${project}/members?include=pending-invitations`,
 		'/api/github/status',
 		'/api/github/repositories'
 	]);

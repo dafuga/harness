@@ -1,8 +1,10 @@
 // @harness-uid u_ovyqzbakzh
 import { z } from 'zod';
 import type {
+	Actor,
 	CollaborationApi,
-	CollaborationDependencies
+	CollaborationDependencies,
+	ProjectMembership
 } from '../../../models/planning-collaboration/Collaboration.types';
 import {
 	actorSchema,
@@ -11,7 +13,7 @@ import {
 	parse,
 	sha
 } from '../../planning-collaboration/parseCollaborationInput';
-import { currentProject } from '../currentProject';
+import { currentProject, now } from '../currentProject';
 import { readRecords } from './readRecords';
 import { recordsSchema } from '../../development-tooling/recordsSchema';
 import { createInvitation, acceptInvitation } from './createInvitation';
@@ -41,6 +43,7 @@ export function createCollaboration(deps: CollaborationDependencies): Collaborat
 			currentProject(records, actor, projectId, ['owner']);
 			return records.members.filter((m) => m.projectId === projectId);
 		},
+		listMembership: (actor, projectId) => listMembership(deps, actor, projectId),
 		removeMember: (actor, input) => removeMember(deps, actor, input),
 		createInvitation: (actor, input) => createInvitation(deps, actor, input),
 		acceptInvitation: (actor, input) => acceptInvitation(deps, actor, input),
@@ -59,5 +62,26 @@ export function createCollaboration(deps: CollaborationDependencies): Collaborat
 				)
 				.map((t) => ({ ...t, collaborationCommit: snapshot.revision }));
 		}
+	};
+}
+
+async function listMembership(
+	deps: CollaborationDependencies,
+	actor: Actor,
+	projectId: string
+): Promise<ProjectMembership> {
+	const records = await readRecords(deps);
+	currentProject(records, actor, projectId, ['owner']);
+	const cutoff = now(deps).getTime();
+	return {
+		members: records.members.filter((member) => member.projectId === projectId),
+		pendingInvitations: records.invitations
+			.filter(
+				(invite) =>
+					invite.projectId === projectId &&
+					invite.acceptedBy === null &&
+					Date.parse(invite.expiresAt) > cutoff
+			)
+			.map(({ id, email, role, expiresAt }) => ({ id, email, role, expiresAt }))
 	};
 }

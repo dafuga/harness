@@ -6,6 +6,15 @@ import { desktopData } from './sealedData';
 import { workspacePath } from '../../../../../desktop/src/utils/projects-sessions/workspaceRoute';
 import type { ProjectSnapshot } from '../../../../../desktop/src/models/development-tooling/Desktop.types';
 const actor = { id: 'preview-person', name: 'Ada Morgan', email: 'ada@example.invalid' };
+const members = [{ actorId: actor.id, name: actor.name, email: actor.email, role: 'owner' }];
+const pendingInvitations = [
+	{
+		id: 'preview-pending',
+		email: 'pending@example.invalid',
+		role: 'viewer',
+		expiresAt: '2026-10-21T10:00:00Z'
+	}
+];
 const project = {
 	id: 'preview-project',
 	name: 'Northstar Store',
@@ -50,9 +59,8 @@ export function hubPreview(id: string, shown: ProjectSnapshot) {
 		}),
 		get: async () => project,
 		list: async () => [project],
-		members: async () => [
-			{ actorId: actor.id, name: actor.name, email: actor.email, role: 'owner' }
-		],
+		members: async () => members,
+		membership: async () => ({ members, pendingInvitations }),
 		create: async () => project,
 		invite: done,
 		accept: done

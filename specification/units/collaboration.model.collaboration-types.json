@@ -17,6 +17,8 @@
 			"ProjectSummary",
 			"Member",
 			"Invitation",
+			"PendingInvitationSummary",
+			"ProjectMembership",
 			"Anchor",
 			"Comment",
 			"Thread",
