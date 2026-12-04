@@ -7,9 +7,19 @@ import type {
 	TaskBuild
 } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
+import { pngPixels } from '../../../src/commands/development-tooling/build-command/part-tester/pngPixels';
 import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
-import { planProofShell, proofSidebar, sidebarProps } from './partLayoutFixture';
+import {
+	frameProps,
+	planProofShell,
+	proofFrame,
+	proofSidebar,
+	proofSideShell,
+	proofTabBar,
+	sidebarProps,
+	tabProps
+} from './partLayoutFixture';
 import { fixtureCheckArgv, partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 
 let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
@@ -62,6 +72,83 @@ describe('a shared layout part in the tester', () => {
 				'the part 200x600 px, the size the design crop draws it (each side within 2px or 4%)',
 			seen: '200x108 px'
 		});
+	}, 180_000);
+});
+
+describe('a shared layout part with a content slot', () => {
+	const side = { x: 200, y: 0, width: 600, height: 600 };
+	const failed = {
+		...{ row: 'slot:page-content', check: 'slot', viewport: '800x600' },
+		expected:
+			'the placeholder child passed as `children` fills the page-content slot: 600x600 px at 200,0 on the artboard (each side within 2px or 4%)'
+	};
+
+	test('a shell is rendered with a dashed placeholder child in its slot, and judged on its own region', async () => {
+		const shell = await judged(proofSideShell, 'proof-side-shell', sidebarProps);
+		expect(shell).toMatchObject({ exit: 0, failures: [] });
+		expect(shell.report.shell).toEqual({
+			name: 'page-content',
+			from: 'derived',
+			box: side,
+			seen: side
+		});
+		// The whole shell is pictured with its placeholder; its own region is held against the crop.
+		expect(shell.shots).toEqual([
+			'proof-side-shell.example-800x600.png',
+			'proof-side-shell.swap-800x600.png',
+			'proof-side-shell.built-204x600.png'
+		]);
+		expect(shell.report.picture).toMatchObject({
+			design: { width: 200, height: 600, background: [250, 252, 254] },
+			seen: { width: 200, height: 600, background: [250, 252, 254] }
+		});
+		// The picture a sheet shows has the placeholder's dashed line in the slot, and only there.
+		const whole = pngPixels(readFileSync(join(out, 'proof-side-shell.example-800x600.png')));
+		const dashes = [0, 0];
+		for (let at = 0; at < whole.data.length; at += 4)
+			if (whole.data.slice(at, at + 3).join() === '122,134,153')
+				dashes[(at / 4) % whole.width < side.x ? 0 : 1]++;
+		expect(dashes[0]).toBe(0);
+		expect(dashes[1]).toBeGreaterThan(400);
+	}, 180_000);
+
+	test('a layout that does not render its children, or not where the slot is, fails', async () => {
+		const none = await judged(proofSideShell, 'shell-none', { ...sidebarProps, wrong: 'none' });
+		expect(none.exit).toBe(1);
+		expect(none.failures).toContainEqual({
+			...failed,
+			seen: 'no placeholder in the page: the layout does not render its children'
+		});
+		const moved = await judged(proofSideShell, 'shell-moved', { ...sidebarProps, wrong: 'moved' });
+		expect(moved.exit).toBe(1);
+		expect(moved.failures).toContainEqual({ ...failed, seen: '600x600 px at 240,0' });
+	}, 240_000);
+});
+
+describe('a layout part whose slot lies in its own crop, or on the phone', () => {
+	test('a frame is held against its crop with the slot left out of the comparison', async () => {
+		const frame = await judged(proofFrame, 'proof-frame', frameProps);
+		expect(frame).toMatchObject({ exit: 0, failures: [] });
+		const body = { x: 401, y: 60, width: 399, height: 540 };
+		expect(frame.report.shell).toMatchObject({ name: 'dialog-body', box: body, seen: body });
+		// Judged as a plain component nothing is left out: the crop's body is missing from it.
+		const [name, file] = proofFrame;
+		const plain = await judged([name, file, 'component'], 'proof-frame', frameProps);
+		expect(plain.exit).toBe(1);
+		expect(plain.failures.map((failure) => failure.check)).toContain('picture');
+		expect(plain.report.shell).toBeUndefined();
+	}, 240_000);
+
+	test('a phone tab bar is judged at the size its rows give, not at the desktop size', async () => {
+		const bar = await judged(proofTabBar, 'proof-tabbar', tabProps);
+		expect(bar).toMatchObject({ exit: 0, failures: [] });
+		expect(bar.shots).toEqual([
+			'proof-tabbar.example-390x600.png',
+			'proof-tabbar.swap-390x600.png',
+			'proof-tabbar.built-390x60.png'
+		]);
+		const above = { x: 0, y: 0, width: 390, height: 544 };
+		expect(bar.report.shell).toMatchObject({ name: 'page-content', box: above, seen: above });
 	}, 180_000);
 });
 

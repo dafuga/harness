@@ -1,0 +1,59 @@
+<script module lang="ts">
+	/** As a built layout has it: the tabs of its own bar. */
+	export const example = {
+		tabs: [
+			{ label: 'Home', href: '#home' },
+			{ label: 'Tasks', href: '#tasks' }
+		]
+	};
+</script>
+
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+
+	let {
+		tabs,
+		children
+	}: { tabs: { label: string; href: string }[]; children?: Snippet } = $props();
+</script>
+
+<div class="tab-shell">
+	<div class="tab-main">{@render children?.()}</div>
+	<nav class="tab-bar">
+		{#each tabs as tab (tab.href)}
+			<a class="tab-link" href={tab.href}>{tab.label}</a>
+		{/each}
+	</nav>
+</div>
+
+<style>
+	.tab-shell {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+	}
+
+	.tab-main {
+		flex: 1;
+		min-height: 0;
+	}
+
+	.tab-bar {
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		gap: 24px;
+		height: 56px;
+		padding: 18px 24px;
+		border-top: 1px solid #cfd6e0;
+		background: #fafcfe;
+	}
+
+	.tab-link {
+		font: 600 14px/20px sans-serif;
+		letter-spacing: 0;
+		color: #1a2330;
+		text-decoration: none;
+		-webkit-font-smoothing: antialiased;
+	}
+</style>

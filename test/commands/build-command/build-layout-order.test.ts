@@ -50,7 +50,7 @@ describe('shared layout parts in a build', () => {
 		const { parts } = receiptFixture(layoutPlanFixture(), { exists: builtBefore }).taskBuild!;
 		expect(parts.map((part) => `${part.kind} ${part.component}`)).toEqual([
 			'layout Sidebar',
-			'layout TopBar',
+			'layout PhoneTabBar',
 			'layout DialogFrame',
 			'layout PageHeader',
 			'component Pill',
@@ -62,14 +62,28 @@ describe('shared layout parts in a build', () => {
 		// Each is the one file of its id, or the file the plan names.
 		expect(parts.slice(0, 4).map((part) => part.target)).toEqual([
 			`${layoutFiles}/Sidebar.svelte`,
-			`${layoutFiles}/HubTopBar.svelte`,
+			`${layoutFiles}/HubTabBar.svelte`,
 			`${layoutFiles}/DialogFrame.svelte`,
 			`${layoutFiles}/PageHeader.svelte`
 		]);
 		// The page composes its own layout parts; the sidebar is behind it, a landmark of another page.
 		const page = parts.at(-1)!;
-		expect(page.uses).toEqual(expect.arrayContaining(['Top bar', 'Dialog frame', 'Page header']));
+		const mine = ['Phone tab bar', 'Dialog frame', 'Page header'];
+		expect(page.uses).toEqual(expect.arrayContaining(mine));
 		expect(page.uses).not.toContain('Sidebar');
+	});
+
+	test('a top bar is never a part: it is listed once as dropped, and no part uses it', () => {
+		const build = receiptFixture(layoutPlanFixture(), { exists: builtBefore }).taskBuild!;
+		const dropped = { part: 'Top bar', reason: 'Top bar dropped by decision' };
+		expect(build.dropped).toEqual([{ ...dropped, target: `${layoutFiles}/HubTopBar.svelte` }]);
+		expect(JSON.stringify(build.parts)).not.toMatch(/Top ?bar/i);
+		// One the plan would have had an earlier page build first asks for no such build either.
+		const none = receiptFixture(layoutPlanFixture(), { exists: () => false }).taskBuild!;
+		expect(none.parts.filter((part) => part.refusal).map((part) => part.name)).toEqual([
+			...['Sidebar', 'Phone tab bar', 'Page header']
+		]);
+		expect(JSON.stringify(none.parts)).not.toMatch(/Top ?bar/i);
 	});
 });
 
@@ -85,7 +99,7 @@ describe('a build of a plan with layout parts', () => {
 		expect(
 			calls.filter((call) => call.includes('DialogFrame') && call.startsWith('work'))
 		).toHaveLength(1);
-		expect(judged).toEqual([`${layoutFiles}/HubTopBar.svelte`, `${layoutFiles}/PageHeader.svelte`]);
+		expect(judged).toEqual([`${layoutFiles}/HubTabBar.svelte`, `${layoutFiles}/PageHeader.svelte`]);
 		expect(part('Page header')).toMatchObject({
 			existing: { match: 'HubHomePage/PageHeader' },
 			way: 'script-wire',
@@ -126,14 +140,14 @@ describe('a layout part the build may not make', () => {
 
 	test('an existing one that differs from the design is its own outcome, never retried', async () => {
 		const differs =
-			'layout-TopBar.png [picture] expected: background rgb(250,252,254) (white) behind the content, as the design crop draws it; seen: background rgb(117,82,0) (dark brown)';
+			'layout-PhoneTabBar.png [picture] expected: background rgb(250,252,254) (white) behind the content, as the design crop draws it; seen: background rgb(117,82,0) (dark brown)';
 		const { result, part, calls, judged } = await built({
 			existing: { passed: false, detail: differs }
 		});
-		expect(part('Top bar').stages).toMatchObject([
+		expect(part('Phone tab bar').stages).toMatchObject([
 			{
 				...{ stage: 'tester', result: 'fail', cause: 'differs', costUsd: 0 },
-				detail: `existing component differs from the design: ${layoutFiles}/HubTopBar.svelte: ${differs}`
+				detail: `existing component differs from the design: ${layoutFiles}/HubTabBar.svelte: ${differs}`
 			}
 		]);
 		expect(judged).toHaveLength(2);
@@ -147,18 +161,18 @@ describe('a build of selected layout parts', () => {
 	const none = () => false;
 
 	test('layout parts are selected by their plan names, gated alone, and a missing one still stops', async () => {
-		const run = await built({ exists: none, parts: 'Sidebar, Top bar' });
-		expect(run.result.taskBuild!.selected).toEqual(['Sidebar', 'Top bar']);
+		const run = await built({ exists: none, parts: 'Sidebar, Phone tab bar' });
+		expect(run.result.taskBuild!.selected).toEqual(['Sidebar', 'Phone tab bar']);
 		// The gates weigh the two selected parts and what they use: nothing else of the page.
-		expect(run.gated).toEqual([['Sidebar', 'Top bar']]);
+		expect(run.gated).toEqual([['Sidebar', 'Phone tab bar']]);
 		expect(run.part('Sidebar').stages).toMatchObject([
 			{
 				...{ stage: 'contracts', result: 'fail', cause: 'contract', costUsd: 0 },
 				detail: `The plan uses the shared Sidebar layout of HubHomePage (HubHomePage/Sidebar), but ${layoutFiles}/Sidebar.svelte is not in this checkout: build HubHomePage layout first (harness build page HubHomePage). This build makes no second copy of it.`
 			}
 		]);
-		expect(run.part('Top bar').stages[0].detail).toBe(
-			`The plan uses the shared Top bar layout an earlier page built, but ${layoutFiles}/HubTopBar.svelte is not in this checkout: build the page that shows it first, or plan this page again (harness plan page). This build makes no second copy of it.`
+		expect(run.part('Phone tab bar').stages[0].detail).toBe(
+			`The plan uses the shared Phone tab bar layout an earlier page built, but ${layoutFiles}/HubTabBar.svelte is not in this checkout: build the page that shows it first, or plan this page again (harness plan page). This build makes no second copy of it.`
 		);
 		// Nothing was registered, worked or judged; the parts outside the selection were not started.
 		expect(worked(run.calls)).toEqual([]);
@@ -168,12 +182,14 @@ describe('a build of selected layout parts', () => {
 	});
 
 	test("a layout part the plan adapts is not edited by a page's build", async () => {
-		const plan = layoutPlanFixture([layoutRow('TopBar', 'Top bar', { decision: 'adapt' })]);
+		const plan = layoutPlanFixture([
+			layoutRow('PhoneTabBar', 'Phone tab bar', { decision: 'adapt' })
+		]);
 		const { part, calls } = await built({ plan });
-		expect(part('Top bar').stages[0].detail).toBe(
-			`The plan adapts the shared Top bar layout at ${layoutFiles}/TopBar.svelte; a layout every page uses changes only with a change plan of its own. Plan it as reuse or new (harness plan page).`
+		expect(part('Phone tab bar').stages[0].detail).toBe(
+			`The plan adapts the shared Phone tab bar layout at ${layoutFiles}/PhoneTabBar.svelte; a layout every page uses changes only with a change plan of its own. Plan it as reuse or new (harness plan page).`
 		);
-		expect(worked(calls).join(' ')).not.toContain('TopBar');
+		expect(worked(calls).join(' ')).not.toContain('PhoneTabBar');
 	});
 });
 
@@ -183,13 +199,15 @@ describe('the plan as its readers meet it', () => {
 		const read = withLayoutParts(plan);
 		expect(read.shared.slice(0, 4).map((part) => [part.name, part.kind, part.usedBy])).toEqual([
 			['Sidebar', 'layout', []],
-			['Top bar', 'layout', ['HubListsPage']],
+			['Phone tab bar', 'layout', ['HubListsPage']],
 			['Dialog frame', 'layout', ['HubListsPage']],
 			['Page header', 'layout', ['HubListsPage']]
 		]);
 		expect(withLayoutParts(read)).toBe(read);
+		// The top bar is in neither: the plan as it is read names it once, as dropped.
+		expect(read.dropped?.map((row) => row.name)).toEqual(['Top bar']);
 		expect(judgedPlan(plan).shared.map((part) => part.name)).toEqual([
-			...['Top bar', 'Dialog frame', 'Page header'],
+			...['Phone tab bar', 'Dialog frame', 'Page header'],
 			...plan.shared.map((part) => part.name)
 		]);
 		// A plan from before layout parts is read as it is.
