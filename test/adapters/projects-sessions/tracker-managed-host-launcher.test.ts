@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import type * as Os from 'node:os';
 import { join } from 'node:path';
@@ -65,6 +66,7 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 	} satisfies TrackerHostStartRequest;
 	vi.stubEnv('HOME', paths.profiles.accountHome);
 	vi.stubEnv('USER', 'untrusted-fixture-user');
+	vi.stubEnv('LOGNAME', 'untrusted-fixture-login');
 	try {
 		for (const input of [docker, native, claude]) {
 			expect(await launcher.start(input, signal)).toMatchObject({
@@ -182,6 +184,10 @@ function verifyWorkerInvocations(
 	expect(docker).toHaveLength(1);
 	expect(native).toHaveLength(1);
 	expect(claude).toHaveLength(1);
+	const account = execFileSync('/usr/bin/id', ['-un'], { encoding: 'utf8' }).trim();
+	for (const invocation of [docker[0], native[0], claude[0]]) {
+		expect(invocation).toMatchObject({ user: account, logname: account });
+	}
 	verifySecretSafety(profiles, [docker[0].brief, native[0].brief, claude[0].brief]);
 	expect(docker[0]).toMatchObject({
 		argv: [
@@ -199,7 +205,6 @@ function verifyWorkerInvocations(
 			'high'
 		],
 		image,
-		user: null,
 		secret: false,
 		brief: expect.stringContaining('First run tracker done.')
 	});

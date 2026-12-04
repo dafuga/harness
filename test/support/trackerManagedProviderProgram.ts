@@ -6,7 +6,8 @@ const argv = process.argv.slice(2);
 if (basename(process.argv[1]) === 'claude') {
 	const mode = join(process.env.HOME, '.claude-session-fixture');
 	if (!existsSync(mode)) process.exit(41);
-	if (process.env.USER !== require('node:os').userInfo().username) process.exit(42);
+	const { username } = require('node:os').userInfo();
+	if (process.env.USER !== username || process.env.LOGNAME !== username) process.exit(42);
 	const startup = readFileSync(mode, 'utf8');
 	if (argv[0] === 'auth' && argv[1] === 'status') {
 		if (startup === 'unverified') { process.stdout.write('synthetic private diagnostic'); process.exit(2); }
@@ -49,7 +50,8 @@ if (basename(process.argv[1]) === 'codex') {
 const briefPath = argv.includes('--brief') ? argv[argv.indexOf('--brief') + 1] : argv.at(-1)?.match(/Read your brief at (.+?) and /)[1];
 appendFileSync(join(process.env.HOME, 'invoked.ndjson'), JSON.stringify({
 	argv, cwd: process.cwd(), image: process.env.HARNESS_TASK_DOCKER_IMAGE ?? null,
-	user: process.env.USER ?? null, harnessExecutable: process.env.HARNESS_EXECUTABLE ?? null, secret: Boolean(process.env.FIXTURE_SECRET),
+	user: process.env.USER ?? null, logname: process.env.LOGNAME ?? null,
+	harnessExecutable: process.env.HARNESS_EXECUTABLE ?? null, secret: Boolean(process.env.FIXTURE_SECRET),
 	brief: briefPath && readFileSync(briefPath, 'utf8'),
 	client: JSON.parse(readFileSync(process.env.HARNESS_TRACKER_CONFIG, 'utf8')),
 	legacy: process.env.HARNESS_TRACKER_LEGACY_BIN,
