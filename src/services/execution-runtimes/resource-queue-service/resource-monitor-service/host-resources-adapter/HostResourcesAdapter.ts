@@ -1,8 +1,10 @@
 // @harness-uid u_dlhorjqopc
 import { setTimeout } from 'node:timers/promises';
+import { platform } from 'node:os';
 import type { ResourceSnapshot } from '../../../../../core/execution-runtimes/resourceTypes';
 import { hostMemory } from './hostMemory';
 import { hostCpuCounters, resourceCpu } from './resourceCpu';
+import { CpuIntervalError } from './CpuIntervalError';
 /** Samples system-wide counters; never substitutes load average or lifetime process CPU. */
 export class HostResourcesAdapter {
 	private before: ReturnType<typeof hostCpuCounters> | undefined;
@@ -44,7 +46,8 @@ export class HostResourcesAdapter {
 				memoryTotalBytes: 0,
 				memoryAvailableBytes: 0,
 				memoryPressure: 'unknown',
-				reason: error instanceof Error ? error.message : 'Resource probe failed'
+				reason: error instanceof Error ? error.message : 'Resource probe failed',
+				retryable: platform() !== 'linux' || error instanceof CpuIntervalError
 			};
 		}
 	}
