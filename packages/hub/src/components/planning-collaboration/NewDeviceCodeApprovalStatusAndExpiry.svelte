@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_flxy4ebao6 -->
 <script module lang="ts">
 	export const example = {
 		statusText: 'Waiting for approval from a trusted device…',

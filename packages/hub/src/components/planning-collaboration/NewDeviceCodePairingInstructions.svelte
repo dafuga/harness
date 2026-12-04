@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_ieiek35ozv -->
 <script module lang="ts">
 	/** Example data that reproduces the approved Pairing instructions crop. */
 	export const example = {
