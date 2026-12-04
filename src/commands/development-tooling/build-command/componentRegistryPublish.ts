@@ -3,90 +3,117 @@ import { randomBytes } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
-import { parseRegistryFile, registryFileText, upsertEntry } from './componentRegistry';
-import type { RegistryConfig, RegistryEntry } from './componentRegistry.types';
+import {
+	parseRegistryFile,
+	registryEntry,
+	registryFileText,
+	upsertEntry
+} from './componentRegistry';
+import type { RegistryConfig, RegistryEntry, RegistryRow } from './componentRegistry.types';
+import { pinOf, publishNeeds, type SharedFiles } from './componentRegistryNeeds';
+import { registryIdentity, sharedTip } from './componentRegistryTip';
 
-/** The tool's own commits carry its name, whatever the checkout's git identity is. */
-export const registryIdentity = {
-	...{ GIT_AUTHOR_NAME: 'harness build', GIT_AUTHOR_EMAIL: 'build@harness.invalid' },
-	...{ GIT_COMMITTER_NAME: 'harness build', GIT_COMMITTER_EMAIL: 'build@harness.invalid' }
-};
-
-/** The shared branch's tip on the remote, fetched; undefined when the remote has no such branch. */
-export async function sharedTip(git: GitAdapter, config: RegistryConfig, branch = config.branch) {
-	const listed = await git.run(['ls-remote', config.remote, `refs/heads/${branch}`]);
-	const tip = listed.split(/\s+/)[0];
-	if (!tip) return undefined;
-	if ((await git.attempt(['cat-file', '-e', `${tip}^{commit}`])) === undefined)
-		await git.run(['fetch', '--quiet', '--no-tags', config.remote, `refs/heads/${branch}`]);
-	return tip;
-}
+type Pass = { entry: RegistryEntry; source: string };
 
 /**
- * Two commits on the shared branch's tip, made in a private index so the checkout, its index and
- * its branch stay as they are: the component's own files as its build left them, then the list's
- * file with the entry pinned to that first commit.
+ * A private index on the shared branch's tip: files are staged and committed there, so the
+ * checkout, its index and its branch stay as they are.
  */
-async function shareCommits(
-	git: GitAdapter,
-	config: RegistryConfig,
-	pass: { entry: RegistryEntry; source: string },
-	tip: string
-) {
-	const { entry, source } = pass;
+async function privateIndex(git: GitAdapter, tip: string) {
 	// Git names the path from the repository root, which is not always where this process stands.
 	const name = `registry-${randomBytes(6).toString('hex')}`;
 	const index = resolve(git.root, await git.run(['rev-parse', '--git-path', name]));
 	const env = { ...registryIdentity, GIT_INDEX_FILE: index };
 	const add = (mode: string, blob: string, path: string) =>
 		git.run(['update-index', '--add', '--cacheinfo', `${mode},${blob},${path}`], { env });
+	await git.run(['read-tree', tip], { env });
+	return {
+		/** A component's files, each exactly as its commit holds it. */
+		stage: async (unit: SharedFiles) => {
+			for (const file of unit.files) {
+				const listed = (await git.attempt(['ls-tree', unit.commit, '--', file])) ?? '';
+				const [mode, , blob] = listed.split(/\s+/);
+				if (blob) await add(mode, blob, file);
+			}
+		},
+		text: async (path: string, text: string) =>
+			add('100644', await git.run(['hash-object', '-w', '--stdin'], { input: text }), path),
+		/** What is staged as a commit on `parent`, or `parent` itself when nothing changed. */
+		commit: async (parent: string, ...message: string[]) => {
+			const tree = await git.run(['write-tree'], { env });
+			if (tree === (await git.run(['rev-parse', `${parent}^{tree}`]))) return parent;
+			const said = message.flatMap((line) => ['-m', line]);
+			return git.run(['commit-tree', tree, '-p', parent, ...said], { env });
+		},
+		done: () => rm(index, { force: true })
+	};
+}
+
+/** An imported component's entry once the shared branch holds its files: its pin moves there. */
+function repinned(row: RegistryRow, branch: string, commit: string): RegistryEntry {
+	const from = `brought unchanged from ${row.branch ?? 'no branch'}@${row.commit}`;
+	const note = [row.note, from].filter(Boolean).join('; ');
+	return { ...registryEntry.parse(row), branch, commit, note };
+}
+
+/**
+ * The commits of one publish on the shared branch's tip: each imported component the branch
+ * lacks, unchanged from its pin and named with it; the component's own files as its build left
+ * them; then the list's file, with the entry pinned to that commit and each brought component
+ * of the list pinned to the commit that brought it.
+ */
+async function shareCommits(
+	git: GitAdapter,
+	config: RegistryConfig,
+	entry: RegistryEntry,
+	needs: { tip: string; bring: SharedFiles[]; own: SharedFiles }
+) {
+	const { tip } = needs;
+	const index = await privateIndex(git, tip);
 	try {
-		await git.run(['read-tree', tip], { env });
-		for (const file of entry.files) {
-			const [mode, , blob] = ((await git.attempt(['ls-tree', source, '--', file])) ?? '').split(
-				/\s+/
-			);
-			if (blob) await add(mode, blob, file);
+		const moved: RegistryEntry[] = [];
+		let head = tip;
+		for (const unit of needs.bring) {
+			const row = unit.row!;
+			await index.stage(unit);
+			const subject = `feat: bring the shared ${unit.component} from ${pinOf(row)}`;
+			const why = `Unchanged, as pinned at ${row.commit} on ${row.branch ?? 'no branch'}: the passed ${entry.component} imports it.`;
+			head = await index.commit(head, subject, why);
+			// A component found only as a file of another branch has no entry to move.
+			if (row.from !== 'tree') moved.push(repinned(row, config.branch, head));
 		}
-		const tree = await git.run(['write-tree'], { env });
-		const same = tree === (await git.run(['rev-parse', `${tip}^{tree}`]));
-		const subject = `feat: share the passed ${entry.component}`;
-		const files = same
-			? tip
-			: await git.run(['commit-tree', tree, '-p', tip, '-m', subject], { env });
+		await index.stage(needs.own);
+		const files = await index.commit(head, `feat: share the passed ${entry.component}`);
 		const before = parseRegistryFile(await git.attempt(['show', `${tip}:${config.file}`]));
 		const pinned = { ...entry, status: 'EXISTING' as const, branch: config.branch, commit: files };
-		const text = registryFileText(upsertEntry(before, pinned));
-		await add(
-			'100644',
-			await git.run(['hash-object', '-w', '--stdin'], { input: text }),
-			config.file
-		);
-		const listed = await git.run(['write-tree'], { env });
+		await index.text(config.file, registryFileText([...moved, pinned].reduce(upsertEntry, before)));
 		const note = `chore: list ${entry.component} as an existing shared component`;
-		const list = await git.run(['commit-tree', listed, '-p', files, '-m', note], { env });
-		return { files, list };
+		return { files, list: await index.commit(files, note) };
 	} finally {
-		await rm(index, { force: true });
+		await index.done();
 	}
 }
 
 /**
- * Flip a passed component to EXISTING on the shared branch: push its own files and its entry and
- * nothing else of the build. The push is never forced: one that loses a race is made again on the
- * new tip, up to the configured tries, and a publish that gives up leaves the branch as others
- * made it. `raced` is called before each push, for tests of a lost race.
+ * Flip a passed component to EXISTING on the shared branch: push its own files (with its unit
+ * manifest), the imported components the branch lacks, and its entry, and nothing else of the
+ * build. An import that is neither on the branch nor EXISTING in the list stops the publish with
+ * its `reason`, and nothing is pushed. The push is never forced: one that loses a race is made
+ * again on the new tip, up to the configured tries, and a publish that gives up leaves the branch
+ * as others made it. `raced` is called before each push, for tests of a lost race.
  */
 export async function publishComponent(
 	git: GitAdapter,
 	config: RegistryConfig,
-	pass: { entry: RegistryEntry; source: string },
+	pass: Pass,
 	hooks: { raced?: (attempt: number) => Promise<void> } = {}
-): Promise<{ published: boolean; commit?: string; tries: number }> {
+): Promise<{ published: boolean; commit?: string; tries: number; reason?: string }> {
 	for (let attempt = 1; attempt <= config.publishTries; attempt++) {
 		const tip = await sharedTip(git, config);
 		if (!tip) return { published: false, tries: attempt };
-		const made = await shareCommits(git, config, pass, tip);
+		const needs = await publishNeeds(git, config, pass, tip);
+		if ('reason' in needs) return { published: false, tries: attempt, reason: needs.reason };
+		const made = await shareCommits(git, config, pass.entry, { tip, ...needs });
 		await hooks.raced?.(attempt);
 		const to = `${made.list}:refs/heads/${config.branch}`;
 		const pushed = await git.exec(['push', '--quiet', config.remote, to]);
