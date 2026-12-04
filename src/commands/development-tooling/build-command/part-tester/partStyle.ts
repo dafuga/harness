@@ -120,6 +120,9 @@ export function textStyle(root: Element, value: string): StyleFacts | undefined 
 		if (tidy(el.textContent) !== words) break;
 		around.push(el);
 	}
+	const button = holder.closest('button, [role="button"], [role="tab"]');
+	if (button && button !== root && root.contains(button) && !around.includes(button))
+		around.push(button);
 	return { ...firstBox([holder, ...around]), ...textFacts(holder) };
 }
 
