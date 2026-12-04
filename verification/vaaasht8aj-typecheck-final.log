@@ -1,0 +1,30 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'svelte-kit sync && svelte-check --tsconfig ./tsconfig.json "$@"' --
+The following Vite config options will be overridden by SvelteKit:
+  - root
+The following Vite config options will be overridden by SvelteKit:
+  - root
+Loading svelte-check in workspace: /home/harness/.local/state/tracker/managed/9292ec11b4f58faad214bfa706ac5364ae5acc5d1d480f72e709a450dcc255f3/worktree/packages/hub
+Getting Svelte diagnostics...
+
+/home/harness/.local/state/tracker/managed/9292ec11b4f58faad214bfa706ac5364ae5acc5d1d480f72e709a450dcc255f3/worktree/packages/hub/../reports/src/components/explorer-ui/explorer-kit/ViewSpecModal.svelte:63:3
+Warn: noninteractive element cannot have nonnegative tabIndex value
+https://svelte.dev/e/a11y_no_noninteractive_tabindex (svelte)
+	<hx-div class="spec-layout">
+		<hx-div class="spec-doc" role="region" aria-label="Document" tabindex="0">
+			{#if attachment.bytes > 0 || (attachment.kind === 'design' && pinnedDesignSource(source ?? undefined))}
+				<SpecDocumentView {attachment} {load} {votes} />
+			{:else}
+				<hx-p class="spec-status">Use the source link above to open this attachment.</hx-p>
+			{/if}
+		</hx-div>
+		<hx-div class="spec-answers" role="region" aria-label="Answer">
+
+/home/harness/.local/state/tracker/managed/9292ec11b4f58faad214bfa706ac5364ae5acc5d1d480f72e709a450dcc255f3/worktree/packages/hub/../reports/src/components/explorer-ui/explorer-kit/OtherAnswerModal.svelte:41:4
+Warn: Avoid using autofocus
+https://svelte.dev/e/a11y_autofocus (svelte)
+			{maxlength}
+			autofocus={true}
+			value={text}
+
+====================================
+svelte-check found 0 errors and 2 warnings in 2 files

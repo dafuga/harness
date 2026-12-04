@@ -11,3 +11,5 @@ The tablet captures are server-rendered component fixtures at 768 × 900. The vi
 The provider worker preserved `856dcdb7c` after its automated check timed out. Both tests were run independently against the adopted candidate. Worker cost was USD 0.05004. App fixture verification made zero paid calls.
 
 These are component fixture observations. The original Mac receipt, registered catalog attachments, whole-dialog integration, and published main remain pending.
+
+The shared queue stopped before executing tests on three inherited unclassified Agent Chat artboards. Its request ID and exact output are under `verification/`. At this checkpoint the standard component catalog lacks scenarios for 46 active Hub units, including these two sections. Registering the two sections alone leaves the catalog’s completeness guard failing on the other 44 units.

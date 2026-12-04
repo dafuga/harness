@@ -1,0 +1,17 @@
+$ bun scripts/shared-checks.ts --item "vaaasht8aj"
+Queued shared check 1c603887-8d8d-4e7d-9479-e4790943623d for 4b85c224ff32a6bb60e89196efe15fc52a825682.
+{
+  "status": "blocked",
+  "mode": "unknown",
+  "base": "331512304a16cca889af9c33467c6691ae1a5e52",
+  "testedCommit": "1f3595d99cf5dee683996f03b892c804110e791e",
+  "workerRssBytes": 1609314304,
+  "tree": "90c04a90d2c352feb88a959b5cb1a1796f054f20",
+  "checks": [],
+  "detail": "unclassified-change: file:designs/agent-chat/ChatDesktop.html, unclassified-change: file:designs/agent-chat/ChatMac.html, unclassified-change: file:designs/agent-chat/ChatPhone.html Include this candidate in the combined release check.",
+  "elapsedMs": 91168,
+  "batch": [
+    "4b85c224ff32a6bb60e89196efe15fc52a825682"
+  ]
+}
+error: script "check" exited with code 1

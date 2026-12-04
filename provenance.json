@@ -42,5 +42,64 @@
       "pictureDifference": 0.04
     }
   },
-  "sharedCheck": "1c603887-8d8d-4e7d-9479-e4790943623d"
+  "sharedCheck": "1c603887-8d8d-4e7d-9479-e4790943623d",
+  "finalTree": "87763ad30c9968c70510f1e703de28ffc4f055f5",
+  "runtime": "Hub component SSR fixture with the tester’s Hub light styles",
+  "catalogAttachments": "No committed component catalog scenario at this Batch 4 checkpoint",
+  "finalCaptures": [
+    {
+      "unit": "hub.component.planning-collaboration-hub-agents-dialog-message-composer",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "file": "final/HubAgentsDialogMessageComposer.built-758x87.png"
+    },
+    {
+      "unit": "hub.component.planning-collaboration-hub-agents-dialog-message-composer",
+      "state": "default",
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "file": "final/HubAgentsDialogMessageComposer.tablet-768x900.png"
+    },
+    {
+      "unit": "hub.component.planning-collaboration-hub-agents-dialog-message-composer",
+      "state": "default",
+      "viewport": {
+        "width": 390,
+        "height": 1700
+      },
+      "file": "final/HubAgentsDialogMessageComposer.phone-390x1700.png"
+    },
+    {
+      "unit": "hub.component.planning-collaboration-hub-agents-dialog-needs-you-decision-actions",
+      "state": "default",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "file": "final/HubAgentsDialogNeedsYouDecisionActions.built-758x54.png"
+    },
+    {
+      "unit": "hub.component.planning-collaboration-hub-agents-dialog-needs-you-decision-actions",
+      "state": "default",
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "file": "final/HubAgentsDialogNeedsYouDecisionActions.tablet-768x900.png"
+    },
+    {
+      "unit": "hub.component.planning-collaboration-hub-agents-dialog-needs-you-decision-actions",
+      "state": "default",
+      "viewport": {
+        "width": 390,
+        "height": 1700
+      },
+      "file": "final/HubAgentsDialogNeedsYouDecisionActions.phone-390x1700.png"
+    }
+  ]
 }
