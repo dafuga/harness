@@ -595,17 +595,6 @@
           "contract": "specification/units/hub.component.shared-primitives-project-filter.json"
         },
         {
-          "part": "Member row",
-          "action": "adapt",
-          "source": "packages/hub/src/components/planning-collaboration/HubMembersMemberRow.svelte",
-          "unit": "hub.component.planning-collaboration-hub-members-member-row",
-          "contract": "specification/units/hub.component.planning-collaboration-hub-members-member-row.json",
-          "reason": "Render Pending beside the invited person’s name as in the approved design.",
-          "tests": [
-            "packages/hub/test/components/planning-collaboration/hub-members-member-row.test.ts"
-          ]
-        },
-        {
           "part": "Person list item",
           "action": "keep",
           "source": "packages/hub/src/components/shared-primitives/PersonListItem.svelte",
@@ -629,6 +618,34 @@
           "source": "packages/hub/src/components/shared-primitives/RoleAndStatusBadge.svelte",
           "unit": "hub.component.shared-primitives-role-and-status-badge",
           "contract": "specification/units/hub.component.shared-primitives-role-and-status-badge.json"
+        },
+        {
+          "part": "Primary action button",
+          "action": "keep",
+          "source": "packages/hub/src/components/shared-primitives/PrimaryActionButton.svelte",
+          "unit": "hub.component.shared-primitives-primary-action-button",
+          "contract": "specification/units/hub.component.shared-primitives-primary-action-button.json"
+        },
+        {
+          "part": "Invite someone button",
+          "action": "keep",
+          "source": "packages/hub/src/components/planning-collaboration/HubMembersInviteSomeoneButton.svelte",
+          "unit": "hub.component.planning-collaboration-hub-members-invite-someone-button",
+          "contract": "specification/units/hub.component.planning-collaboration-hub-members-invite-someone-button.json"
+        },
+        {
+          "part": "Member row",
+          "action": "keep",
+          "source": "packages/hub/src/components/planning-collaboration/HubMembersMemberRow.svelte",
+          "unit": "hub.component.planning-collaboration-hub-members-member-row",
+          "contract": "specification/units/hub.component.planning-collaboration-hub-members-member-row.json"
+        },
+        {
+          "part": "People list",
+          "action": "keep",
+          "source": "packages/hub/src/components/planning-collaboration/HubMembersPeopleList.svelte",
+          "unit": "hub.component.planning-collaboration-hub-members-people-list",
+          "contract": "specification/units/hub.component.planning-collaboration-hub-members-people-list.json"
         }
       ]
     }
