@@ -3325,6 +3325,15 @@
             "costUsd": 0.15914395,
             "cause": "code",
             "minutes": 6.659170197916667
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 0972db107f21c6fb3666d3ad6115e2652e6c7c564bed9359a2e63c792091a59a: e76 expected background rgb(221,233,229), as the design draws this part (e76); seen background rgb(218,247,237) (+3 more)",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 7.361666745661447e-8
           }
         ],
         "module": "hub.component.shared-primitives-status-badge",
