@@ -1,0 +1,85 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions",
+	"kind": "component",
+	"title": "HubNewReminderDialogFormActions",
+	"responsibility": "Owns the HubNewReminderDialogFormActions Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-add-reminder-button",
+			"hub.component.shared-primitives-cancel-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubNewReminderDialogFormActions.svelte"
+		],
+		"symbols": ["HubNewReminderDialogFormActions", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubNewReminderDialogFormActions.cancelLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubNewReminderDialogFormActions.addLabel",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubNewReminderDialogFormActions",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-add-reminder-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-cancel-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubNewReminderDialogFormActions.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubNewReminderDialogFormActions.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,66 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-notification-settings-dialog-intro-description",
+	"kind": "component",
+	"title": "HubNotificationSettingsDialogIntroDescription",
+	"responsibility": "Owns the HubNotificationSettingsDialogIntroDescription Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": ["reports.component.shared-primitives-atoms-html-p"]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubNotificationSettingsDialogIntroDescription.svelte"
+		],
+		"symbols": ["HubNotificationSettingsDialogIntroDescription", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubNotificationSettingsDialogIntroDescription.text",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubNotificationSettingsDialogIntroDescription",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubNotificationSettingsDialogIntroDescription.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubNotificationSettingsDialogIntroDescription.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
