@@ -15,7 +15,9 @@ export type DialogFrameVariant =
 	| 'hubPlanDetailDialog'
 	| 'hubPlansDialog'
 	| 'hubComputerDetailDialog'
-	| 'hubNewProjectDialog';
+	| 'hubNewProjectDialog'
+	| 'hubViewSpecDialog'
+	| 'hubWorkDialog';
 
 export type DialogFrameProps = {
 	title: string;

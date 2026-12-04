@@ -54,7 +54,9 @@ export const frameBoxes: Partial<Record<DialogFrameVariant, FrameBox>> = {
 	hubPlanDetailDialog: { width: '680px', height: '436px', border: lineBorder, radius: '12px' },
 	hubPlansDialog: { width: '1240px', height: '629px', border: lineBorder, radius: '16px' },
 	hubComputerDetailDialog: { width: '640px', height: '625px', border: lineBorder, radius: '14px' },
-	hubNewProjectDialog: { width: '520px', height: '411px', border: lineBorder, radius: '14px' }
+	hubNewProjectDialog: { width: '520px', height: '411px', border: lineBorder, radius: '14px' },
+	hubViewSpecDialog: { width: '1120px', height: '691px', border: lineBorder, radius: '12px' },
+	hubWorkDialog: { width: '680px', height: '720px', border: lineBorder, radius: '14px' }
 };
 
 /** The PageHeader variant that draws each frame's header. */
@@ -70,7 +72,9 @@ export type HeaderVariant =
 	| 'plan-detail'
 	| 'plans-dialog'
 	| 'computer-detail'
-	| 'new-project-dialog';
+	| 'new-project-dialog'
+	| 'view-spec-dialog'
+	| 'work-dialog';
 
 const headerVariants: Record<DialogFrameVariant, HeaderVariant> = {
 	'notification-settings': 'notification-settings',
@@ -87,7 +91,9 @@ const headerVariants: Record<DialogFrameVariant, HeaderVariant> = {
 	hubPlanDetailDialog: 'plan-detail',
 	hubPlansDialog: 'plans-dialog',
 	hubComputerDetailDialog: 'computer-detail',
-	hubNewProjectDialog: 'new-project-dialog'
+	hubNewProjectDialog: 'new-project-dialog',
+	hubViewSpecDialog: 'view-spec-dialog',
+	hubWorkDialog: 'work-dialog'
 };
 
 /** The header variant for a frame; the default frame has the panel header. */
@@ -100,7 +106,9 @@ export const ownActions: HeaderVariant[] = [
 	'plans-page',
 	'plans-dialog',
 	'computer-detail',
-	'new-project-dialog'
+	'new-project-dialog',
+	'view-spec-dialog',
+	'work-dialog'
 ];
 
 const titleInBody = new Set<DialogFrameVariant>([

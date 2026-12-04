@@ -51,5 +51,13 @@ export const examples = {
 	HubNewProjectDialog: {
 		...headerExamples.HubNewProjectDialog,
 		variant: 'hubNewProjectDialog' as const
+	},
+	HubViewSpecDialog: {
+		...headerExamples.HubViewSpecDialog,
+		variant: 'hubViewSpecDialog' as const
+	},
+	HubWorkDialog: {
+		...headerExamples.HubWorkDialog,
+		variant: 'hubWorkDialog' as const
 	}
 };
