@@ -43,21 +43,6 @@
       "retries": []
     },
     {
-      "name": "Member list heading",
-      "image": "main-1.png",
-      "elementIds": [
-        "e47"
-      ],
-      "separate": false,
-      "verdict": "OK",
-      "problem": "none",
-      "reason": "The crop shows the 'People' heading and the 'All projects' filter with its chevron icon, and nothing from the rows below.",
-      "model": "claude-haiku-5-5",
-      "sha256": "baa91f68fc524864eeaff0138381c7fbc27bbef9eea18ce3369f6ecfc579bbb9",
-      "priorFailures": [],
-      "retries": []
-    },
-    {
       "name": "Member row",
       "image": "main-2.png",
       "elementIds": [
@@ -197,9 +182,9 @@
       "retries": []
     }
   ],
-  "pictures": 13,
+  "pictures": 12,
   "layout": 2,
-  "main": 5,
+  "main": 4,
   "shared": 6,
   "behaviors": 8,
   "chargedAttempts": 9

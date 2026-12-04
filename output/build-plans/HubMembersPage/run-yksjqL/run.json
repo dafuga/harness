@@ -72,15 +72,6 @@
         "y": 28
       },
       {
-        "name": "Member list heading",
-        "file": "main-1.png",
-        "sha256": "baa91f68fc524864eeaff0138381c7fbc27bbef9eea18ce3369f6ecfc579bbb9",
-        "width": 1110,
-        "height": 56,
-        "x": 281,
-        "y": 101
-      },
-      {
         "name": "Member row",
         "file": "main-2.png",
         "sha256": "d0b5de99168cee4592f9a8cdc5da278efbd4dee3c4e04b3fe8e5df28e5b2b2ea",
@@ -366,14 +357,6 @@
         "image": "main-0.png"
       },
       {
-        "name": "Member list heading",
-        "description": "Compose the shared SectionHeading and ProjectFilter for the People list. Keep the current All projects destination available through a caller-provided href. Match the approved desktop row at e47: 56px height, 20px inline padding, 17px semibold heading, 14px medium scope label with a 6px gap to its chevron, surface background and the card's rounded top edge. Phone uses a 52px row, a 16px bold title, a 44px scope touch target, and no chevron.",
-        "usedBy": [
-          "People list"
-        ],
-        "image": "main-1.png"
-      },
-      {
         "name": "Member row",
         "description": "Render every provided member using PersonListItem, preserving order and distinct data for each. The example shows the three approved rows with one pending status. PersonListItem owns Avatar and RoleAndStatusBadge; never draw those again here.",
         "usedBy": [
@@ -383,7 +366,7 @@
       },
       {
         "name": "People list",
-        "description": "Compose the People card from the verified Member list heading and Member row; take their heading and member data as props. Own the enclosing card boundary, surface, and spacing.",
+        "description": "Compose the complete People card at e46. Use the existing SectionHeading and ProjectFilter for the top heading row and the existing Member row component for the ordered member data. Own the enclosing card border and clipping so the header corners are judged in their true context. Accept the scope href and the displayed heading, role and membership detail data as props. Preserve the desktop and phone references.",
         "usedBy": [
           "HubMembersPage"
         ],
@@ -407,7 +390,7 @@
         "name": "Project filter",
         "description": "Control showing the visible text 'All projects' (72x16) with a 16x16 icon, placed beside the People heading.",
         "usedBy": [
-          "Member list heading"
+          "People list"
         ],
         "decision": "new",
         "designMatch": null,
@@ -417,7 +400,7 @@
         "name": "Section heading",
         "description": "Heading reading 'People' at 56x24 that titles the member list.",
         "usedBy": [
-          "Member list heading"
+          "People list"
         ],
         "decision": "new",
         "designMatch": null,
@@ -594,7 +577,32 @@
         "artboardIndex": 0,
         "image": "layout-page-header.png"
       }
-    ]
+    ],
+    "change": {
+      "rows": [
+        {
+          "part": "Section heading",
+          "action": "keep",
+          "source": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+          "unit": "hub.component.shared-primitives-section-heading",
+          "contract": "specification/units/hub.component.shared-primitives-section-heading.json"
+        },
+        {
+          "part": "Project filter",
+          "action": "keep",
+          "source": "packages/hub/src/components/shared-primitives/ProjectFilter.svelte",
+          "unit": "hub.component.shared-primitives-project-filter",
+          "contract": "specification/units/hub.component.shared-primitives-project-filter.json"
+        },
+        {
+          "part": "Member row",
+          "action": "keep",
+          "source": "packages/hub/src/components/planning-collaboration/HubMembersMemberRow.svelte",
+          "unit": "hub.component.planning-collaboration-hub-members-member-row",
+          "contract": "specification/units/hub.component.planning-collaboration-hub-members-member-row.json"
+        }
+      ]
+    }
   },
   "check": {
     "passed": true,

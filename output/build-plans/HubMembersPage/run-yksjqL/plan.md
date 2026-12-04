@@ -9,16 +9,15 @@ Main page components
 | --- | --- | --- | --- |
 | Hub Members Page | The complete approved page. | — | [View](./artboard-0.png) |
 | Invite someone button | Reusable control in the PageHeader actions slot, labeled 'Invite someone' with a leading icon. It opens the invite dialog. Covers e43, its text, and its icon (e44). | HubMembersPage | [View](./main-0.png) |
-| Member list heading | Compose the shared SectionHeading and ProjectFilter for the People list. Keep the current All projects destination available through a caller-provided href. Match the approved desktop row at e47: 56px height, 20px inline padding, 17px semibold heading, 14px medium scope label with a 6px gap to its chevron, surface background and the card's rounded top edge. Phone uses a 52px row, a 16px bold title, a 44px scope touch target, and no chevron. | People list | [View](./main-1.png) |
 | Member row | Render every provided member using PersonListItem, preserving order and distinct data for each. The example shows the three approved rows with one pending status. PersonListItem owns Avatar and RoleAndStatusBadge; never draw those again here. | People list | [View](./main-2.png) |
-| People list | Compose the People card from the verified Member list heading and Member row; take their heading and member data as props. Own the enclosing card boundary, surface, and spacing. | HubMembersPage | [View](./shared-3.png) |
+| People list | Compose the complete People card at e46. Use the existing SectionHeading and ProjectFilter for the top heading row and the existing Member row component for the ordered member data. Own the enclosing card border and clipping so the header corners are judged in their true context. Accept the scope href and the displayed heading, role and membership detail data as props. Preserve the desktop and phone references. | HubMembersPage | [View](./shared-3.png) |
 
 Shared components
 | Part | What it does | Used by | Decision | Design library match | Image |
 | --- | --- | --- | --- | --- | --- |
 | Primary action button | Button sized 160x40 showing a 16x16 icon and the visible text 'Invite someone'. | Invite someone button | new | — | [View](./shared-0.png) |
-| Project filter | Control showing the visible text 'All projects' (72x16) with a 16x16 icon, placed beside the People heading. | Member list heading | new | — | [View](./shared-1.png) |
-| Section heading | Heading reading 'People' at 56x24 that titles the member list. | Member list heading | new | — | [View](./shared-2.png) |
+| Project filter | Control showing the visible text 'All projects' (72x16) with a 16x16 icon, placed beside the People heading. | People list | keep | — | [View](./shared-1.png) |
+| Section heading | Heading reading 'People' at 56x24 that titles the member list. | People list | keep | — | [View](./shared-2.png) |
 | Person list item | One member row using the shared Avatar and RoleAndStatusBadge components. Take the display name, secondary line, and role or pending status as props. Match the approved desktop row at e52 and keep the details and role readable on phone. | Member row | new | — | [View](./shared-4.png) |
 | Avatar | 40x40 container holding a 24x24 icon, shown in each member row. | Person list item | new | — | [View](./shared-5.png) |
 | Role and status badge | Small labeled tag, 24 high, showing text such as Owner, Maintainer, Viewer, or Pending. | Person list item | new | — | [View](./shared-6.png) |
