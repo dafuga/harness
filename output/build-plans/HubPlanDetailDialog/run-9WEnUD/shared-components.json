@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "page": "HubPlanDetailDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubPlanDetailDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Stage and planning details",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Steps",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "Close icon button",
+      "component": "CloseIconButton",
+      "target": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+      "owner": "sbk6ze",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "311df0af1cfd4fcbee3a89a0bad422ddf21f92f3"
+    },
+    {
+      "part": "Steps heading",
+      "component": "StepsHeading",
+      "target": "packages/hub/src/components/shared-primitives/StepsHeading.svelte",
+      "owner": "HubPlanDetailDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Step list",
+      "component": "StepList",
+      "target": "packages/hub/src/components/shared-primitives/StepList.svelte",
+      "owner": "HubPlanDetailDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Step row",
+      "component": "StepRow",
+      "target": "packages/hub/src/components/shared-primitives/StepRow.svelte",
+      "owner": "HubPlanDetailDialog",
+      "mark": "new-shared"
+    }
+  ]
+}
