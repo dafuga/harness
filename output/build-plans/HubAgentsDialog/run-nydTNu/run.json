@@ -645,7 +645,7 @@
       },
       {
         "name": "Decision action button",
-        "description": "Text button for answering a pending decision. Two appear: one labelled Approve Sat 09:00 (152x40) and one labelled Not yet (80x40).",
+        "description": "Native decision action button with visible label and caller-owned activation handler. Match the desktop source exactly: 36px height, 16px inline padding, 9px radius, 13px text at weight 600, and the primary and secondary paint roles. Follow the phone board's 44px touch targets.",
         "usedBy": [
           "Needs-you decision actions"
         ],
@@ -655,7 +655,7 @@
       },
       {
         "name": "Message text field",
-        "description": "Single text input (544x40) with the placeholder 'Message Chief of Staff...' for typing a message.",
+        "description": "Native text field whose visible placeholder and accessible name are passed by the caller. The approved desktop e271 input is 540x36px with 4px inline padding, transparent fill, no border, and normal 14px type. Expose a callback or binding for typing and use the shared muted text color for the placeholder.",
         "usedBy": [
           "Message composer"
         ],
