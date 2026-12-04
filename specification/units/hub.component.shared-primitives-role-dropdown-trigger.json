@@ -35,6 +35,18 @@
 				"name": "RoleDropdownTrigger.listboxId",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "RoleDropdownTrigger.ontoggle",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "RoleDropdownTrigger.onkeydown",
+				"type": "(event: KeyboardEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

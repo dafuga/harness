@@ -26,6 +26,24 @@
 				"name": "HubInviteDialogCreateInvitationFooter.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "HubInviteDialogCreateInvitationFooter.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubInviteDialogCreateInvitationFooter.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "HubInviteDialogCreateInvitationFooter.type",
+				"type": "'button' | 'submit'",
+				"required": false,
+				"default": "button"
 			}
 		],
 		"outputs": [

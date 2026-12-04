@@ -21,6 +21,24 @@
 				"name": "CreateInvitationButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "CreateInvitationButton.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "CreateInvitationButton.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "CreateInvitationButton.type",
+				"type": "'button' | 'submit'",
+				"required": false,
+				"default": "button"
 			}
 		],
 		"outputs": [
