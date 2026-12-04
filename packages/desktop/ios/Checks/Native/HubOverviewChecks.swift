@@ -13,6 +13,31 @@ func overviewPolicyChecks() {
         HubAccountCall(method: "GET", path: "/api/tracker-overview?x=1"), HubAccountCall(method: "GET", path: "/API/TRACKER-OVERVIEW"),
         HubAccountCall(method: "GET", path: "/api/tracker-overview%2F")]
     check(HubAccountPolicy.allowed(overview) && overviewRefused.allSatisfy { !HubAccountPolicy.allowed($0) }, "account: the tracker overview is one plain GET; queries, bodies, other methods and aliases are refused")
+    homeDataPolicyChecks()
+}
+
+private func homeDataPolicyChecks() {
+    let design = "/api/hub-home/design"
+    let attachmentId = String(repeating: "a", count: 64)
+    check(HubAccountPolicy.allowed(HubAccountCall(method: "GET", path: design, query: ["id": attachmentId])), "account: the owner can ask for one published design attachment")
+    let refusedDesign = [HubAccountCall(method: "POST", path: design, query: ["id": attachmentId]),
+        HubAccountCall(method: "GET", path: design, query: ["id": attachmentId, "ref": "main"]), HubAccountCall(method: "GET", path: design, query: ["id": "../other"])]
+    check(refusedDesign.allSatisfy { !HubAccountPolicy.allowed($0) }, "account: the attachment read refuses extra routes, refs and methods")
+    let drafts = "/api/outgoing-drafts"
+    let action = Data(#"{"action":"send","id":"77ecc6dd-7d69-4c9c-9981-2804ecc6f93c","revision":2}"#.utf8)
+    let outgoing = [
+        HubAccountCall(method: "GET", path: drafts),
+        HubAccountCall(method: "POST", path: drafts, body: action)
+    ]
+    let blocked = [
+        HubAccountCall(method: "GET", path: drafts + "/"),
+        HubAccountCall(method: "GET", path: drafts, body: action),
+        HubAccountCall(method: "POST", path: drafts, query: ["send": "1"], body: action),
+        HubAccountCall(method: "POST", path: drafts),
+        HubAccountCall(method: "POST", path: drafts, body: Data(count: 96 * 1024 + 1))
+    ]
+    check(outgoing.allSatisfy(HubAccountPolicy.allowed) && blocked.allSatisfy { !HubAccountPolicy.allowed($0) },
+          "account: only exact owner draft reads and bounded revision actions reach the Hub")
 }
 
 /// The overview is signed with the kept session, refused aliases and methods are never sent, and
