@@ -179,7 +179,9 @@ async function publish(
 	const grants = change.grants.map((item) =>
 		grant.bind(call.account, item.scope, item.epoch, item.device, JSON.stringify(item), now)
 	);
-	const decisions = enrollment ? [insertEnrollmentApproval(call, enrollment.id, head.hash)] : [];
+	const decisions = enrollment
+		? [insertEnrollmentApproval(call, enrollment.id, head.hash, change)]
+		: [];
 	try {
 		await db.batch([...decisions, ...entries, ...grants]);
 	} catch (error) {

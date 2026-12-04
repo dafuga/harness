@@ -108,8 +108,15 @@ async function verifyCommittedReceipt(
 	const expected = { n: 3, by: body.entries[0].by, body: JSON.stringify({ entryHash }) };
 	await expect(saved.json()).resolves.toEqual(expected);
 	const reply = await fixture.call(requester, 'GET', request.path, { headers: request.headers });
-	const { steps } = (await reply.json()) as { steps: unknown[] };
+	const { steps, publication } = (await reply.json()) as {
+		steps: unknown[];
+		publication: unknown;
+	};
 	expect(steps.at(-1)).toEqual(expected);
+	expect(
+		JSON.stringify(publication) ===
+			JSON.stringify({ signature: body.signature, grants: body.grants })
+	).toBe(true);
 }
 
 async function verifyRollback(

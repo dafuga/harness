@@ -8,6 +8,7 @@ export type EnrollmentPublication = Extract<EnrollmentDecision, { kind: 'publish
 export interface StoredDecision {
 	approver: string;
 	entry_hash: string | null;
+	publication: string | null;
 }
 
 export interface MailboxReview {

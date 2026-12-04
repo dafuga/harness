@@ -25,11 +25,35 @@ func verifyLoginGrants(_ bench: AccountBench, admin: SealedDevice, genesis: Seal
     let envelope: [String: Any] = ["account": actor, "scope": grant.scope, "epoch": grant.epoch,
         "device": own, "enc": grant.enc, "ct": grant.ct]
     bench.hub.routes["GET " + route] = { _ in hubJSON(200, ["grants": [envelope]]) }
+    check(bench.status()?.refusal != nil, "grants: a signed chain entry alone cannot authorize this mailbox")
+    try installPublication(bench, admin: admin, actor: actor, entry: entry, grant: grant)
     let admitted = try bench.status()?.get()
     let recovered = bench.session.queue.sync { bench.session.enrolledDevice?.keys[RemoteCoding.base64url(scope.scopeId)] }
     check(recovered?.dataKey == SealedBytes.key(scope.dataKey) && admitted?["state"] as? String == "signed-in" && bench.hub.asked(route).last?.value(forHTTPHeaderField: "X-Harness-Device") == own,
           "grants: the enrolled phone opens its recipient grant before exposing the account")
     try verifyRetainedAdmission(bench, admin: admin, genesis: genesis, device: device)
+}
+
+private func installPublication(_ bench: AccountBench, admin: SealedDevice, actor: String,
+                                entry: SealedChainEntry, grant: SealedGrant) throws {
+    let id = String(repeating: "a", count: 32)
+    let path = "GET /api/sync/v1/enroll/" + id
+    guard let previous = bench.hub.routes[path] else { throw HubAccountFailure.failed }
+    let fields = SealedJson.object(["account": .string(actor), "enrollment": .string(id),
+        "entries": .array([entry.json]), "grants": .array([grant.enrollmentJson])])
+    let data = Data(("harness/enrollment/publication/v1\0" + fields.canonical).utf8)
+    let signature = RemoteCoding.base64url(try admin.signing.sign(data))
+    bench.hub.routes[path] = { request in
+        guard var reply = RemoteCoding.object(previous(request).data),
+              var steps = reply["steps"] as? [[String: Any]] else { return hubJSON(500, [:]) }
+        let body = SealedJson.object(["entryHash": .string(entry.hash)]).canonical
+        steps.append(["n": 3, "by": admin.deviceId, "body": body])
+        reply["steps"] = steps
+        reply["publication"] = RemoteCoding.object(Data(SealedJson.object([
+            "signature": .string(signature), "grants": .array([grant.enrollmentJson])
+        ]).canonical.utf8))
+        return hubJSON(200, reply)
+    }
 }
 
 @available(iOS 17.0, macOS 14.0, *)

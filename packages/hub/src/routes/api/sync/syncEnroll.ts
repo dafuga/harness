@@ -108,7 +108,9 @@ async function readOne(call: SyncCall, path: string, id: string): Promise<Respon
 	const view = (await response.json()) as { steps: unknown[] };
 	if (decision.entry_hash === null) return syncJson({ ...view, denied: true });
 	const receipt = enrollmentReceipt(decision.approver, decision.entry_hash);
-	return syncJson({ ...view, steps: [...view.steps.slice(0, 3), receipt] });
+	if (!decision.publication) return syncProblem(503, 'unavailable');
+	const publication: unknown = JSON.parse(decision.publication);
+	return syncJson({ ...view, steps: [...view.steps.slice(0, 3), receipt], publication });
 }
 
 /** The relay receives a derived requester binding, never a Google credential or session hash. */

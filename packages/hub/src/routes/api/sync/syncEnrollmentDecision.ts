@@ -3,6 +3,7 @@ import type {
 	EnrollStep
 } from '../../../../../relay/src/lib/networking-security/sync/SyncEnrollments.types';
 import type { SyncCall } from './syncPolicy.types';
+import type { DeviceChange } from './syncDevices.types';
 import type {
 	EnrollmentPublication,
 	MailboxReview,
@@ -15,20 +16,26 @@ import { syncJson, syncProblem } from './syncHttp';
 export function readEnrollmentDecision(call: SyncCall, id: string) {
 	return call.deps.db
 		.prepare(
-			'SELECT approver, entry_hash FROM sealed_enrollment_decisions WHERE account = ? AND request_id = ?'
+			'SELECT approver, entry_hash, publication FROM sealed_enrollment_decisions WHERE account = ? AND request_id = ?'
 		)
 		.bind(call.account, id)
 		.first<StoredDecision>();
 }
 
 /** This statement belongs in the same batch as the signed entry and its grants. */
-export function insertEnrollmentApproval(call: SyncCall, id: string, hash: string) {
+export function insertEnrollmentApproval(
+	call: SyncCall,
+	id: string,
+	hash: string,
+	change: DeviceChange
+) {
+	const publication = JSON.stringify({ signature: change.signature, grants: change.grants });
 	return call.deps.db
 		.prepare(
 			`INSERT INTO sealed_enrollment_decisions
-			(account, request_id, approver, entry_hash, created_at) VALUES (?, ?, ?, ?, ?)`
+			(account, request_id, approver, entry_hash, publication, created_at) VALUES (?, ?, ?, ?, ?, ?)`
 		)
-		.bind(call.account, id, call.device, hash, call.deps.now);
+		.bind(call.account, id, call.device, hash, publication, call.deps.now);
 }
 
 export async function reviewEnrollmentPublication(

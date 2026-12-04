@@ -30,46 +30,34 @@ signature against the account's enrolled devices and records the result.
    a random request ID and the enrollment purpose to its PKCE-protected Google
    handoff. The Google identity is the verified issuer and subject behind the
    Hub's actor ID. Email and device names are display metadata.
-2. After the fresh handoff and proof of possession with the new signing key, the
-   identity authority issues a short-lived, purpose-specific signed assertion.
-   It binds the Google identity, audience, request ID, device ID and both exact
-   public keys and the registered account chain anchor. The approver checks it
-   against a pinned issuer key and its locally trusted anchor. The signer
-   takes its inputs from the completed handoff and device proof. The enrollment
-   relay and sync store have no access to the signing key or handoff capability,
-   and a sync bearer session cannot mint assertions. Review this separation
-   before selecting the issuer deployment. If it cannot be enforced, retain
-   existing enrollment until an independent binding is available.
-3. The broker queues the immutable request under the verified account for up to
-   ten minutes. It sends generic notifications to eligible devices and retains
-   the request for inbox polling or reconnect. After the Google handoff and
-   device proof, the identity authority issues a uniformly random six-digit
-   code for this request. It returns the code only to the requesting device over
-   HTTPS and binds the verifier to the request digest and both new public keys.
-   Keep the verifier and an atomic attempt counter at the identity authority.
-   The code expires with the request. The new app shows the code and where to
-   enter it. The trusted device shows one prompt with the account, request time,
-   platform, requester-supplied device name and an empty code field. Keep the
-   code out of the approver's review response, URLs, notifications, logs, the
-   relay and captured live evidence.
-4. The approver verifies the assertion, request expiry, key encodings and current
-   signed chain head before accepting code input. The identity authority checks
-   the typed code over HTTPS from the authenticated approver and limits the
-   request to five wrong attempts across devices. A wrong code yields no grant.
-   Exhaustion or expiry requires a fresh request and code. A correctly entered
-   code yields a short-lived signed confirmation for the request digest and
-   approving device. The native app then asks for biometric confirmation and
-   checks that the same request and chain head still apply afterward.
+2. The Hub binds the mailbox and signed chain to the account resolved from the
+   Google sign-in. The requesting installation proves possession of its signing
+   key during the browser handoff. The first device bootstraps the account
+   directly. For subsequent devices, an active enrolled device is the issuer.
+3. The broker queues the request under the verified account for up to ten
+   minutes and notifies eligible devices. The requester commits to its public
+   keys and a fresh nonce. The first approver to claim the request supplies its
+   own nonce. The requester verifies the approver on the signed account chain
+   and pins that head before revealing its nonce. Each native app derives the
+   same six-digit comparison code from the keys and nonces. Only the requester
+   displays it. The approver shows the account, request details and an empty
+   field. Keep the code out of responses, URLs, notifications, logs and captured
+   live evidence.
+4. The enrolled device checks the typed code locally, then asks for biometric
+   approval. A wrong code or cancelled biometric prompt yields no grant.
+   Exhaustion or expiry requires a fresh request. The native approver must check
+   the request and its reviewed chain head again after the biometric prompt.
    Reuse the existing Vault broker inbox, native biometric gate and signed
    decision flow (`yedhbr`). Give enrollment its own signed purpose and bind the
-   decision to the request digest, account, new keys, current chain head and
-   code confirmation, authorized scope and epoch list. A credential-release approval cannot
-   enroll a device. Cancelled biometrics leave the request pending.
+   decision to the mailbox, account, new keys, current chain head and exact
+   scope grants. The enrolled device's publication signature attests that it
+   checked the comparison and approved. A credential-release approval cannot
+   enroll a device.
 5. The approver signs the enrollment entry and wraps the permitted scope
    keys with the existing HPKE sync grant format. The signed decision commits
    to the new chain entry and the exact ciphertext bundle. Atomically compare
    the expected chain head, commit the enrollment and grants, and consume the
-   request. Reject approvals without a matching, unexpired code confirmation.
+   request. Reject publications without a matching active approver signature.
    A committed request cannot authorize another enrollment. The first valid terminal decision wins. A stale head requires
    fresh review and approval. A lost response can fetch or idempotently retry
    the committed response by request ID. A denial or expiry releases no grants.
@@ -81,8 +69,8 @@ signature against the account's enrolled devices and records the result.
    Pin the verified head and surface success only after an encrypted record is
    fetched and read. The broker sees metadata, public keys and ciphertext.
 
-The identity authority is trusted to bind the account to the device from its
-Google handoff. Relay or storage compromise can still suppress or delay requests.
+The Hub is trusted to identify the account from its Google handoff. Relay or
+storage compromise can still suppress or delay requests.
 A fresh grant requires a biometric decision by an authorized device. A known
 client rejects chain rollback against its pinned head. A new device validates the
 account anchor and the head bound to its approval. A later concurrent revocation

@@ -19,14 +19,20 @@ struct HubApprovalPublication {
         let now = Int64(transport.ledger.session.now().timeIntervalSince1970 * 1000)
         let change = SealedJson.object(["type": .string("enroll"), "device": recipient.json])
         entry = try device.sign(SealedChainEntry(seq: chain.seq + 1, prev: chain.head, at: now, body: change))
-        var fields: [String: SealedJson] = ["enrollment": .string(id), "entries": .array([entry.json]),
-                                            "grants": .array(grants.map(\.enrollmentJson))]
-        fields["account"] = .string(chain.account)
-        let decision = "harness/enrollment/publication/v1\0" + SealedJson.object(fields).canonical
-        let signature = try device.signing.sign(Data(decision.utf8))
-        fields.removeValue(forKey: "account")
+        var fields = Self.fields(id: id, entry: entry, grants: grants.map(\.enrollmentJson))
+        let signature = try device.signing.sign(Self.signedBytes(account: chain.account, fields: fields))
         fields["signature"] = .string(RemoteCoding.base64url(signature))
         body = Data(SealedJson.object(fields).canonical.utf8)
+    }
+
+    static func fields(id: String, entry: SealedChainEntry, grants: [SealedJson]) -> [String: SealedJson] {
+        ["enrollment": .string(id), "entries": .array([entry.json]), "grants": .array(grants)]
+    }
+
+    static func signedBytes(account: String, fields: [String: SealedJson]) -> Data {
+        var decision = fields
+        decision["account"] = .string(account)
+        return Data(("harness/enrollment/publication/v1\0" + SealedJson.object(decision).canonical).utf8)
     }
 
     @available(iOS 17.0, macOS 14.0, *)

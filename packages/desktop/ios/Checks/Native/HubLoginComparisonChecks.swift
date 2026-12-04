@@ -44,8 +44,10 @@ func verifyLoginComparison(_ bench: AccountBench) {
         let repeated = try bench.status()?.get()
         check(code != nil && repeated?["verificationCode"] as? String == code && bench.hub.asked(route).filter { $0.httpMethod == "POST" }.count == 1,
               "comparison: polling a revealed transcript keeps the code and sends no second reveal")
+        let acceptedClaim = claim
         claim = RemoteCoding.json(["approver": admin.deviceId, "nonce": RemoteCoding.base64url(RemoteCoding.random(32))])!
         check(bench.status()?.refusal != nil, "comparison: a changed claim cannot replace the locked transcript")
+        claim = acceptedClaim
         if #available(iOS 17.0, macOS 14.0, *) {
             try verifyLoginGrants(bench, admin: admin, genesis: genesis, scope: scope)
         }
