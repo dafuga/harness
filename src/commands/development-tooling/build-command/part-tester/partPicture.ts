@@ -4,6 +4,7 @@ import { basename, dirname, join } from 'node:path';
 import type { DesignBox, PartRows } from '../buildPartRows.types';
 import { designDrift } from './partPictureBoard';
 import { picturePalette } from './partPicturePalette';
+import { placesNotes, proofPieces } from './partPicturePieces';
 import type { ColourToken } from './partStyle.types';
 import { pictureFailures } from './partPictureChecks';
 import { standaloneFill } from './partOwnFill';
@@ -124,9 +125,11 @@ export async function readDesignProof(
 		const shot = join(out, `${stem}.built.png`);
 		// A layout with a slot: its own region is pictured, and a slot inside it is left out.
 		const { own, mask } = shellOf({ rows, layout }) ?? {};
+		// A crop cut at separate places of the artboard the plan measured: where its pieces lie.
+		const pieces = await proofPieces(asked.crop, place, { ...rows, viewport: input.viewport });
 		const proof = {
 			...{ crop: asked.crop, picture: part, room, shot, whole: !rows.box, own, mask },
-			...{ board: rows.board, mustFill: needsOwnFill(input), inner: rows.inner }
+			...{ board: rows.board, mustFill: needsOwnFill(input), inner: rows.inner, pieces }
 		};
 		return { ...proof, ...(place ? { place } : {}), ...(backdrop ? { backdrop } : {}) };
 	} catch (error) {
@@ -198,6 +201,7 @@ export async function judgePicture(
 	const inner = innerMeasure(design.inner, seen, measure.seen);
 	report.picture = { crop: design.crop, built: sized, ...measure, ...inner };
 	const failures = pictureFailures(report.picture, row.row, viewport);
+	report.notes.push(...placesNotes(failures.length, row.row, proof.pieces));
 	if (failures.some((failure) => failure.expected.startsWith('background '))) return failures;
 	return [...failures, ...(await standaloneFill(design, report.picture.design, row.row, viewport))];
 }

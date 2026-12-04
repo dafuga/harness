@@ -165,6 +165,8 @@ export interface DesignProof {
 	mustFill?: boolean;
 	/** Where the contract has the content of the part's one painted box; none in older rows. */
 	inner?: InnerContent;
+	/** A crop the plan cut from separate places: each piece in the crop's pixels, white between. */
+	pieces?: DesignBox[];
 }
 
 /** What the browser is asked for beside a look: the built part alone, with the same room. */

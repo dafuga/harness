@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { pictureFailures } from './partPictureChecks';
-import { cropPieces, keepPieces } from './partPicturePieces';
+import { keepPieces } from './partPicturePieces';
 import { maskSlot } from './partShell';
 import { comparePictures } from './pictureDifference';
 import { pngBytes } from './pngBytes';
@@ -43,10 +43,8 @@ async function planRender(
  * crop: a crop of separate places keeps only its pieces, white between them, and the picture
  * saved is the one compared.
  */
-async function renderedHere(proof: DesignProof, shot: string, render: RenderRecord) {
+async function renderedHere({ pieces }: DesignProof, shot: string) {
 	const drawn = pngPixels(await readFile(shot));
-	const { crop, place, board } = proof;
-	const pieces = place && !board ? await cropPieces(crop, place, render.viewport) : undefined;
 	if (!pieces) return drawn;
 	const kept = keepPieces(drawn, pieces);
 	await writeFile(shot, pngBytes(kept));
@@ -77,7 +75,7 @@ export async function designDrift(
 		shot
 	});
 	report.screenshots.push(shot);
-	const now = { ...(await renderedHere(proof, shot, render)), box: picture.box };
+	const now = { ...(await renderedHere(proof, shot)), box: picture.box };
 	const [wanted, fresh] = maskSlot(proof.mask, [picture, now]);
 	const measure = { crop, built: shot, ...comparePictures(wanted, fresh) };
 	const [first] = pictureFailures(measure, basename(crop), '');
