@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hasPreparedShellFixture } from './shellFixtureRevision';
 import { BuildIdentityService } from '../../../../../src/services/verification-evidence/BuildIdentityService';
 import {
 	evidenceRequested,
@@ -41,11 +42,10 @@ export default function prepareCatalogFixture(): () => void {
 /**
  * Builds the asked pages of the shell fixture into a directory of this run. A page that does
  * not build is left out, and opening it says so; another page is still there to be looked at.
- * A verification has compiled the fixture already, and building it again would change the
- * build it identified: its pages are served as they are.
+ * Serve the prepared verification fixture or one built from the same clean Git revision.
  */
 export function buildShellFixture(pages: ShellPage[]): string {
-	if (process.env.HARNESS_VERIFY) return compiled;
+	if (process.env.HARNESS_VERIFY || hasPreparedShellFixture(compiled, pages)) return compiled;
 	prepareWorkspaces();
 	mkdirSync('output', { recursive: true });
 	const home = mkdtempSync(join('output', 'shell-fixture-'));
