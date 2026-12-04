@@ -4,7 +4,7 @@
 	"kind": "component",
 	"title": "HubNewReminderDialogFormActions",
 	"responsibility": "Renders the reminder form's Cancel and Add reminder controls, forwards cancellation, and prevents submission while the form is disabled or pending.",
-	"responsibilityOrigin": "derived",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -35,17 +35,20 @@
 			{
 				"name": "HubNewReminderDialogFormActions.disabled",
 				"type": "boolean",
-				"required": false
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "HubNewReminderDialogFormActions.busy",
 				"type": "boolean",
-				"required": false
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "HubNewReminderDialogFormActions.oncancel",
 				"type": "(event: MouseEvent) => void",
-				"required": false
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -90,5 +93,6 @@
 		"size": "frozen",
 		"complexity": "frozen",
 		"performance": []
-	}
+	},
+	"uid": "u_62vaqwn7r6"
 }

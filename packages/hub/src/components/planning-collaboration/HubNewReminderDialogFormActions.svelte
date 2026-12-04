@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_62vaqwn7r6 -->
 <script module lang="ts">
 	export const example = { cancelLabel: 'Cancel', addLabel: 'Add reminder', disabled: true };
 </script>
