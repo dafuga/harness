@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"PrivateTakeoverDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h2: The agent needs you to enter a password\",\"p: for openai.com on daniel-primary-mbp\",\"span: Rotate OpenAI key\",\"svg\",\"span: Password for Personal account\",\"span: Nothing you type is recorded or logged; the agen\",\"button: Not now\",\"span: Take over with Touch ID\"],\"holdsWhole\":[]},{\"name\":\"Request summary\",\"description\":\"Shows the takeover request context: the site and computer it is for (\\\"for openai.com on daniel-primary-mbp\\\"), the request title \\\"Rotate OpenAI key\\\", and the account whose password is needed (\\\"Password for Personal account\\\" with a lock icon).\",\"contains\":[\"p: for openai.com on daniel-primary-mbp\",\"span: Rotate OpenAI key\",\"svg\",\"span: Password for Personal account\"],\"holdsWhole\":[\"p\",\"div\"],\"section\":true},{\"name\":\"Privacy note\",\"description\":\"Shows a lock icon with the reassurance text \\\"Nothing you type is recorded or logged; the agent sees only that the step finished.\\\"\",\"contains\":[\"svg\",\"span: Nothing you type is recorded or logged; the agen\"],\"holdsWhole\":[\"p\"],\"section\":true},{\"name\":\"Decision actions\",\"description\":\"Holds the two decision buttons: a \\\"Not now\\\" button to decline the request, and a \\\"Take over with Touch ID\\\" button with a Touch ID icon to approve the takeover.\",\"contains\":[\"button: Not now\",\"svg\",\"span: Take over with Touch ID\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":2},{\"name\":\"Section heading\",\"description\":\"Heading element (h2, 512x24) that shows the text 'The agent needs you to enter a password' at the top of the dialog content.\",\"contains\":[\"h2: The agent needs you to enter a password\"],\"holdsWhole\":[\"h2\"]}]",
+    "images": [
+      "7dbcb9fff36f9e30887ba8928a56af3380e1e74cf7bdf70941e6705c0e2b5860",
+      "047eecb05b2755b7b68b40695beb7cfa169843dbc1a63179ffc143d4608579af",
+      "0530f3cc30ad6af24fc9a33db3fc8fe5597a09485dc052ac72b8eed40be62de9",
+      "403ebf379f9adde682f0a63452a27c9f8380d515b60c5683c7360984da0a1179",
+      "f6e0b69d9ad2a35f347c5f8070e3b1f24069c1506333617e7f989477f10f375a"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010029000000000001,
+    "minutes": 0.11668732013333331,
+    "usage": {
+      "input_tokens": 3684,
+      "output_tokens": 1269,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "PrivateTakeoverDialog",
+        "problem": "none",
+        "reason": "The full screenshot shows the whole dialog and surrounding dashboard, with nothing cut off, which matches 'the entire primary page'."
+      },
+      {
+        "name": "Request summary",
+        "problem": "none",
+        "reason": "The crop shows the site and computer line, the 'Rotate OpenAI key' chip, and the 'Password for Personal account' row in full. The icon is a key, not the lock the description names, but the part itself is complete."
+      },
+      {
+        "name": "Privacy note",
+        "problem": "none",
+        "reason": "The crop shows the shield icon and the full two-line reassurance text, with nothing beside it."
+      },
+      {
+        "name": "Decision actions",
+        "problem": "none",
+        "reason": "The crop shows both the 'Not now' and 'Take over with Touch ID' buttons with the Touch ID icon, complete and with no neighbouring content."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The crop shows only the h2 'The agent needs you to enter a password', complete and with no extra content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

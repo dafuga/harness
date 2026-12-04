@@ -1,0 +1,997 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "PrivateBrowserViewerPage",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "bvqw7t4tcs",
+    "imageFolder": "output/build-plans/PrivateBrowserViewerPage/run-kB7whP",
+    "pictures": [
+      {
+        "name": "PrivateBrowserViewerPage",
+        "file": "artboard-0.png",
+        "sha256": "6c4cf1455a3b720579b3ff9ceb83984210779c2725b1be692a8ed149ead004c9",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "a2b1eb226203d68e0e8016c324cfbb70e9871150bae6a932665103ca6a3d8a1a",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Browser toolbar",
+        "file": "main-0.png",
+        "sha256": "f7021ca291cb447c057984a58f3137327a32ff95d47bc6e4e56edb6d7f77627b",
+        "width": 1180,
+        "height": 64,
+        "x": 240,
+        "y": 16
+      },
+      {
+        "name": "Remote login card",
+        "file": "main-1.png",
+        "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+        "width": 368,
+        "height": 137,
+        "x": 646,
+        "y": 352
+      },
+      {
+        "name": "Session status footer",
+        "file": "main-2.png",
+        "sha256": "78f4f4eb59dbd3e7988307b83ca4cf847a48be9bbcdaddb3c8cafac01cea796f",
+        "width": 1180,
+        "height": 23,
+        "x": 240,
+        "y": 761
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+        "width": 368,
+        "height": 137,
+        "x": 646,
+        "y": 352
+      },
+      {
+        "name": "Sign-in card",
+        "file": "shared-1.png",
+        "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+        "width": 368,
+        "height": 137,
+        "x": 646,
+        "y": 352
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-2.png",
+        "sha256": "d40b9c68498f23b4ea78016cd1ad63b8b8b494fff8403621c5e1174107efea57",
+        "width": 368,
+        "height": 81,
+        "x": 646,
+        "y": 352
+      },
+      {
+        "name": "Address text input",
+        "file": "shared-3.png",
+        "sha256": "bb5369fe9d4ef730ff619a8be81eadda72042d968c2bc86131fc6746f4321b47",
+        "width": 776,
+        "height": 42,
+        "x": 371,
+        "y": 27
+      },
+      {
+        "name": "Icon-only toolbar button",
+        "file": "shared-4.png",
+        "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+        "width": 42,
+        "height": 42,
+        "x": 253,
+        "y": 27
+      },
+      {
+        "name": "Text toolbar button",
+        "file": "shared-5.png",
+        "sha256": "e048698e8d61f166b5e31756a8a739c357203173ec494b7f7a2d93cef28ab100",
+        "width": 105,
+        "height": 42,
+        "x": 1188,
+        "y": 27
+      },
+      {
+        "name": "Continue button",
+        "file": "shared-6.png",
+        "sha256": "52cecc31399700e5b4a2b9ceb2d310f44e11e101b3895b15ec2011a9708051b2",
+        "width": 368,
+        "height": 53,
+        "x": 646,
+        "y": 436
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0027904,
+          "minutes": 1.6359185354166668,
+          "usage": {
+            "input_tokens": 6094,
+            "output_tokens": 4362,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012454,
+          "minutes": 1.1086607972166667,
+          "usage": {
+            "input_tokens": 3024,
+            "output_tokens": 1886,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0038613,
+          "minutes": 1.2105783368166663,
+          "usage": {
+            "input_tokens": 3333,
+            "output_tokens": 7056,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001286,
+          "minutes": 0.1556322742999997,
+          "usage": {
+            "input_tokens": 3435,
+            "output_tokens": 1885,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00035800000000000003,
+          "minutes": 0.819495565983333,
+          "usage": {
+            "input_tokens": 2320,
+            "output_tokens": 252,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0015509999999999999,
+          "minutes": 1.024896013883333,
+          "usage": {
+            "input_tokens": 3755,
+            "output_tokens": 2351,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010295999999999999,
+          "minutes": 1.2510487222166673,
+          "usage": {
+            "input_tokens": 3011,
+            "output_tokens": 1457,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 7.206230245833332,
+      "costUsd": 0.012121700000000003,
+      "artboard": "designs/private-browser-viewer-page/Desktop.html",
+      "artboardBlob": "6b97f71a902e0ba34f3c6811afd43c6d969449ce"
+    },
+    "main": [
+      {
+        "name": "PrivateBrowserViewerPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Browser toolbar",
+        "description": "Top bar of the viewer (1176x56). Holds the back, forward and reload buttons (32x32 each), the address field showing https://auth.openai.com/log-in with a type button, and the Take over and End session buttons (96x32 and 104x32).",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Remote login card",
+        "description": "Sign-in card (360x128) in the remote page viewport. Shows the Email address and Personal account options and a full-width Continue button (360x48).",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Session status footer",
+        "description": "Single-line status text (1176x16) below the remote page. Reads 'Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key'.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Bordered or filled box that wraps the email label, the account value and the Continue button in the login area (360x128).",
+        "usedBy": [
+          "Sign-in card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Sign-in card",
+        "description": "Specific login card built from the card frame. It shows the Email address label, the Personal account value and a Continue button.",
+        "usedBy": [
+          "Remote login card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Caption 'Email address' paired with the value 'Personal account' inside the sign-in card.",
+        "usedBy": [
+          "Sign-in card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Address text input",
+        "description": "Field labeled Address (768x32) that shows a leading 16px icon and the URL https://auth.openai.com/log-in as a link.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Icon-only toolbar button",
+        "description": "32x32 buttons with accessible labels Back, Forward, Reload and Type. Each shows only a 16px icon and no visible text.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Text toolbar button",
+        "description": "Buttons labeled Take over (96x32) and End session (104x32) that show visible text in the browser toolbar.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Continue button",
+        "description": "Button labeled Continue (360x48) at the bottom of the sign-in card.",
+        "usedBy": [
+          "Sign-in card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Remote viewer session store / API",
+        "description": "Holds the live state of the private remote browser session (computer, driving agent, linked task, take-over mode) and the connection that feeds this viewer.",
+        "usedBy": [
+          "Remote page area",
+          "Browser toolbar",
+          "Session status footer",
+          "Take over control",
+          "End session control"
+        ],
+        "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Viewer device key store",
+        "description": "Keeps this viewer's device key pair for the account and linked computer so the remote session reconnects as the same device.",
+        "usedBy": [
+          "Remote viewer session store / API"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Remote page navigation actions",
+        "description": "Back, forward, reload and address-entry commands sent to the remote browser page, plus the address value shown in the address field.",
+        "usedBy": [
+          "Browser toolbar navigation buttons",
+          "Address field"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Take-over and end-session actions",
+        "description": "Mutations that switch the remote browser from agent driving to user control and that end the private browser session.",
+        "usedBy": [
+          "Take over control",
+          "End session control"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Session status line helper",
+        "description": "Pure helper that composes the hidden-session status line from the computer name, driving state and linked task name.",
+        "usedBy": [
+          "Session status footer"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Remote sign-in handoff controller",
+        "description": "Tracks which sign-in option the user chose on the remote login page (email address or personal account) and runs the continue step.",
+        "usedBy": [
+          "Remote login card"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 800
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 800
+        },
+        "artboard": "designs/private-browser-viewer-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 800
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "PrivateBrowserViewerPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full-page screenshot shows the sidebar, toolbar, login card and status footer with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6c4cf1455a3b720579b3ff9ceb83984210779c2725b1be692a8ed149ead004c9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "a2b1eb226203d68e0e8016c324cfbb70e9871150bae6a932665103ca6a3d8a1a"
+      },
+      {
+        "name": "Browser toolbar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows back, forward and reload buttons, the address field with lock and URL, the type icon, Take over and End session, with no neighbouring parts.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f7021ca291cb447c057984a58f3137327a32ff95d47bc6e4e56edb6d7f77627b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Remote login card",
+        "image": "main-1.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Email address label, the Personal account field and the full-width Continue button, complete at about 360x128.",
+        "model": "claude-haiku-5-5",
+        "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Session status footer",
+        "image": "main-2.png",
+        "elementIds": [
+          "e81"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full single line 'Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key' with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "78f4f4eb59dbd3e7988307b83ca4cf847a48be9bbcdaddb3c8cafac01cea796f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop wraps the email label, account value and Continue button at about 360x128; the design draws no separate visible border, so the frame's contents are complete.",
+        "model": "claude-haiku-5-5",
+        "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sign-in card",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Email address label, the Personal account field and the Continue button, with the card's contents fully inside the crop and nothing extra beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e78",
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Email address caption paired with its Personal account value, both complete, and no other part of the card is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d40b9c68498f23b4ea78016cd1ad63b8b8b494fff8403621c5e1174107efea57",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Address text input",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e64"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole bordered Address field with its leading lock icon and the https://auth.openai.com/log-in link, with no clipping at the edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bb5369fe9d4ef730ff619a8be81eadda72042d968c2bc86131fc6746f4321b47",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon-only toolbar button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full rounded button frame with a back arrow icon centred inside, with no clipping and no visible text.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text toolbar button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e73"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full Take over button with its rounded frame and label, with no clipping at the edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e048698e8d61f166b5e31756a8a739c357203173ec494b7f7a2d93cef28ab100",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Continue button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e80"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full dark button with rounded corners on all sides and its Continue label centered. Nothing else is visible beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "52cecc31399700e5b4a2b9ceb2d310f44e11e101b3895b15ec2011a9708051b2",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 12,
+    "layout": 1,
+    "main": 4,
+    "shared": 7,
+    "behaviors": 6,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/PrivateBrowserViewerPage.json",
+    "artboards": [
+      {
+        "name": "Private browser viewer: desktop",
+        "path": "designs/private-browser-viewer-page/Desktop.html",
+        "blob": "6b97f71a902e0ba34f3c6811afd43c6d969449ce"
+      },
+      {
+        "name": "Tasks: phone private browser viewer",
+        "path": "designs/private-browser-viewer-page/Phone.html",
+        "blob": "134e2a6d6379c515165ce55d0f4717db56a7ff3b"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Remote viewer session store / API",
+          "description": "Holds the live state of the private remote browser session (computer, driving agent, linked task, take-over mode) and the connection that feeds this viewer.",
+          "usedBy": [
+            "Remote page area",
+            "Browser toolbar",
+            "Session status footer",
+            "Take over control",
+            "End session control"
+          ],
+          "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Viewer device key store",
+          "description": "Keeps this viewer's device key pair for the account and linked computer so the remote session reconnects as the same device.",
+          "usedBy": [
+            "Remote viewer session store / API"
+          ],
+          "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Remote page navigation actions",
+          "description": "Back, forward, reload and address-entry commands sent to the remote browser page, plus the address value shown in the address field.",
+          "usedBy": [
+            "Browser toolbar navigation buttons",
+            "Address field"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Take-over and end-session actions",
+          "description": "Mutations that switch the remote browser from agent driving to user control and that end the private browser session.",
+          "usedBy": [
+            "Take over control",
+            "End session control"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Session status line helper",
+          "description": "Pure helper that composes the hidden-session status line from the computer name, driving state and linked task name.",
+          "usedBy": [
+            "Session status footer"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Remote sign-in handoff controller",
+          "description": "Tracks which sign-in option the user chose on the remote login page (email address or personal account) and runs the continue step.",
+          "usedBy": [
+            "Remote login card"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Browser toolbar",
+          "description": "Top bar of the viewer (1176x56). Holds the back, forward and reload buttons (32x32 each), the address field showing https://auth.openai.com/log-in with a type button, and the Take over and End session buttons (96x32 and 104x32)."
+        },
+        {
+          "name": "Remote login card",
+          "description": "Sign-in card (360x128) in the remote page viewport. Shows the Email address and Personal account options and a full-width Continue button (360x48)."
+        },
+        {
+          "name": "Session status footer",
+          "description": "Single-line status text (1176x16) below the remote page. Reads 'Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key'."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Bordered or filled box that wraps the email label, the account value and the Continue button in the login area (360x128).",
+          "usedBy": [
+            "Sign-in card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Sign-in card",
+          "description": "Specific login card built from the card frame. It shows the Email address label, the Personal account value and a Continue button.",
+          "usedBy": [
+            "Remote login card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label value pair",
+          "description": "Caption 'Email address' paired with the value 'Personal account' inside the sign-in card.",
+          "usedBy": [
+            "Sign-in card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Address text input",
+          "description": "Field labeled Address (768x32) that shows a leading 16px icon and the URL https://auth.openai.com/log-in as a link.",
+          "usedBy": [
+            "Browser toolbar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Icon-only toolbar button",
+          "description": "32x32 buttons with accessible labels Back, Forward, Reload and Type. Each shows only a 16px icon and no visible text.",
+          "usedBy": [
+            "Browser toolbar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Text toolbar button",
+          "description": "Buttons labeled Take over (96x32) and End session (104x32) that show visible text in the browser toolbar.",
+          "usedBy": [
+            "Browser toolbar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Continue button",
+          "description": "Button labeled Continue (360x48) at the bottom of the sign-in card.",
+          "usedBy": [
+            "Sign-in card"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "PrivateBrowserViewerPage",
+      "file": "artboard-0.png",
+      "sha256": "6c4cf1455a3b720579b3ff9ceb83984210779c2725b1be692a8ed149ead004c9",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "a2b1eb226203d68e0e8016c324cfbb70e9871150bae6a932665103ca6a3d8a1a",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Browser toolbar",
+      "file": "main-0.png",
+      "sha256": "f7021ca291cb447c057984a58f3137327a32ff95d47bc6e4e56edb6d7f77627b",
+      "width": 1180,
+      "height": 64,
+      "x": 240,
+      "y": 16
+    },
+    {
+      "name": "Remote login card",
+      "file": "main-1.png",
+      "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+      "width": 368,
+      "height": 137,
+      "x": 646,
+      "y": 352
+    },
+    {
+      "name": "Session status footer",
+      "file": "main-2.png",
+      "sha256": "78f4f4eb59dbd3e7988307b83ca4cf847a48be9bbcdaddb3c8cafac01cea796f",
+      "width": 1180,
+      "height": 23,
+      "x": 240,
+      "y": 761
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+      "width": 368,
+      "height": 137,
+      "x": 646,
+      "y": 352
+    },
+    {
+      "name": "Sign-in card",
+      "file": "shared-1.png",
+      "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+      "width": 368,
+      "height": 137,
+      "x": 646,
+      "y": 352
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-2.png",
+      "sha256": "d40b9c68498f23b4ea78016cd1ad63b8b8b494fff8403621c5e1174107efea57",
+      "width": 368,
+      "height": 81,
+      "x": 646,
+      "y": 352
+    },
+    {
+      "name": "Address text input",
+      "file": "shared-3.png",
+      "sha256": "bb5369fe9d4ef730ff619a8be81eadda72042d968c2bc86131fc6746f4321b47",
+      "width": 776,
+      "height": 42,
+      "x": 371,
+      "y": 27
+    },
+    {
+      "name": "Icon-only toolbar button",
+      "file": "shared-4.png",
+      "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+      "width": 42,
+      "height": 42,
+      "x": 253,
+      "y": 27
+    },
+    {
+      "name": "Text toolbar button",
+      "file": "shared-5.png",
+      "sha256": "e048698e8d61f166b5e31756a8a739c357203173ec494b7f7a2d93cef28ab100",
+      "width": 105,
+      "height": 42,
+      "x": 1188,
+      "y": 27
+    },
+    {
+      "name": "Continue button",
+      "file": "shared-6.png",
+      "sha256": "52cecc31399700e5b4a2b9ceb2d310f44e11e101b3895b15ec2011a9708051b2",
+      "width": 368,
+      "height": 53,
+      "x": 646,
+      "y": 436
+    }
+  ]
+}
