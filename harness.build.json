@@ -1,0 +1,9 @@
+{
+	"failureDoctor": "4rmvc7hszr",
+	"registry": {
+		"branch": "build/integration-4dec",
+		"publish": true,
+		"also": ["main"],
+		"package": "packages/hub"
+	}
+}

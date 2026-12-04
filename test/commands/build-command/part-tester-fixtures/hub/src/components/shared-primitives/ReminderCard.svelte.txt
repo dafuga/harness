@@ -17,7 +17,8 @@
 		/**
 		 * The wrong builds the tester must refuse, each as run WL11T6 built it: 'clock' draws a
 		 * clock for the tick, 'bare' leaves out the chip icon and the tab's icon and badge, 'warm'
-		 * paints the due tag with the warning token.
+		 * paints the due tag with the warning token. 'wide' draws the two icon buttons at 44px,
+		 * where the design draws each icon on a 30px round tile.
 		 */
 		wrong?: string;
 	} = $props();
@@ -43,14 +44,16 @@
 			<span class="tag" class:due={wrong !== 'warm'} class:warm={wrong === 'warm'}>{due}</span>
 			<span class="tag today">{today}</span>
 		</div>
-		<button type="button" class="ib" aria-label="Done">
+		<button type="button" class="ib" class:wide={wrong === 'wide'} aria-label="Done">
 			{#if wrong === 'clock'}
 				{@render clock()}
 			{:else}
 				<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
 			{/if}
 		</button>
-		<button type="button" class="ib" aria-label="Snooze">{@render clock()}</button>
+		<button type="button" class="ib" class:wide={wrong === 'wide'} aria-label="Snooze">
+			{@render clock()}
+		</button>
 	</div>
 	<nav class="tabs">
 		<div>
@@ -125,11 +128,18 @@
 	}
 
 	.ib {
-		width: 44px;
-		height: 44px;
+		box-sizing: border-box;
+		width: 30px;
+		height: 30px;
+		padding: 0;
 		border: 1px solid var(--hx-color-border-strong);
 		border-radius: 50%;
 		background: var(--hx-color-surface);
+	}
+
+	.wide {
+		width: 44px;
+		height: 44px;
 	}
 
 	.badge {

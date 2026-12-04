@@ -113,7 +113,11 @@ export function partSourceFixture(path: string) {
 }
 
 /** These plans hold no design tree: the build fixes no rows and a part's own test is its check. */
-const noJudge = { judge: async () => undefined, verdict: async () => undefined };
+const noJudge = {
+	judge: async () => undefined,
+	forget: async () => undefined,
+	verdict: async () => undefined
+};
 
 const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
 
@@ -142,6 +146,15 @@ function fakeAdd(
 	};
 }
 
+const fakeRegister = (calls: string[]) => async (targets: { target: string; title: string }[]) => {
+	calls.push(`register ${targets.map((row) => row.title).join(',')}`);
+	return targets.map((row) => ({ module: `hub.${row.title}`, commit: 'c0ffee' }));
+};
+const fakeHandoff = (handed: string[]) => async (input: { part: { component: string } }) => {
+	handed.push(input.part.component);
+	return { evidence: `/evidence/${input.part.component}`, doctor: 'doctor1234' };
+};
+
 /**
  * Fake task-queue effects that record every call; each clock read advances one minute.
  * A worker turn stays in flight for `ticks(index)` event-loop turns, so parallel turns overlap.
@@ -153,28 +166,25 @@ export function fakePorts(
 ) {
 	const calls: string[] = [];
 	const notes: string[] = [];
+	/** Each worker run with the judged turns the build allowed it. */
+	const turns: [string, number | undefined][] = [];
+	const handed: string[] = [];
 	const added: Record<string, unknown>[] = [];
 	const landed = new Set<string>();
 	let clock = 0;
 	let started = 0;
 	let flying = 0;
 	let peak = 0;
-	const registerTargets = async (targets: { target: string; title: string }[]) => {
-		calls.push(`register ${targets.map((row) => row.title).join(',')}`);
-		return targets.map((row) => ({ module: `hub.${row.title}`, commit: 'c0ffee' }));
-	};
 	const effects = {
-		registerTargets,
-		// The serial build registered one target at a time; kept so it still runs against this fake.
-		registerTarget: async (target: string, title: string) =>
-			(await registerTargets([{ target, title }]))[0],
+		registerTargets: fakeRegister(calls),
 		retry: async (task: string) => void calls.push(`retry ${task}`),
 		feature: async (input: { id: string }) => void calls.push(`feature ${input.id}`),
 		add: fakeAdd(fail, calls, added),
 		// A part's file is on the build branch only once its wave has landed.
 		source: async (path: string) => (landed.has(path) ? partSourceFixture(path) : undefined),
-		work: async (worker: string, module: string, files: string[]) => {
+		work: async (worker: string, module: string, files: string[], allowed?: number) => {
 			calls.push(`work ${worker} ${module} ${files.join(',')}`);
+			turns.push([module, allowed]);
 			peak = Math.max(peak, ++flying);
 			for (let left = ticks(started++); left > 0; left--) await turn();
 			flying--;
@@ -199,8 +209,9 @@ export function fakePorts(
 			return `/tested/${plan.name}/sheet-of-${build.parts.length}.png`;
 		},
 		note: async (text: string) => void notes.push(text),
+		handoff: fakeHandoff(handed),
 		now: () => (clock += 60_000)
 	};
 	const ports: TaskBuildPorts = effects;
-	return { ports, calls, notes, added, peak: () => peak };
+	return { ports, calls, notes, turns, handed, added, peak: () => peak };
 }

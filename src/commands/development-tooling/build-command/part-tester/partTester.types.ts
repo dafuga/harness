@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
+import type { EyeReview } from './partEyeReview.types';
 import type { LayoutMark } from './partLayout.types';
 import type { BoardShot, DesignProof, PictureMeasure, ProofShot } from './partPicture.types';
 import type { ShellSeen } from './partShell.types';
@@ -58,6 +59,10 @@ export interface PartReport {
 	verdict: 'pass' | 'fail';
 	rows: number;
 	failures: RowFailure[];
+	/** Tier-1 rows the eye review found the same to a person: kept here, never counted as failed. */
+	tolerated?: RowFailure[];
+	/** The eye review of a tier-1 fail: its verdict, its reason and the model that decided. */
+	eyeReview?: EyeReview;
 	/** What was not checked, and why. */
 	notes: string[];
 	/** Built box against design box at the desktop size: recorded, never judged. */

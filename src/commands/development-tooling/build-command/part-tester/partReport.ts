@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { eyeReviewLine, eyeSummary, toleratedHead } from './partEyeLines';
 import type { PartReport } from './partTester.types';
 import { isUnread } from './partUnread';
 
@@ -7,13 +8,15 @@ const clip = (line: string) => (line.length > 330 ? line.slice(0, 327) + '...' :
 
 /**
  * Pure: the verdict as the worker reads it: each failed row as what was expected and what was
- * seen. A task check hands a retry only the end of its output, so the list is kept short.
+ * seen. A task check hands a retry only the end of its output, so the list is kept short, and
+ * the eye review's verdict and reason come last: what a retry is to change, or why the tier-1
+ * rows in the notes were tolerated.
  */
 export function partReportLines(report: PartReport, file?: string): string[] {
 	const failed = report.failures.length;
 	const head =
 		report.verdict === 'pass'
-			? `PART TESTER PASS: ${report.part} (${report.rows} rows)`
+			? `PART TESTER PASS: ${report.part} (${report.rows} rows)${toleratedHead(report)}`
 			: `PART TESTER FAIL: ${report.part} (${failed} failed check${failed === 1 ? '' : 's'} on ${report.rows} rows)`;
 	const rows = report.failures
 		.slice(0, shownRows)
@@ -31,7 +34,8 @@ export function partReportLines(report: PartReport, file?: string): string[] {
 		"The design's look was not read for this part: no change to the part can make it pass. Stop and report this plan defect; the page must be planned again.";
 	const notes = report.notes.map((note) => clip(`note: ${note}`));
 	const last = report.failures.some(isUnread) ? unread : fixed;
-	return [head, ...rows, ...more, ...notes, ...(failed ? [last] : [])];
+	const eye = report.eyeReview ? [clip(eyeReviewLine(report.eyeReview))] : [];
+	return [head, ...rows, ...more, ...notes, ...eye, ...(failed ? [last] : [])];
 }
 
 /** A look that was not read, short enough for one receipt line: which elements, whose defect. */
@@ -41,11 +45,15 @@ function unreadSummary(seen: string): string {
 	return `${said}; a plan/contract defect the worker cannot fix: re-plan the page`;
 }
 
-/** Pure: one line for the build receipt: the rows seen, or the first failure and how many more. */
+/**
+ * Pure: one line for the build receipt: the rows seen, or the first failure and how many more,
+ * then what the eye review said of a tier-1 fail.
+ */
 export function partReportSummary(report: PartReport): string {
 	const first = report.failures[0];
-	if (!first) return `${report.rows} rows seen`;
+	const eye = eyeSummary(report);
+	if (!first) return `${report.rows} rows seen${eye}`;
 	const more = report.failures.length > 1 ? ` (+${report.failures.length - 1} more)` : '';
 	if (isUnread(first)) return `${unreadSummary(first.seen)}${more}`;
-	return `${first.row} expected ${first.expected}; seen ${first.seen}${more}`;
+	return `${first.row} expected ${first.expected}; seen ${first.seen}${more}${eye}`;
 }

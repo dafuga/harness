@@ -70,7 +70,10 @@ export interface Dropped {
 	dropped?: DroppedPart[];
 }
 
-/** An existing layout component the build uses as it is: no task writes it, the tester judges it. */
+/**
+ * An existing layout component, judged as it is before any task: one that matches the page's
+ * design is used as it is, one that differs is extended for the page (`extended`).
+ */
 export interface PartExisting {
 	/** The earlier page's layout the plan matched it to, as `Page/Id`. */
 	match?: string;
@@ -79,6 +82,11 @@ export interface PartExisting {
 /** What a part of the layout kind adds to a build's part. */
 export interface PartLayout {
 	existing?: PartExisting;
+	/**
+	 * The page this build extends an existing layout component for. It differed from the page's
+	 * design as it was, so one edit task adds the page's own example and variant to it.
+	 */
+	extended?: string;
 }
 
 /** The shared tester's verdict on an existing component, with every measured difference. */
@@ -91,4 +99,6 @@ export interface ExistingVerdict {
 export interface LayoutPort {
 	/** Run the shared tester on the part's existing file against its fixed rows and crop. */
 	judgeExisting?(build: TaskBuild, part: BuildPart): Promise<ExistingVerdict>;
+	/** The test files that name a source file: read-only for the edit that extends it. */
+	testsOf?(source: string): Promise<string[]>;
 }

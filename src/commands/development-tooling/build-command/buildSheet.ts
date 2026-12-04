@@ -19,7 +19,7 @@ import type { PublishedPlan, TaskBuild } from './buildTask.types';
 const tallest = 16_000;
 
 /** A PNG file as a sheet picture; undefined when it is missing or is no PNG. */
-async function picture(file: string): Promise<SheetPicture | undefined> {
+export async function sheetPicture(file: string): Promise<SheetPicture | undefined> {
 	const bytes = await readFile(file).catch(() => undefined);
 	if (!bytes || bytes.length < 24 || bytes.toString('latin1', 1, 4) !== 'PNG') return undefined;
 	const src = 'data:image/png;base64,' + bytes.toString('base64');
@@ -56,7 +56,7 @@ async function builtPicture(tested: string, stem: string, report: SheetVerdict) 
 	const ordered = kinds.flatMap((kind) => named.filter((file) => file.includes(kind)));
 	// The picture the verdict names comes first: a layout with a slot names its whole render.
 	for (const name of [...named.slice(0, report.built ? 1 : 0), ...ordered]) {
-		const shown = await picture(join(tested, name));
+		const shown = await sheetPicture(join(tested, name));
 		if (shown) return shown;
 	}
 	return undefined;
@@ -64,7 +64,7 @@ async function builtPicture(tested: string, stem: string, report: SheetVerdict) 
 
 async function band(source: SheetSource, part: SheetPartName): Promise<SheetBand> {
 	const report = await verdict(source.tested, part.stem);
-	const design = part.image ? await picture(join(source.plan, part.image)) : undefined;
+	const design = part.image ? await sheetPicture(join(source.plan, part.image)) : undefined;
 	// A picture without a verdict is an earlier round's: it is not this build's part.
 	const built = report && (await builtPicture(source.tested, part.stem, report));
 	const { kind, verdict: said, unjudged, lines } = report ?? sheetVerdict(undefined);
