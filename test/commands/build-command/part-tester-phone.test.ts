@@ -294,4 +294,37 @@ describe('phone layout boxes excluded from section phone row counts', () => {
 			[390, ['Phone tab bar']]
 		]);
 	});
+
+	test('phone-only props shown at phone size pass swap when hidden at desktop', async () => {
+		const renderer = {
+			project: { root: '.', styles: [], html: '' },
+			part: async () => ({
+				example: { title: 'Home', tabLabel: 'Home' },
+				html: () => ({ head: '', body: '' })
+			}),
+			styles: async () => ''
+		};
+		const page = {
+			look: async (call: { viewport: { width: number }; values: string[] }) => ({
+				rows: [],
+				values: call.values.map((v, i) =>
+					call.viewport.width <= 480 ? 'text' : i === 0 || v === 'Home' ? 'text' : ''
+				),
+				built: [0, 0, 100, 100],
+				texts: []
+			})
+		};
+		const report = await judgePart(
+			{
+				repo: '.',
+				kind: 'page',
+				target: 'Page.svelte',
+				rows: { part: 'Page', rows: [], phone: { width: 390, height: 844, rows: [], absent: [] } },
+				out: '.',
+				stem: 'page'
+			} as never,
+			{ renderer, page } as unknown as PartTools
+		);
+		expect(report.failures.filter((f) => f.check === 'swap')).toEqual([]);
+	});
 });
