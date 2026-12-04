@@ -2,10 +2,13 @@
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { changeLookup } from './buildChangeLookup';
+import { readPlanMarks, withPlanMarks } from './componentRegistryPlan';
 import { buildEyeModel } from './part-tester/partEyeModel';
 import { publishedBuildPlan } from './publishedBuildPlan';
 import { taskBuildPorts } from './buildTaskPorts';
-import { newTaskBuild, runTaskBuild } from './buildTaskStages';
+import { newTaskBuild } from './buildTaskStages';
+import { buildRegistry } from './componentRegistryLive';
+import { runListedBuild } from './componentRegistryRun';
 import { writeLiveReceipt } from './liveReceipt';
 import type { BuildOptions } from './buildStages.types';
 import type { TaskBuild } from './buildTask.types';
@@ -19,8 +22,10 @@ export async function prepareTaskBuild(
 	options: BuildOptions
 ): Promise<TaskBuild | undefined> {
 	const root = process.cwd();
-	const plan = await resolveBuildPlan(root, receipt, options.parts);
-	if (!plan) return undefined;
+	const saved = await resolveBuildPlan(root, receipt, options.parts);
+	if (!saved) return undefined;
+	// The build decides no reuse of its own: it reads the marks the plan was given.
+	const plan = withPlanMarks(saved, await readPlanMarks(root, saved.folder));
 	const target = options.target ?? receipt.inventory.target?.source;
 	if (!target)
 		throw new ExpectedCliError(
@@ -97,5 +102,8 @@ export async function continueTaskBuild(receipt: LiveReceipt, commit: string) {
 	const save = async (next: LiveReceipt) => {
 		previous = await writeLiveReceipt(next, previous);
 	};
-	return runTaskBuild(receipt, plan, taskBuildPorts(process.cwd(), receipt.item), save);
+	const root = process.cwd();
+	// The page being built owns what its plan proposed on the shared-component list.
+	const ports = { ...taskBuildPorts(root, receipt.item), registry: buildRegistry(root, plan.name) };
+	return runListedBuild(receipt, plan, ports, save);
 }
