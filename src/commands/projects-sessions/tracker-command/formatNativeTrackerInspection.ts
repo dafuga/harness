@@ -9,13 +9,14 @@ import type { NativeTrackerMachines } from './formatNativeTrackerMachines.types'
 import { formatListedRun, formatNativeTrackerItem } from './formatNativeTrackerItem';
 import { formatNativeTrackerAlert } from './formatNativeTrackerAlert';
 import { formatNativeTrackerNotes } from './formatNativeTrackerNotes';
+import { formatNativeTrackerDraft } from './nativeTrackerDraftRequest';
 import type {
 	NativeTrackerAdapter,
 	NativeTrackerAdapterReply,
 	NativeTrackerAlertReceipt,
 	NativeTrackerBackupList,
+	NativeTrackerDraftResponse,
 	NativeTrackerInspection,
-	NativeTrackerItem,
 	NativeTrackerItemDetail
 } from './nativeTrackerCli.types';
 
@@ -25,12 +26,17 @@ export const nativeJsonCommands = new Set([
 	'autolaunch',
 	'watchdog',
 	'needs-attention',
-	'review',
-	'draft'
+	'review'
 ]);
 
-export function formatNativeTrackerInspection(command: string, data: NativeTrackerInspection) {
+export function formatNativeTrackerInspection(
+	command: string,
+	data: NativeTrackerInspection,
+	first?: string
+) {
 	switch (command) {
+		case 'draft':
+			return formatNativeTrackerDraft(first, data as unknown as NativeTrackerDraftResponse);
 		case 'machines':
 			return formatNativeTrackerMachines(data as unknown as NativeTrackerMachines);
 		case 'place':
@@ -53,9 +59,17 @@ export function formatNativeTrackerInspection(command: string, data: NativeTrack
 function formatItemDetail(item: NativeTrackerItemDetail): string {
 	const lines = [formatNativeTrackerItem(item), `  id: ${item.id}`];
 	lines.push(...itemNotes(item));
+	const unread = new Set(item.unread_info?.map(({ id }) => id));
+	for (const info of item.info_history ?? []) {
+		const status = unread.has(info.id) ? 'For you' : 'Read';
+		lines.push(`  ${status} · ${info.by} at ${info.at}: ${info.text}`);
+	}
 	if (item.callback) lines.push(`  callback: ${item.callback.target} on ${item.callback.node}`);
 	lines.push(...recurringDetails(item), ...launchDetails(item));
-	for (const run of item.runs ?? []) lines.push(`  run ${formatListedRun(run)}`);
+	const runs = item.runs ?? [];
+	if (runs.length > 5)
+		lines.push(`  runs: latest 5 of ${runs.length}; tracker runs --item ${item.id}`);
+	for (const run of runs.slice(-5)) lines.push(`  run ${formatListedRun(run)}`);
 	lines.push(`  created ${item.created_at} on ${item.created_by}; updated ${item.updated_at}`);
 	return lines.join('\n');
 }
@@ -141,7 +155,14 @@ function launchSettings(item: NativeTrackerItemDetail): string[] {
 function formatAdapter(source: NativeTrackerAdapter): string {
 	const runner = source.runner ? ` on ${source.runner}` : '';
 	const error = source.last_error ? ` [${source.last_error}]` : '';
-	return `${source.id} → ${source.agent} (${source.paused ? 'paused' : 'enabled'})${runner}${error}`;
+	const route = source.effect ? formatMessageRoute(source.effect) : source.agent;
+	return `${source.id} → ${route} (${source.paused ? 'paused' : 'enabled'})${runner}${error}`;
+}
+
+function formatMessageRoute(effect: { kind: string; item_id?: string; agent?: string }): string {
+	return effect.kind === 'notify'
+		? `Chief of Staff on ${effect.item_id?.slice(0, 6)}`
+		: (effect.agent ?? 'task');
 }
 
 function formatBackupList({ status, files }: NativeTrackerBackupList): string {
@@ -174,44 +195,9 @@ function formatNativeTrackerAdapterRun(
 				: [result.dry_run ? 'would' : '', action].filter(Boolean).join(' ');
 		const link = item_id && action !== 'create' ? ` → ${item_id.slice(0, 6)}` : '';
 		const due = auto_launch ? ' [due for auto-launch]' : '';
-		return `${verb} ${title} (${url})${link}${due}`;
+		const reference = url ? ` (${url})` : '';
+		return `${verb} ${title}${reference}${link}${due}`;
 	});
+	if (result.deferred) lines.push('Message rule deferred during quiet hours.');
 	return lines.join('\n') || 'No items to create or link.';
-}
-
-export function renderNativeTrackerLaunch(
-	data: Parameters<typeof renderLaunch>[0] & { launch_state?: string; error?: string },
-	{ ok, json }: { ok: boolean; json: boolean },
-	legacyRefusal: () => Promise<number>
-) {
-	if (ok) return renderLaunch(data, json);
-	if (!data?.launch_state) return legacyRefusal();
-	if (json) console.log(JSON.stringify(data, null, 2));
-	else if (data.launch_state === 'refused') console.error(`Launch refused: ${data.error}`);
-	else console.error(data.error);
-	return 1;
-}
-
-function renderLaunch(
-	data: NativeTrackerItem & {
-		run?: { id: number; state: string; node: string };
-		launch_started_at?: string;
-	},
-	json: boolean
-) {
-	const run = data?.run;
-	if (!Number.isSafeInteger(run?.id) || !run?.state || !run.node) {
-		console.error(
-			'tracker: native launcher returned no run confirmation. Inspect the pending request with tracker show.'
-		);
-		return 1;
-	}
-	if (json) console.log(JSON.stringify(data, null, 2));
-	else {
-		const started = data.launch_started_at ? ` (started ${data.launch_started_at})` : '';
-		console.log(
-			`run #${run.id} ${run.state} on ${run.node}${started}: ${formatNativeTrackerItem(data)}`
-		);
-	}
-	return 0;
 }

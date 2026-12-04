@@ -1,0 +1,67 @@
+{
+	"name": "ex5yh1-design-review-gate",
+	"goal": "Gate every drawn design artboard with a second-model vision review (Haiku first, Sonnet to confirm failures), refuse angle-bracket placeholders, and put Daniel's list-card, desktop options-grid and app sidebar navigation rules into the drawing prompt.",
+	"createdAt": "2026-12-03T18:36:26.923Z",
+	"updatedAt": "2026-12-03T19:15:50.168Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:36:27.441Z",
+			"evidence": "Real j8xn9q draws passed harness design page checks yet were unusable: HubSettingsHomePage (2b3765da0: warning banner 'source not provided' + empty sidebar, style 1.00 content 1/1), VaultRequestsPage (88936df24: raw <broker name>/<count> placeholders + no sidebar), VaultRequestReviewDialog (e50900584: raw [broker machine title] placeholders on desktop), and HubNeedsYouPage (27cf2862c: forms/'Other...' and multi-line option descriptions inside list cards, full-width stacked options on desktop, no sidebar nav). Expected: drawing prompts require compact list cards, 2-4 column desktop option grids, and the approved desktop sidebar nav; angle-bracket placeholders are refused deterministically; and a Haiku-first (Sonnet-confirming) vision review checks every rendered artboard against a fixed checklist, feeding confirmed failures back to redraw within the 2 tries per model and returning status 'review' only when review passes."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:36:27.889Z",
+			"evidence": "Existing test/design-references.test.ts, test/design-styled.test.ts and test/design-example-values.test.ts checked only pixel/token/content/overlap/icon defects and {braces}/[brackets] placeholders; no test checked <angle brackets> placeholders, none verified Daniel's design-patterns list-card/options-grid/sidebar rules in the drawing prompt, and none tested a second-model vision review gate (Haiku pass, Haiku fail -> Sonnet confirm -> redraw with feedback inside 2 tries, Haiku fail -> Sonnet override pass, persistent review failure -> blocked JSON receipt exit 1, and unstarted review call stopping without escalating). Strengthened test/design-example-values.test.ts, test/design-styled.test.ts, test/design-references.test.ts and added test/design-review-gate.test.ts with fake review provider in test/support/design-review-fixture.ts."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:52:39.923Z",
+			"evidence": "497c00fb9 (test only): 'harness resources run --priority agent-test --cpus 2 --memory-mib 4096 -- bunx vitest run test/design-example-values.test.ts test/design-review-gate.test.ts' fails 6 of 7: placeholders('<broker name>') returns [], readableText/checkNoPlaceholders miss &lt;broker name&gt;, ReviewGatePage passes desktop try 1 without review, ReviewOverridePage has undefined reviews, and ForcedQuotaDialog has no step-review-desktop-1.json (loop record red: failed at 497c00fb9)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:52:40.586Z",
+			"evidence": "8c490a2e7: added second-model review gate (designDrawingReview.ts, designReviewChecklist.ts, designMeasuredCall.ts) wired into drawStyled and drawLayouts (Haiku reviews first, Sonnet confirms failures, confirmed fail triggers redraw within 2 tries with review reasons fed back; not started stops without climbing; status 'review' only when review passes), refused <angle bracket> placeholders in designExampleValues.ts, and added Daniel's list-card compact, desktop 2-4 col options-grid and desktop app sidebar nav rules to stylePrompt in designContentInventory.ts."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:55:46.454Z",
+			"evidence": "8c490a2e7: the same unchanged regression command passes 7/7 (loop record red at 497c00fb9, green at 8c490a2e7)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:15:50.168Z",
+			"evidence": "siblings-2688ff38-5d8e-414c-8513-a8686eedb20c.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

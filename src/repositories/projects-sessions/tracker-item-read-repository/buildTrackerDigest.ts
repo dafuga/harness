@@ -10,7 +10,12 @@ import type { TrackerRunReadRepository } from '../TrackerRunReadRepository';
 import { openLaunchHold, trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
 import { trackerPlanningStage } from '../../../utils/projects-sessions/trackerPlanning';
 import { listBlockedOnCos } from './listBlockedOnCos';
-import { splitTrackerAsks, listTrackerUnblocks, isStaleDecision } from './splitTrackerAsks';
+import {
+	splitTrackerAsks,
+	listTrackerUnblocks,
+	isStaleDecision,
+	isBlockerOlderThanAnswer
+} from './splitTrackerAsks';
 import { trackerReviewStatus } from './trackerAnswerFields';
 import { readChiefReview } from '../tracker-operation-repository/chiefReviewFields';
 import { launchRequestedAt, stampTrackerTime } from './stampTrackerTime';
@@ -131,7 +136,6 @@ function digestActive(row: TrackerItemRow, now: number): boolean {
 }
 function summarize(row: TrackerItemRow, now: number): TrackerDigestItem {
 	const needsDaniel = row.status !== 'ignored' && Boolean(row.needs_daniel) && !row.resolved;
-	const review = readChiefReview(row.chief_review);
 	return {
 		id: row.id,
 		kind: row.kind,
@@ -141,7 +145,7 @@ function summarize(row: TrackerItemRow, now: number): TrackerDigestItem {
 		stage: trackerPlanningStage(row),
 		blocked_reason: row.status === 'blocked' ? row.blocked_reason : null,
 		needs_daniel: needsDaniel,
-		...(review && { review_status: trackerReviewStatus(review.mode) }),
+		...chiefReviewFields(row),
 		...(row.next_step && {
 			next_step: row.next_step,
 			...(row.project && { project: row.project })
@@ -157,6 +161,16 @@ function summarize(row: TrackerItemRow, now: number): TrackerDigestItem {
 		...trackerAskFields(row, needsDaniel, now),
 		created_by: row.created_by,
 		updated_at: row.updated_at
+	};
+}
+
+/** How Chief of Staff's review and answer stand on a digest item. */
+function chiefReviewFields(row: TrackerItemRow) {
+	const review = readChiefReview(row.chief_review);
+	return {
+		...(review && { review_status: trackerReviewStatus(review.mode) }),
+		...(isBlockerOlderThanAnswer(row) && { blocker_superseded: true }),
+		...(row.chief_answer && { chief_answered: true })
 	};
 }
 

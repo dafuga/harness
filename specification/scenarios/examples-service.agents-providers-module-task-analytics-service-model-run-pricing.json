@@ -1,0 +1,119 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-module-task-analytics-service-model-run-pricing",
+	"title": "service.agents-providers-module-task-analytics-service-model-run-pricing examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-module-task-analytics-service-model-run-pricing"],
+	"builds": [],
+	"states": [
+		{
+			"id": "exports-the-rate-card-version",
+			"title": "Names the price card the estimates come from",
+			"coverage": "required"
+		},
+		{
+			"id": "cli-reported-cost-wins-over-token-rates",
+			"title": "Uses the cost the CLI reported, as an exact value",
+			"coverage": "required"
+		},
+		{
+			"id": "ignores-an-invalid-reported-cost",
+			"title": "Falls back to token rates when the reported cost is negative or not finite",
+			"coverage": "required"
+		},
+		{
+			"id": "prices-exactly-when-the-cache-split-is-known",
+			"title": "Gives one exact dollar value when every cache count is reported",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-a-range-when-cache-counts-are-unknown",
+			"title": "Gives a minimum and maximum with no single value when cache usage is unknown",
+			"coverage": "required"
+		},
+		{
+			"id": "uses-the-long-context-tier-above-the-threshold",
+			"title": "Raises the upper bound when the input exceeds the model tier threshold",
+			"coverage": "required"
+		},
+		{
+			"id": "prices-openai-models-with-the-openai-source",
+			"title": "Uses the OpenAI source and its tier rules for gpt models",
+			"coverage": "required"
+		},
+		{
+			"id": "marks-unknown-models-and-incomplete-usage-unavailable",
+			"title": "Returns unavailable with a reason when no price or no token totals exist",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-inconsistent-token-counts",
+			"title": "Returns unavailable when counts are negative, fractional or cache exceeds input",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-module-task-analytics-service-model-run-pricing.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"exports-the-rate-card-version",
+				"cli-reported-cost-wins-over-token-rates",
+				"ignores-an-invalid-reported-cost",
+				"prices-exactly-when-the-cache-split-is-known",
+				"returns-a-range-when-cache-counts-are-unknown",
+				"uses-the-long-context-tier-above-the-threshold",
+				"prices-openai-models-with-the-openai-source",
+				"marks-unknown-models-and-incomplete-usage-unavailable",
+				"rejects-inconsistent-token-counts"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"exports-the-rate-card-version",
+				"cli-reported-cost-wins-over-token-rates",
+				"ignores-an-invalid-reported-cost",
+				"prices-exactly-when-the-cache-split-is-known",
+				"returns-a-range-when-cache-counts-are-unknown",
+				"uses-the-long-context-tier-above-the-threshold",
+				"prices-openai-models-with-the-openai-source",
+				"marks-unknown-models-and-incomplete-usage-unavailable",
+				"rejects-inconsistent-token-counts"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"exports-the-rate-card-version",
+				"cli-reported-cost-wins-over-token-rates",
+				"ignores-an-invalid-reported-cost",
+				"prices-exactly-when-the-cache-split-is-known",
+				"returns-a-range-when-cache-counts-are-unknown",
+				"uses-the-long-context-tier-above-the-threshold",
+				"prices-openai-models-with-the-openai-source",
+				"marks-unknown-models-and-incomplete-usage-unavailable",
+				"rejects-inconsistent-token-counts"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

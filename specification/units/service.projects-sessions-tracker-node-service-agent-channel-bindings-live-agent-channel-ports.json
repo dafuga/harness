@@ -1,0 +1,136 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-node-service-agent-channel-bindings-live-agent-channel-ports",
+	"uid": "u_wjxir34bgj",
+	"kind": "service",
+	"title": "liveAgentChannelPorts",
+	"responsibility": "Owns the liveAgentChannelPorts service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-node-service/agent-channel-bindings/liveAgentChannelPorts.ts"
+		],
+		"symbols": ["liveAgentChannelPorts"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "liveAgentChannelPorts.config",
+				"type": "AgentChannelConfig",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "liveAgentChannelPorts",
+				"type": "Omit<AgentChannelHostPorts, 'publishDraft'>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ConfiguredAgentError",
+				"type": "thrown"
+			},
+			{
+				"name": "SlackVaultBindingUnavailableError",
+				"type": "thrown"
+			},
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "liveAgentChannelPorts",
+				"inputs": [
+					{
+						"name": "liveAgentChannelPorts.config",
+						"type": "AgentChannelConfig",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "liveAgentChannelPorts",
+						"type": "Omit<AgentChannelHostPorts, 'publishDraft'>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-slack",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-telegram",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-telegram-adapter-telegram-vault-transport",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-host-process",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-platform-audit-log",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel-host",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-platform-adapter-registry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-agent-channel-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-configured-agent-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node-service-agent-channel-bindings-slack-vault-binding-unavailable-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-node-service/agent-channel-bindings/liveAgentChannelPorts.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-node-service/agent-channel-bindings/liveAgentChannelPorts.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

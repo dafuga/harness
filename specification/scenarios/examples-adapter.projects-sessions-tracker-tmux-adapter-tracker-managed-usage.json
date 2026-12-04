@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-usage",
+	"title": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-usage examples",
+	"kind": "headless",
+	"units": ["adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-usage"],
+	"builds": [],
+	"states": [
+		{
+			"id": "returns-undefined-without-codex-profile",
+			"title": "Returns no Codex usage without a profile",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-reader-function-with-profile",
+			"title": "Returns a usage reader when a profile is given",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-usage.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["returns-undefined-without-codex-profile", "returns-reader-function-with-profile"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["returns-undefined-without-codex-profile", "returns-reader-function-with-profile"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["returns-undefined-without-codex-profile", "returns-reader-function-with-profile"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

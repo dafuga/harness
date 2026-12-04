@@ -1,0 +1,459 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-pipeline-store",
+	"uid": "u_qx4gapgbnn",
+	"kind": "workflow",
+	"title": "pipelineStore",
+	"responsibility": "Owns the pipelineStore command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/pipelineStore.ts"],
+		"symbols": [
+			"PipelineStore",
+			"PipelineStore.constructor",
+			"PipelineStore.close",
+			"PipelineStore.createRun",
+			"PipelineStore.getRun",
+			"PipelineStore.listRunIds",
+			"PipelineStore.updateRun",
+			"PipelineStore.listModules",
+			"PipelineStore.updateModule",
+			"PipelineStore.recordAttempt",
+			"PipelineStore.listAttempts",
+			"PipelineStore.recordEvent",
+			"PipelineStore.resetInterruptedModules"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "PipelineStore.constructor.dbPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.createRun.input",
+				"type": "CreateRunInput",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.getRun.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.updateRun.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.updateRun.status",
+				"type": "PipelineRunStatus",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.updateRun.detail",
+				"type": "{ holdReason?: string | null; integrationReview?: string | null }",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "PipelineStore.listModules.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.updateModule.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.updateModule.moduleId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.updateModule.patch",
+				"type": "ModuleStatePatch",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.recordAttempt.input",
+				"type": "RecordAttemptInput",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.listAttempts.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.recordEvent.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.recordEvent.actionKey",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.recordEvent.kind",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.recordEvent.payload",
+				"type": "UntrustedValue",
+				"required": true
+			},
+			{
+				"name": "PipelineStore.resetInterruptedModules.runId",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "PipelineStore.close",
+				"type": "void"
+			},
+			{
+				"name": "PipelineStore.createRun",
+				"type": "PipelineRunRecord"
+			},
+			{
+				"name": "PipelineStore.getRun",
+				"type": "PipelineRunRecord | null"
+			},
+			{
+				"name": "PipelineStore.listRunIds",
+				"type": "string[]"
+			},
+			{
+				"name": "PipelineStore.updateRun",
+				"type": "void"
+			},
+			{
+				"name": "PipelineStore.listModules",
+				"type": "PipelineModuleRecord[]"
+			},
+			{
+				"name": "PipelineStore.updateModule",
+				"type": "void"
+			},
+			{
+				"name": "PipelineStore.recordAttempt",
+				"type": "void"
+			},
+			{
+				"name": "PipelineStore.listAttempts",
+				"type": "PipelineAttemptRecord[]"
+			},
+			{
+				"name": "PipelineStore.recordEvent",
+				"type": "boolean"
+			},
+			{
+				"name": "PipelineStore.resetInterruptedModules",
+				"type": "number"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "PipelineStore.close",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PipelineStore.close",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PipelineStore.createRun",
+				"inputs": [
+					{
+						"name": "PipelineStore.createRun.input",
+						"type": "CreateRunInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PipelineStore.createRun",
+						"type": "PipelineRunRecord"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PipelineStore.getRun",
+				"inputs": [
+					{
+						"name": "PipelineStore.getRun.runId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PipelineStore.getRun",
+						"type": "PipelineRunRecord | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PipelineStore.listRunIds",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PipelineStore.listRunIds",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PipelineStore.updateRun",
+				"inputs": [
+					{
+						"name": "PipelineStore.updateRun.runId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PipelineStore.updateRun.status",
+						"type": "PipelineRunStatus",
+						"required": true
+					},
+					{
+						"name": "PipelineStore.updateRun.detail",
+						"type": "{ holdReason?: string | null; integrationReview?: string | null }",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "PipelineStore.updateRun",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PipelineStore.listModules",
+				"inputs": [
+					{
+						"name": "PipelineStore.listModules.runId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PipelineStore.listModules",
+						"type": "PipelineModuleRecord[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PipelineStore.updateModule",
+				"inputs": [
+					{
+						"name": "PipelineStore.updateModule.runId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PipelineStore.updateModule.moduleId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PipelineStore.updateModule.patch",
+						"type": "ModuleStatePatch",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PipelineStore.updateModule",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PipelineStore.recordAttempt",
+				"inputs": [
+					{
+						"name": "PipelineStore.recordAttempt.input",
+						"type": "RecordAttemptInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PipelineStore.recordAttempt",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PipelineStore.listAttempts",
+				"inputs": [
+					{
+						"name": "PipelineStore.listAttempts.runId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PipelineStore.listAttempts",
+						"type": "PipelineAttemptRecord[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PipelineStore.recordEvent",
+				"inputs": [
+					{
+						"name": "PipelineStore.recordEvent.runId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PipelineStore.recordEvent.actionKey",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PipelineStore.recordEvent.kind",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PipelineStore.recordEvent.payload",
+						"type": "UntrustedValue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PipelineStore.recordEvent",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PipelineStore.resetInterruptedModules",
+				"inputs": [
+					{
+						"name": "PipelineStore.resetInterruptedModules.runId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PipelineStore.resetInterruptedModules",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "PipelineStore.constructor",
+				"inputs": [
+					{
+						"name": "PipelineStore.constructor.dbPath",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PipelineStore.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.open-sqlite",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-project-assistant-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-pipeline-store-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-adapters-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/pipelineStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/pipelineStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

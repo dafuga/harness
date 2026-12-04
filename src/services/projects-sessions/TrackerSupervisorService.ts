@@ -9,6 +9,7 @@ import { batchTrackerLaunchEvents } from './tracker-native-runtime-service/track
 import { trackerSupervisorStatus } from './tracker-supervisor-service/trackerSupervisorStatus';
 import { assertTrackerLegacyRollbackSafe } from './tracker-supervisor-service/assertTrackerLegacyRollbackSafe';
 import { trackerHubChiefDelivery } from './tracker-native-runtime-service/trackerHubChiefMessages';
+import { trackerMachineWaitTick } from './tracker-native-runtime-service/trackerMachineWaits';
 import { publishApprovedReviews } from './tracker-native-runtime-service/trackerChiefReviewQueue';
 
 /** Owns one node's workers and drains in-flight work before returning database ownership. */
@@ -62,12 +63,16 @@ export class TrackerSupervisorService {
 		signal: AbortSignal
 	): Promise<void> {
 		while (!signal.aborted) {
+			// Capture before evaluating so a report received during a tick also wakes the worker.
+			const changed = name === 'machine-waits' ? this.runtime.fleetChanged?.() : undefined;
 			try {
 				await tick(signal);
 			} catch (error) {
 				if (!signal.aborted) this.options.onError?.(name, error);
 			}
-			await delay(this.options.intervalMs ?? 5_000, undefined, { signal }).catch(() => {});
+			await delay(this.options.intervalMs ?? 5_000, undefined, {
+				signal: changed ? AbortSignal.any([signal, changed]) : signal
+			}).catch(() => {});
 		}
 	}
 
@@ -77,7 +82,9 @@ export class TrackerSupervisorService {
 		const chiefMessages = chiefMessageWorker(this.runtime);
 		const ticks = {
 			...ignoreExpiryWorker(this.runtime),
+			...worktreeWorker(this.runtime),
 			...chiefReviewWorker(this.runtime),
+			...machineWaitWorker(this.runtime),
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
 			...webPushWorker(this.runtime),
@@ -105,6 +112,10 @@ function ignoreExpiryWorker({ ignoreExpiry }: TrackerNativeRuntimeService) {
 	return ignoreExpiry && { 'ignore-expiry': async () => ignoreExpiry() };
 }
 
+function worktreeWorker({ worktreeReclaim }: TrackerNativeRuntimeService) {
+	return worktreeReclaim && { worktrees: worktreeReclaim };
+}
+
 function chiefReviewWorker({ role, store, now }: TrackerNativeRuntimeService) {
 	return role === 'hub' && { 'chief-review': async () => publishApprovedReviews(store, now()) };
 }
@@ -119,4 +130,9 @@ function chiefMessageWorker(runtime: TrackerNativeRuntimeService) {
 	if (runtime.role !== 'hub') return undefined;
 	const { store, now, notifications } = runtime;
 	return trackerHubChiefDelivery({ store, now, channel: () => notifications?.chiefChannel() });
+}
+
+function machineWaitWorker(runtime: TrackerNativeRuntimeService) {
+	const tick = trackerMachineWaitTick(runtime);
+	return tick && { 'machine-waits': tick };
 }

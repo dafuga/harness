@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-qa-sync-service-qa-comment-note",
+	"title": "service.agents-providers-qa-sync-service-qa-comment-note examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-qa-sync-service-qa-comment-note"],
+	"builds": [],
+	"states": [
+		{
+			"id": "names-tester-and-links-the-reply-in-its-thread",
+			"title": "Builds a note with the tester name, quoted text and a thread permalink",
+			"coverage": "required"
+		},
+		{
+			"id": "links-the-parent-message-without-a-thread-suffix",
+			"title": "Uses the plain permalink for the parent message and labels unknown users by Slack id",
+			"coverage": "required"
+		},
+		{
+			"id": "shows-the-last-five-comments-and-counts-the-rest",
+			"title": "Hides older comments behind a count with a link to the thread parent, then appends routing lines",
+			"coverage": "required"
+		},
+		{
+			"id": "redacts-secrets-and-flattens-whitespace-in-quoted-text",
+			"title": "Removes credentials and collapses whitespace before quoting",
+			"coverage": "required"
+		},
+		{
+			"id": "marks-empty-text-and-truncates-long-text",
+			"title": "Shows a placeholder for attachments and cuts long comments at 280 characters",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-qa-sync-service-qa-comment-note.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"names-tester-and-links-the-reply-in-its-thread",
+				"links-the-parent-message-without-a-thread-suffix",
+				"shows-the-last-five-comments-and-counts-the-rest",
+				"redacts-secrets-and-flattens-whitespace-in-quoted-text",
+				"marks-empty-text-and-truncates-long-text"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"names-tester-and-links-the-reply-in-its-thread",
+				"links-the-parent-message-without-a-thread-suffix",
+				"shows-the-last-five-comments-and-counts-the-rest",
+				"redacts-secrets-and-flattens-whitespace-in-quoted-text",
+				"marks-empty-text-and-truncates-long-text"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"names-tester-and-links-the-reply-in-its-thread",
+				"links-the-parent-message-without-a-thread-suffix",
+				"shows-the-last-five-comments-and-counts-the-rest",
+				"redacts-secrets-and-flattens-whitespace-in-quoted-text",
+				"marks-empty-text-and-truncates-long-text"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -1,0 +1,234 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-agent-chat-agent-chat-messages",
+	"uid": "u_lhomanabi3",
+	"kind": "function",
+	"title": "agentChatMessages",
+	"responsibility": "Pages, appends and delivers sealed agent chat messages within a scope, keeping every write bound to the current sealed chain and ringing the account's open apps after each change.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatMessages.ts"],
+		"symbols": [
+			"agentChatMessages",
+			"appendAgentChatMessage",
+			"agentChatOutbox",
+			"acknowledgeAgentChatMessage"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "agentChatMessages.call",
+				"type": "AgentChatCall",
+				"required": true,
+				"description": "Checked call whose URL gives either a before cursor (older messages) or an after cursor (newer messages), not both."
+			},
+			{
+				"name": "agentChatMessages.chatId",
+				"type": "string",
+				"required": true,
+				"description": "Chat whose messages are read; it must have been updated within a year."
+			},
+			{
+				"name": "appendAgentChatMessage.call",
+				"type": "AgentChatCall",
+				"required": true,
+				"description": "Checked call whose body is a first-revision message envelope for the current scope epoch, with an optional target device."
+			},
+			{
+				"name": "appendAgentChatMessage.chatId",
+				"type": "string",
+				"required": true,
+				"description": "Existing chat the message is added to."
+			},
+			{
+				"name": "agentChatOutbox.call",
+				"type": "AgentChatCall",
+				"required": true,
+				"description": "Checked call of the target device whose queued messages from the last year are read."
+			},
+			{
+				"name": "acknowledgeAgentChatMessage.call",
+				"type": "AgentChatCall",
+				"required": true,
+				"description": "Checked call of the target device whose body is exactly { status } with delivered, refused or unconfirmed."
+			},
+			{
+				"name": "acknowledgeAgentChatMessage.id",
+				"type": "string",
+				"required": true,
+				"description": "Message id whose queued delivery is settled."
+			}
+		],
+		"outputs": [
+			{
+				"name": "agentChatMessages",
+				"type": "Promise<Response>",
+				"description": "Promise of { messages, more }: up to 30 messages within 512 KB, newest first for before and oldest first for after; or 400 invalid-cursor."
+			},
+			{
+				"name": "appendAgentChatMessage",
+				"type": "Promise<Response>",
+				"description": "Promise of { sequence }: 201 when stored, 200 when the same message id was already stored; or 400 invalid-envelope, or 409 chat-or-chain-changed."
+			},
+			{
+				"name": "agentChatOutbox",
+				"type": "Promise<Response>",
+				"description": "Promise of { messages, more } with the oldest queued messages addressed to this device, capped like a message page."
+			},
+			{
+				"name": "acknowledgeAgentChatMessage",
+				"type": "Promise<Response>",
+				"description": "Promise of { delivery } when the status was applied or already recorded; or 400 invalid-delivery, or 409 delivery-not-queued."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "agentChatMessages",
+				"inputs": [
+					{
+						"name": "agentChatMessages.call",
+						"type": "AgentChatCall",
+						"required": true,
+						"description": "Checked call whose URL gives either a before cursor (older messages) or an after cursor (newer messages), not both."
+					},
+					{
+						"name": "agentChatMessages.chatId",
+						"type": "string",
+						"required": true,
+						"description": "Chat whose messages are read; it must have been updated within a year."
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentChatMessages",
+						"type": "Promise<Response>",
+						"description": "Promise of { messages, more }: up to 30 messages within 512 KB, newest first for before and oldest first for after; or 400 invalid-cursor."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "appendAgentChatMessage",
+				"inputs": [
+					{
+						"name": "appendAgentChatMessage.call",
+						"type": "AgentChatCall",
+						"required": true,
+						"description": "Checked call whose body is a first-revision message envelope for the current scope epoch, with an optional target device."
+					},
+					{
+						"name": "appendAgentChatMessage.chatId",
+						"type": "string",
+						"required": true,
+						"description": "Existing chat the message is added to."
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendAgentChatMessage",
+						"type": "Promise<Response>",
+						"description": "Promise of { sequence }: 201 when stored, 200 when the same message id was already stored; or 400 invalid-envelope, or 409 chat-or-chain-changed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "agentChatOutbox",
+				"inputs": [
+					{
+						"name": "agentChatOutbox.call",
+						"type": "AgentChatCall",
+						"required": true,
+						"description": "Checked call of the target device whose queued messages from the last year are read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentChatOutbox",
+						"type": "Promise<Response>",
+						"description": "Promise of { messages, more } with the oldest queued messages addressed to this device, capped like a message page."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "acknowledgeAgentChatMessage",
+				"inputs": [
+					{
+						"name": "acknowledgeAgentChatMessage.call",
+						"type": "AgentChatCall",
+						"required": true,
+						"description": "Checked call of the target device whose body is exactly { status } with delivered, refused or unconfirmed."
+					},
+					{
+						"name": "acknowledgeAgentChatMessage.id",
+						"type": "string",
+						"required": true,
+						"description": "Message id whose queued delivery is settled."
+					}
+				],
+				"outputs": [
+					{
+						"name": "acknowledgeAgentChatMessage",
+						"type": "Promise<Response>",
+						"description": "Promise of { delivery } when the status was applied or already recorded; or 400 invalid-delivery, or 409 delivery-not-queued."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-call-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatMessages.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatMessages.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

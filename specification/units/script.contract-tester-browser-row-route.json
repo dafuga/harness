@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-row-route",
+	"uid": "u_mvlhfwnjuy",
+	"kind": "script",
+	"title": "browserRowRoute",
+	"responsibility": "Owns the browserRowRoute build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRowRoute.ts"],
+		"symbols": ["runBrowserLaneRow"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runBrowserLaneRow.host",
+				"type": "BrowserRowHost",
+				"required": true
+			},
+			{
+				"name": "runBrowserLaneRow.unitId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runBrowserLaneRow.row",
+				"type": "LockedRow",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runBrowserLaneRow",
+				"type": "Promise<RowShadowResult>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runBrowserLaneRow",
+				"inputs": [
+					{
+						"name": "runBrowserLaneRow.host",
+						"type": "BrowserRowHost",
+						"required": true
+					},
+					{
+						"name": "runBrowserLaneRow.unitId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runBrowserLaneRow.row",
+						"type": "LockedRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runBrowserLaneRow",
+						"type": "Promise<RowShadowResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-host",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-pipeline-fixture",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRowRoute.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRowRoute.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

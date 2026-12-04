@@ -1,0 +1,65 @@
+{
+	"name": "ex5yh1-design-style-save",
+	"goal": "harness design page <Name> saves a page drawn with --style or --reference once Daniel approved its canvas, with no hand-written binding file",
+	"createdAt": "2026-12-03T14:55:00.380Z",
+	"updatedAt": "2026-12-03T15:37:11.555Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T15:34:06.669Z",
+			"evidence": "After 'harness design page <Name> --style ... --content ...' drew a canvas, it was committed, attached and approved by Daniel, the save step 'harness design page <Name>' exits 1 with 'Provide a name and --goal or --from.' (j8xn9q note 14:44, HubProjectsDialog). Expected: it writes designs/pages/<Name>.json from the approved review. Reproduced by test/design-page-save.test.ts at c355f1ae3."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T15:34:38.050Z",
+			"evidence": "test/design-references.test.ts drew pages but never ran the lifecycle after a drawing: commit, review answer, save. Its saved designs were written by the fixture seedSavedDesign, and test/build-command.test.ts saved only through a hand-written spec binding. Added the lifecycle and its refusals as test/design-page-save.test.ts with shared fixtures in test/support/design-save-fixture.ts (the existing file is at the 220-line limit)."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T15:35:55.548Z",
+			"evidence": "c355f1ae3 (test only): 'harness resources run ... -- bunx vitest run test/design-page-save.test.ts' fails 1 of 1 with: expected 'Error: Provide a name and --goal or -…' to contain 'designs/quota-dialog is drawn but not…' (loop record red: failed at c355f1ae3)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T15:36:33.782Z",
+			"evidence": "d61bd56f9: drawnDesignApproval.ts resolves the approved tracker review of the page's own canvas (--from or TRACKER_ITEM_ID), checks each artboard's bytes at HEAD against the reviewed commit, and designPlanModes saves it; the approval resolver is unchanged."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T15:37:11.555Z",
+			"evidence": "d61bd56f9: same unchanged test passes 1 of 1 (loop record green: passed at d61bd56f9)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

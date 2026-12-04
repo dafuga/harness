@@ -7,6 +7,7 @@ import { VaultSealAdapter } from '../../../src/adapters/accounts-access/VaultSea
 import type { VaultRunnerKey } from '../../../src/adapters/accounts-access/VaultSealAdapter.types';
 import { VaultAuditRepository } from '../../../src/repositories/accounts-access/VaultAuditRepository';
 import { VaultDeviceRepository } from '../../../src/repositories/accounts-access/VaultDeviceRepository';
+import { VaultExecutorKeyRepository } from '../../../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { VaultBrokerService } from '../../../src/services/accounts-access/VaultBrokerService';
 import type { VaultCreated } from '../../../src/services/accounts-access/VaultBrokerService.types';
 import { VaultLeaseKeeperService } from '../../../src/services/accounts-access/VaultLeaseKeeperService';
@@ -60,7 +61,14 @@ export function vaultBroker(runDirectory?: string) {
 	const state = join(root, String(++brokers));
 	mkdirSync(state);
 	const devices = new VaultDeviceRepository(
-		[{ id: phone.deviceId, role: 'approver', signingKey: phone.signingKey }],
+		[
+			{
+				id: phone.deviceId,
+				role: 'approver',
+				signingKey: phone.signingKey,
+				decisionKey: phone.decisionKey
+			}
+		],
 		origin,
 		seal,
 		now
@@ -114,10 +122,23 @@ export function sign(
 	return fixture.phone.decide(origin, nonce, decision as VaultApproval, binding);
 }
 
+function fixtureField(fields?: string[]) {
+	return {
+		executor: 'mb2-fixture',
+		origin: 'https://private.fixture.test',
+		tabId: 'fixture-tab',
+		field: fields ? 'fixture-form' : 'fixture-code',
+		fields,
+		action: 'submit-code' as const,
+		recipeDigest: 'd'.repeat(64)
+	};
+}
+
 export async function privateBrowserExecutorFixture(
 	state: string,
-	device: { id: string; signingKey: string },
-	fields?: string[]
+	device: { id: string; signingKey: string; decisionKey?: string },
+	fields?: string[],
+	ingress: { origin: string; phonePort?: number } = { origin }
 ) {
 	const socketPath = join(state, 'native', 'broker.sock');
 	const agentSocket = join(state, 'native-agent.sock');
@@ -128,12 +149,14 @@ export async function privateBrowserExecutorFixture(
 	const expected = Buffer.from(values ? JSON.stringify(values) : '7');
 	let validField = false;
 	let disposed = 0;
+	new VaultExecutorKeyRepository(state).create();
 	const broker = await serveCredentialBroker({
 		socket: socketPath,
 		state,
 		trust,
-		origin,
+		origin: ingress.origin,
 		privateBrowserExecutor: {
+			phonePort: ingress.phonePort,
 			cleanup: {
 				revokeInput: async () => undefined,
 				disposeForm: async () => {
@@ -148,15 +171,7 @@ export async function privateBrowserExecutorFixture(
 				deviceId: device.id,
 				reviewedRead: async () => 'ordinary result'
 			},
-			reviewedField: () => ({
-				executor: 'mb2-fixture',
-				origin: 'https://private.fixture.test',
-				tabId: 'fixture-tab',
-				field: fields ? 'fixture-form' : 'fixture-code',
-				fields,
-				action: 'submit-code',
-				recipeDigest: 'd'.repeat(64)
-			}),
+			reviewedField: () => fixtureField(fields),
 			submitField: async (_scope, plaintext) => {
 				validField = plaintext.equals(expected);
 			}
@@ -165,6 +180,7 @@ export async function privateBrowserExecutorFixture(
 	return {
 		client: new VaultBrokerClientAdapter({ socketPath }),
 		close: broker.close,
+		phonePort: broker.phonePort,
 		disposed: () => disposed,
 		agent: (path: string, method = 'POST') => agentRequest(agentSocket, path, method)
 	};

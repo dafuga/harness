@@ -19,6 +19,9 @@
 			"TrackerNotificationSourceRepository.scheduledItems",
 			"TrackerNotificationSourceRepository.item",
 			"TrackerNotificationSourceRepository.agent",
+			"TrackerNotificationSourceRepository.listAgents",
+			"TrackerNotificationSourceRepository.registerAgent",
+			"TrackerNotificationSourceRepository.removeAgent",
 			"TrackerNotificationSourceRepository.maxSeq",
 			"TrackerNotificationSourceRepository.opsSince",
 			"TrackerNotificationSourceRepository.publicItem",
@@ -27,7 +30,8 @@
 			"TrackerNotificationSourceRepository.launchStarted",
 			"TrackerNotificationSourceOptions",
 			"TrackerStoredNotificationItem",
-			"TrackerStoredNotificationAgent"
+			"TrackerStoredNotificationAgent",
+			"TrackerNotificationAgentSummary"
 		]
 	},
 	"contract": {
@@ -55,6 +59,26 @@
 			},
 			{
 				"name": "TrackerNotificationSourceRepository.agent.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerNotificationSourceRepository.registerAgent.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerNotificationSourceRepository.registerAgent.target",
+				"type": "{ url?: string; cmd?: string }",
+				"required": true
+			},
+			{
+				"name": "TrackerNotificationSourceRepository.registerAgent.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerNotificationSourceRepository.removeAgent.name",
 				"type": "string",
 				"required": true
 			},
@@ -110,6 +134,18 @@
 			{
 				"name": "TrackerNotificationSourceRepository.agent",
 				"type": "ReturnType<TrackerNotificationSource['agent']>"
+			},
+			{
+				"name": "TrackerNotificationSourceRepository.listAgents",
+				"type": "TrackerNotificationAgentSummary[]"
+			},
+			{
+				"name": "TrackerNotificationSourceRepository.registerAgent",
+				"type": "TrackerNotificationAgentSummary | undefined"
+			},
+			{
+				"name": "TrackerNotificationSourceRepository.removeAgent",
+				"type": "boolean"
 			},
 			{
 				"name": "TrackerNotificationSourceRepository.maxSeq",
@@ -200,6 +236,64 @@
 					{
 						"name": "TrackerNotificationSourceRepository.agent",
 						"type": "ReturnType<TrackerNotificationSource['agent']>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerNotificationSourceRepository.listAgents",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerNotificationSourceRepository.listAgents",
+						"type": "TrackerNotificationAgentSummary[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerNotificationSourceRepository.registerAgent",
+				"inputs": [
+					{
+						"name": "TrackerNotificationSourceRepository.registerAgent.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerNotificationSourceRepository.registerAgent.target",
+						"type": "{ url?: string; cmd?: string }",
+						"required": true
+					},
+					{
+						"name": "TrackerNotificationSourceRepository.registerAgent.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerNotificationSourceRepository.registerAgent",
+						"type": "TrackerNotificationAgentSummary | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerNotificationSourceRepository.removeAgent",
+				"inputs": [
+					{
+						"name": "TrackerNotificationSourceRepository.removeAgent.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerNotificationSourceRepository.removeAgent",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -345,6 +439,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read",
 			"via": "import",

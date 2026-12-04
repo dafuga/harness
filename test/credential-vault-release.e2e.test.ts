@@ -93,7 +93,15 @@ beforeAll(async () => {
 		.filter((name) => name.endsWith('.swift'))
 		.map((name) => join(core, name));
 	const driver = 'test/support/credential-vault/iosRelease.swift';
-	execFileSync('xcrun', ['swiftc', ...sources, driver, '-parse-as-library', '-o', binary]);
+	execFileSync('xcrun', [
+		'swiftc',
+		...sources,
+		'packages/desktop/ios/App/App/Remote/RemoteCoding.swift',
+		driver,
+		'-parse-as-library',
+		'-o',
+		binary
+	]);
 }, 240_000);
 afterAll(async () => {
 	if (workspace) await rm(workspace, { recursive: true, force: true });

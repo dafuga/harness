@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-local-api-service-ready-tracker-review",
+	"title": "service.projects-sessions-tracker-local-api-service-ready-tracker-review examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-local-api-service-ready-tracker-review"],
+	"builds": [],
+	"states": [
+		{
+			"id": "plan-review",
+			"title": "A new plan summary raises a plan review with a Plan document",
+			"coverage": "required"
+		},
+		{
+			"id": "design-review",
+			"title": "Pinned design links raise a design review, deduplicated and capped at 3",
+			"coverage": "required"
+		},
+		{
+			"id": "ineligible-items",
+			"title": "Ineligible stage or item returns an empty object",
+			"coverage": "required"
+		},
+		{
+			"id": "unrelated-ask-kept",
+			"title": "An open unrelated ask is not replaced, an older delivery review is",
+			"coverage": "required"
+		},
+		{
+			"id": "no-attachments",
+			"title": "No deliverable returns an empty object",
+			"coverage": "required"
+		},
+		{
+			"id": "unchanged-version",
+			"title": "Republishing the same artifact and question does nothing",
+			"coverage": "required"
+		},
+		{
+			"id": "clears-old-chief-answer",
+			"title": "A previous chief answer also clears the answer fields",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-local-api-service-ready-tracker-review.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"plan-review",
+				"design-review",
+				"ineligible-items",
+				"unrelated-ask-kept",
+				"no-attachments",
+				"unchanged-version",
+				"clears-old-chief-answer"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"plan-review",
+				"design-review",
+				"ineligible-items",
+				"unrelated-ask-kept",
+				"no-attachments",
+				"unchanged-version",
+				"clears-old-chief-answer"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"plan-review",
+				"design-review",
+				"ineligible-items",
+				"unrelated-ask-kept",
+				"no-attachments",
+				"unchanged-version",
+				"clears-old-chief-answer"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-host-supervisor-service-appending-tracker-child",
+	"title": "service.projects-sessions-tracker-host-supervisor-service-appending-tracker-child examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-host-supervisor-service-appending-tracker-child"],
+	"builds": [],
+	"states": [
+		{ "id": "exit-code", "title": "An exit code resolves as \"code N\"", "coverage": "required" },
+		{
+			"id": "exit-signal",
+			"title": "A killing signal resolves as the signal name",
+			"coverage": "required"
+		},
+		{
+			"id": "spawn-error",
+			"title": "A start error resolves rather than rejects",
+			"coverage": "required"
+		},
+		{
+			"id": "abort-then-force",
+			"title": "Abort sends SIGTERM, then SIGKILL after 30 seconds",
+			"coverage": "required"
+		},
+		{
+			"id": "exit-cancels-force",
+			"title": "Exit after abort cancels the forced kill",
+			"coverage": "required"
+		},
+		{
+			"id": "already-aborted",
+			"title": "An already aborted signal stops the child at once",
+			"coverage": "required"
+		},
+		{
+			"id": "listener-removed",
+			"title": "Abort after the child exited does nothing",
+			"coverage": "required"
+		},
+		{
+			"id": "supervisor-log-line",
+			"title": "supervisorLog appends a timestamped private line",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-host-supervisor-service-appending-tracker-child.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"exit-code",
+				"exit-signal",
+				"spawn-error",
+				"abort-then-force",
+				"exit-cancels-force",
+				"already-aborted",
+				"listener-removed",
+				"supervisor-log-line"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"exit-code",
+				"exit-signal",
+				"spawn-error",
+				"abort-then-force",
+				"exit-cancels-force",
+				"already-aborted",
+				"listener-removed",
+				"supervisor-log-line"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"exit-code",
+				"exit-signal",
+				"spawn-error",
+				"abort-then-force",
+				"exit-cancels-force",
+				"already-aborted",
+				"listener-removed",
+				"supervisor-log-line"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

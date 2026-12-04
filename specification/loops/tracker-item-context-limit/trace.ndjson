@@ -1,0 +1,4 @@
+{"event":"loop.created","timestamp":"2026-12-02T21:21:46.123Z","name":"tracker-item-context-limit","goal":"Persist a Tracker item context limit and use it in live watchdog scans and launch briefs","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-02T21:35:38.214Z","loop":"tracker-item-context-limit","step":"spec","evidence":"Tracker brief 8vnqcq4g5f. Verify launch and update persistence, default and cap, live scan pickup, and launch brief text."}
+{"event":"step.completed","timestamp":"2026-12-02T21:38:39.092Z","loop":"tracker-item-context-limit","step":"implement","evidence":"CLI, journal, live watchdog, dry-run, and generated brief use the persisted setting."}
+{"event":"step.completed","timestamp":"2026-12-02T21:39:07.136Z","loop":"tracker-item-context-limit","step":"test","evidence":"48 focused tests passed. Signed hub/spoke E2E passed for launch, queued override changes, clearing, and replication."}

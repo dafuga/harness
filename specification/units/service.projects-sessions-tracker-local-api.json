@@ -11,6 +11,8 @@
 		"source": [
 			"src/services/projects-sessions/TrackerLocalApiService.ts",
 			"src/services/projects-sessions/TrackerLocalApiService.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/acceptHeldBlock.ts",
+			"src/services/projects-sessions/tracker-local-api-service/keepAnsweredBlockReason.ts",
 			"src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.ts",
 			"src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/planChiefReviewStep.ts",
@@ -20,6 +22,7 @@
 			"src/services/projects-sessions/tracker-local-api-service/recordCosFlag.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerChiefReview.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerChiefReview.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerForYouWrite.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalActor.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalAlert.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalAlert.types.ts",
@@ -43,6 +46,8 @@
 			"TrackerLocalApiService.handle",
 			"TrackerLocalApiOptions",
 			"TrackerLocalApiDependencies",
+			"acceptHeldBlock",
+			"keepAnsweredBlockReason",
 			"mentionsItemId",
 			"notifyBlockedWaitersOnDone",
 			"BlockedWaiterRow",
@@ -54,7 +59,9 @@
 			"recordCosFlag",
 			"writeChiefReview",
 			"ChiefReviewRequest",
+			"writeTrackerForYou",
 			"readActor",
+			"isTrackerDaniel",
 			"isTrackerAlert",
 			"trackerAlertResponse",
 			"TrackerAlertDependencies",
@@ -110,6 +117,36 @@
 			{
 				"name": "TrackerLocalApiService.handle.request",
 				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "acceptHeldBlock.step",
+				"type": "Step",
+				"required": true
+			},
+			{
+				"name": "acceptHeldBlock.itemStatus",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "acceptHeldBlock.review",
+				"type": "ChiefReview",
+				"required": true
+			},
+			{
+				"name": "keepAnsweredBlockReason.fields",
+				"type": "Fields",
+				"required": true
+			},
+			{
+				"name": "keepAnsweredBlockReason.itemStatus",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "keepAnsweredBlockReason.review",
+				"type": "ChiefReview",
 				"required": true
 			},
 			{
@@ -223,8 +260,28 @@
 				"required": true
 			},
 			{
+				"name": "writeTrackerForYou.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "writeTrackerForYou.[, id, verb]",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "writeTrackerForYou.ports",
+				"type": "TrackerLocalApiDependencies",
+				"required": true
+			},
+			{
 				"name": "readActor.headers",
 				"type": "Headers",
+				"required": true
+			},
+			{
+				"name": "isTrackerDaniel.actor",
+				"type": "string | null",
 				"required": true
 			},
 			{
@@ -625,6 +682,10 @@
 				"type": "TrackerItemMutationContext"
 			},
 			{
+				"name": "readTrackerActor",
+				"type": "string | null"
+			},
+			{
 				"name": "trackerJobResponse",
 				"type": "Promise<Response>"
 			},
@@ -685,6 +746,62 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "acceptHeldBlock",
+				"inputs": [
+					{
+						"name": "acceptHeldBlock.step",
+						"type": "Step",
+						"required": true
+					},
+					{
+						"name": "acceptHeldBlock.itemStatus",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "acceptHeldBlock.review",
+						"type": "ChiefReview",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "acceptHeldBlock",
+						"type": "Step"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "keepAnsweredBlockReason",
+				"inputs": [
+					{
+						"name": "keepAnsweredBlockReason.fields",
+						"type": "Fields",
+						"required": true
+					},
+					{
+						"name": "keepAnsweredBlockReason.itemStatus",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "keepAnsweredBlockReason.review",
+						"type": "ChiefReview",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "keepAnsweredBlockReason",
+						"type": "Fields & { blocked_reason?: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "mentionsItemId",
@@ -901,6 +1018,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "writeTrackerForYou",
+				"inputs": [
+					{
+						"name": "writeTrackerForYou.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "writeTrackerForYou.[, id, verb]",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "writeTrackerForYou.ports",
+						"type": "TrackerLocalApiDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeTrackerForYou",
+						"type": "Promise<Response | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readActor",
 				"inputs": [
 					{
@@ -913,6 +1058,24 @@
 					{
 						"name": "readActor",
 						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isTrackerDaniel",
+				"inputs": [
+					{
+						"name": "isTrackerDaniel.actor",
+						"type": "string | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTrackerDaniel",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -1536,6 +1699,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",
 			"origin": "derived"
@@ -1662,6 +1830,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-local-api-service-tracker-local-response",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api-service-tracker-session-rule-endpoint",
 			"via": "import",
 			"origin": "derived"
 		},

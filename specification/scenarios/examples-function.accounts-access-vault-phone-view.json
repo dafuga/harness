@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.accounts-access-vault-phone-view",
+	"title": "function.accounts-access-vault-phone-view examples",
+	"kind": "headless",
+	"units": ["function.accounts-access-vault-phone-view"],
+	"builds": [],
+	"states": [
+		{
+			"id": "prefers-the-harness-relay-while-a-login-is-pending",
+			"title": "Prefers the Harness relay while a login is pending",
+			"coverage": "required"
+		},
+		{
+			"id": "falls-back-to-the-access-tunnel-with-a-one-time-token",
+			"title": "Falls back to the Access tunnel with a one-time token",
+			"coverage": "required"
+		},
+		{
+			"id": "offers-no-view-when-neither-transport-is-reachable",
+			"title": "Offers no view when neither transport is reachable",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-a-view-once-the-login-is-no-longer-pending",
+			"title": "Refuses a view once the login is no longer pending",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.accounts-access-vault-phone-view.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"prefers-the-harness-relay-while-a-login-is-pending",
+				"falls-back-to-the-access-tunnel-with-a-one-time-token",
+				"offers-no-view-when-neither-transport-is-reachable",
+				"refuses-a-view-once-the-login-is-no-longer-pending"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"prefers-the-harness-relay-while-a-login-is-pending",
+				"falls-back-to-the-access-tunnel-with-a-one-time-token",
+				"offers-no-view-when-neither-transport-is-reachable",
+				"refuses-a-view-once-the-login-is-no-longer-pending"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"prefers-the-harness-relay-while-a-login-is-pending",
+				"falls-back-to-the-access-tunnel-with-a-one-time-token",
+				"offers-no-view-when-neither-transport-is-reachable",
+				"refuses-a-view-once-the-login-is-no-longer-pending"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

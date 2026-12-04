@@ -29,6 +29,11 @@ protocol VaultStorage {
     func export(context: LAContext) throws -> [VaultEntry]
     func previousRestore(from source: String) throws -> VaultBackup.Receipt?
     func restore(_ entries: [VaultEntry], receipt: VaultBackup.Receipt, source: String, context: LAContext) throws
+    func recoveryBackupMetadata() throws -> RecoveryBackupMetadata?
+    func recordRecoveryBackup(_ metadata: RecoveryBackupMetadata) throws
+    func restoreFromRecoveryKey(
+        _ entries: [VaultEntry], metadata: RecoveryBackupMetadata, context: LAContext
+    ) throws
 }
 
 @available(iOS 17.0, *)
@@ -107,6 +112,34 @@ struct VaultStore: VaultStorage {
         guard Set(entries.map(\.service)).count == entries.count else { throw BackupError.invalid }
         vault.entries = try entries.map { try VaultCiphertext.seal($0, to: key) }
         vault.restorations[source] = receipt
+        try store(vault)
+    }
+
+    func recoveryBackupMetadata() throws -> RecoveryBackupMetadata? {
+        try storedVault().recoveryBackup
+    }
+
+    func recordRecoveryBackup(_ metadata: RecoveryBackupMetadata) throws {
+        var vault = try storedVault()
+        vault.recoveryBackup = metadata
+        try store(vault)
+    }
+
+    func restoreFromRecoveryKey(
+        _ entries: [VaultEntry], metadata: RecoveryBackupMetadata, context: LAContext
+    ) throws {
+        guard Set(entries.map(\.service)).count == entries.count else { throw BackupError.invalid }
+        var vault = try storedVault()
+        let key: P256.KeyAgreement.PublicKey
+        if let existing = try? keys.agreementPublicKey(.vault, context: context, create: vault.entries.isEmpty) {
+            key = existing
+        } else {
+            // Face ID reset invalidates the old Secure Enclave key; replace it with a fresh key bound to current Face ID.
+            try keychain.remove(DeviceKeys.Agreement.vault.rawValue)
+            key = try keys.agreementPublicKey(.vault, context: context, create: true)
+        }
+        vault.entries = try entries.map { try VaultCiphertext.seal($0, to: key) }
+        vault.recoveryBackup = metadata
         try store(vault)
     }
 

@@ -18,13 +18,24 @@ import {
 	launchAction
 } from './nativeTrackerOptions';
 import { nativeTrackerInspectionRequest } from './nativeTrackerInspectionRequest';
+import { nativeTrackerAgentRequest } from './nativeTrackerAgentRequest';
 import { nativeTrackerQuery as query, nativeTrackerRunRequest } from './nativeTrackerRunRequest';
+import { wordRequest } from './nativeTrackerWordRequest';
+import { requireTrackerHygiene } from './nativeTrackerHygiene';
+import {
+	informationCommands,
+	nativeTrackerInformationRequest
+} from './nativeTrackerInformationRequest';
 
-export const nativeTrackerCommands = [...nativeTrackerCommandOptions.keys()].join(', ');
+export const nativeTrackerCommands = [
+	...nativeTrackerCommandOptions.keys(),
+	...informationCommands
+].join(', ');
 
 export function nativeTrackerArgs(args: string[]) {
 	const command = args[0];
-	const options = nativeTrackerCommandOptions.get(command);
+	const options =
+		nativeTrackerCommandOptions.get(command) ?? (informationCommands.has(command) ? {} : undefined);
 	if (!options) throw new TypeError('command is unavailable in native mode; run tracker help');
 	const { values, positionals: words } = parseArgs({
 		args: args.slice(1),
@@ -32,7 +43,11 @@ export function nativeTrackerArgs(args: string[]) {
 		allowNegative: true,
 		options: { ...nativeTrackerCommonOptions, ...options }
 	});
-	const request = wordRequest(command, words) ?? nativeTrackerRequest(command, words, values);
+	if (command === 'agent')
+		return { command, values, words, request: nativeTrackerAgentRequest(words, values) };
+	const request =
+		wordRequest(command, words, values) ?? nativeTrackerRequest(command, words, values);
+	requireTrackerHygiene(command, words[0], request.body);
 	return { command, values, words, request };
 }
 
@@ -46,6 +61,7 @@ function nativeTrackerRequest(
 		nativeTrackerRunRequest(command, words, values) ??
 		nativeTrackerInspectionRequest(command, words, values);
 	if (item) return item;
+	if (informationCommands.has(command)) return nativeTrackerInformationRequest(command, words);
 	if (nativeTrackerIdVerbs.has(command)) return itemAction(command, words, values);
 	if (words.length) throw new TypeError(`usage: tracker ${command}`);
 	if (command === 'sync') return { method: 'POST', path: '/sync' };
@@ -59,29 +75,6 @@ function digestQuery(values: Record<string, string | boolean | undefined>): stri
 	if (values.brief) params.set('brief', '1');
 	const suffix = params.toString();
 	return suffix ? `?${suffix}` : '';
-}
-
-/** Commands that take only words. */
-function wordRequest(command: string, words: string[]): NativeTrackerRequest | undefined {
-	if (command === 'reply') return replyRequest(words);
-	return command === 'review' ? reviewRequest(words) : undefined;
-}
-
-/** Answers one Hub message; the id carries its thread, so nothing else is needed. */
-function replyRequest([id, ...text]: string[]): NativeTrackerRequest {
-	if (!id || !text.length) throw new TypeError('usage: tracker reply <message id> <text...>');
-	return {
-		method: 'POST',
-		path: '/messages/' + encodeURIComponent(id) + '/reply',
-		body: { text: text.join(' ') }
-	};
-}
-
-/** The review queue, or one item's review and any answer to it. */
-function reviewRequest(words: string[]): NativeTrackerRequest {
-	if (words.length > 1) throw new TypeError('usage: tracker review [id]');
-	const path = words.length ? '/review/' + encodeURIComponent(words[0]) : '/review';
-	return { method: 'GET', path };
 }
 
 function itemQuery(
@@ -176,8 +169,8 @@ function unlaunchAction(path: string, rest: string[], never: boolean): NativeTra
 	return { method: 'POST', path: path + (never ? '/unlaunch-never' : '/unlaunch') };
 }
 
-function textActionBody(command: string, text: string, peer: unknown) {
-	if (command === 'alert') return { text, peer };
+function textActionBody(command: string, text: string, values: Record<string, unknown>) {
+	if (command === 'alert') return { text, peer: values.peer, urgent: values.urgent };
 	return { text };
 }
 
@@ -185,7 +178,7 @@ const textVerbs = new Set(['note', 'progress', 'alert']);
 
 function actionBody(command: string, words: string[], values: Record<string, unknown>) {
 	const text = words.join(' ');
-	if (textVerbs.has(command)) return textActionBody(command, text, values.peer);
+	if (textVerbs.has(command)) return textActionBody(command, text, values);
 	switch (command) {
 		case 'reject':
 			return { reason: text };

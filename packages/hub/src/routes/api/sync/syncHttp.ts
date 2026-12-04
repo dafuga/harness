@@ -1,3 +1,4 @@
+// @harness-uid u_slsbrejsnz
 import { isScopeId } from './syncScope';
 
 /** Every answer is private, never stored and never cross-origin: no CORS header is ever written. */

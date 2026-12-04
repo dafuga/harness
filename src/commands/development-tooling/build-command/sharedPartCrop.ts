@@ -1,0 +1,67 @@
+// @harness-uid u_kw7hf3onif
+import { rectUnion } from './designCropCandidates';
+import { cropInside } from './designCropFacts';
+import type { Elements } from './designCropCandidates.types';
+import type { PartCrop, PartPick, Size } from './sharedPartCrop.types';
+/** Picked elements that lie apart must cover at least this share of the picture cut around them. */
+export const leastFilled = 0.5;
+/** The most of the artboard that the picture of one shared part may cover. */
+export const mostOfBoard = 0.5;
+const area = (box: Size) => box.width * box.height;
+/**
+ * The share of its picture that a part's picked elements cover when they lie apart: cut as separate
+ * pieces, or joined from under different parents. Undefined for one element, and for a joined run of
+ * siblings, which is one group such as a list and holds whatever lies between its ends.
+ */
+function spreadFill(elements: Elements, pick: PartPick): number | undefined {
+	const picked = elements.filter((e) => pick.ids.includes(e.id));
+	const apart = Boolean(pick.separate) || new Set(picked.map((e) => e.parent)).size > 1;
+	if (picked.length < 2 || !apart) return undefined;
+	const rects = picked.map((e) => e.rect);
+	// An element lying inside another picked one covers nothing more; of two alike the first counts.
+	const outer = rects.filter(
+		(r, i) => !rects.some((o, j) => j !== i && cropInside(r, o) && !(cropInside(o, r) && i < j))
+	);
+	return outer.reduce((sum, r) => sum + area(r), 0) / area(rectUnion(rects));
+}
+/**
+ * The elements a shared part is cut from. Separate pieces that leave most of their picture blank
+ * are several instances of the part, not the pieces of one: the first picked element is kept alone.
+ */
+export function oneInstance(elements: Elements, pick: PartPick): string[] {
+	const fill = pick.separate ? spreadFill(elements, pick) : undefined;
+	return fill !== undefined && fill < leastFilled ? pick.ids.slice(0, 1) : pick.ids;
+}
+const dialogRoles = new Set(['dialog', 'alertdialog']);
+/** True when a pick selects one modal dialog element, which may legitimately span over half the artboard. */
+function isDialogSurface(elements: Elements, ids: string[]) {
+	if (ids.length !== 1) return false;
+	const el = elements.find((e) => e.id === ids[0]);
+	return Boolean(el && (el.tag === 'dialog' || dialogRoles.has(el.role)));
+}
+/**
+ * Why the picture of a shared part is refused: it is cut from elements lying apart that leave most
+ * of it to other content, or it covers most of the artboard (except a single dialog surface element).
+ * Neither shows one instance of the part.
+ */
+export function sharedCropFault(part: PartCrop, board: Size, elements: Elements) {
+	const percent = (share: number) => Math.round(share * 100) + '%';
+	const [share, fill] = [area(part) / area(board), spreadFill(elements, part)];
+	const text = 'Shared part ' + part.name;
+	if (fill !== undefined && fill < leastFilled) {
+		const pieces = part.ids.length + ' elements lying apart that cover ' + percent(fill);
+		return text + ' is cut from ' + pieces + ' of its picture: show one instance of it.';
+	}
+	if (share <= mostOfBoard || isDialogSurface(elements, part.ids)) return undefined;
+	return text + ' covers ' + percent(share) + ' of the artboard: show one instance of it.';
+}
+/** Why a pick for a shared part is refused before any picture is cut, judged on the box it would be cut from. */
+export function sharedPickFault(
+	elements: Elements,
+	pick: PartPick & { name: string },
+	board: Size
+) {
+	const rects = elements.filter((e) => pick.ids.includes(e.id)).map((e) => e.rect);
+	if (!rects.length) return undefined;
+	return sharedCropFault({ ...pick, ...rectUnion(rects) }, board, elements);
+}

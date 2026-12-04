@@ -19,13 +19,21 @@
 			"scripts/shared-checks/checkGitHub.ts",
 			"scripts/shared-checks/checkGitHub.types.ts",
 			"scripts/shared-checks/checkInvocation.ts",
+			"scripts/shared-checks/checkIosProject.ts",
+			"scripts/shared-checks/checkIosProject.types.ts",
+			"scripts/shared-checks/checkIosSwift.ts",
+			"scripts/shared-checks/checkIosSwift.types.ts",
+			"scripts/shared-checks/checkIosVault.ts",
 			"scripts/shared-checks/checkLease.ts",
+			"scripts/shared-checks/checkLease.types.ts",
+			"scripts/shared-checks/checkPlanGraph.ts",
 			"scripts/shared-checks/checkPlanning.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
-			"scripts/shared-checks/checkPrimaryShard.ts",
+			"scripts/shared-checks/checkPrimaryUnit.ts",
 			"scripts/shared-checks/checkProof.ts",
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
+			"scripts/shared-checks/checkStaticFiles.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
@@ -65,13 +73,28 @@
 			"GitHubCheckProof",
 			"runCheck",
 			"invokeCheck",
+			"iosProject",
+			"iosListingOnly",
+			"IosProjectText",
+			"swiftReaders",
+			"iosPlan",
+			"IosRunner",
+			"IosCandidate",
+			"iosVaultPlan",
 			"withSharedCheckLease",
+			"attemptLeaseRenewal",
+			"HeldCheckLease",
+			"LeaseRenewalHooks",
+			"LeaseRenewalOutcome",
+			"unresolvedImports",
+			"expansionReason",
+			"checkImpactSides",
 			"installCheckDependencies",
 			"installCheckChromium",
 			"checkPlan",
 			"runUnitAcrossHosts",
-			"runSplitUnitCheck",
-			"primaryShardBootstrap",
+			"runPreferredUnitCheck",
+			"primaryUnitBootstrap",
 			"existingProof",
 			"refreshSharedProof",
 			"sharedCheckHome",
@@ -96,10 +119,10 @@
 			"backgroundArguments",
 			"checkEnvironment",
 			"checkTypeConfig",
+			"changedStaticFiles",
 			"unitTestCommand",
 			"isRootUnitCheck",
 			"unitWorkerArguments",
-			"unitShard",
 			"preferredUnitWorkers",
 			"unitWorkerBudget",
 			"workCheckQueue",
@@ -347,6 +370,36 @@
 				"required": true
 			},
 			{
+				"name": "iosListingOnly.project",
+				"type": "IosProjectText",
+				"required": true
+			},
+			{
+				"name": "iosPlan.candidate",
+				"type": "IosCandidate",
+				"required": true
+			},
+			{
+				"name": "iosPlan.platform",
+				"type": "NodeJS.Platform",
+				"required": true
+			},
+			{
+				"name": "iosVaultPlan.changed",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "iosVaultPlan.tree",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "iosVaultPlan.platform",
+				"type": "NodeJS.Platform",
+				"required": true
+			},
+			{
 				"name": "withSharedCheckLease.candidate",
 				"type": "CandidateTree",
 				"required": true
@@ -367,6 +420,36 @@
 				"required": true
 			},
 			{
+				"name": "attemptLeaseRenewal.held",
+				"type": "HeldCheckLease",
+				"required": true
+			},
+			{
+				"name": "attemptLeaseRenewal.hooks",
+				"type": "LeaseRenewalHooks",
+				"required": true
+			},
+			{
+				"name": "unresolvedImports.side",
+				"type": "RevisionSide",
+				"required": true
+			},
+			{
+				"name": "expansionReason.impact",
+				"type": "ImpactReport",
+				"required": true
+			},
+			{
+				"name": "checkImpactSides.base",
+				"type": "ImpactSide",
+				"required": true
+			},
+			{
+				"name": "checkImpactSides.head",
+				"type": "ImpactSide",
+				"required": true
+			},
+			{
 				"name": "checkPlan.candidate",
 				"type": "CandidateTree",
 				"required": true
@@ -375,6 +458,11 @@
 				"name": "checkPlan.release",
 				"type": "boolean",
 				"required": true
+			},
+			{
+				"name": "checkPlan.platform",
+				"type": "NodeJS.Platform",
+				"required": false
 			},
 			{
 				"name": "runUnitAcrossHosts.snapshot",
@@ -392,31 +480,28 @@
 				"required": true
 			},
 			{
-				"name": "runSplitUnitCheck.check",
+				"name": "runPreferredUnitCheck.check",
 				"type": "SharedCheck",
-				"required": true
+				"required": true,
+				"description": "Root unit check selected by the shared verification plan."
 			},
 			{
-				"name": "runSplitUnitCheck.signal",
+				"name": "runPreferredUnitCheck.signal",
 				"type": "AbortSignal",
-				"required": true
+				"required": true,
+				"description": "Shared check cancellation signal, checked again before falling back to the local runner."
 			},
 			{
-				"name": "runSplitUnitCheck.runners",
+				"name": "runPreferredUnitCheck.runners",
 				"type": "{ local: (check: SharedCheck) => Promise<IsolatedResult>; primary: () => Promise<IsolatedResult>; }",
-				"required": true
+				"required": true,
+				"description": "Primary exact-SHA runner and local runner for the same whole unit check."
 			},
 			{
-				"name": "primaryShardBootstrap.commit",
-				"type": "string",
+				"name": "primaryUnitBootstrap.candidate",
+				"type": "CandidateTree",
 				"required": true,
-				"description": "Commit of the exact release candidate assigned to the primary Mac."
-			},
-			{
-				"name": "primaryShardBootstrap.tree",
-				"type": "string",
-				"required": true,
-				"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
+				"description": "Trusted release candidate commit and tree to verify before creating a disposable worktree on the primary Mac."
 			},
 			{
 				"name": "existingProof.cache",
@@ -569,6 +654,16 @@
 				"required": true
 			},
 			{
+				"name": "changedStaticFiles.paths",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "changedStaticFiles.config",
+				"type": "Parameters<typeof classifyPath>[1]",
+				"required": true
+			},
+			{
 				"name": "isRootUnitCheck.check",
 				"type": "SharedCheck",
 				"required": true
@@ -581,16 +676,6 @@
 			{
 				"name": "unitWorkerArguments.workers",
 				"type": "number",
-				"required": true
-			},
-			{
-				"name": "unitShard.check",
-				"type": "SharedCheck",
-				"required": true
-			},
-			{
-				"name": "unitShard.index",
-				"type": "1 | 2",
 				"required": true
 			},
 			{
@@ -1249,6 +1334,75 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "iosListingOnly",
+				"inputs": [
+					{
+						"name": "iosListingOnly.project",
+						"type": "IosProjectText",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "iosListingOnly",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "iosPlan",
+				"inputs": [
+					{
+						"name": "iosPlan.candidate",
+						"type": "IosCandidate",
+						"required": true
+					},
+					{
+						"name": "iosPlan.platform",
+						"type": "NodeJS.Platform",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "iosPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "iosVaultPlan",
+				"inputs": [
+					{
+						"name": "iosVaultPlan.changed",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "iosVaultPlan.tree",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "iosVaultPlan.platform",
+						"type": "NodeJS.Platform",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "iosVaultPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "withSharedCheckLease",
 				"inputs": [
 					{
@@ -1282,6 +1436,88 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "attemptLeaseRenewal",
+				"inputs": [
+					{
+						"name": "attemptLeaseRenewal.held",
+						"type": "HeldCheckLease",
+						"required": true
+					},
+					{
+						"name": "attemptLeaseRenewal.hooks",
+						"type": "LeaseRenewalHooks",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "attemptLeaseRenewal",
+						"type": "LeaseRenewalOutcome"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "unresolvedImports",
+				"inputs": [
+					{
+						"name": "unresolvedImports.side",
+						"type": "RevisionSide",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unresolvedImports",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "expansionReason",
+				"inputs": [
+					{
+						"name": "expansionReason.impact",
+						"type": "ImpactReport",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "expansionReason",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkImpactSides",
+				"inputs": [
+					{
+						"name": "checkImpactSides.base",
+						"type": "ImpactSide",
+						"required": true
+					},
+					{
+						"name": "checkImpactSides.head",
+						"type": "ImpactSide",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkImpactSides",
+						"type": "[ImpactSide, ImpactSide]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "checkPlan",
 				"inputs": [
 					{
@@ -1293,6 +1529,11 @@
 						"name": "checkPlan.release",
 						"type": "boolean",
 						"required": true
+					},
+					{
+						"name": "checkPlan.platform",
+						"type": "NodeJS.Platform",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -1333,57 +1574,62 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "runSplitUnitCheck",
+				"name": "runPreferredUnitCheck",
 				"inputs": [
 					{
-						"name": "runSplitUnitCheck.check",
+						"name": "runPreferredUnitCheck.check",
 						"type": "SharedCheck",
-						"required": true
+						"required": true,
+						"description": "Root unit check selected by the shared verification plan."
 					},
 					{
-						"name": "runSplitUnitCheck.signal",
+						"name": "runPreferredUnitCheck.signal",
 						"type": "AbortSignal",
-						"required": true
+						"required": true,
+						"description": "Shared check cancellation signal, checked again before falling back to the local runner."
 					},
 					{
-						"name": "runSplitUnitCheck.runners",
+						"name": "runPreferredUnitCheck.runners",
 						"type": "{ local: (check: SharedCheck) => Promise<IsolatedResult>; primary: () => Promise<IsolatedResult>; }",
-						"required": true
+						"required": true,
+						"description": "Primary exact-SHA runner and local runner for the same whole unit check."
 					}
 				],
 				"outputs": [
 					{
-						"name": "runSplitUnitCheck",
-						"type": "Promise<IsolatedResult & { shardLogs?: string[] }>"
+						"name": "runPreferredUnitCheck",
+						"type": "Promise<IsolatedResult & { shardLogs?: string[] }>",
+						"description": "Observation and logs from a conclusive primary run, or from running the entire check locally when the primary cannot admit it."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Local check or cancellation error",
+						"type": "thrown",
+						"description": "A local runner rejection or an aborted signal is propagated to the shared check."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
-				"name": "primaryShardBootstrap",
+				"name": "primaryUnitBootstrap",
 				"inputs": [
 					{
-						"name": "primaryShardBootstrap.commit",
-						"type": "string",
+						"name": "primaryUnitBootstrap.candidate",
+						"type": "CandidateTree",
 						"required": true,
-						"description": "Commit of the exact release candidate assigned to the primary Mac."
-					},
-					{
-						"name": "primaryShardBootstrap.tree",
-						"type": "string",
-						"required": true,
-						"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
+						"description": "Trusted release candidate commit and tree to verify before creating a disposable worktree on the primary Mac."
 					}
 				],
 				"outputs": [
 					{
-						"name": "primaryShardBootstrap",
-						"type": "string"
+						"name": "primaryUnitBootstrap",
+						"type": "string",
+						"description": "Remote shell program for verifying and testing the candidate, or an immediate unavailable exit for invalid commit or tree identifiers."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "existingProof",
@@ -1800,6 +2046,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "changedStaticFiles",
+				"inputs": [
+					{
+						"name": "changedStaticFiles.paths",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "changedStaticFiles.config",
+						"type": "Parameters<typeof classifyPath>[1]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "changedStaticFiles",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "isRootUnitCheck",
 				"inputs": [
 					{
@@ -1839,29 +2108,6 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
-			},
-			{
-				"name": "unitShard",
-				"inputs": [
-					{
-						"name": "unitShard.check",
-						"type": "SharedCheck",
-						"required": true
-					},
-					{
-						"name": "unitShard.index",
-						"type": "1 | 2",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "unitShard",
-						"type": "SharedCheck"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
 			},
 			{
 				"name": "preferredUnitWorkers",
@@ -2032,6 +2278,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.impact-report",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.impact-types",
 			"via": "import",
 			"origin": "derived"
@@ -2058,6 +2309,11 @@
 		},
 		{
 			"unit": "function.run-isolated",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.tree-changes",
 			"via": "import",
 			"origin": "derived"
 		},

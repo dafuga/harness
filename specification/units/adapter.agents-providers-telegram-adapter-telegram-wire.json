@@ -1,0 +1,189 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.agents-providers-telegram-adapter-telegram-wire",
+	"uid": "u_4lu4vhujgd",
+	"kind": "adapter",
+	"title": "telegramWire",
+	"responsibility": "Owns the telegramWire integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/agents-providers/telegram-adapter/telegramWire.ts"],
+		"symbols": [
+			"telegramBot",
+			"telegramPosted",
+			"telegramUpdates",
+			"telegramGroupId",
+			"telegramBinding",
+			"telegramEvent",
+			"telegramReplyBody",
+			"telegramAudit"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "telegramEvent.update",
+				"type": "z.infer<typeof telegramUpdates>[number]",
+				"required": true
+			},
+			{
+				"name": "telegramEvent.bot",
+				"type": "{ botId: string; botUsername: string }",
+				"required": true
+			},
+			{
+				"name": "telegramReplyBody.message",
+				"type": "PlatformMessage",
+				"required": true
+			},
+			{
+				"name": "telegramAudit.binding",
+				"type": "{ installationId: string; botId: string }",
+				"required": true
+			},
+			{
+				"name": "telegramAudit.detail",
+				"type": "PlatformAuditDetail",
+				"required": true
+			},
+			{
+				"name": "telegramAudit.audit",
+				"type": "(event: PlatformAuditEvent) => Promise<void>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "telegramBot",
+				"type": "unknown"
+			},
+			{
+				"name": "telegramPosted",
+				"type": "unknown"
+			},
+			{
+				"name": "telegramUpdates",
+				"type": "unknown"
+			},
+			{
+				"name": "telegramGroupId",
+				"type": "unknown"
+			},
+			{
+				"name": "telegramBinding",
+				"type": "unknown"
+			},
+			{
+				"name": "telegramEvent",
+				"type": "PlatformEvent | undefined"
+			},
+			{
+				"name": "telegramReplyBody",
+				"type": "Record<string, unknown> | undefined"
+			},
+			{
+				"name": "telegramAudit",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "telegramEvent",
+				"inputs": [
+					{
+						"name": "telegramEvent.update",
+						"type": "z.infer<typeof telegramUpdates>[number]",
+						"required": true
+					},
+					{
+						"name": "telegramEvent.bot",
+						"type": "{ botId: string; botUsername: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "telegramEvent",
+						"type": "PlatformEvent | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "telegramReplyBody",
+				"inputs": [
+					{
+						"name": "telegramReplyBody.message",
+						"type": "PlatformMessage",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "telegramReplyBody",
+						"type": "Record<string, unknown> | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "telegramAudit",
+				"inputs": [
+					{
+						"name": "telegramAudit.binding",
+						"type": "{ installationId: string; botId: string }",
+						"required": true
+					},
+					{
+						"name": "telegramAudit.detail",
+						"type": "PlatformAuditDetail",
+						"required": true
+					},
+					{
+						"name": "telegramAudit.audit",
+						"type": "(event: PlatformAuditEvent) => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "telegramAudit",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-platform-adapter-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/agents-providers/telegram-adapter/telegramWire.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/agents-providers/telegram-adapter/telegramWire.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

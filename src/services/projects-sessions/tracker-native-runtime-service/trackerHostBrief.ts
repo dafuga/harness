@@ -9,63 +9,56 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerHostTarget } from './trackerHostLaunch.types';
 import { floorReasons, projectOf } from '../../../utils/agents-providers/classifyTrackerTask';
-import { mockModePlanningRule } from '../../../utils/agents-providers/mockModePlanningRule';
+import {
+	coordinatorRetiredReason,
+	isCoordinatorTask,
+	trackerTaskType
+} from '../../../utils/agents-providers/trackerTaskType';
+import { formatTrackerDesignBrief } from './trackerDesignBrief';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
-import { trackerAskOptionsRule } from './trackerAskOptionsRule';
-import { trackerAutomationBrowserRule } from './trackerAutomationBrowserRule';
+import {
+	TrackerSessionRuleRepository,
+	trackerRecentRuleCount
+} from '../../../repositories/projects-sessions/TrackerSessionRuleRepository';
+import type { TrackerSessionRule } from '../../../repositories/projects-sessions/TrackerSessionRuleRepository.types';
 import { trackerBriefNotes } from './trackerBriefNotes';
 import { trackerDoneProofRule } from './trackerDoneProofRule';
-import { trackerSecretSafetyRule } from './trackerSecretSafetyRule';
 import { trackerCpuBudgetRule } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerContextCheckpointPrefix } from './trackerWatchdogContext';
-import { trackerContextLimit } from './trackerHandoffTarget';
-import { buildFlexityIssueHandling } from '../tracker-adapter-poll-service/githubIntakeRecord';
-
-const launchRules = [
-	'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
-	'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
-	'',
-	'## Tests',
-	'Add or update relevant tests and run them before tracker done. Run only the tests relevant to your change: focused unit and E2E tests for changed modules and their dependents, plus typecheck and lint the changed files. Reuse GitHub CI results when available; run the full suite once per combined release.',
-	'Portable CPU-heavy suites: `tracker host-work ssh auto -- <command>`. Host-bound heavy suites: `harness resources run --heavy-test -- <command>`.',
-	'',
-	'## Video evidence',
-	'If the task asks for a video, deliver a screen recording of the real app, extract/inspect key frames, and list the timestamp of each extracted frame with what it shows.',
-	'',
-	'## Keep context small',
-	`Target <=${trackerContextLimit.toLocaleString('en-US')} active context tokens (120,000 hard stop for non-interactive Gemini). Start from this brief; use \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
-	'Use grep/tail/head instead of cat; read files in small ranges; never paste full logs, diffs, or pane dumps (aim <8,000 chars per tool result).',
-	'Coordinators: read `.codex/skills/harness-coordinator/SKILL.md` (not the full UI `SKILL.md`), delegate reading/builds/tests to module jobs, keep state in concise tracker notes rather than chat, stay on Neon medium for coordination, and use Hydrogen/low effort for mechanical steps where quality holds.'
-].join('\n');
+import { trackerContextLimits } from './trackerHandoffTarget';
+import { isBuildFlexity, standardBriefPreamble } from './trackerHostBriefPreamble';
 
 export function formatTrackerHostBrief(
+	item: TrackerItem,
+	completion: string,
+	options: {
+		recovery?: boolean;
+		cpuBudget?: number;
+		launch?: string;
+		rules?: TrackerSessionRule[];
+	} = {}
+): string {
+	if (trackerTaskType(item) === 'design') {
+		return formatTrackerDesignBrief(item, completion, options);
+	}
+	return formatStandardHostBrief(item, completion, options);
+}
+
+function formatStandardHostBrief(
 	item: TrackerItem,
 	completion: string,
 	{
 		recovery = false,
 		cpuBudget,
-		launch
-	}: { recovery?: boolean; cpuBudget?: number; launch?: string } = {}
+		launch,
+		rules = []
+	}: { recovery?: boolean; cpuBudget?: number; launch?: string; rules?: TrackerSessionRule[] }
 ): string {
 	const id = item.id.slice(0, 6);
 	const risks = floorReasons(item);
+	const { soft, hard } = trackerContextLimits(item.context_limit);
 	return [
-		trackerSecretSafetyRule,
-		'',
-		trackerAskOptionsRule,
-		'',
-		trackerAutomationBrowserRule,
-		'',
-		'## Work on another computer',
-		'Wrap remote checks/builds in `tracker host-work ssh <computer> -- ssh <host> <command>` and Colima proofs in `tracker host-work colima <computer> -- ssh <host> <proof-script>` (with task-owned teardown).',
-		'',
-		launchRules,
-		[item.project, item.agent].some((name) => /^buildflexity(?:-app)?$/i.test(name ?? '')) &&
-			`\n${buildFlexityIssueHandling}\n`,
-		'',
-		'## Mock mode for costly app tests',
-		mockModePlanningRule,
-		'',
+		...standardBriefPreamble(item, rules, soft, hard),
 		`# ${item.title}`,
 		'',
 		`Tracker item ${id} (full ID ${item.id}).`,
@@ -76,6 +69,8 @@ export function formatTrackerHostBrief(
 		risks.length > 0 &&
 			`Handle with care: ${risks.join(', ')}. Double-check changes, keep credentials out of output and obtain Daniel’s approval before anything irreversible.`,
 		launch,
+		isBuildFlexity(item) &&
+			"BuildFlexity issue updates: follow `gh-issue-iteration-loop` in Codex or `bf-reporter-thread-updates` in Claude. Keep the reporter's original Slack thread updated through the QA bot and ask for a ✅ when the reporter needs to approve.",
 		item.adapter_instructions && `## Source instructions\n\n${item.adapter_instructions}`,
 		item.notes && `## Task\n\n${item.notes.slice(0, 32000)}`,
 		...trackerBriefNotes(item, recovery),
@@ -83,7 +78,7 @@ export function formatTrackerHostBrief(
 		trackerAnswerBrief(item),
 		`Start by running \`tracker start ${id}\`.`,
 		'Keep working through verification. Pause when the task is done, a true blocker prevents further work, or you file a context checkpoint.',
-		`At ${trackerContextLimit.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
+		`At ${soft.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
 		'',
 		completion,
 		'',
@@ -92,6 +87,12 @@ export function formatTrackerHostBrief(
 		.filter((line) => line !== null && line !== undefined && line !== false)
 		.join('\n');
 }
+/** The standing rules every standard brief opens with, before the task itself. */
+
+export function trackerHostRules(store: TrackerPersistenceService): TrackerSessionRule[] {
+	return new TrackerSessionRuleRepository(store.database).list().slice(0, trackerRecentRuleCount);
+}
+
 function trackerOpenQuestion(item: TrackerItem) {
 	if (!isTrackerAwaitingAnswer(item)) return undefined;
 	return 'An unanswered Tracker question remains open. Continue independent work and preserve any approval gates.';
@@ -113,7 +114,10 @@ function trackerBriefParent(
 	if (!item.parent || run.launch_source === 'due') return undefined;
 	try {
 		const parent = new TrackerItemReadRepository(store.database).resolve(item.parent);
-		return `## Parent\n\n${parent.kind} ${parent.id}: ${sanitizeTrackerText(parent.title ?? '')}\n${sanitizeTrackerText(parent.notes ?? '').slice(0, 1200)}\nRead the full parent with \`tracker show ${parent.id}\`.`;
+		const ownerNote = isCoordinatorTask(parent)
+			? `\nOwner item: ${parent.id} (${coordinatorRetiredReason}). Report progress and blockers on the owner item; do not wait on a coordinator session.`
+			: '';
+		return `## Parent\n\n${parent.kind} ${parent.id}: ${sanitizeTrackerText(parent.title ?? '')}\n${sanitizeTrackerText(parent.notes ?? '').slice(0, 1200)}${ownerNote}\nRead the full parent with \`tracker show ${parent.id}\`.`;
 	} catch (error) {
 		if (error instanceof TrackerItemReadError)
 			return `Parent reference: ${item.parent} (unresolved).`;
@@ -146,12 +150,12 @@ export function trackerLaunchContext(
 		lines.push(
 			'## Earlier attempts',
 			...earlier
-				.slice(-10)
+				.slice(-5)
 				.map(
 					(entry) =>
 						`- run ${entry.id} on ${entry.node} (${entry.rung}): ${entry.outcome ?? 'finished'}${entry.failure_reason ? ' (' + sanitizeTrackerText(entry.failure_reason).slice(0, 240) + ')' : ''}`
 				),
-			`Check earlier attempts for branches, uncommitted changes and open PRs. Continue sound work. List the full run history with \`tracker runs --item ${item.id}\`.`
+			`Check earlier attempts for branches, uncommitted changes and open PRs. Continue sound work. Read recent run details with \`tracker runs --item ${item.id} --limit 5\`.`
 		);
 	}
 	if (parent) lines.push(parent);

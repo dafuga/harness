@@ -76,6 +76,11 @@ function expectComputerDetails(
 		modelProcessCount: 2,
 		testRunnerCount: 3,
 		reasons: ['5-min load 18 > 15 (1.5x 10 cores)', 'memory pressure is critical'],
+		concurrency: {
+			sessions: { current: 24, target: 24 },
+			checks: { current: 3, target: 0 },
+			reason: 'memory pressure is critical'
+		},
 		resources: {
 			ramAvailableMB: 12288,
 			ramTotalMB: 65536,
@@ -108,6 +113,14 @@ describe('how the browser receives it', () => {
 		seedLaunchPause(tracker);
 		const secret = 'ghp_' + 'a'.repeat(36);
 		itemOf(liveRuns()[0].item_id).title = `Use ${secret}`;
+		const described = itemOf(liveRuns()[0].item_id);
+		const update = {
+			id: '001795953600000-000001-fixture',
+			text: `Deployment checked. ${secret}`,
+			by: 'Fixture',
+			at: '2026-11-29T12:00:00.000Z'
+		};
+		Object.assign(described, { unread_info: [update] });
 		const utilization = { actual: { cpu: 42, ram: 61 }, target: { cpu: 80, ram: 75 } };
 		Object.assign(tracker.machines.find(({ node }) => node === 'harbor-mbp-2')!, { utilization });
 		const answer = await recordedMacAnswer(tracker);
@@ -118,6 +131,9 @@ describe('how the browser receives it', () => {
 		expect(
 			snapshot?.liveOverview?.machines.find(({ name }) => name === 'harbor-mbp-2')?.utilization
 		).toEqual(utilization);
+		expect(snapshot?.liveOverview?.forYou).toMatchObject([
+			{ itemId: described.id, messages: [{ ...update, text: 'Deployment checked. [redacted]' }] }
+		]);
 		expect(JSON.stringify(snapshot)).not.toContain(secret);
 		expect(snapshot!.liveOverview!.machines.map(({ name }) => name)).toEqual(expectedComputerOrder);
 		const overview = snapshot!.overview;

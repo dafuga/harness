@@ -1,0 +1,119 @@
+{
+	"schemaVersion": 1,
+	"revision": "fffb9e1e1a0b0e69c4887e8d314786605478a369",
+	"bugClass": {
+		"id": "painted-shape-crop-bounds",
+		"title": "Crop bounds come from an inner painted shape",
+		"cause": "When a picked element is a wordless painted box forming only part of a small control, code uses that element’s own bounds for cropping or measurement instead of resolving bounds from the enclosing control. This can capture a knob or fill without its track.",
+		"criteria": "Classify a site when source code maps a selected or picked DOM element to crop or measurement bounds directly from that element, and allows a painted, textless child shape to stand in for its enclosing control. The cause may appear in crop-bound selection or in related element-to-bounds measurement logic independently.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "getClientRects",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "closest",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect()",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "elementFromPoint(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "elementsFromPoint(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "offsetWidth",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "offsetHeight",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<svg",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "<canvas",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{@html",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "bind:this",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"crop",
+			"bounds",
+			"element",
+			"control",
+			"painted",
+			"shape",
+			"track",
+			"knob",
+			"fill",
+			"switch",
+			"meter"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			}
+		]
+	}
+}

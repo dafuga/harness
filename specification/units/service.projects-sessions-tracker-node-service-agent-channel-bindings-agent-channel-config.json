@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-node-service-agent-channel-bindings-agent-channel-config",
+	"uid": "u_a5mehypv7x",
+	"kind": "service",
+	"title": "agentChannelConfig",
+	"responsibility": "Owns the agentChannelConfig service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-node-service/agent-channel-bindings/agentChannelConfig.ts",
+			"src/services/projects-sessions/tracker-node-service/agent-channel-bindings/agentChannelConfig.types.ts"
+		],
+		"symbols": ["agentChannelConfig", "AgentChannelConfig", "SlackInstallation"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "agentChannelConfig",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-slack-adapter-slack-wire",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-telegram-adapter-telegram-wire",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-node-service/agent-channel-bindings/agentChannelConfig.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-node-service/agent-channel-bindings/agentChannelConfig.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

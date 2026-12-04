@@ -1,0 +1,195 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-shadow-router",
+	"uid": "u_vwwj3xe2gj",
+	"kind": "script",
+	"title": "shadowRouter",
+	"responsibility": "Owns the shadowRouter build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/shadowRouter.ts"],
+		"symbols": ["parseUnitFilter", "runShadowRouter", "formatShadowTable"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "parseUnitFilter.raw",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "runShadowRouter.repoRoot",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runShadowRouter.tasksDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runShadowRouter.unitIds",
+				"type": "Set<string>",
+				"required": false
+			},
+			{
+				"name": "runShadowRouter.options",
+				"type": "{ screenshotsDir?: string }",
+				"required": false
+			},
+			{
+				"name": "formatShadowTable.summaries",
+				"type": "ModuleShadowSummary[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "parseUnitFilter",
+				"type": "Set<string> | undefined"
+			},
+			{
+				"name": "runShadowRouter",
+				"type": "Promise<ModuleShadowSummary[]>"
+			},
+			{
+				"name": "formatShadowTable",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "parseUnitFilter",
+				"inputs": [
+					{
+						"name": "parseUnitFilter.raw",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseUnitFilter",
+						"type": "Set<string> | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runShadowRouter",
+				"inputs": [
+					{
+						"name": "runShadowRouter.repoRoot",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runShadowRouter.tasksDir",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runShadowRouter.unitIds",
+						"type": "Set<string>",
+						"required": false
+					},
+					{
+						"name": "runShadowRouter.options",
+						"type": "{ screenshotsDir?: string }",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "runShadowRouter",
+						"type": "Promise<ModuleShadowSummary[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatShadowTable",
+				"inputs": [
+					{
+						"name": "formatShadowTable.summaries",
+						"type": "ModuleShadowSummary[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatShadowTable",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-host",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-route",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-call-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-lane-faults",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-node-render-check",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-require-all",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-type-compile-proof",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/shadowRouter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/shadowRouter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -163,18 +163,46 @@ async function admitViewport(page: Page): Promise<void> {
 	const layout = await page.evaluate(async () => {
 		await document.fonts.ready;
 		await Promise.all([...document.images].map((image) => image.decode()));
+		const clips = (value: string) =>
+			value === 'hidden' || value === 'clip' || value === 'scroll' || value === 'auto';
+		const clippedRight = (element: Element): number => {
+			const raw = element.getBoundingClientRect();
+			let left = raw.left;
+			let top = raw.top;
+			let right = raw.right;
+			let bottom = raw.bottom;
+			for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+				const style = getComputedStyle(ancestor);
+				if (style.display === 'contents') continue;
+				const clipX = clips(style.overflowX);
+				const clipY = clips(style.overflowY);
+				if (!clipX && !clipY) continue;
+				const bounds = ancestor.getBoundingClientRect();
+				if (clipX) {
+					left = Math.max(left, bounds.left);
+					right = Math.min(right, bounds.right);
+				}
+				if (clipY) {
+					top = Math.max(top, bounds.top);
+					bottom = Math.min(bottom, bounds.bottom);
+				}
+				if (right <= left || bottom <= top) return 0;
+			}
+			return right;
+		};
 		return {
 			width: document.documentElement.scrollWidth,
 			viewport: innerWidth,
 			escaped: [...document.querySelectorAll('body *')]
-				.filter((element) => element.getBoundingClientRect().right > innerWidth)
+				.map((element) => ({ element, right: clippedRight(element) }))
+				.filter(({ right }) => right > innerWidth)
 				.slice(0, 12)
-				.map((element) => ({
+				.map(({ element, right }) => ({
 					tag: element.tagName,
 					classes: element.getAttribute('class'),
 					text: element.textContent?.slice(0, 100),
 					parent: element.parentElement?.outerHTML.slice(0, 300),
-					right: element.getBoundingClientRect().right
+					right
 				}))
 		};
 	});

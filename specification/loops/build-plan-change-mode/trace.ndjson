@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T11:59:49.668Z","name":"build-plan-change-mode","goal":"harness plan page decides keep, adapt, new or replace for every part of an existing page and allows only additive changes to shared units","template":"feature","templateLineage":["feature"]}

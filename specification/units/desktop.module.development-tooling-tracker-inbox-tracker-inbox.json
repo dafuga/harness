@@ -11,8 +11,8 @@
 		"source": ["packages/desktop/src/lib/development-tooling/tracker-inbox/trackerInbox.ts"],
 		"symbols": [
 			"trackerStageLabels",
-			"inboxFilters",
 			"bucketLabels",
+			"inboxFilters",
 			"filterLabel",
 			"itemBucket",
 			"countBuckets",
@@ -44,6 +44,16 @@
 				"name": "itemBucket.flagOpen",
 				"type": "boolean",
 				"required": true
+			},
+			{
+				"name": "itemBucket.blocked",
+				"type": "TrackerBlockedState",
+				"required": false
+			},
+			{
+				"name": "itemBucket.now",
+				"type": "number",
+				"required": false
 			},
 			{
 				"name": "countBuckets.rows",
@@ -153,12 +163,12 @@
 				"type": "Record<TrackerStage, string>"
 			},
 			{
-				"name": "inboxFilters",
-				"type": "readonly InboxFilter[]"
-			},
-			{
 				"name": "bucketLabels",
 				"type": "Record<InboxBucket, string>"
+			},
+			{
+				"name": "inboxFilters",
+				"type": "readonly InboxFilter[]"
 			},
 			{
 				"name": "filterLabel",
@@ -242,6 +252,16 @@
 						"name": "itemBucket.flagOpen",
 						"type": "boolean",
 						"required": true
+					},
+					{
+						"name": "itemBucket.blocked",
+						"type": "TrackerBlockedState",
+						"required": false
+					},
+					{
+						"name": "itemBucket.now",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -251,7 +271,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "countBuckets",
@@ -490,6 +510,11 @@
 	"dependencies": [
 		{
 			"unit": "desktop.model.development-tooling-tracker-inbox-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-is-blocked-on-daniel",
 			"via": "import",
 			"origin": "derived"
 		},

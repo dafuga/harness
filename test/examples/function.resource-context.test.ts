@@ -1,8 +1,9 @@
 import type { Request, Queue } from './function.resource-context.test.types';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { expect } from '../verificationExpect';
 import { resourceContext } from '../../src/utils/execution-runtimes/resourceContext';
+import { ProcessIdentityAdapter } from '../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter';
 
 const leaseId = '3f9b2c1e-8a47-4d6e-9b15-0c7e2a4d8f61';
 const absentPid = 2147483646;
@@ -61,11 +62,15 @@ test('Lease context env carries bounded resource settings', () => {
 	]);
 });
 
-test('Track skips a PID the system reports absent', () => {
+test('Track skips a PID the system reports absent', async () => {
 	const { queue, patches } = fakeQueue();
 	const context = resourceContext(leaseId, codingRequest, {}, queue);
+	// The system is asked without holding the event loop, so the answer comes after track returns.
+	const asked = vi.spyOn(ProcessIdentityAdapter.prototype, 'read');
 
 	context.track(absentPid);
+	expect(await asked.mock.results[0].value).toEqual({ exists: false, startedAt: null });
+	await Promise.resolve();
 
 	expect(patches).toEqual([]);
 	recordExampleCases(meta('track-skips-a-pid-the-system-reports-absent'), [

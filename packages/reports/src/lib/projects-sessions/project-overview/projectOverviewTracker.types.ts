@@ -1,4 +1,6 @@
 // @harness-uid u_nves237tvx
+import type { HostConcurrency } from '../../../../../../src/core/execution-runtimes/hostConcurrency';
+import type { TrackerInfoMessage } from '../../../../../../src/repositories/projects-sessions/tracker-item-read-repository/trackerForYou.types';
 import type { HomeProviderPreference } from '../hub-home/hubHome.types';
 import type { TrackerMachineRunRef } from '../../../../../../src/utils/projects-sessions/trackerMachine.types';
 import type { HomeComputerResources } from '../hub-home/homeLive.types';
@@ -35,8 +37,11 @@ export type TrackerItemRecord = {
 	confirm?: 'deploy' | 'money' | 'secret';
 	askedAt?: string | null;
 	attachments?: TrackerAttachment[];
+	ask_command?: string;
+	ask_host?: string;
 	area_claim?: string | null;
 	notes_log?: TrackerNote[];
+	unread_info?: TrackerInfoMessage[];
 	kind?: string | null;
 	parent?: string | null;
 	computer?: string | null;
@@ -57,6 +62,7 @@ export type TrackerItemRecord = {
 	owner?: string | null;
 	answer?: string | null;
 	answeredAt?: string | null;
+	parkedUntil?: string | null;
 	/** The planning stage Tracker records: idea, detail, design or build. */
 	stage?: TrackerStage | null;
 	planning?: TrackerPlanning;
@@ -104,6 +110,7 @@ export type TrackerMachineRecord = {
 	reasons?: string[];
 	remoteRunRefs?: TrackerMachineRunRef[];
 	resources?: HomeComputerResources;
+	concurrency?: HostConcurrency;
 	utilization?: MachineUtilization;
 };
 

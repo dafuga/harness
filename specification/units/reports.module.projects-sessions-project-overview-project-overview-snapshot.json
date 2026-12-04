@@ -11,7 +11,7 @@
 		"source": [
 			"packages/reports/src/lib/projects-sessions/project-overview/projectOverviewSnapshot.ts"
 		],
-		"symbols": ["projectOverviewSnapshot"]
+		"symbols": ["projectOverviewSnapshot", "blockedCallout"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -27,6 +27,21 @@
 				"type": "number",
 				"required": true,
 				"description": "Epoch milliseconds used to compare tracker timestamps."
+			},
+			{
+				"name": "blockedCallout.rows",
+				"type": "IncludedTrackerItem[]",
+				"required": true
+			},
+			{
+				"name": "blockedCallout.liveOf",
+				"type": "(id: string) => boolean",
+				"required": true
+			},
+			{
+				"name": "blockedCallout.now",
+				"type": "number",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -64,11 +79,44 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "blockedCallout",
+				"inputs": [
+					{
+						"name": "blockedCallout.rows",
+						"type": "IncludedTrackerItem[]",
+						"required": true
+					},
+					{
+						"name": "blockedCallout.liveOf",
+						"type": "(id: string) => boolean",
+						"required": true
+					},
+					{
+						"name": "blockedCallout.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "blockedCallout",
+						"type": "OverviewCallout | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "function.projects-sessions-is-blocked-on-daniel",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "function.projects-sessions-tracker-structured-ask",
 			"via": "import",

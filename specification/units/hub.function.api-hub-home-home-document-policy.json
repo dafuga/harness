@@ -1,0 +1,242 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-home-document-policy",
+	"uid": "u_xlnaks3ppy",
+	"kind": "function",
+	"title": "homeDocumentPolicy",
+	"responsibility": "Handles the Hub Home document routes: the Mac uploads one ask document, which Hub keeps only when its latest snapshot asked for it, and the signed-in owner reads one stored document by id.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/hub-home/homeDocumentPolicy.ts"],
+		"symbols": ["uploadHomeDocument", "browseHomeDocument"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "uploadHomeDocument.request",
+				"type": "Request",
+				"required": true,
+				"description": "The PUT request whose JSON body holds the document id (64-character hex SHA-256) and the document, at most 1 MiB."
+			},
+			{
+				"name": "uploadHomeDocument.deps",
+				"type": "HomeDeps",
+				"required": true,
+				"description": "Hub Home dependencies; only the cache bucket and the current time are used."
+			},
+			{
+				"name": "uploadHomeDocument.actor",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id the document belongs to."
+			},
+			{
+				"name": "browseHomeDocument.url",
+				"type": "URL",
+				"required": true,
+				"description": "The request URL whose 'id' search parameter names the document as a 64-character hex SHA-256."
+			},
+			{
+				"name": "browseHomeDocument.deps",
+				"type": "HomeDeps",
+				"required": true,
+				"description": "Hub Home dependencies; only the cache bucket is used."
+			},
+			{
+				"name": "browseHomeDocument.actor",
+				"type": "Actor",
+				"required": true,
+				"description": "The owner actor id the document belongs to."
+			}
+		],
+		"outputs": [
+			{
+				"name": "uploadHomeDocument",
+				"type": "Promise<{ status: number; body: unknown }>",
+				"description": "A status and JSON body: 200 {ok: true} when kept, 409 {error: 'refused'} when no open ask names it or its hash does not match, 503 {error: 'unavailable'} without a bucket."
+			},
+			{
+				"name": "browseHomeDocument",
+				"type": "Promise<{ status: number; body: unknown }>",
+				"description": "A status and JSON body: 200 with the stored document, 404 {error: 'not-found'} when none is stored, 503 {error: 'unavailable'} without a bucket."
+			}
+		],
+		"errors": [
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "The body is not an object with exactly a 64-character hex id and a document, or the document fails the attachment document schema."
+			},
+			{
+				"name": "SyntaxError",
+				"type": "thrown",
+				"description": "The body is not valid JSON."
+			},
+			{
+				"name": "BodyError",
+				"type": "propagated",
+				"description": "readOverviewText rejects a missing or oversized body."
+			},
+			{
+				"name": "BucketError",
+				"type": "propagated",
+				"description": "A storage bucket read or write failure is passed through to the caller."
+			},
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "The 'id' search parameter is missing or not a 64-character hex string."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "uploadHomeDocument",
+				"inputs": [
+					{
+						"name": "uploadHomeDocument.request",
+						"type": "Request",
+						"required": true,
+						"description": "The PUT request whose JSON body holds the document id (64-character hex SHA-256) and the document, at most 1 MiB."
+					},
+					{
+						"name": "uploadHomeDocument.deps",
+						"type": "HomeDeps",
+						"required": true,
+						"description": "Hub Home dependencies; only the cache bucket and the current time are used."
+					},
+					{
+						"name": "uploadHomeDocument.actor",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id the document belongs to."
+					}
+				],
+				"outputs": [
+					{
+						"name": "uploadHomeDocument",
+						"type": "Promise<{ status: number; body: unknown }>",
+						"description": "A status and JSON body: 200 {ok: true} when kept, 409 {error: 'refused'} when no open ask names it or its hash does not match, 503 {error: 'unavailable'} without a bucket."
+					}
+				],
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "The body is not an object with exactly a 64-character hex id and a document, or the document fails the attachment document schema."
+					},
+					{
+						"name": "SyntaxError",
+						"type": "thrown",
+						"description": "The body is not valid JSON."
+					},
+					{
+						"name": "BodyError",
+						"type": "propagated",
+						"description": "readOverviewText rejects a missing or oversized body."
+					},
+					{
+						"name": "BucketError",
+						"type": "propagated",
+						"description": "A storage bucket read or write failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "browseHomeDocument",
+				"inputs": [
+					{
+						"name": "browseHomeDocument.url",
+						"type": "URL",
+						"required": true,
+						"description": "The request URL whose 'id' search parameter names the document as a 64-character hex SHA-256."
+					},
+					{
+						"name": "browseHomeDocument.deps",
+						"type": "HomeDeps",
+						"required": true,
+						"description": "Hub Home dependencies; only the cache bucket is used."
+					},
+					{
+						"name": "browseHomeDocument.actor",
+						"type": "Actor",
+						"required": true,
+						"description": "The owner actor id the document belongs to."
+					}
+				],
+				"outputs": [
+					{
+						"name": "browseHomeDocument",
+						"type": "Promise<{ status: number; body: unknown }>",
+						"description": "A status and JSON body: 200 with the stored document, 404 {error: 'not-found'} when none is stored, 503 {error: 'unavailable'} without a bucket."
+					}
+				],
+				"errors": [
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "The 'id' search parameter is missing or not a 64-character hex string."
+					},
+					{
+						"name": "BucketError",
+						"type": "propagated",
+						"description": "A storage bucket read or write failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-attachment-document-bytes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-document-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.hub-json",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/homeDocumentPolicy.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/homeDocumentPolicy.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

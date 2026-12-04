@@ -9,6 +9,10 @@ import {
 	verifyManualLaunchWithBlockedPane
 } from '../../support/trackerSlotFixture';
 import type { TrackerSlotFixture } from '../../support/trackerSlotFixture.types';
+import {
+	verifyAnsweredPaneRetained,
+	verifyAnswerKeepsBlock
+} from '../../support/trackerAnswerKeepsBlock';
 const noon = Date.parse('2026-11-25T12:00:00Z');
 const minute = 60_000;
 vi.setConfig({ testTimeout: 90_000 });
@@ -110,27 +114,6 @@ async function verifyLiveAnswerDelivery(hub: TrackerSlotFixture) {
 	}
 }
 
-async function verifyAnsweredPaneRetained(hub: TrackerSlotFixture) {
-	const id = 'resumetest';
-	hub.queue(id);
-	await hub.advance(5_000);
-	const name = hub.panes().find((pane) => pane.startsWith('auto-resume-'))!;
-	expect(name).toBeDefined();
-	await hub.request(`/items/${id}/start`);
-	await hub.request(`/items/${id}/block`, { reason: regionQuestion });
-	hub.screen(name, composer());
-	await hub.advance(5_000);
-	expect(hub.runs(id)).toEqual([finished('blocked')]);
-	await hub.request(`/items/${id}/flag`, { question: regionQuestion });
-	await hub.request(`/items/${id}/answer`, { answer: 'Use the first region' }, 'Chief of Staff');
-	await hub.advance(minute);
-	expect(hub.panes()).toContain(name);
-	expect(hub.runs(id)).toEqual([running]);
-	expect(hub.tmuxInput()).toContain(`Tracker answer for item ${id}`);
-	await hub.request(`/items/${id}/done`);
-	await hub.advance(minute);
-}
-
 test('a blocked run closes and stays down until its answer allows a relaunch', () =>
 	slotCase('blocked-run-waits-for-answer', async (hub) => {
 		hub.queue('blocked001');
@@ -143,12 +126,13 @@ test('a blocked run closes and stays down until its answer allows a relaunch', (
 		expect(hub.panes()).toEqual([]);
 		// Model a finished run with no closer receipt, such as after the provider exits itself.
 		hub.database.exec("DELETE FROM meta WHERE k = 'tracker_closed_blocked_run:1'");
-		await hub.request('/items/blocked001/flag', { question: regionQuestion }, 'Chief of Staff');
-		for (let poll = 0; poll < 15; poll++) await hub.advance(2 * minute);
-		await hub.request('/items/blocked001/answer', { answer: 'Correct, wait', keep_blocked: true });
-		for (let poll = 0; poll < 15; poll++) await hub.advance(2 * minute);
-		expect(hub.item('blocked001').status).toBe('blocked');
-		expect(hub.runs('blocked001')).toEqual([finished('blocked')]);
+		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Correct, keep it blocked' });
+		const flag = (question: string) =>
+			hub.request('/items/blocked001/flag', { question }, 'Chief of Staff');
+		await flag(regionQuestion);
+		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Wait', keep_blocked: true });
+		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Still the right call' });
+		await flag(`${regionQuestion} now`);
 		await hub.request('/items/blocked001/answer', { answer: 'Use the first region' });
 		await hub.advance(minute);
 		expect.soft(hub.item('blocked001').status).toBe('in_progress');
@@ -158,7 +142,7 @@ test('a blocked run closes and stays down until its answer allows a relaunch', (
 		await hub.request('/items/blocked001/done');
 		await hub.advance(minute);
 		await verifyLiveAnswerDelivery(hub);
-		await verifyAnsweredPaneRetained(hub);
+		await verifyAnsweredPaneRetained(hub, regionQuestion);
 		await verifyManualLaunchWithBlockedPane(hub);
 	}));
 

@@ -1,20 +1,25 @@
 // @harness-uid u_kw7hf3onif
-import type { CheckInput } from './checkDesignPlan.types';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
-export async function checkDesignPlan(run: string, plan: CheckInput, tableText: string) {
-	const order = [...new Set(plan.generation.steps.map((s) => s.stage))];
+import { sharedCropFault } from './sharedPartCrop';
+import { partPictureFault } from './partPictureFault';
+import { duplicatePictureFault } from './duplicatePartPicture';
+import type { CheckInput, Visual } from './checkDesignPlan.types';
+import type { Elements } from './designCropCandidates.types';
+function stepOrder(plan: CheckInput) {
+	const order = [
+		...new Set(
+			plan.generation.steps
+				.map((s) => s.stage)
+				.filter((s) => ['data', 'main', 'shared'].includes(s))
+		)
+	];
 	if (order.join(',') !== 'data,main,shared')
 		throw new ExpectedCliError('Incomplete model-step receipts.');
-	const primary = plan.pictures[0];
-	const rows = [...plan.main, ...plan.shared].map((p) => p.image);
-	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
-		throw new ExpectedCliError('A visual row lacks a unique picture.');
-	await verifyPictures(run, plan.pictures, rows);
-	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
-		throw new ExpectedCliError('Invalid design library decision.');
+}
+async function readBack(run: string, tableText: string, rows: string[]) {
 	const saved = await readFile(join(run, 'plan.txt'), 'utf8');
 	if (
 		saved !== tableText + '\n' ||
@@ -22,11 +27,31 @@ export async function checkDesignPlan(run: string, plan: CheckInput, tableText: 
 		rows.some((file) => !saved.includes('/' + file + ')'))
 	)
 		throw new ExpectedCliError('Final table failed readback.');
+}
+export async function checkDesignPlan(
+	run: string,
+	plan: CheckInput,
+	tableText: string,
+	visual: Visual[]
+) {
+	stepOrder(plan);
+	const primary = plan.pictures[0];
+	const rows = [...plan.main, ...plan.shared].map((p) => p.image);
+	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
+		throw new ExpectedCliError('A visual row lacks a unique picture.');
+	await verifyPictures(run, plan.pictures, rows);
+	if (visual.length !== rows.length || plan.pictures.some((p, i) => !verifiedCrop(visual[i], p)))
+		throw new ExpectedCliError('Missing or rejected crop content verdict.');
+	await checkPartCrops(run, plan, visual);
+	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
+		throw new ExpectedCliError('Invalid design library decision.');
+	await readBack(run, tableText, rows);
 	const total = plan.generation.steps.reduce((sum, s) => sum + s.costUsd, 0);
 	if (total !== plan.generation.costUsd)
 		throw new ExpectedCliError('Provider cost accounting mismatch.');
 	return {
 		passed: true,
+		visual,
 		pictures: rows.length,
 		main: plan.main.length,
 		shared: plan.shared.length,
@@ -35,6 +60,24 @@ export async function checkDesignPlan(run: string, plan: CheckInput, tableText: 
 	};
 }
 
+/**
+ * Refuses a part whose picture cuts through it or a neighbour, or is not the box of its elements, and
+ * a shared part pictured by more than one instance. The page itself holds everything and has no pick.
+ */
+async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
+	const elements: Elements = JSON.parse(await readFile(join(run, 'elements.json'), 'utf8'));
+	const shared = new Set(plan.shared.map((p) => p.image));
+	const board = plan.pictures[0];
+	for (const [i, p] of plan.pictures.entries()) {
+		const { elementIds: ids = [], separate } = visual[i];
+		const part = { ...p, ids, separate };
+		const many = shared.has(p.file) ? sharedCropFault(part, board, elements) : undefined;
+		const fault = many ?? partPictureFault(elements, part, board);
+		if (fault) throw new ExpectedCliError(fault);
+	}
+	const duplicate = duplicatePictureFault(plan);
+	if (duplicate) throw new ExpectedCliError(duplicate);
+}
 async function verifyPictures(run: string, pictures: CheckInput['pictures'], rows: string[]) {
 	const primary = pictures[0];
 	for (const p of pictures) {
@@ -58,5 +101,15 @@ function validPicture(
 		bytes.readUInt32BE(16) !== p.width ||
 		bytes.readUInt32BE(20) !== p.height ||
 		createHash('sha256').update(bytes).digest('hex') !== p.sha256
+	);
+}
+
+function verifiedCrop(v: Visual, p: CheckInput['pictures'][number]) {
+	return (
+		v.image === p.file &&
+		v.name === p.name &&
+		v.sha256 === p.sha256 &&
+		['OK', 'fixed'].includes(v.verdict) &&
+		Boolean(v.model && v.reason)
 	);
 }

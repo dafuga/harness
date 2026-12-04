@@ -1,0 +1,118 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-cos-exit-receipt-service-configured-cos-exit-receipts",
+	"uid": "u_oyaiboevcm",
+	"kind": "service",
+	"title": "configuredCosExitReceipts",
+	"responsibility": "Owns the configuredCosExitReceipts service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/cos-exit-receipt-service/configuredCosExitReceipts.ts"
+		],
+		"symbols": ["configuredCosExitReceipts"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "configuredCosExitReceipts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "configuredCosExitReceipts.config",
+				"type": "NonNullable<TrackerHostEffects['watchdog']>",
+				"required": true
+			},
+			{
+				"name": "configuredCosExitReceipts.now",
+				"type": "() => number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "configuredCosExitReceipts",
+				"type": "CosExitReceiptService | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "configuredCosExitReceipts",
+				"inputs": [
+					{
+						"name": "configuredCosExitReceipts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "configuredCosExitReceipts.config",
+						"type": "NonNullable<TrackerHostEffects['watchdog']>",
+						"required": true
+					},
+					{
+						"name": "configuredCosExitReceipts.now",
+						"type": "() => number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "configuredCosExitReceipts",
+						"type": "CosExitReceiptService | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-cos-exit-receipt",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-cos-exit-receipt-service-cos-exit-receipt-format",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-cos-exit-receipt-service-cos-tmux-probe",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/cos-exit-receipt-service/configuredCosExitReceipts.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/cos-exit-receipt-service/configuredCosExitReceipts.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

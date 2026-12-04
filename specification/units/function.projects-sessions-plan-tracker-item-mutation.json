@@ -11,13 +11,16 @@
 		"source": [
 			"src/utils/projects-sessions/planTrackerItemMutation.ts",
 			"src/utils/projects-sessions/planTrackerItemMutation.types.ts",
+			"src/utils/projects-sessions/trackerBlockItem.ts",
 			"src/utils/projects-sessions/trackerBrief.ts",
 			"src/utils/projects-sessions/trackerItemApiFields.ts",
 			"src/utils/projects-sessions/trackerItemInput.ts",
 			"src/utils/projects-sessions/trackerItemLaunchFields.ts",
 			"src/utils/projects-sessions/trackerItemTransitions.ts",
+			"src/utils/projects-sessions/trackerMachineWait.ts",
+			"src/utils/projects-sessions/trackerMachineWait.types.ts",
 			"src/utils/projects-sessions/trackerModelChoiceFields.ts",
-			"src/utils/projects-sessions/trackerOpenDecision.ts"
+			"src/utils/projects-sessions/trackerResolveItem.ts"
 		],
 		"symbols": [
 			"TrackerItemMutation",
@@ -33,19 +36,25 @@
 			"TrackerItemChange",
 			"TrackerItemTransition",
 			"TrackerDuplicateProbe",
+			"trackerBlockItem",
 			"trackerBrief",
 			"trackerItemApiFields",
 			"trackerItemInput",
 			"trackerNextStepFields",
 			"trackerMoveOn",
 			"trackerParkNextStep",
-			"trackerResolveItem",
 			"guardTrackerDuplicate",
 			"trackerReminderLaunchFields",
 			"trackerItemLaunchFields",
 			"trackerItemTransitions",
+			"trackerMachineWait",
+			"trackerCheckWaitReports",
+			"readTrackerMachineWait",
+			"parseTrackerMachineWait",
+			"trackerMachineWaitReason",
+			"TrackerMachineWait",
 			"trackerModelChoiceFields",
-			"trackerOpenDecision"
+			"trackerResolveItem"
 		]
 	},
 	"contract": {
@@ -62,6 +71,18 @@
 				"type": "TrackerItemMutationContext",
 				"required": true,
 				"description": "The caller supplies the node, epoch milliseconds and applicable policy or time-zone inputs."
+			},
+			{
+				"name": "trackerBlockItem.item",
+				"type": "TrackerItemSnapshot",
+				"required": true,
+				"description": "Current item snapshot: its status, kind, schedule, next step, review state, owner and parent decide whether a machine wait is allowed and who a coordinator block is repointed to."
+			},
+			{
+				"name": "trackerBlockItem.body",
+				"type": "TrackerItemInput",
+				"required": true,
+				"description": "Block request carrying either a manual reason, where 'waiting on coordinator' is repointed to the owner, or a machine_wait whose owner must match the task owner; giving both, or neither, is refused."
 			},
 			{
 				"name": "trackerBrief.notes",
@@ -118,24 +139,6 @@
 				"description": "Current time for validating the requested hold."
 			},
 			{
-				"name": "trackerResolveItem.item",
-				"type": "TrackerItemSnapshot",
-				"required": true,
-				"description": "Current item, including any next step that must remain open."
-			},
-			{
-				"name": "trackerResolveItem.body",
-				"type": "TrackerItemInput",
-				"required": true,
-				"description": "Answer, optional attribution and requested work status."
-			},
-			{
-				"name": "trackerResolveItem.context",
-				"type": "TrackerItemMutationContext",
-				"required": true,
-				"description": "Current clock used for the answer timestamp."
-			},
-			{
 				"name": "guardTrackerDuplicate.context",
 				"type": "TrackerItemMutationContext",
 				"required": true,
@@ -166,6 +169,24 @@
 				"description": "Existing item used for updates. Missing when this request creates an item."
 			},
 			{
+				"name": "readTrackerMachineWait.raw",
+				"type": "string",
+				"required": true,
+				"description": "Stored JSON text from the machine_wait column of a blocked Tracker item."
+			},
+			{
+				"name": "parseTrackerMachineWait.input",
+				"type": "TrackerItemValue",
+				"required": true,
+				"description": "Machine wait from the block request, with its owner, retry host, next check time, scope and prerequisites."
+			},
+			{
+				"name": "trackerMachineWaitReason.wait",
+				"type": "TrackerMachineWait",
+				"required": true,
+				"description": "Validated machine wait whose prerequisites, owner and next check time are shown in the blocked reason."
+			},
+			{
 				"name": "trackerModelChoiceFields.fields",
 				"type": "TrackerItemInput",
 				"required": true,
@@ -178,10 +199,22 @@
 				"description": "Add or update request that may carry --kind and --model."
 			},
 			{
-				"name": "trackerOpenDecision.item",
+				"name": "trackerResolveItem.item",
 				"type": "TrackerItemSnapshot",
 				"required": true,
-				"description": "The stored item row, including any ask still held for review."
+				"description": "Current item, including any next step that must remain open."
+			},
+			{
+				"name": "trackerResolveItem.body",
+				"type": "TrackerItemInput",
+				"required": true,
+				"description": "Answer, optional attribution and requested work status."
+			},
+			{
+				"name": "trackerResolveItem.context",
+				"type": "TrackerItemMutationContext",
+				"required": true,
+				"description": "Current clock used for the answer timestamp."
 			}
 		],
 		"outputs": [
@@ -221,6 +254,31 @@
 						"name": "planTrackerItemMutation",
 						"type": "TrackerItemMutationPlan<Receipt>",
 						"description": "Target item ID, journal fields and the original receipt when supplied."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerBlockItem",
+				"inputs": [
+					{
+						"name": "trackerBlockItem.item",
+						"type": "TrackerItemSnapshot",
+						"required": true,
+						"description": "Current item snapshot: its status, kind, schedule, next step, review state, owner and parent decide whether a machine wait is allowed and who a coordinator block is repointed to."
+					},
+					{
+						"name": "trackerBlockItem.body",
+						"type": "TrackerItemInput",
+						"required": true,
+						"description": "Block request carrying either a manual reason, where 'waiting on coordinator' is repointed to the owner, or a machine_wait whose owner must match the task owner; giving both, or neither, is refused."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBlockItem",
+						"type": "TrackerItemChange"
 					}
 				],
 				"errors": [],
@@ -367,38 +425,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "trackerResolveItem",
-				"inputs": [
-					{
-						"name": "trackerResolveItem.item",
-						"type": "TrackerItemSnapshot",
-						"required": true,
-						"description": "Current item, including any next step that must remain open."
-					},
-					{
-						"name": "trackerResolveItem.body",
-						"type": "TrackerItemInput",
-						"required": true,
-						"description": "Answer, optional attribution and requested work status."
-					},
-					{
-						"name": "trackerResolveItem.context",
-						"type": "TrackerItemMutationContext",
-						"required": true,
-						"description": "Current clock used for the answer timestamp."
-					}
-				],
-				"outputs": [
-					{
-						"name": "trackerResolveItem",
-						"type": "TrackerItemChange",
-						"description": "Answer fields and a completion status when requested."
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "guardTrackerDuplicate",
 				"inputs": [
 					{
@@ -460,6 +486,63 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "readTrackerMachineWait",
+				"inputs": [
+					{
+						"name": "readTrackerMachineWait.raw",
+						"type": "string",
+						"required": true,
+						"description": "Stored JSON text from the machine_wait column of a blocked Tracker item."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerMachineWait",
+						"type": "TrackerMachineWait | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseTrackerMachineWait",
+				"inputs": [
+					{
+						"name": "parseTrackerMachineWait.input",
+						"type": "TrackerItemValue",
+						"required": true,
+						"description": "Machine wait from the block request, with its owner, retry host, next check time, scope and prerequisites."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseTrackerMachineWait",
+						"type": "TrackerMachineWait"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMachineWaitReason",
+				"inputs": [
+					{
+						"name": "trackerMachineWaitReason.wait",
+						"type": "TrackerMachineWait",
+						"required": true,
+						"description": "Validated machine wait whose prerequisites, owner and next check time are shown in the blocked reason."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMachineWaitReason",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerModelChoiceFields",
 				"inputs": [
 					{
@@ -485,19 +568,32 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "trackerOpenDecision",
+				"name": "trackerResolveItem",
 				"inputs": [
 					{
-						"name": "trackerOpenDecision.item",
+						"name": "trackerResolveItem.item",
 						"type": "TrackerItemSnapshot",
 						"required": true,
-						"description": "The stored item row, including any ask still held for review."
+						"description": "Current item, including any next step that must remain open."
+					},
+					{
+						"name": "trackerResolveItem.body",
+						"type": "TrackerItemInput",
+						"required": true,
+						"description": "Answer, optional attribution and requested work status."
+					},
+					{
+						"name": "trackerResolveItem.context",
+						"type": "TrackerItemMutationContext",
+						"required": true,
+						"description": "Current clock used for the answer timestamp."
 					}
 				],
 				"outputs": [
 					{
-						"name": "trackerOpenDecision",
-						"type": "unknown"
+						"name": "trackerResolveItem",
+						"type": "TrackerItemChange",
+						"description": "Answer fields and a completion status when requested."
 					}
 				],
 				"errors": [],
@@ -523,6 +619,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-is-blocked-on-daniel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-is-tracker-ping",
 			"via": "import",
 			"origin": "derived"
@@ -534,6 +635,16 @@
 		},
 		{
 			"unit": "function.projects-sessions-tracker-ask-transitions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "helper.projects-sessions-tracker-open-decision",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		}

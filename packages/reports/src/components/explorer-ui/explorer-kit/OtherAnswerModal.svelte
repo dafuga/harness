@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_f6xsfq2f7u -->
 <script lang="ts">
+	import DictationField from '../../shared-primitives/DictationField.svelte';
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
 	import Modal from '../../Modal.svelte';
 
@@ -32,16 +33,18 @@
 <Modal isOpen title="Other answer" variant="text" onClose={onclose}>
 	<hx-div class="other-answer">
 		<hx-p class="other-answer-question"><LinkifiedText text={question} /></hx-p>
-		<hx-textarea
-			class="other-answer-field"
-			aria-label="Your answer"
-			placeholder="Write your answer…"
-			rows="6"
-			{maxlength}
-			autofocus={true}
-			value={text}
-			oninput={(event: Event) => (text = (event.currentTarget as HTMLTextAreaElement).value)}
-		></hx-textarea>
+		<DictationField disabled={busy}>
+			<hx-textarea
+				class="other-answer-field"
+				aria-label="Your answer"
+				placeholder="Write your answer…"
+				rows="6"
+				{maxlength}
+				autofocus={true}
+				value={text}
+				oninput={(event: Event) => (text = (event.currentTarget as HTMLTextAreaElement).value)}
+			></hx-textarea>
+		</DictationField>
 		<hx-div class="other-answer-actions">
 			<hx-button type="button" class="other-answer-cancel" onclick={onclose}>Cancel</hx-button>
 			<hx-button

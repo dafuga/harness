@@ -87,6 +87,20 @@
 				"description": "Initial Hub page displayed before user navigation. Defaults to 'home'."
 			},
 			{
+				"name": "HubPersonalWorkspace.header",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet passed through to HubPagesShell and rendered above its alerts bar. Defaults to undefined."
+			},
+			{
+				"name": "HubPersonalWorkspace.status",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet passed through to HubPagesShell and rendered at the end of its top bar. Defaults to undefined."
+			},
+			{
 				"name": "HubPersonalWorkspace.accountPanel",
 				"type": "Snippet",
 				"required": false,
@@ -113,6 +127,13 @@
 				"required": false,
 				"default": "",
 				"description": "Vault error message forwarded to HubPagesShell for alert display. Defaults to \"\"."
+			},
+			{
+				"name": "HubPersonalWorkspace.pageOverrides",
+				"type": "Partial<Record<HubPageId, Snippet<[{ scope: HubScope }]>>>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Replaces the body of the named page inside the shell, given the current scope. Defaults to none: every page renders its own view."
 			}
 		],
 		"outputs": [

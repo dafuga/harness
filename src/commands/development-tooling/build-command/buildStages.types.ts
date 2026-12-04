@@ -23,6 +23,15 @@ export interface BuildOptions {
 	verbose?: boolean;
 	video?: boolean;
 	budgetUsd?: string;
+	style?: string[];
+	content?: string[];
+	over?: string;
+	/** One change to draw on the approved design, in words. */
+	change?: string;
+	model?: string;
+	intelligence?: string;
+	target?: string;
+	reference?: string[];
 }
 
 export interface BuildRequest {

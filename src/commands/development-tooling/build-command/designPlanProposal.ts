@@ -10,15 +10,10 @@ import {
 	ladderFrom,
 	parseTrackerModelSpec
 } from '../../../utils/agents-providers/parseTrackerModelSpec';
+import { planAdmissionWaitMs, planCallLimits, withCallDeadline } from './planCallDeadline';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 const word = z.string().trim().min(1);
-const box = z.object({
-	left: z.number().int().min(0).max(1000),
-	top: z.number().int().min(0).max(1000),
-	right: z.number().int().min(0).max(1000),
-	bottom: z.number().int().min(0).max(1000)
-});
-const section = z.object({ name: word, description: word, box });
+const section = z.strictObject({ name: word, description: word });
 export const dataStage = z.object({
 	data: z.array(z.object({ name: word, description: word, usedBy: z.array(word).min(1) }))
 });
@@ -26,7 +21,6 @@ export const mainStage = z.object({ sections: z.array(section) });
 export const sharedStage = z.object({
 	components: z.array(
 		section.extend({
-			cropOf: word,
 			usedBy: z.array(word).min(1),
 			decision: z.enum(['reuse', 'adapt', 'new']),
 			library: z.string()
@@ -37,7 +31,6 @@ export function stageSession(input: ProposalInput, run: string) {
 	const attempts: Receipt[] = [];
 	return { input, run, attempts };
 }
-
 async function planningRungs() {
 	const path = process.env.HARNESS_MODEL_STATUS_FILE ?? join(homedir(), 'coding/model-status.md');
 	const status = await readFile(path, 'utf8').catch(() => {
@@ -52,11 +45,14 @@ async function planningRungs() {
 	return specs;
 }
 
+/** How many tries each model rung receives before escalating; try 2 gets the measured validation failure. */
+const rungTries = 2;
+
 async function measuredCall(
 	session: Session,
 	step: Step<z.ZodType>,
 	spec: string,
-	attempt: number
+	at: { attempt: number; try: number }
 ) {
 	const { input, attempts } = session;
 	const { stage, schema, images, prompt } = step;
@@ -65,18 +61,20 @@ async function measuredCall(
 
 	const selected = parseTrackerModelSpec(spec, ladderFrom());
 	const started = performance.now();
-	console.error('Plan model: ' + stage + ' ' + selected.model + ' (' + selected.effort + ')');
-	const result = await structuredDesignCall(input.cwd, {
-		...selected,
-		budget,
-		schema,
-		images,
-		prompt,
-		signal: AbortSignal.timeout(360000)
-	});
+	if (input.verbose)
+		console.error('Plan model: ' + stage + ' ' + selected.model + ' (' + selected.effort + ')');
+	const request = { ...selected, budget, schema, images, prompt };
+	// The deadline counts from admission: on a loaded host a call waits for its reservation, it does not fail.
+	const admission = (admitted: () => void) => ({ admitted, waitTimeoutMs: planAdmissionWaitMs });
+	const result = await withCallDeadline(
+		(signal, admitted) =>
+			structuredDesignCall(input.cwd, { ...request, signal, admission: admission(admitted) }),
+		{ stage, run: session.run, ...planCallLimits(), report: (line) => console.error(line) }
+	);
 	const receipt = {
 		stage,
-		attempt,
+		attempt: at.attempt,
+		try: at.try,
 		routingRow: 'model-status.md PLAN STEPS / ' + spec,
 		model: result.model,
 		effort: selected.effort,
@@ -85,58 +83,73 @@ async function measuredCall(
 		usage: result.usage
 	};
 	attempts.push(receipt);
-	console.error('Plan model receipt: ' + JSON.stringify(receipt));
+	if (input.verbose) console.error('Plan model receipt: ' + JSON.stringify(receipt));
 	return { result, receipt };
+}
+function failureFeedback(stage: string, message: string, data: unknown) {
+	const note = '\nCorrect the measured validation failure: ' + message;
+	if (stage !== 'shared') return note;
+	return (
+		note +
+		'\nPrior shared proposal: ' +
+		JSON.stringify(data) +
+		'\nRetain all visually supported parts. Repair the invalid ownership or library fields; do not shorten the inventory to avoid validation.'
+	);
+}
+async function runPlanTry<T extends z.ZodType>(
+	session: Session,
+	step: Step<T>,
+	at: { spec: string; attempt: number; try: number; last: boolean },
+	score: (result: z.output<T>, last: boolean) => void
+): Promise<{ accepted: z.output<T> } | { feedback: string }> {
+	const { stage, schema } = step;
+	const { result, receipt } = await measuredCall(session, step, at.spec, {
+		attempt: at.attempt,
+		try: at.try
+	});
+	const file = join(session.run, 'step-' + stage + '-' + at.attempt + '.json');
+	const inputs = {
+		prompt: step.prompt,
+		images: step.images.map((image) => createHash('sha256').update(image).digest('hex'))
+	};
+	try {
+		const accepted = schema.parse(result.data);
+		score(accepted, at.last);
+		const record = { inputs, measurement: receipt, output: accepted, validation: 'passed' };
+		await writeFile(file, JSON.stringify(record, null, 2) + '\n');
+		return { accepted };
+	} catch (error) {
+		if (!(error instanceof z.ZodError || error instanceof ExpectedCliError)) throw error;
+		const feedback = failureFeedback(stage, error.message, result.data);
+		const record = {
+			inputs,
+			measurement: receipt,
+			output: result.data,
+			validation: feedback.trim()
+		};
+		await writeFile(file, JSON.stringify(record, null, 2) + '\n');
+		if (at.last) throw error;
+		return { feedback };
+	}
 }
 export async function proposeDesignPlan<T extends z.ZodType>(
 	session: Session,
 	step: Step<T>,
-	score: (result: z.output<T>) => void
+	score: (result: z.output<T>, last: boolean) => void
 ) {
-	const rungs = await planningRungs();
-	const { stage, schema } = step;
+	const rungs = (await planningRungs()).slice(step.rung ?? 0);
 	let feedback = '';
+	let attempt = 0;
 	for (const [i, spec] of rungs.entries()) {
-		const { result, receipt } = await measuredCall(
-			session,
-			{ ...step, prompt: step.prompt + feedback },
-			spec,
-			i + 1
-		);
-		const file = join(session.run, 'step-' + stage + '-' + (i + 1) + '.json');
-		const inputs = {
-			prompt: step.prompt + feedback,
-			images: step.images.map((image) => createHash('sha256').update(image).digest('hex'))
-		};
-		let accepted;
-		try {
-			accepted = schema.parse(result.data);
-			score(accepted);
-		} catch (error) {
-			if (!(error instanceof z.ZodError || error instanceof ExpectedCliError)) throw error;
-			feedback = '\nCorrect the measured validation failure: ' + error.message;
-			await writeFile(
-				file,
-				JSON.stringify(
-					{ inputs, measurement: receipt, output: result.data, validation: feedback.trim() },
-					null,
-					2
-				) + '\n'
-			);
-			if (i === rungs.length - 1) throw error;
-			continue;
+		for (let nth = 1; nth <= rungTries; nth++) {
+			attempt++;
+			const last = i === rungs.length - 1 && nth === rungTries;
+			const asked = { ...step, prompt: step.prompt + feedback };
+			const outcome = await runPlanTry(session, asked, { spec, attempt, try: nth, last }, score);
+			if ('accepted' in outcome) return outcome.accepted;
+			feedback = outcome.feedback;
 		}
-		await writeFile(
-			file,
-			JSON.stringify(
-				{ inputs, measurement: receipt, output: accepted, validation: 'passed' },
-				null,
-				2
-			) + '\n'
-		);
-		return accepted;
 	}
-	throw new ExpectedCliError('No validated model result for ' + stage);
+	throw new ExpectedCliError('No validated model result for ' + step.stage);
 }
-
 export type { ProposalInput } from './designPlanProposal.types';

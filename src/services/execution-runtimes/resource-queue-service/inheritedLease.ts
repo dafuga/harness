@@ -13,16 +13,17 @@ import type { ResourceQueueRepository } from './ResourceQueueRepository';
  * neither its own identity nor its cleanup. It runs under its parent's running lease: the lease
  * holder outside the sandbox already reserves the resources and tears the process group down.
  */
-export function inheritedLeaseContext(
+export async function inheritedLeaseContext(
 	request: ResourceRequest,
 	env: Record<string, string | undefined>,
 	queue: ResourceQueueRepository
-): ResourceContext | undefined {
+): Promise<ResourceContext | undefined> {
 	const lease = env.HARNESS_RESOURCE_LEASE;
-	if (!lease || new ProcessIdentityAdapter().find(process.pid).exists !== undefined)
+	if (!lease || (await new ProcessIdentityAdapter().read(process.pid)).exists !== undefined)
 		return undefined;
 	const parent = queue.all().find((job) => job.id === lease && job.state === 'running');
 	if (!parent) throw new ResourceQueueError('Invalid inherited resource lease');
+	if (parent.modelTurn) return undefined;
 	if (request.cpus > parent.cpus || request.memoryMiB > parent.memoryMiB)
 		throw new ResourceQueueError('Nested work exceeds its parent resource reservation');
 	return { ...resourceContext(lease, request, env, queue), track: () => {}, inherited: true };

@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"id": "service.execution-runtimes-resource-queue-service-host-concurrency-repository",
+	"uid": "u_n3chscdtuq",
+	"kind": "service",
+	"title": "HostConcurrencyRepository",
+	"responsibility": "Read and persist host agent admission decisions atomically in the resource queue SQLite database.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/execution-runtimes/resource-queue-service/HostConcurrencyRepository.ts",
+			"src/services/execution-runtimes/resource-queue-service/HostConcurrencyRepository.types.ts"
+		],
+		"symbols": [
+			"HostConcurrencyRepository",
+			"HostConcurrencyRepository.constructor",
+			"HostConcurrencyRepository.update",
+			"HostConcurrencyRepository.close",
+			"HostAdmissionSample",
+			"HostConcurrencyState"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HostConcurrencyRepository.constructor.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HostConcurrencyRepository.update.decide",
+				"type": "(state: HostConcurrencyState) => T",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HostConcurrencyRepository.update",
+				"type": "T"
+			},
+			{
+				"name": "HostConcurrencyRepository.close",
+				"type": "void"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "HostConcurrencyRepository.update",
+				"inputs": [
+					{
+						"name": "HostConcurrencyRepository.update.decide",
+						"type": "(state: HostConcurrencyState) => T",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HostConcurrencyRepository.update",
+						"type": "T"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostConcurrencyRepository.close",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HostConcurrencyRepository.close",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "HostConcurrencyRepository.constructor",
+				"inputs": [
+					{
+						"name": "HostConcurrencyRepository.constructor.home",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HostConcurrencyRepository.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.resource-database",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/execution-runtimes/resource-queue-service/HostConcurrencyRepository.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/execution-runtimes/resource-queue-service/HostConcurrencyRepository.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

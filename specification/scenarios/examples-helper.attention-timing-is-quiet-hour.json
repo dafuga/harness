@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-helper.attention-timing-is-quiet-hour",
+	"title": "helper.attention-timing-is-quiet-hour examples",
+	"kind": "headless",
+	"units": ["helper.attention-timing-is-quiet-hour"],
+	"builds": [],
+	"states": [
+		{
+			"id": "is-quiet-inside-a-window-that-crosses-midnight",
+			"title": "Is quiet inside a window that crosses midnight",
+			"coverage": "required"
+		},
+		{
+			"id": "is-not-quiet-outside-the-window-or-at-its-end",
+			"title": "Is not quiet outside the window or at its end",
+			"coverage": "required"
+		},
+		{
+			"id": "reads-the-wall-clock-in-the-window-time-zone",
+			"title": "Reads the wall clock in the window time zone",
+			"coverage": "required"
+		},
+		{
+			"id": "handles-a-window-within-one-day",
+			"title": "Handles a window within one day",
+			"coverage": "required"
+		},
+		{
+			"id": "is-never-quiet-without-a-window-or-with-an-empty-one",
+			"title": "Is never quiet without a window or with an empty one",
+			"coverage": "required"
+		},
+		{
+			"id": "throws-for-an-unreadable-time-or-time-zone",
+			"title": "Throws for an unreadable time or time zone",
+			"coverage": "required"
+		},
+		{
+			"id": "current-behaviour-accepts-clock-times-out-of-range",
+			"title": "Current behaviour: accepts clock times out of range",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/helper.attention-timing-is-quiet-hour.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"is-quiet-inside-a-window-that-crosses-midnight",
+				"is-not-quiet-outside-the-window-or-at-its-end",
+				"reads-the-wall-clock-in-the-window-time-zone",
+				"handles-a-window-within-one-day",
+				"is-never-quiet-without-a-window-or-with-an-empty-one",
+				"throws-for-an-unreadable-time-or-time-zone",
+				"current-behaviour-accepts-clock-times-out-of-range"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"is-quiet-inside-a-window-that-crosses-midnight",
+				"is-not-quiet-outside-the-window-or-at-its-end",
+				"reads-the-wall-clock-in-the-window-time-zone",
+				"handles-a-window-within-one-day",
+				"is-never-quiet-without-a-window-or-with-an-empty-one",
+				"throws-for-an-unreadable-time-or-time-zone",
+				"current-behaviour-accepts-clock-times-out-of-range"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"is-quiet-inside-a-window-that-crosses-midnight",
+				"is-not-quiet-outside-the-window-or-at-its-end",
+				"reads-the-wall-clock-in-the-window-time-zone",
+				"handles-a-window-within-one-day",
+				"is-never-quiet-without-a-window-or-with-an-empty-one",
+				"throws-for-an-unreadable-time-or-time-zone",
+				"current-behaviour-accepts-clock-times-out-of-range"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

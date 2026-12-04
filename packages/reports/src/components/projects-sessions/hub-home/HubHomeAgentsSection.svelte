@@ -34,6 +34,8 @@
 	} = $props();
 	const chiefName = 'Chief of Staff';
 	const cosChat = homeCosChat() ?? provideHomeCosChat();
+	/** This section draws the one chat, so the Scheduled dialog does not draw a second one. */
+	$effect(() => cosChat.render());
 	const chief = $derived(agents.find((agent) => agent.id === chiefId));
 	const others = $derived(orderedAgents(agents.filter((agent) => agent.id !== chiefId)));
 

@@ -1,0 +1,133 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-capacity-guard",
+	"uid": "u_rs5ky5javj",
+	"kind": "workflow",
+	"title": "capacityGuard",
+	"responsibility": "Owns the capacityGuard command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/capacityGuard.ts"],
+		"symbols": ["placeLiveHost", "selectFromPlacement"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "placeLiveHost.kind",
+				"type": "'claude' | 'codex'",
+				"required": true
+			},
+			{
+				"name": "placeLiveHost.excludeHosts",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "placeLiveHost.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "selectFromPlacement.response",
+				"type": "TrackerPlaceResponse",
+				"required": true
+			},
+			{
+				"name": "selectFromPlacement.excludeHosts",
+				"type": "readonly string[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "placeLiveHost",
+				"type": "Promise<PipelinePlacementDecision>"
+			},
+			{
+				"name": "selectFromPlacement",
+				"type": "PipelinePlacementDecision"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "placeLiveHost",
+				"inputs": [
+					{
+						"name": "placeLiveHost.kind",
+						"type": "'claude' | 'codex'",
+						"required": true
+					},
+					{
+						"name": "placeLiveHost.excludeHosts",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "placeLiveHost.cwd",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "placeLiveHost",
+						"type": "Promise<PipelinePlacementDecision>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "selectFromPlacement",
+				"inputs": [
+					{
+						"name": "selectFromPlacement.response",
+						"type": "TrackerPlaceResponse",
+						"required": true
+					},
+					{
+						"name": "selectFromPlacement.excludeHosts",
+						"type": "readonly string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectFromPlacement",
+						"type": "PipelinePlacementDecision"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/capacityGuard.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/capacityGuard.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -21,6 +21,7 @@ export const trackerItemApiFields = [
 	'repo',
 	'computer',
 	'model',
+	'context_limit',
 	'sensitive',
 	'every',
 	'every_tz'

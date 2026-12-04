@@ -165,7 +165,7 @@ export async function expectAnswerDialogs(
 
 export const column = (page: Page, name: ColumnName) =>
 	page.getByRole('region', { name, exact: true });
-export const needsYou = (page: Page) => column(page, 'Needs you');
+export const needsYou = (page: Page) => column(page, 'For you');
 export const needCards = (page: Page) => needsYou(page).locator('.hb-card[data-needs]');
 export const rowOf = (page: Page, project: string) => needCards(page).filter({ hasText: project });
 export const widget = (page: Page) =>
@@ -184,7 +184,7 @@ export async function showColumn(page: Page, name: ColumnName) {
 }
 
 export async function openAsk(page: Page, project: string) {
-	await showColumn(page, 'Needs you');
+	await showColumn(page, 'For you');
 	await rowOf(page, project)
 		.getByRole('button', { name: /^Answer / })
 		.click();

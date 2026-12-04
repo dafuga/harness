@@ -1,0 +1,263 @@
+{
+	"schemaVersion": 1,
+	"id": "service.execution-runtimes-host-concurrency",
+	"uid": "u_cyppg6fotj",
+	"kind": "service",
+	"title": "HostConcurrencyService",
+	"responsibility": "Coordinate managed Tracker and module starts on one host, enforce paced admission, and retain lease ownership for running module work.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/execution-runtimes/HostConcurrencyService.ts",
+			"src/services/execution-runtimes/host-concurrency-service/HostAdmissionReadings.ts"
+		],
+		"symbols": [
+			"HostConcurrencyService",
+			"HostConcurrencyService.constructor",
+			"HostConcurrencyService.launcher",
+			"HostConcurrencyService.tryModule",
+			"HostConcurrencyService.status",
+			"HostConcurrencyService.staleOwners",
+			"HostConcurrencyService.close",
+			"HostAdmissionReadings",
+			"HostAdmissionReadings.sample",
+			"HostAdmissionReadings.refresh"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HostConcurrencyService.constructor.options",
+				"type": "{ sample: () => HostAdmissionSample; identity: { find(pid: number): ProcessFacts }; home?: string; now?: () => number; }",
+				"required": true
+			},
+			{
+				"name": "HostConcurrencyService.launcher.count",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "HostConcurrencyService.launcher.reserve",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "HostAdmissionReadings.refresh.ownerPids",
+				"type": "readonly number[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HostConcurrencyService.launcher",
+				"type": "unknown"
+			},
+			{
+				"name": "HostConcurrencyService.tryModule",
+				"type": "(()"
+			},
+			{
+				"name": "HostConcurrencyService.status",
+				"type": "unknown"
+			},
+			{
+				"name": "HostConcurrencyService.staleOwners",
+				"type": "number[]"
+			},
+			{
+				"name": "HostConcurrencyService.close",
+				"type": "void"
+			},
+			{
+				"name": "HostAdmissionReadings.sample",
+				"type": "HostAdmissionSample"
+			},
+			{
+				"name": "HostAdmissionReadings.refresh",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "HostConcurrencyService.launcher",
+				"inputs": [
+					{
+						"name": "HostConcurrencyService.launcher.count",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "HostConcurrencyService.launcher.reserve",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "HostConcurrencyService.launcher",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostConcurrencyService.tryModule",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HostConcurrencyService.tryModule",
+						"type": "(()"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostConcurrencyService.status",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HostConcurrencyService.status",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostConcurrencyService.staleOwners",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HostConcurrencyService.staleOwners",
+						"type": "number[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostConcurrencyService.close",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HostConcurrencyService.close",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostAdmissionReadings.sample",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HostAdmissionReadings.sample",
+						"type": "HostAdmissionSample"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostAdmissionReadings.refresh",
+				"inputs": [
+					{
+						"name": "HostAdmissionReadings.refresh.ownerPids",
+						"type": "readonly number[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HostAdmissionReadings.refresh",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "HostConcurrencyService.constructor",
+				"inputs": [
+					{
+						"name": "HostConcurrencyService.constructor.options",
+						"type": "{ sample: () => HostAdmissionSample; identity: { find(pid: number): ProcessFacts }; home?: string; now?: () => number; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HostConcurrencyService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-host-process",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-machine-sampler-adapter-read-tracker-memory",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agent-liveness",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.resource-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-host-concurrency-service-host-admission",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-host-concurrency-service-sample-host-admission",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-resource-queue-service-host-concurrency-repository",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/execution-runtimes/HostConcurrencyService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/execution-runtimes/HostConcurrencyService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

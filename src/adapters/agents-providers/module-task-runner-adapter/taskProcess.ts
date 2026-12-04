@@ -13,6 +13,7 @@ import {
 	ManagedProviderDockerAdapter,
 	managedProviderDockerResources
 } from '../ManagedProviderDockerAdapter';
+import { withModuleModelTurn } from '../../../services/execution-runtimes/host-concurrency-service/withModuleModelTurn';
 import { resourceWork } from '../../../utils/execution-runtimes/resourceWork';
 import type { ResourceContext } from '../../../core/execution-runtimes/resourceTypes';
 import { ProviderRequestGate } from './ProviderRequestGate';
@@ -31,6 +32,14 @@ export async function taskProcess(
 		process.platform,
 		process.env.HARNESS_TASK_DOCKER_IMAGE
 	);
+	// The caller learns when the run is admitted: a deadline of its own may start there, not while it waits.
+	const run = (resources: ResourceContext) => {
+		input.admission?.admitted?.();
+		return image
+			? runDockerTaskProcess(command, input, resources, image)
+			: runNativeTaskProcess(command, input, resources);
+	};
+	if (input.hostAdmitted && !image) return withModuleModelTurn(run);
 	return resourceWork(
 		{
 			priority: 'coding',
@@ -44,12 +53,9 @@ export async function taskProcess(
 				image ? managedProviderDockerResources.memoryMiB : 2048
 			)
 		},
-		(resources) =>
-			image
-				? runDockerTaskProcess(command, input, resources, image)
-				: runNativeTaskProcess(command, input, resources),
+		run,
 		process.env,
-		{ signal: input.signal }
+		{ signal: input.signal, waitTimeoutMs: input.admission?.waitTimeoutMs }
 	);
 }
 

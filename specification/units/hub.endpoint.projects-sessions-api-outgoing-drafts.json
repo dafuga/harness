@@ -11,9 +11,17 @@
 		"source": [
 			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts",
 			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts",
-			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts"
+			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts",
+			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.types.ts"
 		],
-		"symbols": ["GET", "POST", "outgoingGateway", "forwardOutgoingDraft", "serveOutgoingDrafts"]
+		"symbols": [
+			"GET",
+			"POST",
+			"outgoingGateway",
+			"forwardOutgoingDraft",
+			"serveOutgoingDrafts",
+			"OutgoingDraftDeps"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -219,12 +227,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.api-hub-personal-personal-api-handlers",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.hub-http",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.service.request-session",
 			"via": "import",
 			"origin": "derived"
 		}

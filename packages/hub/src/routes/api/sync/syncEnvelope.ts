@@ -1,3 +1,4 @@
+// @harness-uid u_jwwut3gun5
 import { fromBase64Url, toBase64Url } from './syncBase64';
 import type { RecordHeader } from './syncEnvelope.types';
 

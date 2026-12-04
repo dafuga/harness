@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"revision": "bbc646ecf140cbe6297cc5eb6164423faf872304",
+	"bugClass": {
+		"id": "occluded-artboard-inventory",
+		"title": "Occluded elements included in cut planning",
+		"cause": "The planner builds its element inventory from the whole page without excluding elements hidden behind an open dialog or panel. It then plans work for covered elements that cannot be cut, preventing convergence and wasting resources.",
+		"criteria": "Classify a site when its design-to-cut planning path inventories page elements while a dialog or panel is open and includes covered elements in the cut plan. This cause can occur independently for any overlay type that obscures underlying page elements.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "z-index:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "aria-modal=\"true\"",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "inert",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "visibility: hidden",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "pointer-events: none",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "<dialog",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:window",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "elementsFromPoint",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "querySelectorAll",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"dialog",
+			"modal",
+			"overlay",
+			"panel",
+			"artboard",
+			"inventory",
+			"element",
+			"visibility",
+			"occluded",
+			"cut"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -1
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": -1
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			}
+		]
+	}
+}

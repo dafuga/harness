@@ -32,6 +32,7 @@
 			"src/services/projects-sessions/TrackerNativeRuntimeService.ts",
 			"src/services/projects-sessions/TrackerNativeRuntimeService.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/composeOutgoingDrafts.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/composeTrackerOutbound.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/composeTrackerResponder.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/configuredTrackerDestinations.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/configuredTrackerReminderHost.ts",
@@ -47,6 +48,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/readCodexRateLimits.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/readTrackerDuePreview.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAdapterFailover.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerAdapterProjectCapacity.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands.ts",
@@ -58,6 +60,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAreaPulls.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAutolaunchAdmin.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerBriefNotes.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCheckWaitEvidence.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.types.ts",
@@ -80,6 +83,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerFinishedSessions.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerGithubCli.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerGmailHost.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandLaunchSelection.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffHold.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffTarget.ts",
@@ -88,7 +92,9 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostBrief.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostBriefPreamble.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostCos.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostDueDisk.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostEffectsSchema.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostInventory.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.ts",
@@ -96,6 +102,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchPort.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchSchema.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostReport.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostRoutes.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunEvents.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunner.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostVerification.ts",
@@ -114,11 +121,18 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHubMessages.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHubMessages.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHubPermits.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerIdleWork.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerItemModelEvidence.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerItemModelEvidence.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchEventBatch.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLegacyExitReceipt.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaitRows.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaitRows.types.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaits.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaits.types.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerNativeContinuity.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerNucJournalScope.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.ts",
@@ -144,12 +158,15 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptPatterns.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptRecords.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptScan.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerUrgentWorkAlerts.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerUrgentWorkstreamAlerts.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext.types.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogLocalAlerts.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogLocalAlerts.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPeer.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.types.ts",
@@ -175,6 +192,7 @@
 			"TrackerNativeNotificationOptions",
 			"TrackerNativeRuntimeOptions",
 			"composeOutgoingDrafts",
+			"composeTrackerOutbound",
 			"composeTrackerResponder",
 			"configuredTrackerDestinations",
 			"configuredTrackerReminderHost",
@@ -193,6 +211,7 @@
 			"TrackerHostAdapterConfig",
 			"TrackerWorkerClient",
 			"TrackerGuestAuthWriter",
+			"TrackerHostLaunchEffects",
 			"trackerMachineSample",
 			"trackerRunnerSample",
 			"composeTrackerLinks",
@@ -212,6 +231,7 @@
 			"readTrackerDuePreview",
 			"trackerDueItemPreview",
 			"adapterFailover",
+			"adapterProjectCapacity",
 			"trackerAnswerDelivery",
 			"PendingTrackerAnswer",
 			"TrackerAnswerAttempt",
@@ -233,6 +253,7 @@
 			"trackerAutolaunchAdmin",
 			"trackerHubDuePolicy",
 			"trackerBriefNotes",
+			"localCheckWaitProofs",
 			"trackerChiefReviewAlerts",
 			"publishApprovedReviews",
 			"readCodexLogRateLimits",
@@ -251,6 +272,8 @@
 			"acknowledgeCosReceipt",
 			"TrackerAcknowledgementRow",
 			"staleDispatchHeartbeatKind",
+			"urgentAlertKind",
+			"isTimeCriticalAlert",
 			"isChiefReviewAlert",
 			"isOutageAlert",
 			"isCosQuestion",
@@ -266,6 +289,8 @@
 			"cosFoldedLabel",
 			"TrackerCosInboxQueue",
 			"TrackerCosFolds",
+			"missingTrackedGithubItemKind",
+			"trackerCallbackSkipKind",
 			"trackerCosInboxKinds",
 			"trackerCosInboxRetention",
 			"selectCosBatch",
@@ -283,11 +308,13 @@
 			"linkedWorkActive",
 			"trackerGithubCli",
 			"trackerGithubRequest",
+			"trackerGmailHost",
 			"handLaunchSelection",
 			"handLaunchNode",
 			"trackerHandoffHold",
 			"trackerContextLimit",
 			"trackerHardContextLimit",
+			"trackerContextLimits",
 			"handoffTarget",
 			"belowContextLimit",
 			"handoffKey",
@@ -305,13 +332,19 @@
 			"occupiedHostSlots",
 			"occupiedHostRuns",
 			"TrackerOccupiedRun",
+			"TrackerNucPermit",
 			"formatTrackerHostBrief",
+			"trackerHostRules",
 			"trackerLaunchContext",
+			"standardBriefPreamble",
+			"isBuildFlexity",
 			"unsentCosAlerts",
 			"sendWatchdogAlerts",
 			"recordCosReceipts",
 			"cosReceiptReference",
 			"cosMessageVersioned",
+			"adapterDueDisk",
+			"dueDiskHold",
 			"trackerHostEffectsSchema",
 			"trackerHostInventory",
 			"hasManualTrackerPane",
@@ -347,6 +380,8 @@
 			"trackerHostReport",
 			"withLaunchOrigin",
 			"trackerRouteSessionName",
+			"chooseTrackerHost",
+			"approvedRoute",
 			"recordedHostEvent",
 			"trackerHostRunner",
 			"trackerHostVerification",
@@ -362,6 +397,7 @@
 			"TrackerWatchdogAlerts",
 			"TrackerWatchdogAlert",
 			"urgentQueueAlertKind",
+			"reportTrackerCallbackSkip",
 			"recordStartupAlerts",
 			"recordWatchdogAlert",
 			"contextAlert",
@@ -374,6 +410,7 @@
 			"watchdogItem",
 			"localWatchdogRuns",
 			"readWatchdogAlerts",
+			"trackerCallbackSkipAlerts",
 			"finishObservedRuns",
 			"watchdogSnapshot",
 			"paneNudgeKey",
@@ -391,6 +428,10 @@
 			"LocalRun",
 			"spokeGrant",
 			"spokeAutomaticPermit",
+			"spokeNucPermit",
+			"existingWork",
+			"untouchedTask",
+			"attachedWork",
 			"trackerItemModelEvidence",
 			"trackerRetryEvidence",
 			"lostWithoutHandoff",
@@ -408,6 +449,14 @@
 			"trackerLegacyExitReceipt",
 			"legacyTrackerStartupProbe",
 			"trackerLegacySession",
+			"trackerMachineWaitRows",
+			"TrackerMachineWaitRow",
+			"trackerMachineWaitTick",
+			"WaitRuntime",
+			"Sample",
+			"Evidence",
+			"reconcileNativeRollouts",
+			"trackerNucJournalScope",
 			"adoptTrackerHandLaunches",
 			"trackerProviders",
 			"trackerQuotaHold",
@@ -484,6 +533,8 @@
 			"trackerStoredItem",
 			"trackerTranscriptScan",
 			"transcriptFiles",
+			"urgentQueueGrace",
+			"urgentWorkAlerts",
 			"urgentWorkstreamAlerts",
 			"watchHostSessions",
 			"WatchdogSessionHost",
@@ -500,6 +551,9 @@
 			"TrackerCompactionAttempts",
 			"TrackerHandoffAttempt",
 			"TrackerHardStopHost",
+			"watchdogLocalAlerts",
+			"TrackerDispatchAlerts",
+			"TrackerWatchdogLocalAlertOptions",
 			"readTrackerWatchdogPeer",
 			"trackerWatchdogPort",
 			"TrackerWatchdogPort",
@@ -535,6 +589,16 @@
 			},
 			{
 				"name": "composeOutgoingDrafts.options",
+				"type": "TrackerNativeRuntimeOptions",
+				"required": true
+			},
+			{
+				"name": "composeTrackerOutbound.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "composeTrackerOutbound.options",
 				"type": "TrackerNativeRuntimeOptions",
 				"required": true
 			},
@@ -780,6 +844,18 @@
 				"required": true
 			},
 			{
+				"name": "adapterProjectCapacity.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true,
+				"description": "Host launch configuration used to determine supported routes and the managed worktree directory."
+			},
+			{
+				"name": "adapterProjectCapacity.repositories",
+				"type": "ReadonlyMap<string, TrackerHostRepository>",
+				"required": true,
+				"description": "Project routes considered for this host’s advertised capacity."
+			},
+			{
 				"name": "trackerAnswerDelivery.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -967,6 +1043,21 @@
 				"required": true
 			},
 			{
+				"name": "localCheckWaitProofs.waits",
+				"type": "readonly TrackerMachineWaitRow[]",
+				"required": true
+			},
+			{
+				"name": "localCheckWaitProofs.host",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "localCheckWaitProofs.path",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "trackerChiefReviewAlerts.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1089,6 +1180,11 @@
 			{
 				"name": "acknowledgeCosReceipt.alerts",
 				"type": "readonly TrackerWatchdogAlert[]",
+				"required": true
+			},
+			{
+				"name": "isTimeCriticalAlert.alert",
+				"type": "TrackerWatchdogAlert",
 				"required": true
 			},
 			{
@@ -1344,6 +1440,11 @@
 				"required": true
 			},
 			{
+				"name": "trackerGmailHost.config",
+				"type": "NonNullable<TrackerHostAdapterConfig['gmail']>",
+				"required": true
+			},
+			{
 				"name": "handLaunchSelection.item",
 				"type": "TrackerItem",
 				"required": true
@@ -1390,6 +1491,13 @@
 				"required": true
 			},
 			{
+				"name": "trackerContextLimits.limit",
+				"type": "number | null",
+				"required": false,
+				"default": null,
+				"description": "Stored soft context limit in tokens, or absent for the default policy."
+			},
+			{
 				"name": "handoffTarget.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1405,10 +1513,16 @@
 				"required": true
 			},
 			{
-				"name": "belowContextLimit.contextTokens",
-				"type": "number | undefined",
+				"name": "belowContextLimit.scan",
+				"type": "WatchdogScan",
 				"required": true,
-				"description": "Most recent active-context count, when the pane scan has a reading."
+				"description": "Snapshot used to resolve the pane to its current Tracker item."
+			},
+			{
+				"name": "belowContextLimit.pane",
+				"type": "WatchdogPane",
+				"required": true,
+				"description": "Pane being checked, including its most recent active-context reading."
 			},
 			{
 				"name": "handoffKey.pane",
@@ -1476,6 +1590,17 @@
 				"required": false
 			},
 			{
+				"name": "trackerHostAdmission.nucPermit",
+				"type": "TrackerNucPermit",
+				"required": false
+			},
+			{
+				"name": "trackerHostAdmission.concurrency",
+				"type": "HostConcurrencyService",
+				"required": false,
+				"description": "Optional managed allocator that previews or consumes the shared paced start permit."
+			},
+			{
 				"name": "trackerHostAdmission.now",
 				"type": "() => number",
 				"required": false
@@ -1526,20 +1651,15 @@
 				"required": true
 			},
 			{
-				"name": "formatTrackerHostBrief.recovery",
-				"type": "boolean",
+				"name": "formatTrackerHostBrief.options",
+				"type": "{ recovery?: boolean; cpuBudget?: number; launch?: string; rules?: TrackerSessionRule[]; }",
 				"required": false,
-				"default": false
+				"default": {}
 			},
 			{
-				"name": "formatTrackerHostBrief.cpuBudget",
-				"type": "number",
-				"required": false
-			},
-			{
-				"name": "formatTrackerHostBrief.launch",
-				"type": "string",
-				"required": false
+				"name": "trackerHostRules.store",
+				"type": "TrackerPersistenceService",
+				"required": true
 			},
 			{
 				"name": "trackerLaunchContext.store",
@@ -1559,6 +1679,31 @@
 			{
 				"name": "trackerLaunchContext.route",
 				"type": "TrackerHostTarget",
+				"required": true
+			},
+			{
+				"name": "standardBriefPreamble.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "standardBriefPreamble.rules",
+				"type": "TrackerSessionRule[]",
+				"required": true
+			},
+			{
+				"name": "standardBriefPreamble.soft",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "standardBriefPreamble.hard",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "isBuildFlexity.item",
+				"type": "TrackerItem",
 				"required": true
 			},
 			{
@@ -1615,6 +1760,41 @@
 			{
 				"name": "cosMessageVersioned.alert",
 				"type": "TrackerWatchdogAlert",
+				"required": true
+			},
+			{
+				"name": "adapterDueDisk.owner",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "adapterDueDisk.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "adapterDueDisk.adapter",
+				"type": "TrackerHostAdapterConfig",
+				"required": false
+			},
+			{
+				"name": "dueDiskHold.source",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "dueDiskHold.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "dueDiskHold.route",
+				"type": "TrackerHostTarget",
+				"required": true
+			},
+			{
+				"name": "dueDiskHold.dueDisk",
+				"type": "TrackerHostAdapterConfig['dueDisk']",
 				"required": true
 			},
 			{
@@ -1699,7 +1879,7 @@
 			},
 			{
 				"name": "trackerHostLaunch.effects",
-				"type": "{ tmuxExecutable?: string; recoverDroppedSessions?: boolean; automaticEnabled?(): boolean; adapter?: TrackerHostAdapterConfig; workerClient?: TrackerWorkerClient; transcriptRoots?: readonly string[]; now?: () => number; ladderConfig?: TrackerLadderConfig; hostResources?: TrackerHostResources; }",
+				"type": "TrackerHostLaunchEffects",
 				"required": false,
 				"default": {}
 			},
@@ -1849,6 +2029,36 @@
 				"required": true
 			},
 			{
+				"name": "chooseTrackerHost.routeFor",
+				"type": "TrackerHostRoute",
+				"required": true
+			},
+			{
+				"name": "chooseTrackerHost.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "approvedRoute.item",
+				"type": "TrackerHostRouteItem",
+				"required": true
+			},
+			{
+				"name": "approvedRoute.repositories",
+				"type": "ReadonlyMap<string, TrackerHostRepository>",
+				"required": true
+			},
+			{
+				"name": "approvedRoute.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "approvedRoute.opsWorkdir",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "recordedHostEvent.run",
 				"type": "TrackerRunReceipt",
 				"required": true
@@ -1938,6 +2148,12 @@
 				"name": "configuredHostWatchdog.automaticEnabled",
 				"type": "() => boolean",
 				"required": false
+			},
+			{
+				"name": "reportTrackerCallbackSkip.store",
+				"type": "TrackerPersistenceService",
+				"required": true,
+				"description": "Tracker item journal and Chief of Staff inbox storage."
 			},
 			{
 				"name": "recordStartupAlerts.store",
@@ -2085,6 +2301,18 @@
 				"required": true
 			},
 			{
+				"name": "trackerCallbackSkipAlerts.store",
+				"type": "TrackerPersistenceService",
+				"required": true,
+				"description": "Tracker storage for local alerts when the node has no watchdog."
+			},
+			{
+				"name": "trackerCallbackSkipAlerts.now",
+				"type": "number",
+				"required": true,
+				"description": "Current epoch milliseconds used to apply the inbox retention window."
+			},
+			{
 				"name": "finishObservedRuns.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -2226,6 +2454,51 @@
 				"required": true
 			},
 			{
+				"name": "spokeNucPermit.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "spokeNucPermit.links",
+				"type": "TrackerNativeRuntimeOptions['links']",
+				"required": true
+			},
+			{
+				"name": "existingWork.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "existingWork.runs",
+				"type": "TrackerRunReadRepository",
+				"required": true
+			},
+			{
+				"name": "untouchedTask.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "untouchedTask.cutoff",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "attachedWork.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "attachedWork.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "attachedWork.snapshot",
+				"type": "WatchdogScan",
+				"required": true
+			},
+			{
 				"name": "trackerItemModelEvidence.runs",
 				"type": "readonly TrackerEvidenceRun[]",
 				"required": true
@@ -2348,6 +2621,46 @@
 			{
 				"name": "trackerLegacySession.sessions",
 				"type": "readonly TrackerHostSession[]",
+				"required": true
+			},
+			{
+				"name": "trackerMachineWaitRows.db",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "trackerMachineWaitRows.id",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "trackerMachineWaitTick.runtime",
+				"type": "WaitRuntime",
+				"required": true
+			},
+			{
+				"name": "trackerMachineWaitTick.queuePath",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "reconcileNativeRollouts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "reconcileNativeRollouts.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "reconcileNativeRollouts.enabled",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "trackerNucJournalScope.store",
+				"type": "TrackerPersistenceService",
 				"required": true
 			},
 			{
@@ -3135,6 +3448,26 @@
 				"default": 0
 			},
 			{
+				"name": "urgentWorkAlerts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "urgentWorkAlerts.runs",
+				"type": "TrackerRunReadRepository",
+				"required": true
+			},
+			{
+				"name": "urgentWorkAlerts.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "urgentWorkAlerts.queuedAlerts",
+				"type": "ReadonlySet<string>",
+				"required": true
+			},
+			{
 				"name": "urgentWorkstreamAlerts.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -3218,6 +3551,16 @@
 			{
 				"name": "sampleTrackerContexts.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "watchdogLocalAlerts.options",
+				"type": "TrackerWatchdogLocalAlertOptions",
+				"required": true
+			},
+			{
+				"name": "watchdogLocalAlerts.liveSessions",
+				"type": "() => ReadonlySet<string>",
 				"required": true
 			},
 			{
@@ -3610,6 +3953,29 @@
 				"outputs": [
 					{
 						"name": "composeOutgoingDrafts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "composeTrackerOutbound",
+				"inputs": [
+					{
+						"name": "composeTrackerOutbound.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "composeTrackerOutbound.options",
+						"type": "TrackerNativeRuntimeOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "composeTrackerOutbound",
 						"type": "unknown"
 					}
 				],
@@ -4131,6 +4497,32 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "adapterProjectCapacity",
+				"inputs": [
+					{
+						"name": "adapterProjectCapacity.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true,
+						"description": "Host launch configuration used to determine supported routes and the managed worktree directory."
+					},
+					{
+						"name": "adapterProjectCapacity.repositories",
+						"type": "ReadonlyMap<string, TrackerHostRepository>",
+						"required": true,
+						"description": "Project routes considered for this host’s advertised capacity."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adapterProjectCapacity",
+						"type": "unknown",
+						"description": "Map from eligible projects to the minimum free disk amount and percent across the route and worktree directory."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "trackerAnswerDelivery",
 				"inputs": [
 					{
@@ -4474,6 +4866,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "localCheckWaitProofs",
+				"inputs": [
+					{
+						"name": "localCheckWaitProofs.waits",
+						"type": "readonly TrackerMachineWaitRow[]",
+						"required": true
+					},
+					{
+						"name": "localCheckWaitProofs.host",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "localCheckWaitProofs.path",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "localCheckWaitProofs",
+						"type": "z.infer<typeof trackerCheckWaitReports>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerChiefReviewAlerts",
 				"inputs": [
 					{
@@ -4735,6 +5155,24 @@
 				"outputs": [
 					{
 						"name": "acknowledgeCosReceipt",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isTimeCriticalAlert",
+				"inputs": [
+					{
+						"name": "isTimeCriticalAlert.alert",
+						"type": "TrackerWatchdogAlert",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTimeCriticalAlert",
 						"type": "boolean"
 					}
 				],
@@ -5293,6 +5731,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerGmailHost",
+				"inputs": [
+					{
+						"name": "trackerGmailHost.config",
+						"type": "NonNullable<TrackerHostAdapterConfig['gmail']>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerGmailHost",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "handLaunchSelection",
 				"inputs": [
 					{
@@ -5378,6 +5834,27 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerContextLimits",
+				"inputs": [
+					{
+						"name": "trackerContextLimits.limit",
+						"type": "number | null",
+						"required": false,
+						"default": null,
+						"description": "Stored soft context limit in tokens, or absent for the default policy."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerContextLimits",
+						"type": "{ soft: number; hard: number }",
+						"description": "The soft handoff threshold and hard threshold, in active context tokens."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "handoffTarget",
 				"inputs": [
 					{
@@ -5409,20 +5886,27 @@
 				"name": "belowContextLimit",
 				"inputs": [
 					{
-						"name": "belowContextLimit.contextTokens",
-						"type": "number | undefined",
+						"name": "belowContextLimit.scan",
+						"type": "WatchdogScan",
 						"required": true,
-						"description": "Most recent active-context count, when the pane scan has a reading."
+						"description": "Snapshot used to resolve the pane to its current Tracker item."
+					},
+					{
+						"name": "belowContextLimit.pane",
+						"type": "WatchdogPane",
+						"required": true,
+						"description": "Pane being checked, including its most recent active-context reading."
 					}
 				],
 				"outputs": [
 					{
 						"name": "belowContextLimit",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "True when the pane has a reading below its effective soft threshold."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "handoffKey",
@@ -5530,6 +6014,17 @@
 						"name": "trackerHostAdmission.hostResources",
 						"type": "TrackerHostResources",
 						"required": false
+					},
+					{
+						"name": "trackerHostAdmission.nucPermit",
+						"type": "TrackerNucPermit",
+						"required": false
+					},
+					{
+						"name": "trackerHostAdmission.concurrency",
+						"type": "HostConcurrencyService",
+						"required": false,
+						"description": "Optional managed allocator that previews or consumes the shared paced start permit."
 					},
 					{
 						"name": "trackerHostAdmission.now",
@@ -5647,26 +6142,34 @@
 						"required": true
 					},
 					{
-						"name": "formatTrackerHostBrief.recovery",
-						"type": "boolean",
+						"name": "formatTrackerHostBrief.options",
+						"type": "{ recovery?: boolean; cpuBudget?: number; launch?: string; rules?: TrackerSessionRule[]; }",
 						"required": false,
-						"default": false
-					},
-					{
-						"name": "formatTrackerHostBrief.cpuBudget",
-						"type": "number",
-						"required": false
-					},
-					{
-						"name": "formatTrackerHostBrief.launch",
-						"type": "string",
-						"required": false
+						"default": {}
 					}
 				],
 				"outputs": [
 					{
 						"name": "formatTrackerHostBrief",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerHostRules",
+				"inputs": [
+					{
+						"name": "trackerHostRules.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerHostRules",
+						"type": "TrackerSessionRule[]"
 					}
 				],
 				"errors": [],
@@ -5700,6 +6203,57 @@
 					{
 						"name": "trackerLaunchContext",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "standardBriefPreamble",
+				"inputs": [
+					{
+						"name": "standardBriefPreamble.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "standardBriefPreamble.rules",
+						"type": "TrackerSessionRule[]",
+						"required": true
+					},
+					{
+						"name": "standardBriefPreamble.soft",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "standardBriefPreamble.hard",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "standardBriefPreamble",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isBuildFlexity",
+				"inputs": [
+					{
+						"name": "isBuildFlexity.item",
+						"type": "TrackerItem",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isBuildFlexity",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -5828,6 +6382,67 @@
 					{
 						"name": "cosMessageVersioned",
 						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "adapterDueDisk",
+				"inputs": [
+					{
+						"name": "adapterDueDisk.owner",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "adapterDueDisk.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "adapterDueDisk.adapter",
+						"type": "TrackerHostAdapterConfig",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "adapterDueDisk",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "dueDiskHold",
+				"inputs": [
+					{
+						"name": "dueDiskHold.source",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "dueDiskHold.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					},
+					{
+						"name": "dueDiskHold.route",
+						"type": "TrackerHostTarget",
+						"required": true
+					},
+					{
+						"name": "dueDiskHold.dueDisk",
+						"type": "TrackerHostAdapterConfig['dueDisk']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dueDiskHold",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -5971,7 +6586,7 @@
 					},
 					{
 						"name": "trackerHostLaunch.effects",
-						"type": "{ tmuxExecutable?: string; recoverDroppedSessions?: boolean; automaticEnabled?(): boolean; adapter?: TrackerHostAdapterConfig; workerClient?: TrackerWorkerClient; transcriptRoots?: readonly string[]; now?: () => number; ladderConfig?: TrackerLadderConfig; hostResources?: TrackerHostResources; }",
+						"type": "TrackerHostLaunchEffects",
 						"required": false,
 						"default": {}
 					}
@@ -6266,6 +6881,62 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "chooseTrackerHost",
+				"inputs": [
+					{
+						"name": "chooseTrackerHost.routeFor",
+						"type": "TrackerHostRoute",
+						"required": true
+					},
+					{
+						"name": "chooseTrackerHost.node",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "chooseTrackerHost",
+						"type": "TrackerDispatchPolicy['chooseHost']"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "approvedRoute",
+				"inputs": [
+					{
+						"name": "approvedRoute.item",
+						"type": "TrackerHostRouteItem",
+						"required": true
+					},
+					{
+						"name": "approvedRoute.repositories",
+						"type": "ReadonlyMap<string, TrackerHostRepository>",
+						"required": true
+					},
+					{
+						"name": "approvedRoute.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "approvedRoute.opsWorkdir",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "approvedRoute",
+						"type": "TrackerHostTarget | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "recordedHostEvent",
 				"inputs": [
 					{
@@ -6420,6 +7091,26 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "reportTrackerCallbackSkip",
+				"inputs": [
+					{
+						"name": "reportTrackerCallbackSkip.store",
+						"type": "TrackerPersistenceService",
+						"required": true,
+						"description": "Tracker item journal and Chief of Staff inbox storage."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reportTrackerCallbackSkip",
+						"type": "NonNullable<TrackerNotificationOptions['onCallbackSkipped']>",
+						"description": "Reporter that writes an item note and inbox entry, deduplicated by the callback delivery key. Calling the reporter propagates alert-read and journal-write failures."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "recordStartupAlerts",
@@ -6682,6 +7373,38 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerCallbackSkipAlerts",
+				"inputs": [
+					{
+						"name": "trackerCallbackSkipAlerts.store",
+						"type": "TrackerPersistenceService",
+						"required": true,
+						"description": "Tracker storage for local alerts when the node has no watchdog."
+					},
+					{
+						"name": "trackerCallbackSkipAlerts.now",
+						"type": "number",
+						"required": true,
+						"description": "Current epoch milliseconds used to apply the inbox retention window."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerCallbackSkipAlerts",
+						"type": "TrackerWatchdogAlert[]",
+						"description": "Local callback-skip alerts still within the Chief of Staff inbox retention window."
+					}
+				],
+				"errors": [
+					{
+						"name": "Stored alert read or validation failure",
+						"type": "thrown",
+						"description": "Propagates storage read failures and failures parsing or validating the stored watchdog alerts."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "finishObservedRuns",
@@ -6974,6 +7697,103 @@
 				"outputs": [
 					{
 						"name": "spokeAutomaticPermit",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "spokeNucPermit",
+				"inputs": [
+					{
+						"name": "spokeNucPermit.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "spokeNucPermit.links",
+						"type": "TrackerNativeRuntimeOptions['links']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "spokeNucPermit",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "existingWork",
+				"inputs": [
+					{
+						"name": "existingWork.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "existingWork.runs",
+						"type": "TrackerRunReadRepository",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "existingWork",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "untouchedTask",
+				"inputs": [
+					{
+						"name": "untouchedTask.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "untouchedTask.cutoff",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "untouchedTask",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "attachedWork",
+				"inputs": [
+					{
+						"name": "attachedWork.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "attachedWork.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "attachedWork.snapshot",
+						"type": "WatchdogScan",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "attachedWork",
 						"type": "unknown"
 					}
 				],
@@ -7286,6 +8106,98 @@
 				"outputs": [
 					{
 						"name": "trackerLegacySession",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMachineWaitRows",
+				"inputs": [
+					{
+						"name": "trackerMachineWaitRows.db",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "trackerMachineWaitRows.id",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMachineWaitRows",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMachineWaitTick",
+				"inputs": [
+					{
+						"name": "trackerMachineWaitTick.runtime",
+						"type": "WaitRuntime",
+						"required": true
+					},
+					{
+						"name": "trackerMachineWaitTick.queuePath",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMachineWaitTick",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "reconcileNativeRollouts",
+				"inputs": [
+					{
+						"name": "reconcileNativeRollouts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "reconcileNativeRollouts.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "reconcileNativeRollouts.enabled",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reconcileNativeRollouts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerNucJournalScope",
+				"inputs": [
+					{
+						"name": "trackerNucJournalScope.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNucJournalScope",
 						"type": "unknown"
 					}
 				],
@@ -8766,6 +9678,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "urgentWorkAlerts",
+				"inputs": [
+					{
+						"name": "urgentWorkAlerts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "urgentWorkAlerts.runs",
+						"type": "TrackerRunReadRepository",
+						"required": true
+					},
+					{
+						"name": "urgentWorkAlerts.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "urgentWorkAlerts.queuedAlerts",
+						"type": "ReadonlySet<string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "urgentWorkAlerts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "urgentWorkstreamAlerts",
 				"inputs": [
 					{
@@ -8930,6 +9875,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "watchdogLocalAlerts",
+				"inputs": [
+					{
+						"name": "watchdogLocalAlerts.options",
+						"type": "TrackerWatchdogLocalAlertOptions",
+						"required": true
+					},
+					{
+						"name": "watchdogLocalAlerts.liveSessions",
+						"type": "() => ReadonlySet<string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchdogLocalAlerts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "readTrackerWatchdogPeer",
 				"inputs": [
 					{
@@ -9063,7 +10031,17 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.open-sqlite",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.projects-sessions-tracker-adapter-lease",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-gmail",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -9238,12 +10216,27 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.projects-sessions-tracker-session-rule",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.agents-providers-tracker-dispatcher",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
+			"unit": "service.execution-runtimes-host-concurrency",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.networking-security-tracker-sync-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-cos-exit-receipt-service-configured-cos-exit-receipts",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -9288,6 +10281,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-machine-service-tracker-launch-placement",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-compose-agent-channels",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-compose-tracker-fleet",
 			"via": "import",
 			"origin": "derived"
@@ -9308,6 +10311,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-compose-tracker-worktree-reclaim",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-local-tracker-quota-usage",
 			"via": "import",
 			"origin": "derived"
@@ -9319,6 +10327,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-automation-browser-rule",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-design-brief",
 			"via": "import",
 			"origin": "derived"
 		},

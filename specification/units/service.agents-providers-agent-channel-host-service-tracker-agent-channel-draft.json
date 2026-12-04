@@ -1,0 +1,135 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-agent-channel-host-service-tracker-agent-channel-draft",
+	"uid": "u_mj4szsm5nn",
+	"kind": "service",
+	"title": "trackerAgentChannelDraft",
+	"responsibility": "Owns the trackerAgentChannelDraft service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/agents-providers/agent-channel-host-service/trackerAgentChannelDraft.ts"
+		],
+		"symbols": ["trackerAgentChannelDraft", "sendTrackerAgentChannelDraft"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "trackerAgentChannelDraft.service",
+				"type": "Pick<TrackerOutgoingDraftService, 'create'>",
+				"required": true
+			},
+			{
+				"name": "trackerAgentChannelDraft.itemForAgent",
+				"type": "(agentId: string) => Promise<string>",
+				"required": true
+			},
+			{
+				"name": "sendTrackerAgentChannelDraft.ports",
+				"type": "Pick<AgentChannelHostPorts, 'adapter'> & Pick<AgentChannelHostOptions, 'findBinding'>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerAgentChannelDraft",
+				"type": "AgentChannelDraftPublisher"
+			},
+			{
+				"name": "sendTrackerAgentChannelDraft",
+				"type": "TrackerOutgoingSender"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "trackerAgentChannelDraft",
+				"inputs": [
+					{
+						"name": "trackerAgentChannelDraft.service",
+						"type": "Pick<TrackerOutgoingDraftService, 'create'>",
+						"required": true
+					},
+					{
+						"name": "trackerAgentChannelDraft.itemForAgent",
+						"type": "(agentId: string) => Promise<string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAgentChannelDraft",
+						"type": "AgentChannelDraftPublisher"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "sendTrackerAgentChannelDraft",
+				"inputs": [
+					{
+						"name": "sendTrackerAgentChannelDraft.ports",
+						"type": "Pick<AgentChannelHostPorts, 'adapter'> & Pick<AgentChannelHostOptions, 'findBinding'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sendTrackerAgentChannelDraft",
+						"type": "TrackerOutgoingSender"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "repository.projects-sessions-tracker-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel-host",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-agent-channel-host-service-agent-channel-reply",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/agent-channel-host-service/trackerAgentChannelDraft.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/agent-channel-host-service/trackerAgentChannelDraft.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

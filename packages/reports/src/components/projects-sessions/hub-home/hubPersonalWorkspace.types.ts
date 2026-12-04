@@ -126,8 +126,12 @@ export interface PersonalWorkspaceProps {
 	send: SendHomeChat;
 	receipt: (id: string) => Promise<HomeChatReceipt>;
 	initialPage?: HubPageId;
+	header?: Snippet;
+	status?: Snippet;
 	accountPanel?: Snippet;
 	onOpenVault?: () => void;
 	vaultPending?: number;
 	vaultError?: string;
+	/** Replaces one page's body, such as with a harness-built page; the shell stays. */
+	pageOverrides?: Partial<Record<HubPageId, Snippet<[{ scope: HubScope }]>>>;
 }

@@ -25,7 +25,9 @@ const visit = (page: Page, address: string) =>
 async function opened(page: Page, address: string) {
 	await evidenceFixture(page);
 	await page.goto(at(`pages/${ids.page}`));
-	await expect(page.getByRole('heading', { level: 1, name: 'Orders page' })).toBeVisible();
+	// The first address of a run waits for the dev server to build the workspace.
+	const title = page.getByRole('heading', { level: 1, name: 'Orders page' });
+	await expect(title).toBeVisible({ timeout: 20_000 });
 	await related(page);
 	await visit(page, address);
 	await expect(page.getByRole('heading', { level: 1, name: 'filterOrders' })).toBeVisible();

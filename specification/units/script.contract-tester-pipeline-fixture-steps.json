@@ -1,0 +1,288 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-pipeline-fixture-steps",
+	"uid": "u_xs3glt2ttj",
+	"kind": "script",
+	"title": "pipelineFixtureSteps",
+	"responsibility": "Owns the pipelineFixtureSteps build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/pipelineFixtureSteps.ts"],
+		"symbols": ["FixtureGap", "FixtureGap.constructor", "record", "str", "mapAction", "mapCheck"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "FixtureGap.constructor.field",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "FixtureGap.constructor.detail",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "record.value",
+				"type": "UntrustedValue",
+				"required": true
+			},
+			{
+				"name": "record.field",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "record.keys",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "str.value",
+				"type": "UntrustedValue",
+				"required": true
+			},
+			{
+				"name": "str.field",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "str.nullable",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "mapAction.raw",
+				"type": "UntrustedValue",
+				"required": true
+			},
+			{
+				"name": "mapAction.field",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "mapCheck.raw",
+				"type": "UntrustedValue",
+				"required": true
+			},
+			{
+				"name": "mapCheck.field",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "record",
+				"type": "Rec"
+			},
+			{
+				"name": "str",
+				"type": "string | null"
+			},
+			{
+				"name": "mapAction",
+				"type": "BrowserAction"
+			},
+			{
+				"name": "mapCheck",
+				"type": "BrowserCheck"
+			}
+		],
+		"errors": [
+			{
+				"name": "FixtureGap",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "record",
+				"inputs": [
+					{
+						"name": "record.value",
+						"type": "UntrustedValue",
+						"required": true
+					},
+					{
+						"name": "record.field",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "record.keys",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "record",
+						"type": "Rec"
+					}
+				],
+				"errors": [
+					{
+						"name": "FixtureGap",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "str",
+				"inputs": [
+					{
+						"name": "str.value",
+						"type": "UntrustedValue",
+						"required": true
+					},
+					{
+						"name": "str.field",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "str.nullable",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "str",
+						"type": "string | null"
+					}
+				],
+				"errors": [
+					{
+						"name": "FixtureGap",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			},
+			{
+				"name": "mapAction",
+				"inputs": [
+					{
+						"name": "mapAction.raw",
+						"type": "UntrustedValue",
+						"required": true
+					},
+					{
+						"name": "mapAction.field",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mapAction",
+						"type": "BrowserAction"
+					}
+				],
+				"errors": [
+					{
+						"name": "FixtureGap",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mapCheck",
+				"inputs": [
+					{
+						"name": "mapCheck.raw",
+						"type": "UntrustedValue",
+						"required": true
+					},
+					{
+						"name": "mapCheck.field",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mapCheck",
+						"type": "BrowserCheck"
+					}
+				],
+				"errors": [
+					{
+						"name": "FixtureGap",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "FixtureGap.constructor",
+				"inputs": [
+					{
+						"name": "FixtureGap.constructor.field",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "FixtureGap.constructor.detail",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FixtureGap.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-pipeline-fixture",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-untrusted-value-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/pipelineFixtureSteps.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/pipelineFixtureSteps.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

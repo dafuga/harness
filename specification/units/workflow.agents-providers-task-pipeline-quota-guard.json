@@ -1,0 +1,169 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-quota-guard",
+	"uid": "u_ieykaunb5j",
+	"kind": "workflow",
+	"title": "quotaGuard",
+	"responsibility": "Owns the quotaGuard command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/quotaGuard.ts"],
+		"symbols": [
+			"DEFAULT_QUOTA_STOP_PERCENT",
+			"evaluateQuotaGate",
+			"readLiveQuota",
+			"parseTrackerQuotaStatus"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "evaluateQuotaGate.reading",
+				"type": "PipelineQuotaReading",
+				"required": true
+			},
+			{
+				"name": "evaluateQuotaGate.stopPercent",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "readLiveQuota.provider",
+				"type": "PipelineRung['provider']",
+				"required": true
+			},
+			{
+				"name": "readLiveQuota.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseTrackerQuotaStatus.provider",
+				"type": "PipelineRung['provider']",
+				"required": true
+			},
+			{
+				"name": "parseTrackerQuotaStatus.stdout",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "DEFAULT_QUOTA_STOP_PERCENT",
+				"type": "unknown"
+			},
+			{
+				"name": "evaluateQuotaGate",
+				"type": "QuotaGateDecision"
+			},
+			{
+				"name": "readLiveQuota",
+				"type": "Promise<PipelineQuotaReading>"
+			},
+			{
+				"name": "parseTrackerQuotaStatus",
+				"type": "PipelineQuotaReading"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "evaluateQuotaGate",
+				"inputs": [
+					{
+						"name": "evaluateQuotaGate.reading",
+						"type": "PipelineQuotaReading",
+						"required": true
+					},
+					{
+						"name": "evaluateQuotaGate.stopPercent",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "evaluateQuotaGate",
+						"type": "QuotaGateDecision"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "readLiveQuota",
+				"inputs": [
+					{
+						"name": "readLiveQuota.provider",
+						"type": "PipelineRung['provider']",
+						"required": true
+					},
+					{
+						"name": "readLiveQuota.cwd",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readLiveQuota",
+						"type": "Promise<PipelineQuotaReading>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseTrackerQuotaStatus",
+				"inputs": [
+					{
+						"name": "parseTrackerQuotaStatus.provider",
+						"type": "PipelineRung['provider']",
+						"required": true
+					},
+					{
+						"name": "parseTrackerQuotaStatus.stdout",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseTrackerQuotaStatus",
+						"type": "PipelineQuotaReading"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/quotaGuard.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/quotaGuard.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,43 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-dictation",
+	"uid": "u_sf4uqixh65",
+	"kind": "adapter",
+	"title": "AppleDictation",
+	"responsibility": "Owns the AppleDictation integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/ios/App/App/Dictation/AppleDictation.swift",
+			"packages/desktop/ios/App/App/Dictation/HarnessDictationPlugin.swift"
+		],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/Dictation/AppleDictation.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/Dictation/AppleDictation.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

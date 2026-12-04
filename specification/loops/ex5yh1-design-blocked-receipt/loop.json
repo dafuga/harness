@@ -1,0 +1,65 @@
+{
+	"name": "ex5yh1-design-blocked-receipt",
+	"goal": "harness design page --json prints a blocked receipt (reason, attempts, cost, run folder) and exits 1 when a run ends without a drawing, instead of an empty standard output.",
+	"createdAt": "2026-12-03T16:38:49.584Z",
+	"updatedAt": "2026-12-03T16:55:03.764Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T16:39:50.143Z",
+			"evidence": "j8xn9q 15:16, 15:58 and 15:59 UTC: 'harness design page <Name> ... --json' that ended 'no model passed' exited 1 with an empty standard output (out/HubPlansPage.json is 0 bytes), so the reader's JSON parse failed and the attempts and run folder were lost. Expected: a JSON receipt with status blocked, the reason, attempts, cost and run folder, and exit 1. Reproduced by test/design-references.test.ts 'prints a blocked receipt as JSON'."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T16:40:26.118Z",
+			"evidence": "test/design-references.test.ts parsed --json output only of runs that drew; its only failing runs (refusals) ran without --json, and no run failed after a model call was asked for. Added a run whose first call never starts with --json (blockedReceipt in test/support/design-call-cases.ts, the shared held-queue fixture)."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T16:43:48.848Z",
+			"evidence": "050935fdc (test only): 'harness resources run --priority agent-test --cpus 2 --memory-mib 4096 -- bunx vitest run test/design-references.test.ts' fails 1 of 10 with: SyntaxError: Unexpected end of JSON input (loop record red: failed at 050935fdc)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T16:54:01.540Z",
+			"evidence": "fab5d9dc9: designFromReferences catches the refusal that ends a run, writes a blocked receipt (status, page, reason, attempts, cost, minutes, run folder) to run.json and returns it when --json was asked for; BuildCommand prints it and exits 1. Without --json the error is thrown as before."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T16:55:03.764Z",
+			"evidence": "fab5d9dc9: same unchanged command passes 10 of 10 (loop record green: passed at fab5d9dc9)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -33,10 +33,13 @@
 		send,
 		receipt,
 		initialPage = 'home',
+		header,
+		status,
 		accountPanel,
 		onOpenVault,
 		vaultPending = 0,
-		vaultError = ''
+		vaultError = '',
+		pageOverrides
 	}: PersonalWorkspaceProps = $props();
 
 	const { state, changeScope, navigate, openAgentDetail } = hubPersonalWorkspaceNavigation(
@@ -83,6 +86,8 @@
 	onScopeChange={changeScope}
 	{onOpenVault}
 	{vaultError}
+	{header}
+	{status}
 >
 	{#snippet computers()}
 		{#if scopedReplies.length}
@@ -123,7 +128,9 @@
 			/>{/if}
 	{/snippet}
 
-	{#if activePage === 'tasks'}
+	{#if pageOverrides?.[activePage]}
+		{@render pageOverrides[activePage]?.({ scope })}
+	{:else if activePage === 'tasks'}
 		<HubPersonalBoardView
 			{view}
 			{scope}

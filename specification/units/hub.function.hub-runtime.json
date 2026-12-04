@@ -4,7 +4,7 @@
 	"uid": "u_awgc7bxsts",
 	"kind": "function",
 	"title": "Assemble the hosted API",
-	"responsibility": "Create authentication and optional relay services and a connector for GitHub-backed collaboration.",
+	"responsibility": "Create authentication and optional relay services and private D1 collaboration and read-only GitHub source projection.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -21,7 +21,7 @@
 				"name": "hubRuntime.env",
 				"type": "HubEnv",
 				"required": true,
-				"description": "Hub environment whose fields are all optional: DB, when present, backs the D1 auth store (otherwise the store is null), and CACHE is passed to hubCache. The HARNESS_COLLABORATION_* settings are read only when connect() runs, and a missing or empty owner or repo, or a repository or installation id that is missing, empty, zero or non-numeric, makes connect() throw collaboration-disabled.",
+				"description": "Hub environment whose fields are all optional: DB backs authentication and is required for private collaboration storage, and CACHE is passed to hubCache. The HARNESS_COLLABORATION_* settings are read only when connect() runs, and a missing DB, missing or empty owner or repo, or a repository or installation id that is not a positive safe integer, makes connect() throw collaboration-disabled.",
 				"examples": [
 					{
 						"HARNESS_COLLABORATION_OWNER": "acme-labs",
@@ -39,14 +39,14 @@
 			{
 				"name": "hubRuntime",
 				"type": "HubApiRuntime",
-				"description": "Runtime with auth (the actor and handle members of HubAuth), remote (null or absent when the relay binding or its origin is not configured), connect(), and an optional agent that hubRuntime never sets. Each connect() call creates new collaboration and projection services for the configured repository, with the fixed ref refs/heads/harness-collaboration and path collaboration.json, authenticated by auth-provided tokens, and throws collaboration-disabled when a repository setting is missing or invalid."
+				"description": "Runtime with auth (the actor and handle members of HubAuth), remote (null or absent when the relay binding or its origin is not configured), connect(), and an optional agent that hubRuntime never sets. Each connect() call creates new collaboration and projection services for the configured repository, with private, revisioned D1 collaboration records and a read-only source adapter bound to the configured repository and installation. Missing DB or invalid repository settings cause collaboration-disabled."
 			}
 		],
 		"errors": [
 			{
 				"name": "collaboration-disabled",
 				"type": "thrown",
-				"description": "Error thrown by connect() through hubFail, whose code property is 'collaboration-disabled' and message is 'Harness artifact unavailable'. It is thrown before any collaboration or projection service is created, when HARNESS_COLLABORATION_REPOSITORY_ID or HARNESS_COLLABORATION_INSTALLATION_ID is missing, empty, zero or non-numeric, or when HARNESS_COLLABORATION_OWNER or HARNESS_COLLABORATION_REPO is missing or empty."
+				"description": "Error thrown by connect() through hubFail, whose code property is 'collaboration-disabled' and message is 'Harness artifact unavailable'. It is thrown before any collaboration or projection service is created, when DB is absent, repository or installation IDs are not positive safe integers, or owner or repository name is missing or empty."
 			}
 		],
 		"errorStatus": "declared",
@@ -58,7 +58,7 @@
 						"name": "hubRuntime.env",
 						"type": "HubEnv",
 						"required": true,
-						"description": "Hub environment whose fields are all optional: DB, when present, backs the D1 auth store (otherwise the store is null), and CACHE is passed to hubCache. The HARNESS_COLLABORATION_* settings are read only when connect() runs, and a missing or empty owner or repo, or a repository or installation id that is missing, empty, zero or non-numeric, makes connect() throw collaboration-disabled.",
+						"description": "Hub environment whose fields are all optional: DB backs authentication and is required for private collaboration storage, and CACHE is passed to hubCache. The HARNESS_COLLABORATION_* settings are read only when connect() runs, and a missing DB, missing or empty owner or repo, or a repository or installation id that is not a positive safe integer, makes connect() throw collaboration-disabled.",
 						"examples": [
 							{
 								"HARNESS_COLLABORATION_OWNER": "acme-labs",
@@ -76,7 +76,7 @@
 					{
 						"name": "hubRuntime",
 						"type": "HubApiRuntime",
-						"description": "Runtime with auth (the actor and handle members of HubAuth), remote (null or absent when the relay binding or its origin is not configured), connect(), and an optional agent that hubRuntime never sets. Each connect() call creates new collaboration and projection services for the configured repository, with the fixed ref refs/heads/harness-collaboration and path collaboration.json, authenticated by auth-provided tokens, and throws collaboration-disabled when a repository setting is missing or invalid."
+						"description": "Runtime with auth (the actor and handle members of HubAuth), remote (null or absent when the relay binding or its origin is not configured), connect(), and an optional agent that hubRuntime never sets. Each connect() call creates new collaboration and projection services for the configured repository, with private, revisioned D1 collaboration records and a read-only source adapter bound to the configured repository and installation. Missing DB or invalid repository settings cause collaboration-disabled."
 					}
 				],
 				"errors": [],
@@ -86,6 +86,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "hub.adapter.planning-collaboration-d1-collaboration-records",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "hub.config.hub-env",
 			"via": "import",

@@ -119,10 +119,17 @@
 		"hub.component.native-approval",
 		"hub.component.planning-collaboration-designs-header",
 		"hub.component.planning-collaboration-hosted-designs",
+		"hub.component.planning-collaboration-hub-reminders-attention-chips",
+		"hub.component.planning-collaboration-hub-reminders-helper-text",
+		"hub.component.planning-collaboration-hub-reminders-page-title",
+		"hub.component.planning-collaboration-hub-reminders-personal-reminders",
+		"hub.component.planning-collaboration-hub-reminders-summary-and-new-reminder-action",
+		"hub.component.planning-collaboration-hub-reminders-work-reminders",
 		"hub.component.project-create",
 		"hub.component.project-list",
 		"hub.component.projects-sessions-delivered-features",
 		"hub.component.projects-sessions-hub-agent-dock",
+		"hub.component.projects-sessions-hub-built-reminders",
 		"hub.component.projects-sessions-hub-home",
 		"hub.component.projects-sessions-hub-home-add-session",
 		"hub.component.projects-sessions-hub-home-agents",
@@ -161,6 +168,15 @@
 		"hub.component.public-site-home-hero",
 		"hub.component.public-site-home-page",
 		"hub.component.public-site-home-steps",
+		"hub.component.shared-primitives-attention-chip",
+		"hub.component.shared-primitives-card-frame",
+		"hub.component.shared-primitives-icon-action",
+		"hub.component.shared-primitives-new-reminder-button",
+		"hub.component.shared-primitives-reminder-group-card",
+		"hub.component.shared-primitives-reminder-list",
+		"hub.component.shared-primitives-reminder-meta-tag",
+		"hub.component.shared-primitives-reminder-row",
+		"hub.component.shared-primitives-section-heading",
 		"hub.page.accounts-access-devices",
 		"hub.page.invite-project-id-invitation-id",
 		"hub.page.native-handoff-id",
@@ -287,6 +303,7 @@
 		"reports.component.projects-sessions-hub-home-hub-dock-chat",
 		"reports.component.projects-sessions-hub-home-hub-dock-list",
 		"reports.component.projects-sessions-hub-home-hub-dock-pick",
+		"reports.component.projects-sessions-hub-home-hub-home-agent-channels",
 		"reports.component.projects-sessions-hub-home-hub-home-agents-section",
 		"reports.component.projects-sessions-hub-home-hub-home-board",
 		"reports.component.projects-sessions-hub-home-hub-home-board-card",
@@ -422,6 +439,7 @@
 		"reports.component.shared-primitives-compare-panes",
 		"reports.component.shared-primitives-data-table",
 		"reports.component.shared-primitives-detail-list",
+		"reports.component.shared-primitives-dictation-field",
 		"reports.component.shared-primitives-linkified-text",
 		"reports.component.shared-primitives-loading-state",
 		"reports.component.source-code-action",
@@ -2271,6 +2289,44 @@
 			"units": ["hub.component.planning-collaboration-hosted-designs"]
 		},
 		{
+			"id": "hub-component-planning-collaboration-hub-reminders-attention-chips",
+			"title": "HubRemindersAttentionChips",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-reminders-attention-chips"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-reminders-helper-text",
+			"title": "HubRemindersHelperText",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-reminders-helper-text"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-reminders-page-title",
+			"title": "HubRemindersPageTitle",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-reminders-page-title"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-reminders-personal-reminders",
+			"title": "HubRemindersPersonalReminders",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-reminders-personal-reminders"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-reminders-summary-and-new-reminder-action",
+			"title": "HubRemindersSummaryAndNewReminderAction",
+			"coverage": "required",
+			"units": [
+				"hub.component.planning-collaboration-hub-reminders-summary-and-new-reminder-action"
+			]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-reminders-work-reminders",
+			"title": "HubRemindersWorkReminders",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-reminders-work-reminders"]
+		},
+		{
 			"id": "hub-component-project-create",
 			"title": "Project create",
 			"coverage": "required",
@@ -2293,6 +2349,12 @@
 			"title": "HubAgentDock",
 			"coverage": "required",
 			"units": ["hub.component.projects-sessions-hub-agent-dock"]
+		},
+		{
+			"id": "hub-component-projects-sessions-hub-built-reminders",
+			"title": "HubBuiltReminders",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-hub-built-reminders"]
 		},
 		{
 			"id": "hub-component-projects-sessions-hub-home",
@@ -2521,6 +2583,60 @@
 			"title": "HomeSteps",
 			"coverage": "required",
 			"units": ["hub.component.public-site-home-steps"]
+		},
+		{
+			"id": "hub-component-shared-primitives-attention-chip",
+			"title": "AttentionChip",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-attention-chip"]
+		},
+		{
+			"id": "hub-component-shared-primitives-card-frame",
+			"title": "CardFrame",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-card-frame"]
+		},
+		{
+			"id": "hub-component-shared-primitives-icon-action",
+			"title": "IconAction",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-icon-action"]
+		},
+		{
+			"id": "hub-component-shared-primitives-new-reminder-button",
+			"title": "NewReminderButton",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-new-reminder-button"]
+		},
+		{
+			"id": "hub-component-shared-primitives-reminder-group-card",
+			"title": "ReminderGroupCard",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-reminder-group-card"]
+		},
+		{
+			"id": "hub-component-shared-primitives-reminder-list",
+			"title": "ReminderList",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-reminder-list"]
+		},
+		{
+			"id": "hub-component-shared-primitives-reminder-meta-tag",
+			"title": "ReminderMetaTag",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-reminder-meta-tag"]
+		},
+		{
+			"id": "hub-component-shared-primitives-reminder-row",
+			"title": "ReminderRow",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-reminder-row"]
+		},
+		{
+			"id": "hub-component-shared-primitives-section-heading",
+			"title": "SectionHeading",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-section-heading"]
 		},
 		{
 			"id": "hub-page-accounts-access-devices",
@@ -6933,6 +7049,12 @@
 			"units": ["reports.component.projects-sessions-hub-home-hub-dock-pick"]
 		},
 		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-agent-channels",
+			"title": "HubHomeAgentChannels",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-agent-channels"]
+		},
+		{
 			"id": "reports-component-projects-sessions-hub-home-hub-home-agents-section",
 			"title": "HubHomeAgentsSection",
 			"coverage": "required",
@@ -8547,6 +8669,36 @@
 			"units": ["reports.component.shared-primitives-detail-list"]
 		},
 		{
+			"id": "reports-component-shared-primitives-dictation-field",
+			"title": "shared-primitives-dictation-field",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-dictation-field"]
+		},
+		{
+			"id": "reports-component-shared-primitives-dictation-field-starting",
+			"title": "shared-primitives-dictation-field · starting",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-dictation-field"]
+		},
+		{
+			"id": "reports-component-shared-primitives-dictation-field-listening",
+			"title": "shared-primitives-dictation-field · listening",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-dictation-field"]
+		},
+		{
+			"id": "reports-component-shared-primitives-dictation-field-permission-denied",
+			"title": "shared-primitives-dictation-field · permission-denied",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-dictation-field"]
+		},
+		{
+			"id": "reports-component-shared-primitives-dictation-field-disabled",
+			"title": "shared-primitives-dictation-field · disabled",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-dictation-field"]
+		},
+		{
 			"id": "reports-component-shared-primitives-linkified-text",
 			"title": "Tracker text with a web link",
 			"coverage": "required",
@@ -9513,10 +9665,17 @@
 				"hub-component-native-approval",
 				"hub-component-planning-collaboration-designs-header",
 				"hub-component-planning-collaboration-hosted-designs",
+				"hub-component-planning-collaboration-hub-reminders-attention-chips",
+				"hub-component-planning-collaboration-hub-reminders-helper-text",
+				"hub-component-planning-collaboration-hub-reminders-page-title",
+				"hub-component-planning-collaboration-hub-reminders-personal-reminders",
+				"hub-component-planning-collaboration-hub-reminders-summary-and-new-reminder-action",
+				"hub-component-planning-collaboration-hub-reminders-work-reminders",
 				"hub-component-project-create",
 				"hub-component-project-list",
 				"hub-component-projects-sessions-delivered-features",
 				"hub-component-projects-sessions-hub-agent-dock",
+				"hub-component-projects-sessions-hub-built-reminders",
 				"hub-component-projects-sessions-hub-home",
 				"hub-component-projects-sessions-hub-home-add-session",
 				"hub-component-projects-sessions-hub-home-agents",
@@ -9555,6 +9714,15 @@
 				"hub-component-public-site-home-hero",
 				"hub-component-public-site-home-page",
 				"hub-component-public-site-home-steps",
+				"hub-component-shared-primitives-attention-chip",
+				"hub-component-shared-primitives-card-frame",
+				"hub-component-shared-primitives-icon-action",
+				"hub-component-shared-primitives-new-reminder-button",
+				"hub-component-shared-primitives-reminder-group-card",
+				"hub-component-shared-primitives-reminder-list",
+				"hub-component-shared-primitives-reminder-meta-tag",
+				"hub-component-shared-primitives-reminder-row",
+				"hub-component-shared-primitives-section-heading",
 				"hub-page-accounts-access-devices",
 				"hub-page-invite-project-id-invitation-id",
 				"hub-page-native-handoff-id",
@@ -10290,6 +10458,7 @@
 				"reports-component-projects-sessions-hub-home-hub-dock-chat",
 				"reports-component-projects-sessions-hub-home-hub-dock-list",
 				"reports-component-projects-sessions-hub-home-hub-dock-pick",
+				"reports-component-projects-sessions-hub-home-hub-home-agent-channels",
 				"reports-component-projects-sessions-hub-home-hub-home-agents-section",
 				"reports-component-projects-sessions-hub-home-hub-home-board",
 				"reports-component-projects-sessions-hub-home-hub-home-board-card",
@@ -10559,6 +10728,11 @@
 				"reports-component-shared-primitives-detail-list-duplicate-labels",
 				"reports-component-shared-primitives-detail-list-flat",
 				"reports-component-shared-primitives-detail-list-attributes",
+				"reports-component-shared-primitives-dictation-field",
+				"reports-component-shared-primitives-dictation-field-starting",
+				"reports-component-shared-primitives-dictation-field-listening",
+				"reports-component-shared-primitives-dictation-field-permission-denied",
+				"reports-component-shared-primitives-dictation-field-disabled",
 				"reports-component-shared-primitives-linkified-text",
 				"reports-component-shared-primitives-loading-state",
 				"reports-component-shared-primitives-loading-state-default-label",

@@ -1,0 +1,148 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-row-ownership",
+	"uid": "u_q6uhwdh7r6",
+	"kind": "script",
+	"title": "browserRowOwnership",
+	"responsibility": "Owns the browserRowOwnership build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRowOwnership.ts"],
+		"symbols": ["OwnedSourcesLookup", "loadOwnedSources", "checkComponentFile"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "loadOwnedSources.repoRoot",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "loadOwnedSources.unitId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkComponentFile.repoRoot",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkComponentFile.unitId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkComponentFile.spec",
+				"type": "{ pkgDir: string; componentFile: string }",
+				"required": true
+			},
+			{
+				"name": "checkComponentFile.owned",
+				"type": "string[] | undefined",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "loadOwnedSources",
+				"type": "string[] | undefined"
+			},
+			{
+				"name": "checkComponentFile",
+				"type": "{ component: string } | ComponentFault"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "loadOwnedSources",
+				"inputs": [
+					{
+						"name": "loadOwnedSources.repoRoot",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "loadOwnedSources.unitId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadOwnedSources",
+						"type": "string[] | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkComponentFile",
+				"inputs": [
+					{
+						"name": "checkComponentFile.repoRoot",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "checkComponentFile.unitId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "checkComponentFile.spec",
+						"type": "{ pkgDir: string; componentFile: string }",
+						"required": true
+					},
+					{
+						"name": "checkComponentFile.owned",
+						"type": "string[] | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkComponentFile",
+						"type": "{ component: string } | ComponentFault"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-lane-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRowOwnership.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRowOwnership.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,78 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-push-push-payload",
+	"uid": "u_xmygue6dsh",
+	"kind": "function",
+	"title": "pushPayload",
+	"responsibility": "Defines the zod schemas that validate web push request bodies: a browser subscription, a subscription removal, quiet-hours settings and the sender's delivery report.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/push/pushPayload.ts"],
+		"symbols": ["subscriptionInput", "removalInput", "quietInput", "reportInput"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "subscriptionInput",
+				"type": "z.ZodObject",
+				"description": "Schema for PushSubscription.toJSON(): a web push endpoint plus base64url keys p256dh (87 characters) and auth (22 characters)."
+			},
+			{
+				"name": "removalInput",
+				"type": "z.ZodObject",
+				"description": "Strict schema for removing a subscription: just its web push endpoint."
+			},
+			{
+				"name": "quietInput",
+				"type": "z.ZodObject",
+				"description": "Strict schema for quiet hours: enabled flag and HH:MM start and end clock times."
+			},
+			{
+				"name": "reportInput",
+				"type": "z.ZodObject",
+				"description": "Strict schema for the sender's report: delivered and gone endpoint lists, each at most the maximum subscription count."
+			}
+		],
+		"errors": [
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "Thrown by a schema's parse when the body does not match it; this module itself throws nothing."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-is-web-push-endpoint",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-web-push-contract",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/push/pushPayload.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/push/pushPayload.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -42,8 +42,10 @@ export function grantDuePermission(
 	options: TrackerHubOptions,
 	body: string,
 	peer: string,
-	automatic = false
+	automatic: boolean
 ): Response {
+	if (peer === 'dcnuc3' && !nucPermission(options, parseBody(body), peer))
+		return trackerHubResponse(200, { allowed: false });
 	if (automatic) return trackerHubResponse(200, { allowed: options.permitAutomatic?.() === true });
 	const { id, token } = parseBody(body);
 	const allowed =
@@ -51,6 +53,19 @@ export function grantDuePermission(
 		typeof token === 'string' &&
 		options.permitDue?.(id, token, peer) === true;
 	return trackerHubResponse(200, { allowed });
+}
+
+export function grantNucPermission(options: TrackerHubOptions, body: string, peer: string) {
+	return trackerHubResponse(200, { allowed: nucPermission(options, parseBody(body), peer) });
+}
+
+function nucPermission(options: TrackerHubOptions, { id, token }: TrackerWireObject, peer: string) {
+	return (
+		peer === 'dcnuc3' &&
+		typeof id === 'string' &&
+		typeof token === 'string' &&
+		options.allowNucItem?.(id, token) === true
+	);
 }
 
 export function recordFleetTelemetry(
@@ -65,6 +80,7 @@ export function recordFleetTelemetry(
 	const { sample, runs } = parseBody(body);
 	recordMachineSample(machines, sample, peer);
 	if (runStore && Array.isArray(runs)) runStore.importRemote(peer, runs);
+	if (peer === 'dcnuc3') return trackerHubResponse(200, { ok: true, machines: [] });
 	return trackerHubResponse(200, {
 		ok: true,
 		machines: machines?.latestSamples() ?? [],

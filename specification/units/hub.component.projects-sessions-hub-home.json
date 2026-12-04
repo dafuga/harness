@@ -11,6 +11,7 @@
 		"level": "organism",
 		"uses": [
 			"hub.component.account-menu",
+			"hub.component.projects-sessions-hub-built-reminders",
 			"hub.component.projects-sessions-hub-home-cards",
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
@@ -23,11 +24,28 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/HubHome.svelte"],
-		"symbols": ["HubHome", "HubHome.accountMenu", "HubHome.notifications", "HubHome.accountPanel"]
+		"symbols": [
+			"HubHome",
+			"HubHome.builtReminders",
+			"HubHome.notifications",
+			"HubHome.liveStatus",
+			"HubHome.header",
+			"HubHome.accountMenu",
+			"HubHome.status",
+			"HubHome.accountPanel"
+		]
 	},
 	"contract": {
 		"origin": "declared",
-		"inputs": [],
+		"inputs": [
+			{
+				"name": "HubHome.children",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional signed-in Home content rendered above the dashboard cards."
+			}
+		],
 		"outputs": [
 			{
 				"name": "HubHome",
@@ -41,11 +59,17 @@
 		"initialization": [],
 		"snippets": [
 			{
-				"name": "HubHome.accountMenu",
-				"inputs": [],
+				"name": "HubHome.builtReminders",
+				"inputs": [
+					{
+						"name": "HubHome.builtReminders.scope",
+						"type": "HubScope",
+						"required": true
+					}
+				],
 				"outputs": [
 					{
-						"name": "HubHome.accountMenu",
+						"name": "HubHome.builtReminders",
 						"type": "markup"
 					}
 				],
@@ -58,6 +82,60 @@
 				"outputs": [
 					{
 						"name": "HubHome.notifications",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.liveStatus",
+				"inputs": [
+					{
+						"name": "HubHome.liveStatus.legacy",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHome.liveStatus",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.header",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.header",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.accountMenu",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.accountMenu",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.status",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.status",
 						"type": "markup"
 					}
 				],
@@ -86,6 +164,11 @@
 		},
 		{
 			"unit": "hub.component.account-menu",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.projects-sessions-hub-built-reminders",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -201,6 +284,11 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
 			"via": "import",
 			"origin": "derived"
 		}

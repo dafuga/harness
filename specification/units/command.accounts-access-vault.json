@@ -1,0 +1,94 @@
+{
+	"schemaVersion": 1,
+	"id": "command.accounts-access-vault",
+	"uid": "u_tidumdi3fu",
+	"kind": "command",
+	"title": "VaultCommand",
+	"responsibility": "Owns the VaultCommand command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/commands/accounts-access/VaultCommand.ts",
+			"src/commands/accounts-access/VaultCommand.types.ts"
+		],
+		"symbols": [
+			"VaultCommand",
+			"VaultCommand.register",
+			"VaultNewPasswordCliOptions",
+			"VaultFillPasswordCliOptions"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "VaultCommand.register.program",
+				"type": "Command",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultCommand.register",
+				"type": "void"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "VaultCommand.register",
+				"inputs": [
+					{
+						"name": "VaultCommand.register.program",
+						"type": "Command",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultCommand.register",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.accounts-access-run-vault-password",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/accounts-access/VaultCommand.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/accounts-access/VaultCommand.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

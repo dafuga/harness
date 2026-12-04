@@ -1,0 +1,81 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-provider-reader",
+	"title": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-provider-reader examples",
+	"kind": "headless",
+	"units": [
+		"desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-provider-reader"
+	],
+	"builds": [],
+	"states": [
+		{
+			"id": "answers-no-providers-without-a-file-or-sources",
+			"title": "Answers no providers without a file or sources",
+			"coverage": "required"
+		},
+		{
+			"id": "adds-a-live-source-reading-to-quota",
+			"title": "Adds a live source reading to quota",
+			"coverage": "required"
+		},
+		{
+			"id": "reuses-the-cached-reading-for-five-minutes",
+			"title": "Reuses the cached reading for five minutes",
+			"coverage": "required"
+		},
+		{
+			"id": "keeps-the-last-good-reading-when-a-source-fails",
+			"title": "Keeps the last good reading when a source fails",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-provider-reader.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"answers-no-providers-without-a-file-or-sources",
+				"adds-a-live-source-reading-to-quota",
+				"reuses-the-cached-reading-for-five-minutes",
+				"keeps-the-last-good-reading-when-a-source-fails"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"answers-no-providers-without-a-file-or-sources",
+				"adds-a-live-source-reading-to-quota",
+				"reuses-the-cached-reading-for-five-minutes",
+				"keeps-the-last-good-reading-when-a-source-fails"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"answers-no-providers-without-a-file-or-sources",
+				"adds-a-live-source-reading-to-quota",
+				"reuses-the-cached-reading-for-five-minutes",
+				"keeps-the-last-good-reading-when-a-source-fails"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

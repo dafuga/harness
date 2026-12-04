@@ -4,7 +4,7 @@
 	"uid": "u_mbc4eqnvtp",
 	"kind": "component",
 	"title": "HubHomeOutgoingDraftEditor",
-	"responsibility": "Provides a modal form dialog for editing an outgoing draft's recipients, Cc, subject, and message body with validation and save error feedback.",
+	"responsibility": "Edits the addressed message and subject of an outgoing draft for a separate review and send action.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -19,6 +19,7 @@
 			"reports.component.shared-primitives-atoms-html-label",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-textarea",
+			"reports.component.shared-primitives-dictation-field",
 			"reports.component.shared-primitives-linkified-text"
 		]
 	},
@@ -35,26 +36,26 @@
 				"name": "HubHomeOutgoingDraftEditor.draft",
 				"type": "HomeOutgoingDraft",
 				"required": true,
-				"description": "Outgoing draft record whose message fields initialize the editor form."
+				"description": "The current draft, channel and original fields presented in the editor."
 			},
 			{
 				"name": "HubHomeOutgoingDraftEditor.save",
 				"type": "HomeOutgoingActions['edit']",
 				"required": true,
-				"description": "Async callback to persist updated recipient, subject, and body fields for the draft id and revision."
+				"description": "Saves the revised recipients, copies, subject and body using the existing draft action."
 			},
 			{
 				"name": "HubHomeOutgoingDraftEditor.close",
 				"type": "(record: HomeOutgoingDraft) => void",
 				"required": true,
-				"description": "Callback invoked with the draft record when the modal closes or cancels."
+				"description": "Closes the editor with the retained or updated draft."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeOutgoingDraftEditor",
 				"type": "markup",
-				"description": "Modal dialog containing the draft context header, recipient and message inputs, validation errors, and Cancel/Save footer buttons."
+				"description": "An edit dialog with destination fields, dictation in subject and message, and save and cancel actions."
 			}
 		],
 		"errors": [],
@@ -119,6 +120,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-textarea",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
 			"via": "import",
 			"origin": "derived"
 		},

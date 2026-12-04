@@ -1,0 +1,285 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-capture-state-specs",
+	"uid": "u_34c4xlhr4a",
+	"kind": "script",
+	"title": "captureStateSpecs",
+	"responsibility": "Owns the captureStateSpecs build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/captureStateSpecs.ts",
+			"scripts/contract-tester/captureStateSpecs.types.ts"
+		],
+		"symbols": [
+			"ContractStateEntry",
+			"SkippedStateEntry",
+			"ThemeMode",
+			"UnitDoc",
+			"loadUnitDoc",
+			"resolveComponentTarget",
+			"detectModuleThemes",
+			"extractStatesFromSpec",
+			"loadContractTargets",
+			"ContractInput",
+			"RegisterState",
+			"ContractSpec"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "loadUnitDoc.repoRoot",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "loadUnitDoc.unitId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveComponentTarget.unit",
+				"type": "UnitDoc",
+				"required": true
+			},
+			{
+				"name": "detectModuleThemes.repoRoot",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "detectModuleThemes.pkgDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "detectModuleThemes.componentFile",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "detectModuleThemes.explicit",
+				"type": "ThemeMode[]",
+				"required": false
+			},
+			{
+				"name": "extractStatesFromSpec.spec",
+				"type": "ContractSpec",
+				"required": true
+			},
+			{
+				"name": "extractStatesFromSpec.unit",
+				"type": "UnitDoc",
+				"required": true
+			},
+			{
+				"name": "loadContractTargets.repoRoot",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "loadContractTargets.inputPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "loadContractTargets.unitIds",
+				"type": "Set<string>",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "loadUnitDoc",
+				"type": "UnitDoc | null"
+			},
+			{
+				"name": "resolveComponentTarget",
+				"type": "{ pkgDir: string; componentFile: string } | null"
+			},
+			{
+				"name": "detectModuleThemes",
+				"type": "ThemeMode[]"
+			},
+			{
+				"name": "extractStatesFromSpec",
+				"type": "{ states: ContractStateEntry[]; skipped: SkippedStateEntry[] }"
+			},
+			{
+				"name": "loadContractTargets",
+				"type": "Array<{ unitId: string; spec: ContractSpec }>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "loadUnitDoc",
+				"inputs": [
+					{
+						"name": "loadUnitDoc.repoRoot",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "loadUnitDoc.unitId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadUnitDoc",
+						"type": "UnitDoc | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveComponentTarget",
+				"inputs": [
+					{
+						"name": "resolveComponentTarget.unit",
+						"type": "UnitDoc",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveComponentTarget",
+						"type": "{ pkgDir: string; componentFile: string } | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "detectModuleThemes",
+				"inputs": [
+					{
+						"name": "detectModuleThemes.repoRoot",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "detectModuleThemes.pkgDir",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "detectModuleThemes.componentFile",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "detectModuleThemes.explicit",
+						"type": "ThemeMode[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "detectModuleThemes",
+						"type": "ThemeMode[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractStatesFromSpec",
+				"inputs": [
+					{
+						"name": "extractStatesFromSpec.spec",
+						"type": "ContractSpec",
+						"required": true
+					},
+					{
+						"name": "extractStatesFromSpec.unit",
+						"type": "UnitDoc",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractStatesFromSpec",
+						"type": "{ states: ContractStateEntry[]; skipped: SkippedStateEntry[] }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "loadContractTargets",
+				"inputs": [
+					{
+						"name": "loadContractTargets.repoRoot",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "loadContractTargets.inputPath",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "loadContractTargets.unitIds",
+						"type": "Set<string>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadContractTargets",
+						"type": "Array<{ unitId: string; spec: ContractSpec }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-capture-state-registration",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-capture-state-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-shadow-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-untrusted-value-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/captureStateSpecs.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/captureStateSpecs.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

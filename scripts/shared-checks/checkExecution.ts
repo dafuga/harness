@@ -20,6 +20,8 @@ import type {
 	SharedCheck
 } from './sharedCheck.types';
 
+const plannerVersion = 2;
+
 export async function executeCandidate(
 	queue: CheckQueue,
 	candidate: CandidateTree,
@@ -66,11 +68,10 @@ async function loadCandidatePlan(
 	release: boolean,
 	signal: AbortSignal
 ): Promise<CheckPlan> {
-	const saved = release ? undefined : queue.plan(candidate);
-	const previous = saved?.importsChecked ? saved : undefined;
+	const previous = release ? undefined : currentCheckPlan(queue, candidate);
 	const plan = previous ?? (await checkPlan(candidate, release));
 	signal.throwIfAborted();
-	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
+	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, { ...plan, plannerVersion });
 	return plan;
 }
 
@@ -82,6 +83,11 @@ function hasPendingBrowserWork(
 		plan.checks.some((check) => check.browser && !satisfied.has(check.id)) ||
 		Boolean(plan.setup?.some((check) => check.browser))
 	);
+}
+
+function currentCheckPlan(queue: CheckQueue, candidate: CandidateTree): CheckPlan | undefined {
+	const cached = queue.plan(candidate);
+	return cached?.importsChecked && cached.plannerVersion === plannerVersion ? cached : undefined;
 }
 
 async function runCandidateChecks(
@@ -122,6 +128,7 @@ function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: nu
 		mode: plan.mode,
 		base: candidate.base,
 		testedCommit: candidate.commit,
+		workerPid: process.pid,
 		workerRssBytes: process.memoryUsage().rss,
 		tree: candidate.tree,
 		checks,

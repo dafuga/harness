@@ -36,6 +36,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.api-hub-personal-personal-api-handlers",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.module.tracker-overview-api",
 			"via": "import",
 			"origin": "derived"

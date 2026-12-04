@@ -242,7 +242,7 @@
 				"outputs": [
 					{
 						"name": "inheritedLeaseContext",
-						"type": "ResourceContext | undefined"
+						"type": "Promise<ResourceContext | undefined>"
 					}
 				],
 				"errors": [

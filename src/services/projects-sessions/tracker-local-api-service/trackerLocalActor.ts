@@ -8,3 +8,7 @@ export function readActor(headers: Headers): string | null {
 	if (!actor) return null;
 	return actor;
 }
+
+export function isTrackerDaniel(actor: string | null): boolean {
+	return /^(?:daniel(?: fugere)?|danielfugere)$/i.test(actor?.split('@')[0]?.trim() ?? '');
+}

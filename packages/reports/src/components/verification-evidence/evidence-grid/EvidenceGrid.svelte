@@ -2,8 +2,9 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_ubshldh7p3 -->
 <script lang="ts">
+	import DictationField from '../../shared-primitives/DictationField.svelte';
 	import EmptyState from '../../explorer-ui/explorer-kit/EmptyState.svelte';
-	import type { Media } from './EvidenceGrid.types';
+	import type { EvidenceGridProps, Media } from './EvidenceGrid.types';
 	import type { Evidence } from '../../../models/reports-media/Report.types';
 	import { evidenceMedia } from '../../../utils/verification-evidence/evidenceMedia';
 	import { audioPairs } from '../../../utils/reports-media/audioPairs';
@@ -19,16 +20,7 @@
 	import EvidenceViewer from '../EvidenceViewer.svelte';
 	import VideoEvidence from '../VideoEvidence.svelte';
 	import Select from '../../shared-primitives/Select.svelte';
-	let {
-		items,
-		assetBase,
-		idPrefix = ''
-	}: {
-		items: Evidence[];
-		assetBase: string;
-		/** Keeps heading ids unique when a page shows a second gallery. */
-		idPrefix?: string;
-	} = $props();
+	let { items, assetBase, idPrefix = '' }: EvidenceGridProps = $props();
 	let search = $state(''),
 		category = $state(''),
 		status = $state(''),
@@ -157,11 +149,13 @@
 				>{/each}
 		</hx-div>
 		<hx-div class="toolbar">
-			<hx-input
-				bind:value={search}
-				placeholder={$t('searchEvidencePlaceholder')}
-				aria-label={$t(audioCount ? 'searchMedia' : 'searchEvidence')}
-			/>
+			<DictationField
+				><hx-input
+					bind:value={search}
+					placeholder={$t('searchEvidencePlaceholder')}
+					aria-label={$t(audioCount ? 'searchMedia' : 'searchEvidence')}
+				/></DictationField
+			>
 			<Select bind:value={status} label={$t('status')}
 				><hx-option value="">{$t('status')}: {$t('all')}</hx-option
 				>{#each ['passed', 'failed', 'blocked', 'skipped', 'not-proven'] as key}<hx-option

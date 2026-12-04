@@ -17,6 +17,7 @@
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { SendHomeChat } from './hubHomeView.types';
 	import HubHomeChoices from './HubHomeChoices.svelte';
+	import CommandBlock from '$reports/components/explorer-ui/explorer-kit/CommandBlock.svelte';
 	import ViewSpecButtons from '$reports/components/explorer-ui/explorer-kit/ViewSpecButtons.svelte';
 	import { hubSpecDocuments } from './hubSpecDocument';
 	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
@@ -146,6 +147,13 @@
 
 {#snippet choices(done?: () => void)}
 	{#key version}
+		{#if ask.ask_command}
+			<CommandBlock
+				label={ask.ask_host ? `Run on ${ask.ask_host}` : 'Command to run'}
+				command={ask.ask_command}
+				copyable
+			/>
+		{/if}
 		<HubHomeChoices
 			agent={ask}
 			{busy}

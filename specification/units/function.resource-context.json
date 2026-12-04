@@ -84,7 +84,7 @@
 			{
 				"name": "resourceContext",
 				"type": "ResourceContext",
-				"description": "Lease context with the id, the child env (caller env plus HARNESS_RESOURCE_* values and thread caps) and track(pid). track(pid) writes nothing when the system reports the PID absent; otherwise, including when the system could not be asked, it sets workerPid and sets workerStarted to the process start time, or clears it when that time is unavailable."
+				"description": "Lease context with the id, the child env (caller env plus HARNESS_RESOURCE_* values and thread caps) and track(pid). track(pid) returns at once and asks the system about the PID without holding the event loop. When the answer comes it writes nothing if the system reports the PID absent; otherwise, including when the system could not be asked, it sets workerPid and sets workerStarted to the process start time, or clears it when that time is unavailable. A write refused because the lease is already over is dropped."
 			}
 		],
 		"errors": [
@@ -184,7 +184,7 @@
 					{
 						"name": "resourceContext",
 						"type": "ResourceContext",
-						"description": "Lease context with the id, the child env (caller env plus HARNESS_RESOURCE_* values and thread caps) and track(pid). track(pid) writes nothing when the system reports the PID absent; otherwise, including when the system could not be asked, it sets workerPid and sets workerStarted to the process start time, or clears it when that time is unavailable."
+						"description": "Lease context with the id, the child env (caller env plus HARNESS_RESOURCE_* values and thread caps) and track(pid). track(pid) returns at once and asks the system about the PID without holding the event loop. When the answer comes it writes nothing if the system reports the PID absent; otherwise, including when the system could not be asked, it sets workerPid and sets workerStarted to the process start time, or clears it when that time is unavailable. A write refused because the lease is already over is dropped."
 					}
 				],
 				"errors": [

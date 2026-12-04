@@ -1,0 +1,56 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-row-eval",
+	"uid": "u_qnkufi36go",
+	"kind": "script",
+	"title": "browserRowEval",
+	"responsibility": "Owns the browserRowEval build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRowEval.ts"],
+		"symbols": ["runBrowserAction", "runBrowserCheck", "locateTarget", "BrowserCheckResult"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-browser-row-actions",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-locate",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-browser-row-state-checks",
+			"via": "reexport",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRowEval.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRowEval.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

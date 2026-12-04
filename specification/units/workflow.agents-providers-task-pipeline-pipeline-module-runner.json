@@ -1,0 +1,209 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-pipeline-module-runner",
+	"uid": "u_hm2lqftabh",
+	"kind": "workflow",
+	"title": "pipelineModuleRunner",
+	"responsibility": "Owns the pipelineModuleRunner command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/workflows/agents-providers/task-pipeline/pipelineModuleRunner.ts",
+			"src/workflows/agents-providers/task-pipeline/pipelineModuleRunner.types.ts"
+		],
+		"symbols": [
+			"EngineContext",
+			"runSingleModule",
+			"finishSucceeded",
+			"buildPipelineSummary",
+			"EngineContext"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runSingleModule.ctx",
+				"type": "EngineContext",
+				"required": true
+			},
+			{
+				"name": "runSingleModule.mod",
+				"type": "PipelineModuleContract",
+				"required": true
+			},
+			{
+				"name": "runSingleModule.host",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runSingleModule.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "finishSucceeded.ctx",
+				"type": "EngineContext",
+				"required": true
+			},
+			{
+				"name": "finishSucceeded.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "buildPipelineSummary.store",
+				"type": "PipelineStore",
+				"required": true
+			},
+			{
+				"name": "buildPipelineSummary.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildPipelineSummary.oneShots",
+				"type": "{ triage: number; integration: number; inTok: number; outTok: number }",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runSingleModule",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "finishSucceeded",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "buildPipelineSummary",
+				"type": "PipelineRunSummary"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runSingleModule",
+				"inputs": [
+					{
+						"name": "runSingleModule.ctx",
+						"type": "EngineContext",
+						"required": true
+					},
+					{
+						"name": "runSingleModule.mod",
+						"type": "PipelineModuleContract",
+						"required": true
+					},
+					{
+						"name": "runSingleModule.host",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runSingleModule.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runSingleModule",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "finishSucceeded",
+				"inputs": [
+					{
+						"name": "finishSucceeded.ctx",
+						"type": "EngineContext",
+						"required": true
+					},
+					{
+						"name": "finishSucceeded.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "finishSucceeded",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildPipelineSummary",
+				"inputs": [
+					{
+						"name": "buildPipelineSummary.store",
+						"type": "PipelineStore",
+						"required": true
+					},
+					{
+						"name": "buildPipelineSummary.runId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "buildPipelineSummary.oneShots",
+						"type": "{ triage: number; integration: number; inTok: number; outTok: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildPipelineSummary",
+						"type": "PipelineRunSummary"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "workflow.agents-providers-task-pipeline-escalation-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-pipeline-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/pipelineModuleRunner.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/pipelineModuleRunner.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

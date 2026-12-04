@@ -81,7 +81,7 @@ test('each launch records its task type and chosen rung', () =>
 	withHost(async (host) => {
 		await host.api('POST', '/autolaunch/prefer', prefer);
 		for (const [title, type, rung, effort] of [
-			['Coordinate the synthetic push', 'coordinator', 'opus', 'high'],
+			['Deploy to preprod', 'deploy', 'sonnet', 'high'],
 			['Design mockups for the synthetic view', 'design', 'fable', 'high'],
 			['Add the synthetic export view', 'default', 'sonnet', 'medium']
 		]) {
@@ -90,13 +90,18 @@ test('each launch records its task type and chosen rung', () =>
 			expect(latestRun(host, id), title).toMatchObject({ task_type: type, rung, effort });
 		}
 		const history = new TrackerRunReadRepository(host.database, quotaNode);
-		expect(history.exportLocal().map((run) => run.task_type)).toContain('coordinator');
+		expect(history.exportLocal().map((run) => run.task_type)).toContain('design');
 	}));
 
 test('after Opus fails twice the next launch goes to Fable', () =>
 	withHost(async (host) => {
 		await host.api('POST', '/autolaunch/prefer', prefer);
-		const id = await create(host, 'Coordinate the synthetic push');
+		const id = await create(host, 'Fix a hard race condition', { kind: 'hard' });
+		await host.api('PATCH', `/items/${id}`, { model: undefined });
+		host.runtime.store.appendLocal({
+			itemId: id,
+			fields: { 'note+': 'model-quality incident: claude-sonnet-5-5 failed twice' }
+		});
 		await launch(host, id);
 		await fail(host, id);
 		await host.tick();
@@ -114,13 +119,13 @@ test('after Opus fails twice the next launch goes to Fable', () =>
 
 test('a model-quality incident note on Opus sends the next launch to Fable', () =>
 	withHost(async (host) => {
-		const id = await create(host, 'Coordinate the synthetic push');
+		const id = await create(host, 'Fix a hard race condition', { kind: 'hard' });
 		await host.api('POST', `/items/${id}/note`, {
 			text: 'model-quality incident: claude-opus-5-5 skipped a required check'
 		});
 		expect((await host.api('GET', `/items/${id}/pick`)).body).toMatchObject({
 			model: 'claude-fable-5-2',
-			task_type: 'coordinator'
+			task_type: 'hard'
 		});
 		await launch(host, id);
 		expect(latestRun(host, id).model).toBe('claude-fable-5-2');

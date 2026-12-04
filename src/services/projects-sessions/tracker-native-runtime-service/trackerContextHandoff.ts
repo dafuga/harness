@@ -8,7 +8,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { handoffRunOwnership } from './trackerHostWatchdogState';
 import { contextAlert } from './trackerHostWatchdogAlerts';
 import { clearContextCompaction, compactClaudeContext } from './trackerContextCompaction';
-import { hardStopGeminiHandoff } from './trackerGeminiHardStop';
+import { hardStopContextHandoff, atHardContextLimit } from './trackerContextHardStop';
 import { sessionHealthInterval } from './trackerSessionHealth';
 import { isContextCheckpoint, trackerContextCheckpointPrefix } from './trackerWatchdogContext';
 import { belowContextLimit, handoffKey, handoffTarget } from './trackerHandoffTarget';
@@ -28,14 +28,15 @@ export async function trackerContextHandoffs(
 	const items = new TrackerItemReadRepository(store.database);
 	const handled = new Set<string>();
 	for (const pane of scan.panes) {
-		if (belowContextLimit(pane)) clearContextCompaction(store, pane);
+		if (belowContextLimit(scan, pane)) clearContextCompaction(store, pane);
 		const target = handoffTarget(store, scan, pane);
 		if (!target) continue;
 		handled.add(pane.key);
 		const host = { store, driver, items, now: scan.now, canRelaunch: scan.canRelaunch };
-		if (!target.requested && target.cli === 'claude')
+		if (target.cli === 'gemini' || atHardContextLimit(target))
+			await hardStopContextHandoff(host, target, signal);
+		else if (!target.requested && target.cli === 'claude' && target.contextLimit == null)
 			await compactClaudeContext(host, target, signal);
-		else if (target.cli === 'gemini') await hardStopGeminiHandoff(host, target, signal);
 		else await progressHandoff(host, target, signal);
 	}
 	return handled;
@@ -207,6 +208,6 @@ async function requestHandoff(
 	store.writeMeta({ [key]: String(now) });
 	const lead = reason === 'codex-quota' ? 'Codex quota reached 100% — do not spend credits. ' : '';
 	const next = reason === 'codex-quota' ? 'on the preferred provider' : 'with the same model';
-	const message = `${lead}Save a short checkpoint using tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include completed work, the exact worktree and branch, pending checks and the next step. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item ${next} in a fresh session. Preserve the worktree.`;
+	const message = `${lead}Save a short checkpoint using tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include completed work, the exact worktree, branch and commit SHA, pending check IDs and next step. For an approved rollout, include its remaining targets, current provider authorization and the reference to the latest answer. Keep credentials and private answer text out of the checkpoint. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item ${next} in a fresh session. Preserve the worktree.`;
 	return driver.nudge({ pane, cli, message, id: key, itemId: id }, signal);
 }

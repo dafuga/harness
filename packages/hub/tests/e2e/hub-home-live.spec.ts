@@ -4,6 +4,9 @@ import { hubHomeFixture, needsYouHome, needsYouSizes } from './hub-home-fixture'
 import { homeData, mockup } from './hub-home-fixture-data';
 import { openTasks } from './hub-workspace-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import { seedSealedHome, inspectSealedHome } from './sealed-home-fixture';
+import { measureSealedHome, sealedHomeEvidence } from './sealed-home-evidence';
+import { sealedHomeDelta } from './sealed-home-wire';
 
 test.setTimeout(90000);
 
@@ -48,7 +51,7 @@ test('with no Mac linked and nothing stored, Tasks asks to connect a Mac as the 
 		'same Google account'
 	);
 	await expect(page.getByRole('link', { name: 'Connect a computer' })).toBeVisible();
-	await expect(column(page, 'Needs you')).toContainText('Nothing needs you');
+	await expect(column(page, 'For you')).toContainText('Nothing for you');
 	await expect(column(page, 'Waiting')).toContainText('Nothing here');
 });
 
@@ -78,11 +81,82 @@ test('with nothing stored on the Hub, a card answer goes to the linked Mac over 
 
 test('a flag without choices is not counted, listed or answerable', async ({ page }) => {
 	await needsYouHome(page, 'desktop', 'no-choices');
-	await expect(page.getByRole('button', { name: /Needs you/ })).toHaveText(
-		/Needs you\s*0\s*Nothing waiting/
+	await expect(page.getByRole('button', { name: /^For you · / })).toHaveText(
+		/For you\s*0\s*Nothing waiting/
 	);
 	await expect(needCards(page)).toHaveCount(0);
 	await expect(page.getByRole('button', { name: /^Answer / })).toHaveCount(0);
 	await expect(page.getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
 	await expect(page.getByText(/\d+ needs? you/)).toHaveCount(0);
+});
+
+test('an approved browser opens its previously viewed session before Sealed Sync answers', async ({
+	page
+}) => {
+	await hubHomeFixture(page, 'default');
+	await seedSealedHome(page);
+	await page.route('**/api/sync/v1/**', () => {});
+	await page.goto('/');
+	// Home has read its agents (the summary counts them) while Sealed Sync never answers.
+	await expect(
+		page.getByRole('list', { name: 'Summary' }).getByRole('listitem').filter({ hasText: 'Agents' })
+	).toHaveText(/Agents\s*1/);
+	await page.evaluate(() => document.fonts.ready.then(() => {}));
+	const session = page.getByText('Synthetic Mac session', { exact: true });
+	const transcript = page.getByText('Cached transcript canary', { exact: true });
+	await session.waitFor({ timeout: 5000 }).then(
+		() => session.click(),
+		() => {}
+	);
+	await transcript.waitFor({ timeout: 1000 }).catch(() => {});
+	await sealedHomeEvidence(page, 'sealed-cached', (file) => test.info().outputPath(file));
+	await expect(session).toBeVisible({ timeout: 5000 });
+	await expect(transcript).toBeVisible();
+});
+
+test('a cached session accepts authenticated delta and live frames only', async ({ page }) => {
+	const home = await hubHomeFixture(page, 'default');
+	const fixture = await seedSealedHome(page);
+	const delta = await sealedHomeDelta(page, fixture);
+	await page.goto('/');
+	await page.getByRole('button', { name: 'Synthetic Mac session' }).click();
+	await expect(page.getByLabel('Transcript', { exact: true })).toHaveText(
+		'Cached transcript canary'
+	);
+	const live = page.getByLabel('Live output', { exact: true });
+	await expect(live).toHaveText('· Durable delta canaryLive frame canary');
+	await expect.poll(() => delta.cursors.length).toBeGreaterThan(0);
+	expect(delta.cursors).toEqual(delta.cursors.map(() => 2));
+	delta.release();
+	const transcript = 'Cached transcript canary · Durable delta canary';
+	await expect(page.getByLabel('Transcript', { exact: true })).toHaveText(transcript);
+	await expect(live).toHaveText('Live frame canary');
+	expect(await inspectSealedHome(page, fixture.scope, delta.id)).toEqual({
+		cursor: 3,
+		envelope: delta.envelope,
+		extractable: [false, false]
+	});
+	await page.evaluate(() => document.fonts.ready.then(() => {}));
+	await sealedHomeEvidence(page, 'sealed-live', (file) => test.info().outputPath(file));
+
+	await page.unroute('**/api/sync/v1/**');
+	await page.route('**/api/sync/v1/**', () => {});
+	await page.reload();
+	const button = page.getByRole('button', { name: 'Synthetic Mac session' });
+	await button.click();
+	await expect(page.getByLabel('Transcript', { exact: true })).toHaveText(transcript);
+	const measurement = await measureSealedHome(page, button, transcript);
+	await test.info().attach('cached-session-render', {
+		body: JSON.stringify(measurement),
+		contentType: 'application/json'
+	});
+	expect(measurement.p50).toBeLessThanOrEqual(50);
+	expect(measurement.p95).toBeLessThanOrEqual(100);
+
+	home.state.actor = { ...home.state.actor, id: 'google:other-fixture-account' };
+	await page.reload();
+	// The other account has no Home of its own: Tasks asks it to connect a Mac.
+	await openTasks(page);
+	await expect(page.getByRole('status').filter({ hasText: 'Connect your Mac' })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Sessions', exact: true })).toHaveCount(0);
 });

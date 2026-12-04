@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-agent-chat-agent-chat-call-types",
+	"uid": "u_2fz5pk6zlz",
+	"kind": "function",
+	"title": "agentChatCall",
+	"responsibility": "Declares the checked agent chat call (a sync call with its chat scope, verified sealed chain and parsed body) and the stored message row the chat routes page through.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatCall.types.ts"],
+		"symbols": ["AgentChatCall", "AgentChatPageRow"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-sealed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatCall.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatCall.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

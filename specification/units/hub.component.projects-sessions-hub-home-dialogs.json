@@ -11,6 +11,7 @@
 		"level": "organism",
 		"uses": [
 			"hub.component.projects-sessions-hub-home-agents",
+			"hub.component.projects-sessions-hub-home-cos-chat",
 			"hub.component.projects-sessions-hub-home-directory",
 			"hub.component.projects-sessions-hub-home-plan-detail",
 			"hub.component.projects-sessions-hub-home-plans",
@@ -140,6 +141,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.component.projects-sessions-hub-home-cos-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.component.projects-sessions-hub-home-directory",
 			"via": "import",
 			"origin": "derived"
@@ -171,6 +177,11 @@
 		},
 		{
 			"unit": "hub.component.projects-sessions-hub-home-work",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-chat-context",
 			"via": "import",
 			"origin": "derived"
 		},

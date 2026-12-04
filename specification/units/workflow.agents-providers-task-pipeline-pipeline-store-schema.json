@@ -1,0 +1,248 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-pipeline-store-schema",
+	"uid": "u_tklax4av7x",
+	"kind": "workflow",
+	"title": "pipelineStoreSchema",
+	"responsibility": "Owns the pipelineStoreSchema command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/pipelineStoreSchema.ts"],
+		"symbols": [
+			"initPipelineSchema",
+			"insertPipelineRun",
+			"insertPipelineAttempt",
+			"mapRunRow",
+			"mapModuleRow",
+			"mapAttemptRow"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "initPipelineSchema.db",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "insertPipelineRun.db",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "insertPipelineRun.input",
+				"type": "CreateRunInput",
+				"required": true
+			},
+			{
+				"name": "insertPipelineAttempt.db",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "insertPipelineAttempt.input",
+				"type": "RecordAttemptInput",
+				"required": true
+			},
+			{
+				"name": "mapRunRow.row",
+				"type": "PipelineRow",
+				"required": true
+			},
+			{
+				"name": "mapModuleRow.row",
+				"type": "PipelineRow",
+				"required": true
+			},
+			{
+				"name": "mapAttemptRow.row",
+				"type": "PipelineRow",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "initPipelineSchema",
+				"type": "void"
+			},
+			{
+				"name": "insertPipelineRun",
+				"type": "void"
+			},
+			{
+				"name": "insertPipelineAttempt",
+				"type": "void"
+			},
+			{
+				"name": "mapRunRow",
+				"type": "PipelineRunRecord"
+			},
+			{
+				"name": "mapModuleRow",
+				"type": "PipelineModuleRecord"
+			},
+			{
+				"name": "mapAttemptRow",
+				"type": "PipelineAttemptRecord"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "initPipelineSchema",
+				"inputs": [
+					{
+						"name": "initPipelineSchema.db",
+						"type": "SqliteDatabase",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "initPipelineSchema",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "insertPipelineRun",
+				"inputs": [
+					{
+						"name": "insertPipelineRun.db",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "insertPipelineRun.input",
+						"type": "CreateRunInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "insertPipelineRun",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "insertPipelineAttempt",
+				"inputs": [
+					{
+						"name": "insertPipelineAttempt.db",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "insertPipelineAttempt.input",
+						"type": "RecordAttemptInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "insertPipelineAttempt",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mapRunRow",
+				"inputs": [
+					{
+						"name": "mapRunRow.row",
+						"type": "PipelineRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mapRunRow",
+						"type": "PipelineRunRecord"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mapModuleRow",
+				"inputs": [
+					{
+						"name": "mapModuleRow.row",
+						"type": "PipelineRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mapModuleRow",
+						"type": "PipelineModuleRecord"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mapAttemptRow",
+				"inputs": [
+					{
+						"name": "mapAttemptRow.row",
+						"type": "PipelineRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mapAttemptRow",
+						"type": "PipelineAttemptRecord"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-adapters-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/pipelineStoreSchema.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/pipelineStoreSchema.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

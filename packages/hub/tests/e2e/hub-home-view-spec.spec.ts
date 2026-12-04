@@ -87,7 +87,7 @@ test('the first board column opens a ready design and submits screen votes and a
 	const { fixture } = await chatWithSpec(page, 'phone', 'design', false);
 	await mockAskDesign(page);
 	await page
-		.getByRole('region', { name: 'Needs you', exact: true })
+		.getByRole('region', { name: 'For you', exact: true })
 		.getByRole('button', { name: /Notes service spec/ })
 		.click();
 	const modal = page.getByRole('dialog', { name: 'Design canvas', exact: true });
@@ -133,7 +133,7 @@ test('a ready plan opens its document and approves on the existing Tracker answe
 }) => {
 	const { fixture } = await chatWithSpec(page, 'desktop', 'plan', false);
 	await page
-		.getByRole('region', { name: 'Needs you', exact: true })
+		.getByRole('region', { name: 'For you', exact: true })
 		.getByRole('button', { name: /Notes service spec/ })
 		.click();
 	const modal = page.getByRole('dialog', { name: 'Plan', exact: true });
@@ -161,7 +161,7 @@ for (const item of ['ct7cts', 'knjaz8'] as const) {
 			await chatWithSpec(page, size, 'design', false, data.attachment);
 			await mockAskDesign(page, data.canvas);
 			await page
-				.getByRole('region', { name: 'Needs you', exact: true })
+				.getByRole('region', { name: 'For you', exact: true })
 				.getByRole('button', { name: /Notes service spec/ })
 				.click();
 			const modal = page.getByRole('dialog', { name: data.attachment.title, exact: true });

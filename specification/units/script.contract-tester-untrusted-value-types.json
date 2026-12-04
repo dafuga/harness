@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-untrusted-value-types",
+	"uid": "u_dzgb7lumm3",
+	"kind": "script",
+	"title": "untrustedValue",
+	"responsibility": "Owns the untrustedValue build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/untrustedValue.types.ts"],
+		"symbols": ["UntrustedValue"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/untrustedValue.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/untrustedValue.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

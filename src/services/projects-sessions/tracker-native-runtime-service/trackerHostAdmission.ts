@@ -1,21 +1,28 @@
 // @harness-uid u_bl6xl2h4a3
-import { statfsSync } from 'node:fs';
+import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trackerHostResourceHold';
+import type { HostConcurrencyService } from '../../execution-runtimes/HostConcurrencyService';
+import {
+	coordinatorRetiredReason,
+	isCoordinatorTask
+} from '../../../utils/agents-providers/trackerTaskType';
 import { geminiTaskHold } from '../../../utils/agents-providers/trackerModelRoute';
 import type {
 	TrackerDispatchItem,
 	TrackerDispatchPolicy
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { trackerNucWorkHold } from '../tracker-machine-service/trackerLaunchPlacement';
 import { trackerProviderHold } from './trackerProviderHolds';
 import type {
 	TrackerHostAdapterConfig,
 	TrackerHostLaunchConfig
 } from './nativeTrackerHostEffects.types';
 import type { TrackerHostRoute, TrackerHostTarget } from './trackerHostLaunch.types';
-import type { TrackerOccupiedRun } from './trackerHostAdmission.types';
+import type { TrackerNucPermit, TrackerOccupiedRun } from './trackerHostAdmission.types';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { trackerHostRamSlots, trackerHostResourceAdmission } from './trackerHostResourceAdmission';
 import { trackerRouteBackend } from './trackerHostLaunchPort';
+import { adapterDueDisk, dueDiskHold } from './trackerHostDueDisk';
 import {
 	trackerMachineRole,
 	trackerMacRole
@@ -30,36 +37,75 @@ export function trackerHostAdmission(
 		adapter,
 		routeFor,
 		hostResources,
+		nucPermit,
+		concurrency,
 		now = Date.now
 	}: {
 		config: TrackerHostLaunchConfig;
 		adapter?: TrackerHostAdapterConfig;
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
+		nucPermit?: TrackerNucPermit;
+		concurrency?: HostConcurrencyService;
 		now?: () => number;
 	}
 ): TrackerDispatchPolicy['admit'] {
 	const cap = trackerHostSessionCap(store.node, config);
 	const hostHold = trackerHostResourceAdmission(store, config, {
 		resources: hostResources,
+		adaptive: Boolean(concurrency),
 		occupied: () => occupiedHostRuns(store)
 	});
-	return (item, intent, rung) => {
+	return (item, intent, rung, reserve) => {
+		if (isCoordinatorTask(item)) return coordinatorRetiredReason;
 		const route = routeFor(item);
 		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
-		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
-		const unavailable = providerAdmissionHold(store, rung?.cli, now(), { config, route, item });
+		if (!concurrency && occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
+		const unavailable = providerAdmissionHold(store, rung?.cli, now(), {
+			config,
+			route,
+			item,
+			scopedJournal: Boolean(nucPermit)
+		});
 		if (unavailable) return unavailable;
 		const shortage = hostHold(item, route);
 		if (shortage) return shortage;
-		const adapterDue = intent.source === 'due' && item.adapterDueOwner === store.node;
-		return adapterDue ? adapterDueDiskHold({ config, route, dueDisk: adapter?.dueDisk }) : null;
+		const dueDisk = adapterDueDisk(item.adapterDueOwner, store.node, adapter);
+		return (
+			dueDiskHold(intent.source, { config, route, dueDisk }) ??
+			adaptiveCapacityHold(concurrency, store, reserve)
+		);
 	};
 }
 
+function nucAdmissionHold(
+	item: TrackerDispatchItem,
+	route: TrackerHostTarget,
+	scopedJournal?: boolean
+) {
+	const repo = 'workdir' in route ? route.workdir : route.repo;
+	return (
+		trackerNucWorkHold(item, repo, scopedJournal) ??
+		(route.platform === 'macos' ? 'Mac-bound or sensitive work is unavailable on dcnuc3' : null)
+	);
+}
+
+function adaptiveCapacityHold(
+	concurrency: HostConcurrencyService | undefined,
+	store: TrackerPersistenceService,
+	reserve?: boolean
+) {
+	if (!concurrency) return null;
+	const capacity = concurrency.launcher(occupiedHostSlots(store), reserve);
+	if (capacity.admitted || capacity.freeSlots) return null;
+	return capacity.reason ? trackerResourceHoldPrefix + capacity.reason : trackerHostCapacityHold;
+}
+
 export function trackerHostSessionCap(node: string, config: TrackerHostLaunchConfig): number {
-	return config.maxConcurrent ?? (trackerMacRole(trackerMachineRole(node)) ? 20 : 2);
+	if (config.maxConcurrent !== undefined) return config.maxConcurrent;
+	if (trackerMacRole(trackerMachineRole(node))) return 20;
+	return node === 'dcnuc3' ? 6 : 2;
 }
 
 export function freeHostSessionSlots(
@@ -78,9 +124,17 @@ function providerAdmissionHold(
 	{
 		config,
 		route,
-		item
-	}: { config: TrackerHostLaunchConfig; route: TrackerHostTarget; item: TrackerDispatchItem }
+		item,
+		scopedJournal
+	}: {
+		config: TrackerHostLaunchConfig;
+		route: TrackerHostTarget;
+		item: TrackerDispatchItem;
+		scopedJournal?: boolean;
+	}
 ) {
+	const nucHold = store.node === 'dcnuc3' && nucAdmissionHold(item, route, scopedJournal);
+	if (nucHold) return nucHold;
 	if (!cli) return null;
 	if (cli === 'gemini')
 		return geminiAdmissionHold(config, route, item) ?? trackerProviderHold(store, cli, now);
@@ -129,41 +183,8 @@ export function occupiedHostRuns(store: TrackerPersistenceService): TrackerOccup
 		.all() as unknown as TrackerOccupiedRun[];
 }
 
-function trackerAdapterDiskHold(
-	path: string,
-	{ freePct, freeGB }: NonNullable<TrackerHostAdapterConfig['dueDisk']>
-): string | null {
-	try {
-		const fs = statfsSync(path);
-		const available = fs.bavail * fs.bsize;
-		const percent = (100 * fs.bavail) / fs.blocks;
-		if (!Number.isFinite(available) || !Number.isFinite(percent))
-			return 'Tracker adapter disk sample unavailable';
-		return available / 1e9 < freeGB || percent < freePct
-			? 'Tracker adapter due launch is held by its disk thresholds'
-			: null;
-	} catch {
-		return 'Tracker adapter disk sample unavailable';
-	}
-}
-
 function configuredLane(config: TrackerHostLaunchConfig, route: TrackerHostTarget): boolean {
 	if ('driver' in config) return true;
 	if (trackerRouteBackend(route) === 'docker') return !!config.managed.docker;
 	return !!config.managed.native && (route.platform === 'macos' || process.platform === 'linux');
-}
-
-function adapterDueDiskHold({
-	config,
-	route,
-	dueDisk
-}: {
-	config: TrackerHostLaunchConfig;
-	route: TrackerHostTarget;
-	dueDisk: TrackerHostAdapterConfig['dueDisk'];
-}) {
-	if (!dueDisk) return null;
-	const repoHold = trackerAdapterDiskHold('workdir' in route ? route.workdir : route.repo, dueDisk);
-	if (repoHold || 'driver' in config) return repoHold;
-	return trackerAdapterDiskHold(config.managed.stateDirectory, dueDisk);
 }

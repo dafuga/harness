@@ -1,0 +1,267 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-cos-exit-receipt-service-cos-exit-receipt-store",
+	"uid": "u_bhi4f7szbs",
+	"kind": "service",
+	"title": "cosExitReceiptStore",
+	"responsibility": "Owns the cosExitReceiptStore service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptStore.ts"],
+		"symbols": [
+			"CosExitReceiptStore",
+			"CosExitReceiptStore.constructor",
+			"CosExitReceiptStore.readState",
+			"CosExitReceiptStore.writeState",
+			"CosExitReceiptStore.readIntentionalStop",
+			"CosExitReceiptStore.writeIntentionalStop",
+			"CosExitReceiptStore.clearIntentionalStop",
+			"CosExitReceiptStore.saveReceipt",
+			"CosExitReceiptStore.readReceipt",
+			"CosExitReceiptStore.listReceipts"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "CosExitReceiptStore.constructor.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CosExitReceiptStore.readState.sessionName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CosExitReceiptStore.writeState.state",
+				"type": "CosReceiptTrackerState",
+				"required": true
+			},
+			{
+				"name": "CosExitReceiptStore.writeIntentionalStop.marker",
+				"type": "CosIntentionalStopMarker",
+				"required": true
+			},
+			{
+				"name": "CosExitReceiptStore.saveReceipt.receipt",
+				"type": "CosExitReceipt",
+				"required": true
+			},
+			{
+				"name": "CosExitReceiptStore.readReceipt.id",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "CosExitReceiptStore.readState",
+				"type": "CosReceiptTrackerState"
+			},
+			{
+				"name": "CosExitReceiptStore.writeState",
+				"type": "void"
+			},
+			{
+				"name": "CosExitReceiptStore.readIntentionalStop",
+				"type": "CosIntentionalStopMarker | null"
+			},
+			{
+				"name": "CosExitReceiptStore.writeIntentionalStop",
+				"type": "void"
+			},
+			{
+				"name": "CosExitReceiptStore.clearIntentionalStop",
+				"type": "void"
+			},
+			{
+				"name": "CosExitReceiptStore.saveReceipt",
+				"type": "void"
+			},
+			{
+				"name": "CosExitReceiptStore.readReceipt",
+				"type": "CosExitReceipt | null"
+			},
+			{
+				"name": "CosExitReceiptStore.listReceipts",
+				"type": "CosExitReceipt[]"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "CosExitReceiptStore.readState",
+				"inputs": [
+					{
+						"name": "CosExitReceiptStore.readState.sessionName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CosExitReceiptStore.readState",
+						"type": "CosReceiptTrackerState"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CosExitReceiptStore.writeState",
+				"inputs": [
+					{
+						"name": "CosExitReceiptStore.writeState.state",
+						"type": "CosReceiptTrackerState",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CosExitReceiptStore.writeState",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CosExitReceiptStore.readIntentionalStop",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "CosExitReceiptStore.readIntentionalStop",
+						"type": "CosIntentionalStopMarker | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CosExitReceiptStore.writeIntentionalStop",
+				"inputs": [
+					{
+						"name": "CosExitReceiptStore.writeIntentionalStop.marker",
+						"type": "CosIntentionalStopMarker",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CosExitReceiptStore.writeIntentionalStop",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CosExitReceiptStore.clearIntentionalStop",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "CosExitReceiptStore.clearIntentionalStop",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CosExitReceiptStore.saveReceipt",
+				"inputs": [
+					{
+						"name": "CosExitReceiptStore.saveReceipt.receipt",
+						"type": "CosExitReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CosExitReceiptStore.saveReceipt",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CosExitReceiptStore.readReceipt",
+				"inputs": [
+					{
+						"name": "CosExitReceiptStore.readReceipt.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CosExitReceiptStore.readReceipt",
+						"type": "CosExitReceipt | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CosExitReceiptStore.listReceipts",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "CosExitReceiptStore.listReceipts",
+						"type": "CosExitReceipt[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "CosExitReceiptStore.constructor",
+				"inputs": [
+					{
+						"name": "CosExitReceiptStore.constructor.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CosExitReceiptStore.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-cos-exit-receipt",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/cos-exit-receipt-service/cosExitReceiptStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

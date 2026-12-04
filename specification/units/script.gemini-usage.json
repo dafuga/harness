@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "script.gemini-usage",
+	"uid": "u_jczntxeh3f",
+	"kind": "script",
+	"title": "gemini-usage",
+	"responsibility": "Owns the gemini-usage build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/gemini-usage"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/gemini-usage",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/gemini-usage"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

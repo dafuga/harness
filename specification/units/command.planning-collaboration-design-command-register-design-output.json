@@ -67,6 +67,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.planning-collaboration-design-command-register-design-deliver",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.planning-collaboration-design-command-render-design",
 			"via": "import",
 			"origin": "derived"

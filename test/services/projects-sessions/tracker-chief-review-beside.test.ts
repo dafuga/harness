@@ -92,7 +92,7 @@ test('a private answer beside a released ask still reaches its session', async (
 	await mark('answer', { answer: 'Use the test account' }, 'Chief of Staff');
 	database.exec(
 		`CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, item_id TEXT, node TEXT, tmux TEXT,
-		cli TEXT, state TEXT, outcome TEXT, started_at INTEGER, watch_pane TEXT, attempt INTEGER)`
+		cli TEXT, state TEXT, outcome TEXT, started_at INTEGER, watch_pane TEXT, session_id TEXT, attempt INTEGER)`
 	);
 	database
 		.prepare(
@@ -113,7 +113,7 @@ test('an answer on an item whose latest run is finished raises no answer-deliver
 	await mark('answer', { answer: 'False positive; closed.' }, 'Chief of Staff');
 	database.exec(
 		`CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, item_id TEXT, node TEXT, tmux TEXT,
-		cli TEXT, state TEXT, outcome TEXT, started_at INTEGER, watch_pane TEXT, attempt INTEGER)`
+		cli TEXT, state TEXT, outcome TEXT, started_at INTEGER, watch_pane TEXT, session_id TEXT, attempt INTEGER)`
 	);
 	database
 		.prepare(

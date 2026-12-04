@@ -1,0 +1,127 @@
+{
+	"schemaVersion": 1,
+	"revision": "8cfe905969278cadb2aa0452e9afdc4bda898ff0",
+	"bugClass": {
+		"id": "icon-label-chip-picking",
+		"title": "Picking a label omits its icon-bearing parent",
+		"cause": "The element inventory assigns a standalone box to label text even when its painted parent contains only that label and icon content. Picking the label’s text row or inner element then selects only the text instead of the complete chip.",
+		"criteria": "A site exhibits this cause when its visual-element inventory or selection model can pick label text separately, while a parent containing that label and icon-only content is treated as having no additional non-icon content and does not preserve the parent as the selection unit. Either standalone label-box creation or text-row/inner-element selection can lead to the partial chip cut.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "innerText",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "textContent",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "querySelectorAll",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<slot",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "on:click",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "closest",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "querySelectorAll",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getClientRects",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "textContent",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "innerText",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"chip",
+			"label",
+			"icon",
+			"text",
+			"element",
+			"parent",
+			"pick",
+			"selection",
+			"bounding",
+			"rect"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			}
+		]
+	}
+}

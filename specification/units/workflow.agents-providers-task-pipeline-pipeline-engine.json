@@ -1,0 +1,297 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-pipeline-engine",
+	"uid": "u_7677s7vpwe",
+	"kind": "workflow",
+	"title": "pipelineEngine",
+	"responsibility": "Owns the pipelineEngine command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/pipelineEngine.ts"],
+		"symbols": [
+			"defaultPipelineDbPath",
+			"runTaskPipeline",
+			"resumeTaskPipeline",
+			"getPipelineStatus"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "defaultPipelineDbPath.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runTaskPipeline.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runTaskPipeline.options",
+				"type": "PipelineOptions",
+				"required": true
+			},
+			{
+				"name": "runTaskPipeline.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "runTaskPipeline.adaptersOverride",
+				"type": "PipelineAdapters",
+				"required": false
+			},
+			{
+				"name": "resumeTaskPipeline.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resumeTaskPipeline.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resumeTaskPipeline.options",
+				"type": "{ dbPath?: string; mock?: boolean; skipIntegrationReview?: boolean; adaptersOverride?: PipelineAdapters; }",
+				"required": true
+			},
+			{
+				"name": "resumeTaskPipeline.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "getPipelineStatus.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "getPipelineStatus.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "getPipelineStatus.dbPath",
+				"type": "string",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "defaultPipelineDbPath",
+				"type": "string"
+			},
+			{
+				"name": "runTaskPipeline",
+				"type": "Promise<PipelineRunSummary>"
+			},
+			{
+				"name": "resumeTaskPipeline",
+				"type": "Promise<PipelineRunSummary>"
+			},
+			{
+				"name": "getPipelineStatus",
+				"type": "PipelineRunSummary"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "defaultPipelineDbPath",
+				"inputs": [
+					{
+						"name": "defaultPipelineDbPath.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "defaultPipelineDbPath",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runTaskPipeline",
+				"inputs": [
+					{
+						"name": "runTaskPipeline.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runTaskPipeline.options",
+						"type": "PipelineOptions",
+						"required": true
+					},
+					{
+						"name": "runTaskPipeline.signal",
+						"type": "AbortSignal",
+						"required": true
+					},
+					{
+						"name": "runTaskPipeline.adaptersOverride",
+						"type": "PipelineAdapters",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "runTaskPipeline",
+						"type": "Promise<PipelineRunSummary>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resumeTaskPipeline",
+				"inputs": [
+					{
+						"name": "resumeTaskPipeline.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resumeTaskPipeline.runId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resumeTaskPipeline.options",
+						"type": "{ dbPath?: string; mock?: boolean; skipIntegrationReview?: boolean; adaptersOverride?: PipelineAdapters; }",
+						"required": true
+					},
+					{
+						"name": "resumeTaskPipeline.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resumeTaskPipeline",
+						"type": "Promise<PipelineRunSummary>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "getPipelineStatus",
+				"inputs": [
+					{
+						"name": "getPipelineStatus.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "getPipelineStatus.runId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "getPipelineStatus.dbPath",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "getPipelineStatus",
+						"type": "PipelineRunSummary"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-escalation-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-live-pipeline-adapters",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-mock-pipeline-adapters",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-pipeline-module-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-pipeline-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-plan-loader",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-quota-guard",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.agents-providers-task-pipeline-task-pipeline-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/pipelineEngine.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/pipelineEngine.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

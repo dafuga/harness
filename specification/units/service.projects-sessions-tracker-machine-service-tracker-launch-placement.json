@@ -13,8 +13,11 @@
 			"src/services/projects-sessions/tracker-machine-service/trackerLaunchPlacement.types.ts"
 		],
 		"symbols": [
-			"trackerDesktopLaunchHost",
+			"trackerPinnedLaunchHost",
 			"trackerLaunchPlacement",
+			"trackerNucExcludedTerms",
+			"trackerNucWorkRestricted",
+			"trackerNucWorkHold",
 			"TrackerPlacementReservation",
 			"TrackerPlacedLaunch",
 			"TrackerFleetView"
@@ -24,7 +27,7 @@
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "trackerDesktopLaunchHost.item",
+				"name": "trackerPinnedLaunchHost.item",
 				"type": "TrackerModelItem",
 				"required": true
 			},
@@ -42,33 +45,77 @@
 				"name": "trackerLaunchPlacement.reserved",
 				"type": "ReadonlyMap<string, TrackerPlacementReservation>",
 				"required": false
+			},
+			{
+				"name": "trackerNucWorkRestricted.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
+			{
+				"name": "trackerNucWorkRestricted.route",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "trackerNucWorkRestricted.scopedJournal",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "trackerNucWorkHold.item",
+				"type": "TrackerModelItem",
+				"required": true
+			},
+			{
+				"name": "trackerNucWorkHold.route",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "trackerNucWorkHold.scopedJournal",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			}
 		],
 		"outputs": [
 			{
-				"name": "trackerDesktopLaunchHost",
+				"name": "trackerPinnedLaunchHost",
 				"type": "string | undefined"
 			},
 			{
 				"name": "trackerLaunchPlacement",
 				"type": "TrackerPlacedLaunch | undefined"
+			},
+			{
+				"name": "trackerNucExcludedTerms",
+				"type": "readonly string[]"
+			},
+			{
+				"name": "trackerNucWorkRestricted",
+				"type": "boolean"
+			},
+			{
+				"name": "trackerNucWorkHold",
+				"type": "string | null"
 			}
 		],
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
 			{
-				"name": "trackerDesktopLaunchHost",
+				"name": "trackerPinnedLaunchHost",
 				"inputs": [
 					{
-						"name": "trackerDesktopLaunchHost.item",
+						"name": "trackerPinnedLaunchHost.item",
 						"type": "TrackerModelItem",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "trackerDesktopLaunchHost",
+						"name": "trackerPinnedLaunchHost",
 						"type": "string | undefined"
 					}
 				],
@@ -102,6 +149,76 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerNucExcludedTerms",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "trackerNucExcludedTerms",
+						"type": "readonly string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerNucWorkRestricted",
+				"inputs": [
+					{
+						"name": "trackerNucWorkRestricted.item",
+						"type": "TrackerModelItem",
+						"required": true
+					},
+					{
+						"name": "trackerNucWorkRestricted.route",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "trackerNucWorkRestricted.scopedJournal",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNucWorkRestricted",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerNucWorkHold",
+				"inputs": [
+					{
+						"name": "trackerNucWorkHold.item",
+						"type": "TrackerModelItem",
+						"required": true
+					},
+					{
+						"name": "trackerNucWorkHold.route",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "trackerNucWorkHold.scopedJournal",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNucWorkHold",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
@@ -118,12 +235,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-machine-status",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-machine-types",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "service.projects-sessions-tracker-machine",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		},

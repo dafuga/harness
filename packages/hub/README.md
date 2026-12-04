@@ -10,15 +10,15 @@ The checked-in Wrangler names and zero database id are local placeholders, not r
 
 ## Provider setup
 
-Create a dedicated Google web client for this product/environment. Register the exact hosted origin in Google Identity Services. Create a dedicated GitHub App with read contents for connected source repositories and write contents for one private collaboration repository; its callback is `{origin}/api/github/callback`. Owners prove GitHub admin access before connecting a source repository. Invited Google users need no GitHub login.
+Create a dedicated Google web client for this product and environment. Register the exact hosted origin in Google Identity Services. Create a dedicated private GitHub App with Contents read and Metadata read. Install it on the configured source repository only. Its callback is `{origin}/api/github/callback`. Owners prove GitHub admin access before connecting the source repository. Invited Google users need no GitHub login.
 
-Set project-owned secrets through the host secret store: `HARNESS_GOOGLE_CLIENT_ID`, `HARNESS_SESSION_SECRET`, `HARNESS_GITHUB_APP_ID`, `HARNESS_GITHUB_PRIVATE_KEY`, `HARNESS_GITHUB_CLIENT_ID`, `HARNESS_GITHUB_CLIENT_SECRET`. Set `HARNESS_PUBLIC_ORIGIN`, `HARNESS_ENVIRONMENT`, and the collaboration repository owner/name/id/installation id. Never put reusable credentials in URLs or tracked files.
+Set project-owned secrets through the host secret store: `HARNESS_GOOGLE_CLIENT_ID`, `HARNESS_SESSION_SECRET`, `HARNESS_GITHUB_APP_ID`, `HARNESS_GITHUB_PRIVATE_KEY`, `HARNESS_GITHUB_CLIENT_ID`, `HARNESS_GITHUB_CLIENT_SECRET`. Set `HARNESS_PUBLIC_ORIGIN` and `HARNESS_ENVIRONMENT`. Use the `HARNESS_COLLABORATION_*` settings for the source repository's owner, name, ID and installation ID. Never put reusable credentials in URLs or tracked files.
 
 The example `.env.example` lists settings without credentials. Gmail and Workspace accounts can sign in directly. Other Google accounts first prove their current mailbox with a single-use code; configure dedicated Resend `HARNESS_EMAIL_API_KEY` and `HARNESS_EMAIL_FROM` to deliver it. Codes expire after ten minutes and are entered on the sign-in page. Pending identities cannot open projects or approve desktop access. Invitations still use separately copied links and codes; creating one sends no email.
 
-Bind D1 as `DB` for ephemeral sessions/challenges/native handoffs and R2 as `CACHE` for rebuildable projections. Apply every SQL file in `db/migrations` through the target environment's normal migration command. Before publication replace local resource placeholders and origin/environment with verified dedicated resources; production publication requires explicit approval.
+Bind private D1 as `DB` for sessions, challenges, native handoffs and collaboration records. Bind R2 as `CACHE` for rebuildable projections. Apply the SQL files in `db/migrations` through the target environment's migration command. Migration 0010 initializes an empty collaboration store. Before switching an environment with existing GitHub-backed records, pause collaboration writes and import the validated records and revision into that environment's private D1. Retain those records during rollback. Verify the dedicated resources, origin and environment before requesting production publication.
 
-GitHub stores source, contracts, designs, notes/evidence and the private collaboration records. The `harness-collaboration` branch bootstraps a records-only root commit on the first authorized project creation. Membership and invitation codes never enter public source repositories. Codes are hashed, email-bound, expiring and single-use; links contain only a nonsecret invitation id. The UI copies a link and code separately and does not send email.
+GitHub supplies source, contracts, designs and notes/evidence. Projects, memberships, invitation emails and discussions persist in Hub's private D1. Invitation codes are hashed, email-bound, expiring and single-use. Links contain only a nonsecret invitation ID. The UI copies a link and code separately and sends no email.
 
 ## Paths
 
@@ -31,7 +31,7 @@ GitHub stores source, contracts, designs, notes/evidence and the private collabo
 - `/projects/{projectId}/members`: membership and invitations.
 - `/native/{handoffId}`: approve a one-time device session; no reusable credential in the URL.
 
-Google sessions identify people by verified issuer/sub. GitHub authorization, membership and media access are checked server-side. Caches bind principal, project, repository, requested ref, source commit/tree, notes/evidence revisions and artifact hashes; corrupt data is discarded. Cache deletion never deletes GitHub records or local pending drafts.
+Google sessions identify people by verified issuer/sub. GitHub authorization, membership and media access are checked server-side. Caches bind principal, project, repository, requested ref, source commit/tree, notes/evidence revisions and artifact hashes; corrupt data is discarded. Cache deletion preserves private collaboration records and local pending drafts.
 
 R2 stores disposable source/media bytes and rendered snapshot/entity/history projections. Current GitHub heads and membership are read before a cached projection is used; comments are refreshed independently. Electron keeps its own disk cache, shows its saved timestamp while offline and disables shared mutations. Denied access purges protected cached views. An unavailable cache can be rebuilt from GitHub.
 
@@ -108,10 +108,10 @@ The browser suite (`bun run --cwd packages/hub test:e2e`) starts its own preview
 Run `bun scripts/hub-home-monitor.ts <Tracker item ID>` every two minutes on the
 primary Mac with the signed-in Automation Chrome on loopback. Keep the monitor
 on the production Hub origin. It checks Home's linked-computer notice and
-closes its own tab after each check. Two minutes of consecutive
-failed readings trigger one Tracker alert to Chief of Staff. A healthy read
-clears the alert state for the next incident. A missing browser session raises
-a separate alert because it cannot confirm the live path.
+closes its own tab after each check. Two minutes of consecutive stale readings
+trigger one Tracker alert to Chief of Staff. The monitor logs every reading
+and sends a separate alert after three consecutive unverified readings.
+A healthy read clears the alert state for the next incident.
 
 The primary Mac's `local.harness.hub-home-monitor` LaunchAgent runs a bundle
 built from the verified revision. Build updates with
@@ -119,4 +119,4 @@ built from the verified revision. Build updates with
 Replace the bundle atomically and reload that agent. To stop monitoring, boot
 out the LaunchAgent. Its state is in
 `~/.local/state/harness/hub-home-monitor.json` and contains only the observed
-condition and alert timing.
+condition, alert timing, and unverified reading count.

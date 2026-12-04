@@ -1572,13 +1572,13 @@
 			"unit": "desktop.initializer.initialize-desktop",
 			"from": "packages/desktop/src/lib/initialize-desktop/initializeDesktop.ts",
 			"to": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
-			"definition": "f38cebf7ff3a5be52248fbc3258b901a5ef1a39ef27e29441eeaf263ced3f8ac",
+			"definition": "897c380ebd62621e524b7b0b2b586acb0a596d8dce395b084cf2267dd07e0eea",
 			"relocationDefinition": "ad6779f744c3301ed9c076ccd555033b60565ddb328f789f7efeff9f93b08d6b",
 			"review": {
-				"commit": "1359e29e84256090cd3ba4cbc0cf50a756fe169a",
+				"commit": "b3cc17553f96698d8ba499381b9ad001ce3f84b3",
 				"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
-				"definition": "f38cebf7ff3a5be52248fbc3258b901a5ef1a39ef27e29441eeaf263ced3f8ac",
-				"reason": "Follow the device theme in the Mac window and show it only after its page loads."
+				"definition": "897c380ebd62621e524b7b0b2b586acb0a596d8dce395b084cf2267dd07e0eea",
+				"reason": "Register Mac on-device dictation for the current window when the desktop app starts."
 			},
 			"previousReviews": [
 				{
@@ -1664,6 +1664,12 @@
 					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
 					"definition": "63b9b0f3eec6864d368081bbc5e4177e42b78d882cc51baa0a2ce960016b54a8",
 					"reason": "Push tracker changes to the window as they happen: the tracker wire channel, the inbox watch bridge and the realtime lifecycle."
+				},
+				{
+					"commit": "1359e29e84256090cd3ba4cbc0cf50a756fe169a",
+					"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
+					"definition": "f38cebf7ff3a5be52248fbc3258b901a5ef1a39ef27e29441eeaf263ced3f8ac",
+					"reason": "Follow the device theme in the Mac window and show it only after its page loads."
 				}
 			]
 		},
@@ -1770,13 +1776,13 @@
 			"unit": "service.regression-proof",
 			"from": "src/services/RegressionProofService.ts",
 			"to": "src/workflows/verification-evidence/record-regression/RegressionProofService.ts",
-			"definition": "90865f9262155f7818cdb5acd5bbb4306b7debff974d9087de23ca938db324a2",
+			"definition": "e5a63a265cfbf656e95e5d5f380b154af9122b6e33c6233e90b85b575bb6fcf8",
 			"relocationDefinition": "fe7669ca45e2a0ea78e302821cd1fb8a23eb10a79522d1afd2e7f95d093c865c",
 			"review": {
-				"commit": "6a64ad41350d11e2360f6d8b4f01a85035fcd927",
+				"commit": "9b1c1968146d59be329176c440cfe4bc92c5675e",
 				"path": "src/workflows/verification-evidence/record-regression/RegressionProofService.ts",
-				"definition": "90865f9262155f7818cdb5acd5bbb4306b7debff974d9087de23ca938db324a2",
-				"reason": "Run regression proofs with an explicitly supplied environment, falling back to the process environment, so sibling repair workers use their own checkout settings."
+				"definition": "e5a63a265cfbf656e95e5d5f380b154af9122b6e33c6233e90b85b575bb6fcf8",
+				"reason": "Load scenario contracts only when a regression captures screenshots, and pass red-only build configuration fix inputs to the recorded files."
 			},
 			"previousReviews": [
 				{
@@ -1808,6 +1814,12 @@
 					"path": "src/workflows/verification-evidence/record-regression/RegressionProofService.ts",
 					"definition": "20d82a9911c8fbf0b9f59a2e7da692bd3654873a1bb3bca25ec2bd63e60fa1f4",
 					"reason": "Separates named types into a sibling companion while preserving runtime JavaScript and public imports."
+				},
+				{
+					"commit": "6a64ad41350d11e2360f6d8b4f01a85035fcd927",
+					"path": "src/workflows/verification-evidence/record-regression/RegressionProofService.ts",
+					"definition": "90865f9262155f7818cdb5acd5bbb4306b7debff974d9087de23ca938db324a2",
+					"reason": "Run regression proofs with an explicitly supplied environment, falling back to the process environment, so sibling repair workers use their own checkout settings."
 				}
 			]
 		},
@@ -2266,15 +2278,21 @@
 			"unit": "command.loop",
 			"from": "src/commands/loop.ts",
 			"to": "src/cli/program/loop.ts",
-			"definition": "2de34a44084c28ef32c0fc5da7bfa238cd36cf909bfede891f0140e08f1857ec",
+			"definition": "99ec946f11a463672c59437c352cc24dc2017520f998a03d5c197cdfc92b44a2",
 			"relocationDefinition": "f4704c6ab8a779e681e90ae7d8f18e9606693fc44eded629342354c860663bf2",
 			"review": {
-				"commit": "6a64ad41350d11e2360f6d8b4f01a85035fcd927",
+				"commit": "ab4a7f3a1820b584fb0de6b8114a485bee59f8b9",
 				"path": "src/cli/program/loop.ts",
-				"definition": "2de34a44084c28ef32c0fc5da7bfa238cd36cf909bfede891f0140e08f1857ec",
-				"reason": "Register the loop siblings and review-bugs commands alongside the existing loop commands."
+				"definition": "99ec946f11a463672c59437c352cc24dc2017520f998a03d5c197cdfc92b44a2",
+				"reason": "Accept --fix-input on red checkpoints to name the exact tracked build or runner configuration paths a fix may change; the security subcommands stay registered."
 			},
 			"previousReviews": [
+				{
+					"commit": "6a64ad41350d11e2360f6d8b4f01a85035fcd927",
+					"path": "src/cli/program/loop.ts",
+					"definition": "2de34a44084c28ef32c0fc5da7bfa238cd36cf909bfede891f0140e08f1857ec",
+					"reason": "Register the loop siblings and review-bugs commands alongside the existing loop commands."
+				},
 				{
 					"commit": "ea51bbcbf69c324dd7913254e50715cdf24e6278",
 					"path": "src/cli/program/loop.ts",
@@ -2304,6 +2322,12 @@
 					"path": "src/cli/program/loop.ts",
 					"definition": "d5825eddd65589361674ad3100e73a0128dd0e89803324716a737e48d81d3465",
 					"reason": "Retain intentional local command bounds, safe environments and scoped scenario diagnostics."
+				},
+				{
+					"commit": "3da22b94ae7280c9a6fdbfc249f2fe26c0329aaa",
+					"path": "src/cli/program/loop.ts",
+					"definition": "68b0c27101cababf9923d3c384b1b44dfb4e46f2fee4d7cc5c6778a71cc9c582",
+					"reason": "Register security initialization, scan, revalidation, and repair preparation under the existing loop command."
 				}
 			]
 		},
@@ -3033,13 +3057,13 @@
 			"unit": "service.kernel-benchmark",
 			"from": "src/services/kernel-benchmark-service/KernelBenchmarkService.ts",
 			"to": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
-			"definition": "fa3c4eff99cc702d64ddb916f74baa64a91a3962c4eef2e6f1a68cd57ca1435d",
+			"definition": "37b5f31d5fc7a33c916ba839c6cf76d1afda5d8f2e01297ef7b2cde526ccdc5d",
 			"relocationDefinition": "31eb00cde9c6e7f351bd776bfd29d8e3db6c5e2952ac5c3d0320b7a7d7aaa28f",
 			"review": {
-				"commit": "6c9252a516e5ba6ea7cf6457ad646fd1d2f6bda0",
+				"commit": "8bcf256c211af1c23e2acf0c415e48fce448e48a",
 				"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
-				"definition": "fa3c4eff99cc702d64ddb916f74baa64a91a3962c4eef2e6f1a68cd57ca1435d",
-				"reason": "Names a duplicate type from its one shared owner (deferred plan wave 3, qjv47y); type references and imports only, no runtime change."
+				"definition": "37b5f31d5fc7a33c916ba839c6cf76d1afda5d8f2e01297ef7b2cde526ccdc5d",
+				"reason": "Record one observed sample with each positive kernel memory measurement through a shared report helper."
 			},
 			"previousReviews": [
 				{
@@ -3071,6 +3095,12 @@
 					"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
 					"definition": "3fea65612225e8dbba3359c5f0638e73b047fa142b75aaaf73edfb21792436d6",
 					"reason": "Throws named error classes instead of a bare Error (code phase p2b-bare-error-service.kernel-benchmark, written by haiku); messages and behavior unchanged."
+				},
+				{
+					"commit": "6c9252a516e5ba6ea7cf6457ad646fd1d2f6bda0",
+					"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
+					"definition": "fa3c4eff99cc702d64ddb916f74baa64a91a3962c4eef2e6f1a68cd57ca1435d",
+					"reason": "Names a duplicate type from its one shared owner (deferred plan wave 3, qjv47y); type references and imports only, no runtime change."
 				}
 			]
 		},
@@ -6614,14 +6644,21 @@
 			"unit": "adapter.process-identity",
 			"from": "src/adapters/ProcessIdentityAdapter.ts",
 			"to": "src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter.ts",
-			"definition": "91e5d5b34d60b4e0258dcfbdc5acc462f1384d61c61d28fa30aa7177714eed0c",
+			"definition": "0f37b2e95175197310acb2e346a4c96914c8381ab9951f0fe85b711d01e23c67",
 			"relocationDefinition": "701a93dbb22fb057e90f4970af7fbf8f73c265eb5a995dd00c1d769686855106",
-			"previousReviews": [],
+			"previousReviews": [
+				{
+					"commit": "c6a4638b0a08fbe29eca98109a3fcfee60d2d245",
+					"path": "src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter.ts",
+					"definition": "91e5d5b34d60b4e0258dcfbdc5acc462f1384d61c61d28fa30aa7177714eed0c",
+					"reason": "Retain intentional local command bounds, safe environments and scoped scenario diagnostics."
+				}
+			],
 			"review": {
-				"commit": "c6a4638b0a08fbe29eca98109a3fcfee60d2d245",
+				"commit": "c21b28e914a144c379f1adadd0f829ab1a84ce58",
 				"path": "src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter.ts",
-				"definition": "91e5d5b34d60b4e0258dcfbdc5acc462f1384d61c61d28fa30aa7177714eed0c",
-				"reason": "Retain intentional local command bounds, safe environments and scoped scenario diagnostics."
+				"definition": "0f37b2e95175197310acb2e346a4c96914c8381ab9951f0fe85b711d01e23c67",
+				"reason": "Add an asynchronous read of process identity so work with other commands running never awaits ps synchronously inside an event-loop callback; the synchronous lookup keeps its answer."
 			}
 		},
 		{
@@ -7181,14 +7218,22 @@
 			"unit": "workflow.run-audit",
 			"from": "src/workflows/runAudit.ts",
 			"to": "src/cli/program/runAudit.ts",
-			"definition": "9bc78ea4b641709ef63210257e3dd9c5b03fd24177639285de10688b1d66ade5",
+			"definition": "1064bed9f6c43fce31aede8c9f27eaf10f2c250ae9b4a179b9fb0bda0e590fa5",
 			"relocationDefinition": "3ffb7ca3e71084177f94c31818c4ebf3bf90b75d73854117cd9df1c4e0107a0b",
 			"review": {
-				"commit": "a99f5d168c7d69d28d9ee38382ab8b1f056f1db2",
+				"commit": "fe3af9493a867b5c0cb7b09b229b069090fb3d4e",
 				"path": "src/cli/program/runAudit.ts",
-				"definition": "9bc78ea4b641709ef63210257e3dd9c5b03fd24177639285de10688b1d66ade5",
-				"reason": "Separates named types into a sibling companion while preserving runtime JavaScript and public imports."
-			}
+				"definition": "1064bed9f6c43fce31aede8c9f27eaf10f2c250ae9b4a179b9fb0bda0e590fa5",
+				"reason": "Reject a file path with a clear message because audit expects a project directory."
+			},
+			"previousReviews": [
+				{
+					"commit": "a99f5d168c7d69d28d9ee38382ab8b1f056f1db2",
+					"path": "src/cli/program/runAudit.ts",
+					"definition": "9bc78ea4b641709ef63210257e3dd9c5b03fd24177639285de10688b1d66ade5",
+					"reason": "Separates named types into a sibling companion while preserving runtime JavaScript and public imports."
+				}
+			]
 		},
 		{
 			"unit": "hub.controller.github-connection",
@@ -7408,13 +7453,13 @@
 			"unit": "adapter.wasm-module-runtime",
 			"from": "src/adapters/WasmModuleRuntimeAdapter.ts",
 			"to": "src/adapters/execution-runtimes/wasm-runtime-adapter/WasmModuleRuntimeAdapter.ts",
-			"definition": "f802fe77cb7deb02ca71a0e4f3f60a7b91204493a6b53922b91f62436dcfaad3",
+			"definition": "e6a0121884598b6b5ea9c57b60aef105a04569acbdf8e1e4a9d96dbf71f71abd",
 			"relocationDefinition": "6e795040118ba3425b9dabbd4884df717cc4f45b43bbcf841bb021b762d2f41a",
 			"review": {
-				"commit": "ba1559ab09d5816ba55ee8417aa1858f6c9f271f",
+				"commit": "af9fa20dfc344591792515367356108aee1b668f",
 				"path": "src/adapters/execution-runtimes/wasm-runtime-adapter/WasmModuleRuntimeAdapter.ts",
-				"definition": "f802fe77cb7deb02ca71a0e4f3f60a7b91204493a6b53922b91f62436dcfaad3",
-				"reason": "Throws named error classes instead of a bare Error (code phase p2b-bare-error-adapter.wasm-module-runtime, written by haiku); messages and behavior unchanged."
+				"definition": "e6a0121884598b6b5ea9c57b60aef105a04569acbdf8e1e4a9d96dbf71f71abd",
+				"reason": "Include byte pointer, input length, and current linear-memory size when the JSON ABI invocation traps. The original error and runtime failure classification are preserved."
 			},
 			"previousReviews": [
 				{
@@ -7428,6 +7473,12 @@
 					"path": "src/adapters/execution-runtimes/wasm-runtime-adapter/WasmModuleRuntimeAdapter.ts",
 					"definition": "0512728dea030c994ef4a31f12bbd1490de7b3c38aa93e0563ceb7fd5964ed43",
 					"reason": "Delegate error text to the shared formatter while preserving ABI failure classification and recovery."
+				},
+				{
+					"commit": "ba1559ab09d5816ba55ee8417aa1858f6c9f271f",
+					"path": "src/adapters/execution-runtimes/wasm-runtime-adapter/WasmModuleRuntimeAdapter.ts",
+					"definition": "f802fe77cb7deb02ca71a0e4f3f60a7b91204493a6b53922b91f62436dcfaad3",
+					"reason": "Throws named error classes instead of a bare Error (code phase p2b-bare-error-adapter.wasm-module-runtime, written by haiku); messages and behavior unchanged."
 				}
 			]
 		},

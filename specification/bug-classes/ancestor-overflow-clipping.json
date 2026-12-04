@@ -1,0 +1,147 @@
+{
+	"schemaVersion": 1,
+	"revision": "2fcb0fc0848af5ff83cb814c98a9fa2fbc38306e",
+	"bugClass": {
+		"id": "ancestor-overflow-clipping",
+		"title": "Ancestor clipping is ignored when judging element bounds",
+		"cause": "Element bounds are measured or counted without accounting for clipping imposed by the element itself or its ancestors, so valid content clipped by design can be judged as cut off or as missing despite an announced count.",
+		"criteria": "Classify a site when it measures, captures, or reviews element geometry/content without intersecting it with ancestor clipping regions, or treats expected self-overflow clipping as an error. Either behavior alone qualifies; include count-based checks when reported counts can exceed what is actually drawn.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "overflow: hidden",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "overflow-hidden",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "clip-path:",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "clip-path=",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "scrollWidth",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "scrollHeight",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "clientWidth",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "clientHeight",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "drawCount",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "itemCount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "getComputedStyle",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "intersection",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "clip",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"overflow",
+			"hidden",
+			"clip",
+			"bounds",
+			"count",
+			"draw",
+			"ancestor",
+			"viewport",
+			"svelte"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 4
+			},
+			{
+				"contains": "src/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -4
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -2
+			}
+		]
+	}
+}

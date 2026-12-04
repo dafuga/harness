@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
+import { taskBuildSchema } from './buildTaskSchema';
 import type { LiveReceipt } from './liveReceipt.types';
 
 const projectPath = z
@@ -42,8 +43,13 @@ const receiptSchema = z.object({
 		'awaiting-design',
 		'routing-design',
 		'design-routed',
+		'registering-target',
+		'queued-task',
+		'built',
+		'build-blocked',
 		'cancelled'
 	]),
+	taskBuild: taskBuildSchema.optional(),
 	designRoute: z
 		.object({ item: z.string(), model: z.string(), cli: z.string(), effort: z.string() })
 		.optional(),

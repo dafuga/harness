@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-harness-appearance",
+	"uid": "u_v3prvpmryc",
+	"kind": "adapter",
+	"title": "HarnessAppearance",
+	"responsibility": "Owns the HarnessAppearance integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/ios/App/App/HarnessAppearance.swift"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/HarnessAppearance.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/HarnessAppearance.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

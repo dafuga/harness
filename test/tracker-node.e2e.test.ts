@@ -1,12 +1,13 @@
 import { proveTrackerLandingCli } from './support/trackerLandingCliFixture';
 import { proveTrackerTmuxRecovery, tmuxExecutable } from './support/trackerRecoveryFixture';
-import { existsSync, realpathSync, unlinkSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, realpathSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { once } from 'node:events';
-import { connect, createServer } from 'node:net';
+import { createServer } from 'node:net';
 import { expect, test } from 'vitest';
 import { measureWorkload } from './support/measureWorkload';
-import { notificationSink, proveForegroundSync } from './support/trackerNodeAssertions';
+import { proveForegroundSync } from './support/trackerNodeAssertions';
+import { notificationSink } from './support/trackerNotificationSink';
 import {
 	fixtureConfig,
 	fixtureTrackerJson,
@@ -19,11 +20,19 @@ import {
 	writeTrackerFence,
 	writeTrackerFixture
 } from './support/trackerNodeProcess';
-import type { TrackerNodeFixture } from './support/trackerNodeProcess.types';
 import { withTempDir } from './support/temporary';
+import { readSupervisorSocket, verifyCompetingOwners } from './support/trackerNodeOwnership';
 import { qualifyWatchdogInbox, seedSpokeRun } from './support/verifyCosDryRun';
 import { verifyTrackerRollback } from './support/verifyTrackerRollback';
 import { proveTrackerJobCommands } from './support/trackerBoxJobCli';
+import { proveTrackerAgentCommands } from './support/trackerAgentCli';
+import { proveTrackerHygieneCloseout } from './support/trackerNodeHygiene';
+
+test(
+	'a launched Tracker CLI requires and saves its hygiene attestation',
+	proveTrackerHygieneCloseout,
+	40_000
+);
 
 test('foreground hub and spoke converge over signed loopback and route compatibility commands and notifications', async () => {
 	await withTempDir('hnt-', async (temporary) => {
@@ -132,39 +141,35 @@ test('startup refuses an unfenced role or competing API, sync or journal owner a
 		expect(existsSync(join(root, 'legacy-used'))).toBe(false);
 	});
 }, 25_000);
-
 test(
 	'a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt',
 	proveTrackerLandingCli,
 	60000
 );
-
 test('the hub CLI manages box jobs and a spoke is refused', proveTrackerJobCommands, 40_000);
+test('persists local agent registrations via CLI', proveTrackerAgentCommands, 45_000);
 
-async function verifyCompetingOwners(
-	root: string,
-	hub: TrackerNodeFixture,
-	api: number,
-	sync: number
-) {
-	const { id } = await fixtureTrackerJson(hub, ['add', 'Lease fixture survives native restart']);
-	await fixtureTrackerJson(hub, ['note', id, 'Native note visible after rollback']);
-	for (const collision of [
-		{ apiPort: hub.config.apiPort, syncPort: sync },
-		{ apiPort: api, syncPort: 'syncPort' in hub.config ? hub.config.syncPort : sync },
-		{ apiPort: api, syncPort: sync, database: hub.config.database }
-	]) {
-		const second = writeTrackerFixture(root, {
-			...fixtureConfig(root, 'other-hub', api),
+test('startup refuses a journal its owner cannot write instead of serving failed writes', async () => {
+	await withTempDir('hnt-', async (temporary) => {
+		const root = realpathSync(temporary);
+		trackerFixtureFiles(root);
+		const [api, sync] = await freeTrackerPorts(2);
+		const hub = writeTrackerFixture(root, {
+			...fixtureConfig(root, 'read-only-hub', api),
 			role: 'hub',
-			...collision
+			syncPort: sync
 		});
-		expect((await finishedTrackerProcess(second, serveTrackerArgs(second))).code).toBe(1);
-	}
-	const status = await fixtureTrackerJson(hub, ['status']);
-	expect(status).toMatchObject({ node: 'fenced-hub', role: 'hub' });
-	return id;
-}
+		const first = await startTrackerFixture(hub);
+		await fixtureTrackerJson(hub, ['add', 'Journal initialized before it turns read-only']);
+		expect((await first.stop()).code).toBe(0);
+		chmodSync(hub.config.database, 0o400);
+		const journal = readFileSync(hub.config.database);
+		const result = await finishedTrackerProcess(hub, serveTrackerArgs(hub));
+		expect(result.code).toBe(1);
+		expect(result.stderr).toContain('writable');
+		expect(readFileSync(hub.config.database).equals(journal)).toBe(true);
+	});
+}, 25_000);
 
 test('the candidate claims the standalone supervisor socket and refuses a listening predecessor', async () => {
 	await withTempDir('hnt-', async (temporary) => {
@@ -196,20 +201,6 @@ test('the candidate claims the standalone supervisor socket and refuses a listen
 		expect(existsSync(socket)).toBe(false);
 	});
 }, 20_000);
-
-async function readSupervisorSocket(path: string): Promise<string> {
-	const socket = connect(path);
-	socket.setTimeout(4_000, () =>
-		socket.destroy(new Error('Synthetic supervisor socket timed out'))
-	);
-	try {
-		const chunks: Buffer[] = [];
-		for await (const chunk of socket) chunks.push(chunk);
-		return Buffer.concat(chunks).toString().trim();
-	} finally {
-		socket.destroy();
-	}
-}
 
 test.skipIf(process.platform !== 'darwin' || !tmuxExecutable)(
 	'relaunches a killed managed tmux session and flags after three failed recoveries',

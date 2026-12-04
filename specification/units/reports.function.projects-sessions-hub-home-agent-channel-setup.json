@@ -1,0 +1,171 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-agent-channel-setup",
+	"uid": "u_xzyns7vjd2",
+	"kind": "function",
+	"title": "agentChannelSetup",
+	"responsibility": "Lists the Slack and Telegram rooms an agent can join and connects or disconnects one, through POST actions on the Hub outgoing-drafts API.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/agentChannelSetup.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/agentChannelSetup.types.ts"
+		],
+		"symbols": [
+			"readAgentChannels",
+			"changeAgentChannel",
+			"AgentChannelChoice",
+			"AgentChannelChoices"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readAgentChannels.agentId",
+				"type": "string",
+				"required": true,
+				"description": "Id of the agent whose connected, available and occupied rooms are listed."
+			},
+			{
+				"name": "readAgentChannels.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Abort signal that cancels the list request, for example when the channel dialog closes."
+			},
+			{
+				"name": "changeAgentChannel.agentId",
+				"type": "string",
+				"required": true,
+				"description": "Id of the agent to connect to or disconnect from the room."
+			},
+			{
+				"name": "changeAgentChannel.room",
+				"type": "AgentChannelChoice",
+				"required": true,
+				"description": "Room choice from the latest list; its id and revision are sent so a stale assignment is refused."
+			},
+			{
+				"name": "changeAgentChannel.connect",
+				"type": "boolean",
+				"required": true,
+				"description": "True sends agent-channel-connect; false sends agent-channel-disconnect."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readAgentChannels",
+				"type": "unknown",
+				"description": "Promise of the AgentChannelChoices answer: whether the store is a mock, and every room with its platform, installation, name, revision and state."
+			},
+			{
+				"name": "changeAgentChannel",
+				"type": "unknown",
+				"description": "Promise of the refreshed AgentChannelChoices after the connect or disconnect was applied."
+			}
+		],
+		"errors": [
+			{
+				"name": "AgentChannelRoomChangedError",
+				"type": "thrown",
+				"description": "Thrown when the API answers 409, with the message 'The room assignment changed. Close and reopen to refresh.'"
+			},
+			{
+				"name": "AgentChannelSetupUnavailableError",
+				"type": "thrown",
+				"description": "Thrown for any other non-OK answer, with the message 'Channel setup is unavailable.'"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readAgentChannels",
+				"inputs": [
+					{
+						"name": "readAgentChannels.agentId",
+						"type": "string",
+						"required": true,
+						"description": "Id of the agent whose connected, available and occupied rooms are listed."
+					},
+					{
+						"name": "readAgentChannels.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Abort signal that cancels the list request, for example when the channel dialog closes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readAgentChannels",
+						"type": "unknown",
+						"description": "Promise of the AgentChannelChoices answer: whether the store is a mock, and every room with its platform, installation, name, revision and state."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "changeAgentChannel",
+				"inputs": [
+					{
+						"name": "changeAgentChannel.agentId",
+						"type": "string",
+						"required": true,
+						"description": "Id of the agent to connect to or disconnect from the room."
+					},
+					{
+						"name": "changeAgentChannel.room",
+						"type": "AgentChannelChoice",
+						"required": true,
+						"description": "Room choice from the latest list; its id and revision are sent so a stale assignment is refused."
+					},
+					{
+						"name": "changeAgentChannel.connect",
+						"type": "boolean",
+						"required": true,
+						"description": "True sends agent-channel-connect; false sends agent-channel-disconnect."
+					}
+				],
+				"outputs": [
+					{
+						"name": "changeAgentChannel",
+						"type": "unknown",
+						"description": "Promise of the refreshed AgentChannelChoices after the connect or disconnect was applied."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-agent-channel-room-changed-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-agent-channel-setup-unavailable-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/agentChannelSetup.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/agentChannelSetup.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

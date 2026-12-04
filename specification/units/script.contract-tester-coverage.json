@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-coverage",
+	"uid": "u_hznixgorbq",
+	"kind": "script",
+	"title": "coverage",
+	"responsibility": "Match a frozen inventory to active unit manifests and summarize case-shape compatibility.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/coverage.ts", "scripts/contract-tester/coverage.types.ts"],
+		"symbols": ["estimateCoverage", "Operation", "CoverageEntry", "CoverageRow", "CoverageModule"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "estimateCoverage.root",
+				"type": "string",
+				"required": true,
+				"description": "Absolute repository root that contains the source tree and registry."
+			},
+			{
+				"name": "estimateCoverage.inventoryPath",
+				"type": "string",
+				"required": true,
+				"description": "Tab-separated inventory file with one unique active unit ID and workspace per row."
+			}
+		],
+		"outputs": [
+			{
+				"name": "estimateCoverage",
+				"type": "unknown",
+				"description": "Inventory hash, per-kind totals, and each unit row and exclusion reason."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract tester error",
+				"type": "thrown",
+				"description": "A built-in Error reports the rejected input, setup condition or mismatch. The callable entries describe their specific failure conditions."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "estimateCoverage",
+				"inputs": [
+					{
+						"name": "estimateCoverage.root",
+						"type": "string",
+						"required": true,
+						"description": "Absolute repository root that contains the source tree and registry."
+					},
+					{
+						"name": "estimateCoverage.inventoryPath",
+						"type": "string",
+						"required": true,
+						"description": "Tab-separated inventory file with one unique active unit ID and workspace per row."
+					}
+				],
+				"outputs": [
+					{
+						"name": "estimateCoverage",
+						"type": "unknown",
+						"description": "Inventory hash, per-kind totals, and each unit row and exclusion reason."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-contracts-command-contracts-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-contracts-command-read-contract-catalog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.unit-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-coverage-rules",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/coverage.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/coverage.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,12 +1,13 @@
 // @harness-uid u_kw7hf3onif
-import type { Approved } from './pageDesignManifest.types';
-import { readFile, mkdir, writeFile, rename, rm, mkdtemp } from 'node:fs/promises';
+import type { ApprovedPins } from './pageDesignManifest.types';
+import { access, readFile, mkdir, writeFile, rename, rm, mkdtemp } from 'node:fs/promises';
 import { join, dirname, basename } from 'node:path';
 import { z } from 'zod';
 import { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { canvasManifest } from '../../../../packages/reports/src/utils/planning-collaboration/canvasManifest';
 import type { BuildKind } from './buildStages.types';
+import { approvalLineage, lineageFields } from './designChangeRecord';
 
 const oid = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/);
 const board = z.object({
@@ -21,7 +22,8 @@ const manifest = z.object({
 	approvalItem: z.string().min(1),
 	revision: oid,
 	artboards: z.array(board).min(1),
-	library: z.array(board)
+	library: z.array(board),
+	...lineageFields
 });
 function location(name: string, kind: BuildKind) {
 	if (!/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,119}$/u.test(name))
@@ -34,12 +36,13 @@ function location(name: string, kind: BuildKind) {
 		'.json'
 	);
 }
+/** A screen's name without its platform word, so each platform's drawing of one screen shares a stem. */
 const stem = (path: string) =>
-	basename(path, '.html').replace(/(?:Desktop|Web|Phone|Mobile|Tablet|Mac)$/, '');
+	basename(path, '.html').replace(/(?:Desktop|Web|Phone|Mobile|Tablet|Mac)(?=[A-Z]|$)/, '');
 export async function savePageDesign(
 	root: string,
 	name: string,
-	design: Approved,
+	design: ApprovedPins,
 	kind: BuildKind = 'page'
 ) {
 	const tree = await CommitTreeAdapter.open(root, design.reviewedRevision);
@@ -64,7 +67,10 @@ export async function savePageDesign(
 		}
 	}
 	artboards.sort((a, b) => Number(b.path === pinned) - Number(a.path === pinned));
+	const path = location(name, kind);
+	const reviewed = { tree, canvas: design.canvas, page: name };
 	const record = manifest.parse({
+		...(await approvalLineage(join(root, path), reviewed)),
 		version: 1,
 		page: name,
 		decision: design.decision,
@@ -73,8 +79,7 @@ export async function savePageDesign(
 		artboards,
 		library: componentSheets
 	});
-	const path = location(name, kind),
-		dir = dirname(join(root, path));
+	const dir = dirname(join(root, path));
 	await mkdir(dir, { recursive: true });
 	const temp = await mkdtemp(join(dir, '.design-'));
 	try {
@@ -84,6 +89,17 @@ export async function savePageDesign(
 		await rm(temp, { recursive: true, force: true });
 	}
 	return { manifest: path, ...record };
+}
+/** Whether a design of this target is saved, read or not. */
+export async function hasPageDesign(
+	root: string,
+	name: string,
+	kind: BuildKind = 'page'
+): Promise<boolean> {
+	return access(join(root, location(name, kind))).then(
+		() => true,
+		() => false
+	);
 }
 export async function readPageDesign(root: string, name: string, kind: BuildKind = 'page') {
 	const path = location(name, kind);

@@ -24,52 +24,6 @@ import { trackerCpuBudgetEnvironment } from '../../../utils/projects-sessions/tr
 import { trackerStartupCause } from './trackerStartupCause';
 import { confirmGeminiWorktreeTrust } from './trackerClaudeTrust';
 
-export const workerScript = `#!/bin/sh
-set -u
-umask 077
-run_dir=$1
-token=$2
-shift 2
-remove_guest_auth() {
-	if [ "\${HARNESS_TRACKER_GUEST_AUTH_FILE:-}" = "$run_dir/guest-auth.json" ]; then
-		/bin/rm -f "$run_dir/guest-auth.json"
-	fi
-}
-trap 'remove_guest_auth' 0
-printf '%s\\n' "$token" > "$run_dir/started.tmp" || exit 125
-/bin/mv "$run_dir/started.tmp" "$run_dir/started" || exit 125
-began=$(/bin/date +%s)
-"$@"
-result=$?
-remove_guest_auth
-capture_pane() {
-	"$HARNESS_TRACKER_TMUX" -L "$HARNESS_TRACKER_SOCKET" capture-pane -p -J -S -16 -t "=$HARNESS_TRACKER_PANE:" 2>/dev/null
-}
-if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
-	if [ "\${HARNESS_TRACKER_GEMINI:-}" = 1 ]; then
-		# Retain fixed diagnostics only. Provider error text can contain request data.
-		capture_pane | /usr/bin/awk '
-			{ line = tolower($0) }
-			line ~ /^[[:space:]]*(error:|fatal:|✖|✕)/ {
-				if (line ~ /resource_exhausted|http[[:space:]]+429|quota (reached|exhausted|exceeded)|exhausted your capacity/) {
-					cause = "Error: Gemini baseline quota exhausted"
-				} else {
-					cause = "Error: Gemini reported a provider failure"
-				}
-			}
-			END { if (cause != "") print cause }
-		' > "$run_dir/startup-error"
-	elif [ "$(($(/bin/date +%s) - began))" -le 60 ]; then
-		# Other providers retain their existing startup-only diagnostic.
-		capture_pane | /usr/bin/grep -iE '^[[:space:]]*(error|fatal):[[:space:]]' | /usr/bin/tail -n 1 |
-			/usr/bin/head -c 500 > "$run_dir/startup-error"
-	fi
-fi
-printf '%s\\n' "$result" > "$run_dir/exit.tmp"
-/bin/mv "$run_dir/exit.tmp" "$run_dir/exit"
-exit "$result"
-`;
-
 function launchEnvironment(
 	{ tmux, trackerBin, trackerExecutable }: TrackerManagedTarget,
 	{ node, socket, itemId, runId, tmux: pane }: TrackerManagedReceipt,
@@ -199,6 +153,23 @@ export async function probeManagedTmuxSession(
 ): Promise<TrackerManagedPresence> {
 	const result = await managedTmuxEnvironment(tmux, socket, name, signal);
 	if (token && result.code === 0 && result.stdout.trim() === `HARNESS_TRACKER_ATTEMPT=${token}`)
-		return 'live';
+		return probeManagedPanes({ tmux, socket }, name, signal);
 	return result.code === 1 && missingTmuxSession(result.stderr, name) ? 'absent' : 'unknown';
+}
+
+/** A retained dead pane keeps the session environment after its worker has exited. */
+async function probeManagedPanes(
+	{ tmux, socket }: { tmux: string; socket: string },
+	name: string,
+	signal: AbortSignal
+): Promise<TrackerManagedPresence> {
+	const result = await runTrackerHostCommand(
+		tmux,
+		['-L', socket, 'list-panes', '-s', '-t', `=${name}:`, '-F', '#{pane_dead}'],
+		signal
+	);
+	const statuses = result.stdout.trim().split('\n');
+	if (result.code !== 0 || !statuses.every((status) => status === '0' || status === '1'))
+		return 'unknown';
+	return statuses.includes('0') ? 'live' : 'absent';
 }

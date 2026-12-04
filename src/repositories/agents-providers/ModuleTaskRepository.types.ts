@@ -26,11 +26,14 @@ export type TaskSelection = {
 	intelligence: string;
 };
 export interface TaskRunInput extends TaskSelection {
+	hostAdmitted?: boolean;
 	cwd: string;
 	prompt: string;
 	/** Verified extracted frames for this unit; passed as native image inputs. */
 	images?: string[];
 	signal: AbortSignal;
+	/** Called when the run is admitted and its process starts; the wait for admission may have a limit of its own. */
+	admission?: { admitted?: () => void; waitTimeoutMs?: number };
 	platform?: TaskPlatform;
 	/** Present only when a worker will run a declared check and may resume this conversation. */
 	session?: { resume?: string };

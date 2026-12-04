@@ -1,0 +1,256 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-is-blocked-on-daniel",
+	"uid": "u_qi4fisnpc2",
+	"kind": "function",
+	"title": "isBlockedOnDaniel",
+	"responsibility": "Decides whether a blocked Tracker item really waits on Daniel: not parked, still needing an unresolved answer, not answered since its latest block, and not waiting on another item, pull request, computer or outside party.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/projects-sessions/isBlockedOnDaniel.ts",
+			"src/utils/projects-sessions/isBlockedOnDaniel.types.ts"
+		],
+		"symbols": [
+			"isTrackerParked",
+			"latestBlockedAt",
+			"isAnsweredAfterBlock",
+			"isBlockedOnWorkReason",
+			"isBlockedOnDaniel",
+			"TrackerBlockedState"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "isTrackerParked.parkedUntil",
+				"type": "string | null | undefined",
+				"required": true,
+				"description": "ISO time the item is parked until; empty or unparsable means not parked."
+			},
+			{
+				"name": "isTrackerParked.now",
+				"type": "number",
+				"required": false,
+				"description": "Current time in epoch milliseconds. Defaults to Date.now()."
+			},
+			{
+				"name": "latestBlockedAt.notes",
+				"type": "readonly { at: string; text: string }[] | null",
+				"required": false,
+				"description": "Item notes with their times; only notes whose text starts with 'blocked:' count. Defaults to undefined, meaning no notes."
+			},
+			{
+				"name": "isAnsweredAfterBlock.item",
+				"type": "Pick<TrackerBlockedState, 'answered_at' | 'asked_at' | 'notes_log'>",
+				"required": true,
+				"description": "Item answer time, ask time and notes log used to find the block an answer must follow."
+			},
+			{
+				"name": "isAnsweredAfterBlock.blockedAt",
+				"type": "string | null",
+				"required": false,
+				"description": "Known block time. Defaults to the newest 'blocked:' note, then the ask time; with no reference time any answer counts."
+			},
+			{
+				"name": "isBlockedOnWorkReason.reason",
+				"type": "string | null | undefined",
+				"required": true,
+				"description": "Blocked reason text checked for waits on a computer, PR, issue, other Tracker item id or external party."
+			},
+			{
+				"name": "isBlockedOnDaniel.item",
+				"type": "TrackerBlockedState",
+				"required": true,
+				"description": "Blocked-state fields of the Tracker item: status, parked time, needs-Daniel and resolved flags, answer and ask times, notes and blocked reason."
+			},
+			{
+				"name": "isBlockedOnDaniel.now",
+				"type": "number",
+				"required": false,
+				"description": "Current time in epoch milliseconds for the parked check. Defaults to Date.now()."
+			},
+			{
+				"name": "isBlockedOnDaniel.blockedAt",
+				"type": "string | null",
+				"required": false,
+				"description": "Known block time passed on to the answered-after-block check. Defaults to undefined, which derives it from the item."
+			}
+		],
+		"outputs": [
+			{
+				"name": "isTrackerParked",
+				"type": "boolean",
+				"description": "True when the parked-until time parses and is later than now."
+			},
+			{
+				"name": "latestBlockedAt",
+				"type": "string | null",
+				"description": "Time of the newest parsable 'blocked:' note, or null when there is none."
+			},
+			{
+				"name": "isAnsweredAfterBlock",
+				"type": "boolean",
+				"description": "True when the item has a parsable answer time at or after the reference block time, or when no parsable reference time exists."
+			},
+			{
+				"name": "isBlockedOnWorkReason",
+				"type": "boolean",
+				"description": "True when the reason names a machine, host, CI, deploy, PR, issue, vendor or other item id (ignoring hash and encoding names) rather than Daniel."
+			},
+			{
+				"name": "isBlockedOnDaniel",
+				"type": "boolean",
+				"description": "True only for a blocked, unparked item that needs an unresolved Daniel answer, has not been answered since the block and does not wait on other work."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "isTrackerParked",
+				"inputs": [
+					{
+						"name": "isTrackerParked.parkedUntil",
+						"type": "string | null | undefined",
+						"required": true,
+						"description": "ISO time the item is parked until; empty or unparsable means not parked."
+					},
+					{
+						"name": "isTrackerParked.now",
+						"type": "number",
+						"required": false,
+						"description": "Current time in epoch milliseconds. Defaults to Date.now()."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTrackerParked",
+						"type": "boolean",
+						"description": "True when the parked-until time parses and is later than now."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "latestBlockedAt",
+				"inputs": [
+					{
+						"name": "latestBlockedAt.notes",
+						"type": "readonly { at: string; text: string }[] | null",
+						"required": false,
+						"description": "Item notes with their times; only notes whose text starts with 'blocked:' count. Defaults to undefined, meaning no notes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "latestBlockedAt",
+						"type": "string | null",
+						"description": "Time of the newest parsable 'blocked:' note, or null when there is none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isAnsweredAfterBlock",
+				"inputs": [
+					{
+						"name": "isAnsweredAfterBlock.item",
+						"type": "Pick<TrackerBlockedState, 'answered_at' | 'asked_at' | 'notes_log'>",
+						"required": true,
+						"description": "Item answer time, ask time and notes log used to find the block an answer must follow."
+					},
+					{
+						"name": "isAnsweredAfterBlock.blockedAt",
+						"type": "string | null",
+						"required": false,
+						"description": "Known block time. Defaults to the newest 'blocked:' note, then the ask time; with no reference time any answer counts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isAnsweredAfterBlock",
+						"type": "boolean",
+						"description": "True when the item has a parsable answer time at or after the reference block time, or when no parsable reference time exists."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isBlockedOnWorkReason",
+				"inputs": [
+					{
+						"name": "isBlockedOnWorkReason.reason",
+						"type": "string | null | undefined",
+						"required": true,
+						"description": "Blocked reason text checked for waits on a computer, PR, issue, other Tracker item id or external party."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isBlockedOnWorkReason",
+						"type": "boolean",
+						"description": "True when the reason names a machine, host, CI, deploy, PR, issue, vendor or other item id (ignoring hash and encoding names) rather than Daniel."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isBlockedOnDaniel",
+				"inputs": [
+					{
+						"name": "isBlockedOnDaniel.item",
+						"type": "TrackerBlockedState",
+						"required": true,
+						"description": "Blocked-state fields of the Tracker item: status, parked time, needs-Daniel and resolved flags, answer and ask times, notes and blocked reason."
+					},
+					{
+						"name": "isBlockedOnDaniel.now",
+						"type": "number",
+						"required": false,
+						"description": "Current time in epoch milliseconds for the parked check. Defaults to Date.now()."
+					},
+					{
+						"name": "isBlockedOnDaniel.blockedAt",
+						"type": "string | null",
+						"required": false,
+						"description": "Known block time passed on to the answered-after-block check. Defaults to undefined, which derives it from the item."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isBlockedOnDaniel",
+						"type": "boolean",
+						"description": "True only for a blocked, unparked item that needs an unresolved Daniel answer, has not been answered since the block and does not wait on other work."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/isBlockedOnDaniel.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/isBlockedOnDaniel.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

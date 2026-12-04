@@ -1,0 +1,114 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-worker-process",
+	"uid": "u_zf6ykaroah",
+	"kind": "script",
+	"title": "workerProcess",
+	"responsibility": "Owns the workerProcess build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/workerProcess.ts",
+			"scripts/contract-tester/workerProcess.types.ts"
+		],
+		"symbols": [
+			"WorkerTimeoutError",
+			"WorkerTimeoutError.constructor",
+			"runWorkerProcess",
+			"WorkerRequest",
+			"WorkerExit"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "WorkerTimeoutError.constructor.ms",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "runWorkerProcess.request",
+				"type": "WorkerRequest",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runWorkerProcess",
+				"type": "Promise<WorkerExit>"
+			}
+		],
+		"errors": [
+			{
+				"name": "WorkerExecutableError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runWorkerProcess",
+				"inputs": [
+					{
+						"name": "runWorkerProcess.request",
+						"type": "WorkerRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runWorkerProcess",
+						"type": "Promise<WorkerExit>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": [
+			{
+				"name": "WorkerTimeoutError.constructor",
+				"inputs": [
+					{
+						"name": "WorkerTimeoutError.constructor.ms",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "WorkerTimeoutError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-worker-executable-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/workerProcess.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/workerProcess.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

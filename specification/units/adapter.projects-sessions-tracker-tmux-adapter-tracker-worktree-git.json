@@ -1,0 +1,197 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-tmux-adapter-tracker-worktree-git",
+	"uid": "u_57yjtsh3k2",
+	"kind": "adapter",
+	"title": "trackerWorktreeGit",
+	"responsibility": "Run git for attempt worktree reclaim with the owner's remote credentials and repository hooks disabled.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorktreeGit.ts"],
+		"symbols": ["trackerWorktreeGit", "readTrackerWorktreeGit"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerWorktreeGit.directory",
+				"type": "string",
+				"required": true,
+				"description": "Repository or checkout git runs in."
+			},
+			{
+				"name": "trackerWorktreeGit.args",
+				"type": "string[]",
+				"required": true,
+				"description": "Git arguments after the safety settings."
+			},
+			{
+				"name": "trackerWorktreeGit.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancels the command."
+			},
+			{
+				"name": "trackerWorktreeGit.options",
+				"type": "{ input?: string; timeoutMs?: number }",
+				"required": false,
+				"default": {},
+				"description": "Standard input and a longer time limit for removal."
+			},
+			{
+				"name": "readTrackerWorktreeGit.directory",
+				"type": "string",
+				"required": true,
+				"description": "Repository or checkout git runs in."
+			},
+			{
+				"name": "readTrackerWorktreeGit.args",
+				"type": "string[]",
+				"required": true,
+				"description": "Read-only git arguments."
+			},
+			{
+				"name": "readTrackerWorktreeGit.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancels the command."
+			},
+			{
+				"name": "readTrackerWorktreeGit.input",
+				"type": "string",
+				"required": false,
+				"default": "undefined",
+				"description": "Text passed on standard input."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerWorktreeGit",
+				"type": "Promise<{ stdout: string; stderr: string; code: number }>",
+				"description": "Exit code and captured output."
+			},
+			{
+				"name": "readTrackerWorktreeGit",
+				"type": "Promise<string>",
+				"description": "Standard output of a successful command."
+			}
+		],
+		"errors": [
+			{
+				"name": "TrackerHostProcessError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "trackerWorktreeGit",
+				"inputs": [
+					{
+						"name": "trackerWorktreeGit.directory",
+						"type": "string",
+						"required": true,
+						"description": "Repository or checkout git runs in."
+					},
+					{
+						"name": "trackerWorktreeGit.args",
+						"type": "string[]",
+						"required": true,
+						"description": "Git arguments after the safety settings."
+					},
+					{
+						"name": "trackerWorktreeGit.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancels the command."
+					},
+					{
+						"name": "trackerWorktreeGit.options",
+						"type": "{ input?: string; timeoutMs?: number }",
+						"required": false,
+						"default": {},
+						"description": "Standard input and a longer time limit for removal."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerWorktreeGit",
+						"type": "Promise<{ stdout: string; stderr: string; code: number }>",
+						"description": "Exit code and captured output."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readTrackerWorktreeGit",
+				"inputs": [
+					{
+						"name": "readTrackerWorktreeGit.directory",
+						"type": "string",
+						"required": true,
+						"description": "Repository or checkout git runs in."
+					},
+					{
+						"name": "readTrackerWorktreeGit.args",
+						"type": "string[]",
+						"required": true,
+						"description": "Read-only git arguments."
+					},
+					{
+						"name": "readTrackerWorktreeGit.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancels the command."
+					},
+					{
+						"name": "readTrackerWorktreeGit.input",
+						"type": "string",
+						"required": false,
+						"default": "undefined",
+						"description": "Text passed on standard input."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerWorktreeGit",
+						"type": "Promise<string>",
+						"description": "Standard output of a successful command."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerHostProcessError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-host-process",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorktreeGit.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorktreeGit.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

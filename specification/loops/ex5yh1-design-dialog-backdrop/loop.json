@@ -1,0 +1,67 @@
+{
+	"name": "ex5yh1-design-dialog-backdrop",
+	"goal": "harness design page draws a dialog over its page (the saved design laid under a scrim, else the page drawn from the old screen), never over an empty backdrop",
+	"createdAt": "2026-12-03T11:53:18.955Z",
+	"updatedAt": "2026-12-03T12:33:11.474Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:53:55.952Z",
+			"evidence": "Pilot (j8xn9q run 124): HubQuotaDialog and ProjectSwitcherDialog were drawn over an empty or skeleton backdrop and passed. The inventory prompt drops the page behind a dialog, the drawing prompt tells the backdrop to take a flat style colour, and the style score counts a dimmed page as an off-palette fill, so only an empty backdrop passes. Expected: a dialog sits over its page: the saved approved design laid under a scrim by the command, else the page drawn from what the old screen showed; a covered or empty page fails. Reproduce: harness design page TasksQuotaDialog --content <old screen> with a saved design of the page behind."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:54:36.641Z",
+			"evidence": "test/design-references.test.ts draws QuotaDialog in two styled cases, but the fake provider in test/support/design-reference-fixture.ts never reports a page behind the dialog and draws its card on a flat page; no case asserts what is behind a dialog, and no drawing shows a page under a scrim. Missing input: an old screen whose dialog sits over a page (saved or not). Missing assertion: the backdrop holds that page and shows through. Reusable change: dialog answers of the shared fake provider (test/support/design-dialog-fixture.ts) and two test.each cases (test/support/design-dialog-checks.ts) in the same standard test."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T12:16:24.204Z",
+			"evidence": "1a21f3b30 (tests only): harness resources run --priority agent-test --cpus 2 --memory-mib 4096 -- bun x vitest run test/design-references.test.ts fails the 2 new cases of 9: a dialog drawn over its dimmed page is refused with 'only 7% of the drawing is in the colours of the style pictures' and no model passes, so only an empty backdrop can pass (loop record red)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T12:26:48.946Z",
+			"evidence": "dbbb25494: the old screen's reader reports the page behind a dialog (inventory 'over', offered the saved page names); a saved design (--over, or the one the reader named) is laid behind the desktop dialog under a scrim by the command with its styles held to that layer; else the model draws the page marked data-behind. The check fails a covered, unmarked or empty page and a dimmed phone sheet, and measures the look without the scrim. Tests unchanged."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T12:27:54.431Z",
+			"evidence": "dbbb25494: the same unchanged command passes 9/9 (loop record green)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-03T12:33:11.474Z",
+			"evidence": "siblings-7c613e3d-3a1c-40f1-9c02-4d6b9f4bc954.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

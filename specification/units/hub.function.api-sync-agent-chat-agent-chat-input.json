@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-agent-chat-agent-chat-input",
+	"uid": "u_tnedxvyxhw",
+	"kind": "function",
+	"title": "agentChatInput",
+	"responsibility": "Validates an agent chat request body as one sealed envelope for the current scope epoch, with an optional delivery target that must be an active, non-recovery device of the scope.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatInput.ts"],
+		"symbols": ["namedChatEnvelope"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "namedChatEnvelope.call",
+				"type": "AgentChatCall",
+				"required": true,
+				"description": "Checked agent chat call whose body holds only envelope (at most 180,000 characters) and an optional target device id."
+			},
+			{
+				"name": "namedChatEnvelope.expectedId",
+				"type": "string",
+				"required": false,
+				"description": "Object id the envelope header must name, such as the chat id of a summary. Defaults to undefined, which accepts any id."
+			}
+		],
+		"outputs": [
+			{
+				"name": "namedChatEnvelope",
+				"type": "unknown",
+				"description": "{ envelope, header, target } with target null when none was given, or null when the body, envelope header, scope epoch, expected id or target is not acceptable."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "namedChatEnvelope",
+				"inputs": [
+					{
+						"name": "namedChatEnvelope.call",
+						"type": "AgentChatCall",
+						"required": true,
+						"description": "Checked agent chat call whose body holds only envelope (at most 180,000 characters) and an optional target device id."
+					},
+					{
+						"name": "namedChatEnvelope.expectedId",
+						"type": "string",
+						"required": false,
+						"description": "Object id the envelope header must name, such as the chat id of a summary. Defaults to undefined, which accepts any id."
+					}
+				],
+				"outputs": [
+					{
+						"name": "namedChatEnvelope",
+						"type": "unknown",
+						"description": "{ envelope, header, target } with target null when none was given, or null when the body, envelope header, scope epoch, expected id or target is not acceptable."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-call-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-envelope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatInput.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatInput.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

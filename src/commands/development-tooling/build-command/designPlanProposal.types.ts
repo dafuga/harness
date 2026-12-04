@@ -6,11 +6,13 @@ export interface ProposalInput {
 	name: string;
 	cwd: string;
 	budget: number;
+	verbose?: boolean;
 }
 
 export type Receipt = {
 	stage: string;
 	attempt: number;
+	try: number;
 	routingRow: string;
 	model: string;
 	effort: string;
@@ -26,4 +28,5 @@ export type Step<T extends z.ZodType> = {
 	schema: T;
 	prompt: string;
 	images: Buffer[];
+	rung?: number;
 };

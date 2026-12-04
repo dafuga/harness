@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-call-row-worker",
+	"uid": "u_j2pmfrifyj",
+	"kind": "script",
+	"title": "callRowWorker",
+	"responsibility": "Owns the callRowWorker build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/callRowWorker.ts",
+			"scripts/contract-tester/callRowWorker.types.ts"
+		],
+		"symbols": ["runCallWorker", "Exports", "Loader", "Performed"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "runCallWorker",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runCallWorker",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "runCallWorker",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-call-row-fakes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-call-row-judge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-call-row-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-call-row-values",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-locked-evidence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/callRowWorker.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/callRowWorker.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

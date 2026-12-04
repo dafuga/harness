@@ -126,3 +126,14 @@ The app theme retains its implementation commit for the Mac window that follows 
 
 Home answer attribution retains implementation commit `1e44ed4e40` for the device session that
 passes the paired platform to the shared Home chat; the earlier reviews remain present.
+
+Security review retains implementation commit `3da22b94ae` for registering the loop security
+subcommands while preserving the earlier loop command reviews.
+
+The ewbxdf landing batch retains the merged sources of the desktop initializer (`b3cc17553f`, Mac
+dictation), the loop command (`ab4a7f3a18`, red-only fix inputs) and the kernel benchmark service
+(`8bcf256c21`, memory sample counts), plus implementation commits `9b1c196814` (regression proof
+scenario loading) and `fe3af9493a` (audit directory check). The earlier reviews remain present.
+
+Process identity admission retains implementation commit `c21b28e914` for the asynchronous `ps`
+read that keeps the event loop free; the earlier command-bounds review remains present.

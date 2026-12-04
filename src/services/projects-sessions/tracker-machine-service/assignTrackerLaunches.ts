@@ -5,7 +5,7 @@ import type { TrackerFleetView, TrackerPlacementReservation } from './trackerLau
 
 /**
  * The hub hands each queued launch that names no computer to a peer that should run it. It
- * keeps the launch when it is the best computer itself, or when no computer is known to fit.
+ * leaves the request unassigned until a computer can take it.
  */
 export function assignTrackerLaunches(view: TrackerFleetView): void {
 	const { store } = view.machines;
@@ -29,7 +29,6 @@ export function assignTrackerLaunches(view: TrackerFleetView): void {
 			ramGB: used.ramGB + placed.demand.ramGB,
 			sessions: used.sessions + 1
 		});
-		if (placed.node === store.node) continue;
 		store.appendLocal({
 			itemId: id,
 			fields: {

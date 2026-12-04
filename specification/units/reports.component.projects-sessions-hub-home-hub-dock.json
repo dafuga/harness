@@ -15,6 +15,7 @@
 			"reports.component.projects-sessions-hub-home-hub-dock-chat",
 			"reports.component.projects-sessions-hub-home-hub-dock-list",
 			"reports.component.projects-sessions-hub-home-hub-dock-pick",
+			"reports.component.projects-sessions-hub-home-hub-home-agent-channels",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-dialog",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -63,6 +64,13 @@
 				"required": false,
 				"default": false,
 				"description": "When true, applies the visitor color scheme wrapper class instead of keeping the dock dark. Defaults to false."
+			},
+			{
+				"name": "HubDock.channelSetup",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "When true, an open agent chat shows the 'Add to channel' setup in its footer. Defaults to false."
 			}
 		],
 		"outputs": [
@@ -115,6 +123,11 @@
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-dock-pick",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-agent-channels",
 			"via": "import",
 			"origin": "derived"
 		},

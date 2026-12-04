@@ -1,5 +1,7 @@
 // @harness-uid u_fy55qn2j57
 import type { TrackerStage } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
+import { isBlockedOnDaniel } from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel';
+import type { TrackerBlockedState } from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel.types';
 
 import type {
 	ConfirmedWrite,
@@ -24,23 +26,20 @@ export const trackerStageLabels: Record<TrackerStage, string> = {
 	build: 'Implementation'
 };
 
-export const inboxFilters: readonly InboxFilter[] = [
-	'all',
-	'needs-you',
-	'blocked',
-	'active',
-	'quiet',
-	'done',
-	'reminders'
-];
-
 export const bucketLabels: Record<InboxBucket, string> = {
 	'needs-you': 'Needs you',
 	blocked: 'Blocked',
+	waiting: 'Waiting on work',
 	active: 'Active',
 	quiet: 'Quiet',
 	done: 'Done'
 };
+
+export const inboxFilters: readonly InboxFilter[] = [
+	'all',
+	...(Object.keys(bucketLabels) as InboxBucket[]),
+	'reminders'
+];
 
 const MAX_TEXT_BYTES = 512;
 
@@ -49,10 +48,17 @@ export function filterLabel(filter: InboxFilter): string {
 	return filter === 'reminders' ? 'Reminders' : bucketLabels[filter];
 }
 
-/** An open structured ask puts the item in Needs you. Otherwise the item status decides. */
-export function itemBucket(status: string, flagOpen: boolean): InboxBucket {
+/** An open structured ask puts the item in Needs you. Blocked splits into Daniel vs waiting on work. */
+export function itemBucket(
+	status: string,
+	flagOpen: boolean,
+	blocked?: TrackerBlockedState,
+	now?: number
+): InboxBucket {
 	if (flagOpen) return 'needs-you';
-	if (status === 'blocked') return 'blocked';
+	if (status === 'blocked') {
+		return blocked && isBlockedOnDaniel({ ...blocked, status }, now) ? 'blocked' : 'waiting';
+	}
 	if (status === 'in_progress') return 'active';
 	if (status === 'done' || status === 'ignored') return 'done';
 	return 'quiet';
@@ -66,6 +72,7 @@ export function countBuckets(
 		all: rows.length,
 		'needs-you': 0,
 		blocked: 0,
+		waiting: 0,
 		active: 0,
 		quiet: 0,
 		done: 0,
@@ -182,7 +189,6 @@ export function orderedOptions(flag: InboxFlag | null): { number: number; option
 		);
 }
 
-/** The answer write for a tapped option, or null when the review gate or the number refuses it. */
 /** A written answer against the reviewed revision, or nothing when the item no longer admits it. */
 export function writtenAnswer(
 	detail: InboxDetail,
