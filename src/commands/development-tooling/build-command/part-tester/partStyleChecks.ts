@@ -3,8 +3,9 @@ import type { ContractRow, PartRows } from '../buildPartRows.types';
 import { rowLabel } from './partOrder';
 import type { StyleEdge, StyleFacts, StyleMiss } from './partStyle.types';
 import { borderSides, borderWords, paddingWords, radiusWords } from './partStyleWords';
-import { outlineWords, ringWords, weightWords } from './partStyleWords';
+import { outlineWords, ringWords } from './partStyleWords';
 import type { RowFailure } from './partTester.types';
+import { fragmentMiss, namedMisses, typeDiffs } from './partTypeChecks';
 import type { PageSight } from './partVisibility.types';
 
 const most = 12;
@@ -70,23 +71,11 @@ function sizeMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined 
 	return [`${design.width}x${design.height}px`, `${built.width}x${built.height}px`];
 }
 
-function textMisses(design: StyleFacts, built: StyleFacts): (StyleMiss | undefined)[] {
-	const { colour, fontSize, fontWeight } = design;
-	const bold = (weight: number) => weight >= 600;
-	return [
-		colour && built.colour && !sameColour(colour, built.colour)
-			? [`text colour ${colour}`, `text colour ${built.colour}`]
-			: undefined,
-		fontSize && built.fontSize && Math.abs(fontSize - built.fontSize) > 1
-			? [`text size ${fontSize}px`, `text size ${built.fontSize}px`]
-			: undefined,
-		fontWeight && built.fontWeight && bold(fontWeight) !== bold(built.fontWeight)
-			? [
-					`${weightWords(fontWeight)} text (${fontWeight})`,
-					`${weightWords(built.fontWeight)} text (${built.fontWeight})`
-				]
-			: undefined
-	];
+/** Text colours a person tells apart. */
+function colourMiss({ colour }: StyleFacts, built: StyleFacts): StyleMiss | undefined {
+	return colour && built.colour && !sameColour(colour, built.colour)
+		? [`text colour ${colour}`, `text colour ${built.colour}`]
+		: undefined;
 }
 
 /**
@@ -125,10 +114,12 @@ function ringMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined 
  * Pure: every property one built element draws differently from its design element. A box the
  * design paints is compared on its background, border, corners, padding and size; where the
  * built part paints no box, its missing background and border say so and the rest is left out.
- * A box the design does not paint must not be filled or bordered. Text is compared on colour,
- * size within 1px, and weight as bold (600 or more) against regular: weights in between are
- * what one font file draws for both, and a person does not tell 400 from 500. `sized` false
- * leaves the size out: that of a reused component follows from the content it is given.
+ * A box the design does not paint must not be filled or bordered. An inline box both draw on
+ * several lines is broken the same way (`fragmentMiss`). Text is compared on colour, size
+ * within 1px, and its typography (`typeDiffs`): for a contract that read it exactly the numeric
+ * weight, letter spacing and line height, for an older one bold (600 or more) against regular.
+ * A row that fails names every typographic difference. `sized` false leaves the size out: that
+ * of a reused component follows from the content it is given.
  */
 export function styleMisses(design: StyleFacts, built: StyleFacts, sized = true): StyleMiss[] {
 	const both = design.width !== undefined && built.width !== undefined;
@@ -136,15 +127,15 @@ export function styleMisses(design: StyleFacts, built: StyleFacts, sized = true)
 	const box = [
 		backgroundMiss(design, built),
 		borderMiss(design, built),
-		...(both ? boxed.map((miss) => miss(design, built)) : [])
+		...(both ? boxed.map((miss) => miss(design, built)) : []),
+		fragmentMiss(design, built)
 	];
 	const field = [
 		placeholderMiss(design, built),
 		ringMiss(design, built),
 		outlineMiss(design, built)
 	];
-	const all = [...box, ...textMisses(design, built), ...field];
-	return all.filter((miss): miss is StyleMiss => Boolean(miss));
+	return namedMisses([...box, colourMiss(design, built), ...field], typeDiffs(design, built));
 }
 
 /** A row the page shows exactly once: only such a row stands for its design element. */

@@ -54,11 +54,15 @@ function ring(box: DesignBox, deep: number, thick: number): DesignBox[] {
 	];
 }
 
+/** Pure: the ring just inside the edges of a part's box, where it shows what it paints itself. */
+export function edgeRing(box: DesignBox): DesignBox[] {
+	const deep = Math.min(3, Math.floor(Math.min(box.width, box.height) / 4));
+	return ring(box, deep, 3);
+}
+
 /** Pure: the colour just inside the part's edges: what it paints behind its content. */
 export function backgroundColour(picture: PartPicture): Rgb {
-	const { box } = picture;
-	const deep = Math.min(3, Math.floor(Math.min(box.width, box.height) / 4));
-	return dominant(tones(picture, ring(box, deep, 3))) ?? [255, 255, 255];
+	return dominant(tones(picture, edgeRing(picture.box))) ?? [255, 255, 255];
 }
 
 /** Where each pixel of one side starts, and the step that leads from it into the box. */

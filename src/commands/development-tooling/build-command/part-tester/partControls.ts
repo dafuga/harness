@@ -6,7 +6,7 @@ import { seenIcons } from './partIcon';
 import { controlLook, designLooks, partLook, textLook } from './partLook';
 import { sideways } from './partSideways';
 import { controlStyle, designStyles, fillColours, rootStyle } from './partStyle';
-import { textStyle, themeTokens } from './partStyle';
+import { textStyle, textType, themeTokens } from './partStyle';
 import {
 	boxesHidden,
 	clippedEdges,
@@ -161,7 +161,9 @@ export function designSight(): DesignSight {
 	const worded = /[\p{L}\p{N}]/u;
 	const round = (edges: Edges) => edges.map((edge) => Math.round(edge)) as Edges;
 	const texts = seenTexts(document.body).flatMap(({ text, hidden, edges, el }) =>
-		!hidden && edges && worded.test(text) && onTop(el, edges) ? [{ text, edges: round(edges) }] : []
+		!hidden && edges && worded.test(text) && onTop(el, edges)
+			? [{ text, edges: round(edges), ...(el ? { style: textType(el) } : {}) }]
+			: []
 	);
 	const controls = seenControls(document.body).flatMap(({ role, name, hidden, edges, el }) =>
 		!hidden && edges && worded.test(name) && onTop(el, edges)

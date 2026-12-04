@@ -3,6 +3,8 @@ import { hex } from './buildColourTokens';
 import type { ContractRow, PartRows } from './buildPartRows.types';
 import type { ColourToken, StyleFacts } from './part-tester/partStyle.types';
 import { styleWords } from './part-tester/partStyleWords';
+import { exactType } from './part-tester/partTypeWords';
+import { typeAsked, typeFails } from './buildTypeBrief';
 
 const most = 10;
 const clip = (value: string) => (value.length > 48 ? value.slice(0, 45) + '...' : value);
@@ -12,8 +14,15 @@ const area = (row: ContractRow) => row.box.width * row.box.height;
 const painted = (row: ContractRow) => Number(row.look?.style?.width !== undefined);
 
 const head = 'Style, read from the approved design by script and judged by the shared tester:';
-const rule =
-	'The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.';
+const judged = (type: string) =>
+	`The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, ${type}, a painted box within 2px or 4 percent of its size.`;
+const tokens =
+	'Use the --hx-* design token specified for each colour; never write a literal colour.';
+/** A contract that read the typography exactly is told what of it fails; an older one as it was. */
+const rule = (exact: boolean) =>
+	exact
+		? `${judged(typeFails)} ${typeAsked} ${tokens}`
+		: `${judged('bold (600 or more) against regular')} ${tokens}`;
 
 /**
  * Pure: what a part is told of the style values the shared tester judges, in plain words: the
@@ -45,8 +54,9 @@ export function styleBrief(rows: PartRows): string[] {
 	if (!lines.length) return [...colourBrief(rows.colours), ...focusBrief(rows)];
 	const cut = lines.length - most;
 	const more = cut > 0 ? [`- and ${cut} more elements, judged the same way`] : [];
-	const fields = [rows.style, ...styled.map((row) => row.look?.style)].some(hasField);
-	const rules = fields ? `${rule} ${fieldRule}` : rule;
+	const drawn = [rows.style, ...styled.map((row) => row.look?.style)];
+	const exact = drawn.some((style) => style && exactType(style));
+	const rules = drawn.some(hasField) ? `${rule(exact)} ${fieldRule}` : rule(exact);
 	const style = `${head}\n${[...lines.slice(0, most), ...more].join('\n')}\n${rules}`;
 	return [style, ...colourBrief(rows.colours), ...focusBrief(rows)];
 }
