@@ -1,0 +1,12 @@
+{
+  "name": "inbox-sync-status-2803",
+  "page": "TrackerInboxPage",
+  "target": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInbox.svelte",
+  "parts": [
+    "Sync status line"
+  ],
+  "budgetUsd": 0.4,
+  "concurrency": 1,
+  "goal": "Build only the approved page-specific Desktop leaf with synthetic presentation data; do not wire the page or alter shared components, designs, plans, or tester.",
+  "owner": "mvex0jjskv"
+}
