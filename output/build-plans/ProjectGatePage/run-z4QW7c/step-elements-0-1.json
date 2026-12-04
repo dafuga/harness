@@ -1,0 +1,140 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Open and new project actions\",\"description\":\"Two adjacent buttons in the page header action group: a primary Open project button with a 16x16 icon (144x40) and a New project button with a 16x16 icon (136x40). They are the entry points for opening an existing project and creating a new one.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Recent projects list\",\"description\":\"Section (792x344 area) headed by the h2 'Recent projects' with a 'Project Overview' button at its top right. Below it are five repeated project rows, each a full-width button showing the project name, its path (~/projects/harness, for example), and an opened-at label, plus an on-this-device or not-on-this-device status. Rows that are not on this device show a Clone control.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Clone control\",\"description\":\"Small secondary button (56x32) labeled Clone. It appears in the rows of recent projects that are not on this device and is used to clone that project to this device.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Linked devices prompt\",\"description\":\"Section (344x176) with a 40x40 icon, a short paragraph telling the user to open Harness on iPhone or the web and sign in with the same Google account, and a Linked devices button (128x40) with a 16x16 icon that opens the linked devices panel.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Connect shared projects control\",\"description\":\"Full-width bottom row (1160x32) containing a single Connect shared projects button (176x32). It attaches shared projects to the signed-in account.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Box frame that wraps the linked devices prompt content, holding an icon tile, the instruction text, and the Linked devices button.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Linked devices card\",\"description\":\"Specific card built from the card frame, showing the sign-in instruction text to open Harness on iPhone or the web and the Linked devices button.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Recent projects heading\",\"description\":\"Section heading reading Recent projects, shown above the project list.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Project Overview button\",\"description\":\"Text button labeled Project Overview, shown in the recent projects heading area.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Project list\",\"description\":\"List of recent projects showing five project entries: Harness, Fluora, BuildFlexity, Elan and Nudge.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Project row\",\"description\":\"Repeated list entry that shows a clickable button with the project name and path, plus either an opened time or a device status badge. Some rows also include a Clone button.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Device status badge\",\"description\":\"Small status tag reading On this device or Not on this device, shown on project rows.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Clone button\",\"description\":\"Small button labeled Clone, shown on project rows whose project is not on this device.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Open project button\",\"description\":\"Primary button labeled Open project with a leading icon.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"New project button\",\"description\":\"Button labeled New project with a leading icon.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Linked devices button\",\"description\":\"Button labeled Linked devices with a leading icon.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Connect shared projects button\",\"description\":\"Button labeled Connect shared projects.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||224x640\ne3|e2|div||||192x40\ne4|e3|svg||||16x16\ne6|e2|nav||Main||192x264\ne7|e6|button|||Home|192x40\nt6|e7|text|||Home|40x16\ne8|e7|svg||||16x16\ne10|e6|button|||Tasks|192x40\nt9|e10|text|||Tasks|40x16\ne11|e10|svg||||16x16\ne15|e6|button|||Reminders|192x40\nt12|e15|text|||Reminders|72x16\ne16|e15|svg||||16x16\ne19|e6|button|||Agents|192x40\nt15|e19|text|||Agents|48x16\ne20|e19|svg||||16x16\ne23|e6|button|||Projects|192x40\nt18|e23|text|||Projects|192x40\ne24|e23|svg||||16x16\ne26|e6|button|||Scheduled|192x40\nt21|e26|text|||Scheduled|72x16\ne27|e26|svg||||16x16\ne30|e6|button|||Plans|192x40\nt24|e30|text|||Plans|32x16\ne31|e30|svg||||16x16\ne34|e2|div||||192x40\ne35|e34|button|||Settings|192x40\nt28|e35|text|||Settings|56x16\ne36|e35|svg||||16x16\ne40|e1|main||||1224x640\ne41|e40|header||||1160x112\ne42|e41|div||||344x56\ne43|e42|h1|||Harness|344x32\nt34|e43|text|||Harness|104x32\ne44|e43|svg||||24x24\ne46|e42|p|||Understand your project. Design what comes next.|344x24\ne47|e41|div||||288x40\ne48|e47|button|||Open project|144x40\nt39|e48|text|||Open project|144x40\ne49|e48|svg||||16x16\ne51|e47|button|||New project|136x40\nt42|e51|text|||New project|136x40\ne52|e51|svg||||16x16\ne54|e40|div||||1160x344\ne55|e54|section||||800x344\ne56|e55|div||||792x56\ne57|e56|h2|||Recent projects|120x24\ne58|e56|button|||Project Overview|104x16\ne59|e55|div||||792x72\ne60|e59|button||||392x40\ne61|e60|span|||Harness|392x24\ne62|e60|span|||~/projects/harness|392x16\ne63|e59|div||||352x16\ne64|e63|span||||144x8\ne65|e63|span|||opened 23:40|120x16\ne66|e63|span||||64x8\ne67|e55|div||||792x56\ne68|e67|button||||392x24\ne69|e68|span|||Fluora|392x24\ne70|e67|div||||352x24\ne71|e70|span||||144x24\ne72|e71|span|||On this device|104x24\ne73|e70|span|||opened yesterday|120x16\ne74|e70|span||||64x8\ne75|e55|div||||792x56\ne76|e75|button||||392x24\ne77|e76|span|||BuildFlexity|392x24\ne78|e75|div||||352x24\ne79|e78|span||||144x24\ne80|e79|span|||On this device|104x24\ne81|e78|span|||opened 1 Dec|120x16\ne82|e78|span||||64x8\ne83|e55|div||||792x56\ne84|e83|button||||392x24\ne85|e84|span|||Elan|392x24\ne86|e83|div||||352x32\ne87|e86|span||||144x24\ne88|e87|span|||Not on this device|112x16\ne89|e86|span||||120x8\ne90|e86|span||||64x32\ne91|e90|button|||Clone|56x32\ne92|e55|div||||792x56\ne93|e92|button||||392x24\ne94|e93|span|||Nudge|392x24\ne95|e92|div||||352x32\ne96|e95|span||||144x24\ne97|e96|span|||Not on this device|112x16\ne98|e95|span||||120x8\ne99|e95|span||||64x32\ne100|e99|button|||Clone|56x32\ne101|e54|section||||344x176\ne102|e101|div||||344x176\ne103|e102|div||||40x40\ne104|e103|svg||||16x16\ne107|e102|p|||Open Harness on your iPhone or the web and sign in with the same Google account.|304x40\ne108|e102|button|||Linked devices|128x40\ne109|e40|div||||1160x32\ne110|e109|button|||Connect shared projects|176x32",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0035326,
+    "minutes": 0.4555404243166665,
+    "usage": {
+      "input_tokens": 4616,
+      "output_tokens": 6142,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Open and new project actions",
+        "ids": [
+          "e47"
+        ]
+      },
+      {
+        "name": "Recent projects list",
+        "ids": [
+          "e55"
+        ]
+      },
+      {
+        "name": "Clone control",
+        "ids": [
+          "e91",
+          "e100"
+        ]
+      },
+      {
+        "name": "Linked devices prompt",
+        "ids": [
+          "e101"
+        ]
+      },
+      {
+        "name": "Connect shared projects control",
+        "ids": [
+          "e109"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e102"
+        ]
+      },
+      {
+        "name": "Linked devices card",
+        "ids": [
+          "e107",
+          "e108"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Recent projects heading",
+        "ids": [
+          "e57"
+        ]
+      },
+      {
+        "name": "Project Overview button",
+        "ids": [
+          "e58"
+        ]
+      },
+      {
+        "name": "Project list",
+        "ids": [
+          "e59",
+          "e67",
+          "e75",
+          "e83",
+          "e92"
+        ]
+      },
+      {
+        "name": "Project row",
+        "ids": [
+          "e59"
+        ]
+      },
+      {
+        "name": "Device status badge",
+        "ids": [
+          "e72"
+        ]
+      },
+      {
+        "name": "Clone button",
+        "ids": [
+          "e91"
+        ]
+      },
+      {
+        "name": "Open project button",
+        "ids": [
+          "e48"
+        ]
+      },
+      {
+        "name": "New project button",
+        "ids": [
+          "e51"
+        ]
+      },
+      {
+        "name": "Linked devices button",
+        "ids": [
+          "e108"
+        ]
+      },
+      {
+        "name": "Connect shared projects button",
+        "ids": [
+          "e110"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

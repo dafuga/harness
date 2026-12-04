@@ -1,0 +1,298 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "ProjectGatePage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full page: sidebar nav, header with both buttons, the Recent projects card with its five rows, and the Linked devices card. Nothing of the page is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3e0ea44a8d8f1e9889435c1c23654b0314b7e465beb443440bc64e48b93a7de8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "b3a236582305cd4e79f0509501d53631db20dae4c1189962be661a41da2f1e15"
+    },
+    {
+      "name": "Open and new project actions",
+      "image": "main-0.png",
+      "elementIds": [
+        "e47"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the primary Open project button with its folder icon and the adjacent New project button with its plus icon, both intact with small margins.",
+      "model": "claude-haiku-5-5",
+      "sha256": "98d7bce3568a653449074a5b32b8a49009606cf9ff200d2cd933aa56b885a2de",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Recent projects list",
+      "image": "main-1.png",
+      "elementIds": [
+        "e55"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the Recent projects heading, the Project Overview link, and all five project rows with names, paths, opened-at labels, status chips, and Clone buttons, with the card edges intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "45aae475d853dc1813715c56d265ae77c9f0024b723cd459ecd839783cb5abc6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Clone control",
+      "image": "main-2.png",
+      "elementIds": [
+        "e91",
+        "e100"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows two complete Clone buttons with their rounded borders and labels, and nothing beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "831a8505d5ca7579cf42e9e770322f3e52ae1f7c08068cf861339caf78b0d297",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Linked devices prompt",
+      "image": "main-3.png",
+      "elementIds": [
+        "e101"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 40x40 phone icon, the full sign-in paragraph, and the Linked devices button with its icon, all within the card edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "297dac4356884b56468f344494ca38d21aff4b3b60b8ea1d71f5405ea76a29e1",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Connect shared projects control",
+      "image": "main-4.png",
+      "elementIds": [
+        "e109"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full-width bar shows the whole Connect shared projects button with its border and the bar background, with no part cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "144869d71b48d837189d90ea2f8553ddc56841183603607a8c1985668ec27d44",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e102"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full card box with its border on all sides, the icon tile, the instruction text, and the Linked devices button.",
+      "model": "claude-haiku-5-5",
+      "sha256": "297dac4356884b56468f344494ca38d21aff4b3b60b8ea1d71f5405ea76a29e1",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Linked devices card",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e107",
+        "e108"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full instruction text and the complete Linked devices button, with nothing beside them that belongs to another part.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1dbce5e1625c4ab47733fe30fc96ff3d1b9fbc7a34ce400c07e20abbb83ef1ec",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Recent projects heading",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e57"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete heading text Recent projects with no cut-off letters and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9f4af700a5dc7bc09347a764a43ae9a483eacd7c7e207c0eeb02a167af87acd4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project Overview button",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete Project Overview button text with its underline, and nothing beyond the button.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d2668d8fc1a56defb6af0efaf8fdfa41601e26e73a997d3275c7ddc32501b971",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project list",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e59",
+        "e67",
+        "e75",
+        "e83",
+        "e92"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all five entries (Harness, Fluora, BuildFlexity, Elan, Nudge) with their paths, times, badges and Clone buttons, with no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5025f295c38f3a50a16e5bc83aa0e7c481813c0e80805e3c31a0b51bef7a46ff",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project row",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e59"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete Harness row with its name, path and opened 23:40 time, and nothing from other rows.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c6539ab016ccc3544d0a78ad6f5dc36ddf668676561cc616197ecbb81500efc5",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Device status badge",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e72"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full On this device pill with both rounded ends visible and no surrounding content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ebc8c7ef84a9be227884c86be519f8f30da6b53ba537df2bbe818d8818cb85aa",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Clone button",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e91"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete Clone button with its border and label, and nothing else.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3d4a7d6269ed2f487864a6e4652854205d0f2746b144cdb524895bc6e4d091ef",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Open project button",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e48"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole Open project button with its folder icon and label, fully within the crop.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7b85bacd241d3c37843fa75e1b505cffd5b3a488590d3b7cdde3baa67d356916",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "New project button",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full button outline with its rounded border on all sides, the leading plus icon, and the complete label 'New project'.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e1c55299afb0549a9e1e567ce17685b2899640aab901b28682030dfaa5527bc5",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Linked devices button",
+      "image": "shared-10.png",
+      "elementIds": [
+        "e108"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full button outline with its rounded border on all sides and the complete label 'Linked devices'.",
+      "model": "claude-haiku-5-5",
+      "sha256": "643286d141a86e3b44daf24896f3703ead8213212bac9ff28616ecbc8e851a14",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Connect shared projects button",
+      "image": "shared-11.png",
+      "elementIds": [
+        "e110"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full button outline with its rounded border on all sides and the complete label 'Connect shared projects'.",
+      "model": "claude-haiku-5-5",
+      "sha256": "cd59c50e34a97822787f2dd6b89e608629400c5cb88b8bb51eddbe1899c611a6",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 19,
+  "layout": 1,
+  "main": 6,
+  "shared": 12,
+  "behaviors": 7,
+  "chargedAttempts": 8
+}

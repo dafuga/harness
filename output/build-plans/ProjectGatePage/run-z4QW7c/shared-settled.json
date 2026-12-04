@@ -1,0 +1,113 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Box frame that wraps the linked devices prompt content, holding an icon tile, the instruction text, and the Linked devices button.",
+      "usedBy": [
+        "Linked devices prompt"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Linked devices card",
+      "description": "Specific card built from the card frame, showing the sign-in instruction text to open Harness on iPhone or the web and the Linked devices button.",
+      "usedBy": [
+        "Linked devices prompt"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Recent projects heading",
+      "description": "Section heading reading Recent projects, shown above the project list.",
+      "usedBy": [
+        "Recent projects list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project Overview button",
+      "description": "Text button labeled Project Overview, shown in the recent projects heading area.",
+      "usedBy": [
+        "Recent projects list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project list",
+      "description": "List of recent projects showing five project entries: Harness, Fluora, BuildFlexity, Elan and Nudge.",
+      "usedBy": [
+        "Recent projects list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project row",
+      "description": "Repeated list entry that shows a clickable button with the project name and path, plus either an opened time or a device status badge. Some rows also include a Clone button.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Device status badge",
+      "description": "Small status tag reading On this device or Not on this device, shown on project rows.",
+      "usedBy": [
+        "Project row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Clone button",
+      "description": "Small button labeled Clone, shown on project rows whose project is not on this device.",
+      "usedBy": [
+        "Clone control"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Open project button",
+      "description": "Primary button labeled Open project with a leading icon.",
+      "usedBy": [
+        "Open and new project actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "New project button",
+      "description": "Button labeled New project with a leading icon.",
+      "usedBy": [
+        "Open and new project actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Linked devices button",
+      "description": "Button labeled Linked devices with a leading icon.",
+      "usedBy": [
+        "Linked devices prompt"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Connect shared projects button",
+      "description": "Button labeled Connect shared projects.",
+      "usedBy": [
+        "Connect shared projects control"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
