@@ -3253,7 +3253,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.029782401383333337,
   "taskBuild": {
@@ -3332,7 +3332,10 @@
         "task": "build-0fz6asrmjp-area-option-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-area-option-button",
+        "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
+        "scaffold": "atomic"
       },
       {
         "name": "Section heading",
@@ -3360,7 +3363,10 @@
         "task": "build-0fz6asrmjp-form-field-list",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-form-field-list",
+        "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
+        "scaffold": "atomic"
       },
       {
         "name": "Labeled form row",
@@ -3374,7 +3380,10 @@
         "task": "build-0fz6asrmjp-labeled-form-row",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-labeled-form-row",
+        "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
+        "scaffold": "atomic"
       },
       {
         "name": "Date and time list",
@@ -3388,7 +3397,10 @@
         "task": "build-0fz6asrmjp-date-and-time-list",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-date-and-time-list",
+        "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
+        "scaffold": "atomic"
       },
       {
         "name": "Cancel button",
@@ -3402,7 +3414,10 @@
         "task": "build-0fz6asrmjp-cancel-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-cancel-button",
+        "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
+        "scaffold": "atomic"
       },
       {
         "name": "Add reminder button",
@@ -3416,7 +3431,10 @@
         "task": "build-0fz6asrmjp-add-reminder-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-add-reminder-button",
+        "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
+        "scaffold": "atomic"
       },
       {
         "name": "Reminder title field",
@@ -3505,6 +3523,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
