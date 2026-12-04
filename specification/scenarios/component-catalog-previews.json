@@ -122,6 +122,7 @@
 		"hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
 		"hub.component.planning-collaboration-hub-blockers-page-header",
 		"hub.component.planning-collaboration-hub-task-detail-task-header",
+		"hub.component.planning-collaboration-hub-tasks-new-task-button",
 		"hub.component.project-create",
 		"hub.component.project-list",
 		"hub.component.projects-sessions-delivered-features",
@@ -164,10 +165,14 @@
 		"hub.component.public-site-home-hero",
 		"hub.component.public-site-home-page",
 		"hub.component.public-site-home-steps",
+		"hub.component.shared-primitives-add-button",
 		"hub.component.shared-primitives-answer-action",
 		"hub.component.shared-primitives-attention-badge",
 		"hub.component.shared-primitives-close-icon-button",
 		"hub.component.shared-primitives-dialog-frame",
+		"hub.component.shared-primitives-done-filter-toggle",
+		"hub.component.shared-primitives-due-time-badge",
+		"hub.component.shared-primitives-duplicate-count-tag",
 		"hub.component.shared-primitives-filter-option-button",
 		"hub.component.shared-primitives-filter-pill",
 		"hub.component.shared-primitives-initials-avatar",
@@ -2307,6 +2312,12 @@
 			"units": ["hub.component.planning-collaboration-hub-task-detail-task-header"]
 		},
 		{
+			"id": "hub-component-planning-collaboration-hub-tasks-new-task-button",
+			"title": "HubTasksNewTaskButton",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-tasks-new-task-button"]
+		},
+		{
 			"id": "hub-component-project-create",
 			"title": "Project create",
 			"coverage": "required",
@@ -2559,6 +2570,12 @@
 			"units": ["hub.component.public-site-home-steps"]
 		},
 		{
+			"id": "hub-component-shared-primitives-add-button",
+			"title": "AddButton",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-add-button"]
+		},
+		{
 			"id": "hub-component-shared-primitives-answer-action",
 			"title": "AnswerAction",
 			"coverage": "required",
@@ -2581,6 +2598,24 @@
 			"title": "DialogFrame",
 			"coverage": "required",
 			"units": ["hub.component.shared-primitives-dialog-frame"]
+		},
+		{
+			"id": "hub-component-shared-primitives-done-filter-toggle",
+			"title": "DoneFilterToggle",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-done-filter-toggle"]
+		},
+		{
+			"id": "hub-component-shared-primitives-due-time-badge",
+			"title": "DueTimeBadge",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-due-time-badge"]
+		},
+		{
+			"id": "hub-component-shared-primitives-duplicate-count-tag",
+			"title": "DuplicateCountTag",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-duplicate-count-tag"]
 		},
 		{
 			"id": "hub-component-shared-primitives-filter-option-button",
@@ -9642,6 +9677,7 @@
 				"hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
 				"hub-component-planning-collaboration-hub-blockers-page-header",
 				"hub-component-planning-collaboration-hub-task-detail-task-header",
+				"hub-component-planning-collaboration-hub-tasks-new-task-button",
 				"hub-component-project-create",
 				"hub-component-project-list",
 				"hub-component-projects-sessions-delivered-features",
@@ -9684,10 +9720,14 @@
 				"hub-component-public-site-home-hero",
 				"hub-component-public-site-home-page",
 				"hub-component-public-site-home-steps",
+				"hub-component-shared-primitives-add-button",
 				"hub-component-shared-primitives-answer-action",
 				"hub-component-shared-primitives-attention-badge",
 				"hub-component-shared-primitives-close-icon-button",
 				"hub-component-shared-primitives-dialog-frame",
+				"hub-component-shared-primitives-done-filter-toggle",
+				"hub-component-shared-primitives-due-time-badge",
+				"hub-component-shared-primitives-duplicate-count-tag",
 				"hub-component-shared-primitives-filter-option-button",
 				"hub-component-shared-primitives-filter-pill",
 				"hub-component-shared-primitives-initials-avatar",

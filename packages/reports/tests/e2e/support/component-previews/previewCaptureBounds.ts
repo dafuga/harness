@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { measurePreviewBounds } from './measurePreviewBounds';
 import { explorerPreviewInteraction } from './explorerCatalogVariants';
+import { hubAddButtonIsOmitted } from './hubAdoptedPartAssertions';
 
 const tooltipUnits = new Set([
 	'reports.component.harness-harness-verdict',
@@ -28,6 +29,8 @@ export async function previewCaptureBounds(page: Page, id: string, variant = '')
 	const content = page.locator(`[data-preview-unit="${id}"]`);
 	const empty = emptyStates[`${id}:${variant}`];
 	if (empty) return emptyContentBounds(content, empty);
+	if (hubAddButtonIsOmitted(id, page.viewportSize()?.width))
+		return emptyContentBounds(content, ':self');
 	const selected = await previewTarget(content, id, variant);
 	const bounds = await measurePreviewBounds(selected.target, {
 		captureElement: selected.captureElement,
