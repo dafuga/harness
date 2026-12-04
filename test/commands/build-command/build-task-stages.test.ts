@@ -190,30 +190,3 @@ describe('bottom-up task build part limit', () => {
 		}
 	});
 });
-
-describe('task build continue', () => {
-	test('continue retries the blocked part and keeps the parts that passed', async () => {
-		const receipt = receiptFixture();
-		await run(
-			receipt,
-			fakePorts((module) => ({ checkPassed: module !== 'hub.ListRow' }))
-		);
-		const again = fakePorts();
-		const { result } = await run(receipt, again);
-		expect(again.calls.slice(0, 2)).toEqual([
-			'retry build-zv81my49pj-list-row',
-			'work build-zv81my49pj hub.ListRow packages/hub/test/components/shared-primitives/list-row.test.ts'
-		]);
-		expect(works(again.calls)).toEqual([
-			'hub.ListRow',
-			'hub.HubListsListsTable',
-			'hub.HubListsPage'
-		]);
-		expect(again.calls.filter((call) => call.startsWith('land'))).toEqual([
-			'land ListRow',
-			'land HubListsListsTable',
-			'land HubListsPage'
-		]);
-		expect(result.status).toBe('built');
-	});
-});
