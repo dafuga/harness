@@ -145,7 +145,8 @@ async function swapFailures(
 	// A value seen only inside another prop's longer text is not a showing of its own.
 	const times = ownShowings(
 		all,
-		all.map((_, index) => shown.valueTimes?.[index])
+		all.map((_, index) => shown.valueTimes?.[index]),
+		shown.values
 	);
 	const leaves = all.filter((leaf, index) => shown.values[index] && times.get(leaf.path) !== 0);
 	const swap = swapProps(example, new Set(leaves.map((leaf) => leaf.path)));

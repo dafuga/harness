@@ -4981,6 +4981,12 @@
 				"description": "How many times the example render showed each of those values, in the same order; undefined where the page did not count."
 			},
 			{
+				"name": "ownShowings.how",
+				"type": "string[]",
+				"required": true,
+				"description": "How the example render shows each value, in the same order: 'text', 'name' for a control's name only, or empty."
+			},
+			{
 				"name": "workerTestArgv.test",
 				"type": "string",
 				"required": true,
@@ -14384,6 +14390,12 @@
 						"type": "(number | undefined)[]",
 						"required": true,
 						"description": "How many times the example render showed each of those values, in the same order; undefined where the page did not count."
+					},
+					{
+						"name": "ownShowings.how",
+						"type": "string[]",
+						"required": true,
+						"description": "How the example render shows each value, in the same order: 'text', 'name' for a control's name only, or empty."
 					}
 				],
 				"outputs": [

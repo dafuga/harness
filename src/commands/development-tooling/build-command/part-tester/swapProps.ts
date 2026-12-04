@@ -127,16 +127,19 @@ export function unshownSwaps(
  * saw it, less those inside a longer example value that holds it as whole words. "review" seen
  * only in the title "Review request" is the title's text, not a showing of a style prop. A longer
  * value counts for what it shows by itself too, so a word in a text in a longer text is taken
- * off once. Undefined where the page did not count.
+ * off once. `how` says how each value is shown: as text, or only as a control's name. Undefined
+ * where the page did not count.
  */
-export function ownShowings(leaves: PropLeaf[], times: (number | undefined)[]) {
+export function ownShowings(leaves: PropLeaf[], times: (number | undefined)[], how: string[]) {
 	const seen = new Map(leaves.map((leaf, at) => [leaf.value, times[at]]));
+	// A text can lie only inside a text, a control's name only inside a name: like is taken off like.
+	const kind = new Map(leaves.map((leaf, at) => [leaf.value, how[at]]));
 	const longest = [...seen.keys()].sort((one, other) => other.length - one.length);
 	const own = new Map<string, number | undefined>();
 	for (const value of longest) {
 		const all = new RegExp(valuePattern(value).source, 'giu');
 		const inside = longest
-			.filter((longer) => longer.length > value.length)
+			.filter((longer) => longer.length > value.length && kind.get(longer) === kind.get(value))
 			.reduce((sum, longer) => sum + (own.get(longer) ?? 0) * (longer.match(all)?.length ?? 0), 0);
 		const shown = seen.get(value);
 		own.set(value, shown === undefined ? undefined : Math.max(0, shown - inside));
