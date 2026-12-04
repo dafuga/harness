@@ -75,7 +75,18 @@ export function hubWorkCases(): PreviewCases {
 			count: 17,
 			selected: true
 		},
+		'hub.component.shared-primitives-history-entry-row': {
+			entries: [
+				{ time: '14:05', text: 'You asked for this task in chat' },
+				{ time: '14:07', text: 'The session started 4 subsessions' },
+				{ time: '14:39', text: 'Check the importer on staging asked a question' }
+			]
+		},
 		'hub.component.shared-primitives-initials-avatar': { initials: 'HC' },
+		'hub.component.shared-primitives-label-value-pair': {
+			label: '14:05',
+			value: 'You asked for this task in chat'
+		},
 		'hub.component.shared-primitives-page-header': {
 			title: 'Scheduled tasks',
 			subtitle: '6 upcoming · 5 routines'
@@ -92,6 +103,7 @@ export function hubWorkCases(): PreviewCases {
 		'hub.component.shared-primitives-row-list': rowListPreview,
 		'hub.component.shared-primitives-schedule-button': { label: 'Schedule' },
 		'hub.component.shared-primitives-search-input': { label: 'Search tasks' },
+		'hub.component.shared-primitives-section-heading': { label: 'Your decision · 2' },
 		'hub.component.shared-primitives-sidebar': {
 			brand: 'Harness Hub',
 			items: [

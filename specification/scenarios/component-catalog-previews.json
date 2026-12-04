@@ -177,7 +177,9 @@
 		"hub.component.shared-primitives-duplicate-count-tag",
 		"hub.component.shared-primitives-filter-option-button",
 		"hub.component.shared-primitives-filter-pill",
+		"hub.component.shared-primitives-history-entry-row",
 		"hub.component.shared-primitives-initials-avatar",
+		"hub.component.shared-primitives-label-value-pair",
 		"hub.component.shared-primitives-page-header",
 		"hub.component.shared-primitives-page-header-toolbar",
 		"hub.component.shared-primitives-phone-tab-bar",
@@ -185,6 +187,7 @@
 		"hub.component.shared-primitives-row-list",
 		"hub.component.shared-primitives-schedule-button",
 		"hub.component.shared-primitives-search-input",
+		"hub.component.shared-primitives-section-heading",
 		"hub.component.shared-primitives-sidebar",
 		"hub.component.shared-primitives-status-chip",
 		"hub.component.shared-primitives-work-item-row",
@@ -2646,10 +2649,22 @@
 			"units": ["hub.component.shared-primitives-filter-pill"]
 		},
 		{
+			"id": "hub-component-shared-primitives-history-entry-row",
+			"title": "HistoryEntryRow",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-history-entry-row"]
+		},
+		{
 			"id": "hub-component-shared-primitives-initials-avatar",
 			"title": "InitialsAvatar",
 			"coverage": "required",
 			"units": ["hub.component.shared-primitives-initials-avatar"]
+		},
+		{
+			"id": "hub-component-shared-primitives-label-value-pair",
+			"title": "LabelValuePair",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-label-value-pair"]
 		},
 		{
 			"id": "hub-component-shared-primitives-page-header",
@@ -2692,6 +2707,12 @@
 			"title": "SearchInput",
 			"coverage": "required",
 			"units": ["hub.component.shared-primitives-search-input"]
+		},
+		{
+			"id": "hub-component-shared-primitives-section-heading",
+			"title": "SectionHeading",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-section-heading"]
 		},
 		{
 			"id": "hub-component-shared-primitives-sidebar",
@@ -9760,7 +9781,9 @@
 				"hub-component-shared-primitives-duplicate-count-tag",
 				"hub-component-shared-primitives-filter-option-button",
 				"hub-component-shared-primitives-filter-pill",
+				"hub-component-shared-primitives-history-entry-row",
 				"hub-component-shared-primitives-initials-avatar",
+				"hub-component-shared-primitives-label-value-pair",
 				"hub-component-shared-primitives-page-header",
 				"hub-component-shared-primitives-page-header-toolbar",
 				"hub-component-shared-primitives-phone-tab-bar",
@@ -9768,6 +9791,7 @@
 				"hub-component-shared-primitives-row-list",
 				"hub-component-shared-primitives-schedule-button",
 				"hub-component-shared-primitives-search-input",
+				"hub-component-shared-primitives-section-heading",
 				"hub-component-shared-primitives-sidebar",
 				"hub-component-shared-primitives-status-chip",
 				"hub-component-shared-primitives-work-item-row",
