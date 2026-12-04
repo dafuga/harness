@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Task search\",\"description\":\"Search field with the placeholder text Search tasks and a search icon, placed in the filter row.\",\"contains\":[\"div: Search tasks\",\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":3},{\"name\":\"New task button\",\"description\":\"Primary button labeled New task in the filter row, used to start a new task.\",\"contains\":[\"button: New task\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":3},{\"name\":\"Task board columns\",\"description\":\"Four side-by-side task columns with headings and counts: To do (7), In progress (5), Blocked (5), and Done (14 this week). Each column holds task cards with project, status, and metadata. Blocked cards show waiting durations and Answer buttons. Done cards show merged PR labels.\",\"contains\":[\"h2: To do\",\"span: 7\",\"span: Harness\",\"span: Queued #1\",\"span: Show the design canvas on iPhone\",\"span: Sol 6.2\",\"span: MacBook 2\",\"span: Queued #2\",\"span: Search across task notes\",\"span: Opus 5.5\",\"span: Primary Mac\",\"span: Notes app\",\"span: Due today 18:00\",\"span: Offline drafts sync when the phone reconnects\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1,\"clippedByDesign\":[\"span: Merged\",\"span: PR #447\"]},{\"name\":\"Show more controls\",\"description\":\"Buttons at the bottom of columns that reveal more cards: Show 3 more in To do and Show 9 more from this week in Done.\",\"contains\":[\"button: Show 3 more\",\"button: Show 9 more from this week\"],\"holdsWhole\":[\"button\",\"button\"],\"section\":true},{\"name\":\"Live status line\",\"description\":\"Status text at the bottom of the page reading Live · updated 12 seconds ago, with a small live indicator dot.\",\"contains\":[\"p: Live · updated 12 seconds ago\"],\"holdsWhole\":[\"p\"],\"section\":true,\"enlarged\":3}]",
+    "images": [
+      "eaa69fdc30f543b42f4097c0b82c6b919c16eb2b7fc5cb14784f802a80ea9f33",
+      "e82588848d28ca6d9a5b83fc386577b2afb7e84696fb05c4083d65c4f80a48e5",
+      "cffc64a68ddefeece9704b434d75dc1b7dfb40cf48ffe2fb02b2c0c0f8e5406b",
+      "c7abe02ca2964fccbaf6810baff546055c8a78efed233c85c923ef10db1ee31b",
+      "a4a4fb3329c9bfb77d0cbc199de2db3187d25dc44a346b1816c21cecb7fd13d0"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0012535,
+    "minutes": 0.1691717852166667,
+    "usage": {
+      "input_tokens": 3935,
+      "output_tokens": 1720,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Task search",
+        "problem": "none",
+        "reason": "Crop shows the full search field with the placeholder Search tasks and the search icon, with no other parts beside it."
+      },
+      {
+        "name": "New task button",
+        "problem": "none",
+        "reason": "Crop shows the complete yellow New task button with its label and nothing beside it."
+      },
+      {
+        "name": "Task board columns",
+        "problem": "extra",
+        "reason": "Crop shows all four columns, but it also includes the Show 3 more and Show 9 more from this week buttons at the bottom, which belong to the separate Show more controls part."
+      },
+      {
+        "name": "Show more controls",
+        "problem": "none",
+        "reason": "Crop shows both Show 3 more and Show 9 more from this week buttons whole, with the gap between them as allowed."
+      },
+      {
+        "name": "Live status line",
+        "problem": "none",
+        "reason": "Crop shows the full status text Live · updated 12 seconds ago with its live indicator dot, uncut."
+      }
+    ]
+  },
+  "validation": "passed"
+}
