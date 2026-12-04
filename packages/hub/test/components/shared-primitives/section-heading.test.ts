@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('SectionHeading shows its design', () => {
-	const { body } = render(SectionHeading, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('SectionHeading shows the Area and When group names', () => {
+	const area = render(SectionHeading, { props: { label: 'Area' } });
+	expect(visibleText(area.body)).toBe('Area');
+
+	const when = render(SectionHeading, { props: { label: 'When' } });
+	expect(visibleText(when.body)).toBe('When');
 });
