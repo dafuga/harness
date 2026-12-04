@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"record": "a5ef80ed6f9bb2092755befbc8c2493a24c2b234ee56b4d37a3bf658025cbf2e",
+	"source": {
+		"commit": "f41e97568e14868c234220031d66443c47ea29d6",
+		"tree": "7480d0316cbf2b3d370edf584e75d74d47262d20"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "99c6a4234fef69444685e0f5f09a9aa19584d1b4a7cedfc4acc1684dd9732ebb",
+			"bytes": 9005,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-filter-option-button-desktop.png",
+			"sha256": "f7be631e4ab89505e7ea950c8d8709cb91d924df51853f959c79eac40f2ca424",
+			"bytes": 1279,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-filter-option-button-profile.json",
+			"sha256": "5f9b6d3ec06d0466cfd6e9a0425d6b112e656897def3e318348b0483bca9e07a",
+			"bytes": 773,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-filter-option-button-tablet.png",
+			"sha256": "f7be631e4ab89505e7ea950c8d8709cb91d924df51853f959c79eac40f2ca424",
+			"bytes": 1279,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-filter-option-button-mobile.png",
+			"sha256": "f7be631e4ab89505e7ea950c8d8709cb91d924df51853f959c79eac40f2ca424",
+			"bytes": 1279,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "9fc1a0d56c9365229edde2446095ea66243a382853b88cc939ed74a76c783f0e",
+			"bytes": 471,
+			"storage": "git"
+		}
+	]
+}
