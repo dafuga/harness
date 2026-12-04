@@ -1,0 +1,1 @@
+{"name":"project-name-1","page":"HubNewProjectDialog","target":"packages/hub/src/routes/projects/+page.svelte","parts":["Project name field"],"budgetUsd":0.5,"concurrency":3,"goal":"Compose the existing TextInput with the New Project field label from the approved artboard. Keep project name state and validation in its caller, ProjectCreate.","owner":"s7weq1"}
