@@ -148,6 +148,8 @@ export interface PartLook {
 	layouts?: LayoutMark[];
 	/** Also picture the built part alone, with the room its design crop shows around it. */
 	proof?: ProofShot;
+	/** Also read the first screen as it is painted. */
+	screen?: boolean;
 }
 
 export interface PartPage {
