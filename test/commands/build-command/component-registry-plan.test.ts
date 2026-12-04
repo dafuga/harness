@@ -1,145 +1,149 @@
 import { describe, expect, test } from 'vitest';
-import { markParts } from '../../../src/commands/development-tooling/build-command/componentRegistryPlan';
+import {
+	markPlan,
+	markSharedParts,
+	sharedTarget,
+	withPlanMarks
+} from '../../../src/commands/development-tooling/build-command/componentRegistryPlan';
+import type { RegistryRow } from '../../../src/commands/development-tooling/build-command/componentRegistry.types';
 import { layoutFiles } from './buildLayoutFixture';
-import { receiptFixture } from './buildTaskFixture';
-import { me, registryBuild, registryPlanFixture, registryRow } from './componentRegistryFixture';
+import {
+	fakeRegistry,
+	hub,
+	me,
+	plannedRow,
+	registryBuild,
+	registryPlanFixture,
+	registryRow
+} from './componentRegistryFixture';
 
-const now = Date.parse('2026-12-04T16:00:00.000Z');
-const building = (component: string, owner: string, expires = '2026-12-04T17:00:00.000Z') =>
-	registryRow(component, owner, { status: 'building', commit: undefined, from: 'ref', expires });
-const passes = [registryRow('PageHeader', 'bgpgkd'), registryRow('StatusChip', 'xy6k6y')];
+const existing = () => [registryRow('PageHeader', 'bgpgkd'), registryRow('StatusChip', 'xy6k6y')];
 
-/** What the plan's shared parts become against the registry, by component. */
-function marks(rows: ReturnType<typeof registryRow>[], take: string[] = []) {
-	const { parts } = receiptFixture(registryPlanFixture()).taskBuild!;
-	const made = markParts(parts, rows, { owner: me, now, take, backdrop: [] });
-	return Object.fromEntries(made.map((mark) => [mark.part.component, mark.status]));
+/** What the fixture plan's parts are against these rows of the list, by part name. */
+function marks(rows: RegistryRow[], exists?: (path: string) => boolean) {
+	const made = markPlan(registryPlanFixture(), rows, { page: me, package: hub, exists });
+	return Object.fromEntries(made.map((mark) => [mark.part, mark.mark]));
 }
 
-describe('marking a plan against the registry', () => {
-	test('a passed component is reused, one another batch builds is awaited, the rest are new', () => {
-		expect(marks([passes[0], building('StatusChip', 'xy6k6y')])).toEqual({
-			...{ PageHeader: 'reuse', StatusChip: 'depend' },
-			...{ Pill: 'new', ListRow: 'new' }
+describe('marking a plan against the shared-component list', () => {
+	test('every part is reuse-existing, reuse-planned, new-shared or page-specific', () => {
+		expect(marks([existing()[0], plannedRow('StatusChip', 'HubHomePage')])).toEqual({
+			...{ HubListsPage: 'page-specific', Header: 'page-specific', 'Lists table': 'page-specific' },
+			...{ 'Page header': 'reuse-existing', 'Status chip': 'reuse-planned' },
+			...{ Pill: 'new-shared', 'List row': 'new-shared' }
 		});
 	});
 
-	test('only shared parts are marked: a section and the page are always this build’s own', () => {
-		expect(Object.keys(marks(passes)).sort()).toEqual([
-			...['ListRow', 'PageHeader', 'Pill', 'StatusChip']
-		]);
+	test('a mark names the component, its file, who builds it and the pin of an existing one', () => {
+		const made = markPlan(registryPlanFixture(), existing(), { page: me, package: hub });
+		expect(made.find((mark) => mark.part === 'Status chip')).toEqual({
+			...{ part: 'Status chip', mark: 'reuse-existing', component: 'StatusChip', owner: 'xy6k6y' },
+			...{ target: `${layoutFiles}/StatusChip.svelte` },
+			...{ branch: 'build/integration-4dec', commit: 'c0de10' }
+		});
+		expect(made.find((mark) => mark.part === 'Pill')).toEqual({
+			...{ part: 'Pill', mark: 'new-shared', component: 'Pill', owner: me },
+			target: `${layoutFiles}/Pill.svelte`
+		});
 	});
 
-	test('a reservation of this build is still its own, and an expired one is free to take', () => {
-		expect(marks([building('Pill', me)]).Pill).toBe('new');
-		expect(marks([building('Pill', 'gone', '2026-12-04T15:59:00.000Z')]).Pill).toBe('new');
+	test('a part this page’s own plan proposed before is still its own; a failed one stays with its page', () => {
+		expect(marks([plannedRow('Pill', me)]).Pill).toBe('new-shared');
+		const failed = registryRow('Pill', 'HubHomePage', { status: 'FAIL', from: 'ref' });
+		expect(marks([failed]).Pill).toBe('reuse-planned');
 	});
 
-	test('a failed component waits for its owner or the doctor unless this build takes it', () => {
-		const failed = registryRow('Pill', 'vsg883', { status: 'FAIL', from: 'ref' });
-		expect(marks([failed]).Pill).toBe('depend');
-		expect(marks([failed], ['Pill']).Pill).toBe('new');
-		expect(marks([registryRow('Pill', me, { status: 'FAIL', from: 'ref' })]).Pill).toBe('new');
-	});
-
-	test('a component is the same one by its package and file name, or by a listed alias', () => {
+	test('a component is the same one by package and file name, or by an alias the list gives it', () => {
 		const alias = registryRow('FilterOptionButton', 'eqgpe2', { aliases: ['Pill'] });
-		expect(marks([alias]).Pill).toBe('reuse');
+		const made = markPlan(registryPlanFixture(), [alias], { page: me, package: hub });
+		expect(made.find((mark) => mark.part === 'Pill')).toMatchObject({
+			...{ mark: 'reuse-existing', component: 'FilterOptionButton', target: alias.target }
+		});
 		const desktop = 'packages/desktop/src/components/shared-primitives/Pill.svelte';
-		expect(marks([registryRow('Pill', 'gwt3ee', { target: desktop })]).Pill).toBe('new');
+		expect(marks([registryRow('Pill', 'gwt3ee', { target: desktop })]).Pill).toBe('new-shared');
+		expect(sharedTarget('packages/desktop', { name: 'Pill' })).toBe(desktop);
+	});
+
+	test('a section binds to an existing component the list names under the section’s own name', () => {
+		const table = registryRow('ListTable', 'main', { aliases: ['HubListsListsTable'] });
+		const made = markPlan(registryPlanFixture(), [table], { page: me, package: hub });
+		expect(made.find((mark) => mark.part === 'Lists table')).toMatchObject({
+			...{ mark: 'reuse-existing', component: 'ListTable', target: table.target }
+		});
+		expect(marks([]).Header).toBe('page-specific');
+	});
+
+	test('a shared file this checkout already holds is reused, not proposed again', () => {
+		const held = (path: string) => path.endsWith('/Pill.svelte');
+		expect(marks([], held)).toMatchObject({ Pill: 'reuse-existing', 'List row': 'new-shared' });
 	});
 });
 
-describe('requirement 5: a page plan that uses PageHeader and StatusChip', () => {
-	test('zero model calls are made for the two registered components', async () => {
-		const built = await registryBuild({ rows: passes });
-		expect(built.modelCalls('PageHeader')).toEqual([]);
-		expect(built.modelCalls('StatusChip')).toEqual([]);
-		// Every other part is still built by the model, and the page is finished.
-		expect(built.worked.sort()).toEqual([
-			...['HubListsHeader', 'HubListsListsTable', 'HubListsPage', 'ListRow', 'Pill']
-		]);
-		expect(built.result.status).toBe('built');
-		expect(built.result.costUsd).toBe(2.5);
-	});
-
-	test('each is brought from its registered commit and judged against this page’s crop', async () => {
-		const built = await registryBuild({ rows: passes });
-		expect(built.registry).toEqual(expect.arrayContaining(['fetch PageHeader c0de10']));
-		expect(built.registry).toEqual(expect.arrayContaining(['fetch StatusChip c0de10']));
-		expect(built.judgedFiles.sort()).toEqual([
-			`${layoutFiles}/PageHeader.svelte`,
-			`${layoutFiles}/StatusChip.svelte`
-		]);
-		expect(built.part('PageHeader').registry).toMatchObject({ status: 'reuse', owner: 'bgpgkd' });
-		expect(built.part('StatusChip').registry).toMatchObject({
-			...{ status: 'reuse', owner: 'xy6k6y', branch: 'build/integration-4dec', commit: 'c0de10' }
+describe('what a plan writes to the list', () => {
+	test('every new-shared part is written as PLANNED under the page, and nothing else is', async () => {
+		const list = fakeRegistry(existing());
+		const made = await markSharedParts(list.as(me), registryPlanFixture(), {
+			page: me,
+			package: hub
 		});
-		// No target is registered for them: nothing scaffolds a second copy.
-		const registered = built.fake.calls.filter((call) => call.startsWith('register')).join(' ');
-		expect(registered).not.toMatch(/PageHeader|StatusChip/);
+		expect(list.calls).toEqual([`plan ListRow ${me}`, `plan Pill ${me}`]);
+		expect(list.rows.filter((row) => row.status === 'PLANNED').map((row) => row.owner)).toEqual([
+			...[me, me]
+		]);
+		expect(made).toMatchObject({ schemaVersion: 1, page: me, package: hub });
+		// Marked again, the plan writes nothing: its own planned parts are still its own.
+		await markSharedParts(list.as(me), registryPlanFixture(), { page: me, package: hub });
+		expect(list.calls).toHaveLength(2);
 	});
 
-	test('a component another batch is building costs nothing and the page waits for it', async () => {
-		const built = await registryBuild({ rows: [passes[0], building('StatusChip', 'xy6k6y')] });
-		expect(built.modelCalls('StatusChip')).toEqual([]);
-		expect(built.modelCalls('PageHeader')).toEqual([]);
-		expect(built.part('StatusChip').registry).toMatchObject({ status: 'depend', owner: 'xy6k6y' });
-		// The parts that do not need it keep building; its users and the page wait.
-		expect(built.worked.sort()).toEqual(['HubListsHeader', 'ListRow', 'Pill']);
-		expect(built.result.status).toBe('build-blocked');
-		expect(built.fake.handed).toEqual([]);
-		expect(built.fake.notes.join('\n')).toContain('depend: StatusChip (xy6k6y)');
-	});
-
-	test('one that exists but is not this page’s drawing is neither rebuilt nor copied', async () => {
-		const differs = { passed: false, detail: 'e4 [text] expected: Lists; seen: Scheduled' };
-		const built = await registryBuild({
-			rows: passes,
-			judged: (part) => (part.component === 'PageHeader' ? differs : { passed: true, detail: '' })
+	test('a part another plan wrote first in the same moment comes back reuse-planned', async () => {
+		const list = fakeRegistry(existing(), ['Pill']);
+		const made = await markSharedParts(list.as(me), registryPlanFixture(), {
+			page: me,
+			package: hub
 		});
-		expect(built.modelCalls('PageHeader')).toEqual([]);
-		expect(built.part('PageHeader').registry).toMatchObject({ status: 'differs' });
-		expect(built.part('PageHeader').stages.at(-1)).toMatchObject({ cause: 'differs' });
-		expect(built.result.status).toBe('build-blocked');
+		expect(made.marks.find((mark) => mark.part === 'Pill')).toMatchObject({
+			...{ mark: 'reuse-planned', owner: 'HubHomePage' }
+		});
+	});
+
+	test('the marks go onto the plan’s parts, layout rows included, for the build to read', () => {
+		const plan = registryPlanFixture();
+		const made = markPlan(plan, existing(), { page: me, package: hub });
+		const read = withPlanMarks(plan, { schemaVersion: 1, page: me, package: hub, marks: made });
+		expect(read.layout?.[0]).toMatchObject({
+			registry: { mark: 'reuse-existing', owner: 'bgpgkd' }
+		});
+		expect(read.shared.map((part) => part.registry?.mark)).toEqual([
+			...['new-shared', 'new-shared', 'reuse-existing']
+		]);
+		expect(withPlanMarks(plan, undefined)).toBe(plan);
 	});
 });
 
-describe('what a build tells the registry', () => {
-	test('a new shared component is reserved before it is built and shared once it passes', async () => {
-		const built = await registryBuild({ rows: passes });
-		const order = built.registry.filter((call) => /Pill|ListRow/.test(call));
-		expect(order).toEqual([
-			...['reserve Pill', 'reserve ListRow', 'passed Pill f00d', 'passed ListRow f00d']
+describe('two pages whose plans share a component', () => {
+	test('the second plan reuses the first plan’s PLANNED entry and the component is built once', async () => {
+		const list = fakeRegistry(existing());
+		const tasks = await registryBuild({ list, page: 'HubTasksPage', start: false });
+		const lists = await registryBuild({ list, page: me, start: false });
+		expect(tasks.marks.marks.find((mark) => mark.part === 'Pill')?.mark).toBe('new-shared');
+		expect(lists.marks.marks.filter((mark) => mark.mark === 'reuse-planned')).toMatchObject([
+			{ part: 'List row', owner: 'HubTasksPage' },
+			{ part: 'Pill', owner: 'HubTasksPage' }
 		]);
-		expect(built.part('Pill').registry).toMatchObject({
-			...{ status: 'new', owner: me, branch: 'build/integration-4dec', commit: 'ab12cd' }
+		// Built first, the second page pays for neither: it waits for the first page's one build.
+		expect((await lists.again()).status).toBe('build-blocked');
+		expect(lists.part('Pill').registry).toMatchObject({ state: 'wait', owner: 'HubTasksPage' });
+		expect(lists.worked()).toEqual(['HubListsHeader']);
+		// The first page's build makes each once and flips it to EXISTING, with its pin.
+		expect((await tasks.again()).status).toBe('built');
+		expect(tasks.modelCalls('Pill').filter((call) => call.startsWith('work '))).toHaveLength(1);
+		expect(list.rows.find((row) => row.component === 'Pill')).toMatchObject({
+			...{ status: 'EXISTING', owner: 'HubTasksPage', commit: 'ab12cd' }
 		});
-		// A section or the page is never shared.
-		expect(built.registry.join(' ')).not.toMatch(/HubLists/);
-	});
-
-	test('a reservation another run won first turns the part into one to wait for', async () => {
-		const built = await registryBuild({ rows: passes, lost: ['Pill'] });
-		expect(built.modelCalls('Pill')).toEqual([]);
-		expect(built.part('Pill').registry).toMatchObject({ status: 'depend' });
-		expect(built.worked).toEqual(['HubListsHeader']);
-	});
-
-	test('a component whose retry is spent is recorded failed, with where its evidence is', async () => {
-		const spent = { status: 'failed', error: 'check failed', checkPassed: false, turns: 2 };
-		const built = await registryBuild({
-			rows: passes,
-			outcome: (module) => (module === 'hub.Pill' ? spent : { turns: 1 })
-		});
-		expect(built.registry).toContain('failed Pill');
-		expect(built.registry.join(' ')).not.toContain('passed Pill');
-	});
-
-	test('switched off, the registry is neither read nor written and every part is built', async () => {
-		const built = await registryBuild({ rows: passes, switches: { off: true } });
-		expect(built.registry).toEqual([]);
-		expect(built.worked).toHaveLength(7);
-		expect(built.part('StatusChip').registry).toBeUndefined();
+		// Continued, the second build uses them as they are: no model call for either, ever.
+		expect((await lists.again()).status).toBe('built');
+		expect([...lists.modelCalls('Pill'), ...lists.modelCalls('ListRow')]).toEqual([]);
+		expect(lists.part('Pill').registry).toMatchObject({ state: 'reuse', owner: 'HubTasksPage' });
 	});
 });

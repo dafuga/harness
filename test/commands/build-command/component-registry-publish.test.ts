@@ -20,7 +20,7 @@ const registered = () =>
 	parseRegistryFile(git(repos.origin, 'show', `build/integration:${repoConfig.file}`));
 const entry = (commit: string) => ({
 	...pillClaim(),
-	...{ owner: 'batcha', status: 'PASS' as const, branch: 'batch-a' },
+	...{ owner: 'HubListsPage', status: 'EXISTING' as const, branch: 'batch-a' },
 	...{ commit, at: '2026-12-04T16:00:00.000Z' }
 });
 
@@ -29,12 +29,12 @@ beforeEach(async () => {
 });
 afterEach(() => repos.done());
 
-describe('publishing a passed component to the shared branch', { timeout: 60_000 }, () => {
+describe('flipping a passed component to EXISTING', { timeout: 60_000 }, () => {
 	test('it pushes the component’s own files and its entry, and nothing else of the batch', async () => {
 		const before = repos.tip();
 		const source = builtPill(repos.a);
-		const a = gitRegistry(repos.a, repoConfig, 'batcha', four);
-		await a.reserve(pillClaim());
+		const a = gitRegistry(repos.a, repoConfig, 'HubListsPage', four);
+		await a.plan(pillClaim());
 		const shared = await a.passed(pillClaim(source));
 		expect(shared).toMatchObject({ published: true, branch: 'build/integration' });
 		const changed = git(repos.origin, 'diff', '--name-only', before, 'build/integration');
@@ -42,13 +42,18 @@ describe('publishing a passed component to the shared branch', { timeout: 60_000
 		// The entry names the commit on the shared branch that holds the file, and its receipt.
 		const mine = registered().find((row) => row.component === 'Pill')!;
 		expect(mine).toMatchObject({
-			...{ owner: 'batcha', status: 'PASS', branch: 'build/integration', receipt: 'ab12' },
+			...{
+				owner: 'HubListsPage',
+				status: 'EXISTING',
+				branch: 'build/integration',
+				receipt: 'ab12'
+			},
 			...{ commit: shared.commit, files: [pill, pillTest] }
 		});
 		expect(git(repos.origin, 'show', `${shared.commit}:${pill}`)).toBe('<span>pill</span>');
 		expect(git(repos.origin, 'merge-base', '--is-ancestor', shared.commit, repos.tip())).toBe('');
 		expect(registered().map((row) => row.component)).toEqual(['Pill', 'StatusChip']);
-		// The reservation is released, the batch branch stays unpushed and its tree untouched.
+		// The component's own ref is gone, the batch branch stays unpushed and its tree untouched.
 		expect(repos.refs().filter((ref) => !ref.startsWith('refs/heads/'))).toEqual([]);
 		expect(repos.refs()).not.toContain('refs/heads/batch-a');
 		expect(git(repos.a, 'rev-parse', 'HEAD')).toBe(source);
@@ -72,7 +77,9 @@ describe('publishing a passed component to the shared branch', { timeout: 60_000
 		expect(git(repos.origin, 'merge-base', '--is-ancestor', others[0], repos.tip())).toBe('');
 		expect(registered().map((row) => row.component)).toEqual(['Pill', 'StatusChip']);
 	});
+});
 
+describe('a flip that cannot reach the shared branch', { timeout: 60_000 }, () => {
 	test('it gives up after its bounded tries and leaves the shared branch as others made it', async () => {
 		const source = builtPill(repos.a);
 		const others: string[] = [];
@@ -89,18 +96,24 @@ describe('publishing a passed component to the shared branch', { timeout: 60_000
 		expect(registered().map((row) => row.component)).toEqual(['StatusChip']);
 	});
 
-	test('switched off, nothing reaches the shared branch and the pass stands on its reservation', async () => {
+	test('switched off, nothing reaches the shared branch and the pass stands on the component’s own ref', async () => {
 		const before = repos.tip();
 		const source = builtPill(repos.a);
 		const quiet = { ...repoConfig, publish: false };
-		const a = gitRegistry(repos.a, quiet, 'batcha', four);
-		await a.reserve(pillClaim());
+		const a = gitRegistry(repos.a, quiet, 'HubListsPage', four);
+		await a.plan(pillClaim());
 		const kept = await a.passed(pillClaim(source));
 		expect(kept).toMatchObject({ published: false, branch: 'batch-a', commit: source });
 		expect(repos.tip()).toBe(before);
-		const rows = await gitRegistry(repos.b, quiet, 'batchb', four).view();
+		const rows = await gitRegistry(repos.b, quiet, 'HubTasksPage', four).view();
 		expect(rows.find((row) => row.component === 'Pill')).toMatchObject({
-			...{ owner: 'batcha', status: 'PASS', branch: 'batch-a', commit: source, from: 'ref' }
+			...{
+				owner: 'HubListsPage',
+				status: 'EXISTING',
+				branch: 'batch-a',
+				commit: source,
+				from: 'ref'
+			}
 		});
 	});
 });

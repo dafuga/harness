@@ -16,7 +16,7 @@ export const pillTest = 'packages/hub/test/components/shared-primitives/pill.tes
 /** The registry of the fixture project: a local bare repository stands in for the remote. */
 export const repoConfig: RegistryConfig = {
 	...{ remote: 'origin', branch: 'build/integration', file: 'harness.build.registry.json' },
-	...{ refs: 'refs/harness/components', publish: true, reservationMinutes: 120, publishTries: 4 }
+	...{ refs: 'refs/harness/components', publish: true, publishTries: 4 }
 };
 
 export const pillClaim = (commit?: string): RegistryClaim => ({
@@ -60,7 +60,7 @@ export async function registryRepos() {
 	const commit = git(a, 'rev-parse', 'HEAD');
 	const entry = {
 		...{ component: 'StatusChip', target: chip, files: [chip], owner: 'xy6k6y' },
-		...{ status: 'PASS' as const, branch: 'build/integration', commit, receipt: 'ab12' },
+		...{ status: 'EXISTING' as const, branch: 'build/integration', commit, receipt: 'ab12' },
 		at: '2026-12-04T15:00:00.000Z'
 	};
 	write(a, { [repoConfig.file]: registryFileText([entry]) });
@@ -79,7 +79,7 @@ export async function registryRepos() {
 	};
 }
 
-/** A batch's passed Pill on its own branch: its two files, and a stray file of the batch. */
+/** A build's passed Pill on its own branch: its two files, and a stray file of the batch. */
 export function builtPill(root: string) {
 	write(root, { [pill]: '<span>pill</span>\n', [pillTest]: 'pill\n', 'batch-notes.txt': 'x\n' });
 	git(root, 'commit', '-q', '-m', 'feat: land the built Pill');

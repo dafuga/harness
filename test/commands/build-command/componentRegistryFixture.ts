@@ -1,10 +1,14 @@
+import { upsertEntry } from '../../../src/commands/development-tooling/build-command/componentRegistry';
 import type {
 	RegistryClaim,
 	RegistryPort,
-	RegistryRow,
-	RegistrySwitches
+	RegistryRow
 } from '../../../src/commands/development-tooling/build-command/componentRegistry.types';
-import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import {
+	markSharedParts,
+	withPlanMarks
+} from '../../../src/commands/development-tooling/build-command/componentRegistryPlan';
+import { runListedBuild } from '../../../src/commands/development-tooling/build-command/componentRegistryRun';
 import type { ExistingVerdict } from '../../../src/commands/development-tooling/build-command/buildLayout.types';
 import type {
 	BuildPart,
@@ -14,10 +18,11 @@ import type {
 import { layoutFiles, layoutPlanFixture, layoutRow } from './buildLayoutFixture';
 import { fakePorts, receiptFixture } from './buildTaskFixture';
 
-/** The item the fixture build runs under: the owner of what it reserves. */
-export const me = 'zv81my49pj';
+/** The page of the fixture plan: the owner of what its plan proposes. */
+export const me = 'HubListsPage';
+export const hub = 'packages/hub';
 
-/** One registry row: a component another batch passed, on the shared branch, unless told otherwise. */
+/** One row of the list: a component a build passed, on the shared branch, unless told otherwise. */
 export function registryRow(
 	component: string,
 	owner: string,
@@ -25,52 +30,89 @@ export function registryRow(
 ): RegistryRow {
 	const target = `${layoutFiles}/${component}.svelte`;
 	return {
-		...{ component, target, files: [target], owner, status: 'PASS' },
+		...{ component, target, files: [target], owner, status: 'EXISTING' },
 		...{ branch: 'build/integration-4dec', commit: `c0de${component.length}` },
 		...{ at: '2026-12-04T15:00:00.000Z', from: 'file' },
 		...more
 	};
 }
 
+/** A component another page's plan proposed and no build has passed yet. */
+export const plannedRow = (component: string, owner: string) =>
+	registryRow(component, owner, { status: 'PLANNED', commit: undefined, from: 'ref' });
+
 /** The Lists plan with the shared page header and a status chip its table shows. */
-export function registryPlanFixture(): PublishedPlan {
-	const plan = layoutPlanFixture([layoutRow('PageHeader', 'Page header')]);
+export function registryPlanFixture(name = me): PublishedPlan {
+	const plan = layoutPlanFixture([layoutRow('PageHeader', 'Page header', { usedBy: [name] })]);
 	const chip = { name: 'Status chip', description: 'State of a list', usedBy: ['Lists table'] };
-	return { ...plan, shared: [...plan.shared, chip] };
+	const main = plan.main.map((part) => ({
+		...part,
+		name: part.name === plan.name ? name : part.name,
+		usedBy: part.usedBy.map((user) => (user === plan.name ? name : user))
+	}));
+	return { ...plan, name, main, shared: [...plan.shared, chip] };
 }
 
-/** An in-memory registry: `rows` is what it holds, `lost` the reservations another run wins. */
+/**
+ * The list in memory, shared by every plan and build of a test: `rows` is what it holds, `lost`
+ * the components another page's plan wins in the same moment. `as` gives one page's port to it.
+ */
 export function fakeRegistry(rows: RegistryRow[], lost: string[] = []) {
 	const calls: string[] = [];
-	const said = (word: string, claim: RegistryClaim) =>
-		void calls.push(`${word} ${claim.component}${claim.commit ? ' ' + claim.commit : ''}`);
-	const port: RegistryPort = {
-		view: async () => rows,
-		reserve: async (claim) => (said('reserve', claim), !lost.includes(claim.component)),
+	const put = (owner: string, claim: RegistryClaim, more: Partial<RegistryRow>) => {
+		const row = { ...registryRow(claim.component, owner, { target: claim.target }), ...more };
+		rows.splice(0, rows.length, ...(upsertEntry(rows, row) as RegistryRow[]));
+	};
+	const as = (owner: string): RegistryPort => ({
+		view: async () => rows.map((row) => ({ ...row })),
+		plan: async (claim, seen) => {
+			calls.push(`plan ${claim.component} ${owner}`);
+			const held = rows.some((row) => row.target === claim.target);
+			const loses = lost.includes(claim.component) || (held && !seen);
+			if (lost.includes(claim.component))
+				put('HubHomePage', claim, { status: 'PLANNED', from: 'ref' });
+			if (!loses) put(owner, claim, { status: 'PLANNED', commit: undefined, from: 'ref' });
+			return !loses;
+		},
 		fetch: async (row) => void calls.push(`fetch ${row.component} ${row.commit}`),
 		passed: async (claim) => {
-			said('passed', claim);
+			calls.push(`passed ${claim.component} ${claim.commit}`);
+			put(owner, claim, { commit: 'ab12cd' });
 			return { published: true, branch: 'build/integration-4dec', commit: 'ab12cd' };
 		},
-		failed: async (claim) => said('failed', claim)
-	};
-	return { port, calls };
+		failed: async (claim) => {
+			calls.push(`failed ${claim.component} ${claim.evidence}`);
+			put(owner, claim, { status: 'FAIL', from: 'ref' });
+		}
+	});
+	return { as, calls, rows };
 }
 
 const seen: ExistingVerdict = { passed: true, detail: '3 rows seen' };
+const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
-/** A build of the registry plan on fake effects: every model call is a `work` call. */
+/**
+ * One page planned and built on fake effects: its plan is marked against the list (which writes
+ * its new shared parts as PLANNED), then built; every model call is a `work` call. `again` runs
+ * the same build once more, as `harness build continue` does.
+ */
 export async function registryBuild(given: {
-	rows: RegistryRow[];
+	rows?: RegistryRow[];
+	list?: ReturnType<typeof fakeRegistry>;
+	page?: string;
 	lost?: string[];
+	unmarked?: boolean;
+	/** False plans the page and leaves its build to `again`. */
+	start?: boolean;
 	judged?: (part: BuildPart) => ExistingVerdict;
 	outcome?: (module: string) => Partial<WorkerOutcome>;
-	switches?: RegistrySwitches;
-	exists?: (path: string) => boolean;
 }) {
+	const page = given.page ?? me;
 	const fake = fakePorts(given.outcome ?? {});
-	const registry = fakeRegistry(given.rows, given.lost);
-	const plan = registryPlanFixture();
+	const list = given.list ?? fakeRegistry(given.rows ?? [], given.lost);
+	const saved = registryPlanFixture(page);
+	const marks = await markSharedParts(list.as(page), saved, { page, package: hub });
+	const plan = given.unmarked ? saved : withPlanMarks(saved, marks);
 	const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tested' };
 	const names = ['Page header', ...[...plan.main, ...plan.shared].map((part) => part.name)];
 	const rows = JSON.stringify({ parts: names.map((part) => ({ part, rows: [] })), page: [] });
@@ -78,27 +120,26 @@ export async function registryBuild(given: {
 	const ports = {
 		...fake.ports,
 		judge: async () => fixed,
-		source: async (path: string) => (path === fixed.rows ? rows : '<p>part</p>'),
+		source: async (path: string) => (path === fixed.rows ? rows : fake.ports.source(path)),
 		judgeExisting: async (_: unknown, part: BuildPart) => {
 			judgedFiles.push(part.target);
 			return given.judged?.(part) ?? seen;
 		},
-		registry: registry.port
+		registry: list.as(page)
 	};
-	const receipt = receiptFixture(plan, given.exists ? { exists: given.exists } : {});
-	if (given.switches) receipt.taskBuild!.registry = given.switches;
-	const result = await runTaskBuild(receipt, plan, ports, async () => undefined);
+	const receipt = receiptFixture(plan);
+	const again = () => runListedBuild(receipt, plan, ports, async () => undefined);
+	const result = given.start === false ? receipt : await again();
 	const part = (component: string) =>
-		result.taskBuild!.parts.find((row) => row.component === component)!;
+		receipt.taskBuild!.parts.find((row) => row.component === component)!;
 	/** Every model call and queued task for one component: a reused or awaited one has none. */
 	const modelCalls = (component: string) => [
 		...fake.calls.filter((call) => call.startsWith('work ') && call.includes(`.${component} `)),
 		...fake.calls.filter((call) => call.startsWith('add ') && call.endsWith(kebab(component)))
 	];
-	const worked = fake.calls
-		.filter((call) => call.startsWith('work '))
-		.map((call) => call.split(' ')[2].replace('hub.', ''));
-	return { result, part, modelCalls, worked, fake, registry: registry.calls, judgedFiles };
+	const worked = () =>
+		fake.calls
+			.filter((call) => call.startsWith('work '))
+			.map((call) => call.split(' ')[2].replace('hub.', ''));
+	return { result, marks, part, modelCalls, worked, fake, list, judgedFiles, again };
 }
-
-const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
