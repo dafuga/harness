@@ -42,11 +42,11 @@
     "text": "",
     "painted": false,
     "trimmed": false,
-    "size": "256x48",
+    "size": "240x48",
     "rect": {
       "x": 185,
       "y": 151,
-      "width": 257,
+      "width": 242,
       "height": 47
     }
   },
@@ -59,11 +59,11 @@
     "text": "Spec review",
     "painted": false,
     "trimmed": false,
-    "size": "256x24",
+    "size": "240x24",
     "rect": {
       "x": 185,
       "y": 151,
-      "width": 257,
+      "width": 242,
       "height": 27
     }
   },
@@ -76,11 +76,11 @@
     "text": "Notes app · notification-service.md · PR 12",
     "painted": false,
     "trimmed": false,
-    "size": "256x16",
+    "size": "240x16",
     "rect": {
       "x": 185,
       "y": 179,
-      "width": 257,
+      "width": 242,
       "height": 19
     }
   },
@@ -416,11 +416,11 @@
     "text": "Behaviour",
     "painted": false,
     "trimmed": false,
-    "size": "216x16",
+    "size": "224x16",
     "rect": {
       "x": 379,
       "y": 483,
-      "width": 219,
+      "width": 220,
       "height": 18
     }
   },
@@ -435,9 +435,9 @@
     "trimmed": false,
     "size": "8x16",
     "rect": {
-      "x": 605,
+      "x": 606,
       "y": 483,
-      "width": 5,
+      "width": 4,
       "height": 18
     }
   },
@@ -452,9 +452,9 @@
     "trimmed": false,
     "size": "112x16",
     "rect": {
-      "x": 618,
+      "x": 617,
       "y": 483,
-      "width": 109,
+      "width": 110,
       "height": 18
     }
   },
@@ -518,11 +518,11 @@
     "text": "One push per open question",
     "painted": false,
     "trimmed": false,
-    "size": "216x24",
+    "size": "224x24",
     "rect": {
       "x": 379,
       "y": 519,
-      "width": 219,
+      "width": 220,
       "height": 20
     }
   },
@@ -537,9 +537,9 @@
     "trimmed": false,
     "size": "8x24",
     "rect": {
-      "x": 605,
+      "x": 606,
       "y": 519,
-      "width": 5,
+      "width": 4,
       "height": 20
     }
   },
@@ -554,9 +554,9 @@
     "trimmed": false,
     "size": "112x24",
     "rect": {
-      "x": 618,
+      "x": 617,
       "y": 519,
-      "width": 109,
+      "width": 110,
       "height": 20
     }
   },
@@ -620,11 +620,11 @@
     "text": "Pending push is cancelled",
     "painted": false,
     "trimmed": false,
-    "size": "216x24",
+    "size": "224x24",
     "rect": {
       "x": 379,
       "y": 557,
-      "width": 219,
+      "width": 220,
       "height": 20
     }
   },
@@ -639,9 +639,9 @@
     "trimmed": false,
     "size": "8x24",
     "rect": {
-      "x": 605,
+      "x": 606,
       "y": 557,
-      "width": 5,
+      "width": 4,
       "height": 20
     }
   },
@@ -656,9 +656,9 @@
     "trimmed": false,
     "size": "112x24",
     "rect": {
-      "x": 618,
+      "x": 617,
       "y": 557,
-      "width": 109,
+      "width": 110,
       "height": 20
     }
   },
@@ -722,11 +722,11 @@
     "text": "Held by the platform for 24h",
     "painted": false,
     "trimmed": false,
-    "size": "216x24",
+    "size": "224x24",
     "rect": {
       "x": 379,
       "y": 595,
-      "width": 219,
+      "width": 220,
       "height": 20
     }
   },
@@ -741,9 +741,9 @@
     "trimmed": false,
     "size": "8x24",
     "rect": {
-      "x": 605,
+      "x": 606,
       "y": 595,
-      "width": 5,
+      "width": 4,
       "height": 20
     }
   },
@@ -758,9 +758,9 @@
     "trimmed": false,
     "size": "112x24",
     "rect": {
-      "x": 618,
+      "x": 617,
       "y": 595,
-      "width": 109,
+      "width": 110,
       "height": 20
     }
   },
@@ -880,7 +880,7 @@
       "x": 789,
       "y": 238,
       "width": 466,
-      "height": 409
+      "height": 406
     }
   },
   {
@@ -931,7 +931,7 @@
       "x": 810,
       "y": 323,
       "width": 424,
-      "height": 69
+      "height": 68
     }
   },
   {
@@ -943,11 +943,11 @@
     "text": "Approve and start the build",
     "painted": false,
     "trimmed": false,
-    "size": "216x24",
+    "size": "192x24",
     "rect": {
       "x": 825,
       "y": 336,
-      "width": 219,
+      "width": 188,
       "height": 21
     }
   },
@@ -960,11 +960,11 @@
     "text": "Recommended",
     "painted": true,
     "trimmed": false,
-    "size": "112x24",
+    "size": "96x24",
     "rect": {
-      "x": 1053,
-      "y": 338,
-      "width": 109,
+      "x": 1022,
+      "y": 337,
+      "width": 99,
       "height": 21
     }
   },
@@ -980,7 +980,7 @@
     "size": "392x16",
     "rect": {
       "x": 825,
-      "y": 361,
+      "y": 360,
       "width": 394,
       "height": 18
     }
@@ -997,7 +997,7 @@
     "size": "424x72",
     "rect": {
       "x": 810,
-      "y": 401,
+      "y": 400,
       "width": 424,
       "height": 68
     }
@@ -1011,11 +1011,11 @@
     "text": "Approve without Android",
     "painted": false,
     "trimmed": false,
-    "size": "200x24",
+    "size": "176x24",
     "rect": {
       "x": 825,
-      "y": 414,
-      "width": 199,
+      "y": 413,
+      "width": 173,
       "height": 21
     }
   },
@@ -1031,9 +1031,9 @@
     "size": "392x16",
     "rect": {
       "x": 825,
-      "y": 438,
+      "y": 436,
       "width": 394,
-      "height": 18
+      "height": 19
     }
   },
   {
@@ -1045,12 +1045,12 @@
     "text": "",
     "painted": true,
     "trimmed": false,
-    "size": "424x72",
+    "size": "424x64",
     "rect": {
       "x": 810,
-      "y": 478,
+      "y": 477,
       "width": 424,
-      "height": 68
+      "height": 67
     }
   },
   {
@@ -1062,12 +1062,12 @@
     "text": "Ask for changes",
     "painted": false,
     "trimmed": false,
-    "size": "128x24",
+    "size": "112x24",
     "rect": {
       "x": 825,
-      "y": 491,
-      "width": 127,
-      "height": 22
+      "y": 490,
+      "width": 112,
+      "height": 21
     }
   },
   {
@@ -1082,7 +1082,7 @@
     "size": "392x16",
     "rect": {
       "x": 825,
-      "y": 515,
+      "y": 513,
       "width": 394,
       "height": 18
     }
@@ -1099,9 +1099,9 @@
     "size": "424x72",
     "rect": {
       "x": 810,
-      "y": 555,
+      "y": 553,
       "width": 424,
-      "height": 69
+      "height": 68
     }
   },
   {
@@ -1116,8 +1116,8 @@
     "size": "56x24",
     "rect": {
       "x": 825,
-      "y": 568,
-      "width": 59,
+      "y": 566,
+      "width": 52,
       "height": 22
     }
   },
@@ -1133,9 +1133,9 @@
     "size": "392x16",
     "rect": {
       "x": 825,
-      "y": 592,
+      "y": 590,
       "width": 394,
-      "height": 19
+      "height": 18
     }
   }
 ]

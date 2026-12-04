@@ -74,7 +74,7 @@
       {
         "name": "Page header",
         "file": "layout-2.png",
-        "sha256": "2c07bf2ecadd201a8e544ea0e7f28f0fd92ae442cfc5b39f77456b482a9042c8",
+        "sha256": "e3b1218ff7b0170b319fcbfd269d88ff4ea8472efd43e22b4cd9b0a83c34fa44",
         "width": 1118,
         "height": 84,
         "x": 161,
@@ -1375,7 +1375,7 @@
     {
       "name": "Page header",
       "file": "layout-2.png",
-      "sha256": "2c07bf2ecadd201a8e544ea0e7f28f0fd92ae442cfc5b39f77456b482a9042c8",
+      "sha256": "e3b1218ff7b0170b319fcbfd269d88ff4ea8472efd43e22b4cd9b0a83c34fa44",
       "width": 1118,
       "height": 84,
       "x": 161,
