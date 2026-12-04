@@ -1,0 +1,86 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Box that wraps and groups content apart from the surrounding panel. In the approved design it is the 384x120 container that holds the discard prompt sentence and the two action buttons.",
+      "usedBy": [
+        "Discard prompt card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Discard prompt card",
+      "description": "The 384x120 card inside the discard confirmation panel. It shows the sentence 'Discard it? It will not reach the Tracker.' above a group of two action buttons, Confirm discard and Keep it.",
+      "usedBy": [
+        "Discard confirmation panel"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading text 'Your writes' at 664x24 that titles the queued writes list.",
+      "usedBy": [
+        "Your writes list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Write queue list",
+      "description": "Unordered list of four queued writes, 664x232, placed under the section heading.",
+      "usedBy": [
+        "Your writes list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Write queue row",
+      "description": "One repeated list item for a queued write. It shows the write description (for example 'Move 'Renew car insurance' to Done'), a status badge, and a review action when that write needs one. Rows are 664 wide and vary in height from 56 to 72.",
+      "usedBy": [
+        "Write queue list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small text tag that shows a queued write's state: Pending, Acknowledged, Conflict, or Rejected. Sized 72 to 112 wide and 24 tall.",
+      "usedBy": [
+        "Write queue row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Row review action",
+      "description": "Button labeled 'Review and discard' at 144x32. It appears only on the Pending and Conflict rows.",
+      "usedBy": [
+        "Write queue row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Confirm action button",
+      "description": "Button labeled 'Confirm discard' at 136x40 in the discard prompt's action group.",
+      "usedBy": [
+        "Discard prompt card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Keep action button",
+      "description": "Button labeled 'Keep it' at 80x40, placed beside the Confirm discard button in the discard prompt's action group.",
+      "usedBy": [
+        "Discard prompt card"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
