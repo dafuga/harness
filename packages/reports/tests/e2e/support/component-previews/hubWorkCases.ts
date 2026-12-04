@@ -43,6 +43,8 @@ export function hubWorkCases(): PreviewCases {
 		'hub.component.planning-collaboration-hub-blockers-blocker-type-filter': blockersFilterPreview,
 		'hub.component.planning-collaboration-hub-blockers-page-header': blockersHeaderPreview,
 		'hub.component.planning-collaboration-hub-task-detail-task-header': taskDetailHeaderPreview,
+		'hub.component.planning-collaboration-hub-tasks-new-task-button': { label: 'New task' },
+		'hub.component.shared-primitives-add-button': { label: 'New task' },
 		'hub.component.shared-primitives-answer-action': { label: 'Answer' },
 		'hub.component.shared-primitives-attention-badge': { text: '1 needs you' },
 		'hub.component.shared-primitives-close-icon-button': { label: 'Close' },
@@ -53,6 +55,9 @@ export function hubWorkCases(): PreviewCases {
 			closeLabel: 'Close',
 			children: childContent
 		},
+		'hub.component.shared-primitives-done-filter-toggle': { text: 'Show done' },
+		'hub.component.shared-primitives-due-time-badge': { text: 'in 25m' },
+		'hub.component.shared-primitives-duplicate-count-tag': { text: '2 duplicates merged' },
 		'hub.component.shared-primitives-filter-option-button': { label: 'All', selected: true },
 		'hub.component.shared-primitives-filter-pill': {
 			label: 'All projects',

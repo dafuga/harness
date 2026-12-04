@@ -3,8 +3,8 @@
 	"id": "hub.component.planning-collaboration-hub-tasks-new-task-button",
 	"kind": "component",
 	"title": "HubTasksNewTaskButton",
-	"responsibility": "Owns the HubTasksNewTaskButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Composes the Add button for the Tasks Board’s New task section.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -18,22 +18,25 @@
 		"symbols": ["HubTasksNewTaskButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubTasksNewTaskButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible button text and its accessible name."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubTasksNewTaskButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A container with the Add button, omitted at viewport widths up to 600 pixels."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The New task label from the approved Tasks Board."
 			}
 		],
 		"errors": [],
