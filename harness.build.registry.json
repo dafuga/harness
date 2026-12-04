@@ -103,6 +103,20 @@
 			"note": "Batch 15 REGISTRY note 16:15Z"
 		},
 		{
+			"component": "ExclusionList",
+			"target": "packages/hub/src/components/shared-primitives/ExclusionList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/ExclusionList.svelte",
+				"packages/hub/test/components/shared-primitives/exclusion-list.test.ts"
+			],
+			"owner": "HubViewSpecDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "171359dc88ef665ebd8c24b1ac53a62735040cd0",
+			"receipt": "cd9b9d19cbdc6b1f594fa00f35279f33380589a6c8435fa027765d973be54b5f",
+			"at": "2026-12-04T19:16:19.204Z"
+		},
+		{
 			"component": "IconTile",
 			"target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
 			"files": [
