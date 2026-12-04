@@ -1,0 +1,116 @@
+{
+  "components": [
+    {
+      "name": "Label value pair",
+      "description": "A label span paired with a value element. In the View bar, the 'View' label is paired with the view dropdown button showing 'The courtyard'. In the Mechanic entry card, the 'Inputs' and 'Events' labels are each paired with a value list.",
+      "usedBy": [
+        "View bar",
+        "Mechanic entry card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Dropdown button",
+      "description": "A button that shows the currently selected view name, 'The courtyard', with a 16x16 icon, and works as the View bar's view picker. Full width of its label pair, 40 tall.",
+      "usedBy": [
+        "View bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon text button",
+      "description": "A button with a 16x16 icon and a text label. Instances read 'New view' and 'Add mechanic' (the add buttons) and 'Remove' (in the mechanic card).",
+      "usedBy": [
+        "Add mechanic button",
+        "View bar",
+        "Mechanic entry card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon only button",
+      "description": "A 40x40 button that shows only a 16x16 icon with no visible text. Its accessible label is 'View settings'.",
+      "usedBy": [
+        "View bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Tab button",
+      "description": "A text button for one game section, shown as 'Preview', 'Checkpoints' and 'Mechanics' in the Game section navigation. Each is 32 tall.",
+      "usedBy": [
+        "Game section navigation"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "An h2 heading that titles a page section. In the Mechanics section it reads 'Mechanics'.",
+      "usedBy": [
+        "Mechanics section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Mechanic entry card",
+      "description": "A card built from the card frame that holds one mechanic. It shows a title text input with a movement tag, a description text input, an Inputs value row, an Events value row, and a Remove button.",
+      "usedBy": [
+        "Mechanics section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "The bordered or filled box around a block of content. In the Mechanics section it wraps a single mechanic's title, description, inputs and events.",
+      "usedBy": [
+        "Mechanic entry card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text input",
+      "description": "An editable text field (role textbox) that displays and accepts text. In the mechanic entry card it holds the title 'Movement and collision' and the description 'Move independently from the view. Collect the key before passing the door.'",
+      "usedBy": [
+        "Mechanic entry card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Tag chip",
+      "description": "A small labeled tag (span) reading 'movement', shown in the title area of the mechanic entry card.",
+      "usedBy": [
+        "Mechanic entry card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Value list",
+      "description": "A list (role list) that groups the values for a label, such as 'x, y, choice' under Inputs or 'key-collected, door-opened' under Events.",
+      "usedBy": [
+        "Mechanic entry card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Value list item",
+      "description": "One repeated entry (role listitem) inside a value list, showing a value text such as 'x, y, choice' or 'key-collected, door-opened'.",
+      "usedBy": [
+        "Value list"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

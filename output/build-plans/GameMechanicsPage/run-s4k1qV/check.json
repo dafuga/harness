@@ -1,0 +1,321 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "GameMechanicsPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full-page screenshot shows the sidebar, top bar, view bar, section tabs, and the Mechanics section with its card. Nothing is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "01bbd0ed22941a4edda92e609baf0332ccfa7e68e5098c012751ddacb15b715f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "6bcd9989af7ba3c823d2788c04b7c889c7a49ce96cc58dcc788037b7e6a36b32"
+    },
+    {
+      "name": "Phone tab bar",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e51.",
+      "sha256": "375b22c94de10a570cb89796de8528b0951633d32e9ac703ded6fca9e4a1e0fa"
+    },
+    {
+      "name": "Top bar",
+      "image": "main-0.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the \"← Back to project\" link and the \"Game Views\" heading, which together make up the header, with no extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6029ec7aad77830796afa2b48379a3d5c997501488246756ccb5898f8ae8790a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "View bar",
+      "image": "main-1.png",
+      "elementIds": [
+        "e55"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the View label, the \"The courtyard\" picker, the \"New view\" button, and the settings icon button, all within the bar's full border.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7962d70c56d2b29ca09c6e40eb7e824e19ef5c87092eb58f891f31bf38933093",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Game section navigation",
+      "image": "main-2.png",
+      "elementIds": [
+        "e70"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The enlarged crop shows the complete three-tab row (Preview, Checkpoints, Mechanics) inside its container, with nothing extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a3895c39da0c5247f9c24f565b07bd0bfcdb497d147cf3280957da4c8d720d1a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Mechanics section",
+      "image": "main-3.png",
+      "elementIds": [
+        "e74"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the Mechanics heading, the note, the Add mechanic button, and the complete mechanic card with its title, description, inputs, and events. The \"Add mechanic\" button is part of the section's own header row, so it is not extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "525d7c2abbebf312979aabbe79c18015b94b36ea640a4cd24814e1552c500646",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Mechanic card",
+      "image": "main-4.png",
+      "elementIds": [
+        "e82"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete card with its outline on all sides, the Title with movement tag and Remove button, the Description, and the Inputs and Events lists.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Add mechanic button",
+      "image": "main-5.png",
+      "elementIds": [
+        "e79"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole enlarged button with its rounded border on every side, the plus icon, and the 'Add mechanic' label, with no extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8d858ef41997326a77edd4f65abfd08509def8907a59c05d248020777658f157",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label value pair",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e56"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the 'View' label above the complete dropdown with its chevron and 'The courtyard' value, with the right and bottom edges visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4efa4c90b03b95a5f712c9a27902d73b916e186fcd2d6b5b8ae0b4dfe4b906d8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Dropdown button",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full dropdown button with its border, the 'The courtyard' text, and the chevron icon, with no neighbouring label included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e016027734d90df2069b31fcb1095457d90f8c4a52f283d311df037a136fe1f4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon text button",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e63"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete yellow 'New view' button with its plus icon and label, with the rounded edges intact on all sides.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9a05f66eb2e966842517c5fdee6ad86e7fdac6c0b8859d30ad081bb25c1f94c2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon only button",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e66"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole square button with its rounded border and a single small sun-like icon, with no text or neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a003122ae92bf3c798b63ed29fbca967c0d80d8c05ebf325689eaa3eeebfb2fa",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Tab button",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e71"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 'Preview' label centred on its light button background, with the button's rounded edges visible and nothing from other tabs.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1515a2329337c2b3c0c584ad9cfdfc1cd1b54cf1cdb2adaf221163d9ffb7fcfa",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e77"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows only the bold 'Mechanics' heading on its beige band, with the full text visible and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9acaaff6620c40022c4583e380789e976a56cac51abc096459e25912f4dc0ade",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Mechanic entry card",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e82"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full card: title input with movement tag, Remove button, description, Inputs and Events rows, with its border visible on all sides.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e82"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete bordered card around the single mechanic's title, description, inputs and events, with its outer edges visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Text input",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e87",
+        "e94"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both text fields are shown whole: the title 'Movement and collision' and the description 'Move independently from the view. Collect the key before passing the door.' The gap between them is the allowed omitted content, and nothing beside them is extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a4721803fca396f26f63d676c72d852f4fd0bb5d462e908f0dc65607044cab62",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Tag chip",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e88"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full pill-shaped chip reading 'movement' is visible with its edges intact, and no other part is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c8ff9dbaf40bf2436041797523ea4abb2d6452c0c0bfb5c919ed7636b6ff9729",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Value list",
+      "image": "shared-10.png",
+      "elementIds": [
+        "e98"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the list container holding one intact 'x, y, choice' item. A single representative item is enough for a list that is not marked as a section, and no neighbouring content is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "228fd145033bfb3376393017e6dad9e9354579481e08578edceeed6d15397627",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Value list item",
+      "image": "shared-11.png",
+      "elementIds": [
+        "e99"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "A single intact 'x, y, choice' chip is shown, with its full rounded outline and text visible and no other elements included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "dd5150d1d99987767860f5918b0aef9c73969fe02cb5bafb89add7319c44ee0f",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 21,
+  "layout": 2,
+  "main": 7,
+  "shared": 12,
+  "behaviors": 7,
+  "chargedAttempts": 8
+}

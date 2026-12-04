@@ -1,0 +1,141 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Top bar\",\"description\":\"Page top bar with a back link labeled \\\"← Back to project\\\" and the \\\"Game Views\\\" heading.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"View bar\",\"description\":\"Bar showing the current view (\\\"The courtyard\\\") with a view picker, a \\\"New view\\\" button, and a view settings icon button.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Game section navigation\",\"description\":\"Navigation row with three tabs for the game sections: Preview, Checkpoints, and Mechanics.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Mechanics section\",\"description\":\"Mechanics page content with the \\\"Mechanics\\\" heading, a note that the rules apply in every view and do not change checkpoints, and the list of mechanic cards.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Mechanic card\",\"description\":\"Repeated card for one mechanic. Shows an editable title with a movement tag and a Remove button, an editable description, and read-only Inputs and Events lists.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Add mechanic button\",\"description\":\"Button labeled \\\"Add mechanic\\\" with a plus icon that adds a new mechanic to the Mechanics section.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Label value pair\",\"description\":\"A label span paired with a value element. In the View bar, the 'View' label is paired with the view dropdown button showing 'The courtyard'. In the Mechanic entry card, the 'Inputs' and 'Events' labels are each paired with a value list.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Dropdown button\",\"description\":\"A button that shows the currently selected view name, 'The courtyard', with a 16x16 icon, and works as the View bar's view picker. Full width of its label pair, 40 tall.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Icon text button\",\"description\":\"A button with a 16x16 icon and a text label. Instances read 'New view' and 'Add mechanic' (the add buttons) and 'Remove' (in the mechanic card).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Icon only button\",\"description\":\"A 40x40 button that shows only a 16x16 icon with no visible text. Its accessible label is 'View settings'.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Tab button\",\"description\":\"A text button for one game section, shown as 'Preview', 'Checkpoints' and 'Mechanics' in the Game section navigation. Each is 32 tall.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"An h2 heading that titles a page section. In the Mechanics section it reads 'Mechanics'.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Mechanic entry card\",\"description\":\"A card built from the card frame that holds one mechanic. It shows a title text input with a movement tag, a description text input, an Inputs value row, an Events value row, and a Remove button.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"The bordered or filled box around a block of content. In the Mechanics section it wraps a single mechanic's title, description, inputs and events.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Text input\",\"description\":\"An editable text field (role textbox) that displays and accepts text. In the mechanic entry card it holds the title 'Movement and collision' and the description 'Move independently from the view. Collect the key before passing the door.'\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Tag chip\",\"description\":\"A small labeled tag (span) reading 'movement', shown in the title area of the mechanic entry card.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Value list\",\"description\":\"A list (role list) that groups the values for a label, such as 'x, y, choice' under Inputs or 'key-collected, door-opened' under Events.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Value list item\",\"description\":\"One repeated entry (role listitem) inside a value list, showing a value text such as 'x, y, choice' or 'key-collected, door-opened'.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x680\ne2|e1|aside||||224x680\ne3|e2|div||||192x48\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||Main||192x592\ne8|e7|ul||||192x248\ne9|e8|li||||192x32\ne10|e9|a|||Home|192x32\nt9|e10|text|||Home|40x16\ne11|e10|svg||||16x16\ne13|e8|li||||192x32\ne14|e13|a|||Tasks|192x32\nt13|e14|text|||Tasks|40x16\ne15|e14|svg||||16x16\ne19|e8|li||||192x32\ne20|e19|a|||Reminders|192x32\nt17|e20|text|||Reminders|64x16\ne21|e20|svg||||16x16\ne24|e8|li||||192x32\ne25|e24|a|||Agents|192x32\nt21|e25|text|||Agents|48x16\ne26|e25|svg||||16x16\ne29|e8|li||||192x32\ne30|e29|a|||Projects|192x32\nt25|e30|text|||Projects|48x16\ne31|e30|svg||||16x16\ne33|e8|li||||192x32\ne34|e33|a|||Scheduled|192x32\nt29|e34|text|||Scheduled|64x16\ne35|e34|svg||||16x16\ne38|e8|li||||192x32\ne39|e38|a|||Plans|192x32\nt33|e39|text|||Plans|32x16\ne40|e39|svg||||16x16\ne43|e7|ul||||192x32\ne44|e43|li||||192x32\ne45|e44|a|||Settings|192x32\nt38|e45|text|||Settings|56x16\ne46|e45|svg||||16x16\ne50|e1|main||||1224x680\ne51|e50|header||||1224x72\ne52|e51|a|||← Back to project|104x16\ne53|e51|h1|||Game Views|1160x24\ne54|e50|div||||1224x616\ne55|e54|section||View bar||1160x88\ne56|e55|div||||360x64\ne57|e56|span|||View|360x16\ne58|e56|button||||360x40\ne59|e58|span|||The courtyard|360x40\ne60|e58|svg||||16x16\ne62|e55|div||||576x8\ne63|e55|button|||New view|112x40\nt53|e63|text|||New view|112x40\ne64|e63|svg||||16x16\ne66|e55|button||View settings||40x40\ne67|e66|svg||||16x16\ne70|e54|nav||Game sections||304x40\ne71|e70|button|||Preview|80x32\ne72|e70|button|||Checkpoints|112x32\ne73|e70|button|||Mechanics|96x32\ne74|e54|section||Mechanics||1160x328\ne75|e74|div||||1160x48\ne76|e75|div||||504x48\ne77|e76|h2|||Mechanics|504x24\ne78|e76|p|||Rules the game follows in every view. Editing them never changes the checkpoints.|504x24\ne79|e75|button|||Add mechanic|144x40\nt67|e79|text|||Add mechanic|144x40\ne80|e79|svg||||16x16\ne82|e74|article||||1160x264\ne83|e82|div||||1112x64\ne84|e83|div||||1000x64\ne85|e84|span|||Title|1000x16\ne86|e84|div||||1000x40\ne87|e86|div|textbox||Movement and collision|464x40\ne88|e86|span|||movement|72x24\ne89|e83|button|||Remove|104x40\nt77|e89|text|||Remove|104x40\ne90|e89|svg||||16x16\ne92|e82|div||||1112x88\ne93|e92|span|||Description|1112x16\ne94|e92|div|textbox||Move independently from the view. Collect the key before passing the door.|1112x64\ne95|e82|div||||1112x48\ne96|e95|div||||552x48\ne97|e96|span|||Inputs|552x16\ne98|e96|div|list|||552x24\ne99|e98|span|listitem||x, y, choice|88x24\ne100|e95|div||||552x48\ne101|e100|span|||Events|552x16\ne102|e100|div|list|||552x24\ne103|e102|span|listitem||key-collected, door-opened|184x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0020825,
+    "minutes": 0.7603001534666672,
+    "usage": {
+      "input_tokens": 4725,
+      "output_tokens": 3220,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Top bar",
+        "ids": [
+          "e51"
+        ]
+      },
+      {
+        "name": "View bar",
+        "ids": [
+          "e55"
+        ]
+      },
+      {
+        "name": "Game section navigation",
+        "ids": [
+          "e70"
+        ]
+      },
+      {
+        "name": "Mechanics section",
+        "ids": [
+          "e74"
+        ]
+      },
+      {
+        "name": "Mechanic card",
+        "ids": [
+          "e82"
+        ]
+      },
+      {
+        "name": "Add mechanic button",
+        "ids": [
+          "e79"
+        ]
+      },
+      {
+        "name": "Label value pair",
+        "ids": [
+          "e56"
+        ]
+      },
+      {
+        "name": "Dropdown button",
+        "ids": [
+          "e58"
+        ]
+      },
+      {
+        "name": "Icon text button",
+        "ids": [
+          "e63"
+        ]
+      },
+      {
+        "name": "Icon only button",
+        "ids": [
+          "e66"
+        ]
+      },
+      {
+        "name": "Tab button",
+        "ids": [
+          "e71"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e77"
+        ]
+      },
+      {
+        "name": "Mechanic entry card",
+        "ids": [
+          "e82"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e82"
+        ]
+      },
+      {
+        "name": "Text input",
+        "ids": [
+          "e87",
+          "e94"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Tag chip",
+        "ids": [
+          "e88"
+        ]
+      },
+      {
+        "name": "Value list",
+        "ids": [
+          "e98"
+        ]
+      },
+      {
+        "name": "Value list item",
+        "ids": [
+          "e99"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
