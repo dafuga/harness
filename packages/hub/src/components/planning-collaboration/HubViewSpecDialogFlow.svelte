@@ -17,7 +17,7 @@
 <hx-section class="flow-section" data-harness-component="hub-view-spec-dialog-flow">
 	<hx-h4 class="flow-title">{title}</hx-h4>
 	<hx-div class="flow-steps">
-		{#each steps as step, index}
+	{#each steps as step, index (index)}
 			{#if index > 0}
 				<hx-svg class="flow-arrow" width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">
 					<hx-svg-path
