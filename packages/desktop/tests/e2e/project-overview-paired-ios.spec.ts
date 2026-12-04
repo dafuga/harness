@@ -1,5 +1,5 @@
 import { captureIosAccountState } from './support/captureIosAccountState';
-import { openHomeProjects } from './support/homeProjects';
+import { openFromLanding, openPairedOverview, overviewLink } from './support/homeProjects';
 import { expect as baseExpect, test } from '../../../../test/support/browserTest';
 import type { Page } from '@playwright/test';
 import {
@@ -16,25 +16,10 @@ const overviewPath = '/api/tracker-overview';
 const expect = baseExpect.configure({ timeout: 25_000 });
 test.setTimeout(90_000);
 
-const overviewLink = (page: Page) =>
-	page.getByRole('link', { name: 'Project Overview', exact: true });
-
 async function expectReadsOnly(page: Page) {
 	const calls = await pairedAccountCalls(page);
 	expect(calls.every((call) => call.method === 'GET')).toBe(true);
 	return calls;
-}
-
-async function openFromLanding(page: Page) {
-	await page.goto('/');
-	await openPairedOverview(page);
-}
-
-async function openPairedOverview(page: Page) {
-	await expect(page.getByRole('navigation', { name: 'Main tabs', exact: true })).toBeVisible();
-	await openHomeProjects(page);
-	await overviewLink(page).click();
-	await expect(page).toHaveURL(/\/projects$/);
 }
 
 test('a paired owner opens the overview from the landing link and sees the synthetic rows', async ({

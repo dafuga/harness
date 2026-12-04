@@ -60,6 +60,31 @@ async function outgoingDrafts(
 	return result;
 }
 
+async function clearNativeSession(options: AuthOptions): Promise<void> {
+	const credential = await options.store.read();
+	try {
+		if (credential?.origin === options.origin)
+			await options.http.request('/api/auth/logout', credential, {
+				method: 'POST',
+				body: '{}'
+			});
+	} finally {
+		await options.store.clear();
+		await options.clearCache?.();
+	}
+}
+
+async function readHomeDesign(
+	{ http, store }: AuthOptions,
+	id: string,
+	isCurrent: () => boolean
+): Promise<DesignCanvasData | null> {
+	if (!/^[a-f0-9]{64}$/.test(id)) return null;
+	const session = store.generation;
+	const value = await http.json(`/api/hub-home/design?id=${id}`);
+	return isCurrent() && store.generation === session ? (value as DesignCanvasData) : null;
+}
+
 export class NativeAuthService {
 	private pending: Pending | null = null;
 	private signedIn = false;
@@ -84,17 +109,7 @@ export class NativeAuthService {
 		return this.serial(async () => {
 			this.options.onDisconnect?.();
 			this.clearPending();
-			const credential = await this.options.store.read();
-			try {
-				if (credential?.origin === this.options.origin)
-					await this.options.http.request('/api/auth/logout', credential, {
-						method: 'POST',
-						body: '{}'
-					});
-			} finally {
-				await this.options.store.clear();
-				await this.options.clearCache?.();
-			}
+			await clearNativeSession(this.options);
 			return { configured: true, state: 'signed-out' };
 		});
 	}
@@ -112,15 +127,9 @@ export class NativeAuthService {
 		return this.options.deviceApproval.action(action);
 	}
 
-	async homeAskDesign(id: string): Promise<DesignCanvasData | null> {
-		if (!/^[a-f0-9]{64}$/.test(id)) return null;
+	homeAskDesign(id: string): Promise<DesignCanvasData | null> {
 		const generation = this.generation;
-		const { http, store } = this.options;
-		const session = store.generation;
-		const value = await http.json(`/api/hub-home/design?id=${id}`);
-		return this.generation === generation && store.generation === session
-			? (value as DesignCanvasData)
-			: null;
+		return readHomeDesign(this.options, id, () => this.generation === generation);
 	}
 
 	outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
