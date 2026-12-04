@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-topic-and-age-pair",
+	"uid": "u_nki5ckinoc",
 	"kind": "component",
 	"title": "TopicAndAgePair",
-	"responsibility": "Owns the TopicAndAgePair Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows a question source label and its formatted age with a clock icon.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -17,31 +18,40 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/TopicAndAgePair.svelte"],
-		"symbols": ["TopicAndAgePair", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/TopicAndAgePair.svelte"
+		],
+		"symbols": [
+			"TopicAndAgePair",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TopicAndAgePair.topic",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Source label shown in a pill at the start of the row."
 			},
 			{
 				"name": "TopicAndAgePair.age",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Caller-formatted relative age shown beside the clock icon."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TopicAndAgePair",
-				"type": "markup"
+				"type": "markup",
+				"description": "A metadata row with the source and relative age."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Representative question metadata for the approved-design tester."
 			}
 		],
 		"errors": [],

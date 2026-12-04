@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_nki5ckinoc -->
 <script module lang="ts">
 	export const example = { topic: 'Atlas · release', age: '12 min ago' };
 </script>

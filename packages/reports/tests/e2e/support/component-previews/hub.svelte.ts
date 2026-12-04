@@ -131,7 +131,11 @@ function hubWorkCases(): PreviewCases {
 			question: '14 rows on staging have no customer. Skip them or stop the import?',
 			subsessionsLabel: '4 subsessions'
 		},
-		'hub.component.shared-primitives-toggle-switch': { checked: false }
+		'hub.component.shared-primitives-toggle-switch': { checked: false },
+		'hub.component.shared-primitives-topic-and-age-pair': {
+			topic: 'Atlas · release',
+			age: '12 min ago'
+		}
 	};
 }
 
