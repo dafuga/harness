@@ -8,31 +8,31 @@
 	"status": "active",
 	"composition": {
 		"level": "organism",
-		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
-		]
+		"uses": ["reports.component.shared-primitives-atoms-html-p"]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/PrivateBrowsersRunningCountSummary.svelte"
 		],
-		"symbols": ["PrivateBrowsersRunningCountSummary"]
+		"symbols": ["PrivateBrowsersRunningCountSummary", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "PrivateBrowsersRunningCountSummary.label",
+				"name": "PrivateBrowsersRunningCountSummary.text",
 				"type": "string",
-				"required": false,
-				"default": "PrivateBrowsersRunningCountSummary"
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "PrivateBrowsersRunningCountSummary",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +42,7 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-p",
 			"via": "import",
 			"origin": "derived"
 		}

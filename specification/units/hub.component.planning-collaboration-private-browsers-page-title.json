@@ -9,7 +9,7 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-h1",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
@@ -17,22 +17,25 @@
 		"source": [
 			"packages/hub/src/components/planning-collaboration/PrivateBrowsersPageTitle.svelte"
 		],
-		"symbols": ["PrivateBrowsersPageTitle"]
+		"symbols": ["PrivateBrowsersPageTitle", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "PrivateBrowsersPageTitle.label",
+				"name": "PrivateBrowsersPageTitle.title",
 				"type": "string",
-				"required": false,
-				"default": "PrivateBrowsersPageTitle"
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "PrivateBrowsersPageTitle",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,7 +45,7 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "reports.component.shared-primitives-atoms-html-h1",
 			"via": "import",
 			"origin": "derived"
 		},
