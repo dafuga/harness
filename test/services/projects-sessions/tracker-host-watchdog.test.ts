@@ -32,6 +32,9 @@ test('journals one idle nudge, escalates a stale pane and forwards its alert onc
 
 async function proveWatchdog(root: string) {
 	let clock = firstPoll;
+	const advance = (elapsed: number) => {
+		clock += elapsed;
+	};
 	const executable = join(root, 'watchdog');
 	const trace = join(root, 'effects.ndjson');
 	writeFileSync(executable, `#!${process.execPath}\n${watchdogDriver}`, { mode: 0o700 });
@@ -59,9 +62,7 @@ async function proveWatchdog(root: string) {
 		);
 		await runtime.watchdog!.tick(signal);
 		expect(runtime.watchdog!.alerts()).toEqual([]);
-		await verifyLaunchWatchdogBoundary(runtime, signal, (elapsed) => {
-			clock += elapsed;
-		});
+		await verifyLaunchWatchdogBoundary(runtime, signal, advance);
 		clock += 10 * minute;
 		const restarted = create();
 		await restarted.watchdog!.tick(signal);
@@ -79,9 +80,7 @@ async function proveWatchdog(root: string) {
 		await verifyStaleIdleAlert(restarted, root, itemId, () => {
 			clock += 10 * minute;
 		});
-		await verifyAbandonedRunEscalation(restarted, signal, trace, (elapsed) => {
-			clock += elapsed;
-		});
+		await verifyAbandonedRunEscalation(restarted, signal, trace, advance);
 	} finally {
 		db.close();
 	}
