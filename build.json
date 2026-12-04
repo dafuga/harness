@@ -3249,7 +3249,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.022553976399999995,
   "taskBuild": {
@@ -3330,7 +3330,10 @@
         "task": "build-ecavynw183-section-heading",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-section-heading",
+        "registered": "236f5fc5adb7360093d2876a1230ab8b8e21f2f7",
+        "scaffold": "atomic"
       },
       {
         "name": "CancelButton",
@@ -3344,7 +3347,10 @@
         "task": "build-ecavynw183-cancel-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-cancel-button",
+        "registered": "236f5fc5adb7360093d2876a1230ab8b8e21f2f7",
+        "scaffold": "atomic"
       },
       {
         "name": "ConfirmAnswerButton",
@@ -3358,7 +3364,10 @@
         "task": "build-ecavynw183-confirm-answer-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-confirm-answer-button",
+        "registered": "236f5fc5adb7360093d2876a1230ab8b8e21f2f7",
+        "scaffold": "atomic"
       },
       {
         "name": "Decision summary",
@@ -3407,6 +3416,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
