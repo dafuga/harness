@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-scheduled-dialog-filter-chips",
+	"kind": "component",
+	"title": "HubScheduledDialogFilterChips",
+	"responsibility": "Owns the HubScheduledDialogFilterChips Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubScheduledDialogFilterChips.svelte"
+		],
+		"symbols": ["HubScheduledDialogFilterChips"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubScheduledDialogFilterChips.label",
+				"type": "string",
+				"required": false,
+				"default": "HubScheduledDialogFilterChips"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubScheduledDialogFilterChips",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubScheduledDialogFilterChips.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubScheduledDialogFilterChips.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
