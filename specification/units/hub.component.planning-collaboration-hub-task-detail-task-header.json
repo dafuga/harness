@@ -1,0 +1,123 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-task-detail-task-header",
+	"uid": "u_virlkwdnp4",
+	"kind": "component",
+	"title": "HubTaskDetailTaskHeader",
+	"responsibility": "Displays the task title, status chip and start line at the top of Task Detail.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-status-chip",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h1",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubTaskDetailTaskHeader.svelte"
+		],
+		"symbols": [
+			"HubTaskDetailTaskHeader",
+			"example"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubTaskDetailTaskHeader.statusLine",
+				"type": "string",
+				"required": true,
+				"description": "Project and start time text shown beside the badge."
+			},
+			{
+				"name": "HubTaskDetailTaskHeader.badge",
+				"type": "string",
+				"required": true,
+				"description": "Status label shown in the shared Task Detail chip."
+			},
+			{
+				"name": "HubTaskDetailTaskHeader.title",
+				"type": "string",
+				"required": true,
+				"description": "Task title shown as the main heading."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubTaskDetailTaskHeader",
+				"type": "markup",
+				"description": "Responsive task heading with status text, a shared chip and a decorative close glyph at wide widths."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Representative header values from the approved Task Detail board."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-status-chip",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h1",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubTaskDetailTaskHeader.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubTaskDetailTaskHeader.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

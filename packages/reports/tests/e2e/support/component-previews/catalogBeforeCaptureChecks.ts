@@ -52,6 +52,14 @@ async function assertHubWorkBeforeCapture(component: Locator, id: string, width:
 		else await expect(button).toBeVisible();
 	}
 	if (id === 'hub.component.shared-primitives-row-list') await assertHubRowListTones(component);
+	if (id === 'hub.component.planning-collaboration-hub-task-detail-task-header') {
+		await expect(component.getByRole('heading', { name: 'Ship the Delta importer' })).toBeVisible();
+		await expect(component.getByText('Delta · started 14:05')).toBeVisible();
+		await assertHubChipFill(
+			component.getByText('Needs you', { exact: true }),
+			'--hx-color-chip-need'
+		);
+	}
 	if (id === 'hub.component.shared-primitives-status-chip')
 		await assertHubChipFill(
 			component.getByText('Needs you', { exact: true }),

@@ -68,6 +68,12 @@
 	],
 	"references": [
 		{
+			"from": "packages/hub/src/components/planning-collaboration/HubTaskDetailTaskHeader.svelte",
+			"specifier": "../shared-primitives/StatusChip.svelte",
+			"to": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+			"reason": "Task Detail renders its status with the shared chip."
+		},
+		{
 			"from": "packages/hub/src/components/planning-collaboration/HubTasksNewTaskButton.svelte",
 			"specifier": "../shared-primitives/AddButton.svelte",
 			"to": "packages/hub/src/components/shared-primitives/AddButton.svelte",

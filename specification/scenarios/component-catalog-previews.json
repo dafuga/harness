@@ -121,6 +121,7 @@
 		"hub.component.planning-collaboration-hosted-designs",
 		"hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
 		"hub.component.planning-collaboration-hub-blockers-page-header",
+		"hub.component.planning-collaboration-hub-task-detail-task-header",
 		"hub.component.planning-collaboration-hub-tasks-new-task-button",
 		"hub.component.project-create",
 		"hub.component.project-list",
@@ -2300,6 +2301,12 @@
 			"title": "HubBlockersPageHeader",
 			"coverage": "required",
 			"units": ["hub.component.planning-collaboration-hub-blockers-page-header"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-task-detail-task-header",
+			"title": "HubTaskDetailTaskHeader",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-task-detail-task-header"]
 		},
 		{
 			"id": "hub-component-planning-collaboration-hub-tasks-new-task-button",
@@ -9648,6 +9655,7 @@
 				"hub-component-planning-collaboration-hosted-designs",
 				"hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
 				"hub-component-planning-collaboration-hub-blockers-page-header",
+				"hub-component-planning-collaboration-hub-task-detail-task-header",
 				"hub-component-planning-collaboration-hub-tasks-new-task-button",
 				"hub-component-project-create",
 				"hub-component-project-list",
