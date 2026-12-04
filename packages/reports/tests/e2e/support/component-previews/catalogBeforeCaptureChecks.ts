@@ -25,6 +25,7 @@ export async function assertCatalogBeforeCapture({
 	await assertAudioIconState(component, unit.id);
 	await assertAccountAndLayoutPreviews(component, unit.id);
 	await assertRequiredShellState(component, unit.id, variant);
+	await assertHubWorkBeforeCapture(component, unit.id);
 	await assertCatalogNames(component, unit.id, variant);
 	await assertCatalogState(component, unit.id, variant, viewport.id);
 	await assertPluginKitPreview(component, unit.id, variant);
@@ -40,6 +41,64 @@ export async function assertCatalogBeforeCapture({
 		await assertPermissionPanelStyles(component);
 	if (unit.id === 'desktop.component.project-agent')
 		await assertAgentPreview(page, component, variant);
+}
+
+async function assertHubWorkBeforeCapture(component: Locator, id: string) {
+	if (id === 'hub.component.shared-primitives-answer-action')
+		await expect(component.getByRole('button', { name: 'Answer', exact: true })).toBeVisible();
+	if (id === 'hub.component.shared-primitives-attention-badge') {
+		const label = component.locator('[data-harness-component="attention-badge"]');
+		await expect(label).toHaveText('1 needs you');
+		await expect(label).toBeVisible();
+	}
+	if (id === 'hub.component.shared-primitives-filter-pill') {
+		const filter = component.getByRole('button', { name: 'All projects', exact: true });
+		await expect(filter).toHaveAttribute('aria-pressed', 'true');
+		await expect(filter.getByText('17', { exact: true })).toBeVisible();
+	}
+	if (id === 'hub.component.shared-primitives-initials-avatar')
+		await expect(component.getByText('HC', { exact: true })).toBeVisible();
+	if (id === 'hub.component.shared-primitives-row-list') await assertHubRowListTones(component);
+	if (id === 'hub.component.planning-collaboration-hub-task-detail-task-header') {
+		await expect(component.getByRole('heading', { name: 'Ship the Delta importer' })).toBeVisible();
+		await expect(component.getByText('Delta · started 14:05')).toBeVisible();
+		await assertHubChipFill(
+			component.getByText('Needs you', { exact: true }),
+			'--hx-color-chip-need'
+		);
+	}
+	if (id === 'hub.component.shared-primitives-status-chip')
+		await assertHubChipFill(
+			component.getByText('Needs you', { exact: true }),
+			'--hx-color-chip-need'
+		);
+}
+
+async function assertHubRowListTones(component: Locator) {
+	const list = component.getByRole('list');
+	await expect(list.getByRole('listitem')).toHaveCount(3);
+	const tones = [
+		{ label: 'Needs you', token: '--hx-color-chip-need' },
+		{ label: 'Running', token: '--hx-color-chip-run' },
+		{ label: 'Queued', token: '--hx-color-chip-grey' }
+	];
+	for (const { label, token } of tones) {
+		await assertHubChipFill(list.getByText(label, { exact: true }), token);
+	}
+}
+
+async function assertHubChipFill(chip: Locator, token: string) {
+	await expect(chip).toBeVisible();
+	const fill = await chip.evaluate((node, colorToken) => {
+		const probe = document.createElement('span');
+		probe.style.backgroundColor = `var(${colorToken})`;
+		node.append(probe);
+		const paint = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+		return paint;
+	}, token);
+	expect(fill).not.toBe('rgba(0, 0, 0, 0)');
+	await expect(chip).toHaveCSS('background-color', fill);
 }
 
 async function assertAgentPreview(page: Page, component: Locator, variant: string) {

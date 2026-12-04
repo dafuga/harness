@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Section heading\",\"description\":\"Heading text at the top of a panel or column. Shown as the Computers and Quota panel titles and as the four task column headings (To do, In progress, Blocked, Done). Some headings have a count beside the title.\",\"contains\":[\"h2: To do\",\"span: 7\"],\"holdsWhole\":[\"h2\"],\"enlarged\":2},{\"name\":\"Label value pair\",\"description\":\"A short text label paired with a value text, such as a count or a percentage. Shown as the label and count inside each count tile and as the provider label and percentage in each quota entry.\",\"contains\":[\"span: Sessions running\",\"span: 7\"],\"holdsWhole\":[\"span\",\"span\"],\"enlarged\":3},{\"name\":\"Tag chip\",\"description\":\"Short labeled item with a fixed height of about 24px. Carries a status word (Healthy, High load, Offline, Needs you, Merged) or an identifier (Primary Mac, MacBook 2, Sol 6.2, Queued #1, PR #452, 3 need you).\",\"contains\":[\"span: Healthy\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Usage meter\",\"description\":\"Thin bar with a track and a fill element inside it. Shown beneath each device load line and beside each quota entry. The percentage or load text next to it is separate text and is not part of the meter.\",\"contains\":[],\"holdsWhole\":[\"div\",\"i\"],\"enlarged\":4},{\"name\":\"Filter pill\",\"description\":\"Button labeled with a project name (All projects, Harness, Notes app, Shop site) with a count shown beside the name. Lets the user filter the task board by project.\",\"contains\":[\"button: All projects\",\"span: 17\"],\"holdsWhole\":[\"button\"],\"enlarged\":4}]",
+    "images": [
+      "cbaf518d63f5b39642faa27d409cd13887abab7f1a225d5624c18da32ea77797",
+      "1ef6cf5fa384e926881799ce4a7668b24cacbc9c457007f3f15c5df01ce1624e",
+      "07075b73bb75fc59c133e32e9326802aaac245798ed30a3a29fe6a70b7ec39b3",
+      "d904a27a5af3060dfa91d344d064cd027bf2e49f17549029496f81abab0b6433",
+      "a4790ef8144a0804c3c3ec8b6f20e0c73bf5d4bda8baf9c0aea9aa6713f07266"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-15",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011147,
+    "minutes": 0.1552906624666665,
+    "usage": {
+      "input_tokens": 3177,
+      "output_tokens": 1594,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Section heading",
+        "problem": "extra",
+        "reason": "The crop shows the 'To do' heading plus the separate count span '7' beside it. The count is not part of the heading, so it is extra."
+      },
+      {
+        "name": "Label value pair",
+        "problem": "none",
+        "reason": "The crop shows the full label 'SESSIONS RUNNING' and its value '7' with nothing cut off and no extra content."
+      },
+      {
+        "name": "Tag chip",
+        "problem": "none",
+        "reason": "The crop shows the whole 'Healthy' status word with no clipping, and it contains only that label."
+      },
+      {
+        "name": "Usage meter",
+        "problem": "none",
+        "reason": "The crop shows the complete track with rounded ends and the blue fill inside it, with no percentage or caption beside it."
+      },
+      {
+        "name": "Filter pill",
+        "problem": "none",
+        "reason": "The crop shows the whole pill with its border on both ends. The count 17 is part of the pill as the description draws it, so it is not extra."
+      }
+    ]
+  },
+  "validation": "passed"
+}

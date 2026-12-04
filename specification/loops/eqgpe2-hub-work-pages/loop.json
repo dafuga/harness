@@ -1,0 +1,43 @@
+{
+	"name": "eqgpe2-hub-work-pages",
+	"goal": "Prove all five Hub work views match approved designs at desktop and phone sizes and pass affected checks",
+	"createdAt": "2026-12-04T10:04:53.314Z",
+	"updatedAt": "2026-12-04T10:13:47.516Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-04T10:13:47.516Z",
+			"evidence": "Five approved manifests verified at adff85428. Desktop and phone artboards rendered and inspected at each declared size. Reuse the four published shells, omit the top bar, and prove each Haiku-built part and page through the shared tester and committed screenshots."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

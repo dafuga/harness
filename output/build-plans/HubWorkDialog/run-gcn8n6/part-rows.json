@@ -1,0 +1,5367 @@
+{
+	"parts": [
+		{
+			"part": "HubWorkDialog",
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 404,
+						"y": 199,
+						"width": 102,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Soonest first",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 101,
+							"height": 26,
+							"background": "rgb(250,252,254)",
+							"radius": 7,
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 404,
+						"y": 199,
+						"width": 102,
+						"height": 26
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Soonest first",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 101,
+							"height": 26
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 509,
+						"y": 199,
+						"width": 88,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "By project",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(68,77,88)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 509,
+						"y": 199,
+						"width": 88,
+						"height": 26
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "By project",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e202",
+					"box": {
+						"x": 938,
+						"y": 198,
+						"width": 101,
+						"height": 28
+					},
+					"kind": "text",
+					"value": "Show done",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 100,
+							"height": 28,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								12,
+								6,
+								12
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 416,
+						"y": 251,
+						"width": 287,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Approve the Nudge production window",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e207",
+					"box": {
+						"x": 416,
+						"y": 269,
+						"width": 287,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Nudge · Chief of Staff · Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 924,
+						"y": 257,
+						"width": 100,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "overdue 20m",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 99,
+							"height": 19,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e211",
+					"box": {
+						"x": 416,
+						"y": 303,
+						"width": 235,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Nudge real-call tests on staging",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e212",
+					"box": {
+						"x": 416,
+						"y": 321,
+						"width": 235,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Nudge · Grok Bot · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 963,
+						"y": 309,
+						"width": 61,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 25m",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 60,
+							"height": 19,
+							"background": "rgb(252,242,212)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 416,
+						"y": 355,
+						"width": 283,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Replay spoke queues after hub restart",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e217",
+					"box": {
+						"x": 416,
+						"y": 373,
+						"width": 283,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Tracker · Tracker keeper · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 975,
+						"y": 361,
+						"width": 49,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 1h",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 49,
+							"height": 19,
+							"background": "rgb(252,242,212)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e221",
+					"box": {
+						"x": 416,
+						"y": 407,
+						"width": 214,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Hub home redesign mockups",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e222",
+					"box": {
+						"x": 416,
+						"y": 425,
+						"width": 214,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Harness · Harness builder · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e223",
+					"box": {
+						"x": 975,
+						"y": 413,
+						"width": 49,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 6h",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 49,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e226",
+					"box": {
+						"x": 416,
+						"y": 459,
+						"width": 229,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Morning brief template refresh",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e227",
+					"box": {
+						"x": 416,
+						"y": 477,
+						"width": 229,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Chief of Staff · Chief of Staff · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e228",
+					"box": {
+						"x": 906,
+						"y": 465,
+						"width": 118,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "tomorrow 07:00",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 117,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e231",
+					"box": {
+						"x": 416,
+						"y": 511,
+						"width": 180,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Tunnel health check",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e232",
+					"box": {
+						"x": 416,
+						"y": 529,
+						"width": 180,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Grok box · Grok Bot · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e233",
+					"box": {
+						"x": 945,
+						"y": 517,
+						"width": 79,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "tomorrow",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 78,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e236",
+					"box": {
+						"x": 416,
+						"y": 563,
+						"width": 236,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Signed desktop release pipeline",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e237",
+					"box": {
+						"x": 416,
+						"y": 581,
+						"width": 236,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Harness · Release bot · Blocked",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e238",
+					"box": {
+						"x": 979,
+						"y": 569,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Mon",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 44,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e241",
+					"box": {
+						"x": 416,
+						"y": 615,
+						"width": 177,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Pricing FAQ copy review",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e242",
+					"box": {
+						"x": 416,
+						"y": 633,
+						"width": 177,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Website · Research · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e243",
+					"box": {
+						"x": 979,
+						"y": 621,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Mon",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 44,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e246",
+					"box": {
+						"x": 416,
+						"y": 667,
+						"width": 167,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Carrier busy retry",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e247",
+					"box": {
+						"x": 416,
+						"y": 685,
+						"width": 167,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Nudge · Grok Bot · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e248",
+					"box": {
+						"x": 984,
+						"y": 673,
+						"width": 40,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Tue",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 40,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e251",
+					"box": {
+						"x": 416,
+						"y": 719,
+						"width": 203,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Tracker check command",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e252",
+					"box": {
+						"x": 416,
+						"y": 737,
+						"width": 203,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Tracker · Tracker keeper · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e253",
+					"box": {
+						"x": 978,
+						"y": 725,
+						"width": 46,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Wed",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 45,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e256",
+					"box": {
+						"x": 416,
+						"y": 771,
+						"width": 214,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "iOS paired overview checks",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e257",
+					"box": {
+						"x": 416,
+						"y": 789,
+						"width": 214,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Harness · Harness builder · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e258",
+					"box": {
+						"x": 982,
+						"y": 777,
+						"width": 42,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Thu",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 41,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e193",
+					"box": {
+						"x": 401,
+						"y": 145,
+						"width": 174,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Work in progress",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e194",
+					"box": {
+						"x": 401,
+						"y": 170,
+						"width": 174,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "12 tasks across 6 projects",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 1007,
+						"y": 145,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "×",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 1016,
+						"y": 154,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>",
+					"by": "Work in progress 12 tasks across 6 projects"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 380,
+						"y": 126,
+						"width": 680,
+						"height": 708
+					},
+					"rows": [
+						"e200",
+						"e201",
+						"e202",
+						"e206",
+						"e207",
+						"e208",
+						"e211",
+						"e212",
+						"e213",
+						"e216",
+						"e217",
+						"e218",
+						"e221",
+						"e222",
+						"e223",
+						"e226",
+						"e227",
+						"e228",
+						"e231",
+						"e232",
+						"e233",
+						"e236",
+						"e237",
+						"e238",
+						"e241",
+						"e242",
+						"e243",
+						"e246",
+						"e247",
+						"e248",
+						"e251",
+						"e252",
+						"e253",
+						"e256",
+						"e257",
+						"e258",
+						"e193",
+						"e194",
+						"e195"
+					]
+				},
+				{
+					"id": "e203",
+					"box": {
+						"x": 401,
+						"y": 240,
+						"width": 638,
+						"height": 573
+					},
+					"rows": [
+						"e206",
+						"e207",
+						"e208",
+						"e211",
+						"e212",
+						"e213",
+						"e216",
+						"e217",
+						"e218",
+						"e221",
+						"e222",
+						"e223",
+						"e226",
+						"e227",
+						"e228",
+						"e231",
+						"e232",
+						"e233",
+						"e236",
+						"e237",
+						"e238",
+						"e241",
+						"e242",
+						"e243",
+						"e246",
+						"e247",
+						"e248",
+						"e251",
+						"e252",
+						"e253",
+						"e256",
+						"e257",
+						"e258"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				}
+			],
+			"region": {
+				"x": 380,
+				"y": 126,
+				"width": 680,
+				"height": 708
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1060,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Work in progress",
+						"box": {
+							"x": 16,
+							"y": 34,
+							"width": 193,
+							"height": 24
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "12 tasks across 6 projects",
+						"box": {
+							"x": 16,
+							"y": 61,
+							"width": 169,
+							"height": 15
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Soonest first",
+						"box": {
+							"x": 56,
+							"y": 110,
+							"width": 101,
+							"height": 16
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "By project",
+						"box": {
+							"x": 244,
+							"y": 110,
+							"width": 81,
+							"height": 16
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Show done",
+						"box": {
+							"x": 55,
+							"y": 173,
+							"width": 80,
+							"height": 15
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Approve the Nudge production window",
+						"box": {
+							"x": 29,
+							"y": 228,
+							"width": 153,
+							"height": 34
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Nudge · Chief of Staff · Needs you",
+						"box": {
+							"x": 29,
+							"y": 266,
+							"width": 204,
+							"height": 14
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "overdue 20m",
+						"box": {
+							"x": 262,
+							"y": 247,
+							"width": 89,
+							"height": 14
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Nudge real-call tests on staging",
+						"box": {
+							"x": 29,
+							"y": 313,
+							"width": 253,
+							"height": 16
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Nudge · Grok Bot · In progress",
+						"box": {
+							"x": 29,
+							"y": 333,
+							"width": 181,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "in 25m",
+						"box": {
+							"x": 305,
+							"y": 323,
+							"width": 46,
+							"height": 14
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Replay spoke queues after hub restart",
+						"box": {
+							"x": 29,
+							"y": 380,
+							"width": 245,
+							"height": 34
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Tracker · Tracker keeper · In progress",
+						"box": {
+							"x": 29,
+							"y": 418,
+							"width": 221,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "in 1h",
+						"box": {
+							"x": 317,
+							"y": 399,
+							"width": 34,
+							"height": 14
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Hub home redesign mockups",
+						"box": {
+							"x": 29,
+							"y": 465,
+							"width": 229,
+							"height": 16
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Harness · Harness builder · In progress",
+						"box": {
+							"x": 29,
+							"y": 485,
+							"width": 232,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "in 6h",
+						"box": {
+							"x": 317,
+							"y": 475,
+							"width": 34,
+							"height": 14
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Morning brief template refresh",
+						"box": {
+							"x": 29,
+							"y": 532,
+							"width": 184,
+							"height": 34
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Chief of Staff · Chief of Staff · In progress",
+						"box": {
+							"x": 29,
+							"y": 570,
+							"width": 190,
+							"height": 29
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "tomorrow 07:00",
+						"box": {
+							"x": 243,
+							"y": 559,
+							"width": 108,
+							"height": 14
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Tunnel health check",
+						"box": {
+							"x": 29,
+							"y": 632,
+							"width": 158,
+							"height": 16
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Grok box · Grok Bot · In progress",
+						"box": {
+							"x": 29,
+							"y": 652,
+							"width": 196,
+							"height": 14
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "tomorrow",
+						"box": {
+							"x": 285,
+							"y": 642,
+							"width": 66,
+							"height": 14
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Signed desktop release pipeline",
+						"box": {
+							"x": 29,
+							"y": 699,
+							"width": 254,
+							"height": 16
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Harness · Release bot · Blocked",
+						"box": {
+							"x": 29,
+							"y": 719,
+							"width": 189,
+							"height": 14
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Mon",
+						"box": {
+							"x": 322,
+							"y": 709,
+							"width": 29,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "Pricing FAQ copy review",
+						"box": {
+							"x": 29,
+							"y": 766,
+							"width": 190,
+							"height": 16
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "Website · Research · In progress",
+						"box": {
+							"x": 29,
+							"y": 786,
+							"width": 193,
+							"height": 14
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "Carrier busy retry",
+						"box": {
+							"x": 29,
+							"y": 832,
+							"width": 141,
+							"height": 16
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "Tue",
+						"box": {
+							"x": 327,
+							"y": 843,
+							"width": 24,
+							"height": 14
+						}
+					},
+					{
+						"id": "p33",
+						"kind": "text",
+						"value": "Tracker check command",
+						"box": {
+							"x": 29,
+							"y": 899,
+							"width": 190,
+							"height": 16
+						}
+					},
+					{
+						"id": "p35",
+						"kind": "text",
+						"value": "Wed",
+						"box": {
+							"x": 321,
+							"y": 910,
+							"width": 30,
+							"height": 14
+						}
+					},
+					{
+						"id": "p36",
+						"kind": "text",
+						"value": "iOS paired overview checks",
+						"box": {
+							"x": 29,
+							"y": 966,
+							"width": 217,
+							"height": 16
+						}
+					},
+					{
+						"id": "p38",
+						"kind": "text",
+						"value": "Thu",
+						"box": {
+							"x": 326,
+							"y": 976,
+							"width": 25,
+							"height": 14
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "control",
+						"role": "button",
+						"value": "Soonest first",
+						"box": {
+							"x": 20,
+							"y": 96,
+							"width": 173,
+							"height": 44
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "By project",
+						"box": {
+							"x": 199,
+							"y": 96,
+							"width": 171,
+							"height": 44
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "button",
+						"value": "Show done",
+						"box": {
+							"x": 16,
+							"y": 158,
+							"width": 136,
+							"height": 44
+						}
+					}
+				],
+				"absent": [
+					"e195"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 343,
+							"y": 47,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							2,
+							0,
+							10,
+							8,
+							18,
+							16,
+							26,
+							24,
+							34,
+							32,
+							42,
+							40,
+							50,
+							48,
+							58,
+							56,
+							66,
+							64,
+							74,
+							72,
+							82,
+							80,
+							90,
+							88,
+							98,
+							96,
+							98,
+							4,
+							90,
+							12,
+							82,
+							20,
+							74,
+							28,
+							66,
+							36,
+							58,
+							44,
+							50,
+							52,
+							42,
+							60,
+							34,
+							68,
+							26,
+							76,
+							18,
+							84,
+							10,
+							92,
+							2,
+							100
+						],
+						"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M4 4l10 10M14 4L4 14\"/></svg>",
+						"by": "Work in progress12 tasks across 6 projects"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 33,
+							"y": 173,
+							"width": 14,
+							"height": 14
+						},
+						"points": [
+							100,
+							50,
+							99,
+							58,
+							98,
+							65,
+							94,
+							73,
+							90,
+							80,
+							84,
+							87,
+							77,
+							92,
+							69,
+							96,
+							62,
+							99,
+							54,
+							100,
+							46,
+							100,
+							38,
+							99,
+							31,
+							96,
+							23,
+							92,
+							16,
+							87,
+							10,
+							80,
+							6,
+							73,
+							2,
+							65,
+							1,
+							58,
+							0,
+							50,
+							1,
+							42,
+							2,
+							35,
+							6,
+							27,
+							10,
+							20,
+							16,
+							13,
+							23,
+							8,
+							31,
+							4,
+							38,
+							1,
+							46,
+							0,
+							54,
+							0,
+							62,
+							1,
+							69,
+							4,
+							77,
+							8,
+							84,
+							13,
+							90,
+							20,
+							94,
+							27,
+							98,
+							35,
+							99,
+							42,
+							100,
+							50
+						],
+						"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"7\" cy=\"7\" r=\"5.5\"/></svg>",
+						"by": "Show done"
+					}
+				],
+				"shares": [
+					{
+						"part": "Sort controls",
+						"rows": [
+							"p3",
+							"p4"
+						]
+					},
+					{
+						"part": "Show done toggle",
+						"rows": [
+							"p5"
+						]
+					},
+					{
+						"part": "Task list",
+						"rows": [
+							"p6",
+							"p7",
+							"p8",
+							"p9",
+							"p10",
+							"p11",
+							"p12",
+							"p13",
+							"p14",
+							"p15",
+							"p16",
+							"p17",
+							"p18",
+							"p19",
+							"p20",
+							"p21",
+							"p22",
+							"p23",
+							"p24",
+							"p25",
+							"p26",
+							"p27",
+							"p28",
+							"p30",
+							"p32",
+							"p33",
+							"p35",
+							"p36",
+							"p38"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Sort controls",
+			"box": {
+				"x": 401,
+				"y": 196,
+				"width": 199,
+				"height": 32
+			},
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 404,
+						"y": 199,
+						"width": 102,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Soonest first",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 101,
+							"height": 26,
+							"background": "rgb(250,252,254)",
+							"radius": 7,
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 404,
+						"y": 199,
+						"width": 102,
+						"height": 26
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Soonest first",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 101,
+							"height": 26
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 509,
+						"y": 199,
+						"width": 88,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "By project",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(68,77,88)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 509,
+						"y": 199,
+						"width": 88,
+						"height": 26
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "By project",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"style": {
+				"id": "e199",
+				"width": 198,
+				"height": 32,
+				"background": "rgb(227,230,235)",
+				"radius": 9,
+				"padding": [
+					3,
+					3,
+					3,
+					3
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1060,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Soonest first",
+						"box": {
+							"x": 56,
+							"y": 110,
+							"width": 101,
+							"height": 16
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "By project",
+						"box": {
+							"x": 244,
+							"y": 110,
+							"width": 81,
+							"height": 16
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "control",
+						"role": "button",
+						"value": "Soonest first",
+						"box": {
+							"x": 20,
+							"y": 96,
+							"width": 173,
+							"height": 44
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "By project",
+						"box": {
+							"x": 199,
+							"y": 96,
+							"width": 171,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Show done toggle",
+			"box": {
+				"x": 938,
+				"y": 198,
+				"width": 101,
+				"height": 28
+			},
+			"rows": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 938,
+						"y": 198,
+						"width": 101,
+						"height": 28
+					},
+					"kind": "text",
+					"value": "Show done",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e202",
+				"width": 100,
+				"height": 28,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": "pill",
+				"padding": [
+					6,
+					12,
+					6,
+					12
+				],
+				"colour": "rgb(86,96,106)",
+				"fontSize": 12,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 1060,
+				"rows": [
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Show done",
+						"box": {
+							"x": 55,
+							"y": 173,
+							"width": 80,
+							"height": 15
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "button",
+						"value": "Show done",
+						"box": {
+							"x": 16,
+							"y": 158,
+							"width": 136,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Task list",
+			"box": {
+				"x": 401,
+				"y": 240,
+				"width": 638,
+				"height": 573
+			},
+			"rows": [
+				{
+					"id": "e206",
+					"box": {
+						"x": 416,
+						"y": 251,
+						"width": 287,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Approve the Nudge production window",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e207",
+					"box": {
+						"x": 416,
+						"y": 269,
+						"width": 287,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Nudge · Chief of Staff · Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 924,
+						"y": 257,
+						"width": 100,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "overdue 20m",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 99,
+							"height": 19,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e211",
+					"box": {
+						"x": 416,
+						"y": 303,
+						"width": 235,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Nudge real-call tests on staging",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e212",
+					"box": {
+						"x": 416,
+						"y": 321,
+						"width": 235,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Nudge · Grok Bot · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 963,
+						"y": 309,
+						"width": 61,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 25m",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 60,
+							"height": 19,
+							"background": "rgb(252,242,212)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 416,
+						"y": 355,
+						"width": 283,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Replay spoke queues after hub restart",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e217",
+					"box": {
+						"x": 416,
+						"y": 373,
+						"width": 283,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Tracker · Tracker keeper · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 975,
+						"y": 361,
+						"width": 49,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 1h",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 49,
+							"height": 19,
+							"background": "rgb(252,242,212)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e221",
+					"box": {
+						"x": 416,
+						"y": 407,
+						"width": 214,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Hub home redesign mockups",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e222",
+					"box": {
+						"x": 416,
+						"y": 425,
+						"width": 214,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Harness · Harness builder · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e223",
+					"box": {
+						"x": 975,
+						"y": 413,
+						"width": 49,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 6h",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 49,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e226",
+					"box": {
+						"x": 416,
+						"y": 459,
+						"width": 229,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Morning brief template refresh",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e227",
+					"box": {
+						"x": 416,
+						"y": 477,
+						"width": 229,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Chief of Staff · Chief of Staff · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e228",
+					"box": {
+						"x": 906,
+						"y": 465,
+						"width": 118,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "tomorrow 07:00",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 117,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e231",
+					"box": {
+						"x": 416,
+						"y": 511,
+						"width": 180,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Tunnel health check",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e232",
+					"box": {
+						"x": 416,
+						"y": 529,
+						"width": 180,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Grok box · Grok Bot · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e233",
+					"box": {
+						"x": 945,
+						"y": 517,
+						"width": 79,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "tomorrow",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 78,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e236",
+					"box": {
+						"x": 416,
+						"y": 563,
+						"width": 236,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Signed desktop release pipeline",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e237",
+					"box": {
+						"x": 416,
+						"y": 581,
+						"width": 236,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Harness · Release bot · Blocked",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e238",
+					"box": {
+						"x": 979,
+						"y": 569,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Mon",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 44,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e241",
+					"box": {
+						"x": 416,
+						"y": 615,
+						"width": 177,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Pricing FAQ copy review",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e242",
+					"box": {
+						"x": 416,
+						"y": 633,
+						"width": 177,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Website · Research · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e243",
+					"box": {
+						"x": 979,
+						"y": 621,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Mon",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 44,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e246",
+					"box": {
+						"x": 416,
+						"y": 667,
+						"width": 167,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Carrier busy retry",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e247",
+					"box": {
+						"x": 416,
+						"y": 685,
+						"width": 167,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Nudge · Grok Bot · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e248",
+					"box": {
+						"x": 984,
+						"y": 673,
+						"width": 40,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Tue",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 40,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e251",
+					"box": {
+						"x": 416,
+						"y": 719,
+						"width": 203,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Tracker check command",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e252",
+					"box": {
+						"x": 416,
+						"y": 737,
+						"width": 203,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Tracker · Tracker keeper · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e253",
+					"box": {
+						"x": 978,
+						"y": 725,
+						"width": 46,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Wed",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 45,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e256",
+					"box": {
+						"x": 416,
+						"y": 771,
+						"width": 214,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "iOS paired overview checks",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e257",
+					"box": {
+						"x": 416,
+						"y": 789,
+						"width": 214,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Harness · Harness builder · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e258",
+					"box": {
+						"x": 982,
+						"y": 777,
+						"width": 42,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Thu",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 41,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e203",
+					"box": {
+						"x": 401,
+						"y": 240,
+						"width": 638,
+						"height": 573
+					},
+					"rows": [
+						"e206",
+						"e207",
+						"e208",
+						"e211",
+						"e212",
+						"e213",
+						"e216",
+						"e217",
+						"e218",
+						"e221",
+						"e222",
+						"e223",
+						"e226",
+						"e227",
+						"e228",
+						"e231",
+						"e232",
+						"e233",
+						"e236",
+						"e237",
+						"e238",
+						"e241",
+						"e242",
+						"e243",
+						"e246",
+						"e247",
+						"e248",
+						"e251",
+						"e252",
+						"e253",
+						"e256",
+						"e257",
+						"e258"
+					]
+				}
+			],
+			"style": {
+				"id": "e203",
+				"width": 638,
+				"height": 573,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 1060,
+				"rows": [
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Approve the Nudge production window",
+						"box": {
+							"x": 29,
+							"y": 228,
+							"width": 153,
+							"height": 34
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Nudge · Chief of Staff · Needs you",
+						"box": {
+							"x": 29,
+							"y": 266,
+							"width": 204,
+							"height": 14
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "overdue 20m",
+						"box": {
+							"x": 262,
+							"y": 247,
+							"width": 89,
+							"height": 14
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Nudge real-call tests on staging",
+						"box": {
+							"x": 29,
+							"y": 313,
+							"width": 253,
+							"height": 16
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Nudge · Grok Bot · In progress",
+						"box": {
+							"x": 29,
+							"y": 333,
+							"width": 181,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "in 25m",
+						"box": {
+							"x": 305,
+							"y": 323,
+							"width": 46,
+							"height": 14
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Replay spoke queues after hub restart",
+						"box": {
+							"x": 29,
+							"y": 380,
+							"width": 245,
+							"height": 34
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Tracker · Tracker keeper · In progress",
+						"box": {
+							"x": 29,
+							"y": 418,
+							"width": 221,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "in 1h",
+						"box": {
+							"x": 317,
+							"y": 399,
+							"width": 34,
+							"height": 14
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Hub home redesign mockups",
+						"box": {
+							"x": 29,
+							"y": 465,
+							"width": 229,
+							"height": 16
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Harness · Harness builder · In progress",
+						"box": {
+							"x": 29,
+							"y": 485,
+							"width": 232,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "in 6h",
+						"box": {
+							"x": 317,
+							"y": 475,
+							"width": 34,
+							"height": 14
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Morning brief template refresh",
+						"box": {
+							"x": 29,
+							"y": 532,
+							"width": 184,
+							"height": 34
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Chief of Staff · Chief of Staff · In progress",
+						"box": {
+							"x": 29,
+							"y": 570,
+							"width": 190,
+							"height": 29
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "tomorrow 07:00",
+						"box": {
+							"x": 243,
+							"y": 559,
+							"width": 108,
+							"height": 14
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Tunnel health check",
+						"box": {
+							"x": 29,
+							"y": 632,
+							"width": 158,
+							"height": 16
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Grok box · Grok Bot · In progress",
+						"box": {
+							"x": 29,
+							"y": 652,
+							"width": 196,
+							"height": 14
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "tomorrow",
+						"box": {
+							"x": 285,
+							"y": 642,
+							"width": 66,
+							"height": 14
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Signed desktop release pipeline",
+						"box": {
+							"x": 29,
+							"y": 699,
+							"width": 254,
+							"height": 16
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Harness · Release bot · Blocked",
+						"box": {
+							"x": 29,
+							"y": 719,
+							"width": 189,
+							"height": 14
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Mon",
+						"box": {
+							"x": 322,
+							"y": 709,
+							"width": 29,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "Pricing FAQ copy review",
+						"box": {
+							"x": 29,
+							"y": 766,
+							"width": 190,
+							"height": 16
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "Website · Research · In progress",
+						"box": {
+							"x": 29,
+							"y": 786,
+							"width": 193,
+							"height": 14
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "Carrier busy retry",
+						"box": {
+							"x": 29,
+							"y": 832,
+							"width": 141,
+							"height": 16
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "Tue",
+						"box": {
+							"x": 327,
+							"y": 843,
+							"width": 24,
+							"height": 14
+						}
+					},
+					{
+						"id": "p33",
+						"kind": "text",
+						"value": "Tracker check command",
+						"box": {
+							"x": 29,
+							"y": 899,
+							"width": 190,
+							"height": 16
+						}
+					},
+					{
+						"id": "p35",
+						"kind": "text",
+						"value": "Wed",
+						"box": {
+							"x": 321,
+							"y": 910,
+							"width": 30,
+							"height": 14
+						}
+					},
+					{
+						"id": "p36",
+						"kind": "text",
+						"value": "iOS paired overview checks",
+						"box": {
+							"x": 29,
+							"y": 966,
+							"width": 217,
+							"height": 16
+						}
+					},
+					{
+						"id": "p38",
+						"kind": "text",
+						"value": "Thu",
+						"box": {
+							"x": 326,
+							"y": 976,
+							"width": 25,
+							"height": 14
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 380,
+				"y": 126,
+				"width": 680,
+				"height": 708
+			},
+			"rows": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 401,
+						"y": 145,
+						"width": 174,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Work in progress",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e194",
+					"box": {
+						"x": 401,
+						"y": 170,
+						"width": 174,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "12 tasks across 6 projects",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 1007,
+						"y": 145,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "×",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 380,
+					"y": 196,
+					"width": 680,
+					"height": 638
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 1016,
+						"y": 154,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>",
+					"by": "Work in progress 12 tasks across 6 projects"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 380,
+						"y": 126,
+						"width": 680,
+						"height": 708
+					},
+					"rows": [
+						"e193",
+						"e194",
+						"e195"
+					]
+				}
+			],
+			"style": {
+				"id": "e190",
+				"width": 680,
+				"height": 708,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 14
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 381,
+				"y": 127,
+				"width": 678,
+				"height": 69
+			},
+			"rows": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 401,
+						"y": 145,
+						"width": 174,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Work in progress",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e194",
+					"box": {
+						"x": 401,
+						"y": 170,
+						"width": 174,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "12 tasks across 6 projects",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 1007,
+						"y": 145,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "×",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"icons": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 1016,
+						"y": 154,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Close icon button",
+			"box": {
+				"x": 1007,
+				"y": 145,
+				"width": 32,
+				"height": 32
+			},
+			"rows": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 1007,
+						"y": 145,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "×",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 1016,
+						"y": 154,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e195",
+				"width": 32,
+				"height": 32,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Sort option button",
+			"box": {
+				"x": 404,
+				"y": 199,
+				"width": 102,
+				"height": 26
+			},
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 404,
+						"y": 199,
+						"width": 102,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Soonest first",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 404,
+						"y": 199,
+						"width": 102,
+						"height": 26
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Soonest first",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 101,
+							"height": 26
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e200",
+				"width": 101,
+				"height": 26,
+				"background": "rgb(250,252,254)",
+				"radius": 7,
+				"padding": [
+					6,
+					14,
+					6,
+					14
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 12,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Done filter toggle",
+			"box": {
+				"x": 938,
+				"y": 198,
+				"width": 101,
+				"height": 28
+			},
+			"rows": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 938,
+						"y": 198,
+						"width": 101,
+						"height": 28
+					},
+					"kind": "text",
+					"value": "Show done",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e202",
+				"width": 100,
+				"height": 28,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": "pill",
+				"padding": [
+					6,
+					12,
+					6,
+					12
+				],
+				"colour": "rgb(86,96,106)",
+				"fontSize": 12,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Work item list",
+			"box": {
+				"x": 401,
+				"y": 240,
+				"width": 638,
+				"height": 573
+			},
+			"rows": [
+				{
+					"id": "e206",
+					"box": {
+						"x": 416,
+						"y": 251,
+						"width": 287,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Approve the Nudge production window",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e207",
+					"box": {
+						"x": 416,
+						"y": 269,
+						"width": 287,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Nudge · Chief of Staff · Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 924,
+						"y": 257,
+						"width": 100,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "overdue 20m",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 99,
+							"height": 19,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e211",
+					"box": {
+						"x": 416,
+						"y": 303,
+						"width": 235,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Nudge real-call tests on staging",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e212",
+					"box": {
+						"x": 416,
+						"y": 321,
+						"width": 235,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Nudge · Grok Bot · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 963,
+						"y": 309,
+						"width": 61,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 25m",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 60,
+							"height": 19,
+							"background": "rgb(252,242,212)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 416,
+						"y": 355,
+						"width": 283,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Replay spoke queues after hub restart",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e217",
+					"box": {
+						"x": 416,
+						"y": 373,
+						"width": 283,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Tracker · Tracker keeper · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 975,
+						"y": 361,
+						"width": 49,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 1h",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 49,
+							"height": 19,
+							"background": "rgb(252,242,212)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e221",
+					"box": {
+						"x": 416,
+						"y": 407,
+						"width": 214,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Hub home redesign mockups",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e222",
+					"box": {
+						"x": 416,
+						"y": 425,
+						"width": 214,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Harness · Harness builder · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e223",
+					"box": {
+						"x": 975,
+						"y": 413,
+						"width": 49,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 6h",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 49,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e226",
+					"box": {
+						"x": 416,
+						"y": 459,
+						"width": 229,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Morning brief template refresh",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e227",
+					"box": {
+						"x": 416,
+						"y": 477,
+						"width": 229,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Chief of Staff · Chief of Staff · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e228",
+					"box": {
+						"x": 906,
+						"y": 465,
+						"width": 118,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "tomorrow 07:00",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 117,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e231",
+					"box": {
+						"x": 416,
+						"y": 511,
+						"width": 180,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Tunnel health check",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e232",
+					"box": {
+						"x": 416,
+						"y": 529,
+						"width": 180,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Grok box · Grok Bot · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e233",
+					"box": {
+						"x": 945,
+						"y": 517,
+						"width": 79,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "tomorrow",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 78,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e236",
+					"box": {
+						"x": 416,
+						"y": 563,
+						"width": 236,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Signed desktop release pipeline",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e237",
+					"box": {
+						"x": 416,
+						"y": 581,
+						"width": 236,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Harness · Release bot · Blocked",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e238",
+					"box": {
+						"x": 979,
+						"y": 569,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Mon",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 44,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e241",
+					"box": {
+						"x": 416,
+						"y": 615,
+						"width": 177,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Pricing FAQ copy review",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e242",
+					"box": {
+						"x": 416,
+						"y": 633,
+						"width": 177,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Website · Research · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e243",
+					"box": {
+						"x": 979,
+						"y": 621,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Mon",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 44,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e246",
+					"box": {
+						"x": 416,
+						"y": 667,
+						"width": 167,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Carrier busy retry",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e247",
+					"box": {
+						"x": 416,
+						"y": 685,
+						"width": 167,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Nudge · Grok Bot · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e248",
+					"box": {
+						"x": 984,
+						"y": 673,
+						"width": 40,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Tue",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 40,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e251",
+					"box": {
+						"x": 416,
+						"y": 719,
+						"width": 203,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Tracker check command",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e252",
+					"box": {
+						"x": 416,
+						"y": 737,
+						"width": 203,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Tracker · Tracker keeper · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e253",
+					"box": {
+						"x": 978,
+						"y": 725,
+						"width": 46,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Wed",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 45,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e256",
+					"box": {
+						"x": 416,
+						"y": 771,
+						"width": 214,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "iOS paired overview checks",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e257",
+					"box": {
+						"x": 416,
+						"y": 789,
+						"width": 214,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Harness · Harness builder · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e258",
+					"box": {
+						"x": 982,
+						"y": 777,
+						"width": 42,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Thu",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 41,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e203",
+					"box": {
+						"x": 401,
+						"y": 240,
+						"width": 638,
+						"height": 573
+					},
+					"rows": [
+						"e206",
+						"e207",
+						"e208",
+						"e211",
+						"e212",
+						"e213",
+						"e216",
+						"e217",
+						"e218",
+						"e221",
+						"e222",
+						"e223",
+						"e226",
+						"e227",
+						"e228",
+						"e231",
+						"e232",
+						"e233",
+						"e236",
+						"e237",
+						"e238",
+						"e241",
+						"e242",
+						"e243",
+						"e246",
+						"e247",
+						"e248",
+						"e251",
+						"e252",
+						"e253",
+						"e256",
+						"e257",
+						"e258"
+					]
+				}
+			],
+			"style": {
+				"id": "e203",
+				"width": 638,
+				"height": 573,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Work item row",
+			"box": {
+				"x": 402,
+				"y": 292,
+				"width": 636,
+				"height": 52
+			},
+			"rows": [
+				{
+					"id": "e211",
+					"box": {
+						"x": 416,
+						"y": 303,
+						"width": 235,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Nudge real-call tests on staging",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e212",
+					"box": {
+						"x": 416,
+						"y": 321,
+						"width": 235,
+						"height": 13
+					},
+					"kind": "text",
+					"value": "Nudge · Grok Bot · In progress",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 963,
+						"y": 309,
+						"width": 61,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 25m",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 60,
+							"height": 19,
+							"background": "rgb(252,242,212)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e209",
+				"width": 636,
+				"height": 52,
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					10,
+					14,
+					10,
+					14
+				],
+				"background": "rgb(250,252,254)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Due time badge",
+			"box": {
+				"x": 963,
+				"y": 309,
+				"width": 61,
+				"height": 19
+			},
+			"rows": [
+				{
+					"id": "e213",
+					"box": {
+						"x": 963,
+						"y": 309,
+						"width": 61,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "in 25m",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e213",
+				"width": 60,
+				"height": 19,
+				"background": "rgb(252,242,212)",
+				"radius": "pill",
+				"padding": [
+					3,
+					9,
+					3,
+					9
+				],
+				"colour": "rgb(107,74,0)",
+				"fontSize": 11,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				}
+			],
+			"picture": "shared-5.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Work-in-progress tasks store / API",
+			"description": "Loads the signed-in account's in-progress tasks across projects, keeps the last complete list, and exposes the task and project totals.",
+			"usedBy": [
+				"HubWorkDialog task list",
+				"HubWorkDialog header task count"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Task sort and project grouping helper",
+			"description": "Pure functions that order tasks soonest first or group them under their project.",
+			"usedBy": [
+				"HubWorkDialog task list"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Day-bucket grouping helper",
+			"description": "Pure function that splits soonest-first tasks into overdue, today, tomorrow and weekday sections.",
+			"usedBy": [
+				"HubWorkDialog day sections"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Task due and meta formatter",
+			"description": "Pure functions that format relative and clock due labels and split each row's project, owner and status line.",
+			"usedBy": [
+				"HubWorkDialog task rows"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Show-done and sort view state",
+			"description": "Holds the chosen sort mode and the show-done toggle, and applies them to the task list.",
+			"usedBy": [
+				"HubWorkDialog sort controls",
+				"HubWorkDialog show-done toggle"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Work dialog open/close controller",
+			"description": "Opens and closes the work-in-progress dialog from its trigger and its close control.",
+			"usedBy": [
+				"HubWorkDialog close control"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "4cdf1f590dd773ff85e32f5f3d47ee40abba0525",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 258,
+		"scheme": "body-document-order"
+	},
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
