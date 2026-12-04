@@ -36,7 +36,8 @@
 			get actions() {
 				return viewerActions;
 			}
-		}
+		},
+		HubNotificationSettingsDialog: { title: 'Notifications', variant: 'notification-settings' }
 	};
 </script>
 
@@ -54,7 +55,15 @@
 		subtitle?: string;
 		actions?: Snippet;
 		leading?: Snippet;
-		variant?: 'panel' | 'dialog' | 'page' | 'title' | 'toolbar' | 'takeover' | 'docked';
+		variant?:
+			| 'panel'
+			| 'dialog'
+			| 'page'
+			| 'title'
+			| 'toolbar'
+			| 'takeover'
+			| 'docked'
+			| 'notification-settings';
 	} = $props();
 </script>
 
@@ -86,6 +95,23 @@
 	<PageHeaderToolbar {title} {leading} {actions} />
 {:else}
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
+		{#if variant === 'notification-settings'}
+			<hx-div class="page-header-mark" aria-hidden="true">
+				<svg
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path
+						d="M10.3 21a1.94 1.94 0 0 0 3.4 0"
+					/></svg
+				>
+			</hx-div>
+		{/if}
 		<hx-div class="page-header-copy">
 			{#if variant === 'page' || variant === 'title'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
@@ -202,6 +228,34 @@
 		border-radius: var(--hx-radius-small);
 		cursor: pointer;
 	}
+	.page-header[data-variant='notification-settings'] {
+		align-items: center;
+		justify-content: flex-start;
+		gap: var(--hx-space-10);
+		padding: var(--hx-space-22) var(--hx-space-28) var(--hx-space-18);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text-dialog);
+	}
+	.page-header[data-variant='notification-settings'] .page-header-mark {
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: var(--hx-space-32);
+		height: var(--hx-space-32);
+		border: var(--hx-border-thin) solid var(--hx-color-ask-line);
+		border-radius: var(--hx-radius-small);
+		background: var(--hx-color-ask);
+		color: var(--hx-color-ask-head);
+	}
+	.page-header[data-variant='notification-settings'] .page-header-title {
+		font-size: var(--hx-type-size-xl);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: normal;
+		white-space: nowrap;
+	}
 	.page-header[data-variant='takeover'] {
 		padding: var(--hx-space-24) var(--hx-space-24) 0;
 		border-bottom: 0;
@@ -213,6 +267,23 @@
 		line-height: var(--hx-space-26);
 	}
 	@media (max-width: 600px) {
+		.page-header[data-variant='notification-settings'] {
+			padding: var(--hx-space-10) var(--hx-space-20) var(--hx-space-14);
+		}
+		.page-header[data-variant='notification-settings'] .page-header-mark {
+			width: var(--hx-space-22);
+			height: var(--hx-space-22);
+			border: 0;
+			border-radius: 0;
+			background: transparent;
+		}
+		.page-header[data-variant='notification-settings'] .page-header-mark svg {
+			width: var(--hx-space-22);
+			height: var(--hx-space-22);
+		}
+		.page-header[data-variant='notification-settings'] .page-header-title {
+			font-size: var(--hx-space-22);
+		}
 		.page-header[data-variant='takeover'] {
 			padding: var(--hx-space-24) var(--hx-space-18) 0;
 		}
