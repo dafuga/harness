@@ -12,19 +12,33 @@ export const lineShare = 0.85;
 const lineDepth = 3;
 const sides: Side[] = ['top', 'right', 'bottom', 'left'];
 
-/** The areas of a picture around its part's box. */
-function around({ width, height, box }: PartPicture): DesignBox[] {
-	const [right, bottom] = [box.x + box.width, box.y + box.height];
+/** The areas of a picture around its part's box, further than `ring` pixels from it. */
+function around({ width, height, box }: PartPicture, ring = 0): DesignBox[] {
+	const [left, top] = [Math.max(0, box.x - ring), Math.max(0, box.y - ring)];
+	const right = Math.min(width, box.x + box.width + ring);
+	const bottom = Math.min(height, box.y + box.height + ring);
 	return [
-		{ x: 0, y: 0, width, height: box.y },
+		{ x: 0, y: 0, width, height: top },
 		{ x: 0, y: bottom, width, height: height - bottom },
-		{ x: 0, y: box.y, width: box.x, height: box.height },
-		{ x: right, y: box.y, width: width - right, height: box.height }
+		{ x: 0, y: top, width: left, height: bottom - top },
+		{ x: right, y: top, width: width - right, height: bottom - top }
 	];
 }
 
-/** Pure: the colour a picture shows around its part; none when the part fills the picture. */
-export const outsideColour = (picture: PartPicture) => dominant(tones(picture, around(picture)));
+/**
+ * Pure: the colour a picture shows around its part; none when the part fills the picture. A part
+ * the design draws a ring around is surrounded by the ring, then by the page: with `ring`, its
+ * width, the colour is read beyond it, so the ring is not taken for the page a built part is
+ * pictured on. A ring that leaves no room beyond it is read as before.
+ */
+export function outsideColour(picture: PartPicture, ring = 0) {
+	const beyond = around(picture, ring).filter((area) => area.width > 0 && area.height > 0);
+	return dominant(tones(picture, ring && beyond.length ? beyond : around(picture)));
+}
+
+/** Pure: the colour a built part is pictured on: the one its crop shows beyond its ring, if any. */
+export const backdropColour = (picture: PartPicture, style?: { ring?: { width: number } }) =>
+	outsideColour(picture, style?.ring?.width);
 
 /** A ring of the box, `deep` pixels inside it and `thick` pixels wide. */
 function ring(box: DesignBox, deep: number, thick: number): DesignBox[] {
@@ -40,11 +54,15 @@ function ring(box: DesignBox, deep: number, thick: number): DesignBox[] {
 	];
 }
 
+/** Pure: the ring just inside the edges of a part's box, where it shows what it paints itself. */
+export function edgeRing(box: DesignBox): DesignBox[] {
+	const deep = Math.min(3, Math.floor(Math.min(box.width, box.height) / 4));
+	return ring(box, deep, 3);
+}
+
 /** Pure: the colour just inside the part's edges: what it paints behind its content. */
 export function backgroundColour(picture: PartPicture): Rgb {
-	const { box } = picture;
-	const deep = Math.min(3, Math.floor(Math.min(box.width, box.height) / 4));
-	return dominant(tones(picture, ring(box, deep, 3))) ?? [255, 255, 255];
+	return dominant(tones(picture, edgeRing(picture.box))) ?? [255, 255, 255];
 }
 
 /** Where each pixel of one side starts, and the step that leads from it into the box. */

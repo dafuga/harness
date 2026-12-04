@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { fieldStyle } from './partField';
 import { declaredTokens, tokenColour } from './partIcon';
 import { closeBoxes, colourParts, shownBox, textHolder } from './partLook';
 import { ownText } from './partShape';
@@ -97,7 +98,7 @@ export function textType(el: Element): StyleFacts {
 
 /** What one element of the approved artboard draws: its box, and its own text; nothing when neither. */
 export function styleFacts(el: Element): StyleFacts | null {
-	const facts = { ...boxFacts(el), ...(ownText(el) ? textFacts(el) : {}) };
+	const facts = { ...boxFacts(el), ...fieldStyle(el), ...(ownText(el) ? textFacts(el) : {}) };
 	return Object.keys(facts).length ? facts : null;
 }
 
@@ -123,7 +124,8 @@ export function rootStyle(part: Element): StyleFacts | null {
 	const words = tidy(part.textContent);
 	const painted = shown.find((el) => boxFacts(el).width && tidy(el.textContent) === words);
 	const root = painted ?? shown[0];
-	return root ? { ...boxFacts(root), ...(ownText(root) ? textFacts(root) : {}) } : null;
+	if (!root) return null;
+	return { ...boxFacts(root), ...fieldStyle(root), ...(ownText(root) ? textFacts(root) : {}) };
 }
 
 /**
@@ -157,7 +159,7 @@ export function controlStyle(control: Element, root: Element, value: string): St
 	const holder = textHolder(control, value) ?? control;
 	const named = tidy(control.textContent) ? textFacts(holder) : {};
 	const { around, close } = closeBoxes(control, root);
-	return { ...firstBox([control, ...close, ...around]), ...named };
+	return { ...firstBox([control, ...close, ...around]), ...fieldStyle(control), ...named };
 }
 
 /**

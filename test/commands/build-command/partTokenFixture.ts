@@ -2,10 +2,10 @@ const size = '<meta name="artboard-size" content="800x600" />';
 
 /**
  * Build #1's Schedule button as its approved artboard draws it, on the artboard's own token
- * values: a light yellow fill, a gold line and brown ink, in a card (e1) under a heading (e2).
+ * values: a light yellow fill, a line and brown ink, in a card (e1) under a heading (e2).
  */
-export const chipArtboard = `<!doctype html><html><head>${size}
-<style data-design-tokens>:root { --hx-color-primary-soft: #f6e7b4; --hx-color-primary-line: #e2c262;
+const chipBoard = (line: string) => `<!doctype html><html><head>${size}
+<style data-design-tokens>:root { --hx-color-primary-soft: #f6e7b4; --hx-color-primary-line: ${line};
 --hx-color-primary-ink: #6b4a00; --hx-color-text: #0d1a26; }</style>
 <style>body { margin: 0; font: 14px/20px sans-serif; color: var(--hx-color-text); }
 .chip { display: inline-block; padding: 6px 14px; border: 1px solid var(--hx-color-primary-line);
@@ -14,15 +14,27 @@ border-radius: 8px; background: var(--hx-color-primary-soft); color: var(--hx-co
 </section></body></html>`;
 
 /** The sheet the shared look fixture plans: a card, and the chip cropped at its own element. */
-export const chipSheet = {
-	...{ desktop: chipArtboard, phone: chipArtboard },
+const sheet = (board: string) => ({
+	...{ desktop: board, phone: board },
 	visual: [
 		{ name: 'HubListDetailPage', elementIds: [] },
 		{ name: 'Chip card', elementIds: ['e1'] },
 		{ name: 'Schedule chip', elementIds: ['e3'] }
 	],
 	...{ main: ['Chip card'], shared: [['Schedule chip', 'Chip card']] as string[][] }
-};
+});
+
+/** The button with the gold line build #1 drew. */
+export const chipArtboard = chipBoard('#e2c262');
+export const chipSheet = sheet(chipArtboard);
+
+/**
+ * A line colour no theme token is near: the nearest of the app's 82 light tokens is 94 away
+ * (CIE76) and a token is told to the worker within 16. The app's theme has held the gold line
+ * itself since 23f2587f5f (--hx-color-primary-line-strong), so gold is refused no more.
+ */
+const line = '#c800ff';
+export const stranger = { line, sheet: sheet(chipBoard(line)) };
 
 const text = '--hx-color-text: #0d1a26;';
 
