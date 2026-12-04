@@ -13,8 +13,8 @@
 <style>
 	.text-input {
 		box-sizing: border-box;
-		width: 470px;
-		height: 42px;
+		width: var(--hx-text-input-width, 470px);
+		height: var(--hx-text-input-height, 42px);
 		margin: 0;
 		padding: 0px 12px 0px 12px;
 		background: var(--hx-color-surface-card);
