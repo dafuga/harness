@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { designTree } from './buildDesignTree';
 import { boxInside } from './buildLayoutSlot';
+import type { PlanPart } from './buildTask.types';
 import type { DesignBox, PartFields, PartRowsInput, SlotPlace } from './buildPartRows.types';
 
 const children = { prop: 'children', frame: true as const };
@@ -74,16 +75,42 @@ export function slotFields(
 	return { ...(slots.length ? { slots } : {}), ...(passes.length ? { passes } : {}) };
 }
 
+/** Whether a single-root part wraps a child part it does not compose while a shared user composes both. */
+function wrapsSiblingChild(
+	part: PlanPart,
+	plan: PlanPart[],
+	roots: Map<string, string[]>,
+	tree: ReturnType<typeof designTree>
+) {
+	const own = roots.get(part.name) ?? [];
+	if (own.length !== 1) return false;
+	const root = new Set(own);
+	return plan.some((child) => {
+		const ids = roots.get(child.name) ?? [];
+		const inside = ids.length > 0 && ids.every((id) => id !== own[0] && tree.inside(root, id));
+		const uncomposed = !child.usedBy.includes(part.name) && !part.usedBy.includes(child.name);
+		return inside && uncomposed && child.usedBy.some((user) => part.usedBy.includes(user));
+	});
+}
+
 /**
  * Pure: the plan's frames, each with the parts built on it. A part several parts compose, cropped
- * at the whole of one of them, is their frame: what that crop shows is the composing part's content.
+ * at the whole of one of them — or cropped at a sibling container that wraps another part its
+ * user composes — is their frame: what that crop shows is the composing part's content.
  */
-export function partFrames(input: Pick<PartRowsInput, 'main' | 'shared' | 'visual'>) {
+export function partFrames(
+	input: Pick<PartRowsInput, 'main' | 'shared' | 'visual'> &
+		Partial<Pick<PartRowsInput, 'elements'>>
+) {
+	const plan = [...input.main, ...input.shared];
 	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
+	const tree = input.elements ? designTree(input.elements) : undefined;
 	const at = (name: string) => [...(roots.get(name) ?? [])].sort().join(' ');
-	const frames = [...input.main, ...input.shared].filter((part) => {
+	const frames = plan.filter((part) => {
 		const users = part.usedBy.map(at);
-		return at(part.name) !== '' && users.includes(at(part.name)) && new Set(users).size > 1;
+		const sameCrop =
+			at(part.name) !== '' && users.includes(at(part.name)) && new Set(users).size > 1;
+		return sameCrop || (tree ? wrapsSiblingChild(part, plan, roots, tree) : false);
 	});
 	return new Map(frames.map((part) => [part.name, part.usedBy]));
 }

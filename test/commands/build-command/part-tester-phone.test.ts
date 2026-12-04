@@ -172,16 +172,16 @@ describe('sideways scroll at the phone size', () => {
 describe('phone layout boxes excluded from section phone row counts', () => {
 	test('a repeated label inside PhoneTabBar does not require a section to render it twice', () => {
 		const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
-		const rows = {
+		const rows: Parameters<typeof withPhone>[0] = {
 			page: [],
 			parts: [
 				{
 					part: 'HubHomePage',
-					rows: [{ id: 'e1', kind: 'text' as const, value: 'Home', box: box(0, 0, 50, 20) }]
+					rows: [{ id: 'e1', kind: 'text', value: 'Home', box: box(0, 0, 50, 20) }]
 				},
 				{
 					part: 'Top bar status chips',
-					rows: [{ id: 'e1', kind: 'text' as const, value: 'Home', box: box(0, 0, 50, 20) }]
+					rows: [{ id: 'e1', kind: 'text', value: 'Home', box: box(0, 0, 50, 20) }]
 				},
 				{
 					part: 'Phone tab bar',
