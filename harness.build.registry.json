@@ -75,6 +75,20 @@
 			"at": "2026-12-04T19:02:18.517Z"
 		},
 		{
+			"component": "DestinationsMenu",
+			"target": "packages/hub/src/components/shared-primitives/DestinationsMenu.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DestinationsMenu.svelte",
+				"packages/hub/test/components/shared-primitives/destinations-menu.test.ts"
+			],
+			"owner": "HubSettingsHomePage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "ca04bc351bf9ea5c2cc55c79d0b83f49e901a655",
+			"receipt": "eae30a94bd4495e6cf33a4a2ffcb7d9c755f1166e2ba418652ae8abf5d17a586",
+			"at": "2026-12-04T19:17:50.138Z"
+		},
+		{
 			"component": "DialogFrame",
 			"target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
 			"files": [
