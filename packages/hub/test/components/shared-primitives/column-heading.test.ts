@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('ColumnHeading shows its design', () => {
-	const { body } = render(ColumnHeading, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('ColumnHeading shows its label and count', () => {
+	const design = render(ColumnHeading, { props: { label: 'Needs you', count: '3' } });
+	expect(visibleText(design.body)).toBe('Needs you 3');
+
+	const other = render(ColumnHeading, { props: { label: 'Blocked', count: '12' } });
+	expect(visibleText(other.body)).toBe('Blocked 12');
 });

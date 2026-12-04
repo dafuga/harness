@@ -10,7 +10,8 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('ToggleSwitch shows its design', () => {
-	const { body } = render(ToggleSwitch, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('ToggleSwitch draws no visible text for either state', () => {
+	const off = render(ToggleSwitch, { props: { checked: false } }).body;
+	const on = render(ToggleSwitch, { props: { checked: true } }).body;
+	expect([visibleText(off), visibleText(on)]).toEqual(['', '']);
 });
