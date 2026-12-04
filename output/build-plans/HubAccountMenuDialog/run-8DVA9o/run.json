@@ -1,0 +1,1024 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubAccountMenuDialog",
+    "designRevision": "22d3280a664900ee78d936529cc3b0df091925bd",
+    "approvalItem": "my7cerqy2b",
+    "imageFolder": "output/build-plans/HubAccountMenuDialog/run-8DVA9o",
+    "pictures": [
+      {
+        "name": "HubAccountMenuDialog",
+        "file": "artboard-0.png",
+        "sha256": "6db0c0fdd4a9bc18115e4d4d491e9b7de3a73f07553400b5495386db1c9d3c98",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "47eb6cc1bd15d4ba97589d8a60f20ae1d5d091dd2dabe22e4112aee7d88b0dd2",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "d120ebd209ac8aa1419f2885176d2cd72f671fbcc37a7b62e7bc5964d31d5df2",
+        "width": 400,
+        "height": 900,
+        "x": 1040,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "6963e9b149e05324137569e15ff2dd3d25cd861986e7f6571c42912aec0fdb96",
+        "width": 399,
+        "height": 81,
+        "x": 1041,
+        "y": 0
+      },
+      {
+        "name": "Account summary",
+        "file": "main-0.png",
+        "sha256": "880c1bbb4afcaece2426e71ff86891ed45c091643b1761615dba80714d9f9764",
+        "width": 399,
+        "height": 97,
+        "x": 1041,
+        "y": 73
+      },
+      {
+        "name": "Account navigation list",
+        "file": "main-1.png",
+        "sha256": "b98e343b9e077e96d0557d185b6bd64027db971739d7302e60cb536869c70895",
+        "width": 399,
+        "height": 284,
+        "x": 1041,
+        "y": 162
+      },
+      {
+        "name": "Sign-out footer",
+        "file": "main-2.png",
+        "sha256": "b16260a77fc6e94bc70860917695f4565ea313d20054b1df16f08e14218a8cd2",
+        "width": 399,
+        "height": 97,
+        "x": 1041,
+        "y": 803
+      },
+      {
+        "name": "Menu heading",
+        "file": "shared-0.png",
+        "sha256": "0fc575065ac979ef200bb124bad1f79da2ba74b93f7a1f6aefa9f70712284d73",
+        "width": 55,
+        "height": 34,
+        "x": 1061,
+        "y": 21
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-1.png",
+        "sha256": "567966fcbbc699b532de40fecc9478e522f9f86eba82401b8eb2d5612cb619e3",
+        "width": 44,
+        "height": 44,
+        "x": 1376,
+        "y": 16
+      },
+      {
+        "name": "User avatar",
+        "file": "shared-2.png",
+        "sha256": "afbcd7b524b44bc4f2442133ba249141debe5fef24dfed432cf3ddb5fbe89779",
+        "width": 52,
+        "height": 52,
+        "x": 1061,
+        "y": 95
+      },
+      {
+        "name": "Menu link list",
+        "file": "shared-3.png",
+        "sha256": "b98e343b9e077e96d0557d185b6bd64027db971739d7302e60cb536869c70895",
+        "width": 399,
+        "height": 284,
+        "x": 1041,
+        "y": 162
+      },
+      {
+        "name": "Menu link row",
+        "file": "shared-4.png",
+        "sha256": "da508edcb1e0ddcaa943d95266e1f824d10ac6f1492176e5e6d3cdc25d363449",
+        "width": 375,
+        "height": 68,
+        "x": 1053,
+        "y": 174
+      },
+      {
+        "name": "Sign out button",
+        "file": "shared-5.png",
+        "sha256": "c6a7a6c52f7a80980720966017dcbdb4bfa9515c0865a30f45f0d4ee2bc1def5",
+        "width": 359,
+        "height": 52,
+        "x": 1061,
+        "y": 824
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0021181,
+          "minutes": 0.2672078284666667,
+          "usage": {
+            "input_tokens": 5821,
+            "output_tokens": 3072,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008638000000000001,
+          "minutes": 0.11308993471666666,
+          "usage": {
+            "input_tokens": 3053,
+            "output_tokens": 1117,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0024613,
+          "minutes": 0.3466324041666667,
+          "usage": {
+            "input_tokens": 3048,
+            "output_tokens": 4313,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008014000000000001,
+          "minutes": 0.09590925208333331,
+          "usage": {
+            "input_tokens": 3064,
+            "output_tokens": 990,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007012,
+          "minutes": 0.08327982221666667,
+          "usage": {
+            "input_tokens": 3092,
+            "output_tokens": 784,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001072,
+          "minutes": 0.13224593054999992,
+          "usage": {
+            "input_tokens": 4045,
+            "output_tokens": 1335,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.0383651722,
+      "costUsd": 0.0080178,
+      "artboard": "designs/hub-account-menu-dialog/Desktop.html",
+      "artboardBlob": "0ad8f10dab1ed06275cb970b66fd423a8fa27e59"
+    },
+    "main": [
+      {
+        "name": "HubAccountMenuDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Account summary",
+        "description": "Top block of the menu (400x88) showing a 48x48 avatar icon and the signed-in account name \"Ada Example\" (96x24).",
+        "usedBy": [
+          "HubAccountMenuDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Account navigation list",
+        "description": "Vertical list (400x280) of four repeated menu entries, each 368x64 with a 32x32 icon container, a 16x16 icon, and a visible label: Projects, Devices, Settings, and Download.",
+        "usedBy": [
+          "HubAccountMenuDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Sign-out footer",
+        "description": "Bottom block (400x96) containing a full-width \"Sign out\" button (352x48) with a 16x16 icon and its visible text.",
+        "usedBy": [
+          "HubAccountMenuDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Menu heading",
+        "description": "Level-2 heading reading \"Menu\", about 48x24, shown in the dialog's top bar.",
+        "usedBy": [
+          "HubAccountMenuDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button with the accessible label \"Close\", about 40x40, containing a 16x16 icon.",
+        "usedBy": [
+          "HubAccountMenuDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "User avatar",
+        "description": "Span about 48x48 holding a 24x24 icon, shown as the placeholder avatar for the signed-in account.",
+        "usedBy": [
+          "Account summary"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Menu link list",
+        "description": "Unordered list of navigation entries, about 400x280, with four rows: Projects, Devices, Settings, and Download.",
+        "usedBy": [
+          "Account navigation list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Menu link row",
+        "description": "Repeated list item, about 368x64, wrapping a link. Each row shows a 32x32 icon container with a 16x16 icon, a text label, and a 16x16 icon after the label. Instances: Projects, Devices, Settings, Download.",
+        "usedBy": [
+          "Menu link list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Sign out button",
+        "description": "Full-width button labelled \"Sign out\", about 352x48, with a 16x16 icon alongside the label.",
+        "usedBy": [
+          "Sign-out footer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Account session store",
+        "description": "Holds the signed-in account's display name and avatar for the menu and exposes the current session that sign-out ends.",
+        "usedBy": [
+          "Account summary in the account menu",
+          "Sign-out action"
+        ],
+        "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Sign-out action",
+        "description": "Ends the current browser session, clears account state from the session store, and returns the user to the signed-out view.",
+        "usedBy": [
+          "Sign out button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Account menu destinations helper",
+        "description": "Defines the Projects, Devices, Settings, and Download entries with their targets and marks the entry matching the current route as active.",
+        "usedBy": [
+          "Account menu navigation list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Account menu open/close controller",
+        "description": "Tracks whether the account menu is open and closes it from the close button, the Escape key, an outside click, or after a navigation choice.",
+        "usedBy": [
+          "Account menu dialog",
+          "Close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Mac download endpoint",
+        "description": "Streams the vetted Mac archive that the Download menu entry links to.",
+        "usedBy": [
+          "Download menu entry"
+        ],
+        "repoPath": "packages/hub/src/routes/downloads/[asset]/+server.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubAccountMenuDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-account-menu-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubAccountMenuDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e67",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "width": 400,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-account-menu-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 1040,
+          "y": 77,
+          "width": 400,
+          "height": 823
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubAccountMenuDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e68",
+        "rect": {
+          "x": 1041,
+          "y": 0,
+          "width": 399,
+          "height": 77
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-account-menu-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubAccountMenuDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page screenshot shows the whole dialog with its heading, avatar, name, four menu entries and sign-out button, matching the entire primary page described.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6db0c0fdd4a9bc18115e4d4d491e9b7de3a73f07553400b5495386db1c9d3c98",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "47eb6cc1bd15d4ba97589d8a60f20ae1d5d091dd2dabe22e4112aee7d88b0dd2"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e67"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e67.",
+        "sha256": "d120ebd209ac8aa1419f2885176d2cd72f671fbcc37a7b62e7bc5964d31d5df2"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e68"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e68.",
+        "sha256": "6963e9b149e05324137569e15ff2dd3d25cd861986e7f6571c42912aec0fdb96"
+      },
+      {
+        "name": "Account summary",
+        "image": "main-0.png",
+        "elementIds": [
+          "e73"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete top block: 48px avatar icon and the 'Ada Example' name, with the block's top and bottom borders visible and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "880c1bbb4afcaece2426e71ff86891ed45c091643b1761615dba80714d9f9764",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Account navigation list",
+        "image": "main-1.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows all four entries (Projects, Devices, Settings, Download) with their icons, chevrons and card borders intact, and nothing from outside the list.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b98e343b9e077e96d0557d185b6bd64027db971739d7302e60cb536869c70895",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sign-out footer",
+        "image": "main-2.png",
+        "elementIds": [
+          "e114"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full-width red 'Sign out' button with its icon and text, plus the footer's top border and surrounding padding, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b16260a77fc6e94bc70860917695f4565ea313d20054b1df16f08e14218a8cd2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Menu heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete 'Menu' heading text with small surrounding margin and nothing else from the top bar.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0fc575065ac979ef200bb124bad1f79da2ba74b93f7a1f6aefa9f70712284d73",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole rounded button with its border and the centred X icon; no part is cut off and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "567966fcbbc699b532de40fecc9478e522f9f86eba82401b8eb2d5612cb619e3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "User avatar",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full circular avatar with the person icon centred; the circle is intact and no neighbouring content appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "afbcd7b524b44bc4f2442133ba249141debe5fef24dfed432cf3ddb5fbe89779",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Menu link list",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all four rows (Projects, Devices, Settings, Download) with their icons, labels and chevrons, with the list edges visible at top and bottom.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b98e343b9e077e96d0557d185b6bd64027db971739d7302e60cb536869c70895",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Menu link row",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e80"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete Projects row: the 32x32 icon container, the label and the trailing chevron, all within the row border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "da508edcb1e0ddcaa943d95266e1f824d10ac6f1492176e5e6d3cdc25d363449",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sign out button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e115"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full-width Sign out button with its icon and label and the complete rounded border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c6a7a6c52f7a80980720966017dcbdb4bfa9515c0865a30f45f0d4ee2bc1def5",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 13,
+    "layout": 3,
+    "main": 4,
+    "shared": 6,
+    "behaviors": 5,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubAccountMenuDialog.json",
+    "artboards": [
+      {
+        "name": "Account menu dialog: desktop",
+        "path": "designs/hub-account-menu-dialog/Desktop.html",
+        "blob": "0ad8f10dab1ed06275cb970b66fd423a8fa27e59"
+      },
+      {
+        "name": "Hub account menu: phone",
+        "path": "designs/hub-account-menu-dialog/Phone.html",
+        "blob": "3cbb49c574127b39915dd33810bdcabdd2bf1fb3"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Account session store",
+          "description": "Holds the signed-in account's display name and avatar for the menu and exposes the current session that sign-out ends.",
+          "usedBy": [
+            "Account summary in the account menu",
+            "Sign-out action"
+          ],
+          "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Sign-out action",
+          "description": "Ends the current browser session, clears account state from the session store, and returns the user to the signed-out view.",
+          "usedBy": [
+            "Sign out button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Account menu destinations helper",
+          "description": "Defines the Projects, Devices, Settings, and Download entries with their targets and marks the entry matching the current route as active.",
+          "usedBy": [
+            "Account menu navigation list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Account menu open/close controller",
+          "description": "Tracks whether the account menu is open and closes it from the close button, the Escape key, an outside click, or after a navigation choice.",
+          "usedBy": [
+            "Account menu dialog",
+            "Close button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Mac download endpoint",
+          "description": "Streams the vetted Mac archive that the Download menu entry links to.",
+          "usedBy": [
+            "Download menu entry"
+          ],
+          "repoPath": "packages/hub/src/routes/downloads/[asset]/+server.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Account summary",
+          "description": "Top block of the menu (400x88) showing a 48x48 avatar icon and the signed-in account name \"Ada Example\" (96x24)."
+        },
+        {
+          "name": "Account navigation list",
+          "description": "Vertical list (400x280) of four repeated menu entries, each 368x64 with a 32x32 icon container, a 16x16 icon, and a visible label: Projects, Devices, Settings, and Download."
+        },
+        {
+          "name": "Sign-out footer",
+          "description": "Bottom block (400x96) containing a full-width \"Sign out\" button (352x48) with a 16x16 icon and its visible text."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Menu heading",
+          "description": "Level-2 heading reading \"Menu\", about 48x24, shown in the dialog's top bar.",
+          "usedBy": [
+            "HubAccountMenuDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Close icon button",
+          "description": "Icon-only button with the accessible label \"Close\", about 40x40, containing a 16x16 icon.",
+          "usedBy": [
+            "HubAccountMenuDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "User avatar",
+          "description": "Span about 48x48 holding a 24x24 icon, shown as the placeholder avatar for the signed-in account.",
+          "usedBy": [
+            "Account summary"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Menu link list",
+          "description": "Unordered list of navigation entries, about 400x280, with four rows: Projects, Devices, Settings, and Download.",
+          "usedBy": [
+            "Account navigation list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Menu link row",
+          "description": "Repeated list item, about 368x64, wrapping a link. Each row shows a 32x32 icon container with a 16x16 icon, a text label, and a 16x16 icon after the label. Instances: Projects, Devices, Settings, Download.",
+          "usedBy": [
+            "Menu link list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Sign out button",
+          "description": "Full-width button labelled \"Sign out\", about 352x48, with a 16x16 icon alongside the label.",
+          "usedBy": [
+            "Sign-out footer"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubAccountMenuDialog",
+      "file": "artboard-0.png",
+      "sha256": "6db0c0fdd4a9bc18115e4d4d491e9b7de3a73f07553400b5495386db1c9d3c98",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "47eb6cc1bd15d4ba97589d8a60f20ae1d5d091dd2dabe22e4112aee7d88b0dd2",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "d120ebd209ac8aa1419f2885176d2cd72f671fbcc37a7b62e7bc5964d31d5df2",
+      "width": 400,
+      "height": 900,
+      "x": 1040,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "6963e9b149e05324137569e15ff2dd3d25cd861986e7f6571c42912aec0fdb96",
+      "width": 399,
+      "height": 81,
+      "x": 1041,
+      "y": 0
+    },
+    {
+      "name": "Account summary",
+      "file": "main-0.png",
+      "sha256": "880c1bbb4afcaece2426e71ff86891ed45c091643b1761615dba80714d9f9764",
+      "width": 399,
+      "height": 97,
+      "x": 1041,
+      "y": 73
+    },
+    {
+      "name": "Account navigation list",
+      "file": "main-1.png",
+      "sha256": "b98e343b9e077e96d0557d185b6bd64027db971739d7302e60cb536869c70895",
+      "width": 399,
+      "height": 284,
+      "x": 1041,
+      "y": 162
+    },
+    {
+      "name": "Sign-out footer",
+      "file": "main-2.png",
+      "sha256": "b16260a77fc6e94bc70860917695f4565ea313d20054b1df16f08e14218a8cd2",
+      "width": 399,
+      "height": 97,
+      "x": 1041,
+      "y": 803
+    },
+    {
+      "name": "Menu heading",
+      "file": "shared-0.png",
+      "sha256": "0fc575065ac979ef200bb124bad1f79da2ba74b93f7a1f6aefa9f70712284d73",
+      "width": 55,
+      "height": 34,
+      "x": 1061,
+      "y": 21
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-1.png",
+      "sha256": "567966fcbbc699b532de40fecc9478e522f9f86eba82401b8eb2d5612cb619e3",
+      "width": 44,
+      "height": 44,
+      "x": 1376,
+      "y": 16
+    },
+    {
+      "name": "User avatar",
+      "file": "shared-2.png",
+      "sha256": "afbcd7b524b44bc4f2442133ba249141debe5fef24dfed432cf3ddb5fbe89779",
+      "width": 52,
+      "height": 52,
+      "x": 1061,
+      "y": 95
+    },
+    {
+      "name": "Menu link list",
+      "file": "shared-3.png",
+      "sha256": "b98e343b9e077e96d0557d185b6bd64027db971739d7302e60cb536869c70895",
+      "width": 399,
+      "height": 284,
+      "x": 1041,
+      "y": 162
+    },
+    {
+      "name": "Menu link row",
+      "file": "shared-4.png",
+      "sha256": "da508edcb1e0ddcaa943d95266e1f824d10ac6f1492176e5e6d3cdc25d363449",
+      "width": 375,
+      "height": 68,
+      "x": 1053,
+      "y": 174
+    },
+    {
+      "name": "Sign out button",
+      "file": "shared-5.png",
+      "sha256": "c6a7a6c52f7a80980720966017dcbdb4bfa9515c0865a30f45f0d4ee2bc1def5",
+      "width": 359,
+      "height": 52,
+      "x": 1061,
+      "y": 824
+    }
+  ]
+}

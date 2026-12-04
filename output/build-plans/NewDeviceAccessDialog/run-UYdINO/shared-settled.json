@@ -1,0 +1,59 @@
+{
+  "components": [
+    {
+      "name": "Details list",
+      "description": "Labeled list (accessible name \"Account and device details\") that groups the request's account, device name, platform, and requested time as label and value entries.",
+      "usedBy": [
+        "Request details"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Detail row",
+      "description": "Repeated row inside the details list, one per item. Each row holds a single label and its value.",
+      "usedBy": [
+        "Details list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "A label followed by its value, such as \"Account\" with \"Personal account\" or \"Platform\" with \"macOS 26.1, MacBook Pro\".",
+      "usedBy": [
+        "Detail row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Approval code input",
+      "description": "Text input for the approval code, with the placeholder \"Type the code shown on the new device\" and a fixed-height field.",
+      "usedBy": [
+        "Approval code entry"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Deny button",
+      "description": "Text button labeled \"Deny\" that declines the request.",
+      "usedBy": [
+        "Approval actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Touch ID confirm button",
+      "description": "Wide button showing a fingerprint icon and the label \"Confirm with Touch ID\" to approve the request.",
+      "usedBy": [
+        "Approval actions"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

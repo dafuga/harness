@@ -1,0 +1,50 @@
+{
+  "components": [
+    {
+      "name": "Main heading",
+      "description": "The h1 reading \"Enter this code on your iPhone or Mac\", sized 448x32. It is the top heading of the page.",
+      "usedBy": [
+        "Page heading and account"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "A box that wraps content, sized 640x120 in the approved primary design. It holds only the pairing code data element (482 913, 608x80) and has no text of its own.",
+      "usedBy": [
+        "Pairing code card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Pairing code card",
+      "description": "A specific card made from the card frame. It shows the pairing code 482 913 inside a 640x120 box.",
+      "usedBy": [
+        "Pairing code"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Device label and value pair",
+      "description": "A single row, 640x40, with a label span \"This device\" (72x16) followed by a value span \"harbor-mbp-2 (MacBook Pro, macOS)\" (240x16).",
+      "usedBy": [
+        "Requesting device"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text button",
+      "description": "A button labeled \"Get a new code\", sized 144x40. It is the only button on the page.",
+      "usedBy": [
+        "Get new code action"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

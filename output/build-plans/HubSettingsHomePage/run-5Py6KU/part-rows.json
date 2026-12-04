@@ -1,0 +1,6745 @@
+{
+	"parts": [
+		{
+			"part": "HubSettingsHomePage",
+			"rows": [
+				{
+					"id": "e44",
+					"box": {
+						"x": 273,
+						"y": 120,
+						"width": 93,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Daniel Fugere",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 385,
+						"y": 120,
+						"width": 142,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Signed in with Google",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 822,
+						"y": 113,
+						"width": 105,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Sign out",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 104,
+							"height": 34,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 822,
+						"y": 113,
+						"width": 105,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Sign out",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 104,
+							"height": 34
+						}
+					}
+				},
+				{
+					"id": "e53",
+					"box": {
+						"x": 273,
+						"y": 199,
+						"width": 56,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 273,
+						"y": 247,
+						"width": 54,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Devices",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 273,
+						"y": 269,
+						"width": 54,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "3 paired",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 273,
+						"y": 314,
+						"width": 104,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Vault",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 273,
+						"y": 336,
+						"width": 104,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "2 requests waiting",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e70",
+					"box": {
+						"x": 273,
+						"y": 382,
+						"width": 112,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you inbox",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 273,
+						"y": 430,
+						"width": 131,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Plans and schedule",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 273,
+						"y": 479,
+						"width": 99,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Agent settings",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 273,
+						"y": 528,
+						"width": 101,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Design options",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 273,
+						"y": 549,
+						"width": 101,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "3 designs",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 273,
+						"y": 595,
+						"width": 104,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Download apps",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e5",
+					"box": {
+						"x": 40,
+						"y": 24,
+						"width": 90,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Harness Hub",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e7",
+					"box": {
+						"x": 12,
+						"y": 65,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e7",
+					"box": {
+						"x": 12,
+						"y": 65,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Home",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 101,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 101,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Tasks",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 12,
+						"y": 137,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 12,
+						"y": 137,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Reminders",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 12,
+						"y": 173,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 12,
+						"y": 173,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Agents",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 12,
+						"y": 209,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 12,
+						"y": 209,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Projects",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 12,
+						"y": 245,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Scheduled",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 12,
+						"y": 245,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Scheduled",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 12,
+						"y": 281,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Plans",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 12,
+						"y": 281,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Plans",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 12,
+						"y": 315,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Settings",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 195,
+							"height": 34,
+							"background": "rgb(228,232,237)",
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 12,
+						"y": 315,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Settings",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 195,
+							"height": 34
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Sidebar",
+					"slot": "page-content"
+				}
+			],
+			"icons": [
+				{
+					"id": "e48",
+					"box": {
+						"x": 837,
+						"y": 123,
+						"width": 15,
+						"height": 14
+					},
+					"points": [
+						58,
+						0,
+						68,
+						0,
+						78,
+						0,
+						88,
+						0,
+						93,
+						5,
+						93,
+						15,
+						93,
+						25,
+						93,
+						35,
+						93,
+						45,
+						93,
+						55,
+						93,
+						65,
+						93,
+						75,
+						93,
+						85,
+						93,
+						95,
+						88,
+						100,
+						78,
+						100,
+						68,
+						100,
+						28,
+						25,
+						21,
+						32,
+						14,
+						39,
+						7,
+						47,
+						7,
+						54,
+						14,
+						61,
+						21,
+						68,
+						28,
+						75,
+						13,
+						50,
+						23,
+						50,
+						33,
+						50,
+						43,
+						50,
+						53,
+						50,
+						63,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M9.5 3H13v10H9.5M6.5 5.5 4 8l2.5 2.5M4 8h6\"/></svg>",
+					"by": "Sign out Sign out"
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 913,
+						"y": 201,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Projects"
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 913,
+						"y": 259,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Devices 3 paired"
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 913,
+						"y": 327,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Vault 2 requests waiting"
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 913,
+						"y": 385,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Needs you inbox"
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 913,
+						"y": 433,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Plans and schedule"
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 913,
+						"y": 482,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Agent settings"
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 913,
+						"y": 598,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Download apps"
+				},
+				{
+					"id": "e8",
+					"box": {
+						"x": 22,
+						"y": 74,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						43,
+						7,
+						37,
+						14,
+						31,
+						21,
+						26,
+						28,
+						20,
+						35,
+						14,
+						42,
+						8,
+						49,
+						3,
+						56,
+						7,
+						63,
+						12,
+						70,
+						18,
+						77,
+						24,
+						84,
+						30,
+						91,
+						35,
+						98,
+						41,
+						100,
+						49,
+						100,
+						58,
+						100,
+						67,
+						100,
+						76,
+						100,
+						85,
+						100,
+						94,
+						92,
+						97,
+						83,
+						97,
+						74,
+						97,
+						65,
+						97,
+						56,
+						97,
+						47,
+						97,
+						38,
+						97,
+						29,
+						97,
+						20,
+						97,
+						11,
+						97,
+						2,
+						96,
+						0,
+						88,
+						0,
+						79,
+						0,
+						70,
+						0,
+						61,
+						0,
+						52,
+						0,
+						43
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z\"/></svg>",
+					"by": "Home Home"
+				},
+				{
+					"id": "e11",
+					"box": {
+						"x": 22,
+						"y": 110,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						0,
+						10,
+						0,
+						20,
+						0,
+						30,
+						0,
+						30,
+						10,
+						30,
+						20,
+						30,
+						30,
+						30,
+						40,
+						30,
+						50,
+						30,
+						60,
+						30,
+						70,
+						30,
+						80,
+						30,
+						90,
+						30,
+						100,
+						20,
+						100,
+						10,
+						100,
+						0,
+						100,
+						0,
+						90,
+						0,
+						80,
+						0,
+						70,
+						0,
+						60,
+						0,
+						50,
+						0,
+						40,
+						0,
+						30,
+						0,
+						20,
+						0,
+						10,
+						0,
+						0,
+						80,
+						0,
+						90,
+						0,
+						100,
+						0,
+						100,
+						10,
+						100,
+						20,
+						100,
+						30,
+						100,
+						40,
+						100,
+						50,
+						100,
+						60,
+						100,
+						70,
+						100,
+						80,
+						100,
+						90,
+						100,
+						100,
+						90,
+						100,
+						80,
+						100,
+						70,
+						100,
+						70,
+						90,
+						70,
+						80,
+						70,
+						70,
+						70,
+						60,
+						70,
+						50,
+						70,
+						40,
+						70,
+						30,
+						70,
+						20,
+						70,
+						10,
+						70,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 3h3v10H3zM10 3h3v10h-3z\"/></svg>",
+					"by": "Tasks Tasks"
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 22,
+						"y": 146,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						13,
+						73,
+						13,
+						64,
+						13,
+						54,
+						13,
+						45,
+						13,
+						36,
+						15,
+						27,
+						18,
+						19,
+						23,
+						11,
+						30,
+						6,
+						39,
+						2,
+						48,
+						0,
+						57,
+						1,
+						65,
+						3,
+						73,
+						8,
+						79,
+						15,
+						84,
+						23,
+						86,
+						32,
+						86,
+						41,
+						86,
+						50,
+						86,
+						59,
+						86,
+						68,
+						89,
+						77,
+						94,
+						84,
+						88,
+						86,
+						79,
+						86,
+						70,
+						86,
+						61,
+						86,
+						52,
+						86,
+						43,
+						86,
+						34,
+						86,
+						24,
+						86,
+						15,
+						86,
+						6,
+						86,
+						8,
+						80,
+						13,
+						73,
+						36,
+						100,
+						45,
+						100,
+						54,
+						100,
+						63,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3z\"/><path d=\"M6.5 14h3\"/></svg>",
+					"by": "Reminders Reminders"
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 22,
+						"y": 182,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						20,
+						20,
+						30,
+						20,
+						40,
+						20,
+						50,
+						20,
+						60,
+						20,
+						71,
+						20,
+						81,
+						20,
+						91,
+						23,
+						98,
+						32,
+						100,
+						43,
+						100,
+						53,
+						100,
+						63,
+						100,
+						73,
+						100,
+						83,
+						95,
+						93,
+						85,
+						99,
+						75,
+						100,
+						65,
+						100,
+						55,
+						100,
+						45,
+						100,
+						35,
+						100,
+						24,
+						100,
+						14,
+						99,
+						5,
+						93,
+						0,
+						82,
+						0,
+						72,
+						0,
+						62,
+						0,
+						52,
+						0,
+						42,
+						2,
+						32,
+						10,
+						23,
+						20,
+						20,
+						50,
+						0,
+						50,
+						10,
+						70,
+						60
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><path d=\"M8 3v2M6 9h.01M10 9h.01\"/></svg>",
+					"by": "Agents Agents"
+				},
+				{
+					"id": "e22",
+					"box": {
+						"x": 22,
+						"y": 218,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						14,
+						9,
+						14,
+						18,
+						14,
+						27,
+						14,
+						36,
+						14,
+						43,
+						20,
+						49,
+						27,
+						58,
+						27,
+						67,
+						27,
+						76,
+						27,
+						86,
+						27,
+						95,
+						27,
+						100,
+						31,
+						100,
+						40,
+						100,
+						49,
+						100,
+						58,
+						100,
+						68,
+						100,
+						77,
+						100,
+						86,
+						91,
+						86,
+						82,
+						86,
+						73,
+						86,
+						64,
+						86,
+						55,
+						86,
+						46,
+						86,
+						37,
+						86,
+						28,
+						86,
+						18,
+						86,
+						9,
+						86,
+						0,
+						86,
+						0,
+						77,
+						0,
+						68,
+						0,
+						59,
+						0,
+						50,
+						0,
+						41,
+						0,
+						32,
+						0,
+						23,
+						0,
+						14
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z\"/></svg>",
+					"by": "Projects Projects"
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 22,
+						"y": 254,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						14,
+						7,
+						23,
+						7,
+						32,
+						7,
+						41,
+						7,
+						50,
+						7,
+						60,
+						7,
+						69,
+						7,
+						78,
+						7,
+						87,
+						7,
+						96,
+						11,
+						100,
+						21,
+						100,
+						30,
+						100,
+						39,
+						100,
+						48,
+						100,
+						57,
+						100,
+						67,
+						100,
+						76,
+						100,
+						85,
+						96,
+						94,
+						86,
+						98,
+						77,
+						98,
+						68,
+						98,
+						59,
+						98,
+						50,
+						98,
+						40,
+						98,
+						31,
+						98,
+						22,
+						98,
+						13,
+						98,
+						4,
+						93,
+						0,
+						84,
+						0,
+						75,
+						0,
+						66,
+						0,
+						56,
+						0,
+						47,
+						0,
+						38,
+						0,
+						29,
+						0,
+						20,
+						4,
+						10,
+						14,
+						7,
+						0,
+						39,
+						9,
+						39,
+						18,
+						39,
+						27,
+						39,
+						36,
+						39,
+						45,
+						39,
+						55,
+						39,
+						64,
+						39,
+						73,
+						39,
+						82,
+						39,
+						91,
+						39,
+						100,
+						39,
+						27,
+						2,
+						27,
+						11,
+						27,
+						20,
+						73,
+						2,
+						73,
+						11,
+						73,
+						20
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><path d=\"M2.5 7h11M5.5 2v3M10.5 2v3\"/></svg>",
+					"by": "Scheduled Scheduled"
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 22,
+						"y": 290,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						14,
+						0,
+						23,
+						0,
+						32,
+						0,
+						41,
+						0,
+						50,
+						0,
+						59,
+						0,
+						66,
+						7,
+						72,
+						13,
+						79,
+						20,
+						85,
+						26,
+						86,
+						35,
+						86,
+						44,
+						86,
+						53,
+						86,
+						62,
+						86,
+						71,
+						86,
+						81,
+						86,
+						90,
+						86,
+						99,
+						78,
+						100,
+						69,
+						100,
+						60,
+						100,
+						51,
+						100,
+						42,
+						100,
+						33,
+						100,
+						23,
+						100,
+						14,
+						100,
+						14,
+						92,
+						14,
+						82,
+						14,
+						73,
+						14,
+						64,
+						14,
+						55,
+						14,
+						46,
+						14,
+						37,
+						14,
+						27,
+						14,
+						18,
+						14,
+						9,
+						14,
+						0,
+						36,
+						59,
+						45,
+						59,
+						55,
+						59,
+						64,
+						59,
+						45,
+						82,
+						55,
+						82,
+						64,
+						82
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5l3 3v8H4z\"/><path d=\"M6.5 9h3M6.5 11.5h3\"/></svg>",
+					"by": "Plans Plans"
+				},
+				{
+					"id": "e34",
+					"box": {
+						"x": 22,
+						"y": 324,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						20,
+						10,
+						20,
+						20,
+						20,
+						30,
+						20,
+						40,
+						20,
+						50,
+						20,
+						60,
+						20,
+						70,
+						20,
+						80,
+						20,
+						90,
+						20,
+						100,
+						20,
+						10,
+						80,
+						20,
+						80,
+						30,
+						80,
+						40,
+						80,
+						50,
+						80,
+						60,
+						80,
+						70,
+						80,
+						80,
+						80,
+						90,
+						80,
+						100,
+						80,
+						45,
+						20,
+						41,
+						31,
+						30,
+						35,
+						19,
+						31,
+						15,
+						20,
+						19,
+						9,
+						30,
+						5,
+						41,
+						9,
+						45,
+						20,
+						85,
+						80,
+						81,
+						91,
+						70,
+						95,
+						59,
+						91,
+						55,
+						80,
+						59,
+						69,
+						70,
+						65,
+						81,
+						69,
+						85,
+						80
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 5h10M3 11h10\"/><circle cx=\"6\" cy=\"5\" r=\"1.5\"/><circle cx=\"10\" cy=\"11\" r=\"1.5\"/></svg>",
+					"by": "Settings Settings"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e42",
+					"box": {
+						"x": 252,
+						"y": 96,
+						"width": 696,
+						"height": 68
+					},
+					"rows": [
+						"e44",
+						"e46",
+						"e47"
+					]
+				},
+				{
+					"id": "e50",
+					"box": {
+						"x": 252,
+						"y": 184,
+						"width": 696,
+						"height": 447
+					},
+					"rows": [
+						"e53",
+						"e58",
+						"e59",
+						"e64",
+						"e65",
+						"e70",
+						"e75",
+						"e80",
+						"e85",
+						"e86",
+						"e89"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				}
+			],
+			"region": {
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 800
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Settings",
+						"box": {
+							"x": 16,
+							"y": 21,
+							"width": 100,
+							"height": 30
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Daniel Fugere",
+						"box": {
+							"x": 76,
+							"y": 98,
+							"width": 104,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Signed in with Google",
+						"box": {
+							"x": 76,
+							"y": 121,
+							"width": 132,
+							"height": 16
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Projects",
+						"box": {
+							"x": 33,
+							"y": 187,
+							"width": 63,
+							"height": 18
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Devices",
+						"box": {
+							"x": 33,
+							"y": 237,
+							"width": 60,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "3 paired",
+						"box": {
+							"x": 33,
+							"y": 260,
+							"width": 50,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Vault",
+						"box": {
+							"x": 33,
+							"y": 300,
+							"width": 39,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "2 requests waiting",
+						"box": {
+							"x": 33,
+							"y": 323,
+							"width": 111,
+							"height": 16
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Needs you inbox",
+						"box": {
+							"x": 33,
+							"y": 370,
+							"width": 125,
+							"height": 18
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Plans and schedule",
+						"box": {
+							"x": 33,
+							"y": 426,
+							"width": 146,
+							"height": 18
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Agent settings",
+						"box": {
+							"x": 33,
+							"y": 482,
+							"width": 111,
+							"height": 18
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Design options",
+						"box": {
+							"x": 33,
+							"y": 531,
+							"width": 113,
+							"height": 18
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "3 designs",
+						"box": {
+							"x": 33,
+							"y": 554,
+							"width": 59,
+							"height": 16
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Download apps",
+						"box": {
+							"x": 33,
+							"y": 601,
+							"width": 117,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Sign out",
+						"box": {
+							"x": 178,
+							"y": 677,
+							"width": 62,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "Projects",
+						"box": {
+							"x": 17,
+							"y": 168,
+							"width": 356,
+							"height": 56
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "control",
+						"role": "button",
+						"value": "Devices 3 paired",
+						"box": {
+							"x": 17,
+							"y": 224,
+							"width": 356,
+							"height": 63
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "control",
+						"role": "button",
+						"value": "Vault 2 requests waiting",
+						"box": {
+							"x": 17,
+							"y": 287,
+							"width": 356,
+							"height": 63
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "control",
+						"role": "button",
+						"value": "Needs you inbox",
+						"box": {
+							"x": 17,
+							"y": 350,
+							"width": 356,
+							"height": 56
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "control",
+						"role": "button",
+						"value": "Plans and schedule",
+						"box": {
+							"x": 17,
+							"y": 406,
+							"width": 356,
+							"height": 56
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "control",
+						"role": "button",
+						"value": "Agent settings",
+						"box": {
+							"x": 17,
+							"y": 462,
+							"width": 356,
+							"height": 56
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "control",
+						"role": "button",
+						"value": "Download apps",
+						"box": {
+							"x": 17,
+							"y": 581,
+							"width": 356,
+							"height": 56
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "control",
+						"role": "button",
+						"value": "Sign out",
+						"box": {
+							"x": 16,
+							"y": 662,
+							"width": 358,
+							"height": 48
+						}
+					}
+				],
+				"absent": [
+					"e5",
+					"e7",
+					"e10",
+					"e13",
+					"e17",
+					"e24"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 31,
+							"y": 106,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							74,
+							24,
+							72,
+							32,
+							67,
+							40,
+							59,
+							45,
+							50,
+							47,
+							41,
+							45,
+							33,
+							40,
+							28,
+							32,
+							26,
+							24,
+							28,
+							15,
+							33,
+							7,
+							41,
+							2,
+							50,
+							0,
+							59,
+							2,
+							67,
+							7,
+							72,
+							15,
+							74,
+							24,
+							3,
+							100,
+							4,
+							91,
+							6,
+							83,
+							10,
+							75,
+							15,
+							68,
+							22,
+							62,
+							29,
+							58,
+							37,
+							55,
+							46,
+							53,
+							54,
+							53,
+							63,
+							55,
+							71,
+							58,
+							78,
+							62,
+							85,
+							68,
+							90,
+							75,
+							94,
+							83,
+							96,
+							91,
+							97,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg>",
+						"by": "Daniel Fugere Signed in with Google"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 337,
+							"y": 186,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+						"by": "Projects"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 337,
+							"y": 246,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+						"by": "Devices 3 paired"
+					},
+					{
+						"id": "pi4",
+						"box": {
+							"x": 337,
+							"y": 309,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+						"by": "Vault 2 requests waiting"
+					},
+					{
+						"id": "pi5",
+						"box": {
+							"x": 337,
+							"y": 369,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+						"by": "Needs you inbox"
+					},
+					{
+						"id": "pi6",
+						"box": {
+							"x": 337,
+							"y": 425,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+						"by": "Plans and schedule"
+					},
+					{
+						"id": "pi7",
+						"box": {
+							"x": 337,
+							"y": 481,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+						"by": "Agent settings"
+					},
+					{
+						"id": "pi8",
+						"box": {
+							"x": 337,
+							"y": 600,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+						"by": "Download apps"
+					},
+					{
+						"id": "pi9",
+						"box": {
+							"x": 150,
+							"y": 676,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							33,
+							100,
+							25,
+							100,
+							17,
+							100,
+							9,
+							100,
+							2,
+							95,
+							0,
+							87,
+							0,
+							79,
+							0,
+							71,
+							0,
+							62,
+							0,
+							54,
+							0,
+							46,
+							0,
+							38,
+							0,
+							29,
+							0,
+							21,
+							0,
+							13,
+							2,
+							5,
+							9,
+							0,
+							17,
+							0,
+							25,
+							0,
+							33,
+							0,
+							72,
+							78,
+							78,
+							72,
+							85,
+							65,
+							91,
+							59,
+							97,
+							53,
+							97,
+							47,
+							91,
+							41,
+							85,
+							35,
+							78,
+							28,
+							72,
+							22,
+							100,
+							50,
+							92,
+							50,
+							83,
+							50,
+							75,
+							50,
+							67,
+							50,
+							58,
+							50,
+							50,
+							50,
+							42,
+							50,
+							33,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><path d=\"M16 17l5-5-5-5\"/><path d=\"M21 12H9\"/></svg>",
+						"by": "Sign out"
+					}
+				],
+				"shares": [
+					{
+						"part": "Account card",
+						"rows": [
+							"p2",
+							"p3",
+							"p15"
+						]
+					},
+					{
+						"part": "Settings destinations list",
+						"rows": [
+							"p4",
+							"p5",
+							"p6",
+							"p7",
+							"p8",
+							"p9",
+							"p10",
+							"p11",
+							"p12",
+							"p13",
+							"p14",
+							"p17",
+							"p18"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Account card",
+			"box": {
+				"x": 252,
+				"y": 96,
+				"width": 696,
+				"height": 68
+			},
+			"rows": [
+				{
+					"id": "e44",
+					"box": {
+						"x": 273,
+						"y": 120,
+						"width": 93,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Daniel Fugere",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 385,
+						"y": 120,
+						"width": 142,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Signed in with Google",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 822,
+						"y": 113,
+						"width": 105,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Sign out",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 104,
+							"height": 34,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 822,
+						"y": 113,
+						"width": 105,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Sign out",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 104,
+							"height": 34
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e48",
+					"box": {
+						"x": 837,
+						"y": 123,
+						"width": 15,
+						"height": 14
+					},
+					"points": [
+						58,
+						0,
+						68,
+						0,
+						78,
+						0,
+						88,
+						0,
+						93,
+						5,
+						93,
+						15,
+						93,
+						25,
+						93,
+						35,
+						93,
+						45,
+						93,
+						55,
+						93,
+						65,
+						93,
+						75,
+						93,
+						85,
+						93,
+						95,
+						88,
+						100,
+						78,
+						100,
+						68,
+						100,
+						28,
+						25,
+						21,
+						32,
+						14,
+						39,
+						7,
+						47,
+						7,
+						54,
+						14,
+						61,
+						21,
+						68,
+						28,
+						75,
+						13,
+						50,
+						23,
+						50,
+						33,
+						50,
+						43,
+						50,
+						53,
+						50,
+						63,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M9.5 3H13v10H9.5M6.5 5.5 4 8l2.5 2.5M4 8h6\"/></svg>",
+					"by": "Sign out Sign out"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e42",
+					"box": {
+						"x": 252,
+						"y": 96,
+						"width": 696,
+						"height": 68
+					},
+					"rows": [
+						"e44",
+						"e46",
+						"e47"
+					]
+				}
+			],
+			"style": {
+				"id": "e42",
+				"width": 696,
+				"height": 68,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12,
+				"padding": [
+					16,
+					20,
+					16,
+					20
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Daniel Fugere",
+						"box": {
+							"x": 76,
+							"y": 98,
+							"width": 104,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Signed in with Google",
+						"box": {
+							"x": 76,
+							"y": 121,
+							"width": 132,
+							"height": 16
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Sign out",
+						"box": {
+							"x": 178,
+							"y": 677,
+							"width": 62,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "control",
+						"role": "button",
+						"value": "Sign out",
+						"box": {
+							"x": 16,
+							"y": 662,
+							"width": 358,
+							"height": 48
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Settings destinations list",
+			"box": {
+				"x": 252,
+				"y": 184,
+				"width": 696,
+				"height": 447
+			},
+			"rows": [
+				{
+					"id": "e53",
+					"box": {
+						"x": 273,
+						"y": 199,
+						"width": 56,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 273,
+						"y": 247,
+						"width": 54,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Devices",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 273,
+						"y": 269,
+						"width": 54,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "3 paired",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 273,
+						"y": 314,
+						"width": 104,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Vault",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 273,
+						"y": 336,
+						"width": 104,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "2 requests waiting",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e70",
+					"box": {
+						"x": 273,
+						"y": 382,
+						"width": 112,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you inbox",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 273,
+						"y": 430,
+						"width": 131,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Plans and schedule",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 273,
+						"y": 479,
+						"width": 99,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Agent settings",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 273,
+						"y": 528,
+						"width": 101,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Design options",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 273,
+						"y": 549,
+						"width": 101,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "3 designs",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 273,
+						"y": 595,
+						"width": 104,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Download apps",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e54",
+					"box": {
+						"x": 913,
+						"y": 201,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Projects"
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 913,
+						"y": 259,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Devices 3 paired"
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 913,
+						"y": 327,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Vault 2 requests waiting"
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 913,
+						"y": 385,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Needs you inbox"
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 913,
+						"y": 433,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Plans and schedule"
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 913,
+						"y": 482,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Agent settings"
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 913,
+						"y": 598,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Download apps"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e50",
+					"box": {
+						"x": 252,
+						"y": 184,
+						"width": 696,
+						"height": 447
+					},
+					"rows": [
+						"e53",
+						"e58",
+						"e59",
+						"e64",
+						"e65",
+						"e70",
+						"e75",
+						"e80",
+						"e85",
+						"e86",
+						"e89"
+					]
+				}
+			],
+			"style": {
+				"id": "e50",
+				"width": 696,
+				"height": 446,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Projects",
+						"box": {
+							"x": 33,
+							"y": 187,
+							"width": 63,
+							"height": 18
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Devices",
+						"box": {
+							"x": 33,
+							"y": 237,
+							"width": 60,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "3 paired",
+						"box": {
+							"x": 33,
+							"y": 260,
+							"width": 50,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Vault",
+						"box": {
+							"x": 33,
+							"y": 300,
+							"width": 39,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "2 requests waiting",
+						"box": {
+							"x": 33,
+							"y": 323,
+							"width": 111,
+							"height": 16
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Needs you inbox",
+						"box": {
+							"x": 33,
+							"y": 370,
+							"width": 125,
+							"height": 18
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Plans and schedule",
+						"box": {
+							"x": 33,
+							"y": 426,
+							"width": 146,
+							"height": 18
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Agent settings",
+						"box": {
+							"x": 33,
+							"y": 482,
+							"width": 111,
+							"height": 18
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Design options",
+						"box": {
+							"x": 33,
+							"y": 531,
+							"width": 113,
+							"height": 18
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "3 designs",
+						"box": {
+							"x": 33,
+							"y": 554,
+							"width": 59,
+							"height": 16
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Download apps",
+						"box": {
+							"x": 33,
+							"y": 601,
+							"width": 117,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "Projects",
+						"box": {
+							"x": 17,
+							"y": 168,
+							"width": 356,
+							"height": 56
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "control",
+						"role": "button",
+						"value": "Devices 3 paired",
+						"box": {
+							"x": 17,
+							"y": 224,
+							"width": 356,
+							"height": 63
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "control",
+						"role": "button",
+						"value": "Vault 2 requests waiting",
+						"box": {
+							"x": 17,
+							"y": 287,
+							"width": 356,
+							"height": 63
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "control",
+						"role": "button",
+						"value": "Needs you inbox",
+						"box": {
+							"x": 17,
+							"y": 350,
+							"width": 356,
+							"height": 56
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "control",
+						"role": "button",
+						"value": "Plans and schedule",
+						"box": {
+							"x": 17,
+							"y": 406,
+							"width": 356,
+							"height": 56
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "control",
+						"role": "button",
+						"value": "Agent settings",
+						"box": {
+							"x": 17,
+							"y": 462,
+							"width": 356,
+							"height": 56
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "control",
+						"role": "button",
+						"value": "Download apps",
+						"box": {
+							"x": 17,
+							"y": 581,
+							"width": 356,
+							"height": 56
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Sidebar",
+			"box": {
+				"x": 0,
+				"y": 0,
+				"width": 220,
+				"height": 800
+			},
+			"rows": [
+				{
+					"id": "e5",
+					"box": {
+						"x": 40,
+						"y": 24,
+						"width": 90,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Harness Hub",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e7",
+					"box": {
+						"x": 12,
+						"y": 65,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e7",
+					"box": {
+						"x": 12,
+						"y": 65,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Home",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 101,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 101,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Tasks",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 12,
+						"y": 137,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 12,
+						"y": 137,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Reminders",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 12,
+						"y": 173,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 12,
+						"y": 173,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Agents",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 12,
+						"y": 209,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 12,
+						"y": 209,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Projects",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 12,
+						"y": 245,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Scheduled",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 12,
+						"y": 245,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Scheduled",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 12,
+						"y": 281,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Plans",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 12,
+						"y": 281,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Plans",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 12,
+						"y": 315,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Settings",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 195,
+							"height": 34,
+							"background": "rgb(228,232,237)",
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 12,
+						"y": 315,
+						"width": 195,
+						"height": 35
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Settings",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 195,
+							"height": 34
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 800
+			},
+			"shell": {
+				"name": "page-content",
+				"box": {
+					"x": 220,
+					"y": 0,
+					"width": 1220,
+					"height": 800
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e8",
+					"box": {
+						"x": 22,
+						"y": 74,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						43,
+						7,
+						37,
+						14,
+						31,
+						21,
+						26,
+						28,
+						20,
+						35,
+						14,
+						42,
+						8,
+						49,
+						3,
+						56,
+						7,
+						63,
+						12,
+						70,
+						18,
+						77,
+						24,
+						84,
+						30,
+						91,
+						35,
+						98,
+						41,
+						100,
+						49,
+						100,
+						58,
+						100,
+						67,
+						100,
+						76,
+						100,
+						85,
+						100,
+						94,
+						92,
+						97,
+						83,
+						97,
+						74,
+						97,
+						65,
+						97,
+						56,
+						97,
+						47,
+						97,
+						38,
+						97,
+						29,
+						97,
+						20,
+						97,
+						11,
+						97,
+						2,
+						96,
+						0,
+						88,
+						0,
+						79,
+						0,
+						70,
+						0,
+						61,
+						0,
+						52,
+						0,
+						43
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z\"/></svg>",
+					"by": "Home Home"
+				},
+				{
+					"id": "e11",
+					"box": {
+						"x": 22,
+						"y": 110,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						0,
+						10,
+						0,
+						20,
+						0,
+						30,
+						0,
+						30,
+						10,
+						30,
+						20,
+						30,
+						30,
+						30,
+						40,
+						30,
+						50,
+						30,
+						60,
+						30,
+						70,
+						30,
+						80,
+						30,
+						90,
+						30,
+						100,
+						20,
+						100,
+						10,
+						100,
+						0,
+						100,
+						0,
+						90,
+						0,
+						80,
+						0,
+						70,
+						0,
+						60,
+						0,
+						50,
+						0,
+						40,
+						0,
+						30,
+						0,
+						20,
+						0,
+						10,
+						0,
+						0,
+						80,
+						0,
+						90,
+						0,
+						100,
+						0,
+						100,
+						10,
+						100,
+						20,
+						100,
+						30,
+						100,
+						40,
+						100,
+						50,
+						100,
+						60,
+						100,
+						70,
+						100,
+						80,
+						100,
+						90,
+						100,
+						100,
+						90,
+						100,
+						80,
+						100,
+						70,
+						100,
+						70,
+						90,
+						70,
+						80,
+						70,
+						70,
+						70,
+						60,
+						70,
+						50,
+						70,
+						40,
+						70,
+						30,
+						70,
+						20,
+						70,
+						10,
+						70,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 3h3v10H3zM10 3h3v10h-3z\"/></svg>",
+					"by": "Tasks Tasks"
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 22,
+						"y": 146,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						13,
+						73,
+						13,
+						64,
+						13,
+						54,
+						13,
+						45,
+						13,
+						36,
+						15,
+						27,
+						18,
+						19,
+						23,
+						11,
+						30,
+						6,
+						39,
+						2,
+						48,
+						0,
+						57,
+						1,
+						65,
+						3,
+						73,
+						8,
+						79,
+						15,
+						84,
+						23,
+						86,
+						32,
+						86,
+						41,
+						86,
+						50,
+						86,
+						59,
+						86,
+						68,
+						89,
+						77,
+						94,
+						84,
+						88,
+						86,
+						79,
+						86,
+						70,
+						86,
+						61,
+						86,
+						52,
+						86,
+						43,
+						86,
+						34,
+						86,
+						24,
+						86,
+						15,
+						86,
+						6,
+						86,
+						8,
+						80,
+						13,
+						73,
+						36,
+						100,
+						45,
+						100,
+						54,
+						100,
+						63,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3z\"/><path d=\"M6.5 14h3\"/></svg>",
+					"by": "Reminders Reminders"
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 22,
+						"y": 182,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						20,
+						20,
+						30,
+						20,
+						40,
+						20,
+						50,
+						20,
+						60,
+						20,
+						71,
+						20,
+						81,
+						20,
+						91,
+						23,
+						98,
+						32,
+						100,
+						43,
+						100,
+						53,
+						100,
+						63,
+						100,
+						73,
+						100,
+						83,
+						95,
+						93,
+						85,
+						99,
+						75,
+						100,
+						65,
+						100,
+						55,
+						100,
+						45,
+						100,
+						35,
+						100,
+						24,
+						100,
+						14,
+						99,
+						5,
+						93,
+						0,
+						82,
+						0,
+						72,
+						0,
+						62,
+						0,
+						52,
+						0,
+						42,
+						2,
+						32,
+						10,
+						23,
+						20,
+						20,
+						50,
+						0,
+						50,
+						10,
+						70,
+						60
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><path d=\"M8 3v2M6 9h.01M10 9h.01\"/></svg>",
+					"by": "Agents Agents"
+				},
+				{
+					"id": "e22",
+					"box": {
+						"x": 22,
+						"y": 218,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						14,
+						9,
+						14,
+						18,
+						14,
+						27,
+						14,
+						36,
+						14,
+						43,
+						20,
+						49,
+						27,
+						58,
+						27,
+						67,
+						27,
+						76,
+						27,
+						86,
+						27,
+						95,
+						27,
+						100,
+						31,
+						100,
+						40,
+						100,
+						49,
+						100,
+						58,
+						100,
+						68,
+						100,
+						77,
+						100,
+						86,
+						91,
+						86,
+						82,
+						86,
+						73,
+						86,
+						64,
+						86,
+						55,
+						86,
+						46,
+						86,
+						37,
+						86,
+						28,
+						86,
+						18,
+						86,
+						9,
+						86,
+						0,
+						86,
+						0,
+						77,
+						0,
+						68,
+						0,
+						59,
+						0,
+						50,
+						0,
+						41,
+						0,
+						32,
+						0,
+						23,
+						0,
+						14
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z\"/></svg>",
+					"by": "Projects Projects"
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 22,
+						"y": 254,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						14,
+						7,
+						23,
+						7,
+						32,
+						7,
+						41,
+						7,
+						50,
+						7,
+						60,
+						7,
+						69,
+						7,
+						78,
+						7,
+						87,
+						7,
+						96,
+						11,
+						100,
+						21,
+						100,
+						30,
+						100,
+						39,
+						100,
+						48,
+						100,
+						57,
+						100,
+						67,
+						100,
+						76,
+						100,
+						85,
+						96,
+						94,
+						86,
+						98,
+						77,
+						98,
+						68,
+						98,
+						59,
+						98,
+						50,
+						98,
+						40,
+						98,
+						31,
+						98,
+						22,
+						98,
+						13,
+						98,
+						4,
+						93,
+						0,
+						84,
+						0,
+						75,
+						0,
+						66,
+						0,
+						56,
+						0,
+						47,
+						0,
+						38,
+						0,
+						29,
+						0,
+						20,
+						4,
+						10,
+						14,
+						7,
+						0,
+						39,
+						9,
+						39,
+						18,
+						39,
+						27,
+						39,
+						36,
+						39,
+						45,
+						39,
+						55,
+						39,
+						64,
+						39,
+						73,
+						39,
+						82,
+						39,
+						91,
+						39,
+						100,
+						39,
+						27,
+						2,
+						27,
+						11,
+						27,
+						20,
+						73,
+						2,
+						73,
+						11,
+						73,
+						20
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><path d=\"M2.5 7h11M5.5 2v3M10.5 2v3\"/></svg>",
+					"by": "Scheduled Scheduled"
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 22,
+						"y": 290,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						14,
+						0,
+						23,
+						0,
+						32,
+						0,
+						41,
+						0,
+						50,
+						0,
+						59,
+						0,
+						66,
+						7,
+						72,
+						13,
+						79,
+						20,
+						85,
+						26,
+						86,
+						35,
+						86,
+						44,
+						86,
+						53,
+						86,
+						62,
+						86,
+						71,
+						86,
+						81,
+						86,
+						90,
+						86,
+						99,
+						78,
+						100,
+						69,
+						100,
+						60,
+						100,
+						51,
+						100,
+						42,
+						100,
+						33,
+						100,
+						23,
+						100,
+						14,
+						100,
+						14,
+						92,
+						14,
+						82,
+						14,
+						73,
+						14,
+						64,
+						14,
+						55,
+						14,
+						46,
+						14,
+						37,
+						14,
+						27,
+						14,
+						18,
+						14,
+						9,
+						14,
+						0,
+						36,
+						59,
+						45,
+						59,
+						55,
+						59,
+						64,
+						59,
+						45,
+						82,
+						55,
+						82,
+						64,
+						82
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5l3 3v8H4z\"/><path d=\"M6.5 9h3M6.5 11.5h3\"/></svg>",
+					"by": "Plans Plans"
+				},
+				{
+					"id": "e34",
+					"box": {
+						"x": 22,
+						"y": 324,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						20,
+						10,
+						20,
+						20,
+						20,
+						30,
+						20,
+						40,
+						20,
+						50,
+						20,
+						60,
+						20,
+						70,
+						20,
+						80,
+						20,
+						90,
+						20,
+						100,
+						20,
+						10,
+						80,
+						20,
+						80,
+						30,
+						80,
+						40,
+						80,
+						50,
+						80,
+						60,
+						80,
+						70,
+						80,
+						80,
+						80,
+						90,
+						80,
+						100,
+						80,
+						45,
+						20,
+						41,
+						31,
+						30,
+						35,
+						19,
+						31,
+						15,
+						20,
+						19,
+						9,
+						30,
+						5,
+						41,
+						9,
+						45,
+						20,
+						85,
+						80,
+						81,
+						91,
+						70,
+						95,
+						59,
+						91,
+						55,
+						80,
+						59,
+						69,
+						70,
+						65,
+						81,
+						69,
+						85,
+						80
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 5h10M3 11h10\"/><circle cx=\"6\" cy=\"5\" r=\"1.5\"/><circle cx=\"10\" cy=\"11\" r=\"1.5\"/></svg>",
+					"by": "Settings Settings"
+				}
+			],
+			"paints": [
+				{
+					"id": "e4",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 22,
+						"y": 29,
+						"width": 8,
+						"height": 9
+					}
+				}
+			],
+			"style": {
+				"id": "e2",
+				"width": 220,
+				"height": 800,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"right": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					20,
+					12,
+					20,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				}
+			],
+			"picture": "layout-0.png"
+		},
+		{
+			"part": "Content card frame",
+			"box": {
+				"x": 252,
+				"y": 96,
+				"width": 696,
+				"height": 68
+			},
+			"rows": [
+				{
+					"id": "e44",
+					"box": {
+						"x": 273,
+						"y": 120,
+						"width": 93,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Daniel Fugere",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 385,
+						"y": 120,
+						"width": 142,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Signed in with Google",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 822,
+						"y": 113,
+						"width": 105,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Sign out",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 104,
+							"height": 34,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 822,
+						"y": 113,
+						"width": 105,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Sign out",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 104,
+							"height": 34
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e48",
+					"box": {
+						"x": 837,
+						"y": 123,
+						"width": 15,
+						"height": 14
+					},
+					"points": [
+						58,
+						0,
+						68,
+						0,
+						78,
+						0,
+						88,
+						0,
+						93,
+						5,
+						93,
+						15,
+						93,
+						25,
+						93,
+						35,
+						93,
+						45,
+						93,
+						55,
+						93,
+						65,
+						93,
+						75,
+						93,
+						85,
+						93,
+						95,
+						88,
+						100,
+						78,
+						100,
+						68,
+						100,
+						28,
+						25,
+						21,
+						32,
+						14,
+						39,
+						7,
+						47,
+						7,
+						54,
+						14,
+						61,
+						21,
+						68,
+						28,
+						75,
+						13,
+						50,
+						23,
+						50,
+						33,
+						50,
+						43,
+						50,
+						53,
+						50,
+						63,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M9.5 3H13v10H9.5M6.5 5.5 4 8l2.5 2.5M4 8h6\"/></svg>",
+					"by": "Sign out Sign out"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e42",
+					"box": {
+						"x": 252,
+						"y": 96,
+						"width": 696,
+						"height": 68
+					},
+					"rows": [
+						"e44",
+						"e46",
+						"e47"
+					]
+				}
+			],
+			"style": {
+				"id": "e42",
+				"width": 696,
+				"height": 68,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12,
+				"padding": [
+					16,
+					20,
+					16,
+					20
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Signed-in account panel",
+			"box": {
+				"x": 252,
+				"y": 96,
+				"width": 696,
+				"height": 68
+			},
+			"rows": [
+				{
+					"id": "e44",
+					"box": {
+						"x": 273,
+						"y": 120,
+						"width": 93,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Daniel Fugere",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 385,
+						"y": 120,
+						"width": 142,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Signed in with Google",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 822,
+						"y": 113,
+						"width": 105,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Sign out",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 104,
+							"height": 34,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 822,
+						"y": 113,
+						"width": 105,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Sign out",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 104,
+							"height": 34
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e48",
+					"box": {
+						"x": 837,
+						"y": 123,
+						"width": 15,
+						"height": 14
+					},
+					"points": [
+						58,
+						0,
+						68,
+						0,
+						78,
+						0,
+						88,
+						0,
+						93,
+						5,
+						93,
+						15,
+						93,
+						25,
+						93,
+						35,
+						93,
+						45,
+						93,
+						55,
+						93,
+						65,
+						93,
+						75,
+						93,
+						85,
+						93,
+						95,
+						88,
+						100,
+						78,
+						100,
+						68,
+						100,
+						28,
+						25,
+						21,
+						32,
+						14,
+						39,
+						7,
+						47,
+						7,
+						54,
+						14,
+						61,
+						21,
+						68,
+						28,
+						75,
+						13,
+						50,
+						23,
+						50,
+						33,
+						50,
+						43,
+						50,
+						53,
+						50,
+						63,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M9.5 3H13v10H9.5M6.5 5.5 4 8l2.5 2.5M4 8h6\"/></svg>",
+					"by": "Sign out Sign out"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e42",
+					"box": {
+						"x": 252,
+						"y": 96,
+						"width": 696,
+						"height": 68
+					},
+					"rows": [
+						"e44",
+						"e46",
+						"e47"
+					]
+				}
+			],
+			"style": {
+				"id": "e42",
+				"width": 696,
+				"height": 68,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12,
+				"padding": [
+					16,
+					20,
+					16,
+					20
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Signed-in status badge",
+			"box": {
+				"x": 273,
+				"y": 120,
+				"width": 254,
+				"height": 20
+			},
+			"rows": [
+				{
+					"id": "e44",
+					"box": {
+						"x": 273,
+						"y": 120,
+						"width": 93,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Daniel Fugere",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 385,
+						"y": 120,
+						"width": 142,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Signed in with Google",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Sign out button",
+			"box": {
+				"x": 822,
+				"y": 113,
+				"width": 105,
+				"height": 34
+			},
+			"rows": [
+				{
+					"id": "e47",
+					"box": {
+						"x": 822,
+						"y": 113,
+						"width": 105,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Sign out",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 822,
+						"y": 113,
+						"width": 105,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Sign out",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 104,
+							"height": 34
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e48",
+					"box": {
+						"x": 837,
+						"y": 123,
+						"width": 15,
+						"height": 14
+					},
+					"points": [
+						58,
+						0,
+						68,
+						0,
+						78,
+						0,
+						88,
+						0,
+						93,
+						5,
+						93,
+						15,
+						93,
+						25,
+						93,
+						35,
+						93,
+						45,
+						93,
+						55,
+						93,
+						65,
+						93,
+						75,
+						93,
+						85,
+						93,
+						95,
+						88,
+						100,
+						78,
+						100,
+						68,
+						100,
+						28,
+						25,
+						21,
+						32,
+						14,
+						39,
+						7,
+						47,
+						7,
+						54,
+						14,
+						61,
+						21,
+						68,
+						28,
+						75,
+						13,
+						50,
+						23,
+						50,
+						33,
+						50,
+						43,
+						50,
+						53,
+						50,
+						63,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M9.5 3H13v10H9.5M6.5 5.5 4 8l2.5 2.5M4 8h6\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e47",
+				"width": 104,
+				"height": 34,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(182,200,219)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					14,
+					0,
+					14
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Destinations menu",
+			"box": {
+				"x": 252,
+				"y": 184,
+				"width": 696,
+				"height": 447
+			},
+			"rows": [
+				{
+					"id": "e53",
+					"box": {
+						"x": 273,
+						"y": 199,
+						"width": 56,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 273,
+						"y": 247,
+						"width": 54,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Devices",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 273,
+						"y": 269,
+						"width": 54,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "3 paired",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 273,
+						"y": 314,
+						"width": 104,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Vault",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 273,
+						"y": 336,
+						"width": 104,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "2 requests waiting",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e70",
+					"box": {
+						"x": 273,
+						"y": 382,
+						"width": 112,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you inbox",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 273,
+						"y": 430,
+						"width": 131,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Plans and schedule",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 273,
+						"y": 479,
+						"width": 99,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Agent settings",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 273,
+						"y": 528,
+						"width": 101,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Design options",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 273,
+						"y": 549,
+						"width": 101,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "3 designs",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 273,
+						"y": 595,
+						"width": 104,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Download apps",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 694,
+							"height": 49,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								14,
+								20,
+								14,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e54",
+					"box": {
+						"x": 913,
+						"y": 201,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Projects"
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 913,
+						"y": 259,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Devices 3 paired"
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 913,
+						"y": 327,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Vault 2 requests waiting"
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 913,
+						"y": 385,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Needs you inbox"
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 913,
+						"y": 433,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Plans and schedule"
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 913,
+						"y": 482,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Agent settings"
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 913,
+						"y": 598,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>",
+					"by": "Download apps"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e50",
+					"box": {
+						"x": 252,
+						"y": 184,
+						"width": 696,
+						"height": 447
+					},
+					"rows": [
+						"e53",
+						"e58",
+						"e59",
+						"e64",
+						"e65",
+						"e70",
+						"e75",
+						"e80",
+						"e85",
+						"e86",
+						"e89"
+					]
+				}
+			],
+			"style": {
+				"id": "e50",
+				"width": 696,
+				"height": 446,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Destination row",
+			"box": {
+				"x": 253,
+				"y": 232,
+				"width": 694,
+				"height": 68
+			},
+			"rows": [
+				{
+					"id": "e58",
+					"box": {
+						"x": 273,
+						"y": 247,
+						"width": 54,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Devices",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 273,
+						"y": 269,
+						"width": 54,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "3 paired",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e60",
+					"box": {
+						"x": 913,
+						"y": 259,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						27,
+						0,
+						35,
+						8,
+						42,
+						15,
+						50,
+						23,
+						58,
+						31,
+						65,
+						38,
+						73,
+						46,
+						73,
+						54,
+						65,
+						62,
+						58,
+						69,
+						50,
+						77,
+						42,
+						85,
+						35,
+						92,
+						27,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e56",
+				"width": 694,
+				"height": 67,
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					14,
+					20,
+					14,
+					20
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Label and value pair",
+			"box": {
+				"x": 273,
+				"y": 247,
+				"width": 54,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e58",
+					"box": {
+						"x": 273,
+						"y": 247,
+						"width": 54,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Devices",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 273,
+						"y": 269,
+						"width": 54,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "3 paired",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-6.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Settings home summary store",
+			"description": "Holds the settings home state: account identity, paired device count, waiting request count and design count, plus loading and error states for each summary.",
+			"usedBy": [
+				"HubSettingsHomePage account section",
+				"HubSettingsHomePage destinations list"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Signed-in account session",
+			"description": "Supplies the signed-in browser session, including the account name and sign-in provider shown in the account card.",
+			"usedBy": [
+				"HubSettingsHomePage account section"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Sign-out action",
+			"description": "Ends the signed-in browser session, clears cached account data, and returns the page to the signed-out state.",
+			"usedBy": [
+				"HubSettingsHomePage account section sign-out button"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Paired devices read",
+			"description": "Reads the signed-in account's sync state so the Devices destination can report how many devices are paired.",
+			"usedBy": [
+				"Settings home summary store"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Hub Home open asks source",
+			"description": "Shares the single Hub Home reading so the Needs you inbox destination can report how many requests are waiting.",
+			"usedBy": [
+				"Settings home summary store"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Settings destinations helper",
+			"description": "Pure helper that defines the ordered list of settings destinations and formats each destination's count into its summary text, including singular and plural forms.",
+			"usedBy": [
+				"HubSettingsHomePage destinations list"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "a12d292fc6f2e941fdc2dbc65e6dfbb363ed540d",
+		"viewport": {
+			"width": 1440,
+			"height": 800
+		},
+		"elements": 91,
+		"scheme": "body-document-order"
+	},
+	"viewport": {
+		"width": 1440,
+		"height": 800
+	}
+}
