@@ -182,21 +182,6 @@
 						"size": 18,
 						"lines": 1,
 						"style": {
-							"width": 518,
-							"height": 69,
-							"border": {
-								"bottom": {
-									"width": 1,
-									"line": "solid",
-									"colour": "rgb(201,196,172)"
-								}
-							},
-							"padding": [
-								18,
-								24,
-								18,
-								24
-							],
 							"colour": "rgb(26,35,48)",
 							"fontSize": 18,
 							"fontWeight": 650
@@ -1079,21 +1064,6 @@
 						"size": 18,
 						"lines": 1,
 						"style": {
-							"width": 518,
-							"height": 69,
-							"border": {
-								"bottom": {
-									"width": 1,
-									"line": "solid",
-									"colour": "rgb(201,196,172)"
-								}
-							},
-							"padding": [
-								18,
-								24,
-								18,
-								24
-							],
 							"colour": "rgb(26,35,48)",
 							"fontSize": 18,
 							"fontWeight": 650
@@ -1239,12 +1209,6 @@
 					"token": "--hx-color-surface-card-line"
 				},
 				{
-					"use": "border",
-					"colour": "rgb(217,213,196)",
-					"token": "--hx-color-option-line",
-					"replacement": "rgb(201,196,172)"
-				},
-				{
 					"use": "text",
 					"colour": "rgb(26,35,48)",
 					"token": "--hx-color-text-dialog"
@@ -1276,21 +1240,6 @@
 						"size": 18,
 						"lines": 1,
 						"style": {
-							"width": 518,
-							"height": 69,
-							"border": {
-								"bottom": {
-									"width": 1,
-									"line": "solid",
-									"colour": "rgb(201,196,172)"
-								}
-							},
-							"padding": [
-								18,
-								24,
-								18,
-								24
-							],
 							"colour": "rgb(26,35,48)",
 							"fontSize": 18,
 							"fontWeight": 650
