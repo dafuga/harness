@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Required verification code\",\"description\":\"The 'Required verification code' heading (e86) and the one-time code text input (e87) with the 'One-time code' placeholder.\",\"contains\":[\"h2: Required verification code\",\"input\"],\"holdsWhole\":[\"h2\",\"input\"],\"section\":true},{\"name\":\"Approval actions\",\"description\":\"The bottom action row (e88) with the full-width 'Approve with Touch ID' button (e89, with icon e90) and the 'Deny' button (e92).\",\"contains\":[\"button: Approve with Touch ID\",\"svg\",\"button: Deny\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":4},{\"name\":\"Close icon button\",\"description\":\"Icon-only 40x40 button labeled Close in the dialog top bar, showing a 16x16 svg glyph and no visible text.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Section heading\",\"description\":\"Level-2 heading that opens a content group: Request, Session key fingerprint, or Required verification code. Each is a single line of text at about 632x16.\",\"contains\":[\"h2: Request\"],\"holdsWhole\":[\"h2\"]},{\"name\":\"Detail list\",\"description\":\"Settings-style list of label and value rows stacked inside the Request details area, 632x144, showing Broker, Service, Action, Account, Tracker item, and Session.\",\"contains\":[\"div: Broker\",\"div: Atlas-Mac\",\"div: Service\",\"div: github.com\",\"div: Action\",\"div: Sign in\",\"div: Account\",\"div: daniel@github\",\"div: Comes from the vault item 'GitHub'.\",\"div: Tracker item\",\"div: TRK-2041\",\"div: Session\",\"div: s-7f3a\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "14d33d4dc1e1cb7d0b038161dc76509514fa034727343b31f00a45804102a339",
+      "3b68035b3b23a16db7cc8b57e44e97ad4b4a5f733950e056dd9fbf98c2caf174",
+      "f0aec5a9d5292531c787d93cf88247af4bd0372a7178562ca15c68676157c4de",
+      "e3eb58888fbb02a248cf2aa9894b951e554253d6fdbc88c6cad468524c5ff6e3",
+      "c7842599457d4bc96aaf63b2a7bc15cde90a89205cf9bdf51587ef9a3a48239f"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008503,
+    "minutes": 1.226105704866666,
+    "usage": {
+      "input_tokens": 3083,
+      "output_tokens": 1084,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Required verification code",
+        "problem": "none",
+        "reason": "Shows the h2 heading and the empty one-time code input box, with nothing else beside them."
+      },
+      {
+        "name": "Approval actions",
+        "problem": "none",
+        "reason": "Shows the full-width Approve with Touch ID button with its check icon and the Deny button. The likeLeftOut elements are not named in the description, so they do not make this crop clipped."
+      },
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "Shows the whole icon-only square button with its border and the X glyph, with no visible text."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Shows only the single-line h2 heading 'Request' with nothing beside it."
+      },
+      {
+        "name": "Detail list",
+        "problem": "none",
+        "reason": "Shows all six label and value pairs, including the vault note under Account, with no content beyond the list."
+      }
+    ]
+  },
+  "validation": "passed"
+}

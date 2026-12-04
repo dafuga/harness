@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Detail list row",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e43"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Detail list row has the same picture as Label-value pair: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "53780a7f982e8622ac6e9f35f32b267bc5776ed91fe1aaf62c7945314b45962e",
+      "priorFailures": [
+        "unrelated: Detail list row has the same picture as Label-value pair: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}
