@@ -8,7 +8,7 @@ import type {
 } from './buildPartRows.types';
 import type { PlanPart } from './buildTask.types';
 import type { PhoneDesign } from './designPhone.types';
-import { pageShares, phoneOwners, sectionShare } from './designPhoneShares';
+import { pageShares, phoneOwners, phoneShows, sectionShare } from './designPhoneShares';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { readPageDesign } from './pageDesignManifest';
 import type { DesignSeen, DesignSight } from './part-tester/designSight.types';
@@ -98,13 +98,10 @@ export function phoneRows(sight: DesignSight): ContractRow[] {
 	return rows;
 }
 
-/** Pure: one page's phone facts; a desktop element is absent when no phone row holds its words. */
+/** Pure: one page's phone facts; a desktop element is absent when the phone rows do not hold its words. */
 export function phoneFacts(part: PartRows, phone: Exclude<PhoneDesign, { reason: string }>) {
 	const rows = phoneRows(phone.sight);
-	const shown = rows.map((row) => fold(row.value)).join('\n');
-	const kept = new Set(
-		part.rows.filter((row) => shown.includes(fold(row.value))).map((row) => row.id)
-	);
+	const kept = new Set(part.rows.filter((row) => phoneShows(rows, row)).map((row) => row.id));
 	const absent = [...new Set(part.rows.map((row) => row.id))].filter((id) => !kept.has(id));
 	const icons = (phone.sight.icons ?? []).flatMap(({ edges, points, mark, by }, index) =>
 		points ? [{ id: `pi${index + 1}`, box: boxOf(edges), points, mark, by }] : []
