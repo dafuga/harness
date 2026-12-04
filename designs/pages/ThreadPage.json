@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "ThreadPage",
+  "decision": "approved",
+  "approvalItem": "vfyha95hhk",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "Thread conversation panel: desktop",
+      "path": "designs/thread-page/Desktop.html",
+      "blob": "195572a219f2adb2122e6bb5374b5224dba0185b"
+    },
+    {
+      "name": "Thread page: phone",
+      "path": "designs/thread-page/Phone.html",
+      "blob": "c7d46a25ca9d40f6d4ee919265a1c0083536f61a"
+    }
+  ],
+  "library": []
+}
