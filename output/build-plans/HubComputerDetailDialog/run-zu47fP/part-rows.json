@@ -1,0 +1,4127 @@
+{
+	"parts": [
+		{
+			"part": "HubComputerDetailDialog",
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 444,
+						"y": 303,
+						"width": 552,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{reason} · {reason}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(161,24,31)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 444,
+						"y": 333,
+						"width": 552,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e204",
+					"box": {
+						"x": 444,
+						"y": 363,
+						"width": 552,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "{pressure message}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 552,
+							"height": 42,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e207",
+					"box": {
+						"x": 444,
+						"y": 463,
+						"width": 32,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "RAM",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 824,
+						"y": 463,
+						"width": 172,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "{free} GB free of {total} GB",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 444,
+						"y": 515,
+						"width": 99,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "CPU · 1 minute",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e211",
+					"box": {
+						"x": 684,
+						"y": 515,
+						"width": 312,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{load} load / {cores} · {free} estimated free cores",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 444,
+						"y": 566,
+						"width": 83,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Startup disk",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e214",
+					"box": {
+						"x": 907,
+						"y": 566,
+						"width": 89,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{free} GB free",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 444,
+						"y": 644,
+						"width": 552,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Running sessions",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 457,
+						"y": 688,
+						"width": 93,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{session title}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(27,90,153)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 457,
+						"y": 688,
+						"width": 93,
+						"height": 21
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "{session title}",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 889,
+						"y": 687,
+						"width": 94,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "From {origin}",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 93,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e220",
+					"box": {
+						"x": 444,
+						"y": 730,
+						"width": 552,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{count} without listed details",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e192",
+					"box": {
+						"x": 427,
+						"y": 190,
+						"width": 164,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "{computer name}",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e193",
+					"box": {
+						"x": 427,
+						"y": 227,
+						"width": 85,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "{status}",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 23,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								10,
+								3,
+								10
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e201",
+					"box": {
+						"x": 457,
+						"y": 376,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						50,
+						4,
+						54,
+						10,
+						57,
+						17,
+						61,
+						23,
+						64,
+						29,
+						68,
+						36,
+						71,
+						42,
+						75,
+						49,
+						79,
+						55,
+						82,
+						61,
+						86,
+						68,
+						89,
+						74,
+						93,
+						80,
+						96,
+						87,
+						100,
+						93,
+						98,
+						96,
+						90,
+						96,
+						83,
+						96,
+						76,
+						96,
+						68,
+						96,
+						61,
+						96,
+						54,
+						96,
+						46,
+						96,
+						39,
+						96,
+						32,
+						96,
+						24,
+						96,
+						17,
+						96,
+						10,
+						96,
+						2,
+						96,
+						0,
+						93,
+						4,
+						87,
+						7,
+						80,
+						11,
+						74,
+						14,
+						68,
+						18,
+						61,
+						21,
+						55,
+						25,
+						49,
+						29,
+						42,
+						32,
+						36,
+						36,
+						29,
+						39,
+						23,
+						43,
+						17,
+						46,
+						10,
+						50,
+						4,
+						50,
+						37,
+						50,
+						44,
+						50,
+						52,
+						50,
+						59,
+						50,
+						67,
+						50,
+						85
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M8 1.5 15 14H1z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M8 6v4M8 11.5v1\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
+					"by": "{pressure message}"
+				},
+				{
+					"id": "e194",
+					"box": {
+						"x": 437,
+						"y": 234,
+						"width": 10,
+						"height": 11
+					},
+					"points": [
+						100,
+						50,
+						99,
+						57,
+						98,
+						65,
+						95,
+						73,
+						90,
+						80,
+						85,
+						86,
+						78,
+						91,
+						71,
+						96,
+						63,
+						98,
+						55,
+						100,
+						48,
+						100,
+						41,
+						99,
+						33,
+						97,
+						25,
+						94,
+						18,
+						89,
+						12,
+						83,
+						7,
+						76,
+						4,
+						69,
+						1,
+						61,
+						0,
+						54,
+						0,
+						46,
+						1,
+						39,
+						4,
+						31,
+						7,
+						24,
+						12,
+						17,
+						18,
+						11,
+						25,
+						6,
+						33,
+						3,
+						41,
+						1,
+						48,
+						0,
+						55,
+						0,
+						63,
+						2,
+						71,
+						4,
+						78,
+						9,
+						85,
+						14,
+						90,
+						20,
+						95,
+						27,
+						98,
+						35,
+						99,
+						43,
+						100,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>",
+					"by": "{status} {status}"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 400,
+						"y": 167,
+						"width": 640,
+						"height": 626
+					},
+					"rows": [
+						"e198",
+						"e199",
+						"e204",
+						"e207",
+						"e208",
+						"e210",
+						"e211",
+						"e213",
+						"e214",
+						"e216",
+						"e218",
+						"e219",
+						"e220",
+						"e192",
+						"e193"
+					]
+				},
+				{
+					"id": "e197",
+					"box": {
+						"x": 427,
+						"y": 288,
+						"width": 586,
+						"height": 133
+					},
+					"rows": [
+						"e198",
+						"e199",
+						"e204"
+					]
+				},
+				{
+					"id": "e205",
+					"box": {
+						"x": 427,
+						"y": 438,
+						"width": 586,
+						"height": 174
+					},
+					"rows": [
+						"e207",
+						"e208",
+						"e210",
+						"e211",
+						"e213",
+						"e214"
+					]
+				},
+				{
+					"id": "e215",
+					"box": {
+						"x": 427,
+						"y": 629,
+						"width": 586,
+						"height": 137
+					},
+					"rows": [
+						"e216",
+						"e218",
+						"e219",
+						"e220"
+					]
+				},
+				{
+					"id": "e217",
+					"box": {
+						"x": 444,
+						"y": 676,
+						"width": 552,
+						"height": 44
+					},
+					"rows": [
+						"e218",
+						"e219"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(27,90,153)",
+					"token": "--hx-color-info-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(205,238,224)",
+					"token": "--hx-color-chip-run",
+					"replacement": "rgb(212,238,226)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"region": {
+				"x": 400,
+				"y": 167,
+				"width": 640,
+				"height": 626
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1000,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "{computer name}",
+						"box": {
+							"x": 72,
+							"y": 31,
+							"width": 150,
+							"height": 21
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "{status}",
+						"box": {
+							"x": 96,
+							"y": 61,
+							"width": 47,
+							"height": 15
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "{reason} · {reason}",
+						"box": {
+							"x": 31,
+							"y": 114,
+							"width": 120,
+							"height": 17
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target",
+						"box": {
+							"x": 31,
+							"y": 144,
+							"width": 316,
+							"height": 36
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "{pressure message}",
+						"box": {
+							"x": 71,
+							"y": 203,
+							"width": 128,
+							"height": 17
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "RAM",
+						"box": {
+							"x": 31,
+							"y": 281,
+							"width": 28,
+							"height": 15
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "{free} GB free of {total} GB",
+						"box": {
+							"x": 31,
+							"y": 301,
+							"width": 179,
+							"height": 17
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "CPU · 1 minute",
+						"box": {
+							"x": 31,
+							"y": 343,
+							"width": 88,
+							"height": 15
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "{load} load / {cores} · {free} estimated free cores",
+						"box": {
+							"x": 31,
+							"y": 363,
+							"width": 326,
+							"height": 17
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Startup disk",
+						"box": {
+							"x": 31,
+							"y": 404,
+							"width": 74,
+							"height": 15
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "{free} GB free",
+						"box": {
+							"x": 31,
+							"y": 424,
+							"width": 92,
+							"height": 17
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Running sessions",
+						"box": {
+							"x": 31,
+							"y": 495,
+							"width": 136,
+							"height": 18
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "{session title}",
+						"box": {
+							"x": 31,
+							"y": 538,
+							"width": 92,
+							"height": 17
+						},
+						"times": 2
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "From {origin}",
+						"box": {
+							"x": 141,
+							"y": 539,
+							"width": 77,
+							"height": 15
+						},
+						"times": 2
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "{count} without listed details",
+						"box": {
+							"x": 31,
+							"y": 634,
+							"width": 184,
+							"height": 17
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "control",
+						"role": "button",
+						"value": "{session title}",
+						"box": {
+							"x": 31,
+							"y": 537,
+							"width": 92,
+							"height": 20
+						}
+					}
+				],
+				"absent": [],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 27,
+							"y": 45,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							11,
+							6,
+							19,
+							6,
+							28,
+							6,
+							36,
+							6,
+							44,
+							6,
+							53,
+							6,
+							61,
+							6,
+							69,
+							6,
+							78,
+							6,
+							86,
+							6,
+							94,
+							7,
+							100,
+							14,
+							100,
+							23,
+							100,
+							31,
+							100,
+							39,
+							100,
+							48,
+							100,
+							56,
+							99,
+							64,
+							93,
+							71,
+							85,
+							72,
+							76,
+							72,
+							68,
+							72,
+							60,
+							72,
+							52,
+							72,
+							43,
+							72,
+							35,
+							72,
+							27,
+							72,
+							18,
+							72,
+							10,
+							72,
+							2,
+							68,
+							0,
+							59,
+							0,
+							51,
+							0,
+							42,
+							0,
+							34,
+							0,
+							26,
+							0,
+							18,
+							3,
+							9,
+							11,
+							6,
+							28,
+							94,
+							36,
+							94,
+							44,
+							94,
+							53,
+							94,
+							61,
+							94,
+							69,
+							94,
+							50,
+							78,
+							50,
+							86,
+							50,
+							94
+						],
+						"mark": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 20h8M12 16v4\"/></svg>",
+						"by": "{computer name}{status}"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 82,
+							"y": 65,
+							"width": 8,
+							"height": 8
+						},
+						"points": [
+							100,
+							50,
+							100,
+							56,
+							99,
+							62,
+							97,
+							68,
+							94,
+							74,
+							90,
+							80,
+							86,
+							85,
+							81,
+							89,
+							75,
+							93,
+							69,
+							96,
+							63,
+							98,
+							57,
+							99,
+							51,
+							100,
+							46,
+							100,
+							40,
+							99,
+							33,
+							97,
+							27,
+							95,
+							22,
+							91,
+							16,
+							87,
+							12,
+							82,
+							8,
+							77,
+							5,
+							71,
+							2,
+							65,
+							1,
+							59,
+							0,
+							53,
+							0,
+							47,
+							1,
+							41,
+							2,
+							35,
+							5,
+							29,
+							8,
+							23,
+							12,
+							18,
+							16,
+							13,
+							22,
+							9,
+							27,
+							5,
+							33,
+							3,
+							40,
+							1,
+							46,
+							0,
+							51,
+							0,
+							57,
+							1,
+							63,
+							2,
+							69,
+							4,
+							75,
+							7,
+							81,
+							11,
+							86,
+							15,
+							90,
+							20,
+							94,
+							26,
+							97,
+							32,
+							99,
+							38,
+							100,
+							44,
+							100,
+							50
+						],
+						"mark": "<svg width=\"8\" height=\"8\" viewBox=\"0 0 8 8\"><circle cx=\"4\" cy=\"4\" r=\"4\" fill=\"currentColor\"/></svg>",
+						"by": "{status}"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 43,
+							"y": 203,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							50,
+							4,
+							54,
+							10,
+							57,
+							17,
+							61,
+							24,
+							65,
+							31,
+							69,
+							37,
+							72,
+							44,
+							76,
+							51,
+							80,
+							57,
+							84,
+							64,
+							87,
+							71,
+							91,
+							78,
+							95,
+							84,
+							99,
+							91,
+							100,
+							96,
+							92,
+							96,
+							85,
+							96,
+							77,
+							96,
+							69,
+							96,
+							62,
+							96,
+							54,
+							96,
+							46,
+							96,
+							38,
+							96,
+							31,
+							96,
+							23,
+							96,
+							15,
+							96,
+							8,
+							96,
+							0,
+							96,
+							1,
+							91,
+							5,
+							84,
+							9,
+							78,
+							13,
+							71,
+							16,
+							64,
+							20,
+							57,
+							24,
+							51,
+							28,
+							44,
+							31,
+							37,
+							35,
+							31,
+							39,
+							24,
+							43,
+							17,
+							46,
+							10,
+							50,
+							4,
+							50,
+							40,
+							50,
+							47,
+							50,
+							54,
+							50,
+							61,
+							50,
+							84
+						],
+						"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.5\"/></svg>",
+						"by": "{pressure message}"
+					}
+				],
+				"shares": [
+					{
+						"part": "Computer status",
+						"rows": [
+							"p3",
+							"p4",
+							"p5"
+						]
+					},
+					{
+						"part": "Resource usage",
+						"rows": [
+							"p6",
+							"p7",
+							"p8",
+							"p9",
+							"p10",
+							"p11"
+						]
+					},
+					{
+						"part": "Running sessions",
+						"rows": [
+							"p12",
+							"p13",
+							"p14",
+							"p17"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Computer status",
+			"box": {
+				"x": 427,
+				"y": 288,
+				"width": 586,
+				"height": 133
+			},
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 444,
+						"y": 303,
+						"width": 552,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{reason} · {reason}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(161,24,31)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 444,
+						"y": 333,
+						"width": 552,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e204",
+					"box": {
+						"x": 444,
+						"y": 363,
+						"width": 552,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "{pressure message}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 552,
+							"height": 42,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e201",
+					"box": {
+						"x": 457,
+						"y": 376,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						50,
+						4,
+						54,
+						10,
+						57,
+						17,
+						61,
+						23,
+						64,
+						29,
+						68,
+						36,
+						71,
+						42,
+						75,
+						49,
+						79,
+						55,
+						82,
+						61,
+						86,
+						68,
+						89,
+						74,
+						93,
+						80,
+						96,
+						87,
+						100,
+						93,
+						98,
+						96,
+						90,
+						96,
+						83,
+						96,
+						76,
+						96,
+						68,
+						96,
+						61,
+						96,
+						54,
+						96,
+						46,
+						96,
+						39,
+						96,
+						32,
+						96,
+						24,
+						96,
+						17,
+						96,
+						10,
+						96,
+						2,
+						96,
+						0,
+						93,
+						4,
+						87,
+						7,
+						80,
+						11,
+						74,
+						14,
+						68,
+						18,
+						61,
+						21,
+						55,
+						25,
+						49,
+						29,
+						42,
+						32,
+						36,
+						36,
+						29,
+						39,
+						23,
+						43,
+						17,
+						46,
+						10,
+						50,
+						4,
+						50,
+						37,
+						50,
+						44,
+						50,
+						52,
+						50,
+						59,
+						50,
+						67,
+						50,
+						85
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M8 1.5 15 14H1z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M8 6v4M8 11.5v1\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
+					"by": "{pressure message}"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e197",
+					"box": {
+						"x": 427,
+						"y": 288,
+						"width": 586,
+						"height": 133
+					},
+					"rows": [
+						"e198",
+						"e199",
+						"e204"
+					]
+				}
+			],
+			"style": {
+				"id": "e197",
+				"width": 586,
+				"height": 133,
+				"background": "rgb(241,238,222)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 10,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1000,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "{reason} · {reason}",
+						"box": {
+							"x": 31,
+							"y": 114,
+							"width": 120,
+							"height": 17
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target",
+						"box": {
+							"x": 31,
+							"y": 144,
+							"width": 316,
+							"height": 36
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "{pressure message}",
+						"box": {
+							"x": 71,
+							"y": 203,
+							"width": 128,
+							"height": 17
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Resource usage",
+			"box": {
+				"x": 427,
+				"y": 438,
+				"width": 586,
+				"height": 174
+			},
+			"rows": [
+				{
+					"id": "e207",
+					"box": {
+						"x": 444,
+						"y": 463,
+						"width": 32,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "RAM",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 824,
+						"y": 463,
+						"width": 172,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "{free} GB free of {total} GB",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 444,
+						"y": 515,
+						"width": 99,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "CPU · 1 minute",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e211",
+					"box": {
+						"x": 684,
+						"y": 515,
+						"width": 312,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{load} load / {cores} · {free} estimated free cores",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 444,
+						"y": 566,
+						"width": 83,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Startup disk",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e214",
+					"box": {
+						"x": 907,
+						"y": 566,
+						"width": 89,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{free} GB free",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e205",
+					"box": {
+						"x": 427,
+						"y": 438,
+						"width": 586,
+						"height": 174
+					},
+					"rows": [
+						"e207",
+						"e208",
+						"e210",
+						"e211",
+						"e213",
+						"e214"
+					]
+				}
+			],
+			"style": {
+				"id": "e205",
+				"width": 586,
+				"height": 173,
+				"background": "rgb(241,238,222)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 10,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 1000,
+				"rows": [
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "RAM",
+						"box": {
+							"x": 31,
+							"y": 281,
+							"width": 28,
+							"height": 15
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "{free} GB free of {total} GB",
+						"box": {
+							"x": 31,
+							"y": 301,
+							"width": 179,
+							"height": 17
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "CPU · 1 minute",
+						"box": {
+							"x": 31,
+							"y": 343,
+							"width": 88,
+							"height": 15
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "{load} load / {cores} · {free} estimated free cores",
+						"box": {
+							"x": 31,
+							"y": 363,
+							"width": 326,
+							"height": 17
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Startup disk",
+						"box": {
+							"x": 31,
+							"y": 404,
+							"width": 74,
+							"height": 15
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "{free} GB free",
+						"box": {
+							"x": 31,
+							"y": 424,
+							"width": 92,
+							"height": 17
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Running sessions",
+			"box": {
+				"x": 427,
+				"y": 629,
+				"width": 586,
+				"height": 137
+			},
+			"rows": [
+				{
+					"id": "e216",
+					"box": {
+						"x": 444,
+						"y": 644,
+						"width": 552,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Running sessions",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 457,
+						"y": 688,
+						"width": 93,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{session title}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(27,90,153)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 457,
+						"y": 688,
+						"width": 93,
+						"height": 21
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "{session title}",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 889,
+						"y": 687,
+						"width": 94,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "From {origin}",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 93,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e220",
+					"box": {
+						"x": 444,
+						"y": 730,
+						"width": 552,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{count} without listed details",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e215",
+					"box": {
+						"x": 427,
+						"y": 629,
+						"width": 586,
+						"height": 137
+					},
+					"rows": [
+						"e216",
+						"e218",
+						"e219",
+						"e220"
+					]
+				},
+				{
+					"id": "e217",
+					"box": {
+						"x": 444,
+						"y": 676,
+						"width": 552,
+						"height": 44
+					},
+					"rows": [
+						"e218",
+						"e219"
+					]
+				}
+			],
+			"style": {
+				"id": "e215",
+				"width": 586,
+				"height": 135,
+				"background": "rgb(241,238,222)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 10,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(27,90,153)",
+					"token": "--hx-color-info-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(205,238,224)",
+					"token": "--hx-color-chip-run",
+					"replacement": "rgb(212,238,226)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 1000,
+				"rows": [
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Running sessions",
+						"box": {
+							"x": 31,
+							"y": 495,
+							"width": 136,
+							"height": 18
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "{session title}",
+						"box": {
+							"x": 31,
+							"y": 538,
+							"width": 92,
+							"height": 17
+						},
+						"times": 2
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "From {origin}",
+						"box": {
+							"x": 141,
+							"y": 539,
+							"width": 77,
+							"height": 15
+						},
+						"times": 2
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "{count} without listed details",
+						"box": {
+							"x": 31,
+							"y": 634,
+							"width": 184,
+							"height": 17
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "control",
+						"role": "button",
+						"value": "{session title}",
+						"box": {
+							"x": 31,
+							"y": 537,
+							"width": 92,
+							"height": 20
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 400,
+				"y": 167,
+				"width": 640,
+				"height": 626
+			},
+			"rows": [
+				{
+					"id": "e192",
+					"box": {
+						"x": 427,
+						"y": 190,
+						"width": 164,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "{computer name}",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e193",
+					"box": {
+						"x": 427,
+						"y": 227,
+						"width": 85,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "{status}",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 23,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								10,
+								3,
+								10
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 400,
+					"y": 269,
+					"width": 640,
+					"height": 524
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e194",
+					"box": {
+						"x": 437,
+						"y": 234,
+						"width": 10,
+						"height": 11
+					},
+					"points": [
+						100,
+						50,
+						99,
+						57,
+						98,
+						65,
+						95,
+						73,
+						90,
+						80,
+						85,
+						86,
+						78,
+						91,
+						71,
+						96,
+						63,
+						98,
+						55,
+						100,
+						48,
+						100,
+						41,
+						99,
+						33,
+						97,
+						25,
+						94,
+						18,
+						89,
+						12,
+						83,
+						7,
+						76,
+						4,
+						69,
+						1,
+						61,
+						0,
+						54,
+						0,
+						46,
+						1,
+						39,
+						4,
+						31,
+						7,
+						24,
+						12,
+						17,
+						18,
+						11,
+						25,
+						6,
+						33,
+						3,
+						41,
+						1,
+						48,
+						0,
+						55,
+						0,
+						63,
+						2,
+						71,
+						4,
+						78,
+						9,
+						85,
+						14,
+						90,
+						20,
+						95,
+						27,
+						98,
+						35,
+						99,
+						43,
+						100,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>",
+					"by": "{status} {status}"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 400,
+						"y": 167,
+						"width": 640,
+						"height": 626
+					},
+					"rows": [
+						"e192",
+						"e193"
+					]
+				}
+			],
+			"style": {
+				"id": "e190",
+				"width": 640,
+				"height": 625,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 14
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 401,
+				"y": 168,
+				"width": 638,
+				"height": 101
+			},
+			"rows": [
+				{
+					"id": "e192",
+					"box": {
+						"x": 427,
+						"y": 190,
+						"width": 164,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "{computer name}",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e193",
+					"box": {
+						"x": 427,
+						"y": 227,
+						"width": 85,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "{status}",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 23,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								10,
+								3,
+								10
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"icons": [
+				{
+					"id": "e194",
+					"box": {
+						"x": 437,
+						"y": 234,
+						"width": 10,
+						"height": 11
+					},
+					"points": [
+						100,
+						50,
+						99,
+						57,
+						98,
+						65,
+						95,
+						73,
+						90,
+						80,
+						85,
+						86,
+						78,
+						91,
+						71,
+						96,
+						63,
+						98,
+						55,
+						100,
+						48,
+						100,
+						41,
+						99,
+						33,
+						97,
+						25,
+						94,
+						18,
+						89,
+						12,
+						83,
+						7,
+						76,
+						4,
+						69,
+						1,
+						61,
+						0,
+						54,
+						0,
+						46,
+						1,
+						39,
+						4,
+						31,
+						7,
+						24,
+						12,
+						17,
+						18,
+						11,
+						25,
+						6,
+						33,
+						3,
+						41,
+						1,
+						48,
+						0,
+						55,
+						0,
+						63,
+						2,
+						71,
+						4,
+						78,
+						9,
+						85,
+						14,
+						90,
+						20,
+						95,
+						27,
+						98,
+						35,
+						99,
+						43,
+						100,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>",
+					"by": "{status} {status}"
+				}
+			],
+			"style": {
+				"id": "e191",
+				"width": 638,
+				"height": 99,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					22,
+					26,
+					16,
+					26
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 427,
+				"y": 288,
+				"width": 586,
+				"height": 133
+			},
+			"rows": [],
+			"slots": [
+				{
+					"part": "Status summary card, Resource breakdown card, Sessions card",
+					"prop": "children",
+					"frame": true,
+					"box": {
+						"x": 427,
+						"y": 288,
+						"width": 586,
+						"height": 133
+					}
+				}
+			],
+			"style": {
+				"id": "e197",
+				"width": 586,
+				"height": 133,
+				"background": "rgb(241,238,222)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 10,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Status summary card",
+			"box": {
+				"x": 427,
+				"y": 288,
+				"width": 586,
+				"height": 133
+			},
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 444,
+						"y": 303,
+						"width": 552,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{reason} · {reason}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(161,24,31)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 444,
+						"y": 333,
+						"width": 552,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e204",
+					"box": {
+						"x": 444,
+						"y": 363,
+						"width": 552,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "{pressure message}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 552,
+							"height": 42,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Status summary card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"icons": [
+				{
+					"id": "e201",
+					"box": {
+						"x": 457,
+						"y": 376,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						50,
+						4,
+						54,
+						10,
+						57,
+						17,
+						61,
+						23,
+						64,
+						29,
+						68,
+						36,
+						71,
+						42,
+						75,
+						49,
+						79,
+						55,
+						82,
+						61,
+						86,
+						68,
+						89,
+						74,
+						93,
+						80,
+						96,
+						87,
+						100,
+						93,
+						98,
+						96,
+						90,
+						96,
+						83,
+						96,
+						76,
+						96,
+						68,
+						96,
+						61,
+						96,
+						54,
+						96,
+						46,
+						96,
+						39,
+						96,
+						32,
+						96,
+						24,
+						96,
+						17,
+						96,
+						10,
+						96,
+						2,
+						96,
+						0,
+						93,
+						4,
+						87,
+						7,
+						80,
+						11,
+						74,
+						14,
+						68,
+						18,
+						61,
+						21,
+						55,
+						25,
+						49,
+						29,
+						42,
+						32,
+						36,
+						36,
+						29,
+						39,
+						23,
+						43,
+						17,
+						46,
+						10,
+						50,
+						4,
+						50,
+						37,
+						50,
+						44,
+						50,
+						52,
+						50,
+						59,
+						50,
+						67,
+						50,
+						85
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M8 1.5 15 14H1z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M8 6v4M8 11.5v1\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
+					"by": "{pressure message}"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e197",
+					"box": {
+						"x": 427,
+						"y": 288,
+						"width": 586,
+						"height": 133
+					},
+					"rows": [
+						"e198",
+						"e199",
+						"e204"
+					]
+				}
+			],
+			"style": {
+				"id": "e197",
+				"width": 586,
+				"height": 133,
+				"background": "rgb(241,238,222)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 10,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Resource breakdown card",
+			"box": {
+				"x": 427,
+				"y": 438,
+				"width": 586,
+				"height": 174
+			},
+			"rows": [
+				{
+					"id": "e207",
+					"box": {
+						"x": 444,
+						"y": 463,
+						"width": 32,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "RAM",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 824,
+						"y": 463,
+						"width": 172,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "{free} GB free of {total} GB",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 444,
+						"y": 515,
+						"width": 99,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "CPU · 1 minute",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e211",
+					"box": {
+						"x": 684,
+						"y": 515,
+						"width": 312,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{load} load / {cores} · {free} estimated free cores",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 444,
+						"y": 566,
+						"width": 83,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Startup disk",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e214",
+					"box": {
+						"x": 907,
+						"y": 566,
+						"width": 89,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{free} GB free",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Resource breakdown card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e205",
+					"box": {
+						"x": 427,
+						"y": 438,
+						"width": 586,
+						"height": 174
+					},
+					"rows": [
+						"e207",
+						"e208",
+						"e210",
+						"e211",
+						"e213",
+						"e214"
+					]
+				}
+			],
+			"style": {
+				"id": "e205",
+				"width": 586,
+				"height": 173,
+				"background": "rgb(241,238,222)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 10,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Sessions card",
+			"box": {
+				"x": 427,
+				"y": 629,
+				"width": 586,
+				"height": 137
+			},
+			"rows": [
+				{
+					"id": "e216",
+					"box": {
+						"x": 444,
+						"y": 644,
+						"width": 552,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Running sessions",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 457,
+						"y": 688,
+						"width": 93,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{session title}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(27,90,153)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 457,
+						"y": 688,
+						"width": 93,
+						"height": 21
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "{session title}",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 889,
+						"y": 687,
+						"width": 94,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "From {origin}",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 93,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e220",
+					"box": {
+						"x": 444,
+						"y": 730,
+						"width": 552,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{count} without listed details",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Sessions card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e215",
+					"box": {
+						"x": 427,
+						"y": 629,
+						"width": 586,
+						"height": 137
+					},
+					"rows": [
+						"e216",
+						"e218",
+						"e219",
+						"e220"
+					]
+				},
+				{
+					"id": "e217",
+					"box": {
+						"x": 444,
+						"y": 676,
+						"width": 552,
+						"height": 44
+					},
+					"rows": [
+						"e218",
+						"e219"
+					]
+				}
+			],
+			"style": {
+				"id": "e215",
+				"width": 586,
+				"height": 135,
+				"background": "rgb(241,238,222)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 10,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(27,90,153)",
+					"token": "--hx-color-info-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(205,238,224)",
+					"token": "--hx-color-chip-run",
+					"replacement": "rgb(212,238,226)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Status badge",
+			"box": {
+				"x": 427,
+				"y": 227,
+				"width": 85,
+				"height": 25
+			},
+			"rows": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 427,
+						"y": 227,
+						"width": 85,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "{status}",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e194",
+					"box": {
+						"x": 437,
+						"y": 234,
+						"width": 10,
+						"height": 11
+					},
+					"points": [
+						100,
+						50,
+						99,
+						57,
+						98,
+						65,
+						95,
+						73,
+						90,
+						80,
+						85,
+						86,
+						78,
+						91,
+						71,
+						96,
+						63,
+						98,
+						55,
+						100,
+						48,
+						100,
+						41,
+						99,
+						33,
+						97,
+						25,
+						94,
+						18,
+						89,
+						12,
+						83,
+						7,
+						76,
+						4,
+						69,
+						1,
+						61,
+						0,
+						54,
+						0,
+						46,
+						1,
+						39,
+						4,
+						31,
+						7,
+						24,
+						12,
+						17,
+						18,
+						11,
+						25,
+						6,
+						33,
+						3,
+						41,
+						1,
+						48,
+						0,
+						55,
+						0,
+						63,
+						2,
+						71,
+						4,
+						78,
+						9,
+						85,
+						14,
+						90,
+						20,
+						95,
+						27,
+						98,
+						35,
+						99,
+						43,
+						100,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e193",
+				"width": 85,
+				"height": 23,
+				"background": "rgb(227,230,235)",
+				"radius": "pill",
+				"padding": [
+					3,
+					10,
+					3,
+					10
+				],
+				"colour": "rgb(68,77,88)",
+				"fontSize": 12,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 444,
+				"y": 644,
+				"width": 552,
+				"height": 23
+			},
+			"rows": [
+				{
+					"id": "e216",
+					"box": {
+						"x": 444,
+						"y": 644,
+						"width": 552,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Running sessions",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e216",
+				"colour": "rgb(26,35,48)",
+				"fontSize": 15,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Resource metrics list",
+			"box": {
+				"x": 444,
+				"y": 453,
+				"width": 552,
+				"height": 144
+			},
+			"rows": [
+				{
+					"id": "e207",
+					"box": {
+						"x": 444,
+						"y": 463,
+						"width": 32,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "RAM",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 824,
+						"y": 463,
+						"width": 172,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "{free} GB free of {total} GB",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 444,
+						"y": 515,
+						"width": 99,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "CPU · 1 minute",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e211",
+					"box": {
+						"x": 684,
+						"y": 515,
+						"width": 312,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{load} load / {cores} · {free} estimated free cores",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 444,
+						"y": 566,
+						"width": 83,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Startup disk",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e214",
+					"box": {
+						"x": 907,
+						"y": 566,
+						"width": 89,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{free} GB free",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Label and value pair",
+			"box": {
+				"x": 444,
+				"y": 453,
+				"width": 552,
+				"height": 42
+			},
+			"rows": [
+				{
+					"id": "e207",
+					"box": {
+						"x": 444,
+						"y": 463,
+						"width": 32,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "RAM",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 824,
+						"y": 463,
+						"width": 172,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "{free} GB free of {total} GB",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Session list",
+			"box": {
+				"x": 457,
+				"y": 687,
+				"width": 526,
+				"height": 22
+			},
+			"rows": [
+				{
+					"id": "e218",
+					"box": {
+						"x": 457,
+						"y": 688,
+						"width": 93,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{session title}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(27,90,153)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 457,
+						"y": 688,
+						"width": 93,
+						"height": 21
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "{session title}",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 889,
+						"y": 687,
+						"width": 94,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "From {origin}",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 93,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(27,90,153)",
+					"token": "--hx-color-info-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(205,238,224)",
+					"token": "--hx-color-chip-run",
+					"replacement": "rgb(212,238,226)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				}
+			],
+			"picture": "shared-8.png"
+		},
+		{
+			"part": "Session row",
+			"box": {
+				"x": 444,
+				"y": 676,
+				"width": 552,
+				"height": 44
+			},
+			"rows": [
+				{
+					"id": "e218",
+					"box": {
+						"x": 457,
+						"y": 688,
+						"width": 93,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "{session title}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(27,90,153)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 457,
+						"y": 688,
+						"width": 93,
+						"height": 21
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "{session title}",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 889,
+						"y": 687,
+						"width": 94,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "From {origin}",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 93,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e217",
+					"box": {
+						"x": 444,
+						"y": 676,
+						"width": 552,
+						"height": 44
+					},
+					"rows": [
+						"e218",
+						"e219"
+					]
+				}
+			],
+			"style": {
+				"id": "e217",
+				"width": 552,
+				"height": 43,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					10,
+					12,
+					10,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(27,90,153)",
+					"token": "--hx-color-info-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(205,238,224)",
+					"token": "--hx-color-chip-run",
+					"replacement": "rgb(212,238,226)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				}
+			],
+			"picture": "shared-9.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Hub Home snapshot store",
+			"description": "Shares one Hub Home reading and its snapshot cache so the dialog reads the selected computer from live data.",
+			"usedBy": [
+				"Computer detail dialog content"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Hub Home reading refresh",
+			"description": "Starts and refreshes the signed-in Home reading while the dialog is open and keeps the last complete snapshot.",
+			"usedBy": [
+				"Hub Home snapshot store"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Linked computer detail read",
+			"description": "Reads the selected linked computer's CPU and RAM usage, targets, pressure reasons, startup disk and running session details for the dialog.",
+			"usedBy": [
+				"Hub Home reading refresh"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Linked computer Home service",
+			"description": "Reads the Home view of each online linked computer over the encrypted device connection.",
+			"usedBy": [
+				"Linked computer detail read"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Computer capacity formatter",
+			"description": "Pure helper that formats CPU and RAM usage against targets, joins pressure reasons, and derives free RAM, startup disk space and estimated free cores.",
+			"usedBy": [
+				"Computer detail dialog content"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Running sessions grouping helper",
+			"description": "Pure helper that orders running sessions with their origin and counts the sessions that have no listed details.",
+			"usedBy": [
+				"Running sessions list"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Open running session action",
+			"description": "Takes a clicked running session to its session chat, reusing the existing follow path for session links.",
+			"usedBy": [
+				"Running sessions list"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Computer detail dialog controller",
+			"description": "Owns which computer is open in the dialog, opening it for a chosen computer and clearing the selection on close.",
+			"usedBy": [
+				"HubComputerDetailDialog"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "af73d80f3b0534c50d9772269e26fed5e4f202a3",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 220,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubComputerDetailDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
