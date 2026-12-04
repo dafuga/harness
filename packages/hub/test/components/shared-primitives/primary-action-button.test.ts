@@ -1,6 +1,8 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import PrimaryActionButton from '../../../src/components/shared-primitives/PrimaryActionButton.svelte';
+import PrimaryActionButton, {
+	example
+} from '../../../src/components/shared-primitives/PrimaryActionButton.svelte';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
@@ -10,10 +12,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('PrimaryActionButton shows the text it is given', () => {
-	const first = render(PrimaryActionButton, { props: { label: 'Invite someone' } });
-	expect(visibleText(first.body)).toBe('Invite someone');
+test('PrimaryActionButton shows the example label', () => {
+	const { body } = render(PrimaryActionButton, { props: example });
+	expect(visibleText(body)).toBe('Invite someone');
+});
 
-	const second = render(PrimaryActionButton, { props: { label: 'Send a new invite' } });
-	expect(visibleText(second.body)).toBe('Send a new invite');
+test('PrimaryActionButton shows a different label from its props', () => {
+	const { body } = render(PrimaryActionButton, { props: { label: 'Add a member' } });
+	expect(visibleText(body)).toBe('Add a member');
 });
