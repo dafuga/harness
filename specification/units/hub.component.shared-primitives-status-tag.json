@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-status-tag",
+	"uid": "u_yudvo5vuwj",
 	"kind": "component",
 	"title": "StatusTag",
-	"responsibility": "Owns the StatusTag Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the compact status label used on a Hub task card.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +16,25 @@
 		"symbols": ["StatusTag", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "StatusTag.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Status text displayed inside the tag."
 			}
 		],
 		"outputs": [
 			{
 				"name": "StatusTag",
-				"type": "markup"
+				"type": "markup",
+				"description": "A pill-shaped text label using the task status styling."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Representative Needs you status text for the part tester."
 			}
 		],
 		"errors": [],
