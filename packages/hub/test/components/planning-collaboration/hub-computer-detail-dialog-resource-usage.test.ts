@@ -11,6 +11,33 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('HubComputerDetailDialogResourceUsage shows its design', () => {
-	const { body } = render(HubComputerDetailDialogResourceUsage, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const { body } = render(HubComputerDetailDialogResourceUsage, {
+		props: {
+			rows: [
+				{ label: 'RAM', value: '{free} GB free of {total} GB' },
+				{ label: 'CPU · 1 minute', value: '{load} load / {cores} · {free} estimated free cores' },
+				{ label: 'Startup disk', value: '{free} GB free' }
+			]
+		}
+	});
+	expect(visibleText(body)).toContain('RAM {free} GB free of {total} GB');
+	expect(visibleText(body)).toContain(
+		'CPU · 1 minute {load} load / {cores} · {free} estimated free cores'
+	);
+	expect(visibleText(body)).toContain('Startup disk {free} GB free');
+});
+
+test('HubComputerDetailDialogResourceUsage renders different props', () => {
+	const { body } = render(HubComputerDetailDialogResourceUsage, {
+		props: {
+			rows: [
+				{ label: 'RAM', value: '8 GB free of 16 GB' },
+				{ label: 'CPU · 1 minute', value: '0.4 load / 8 · 6 estimated free cores' },
+				{ label: 'Startup disk', value: '120 GB free' }
+			]
+		}
+	});
+	expect(visibleText(body)).toContain('RAM 8 GB free of 16 GB');
+	expect(visibleText(body)).toContain('CPU · 1 minute 0.4 load / 8 · 6 estimated free cores');
+	expect(visibleText(body)).toContain('Startup disk 120 GB free');
 });
