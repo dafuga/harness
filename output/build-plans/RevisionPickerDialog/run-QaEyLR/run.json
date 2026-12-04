@@ -1,0 +1,1176 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "RevisionPickerDialog",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "c1m32x65yq",
+    "imageFolder": "output/build-plans/RevisionPickerDialog/run-QaEyLR",
+    "pictures": [
+      {
+        "name": "RevisionPickerDialog",
+        "file": "artboard-0.png",
+        "sha256": "a256befbbad3518a306b85997c7ca39f0b929989c385cf3ae46a2252e8fa4c70",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "f2769accbe0e0d040cb758b17a808b4d6389936c54c0e931dc0c29c31a9980e3",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "f066ec88ff9d916aeecca3cfdbe2630a64dcc6bd986d52912c49696c7567df94",
+        "width": 820,
+        "height": 286,
+        "x": 310,
+        "y": 150
+      },
+      {
+        "name": "Revision choices",
+        "file": "main-0.png",
+        "sha256": "b14e8fb27db6bdd2bb0c6783462a39ce59a93866c7a0f3d9c6faf50fbda7aa99",
+        "width": 786,
+        "height": 62,
+        "x": 327,
+        "y": 167
+      },
+      {
+        "name": "Branch chooser",
+        "file": "main-1.png",
+        "sha256": "7a77652b8ef3db64878ad6299e0a69a3ebc2694f5511942c7a4b901edfd66fb4",
+        "width": 453,
+        "height": 182,
+        "x": 327,
+        "y": 237
+      },
+      {
+        "name": "Commit chooser",
+        "file": "main-2.png",
+        "sha256": "7789c8ba81cfe7d433fac6360070793f89551a5db7095b2406d6c93c794bbe29",
+        "width": 326,
+        "height": 79,
+        "x": 787,
+        "y": 237
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "ca7bba784c05fd343ba8f43370f01456fe208dd04aaffb8525292fd35218a93e",
+        "width": 786,
+        "height": 182,
+        "x": 327,
+        "y": 237
+      },
+      {
+        "name": "Panel heading",
+        "file": "shared-1.png",
+        "sha256": "56872df6b93370567bc4fff7cfd759ab0eb9196ed852b3fb28505ea3cdfed10a",
+        "width": 756,
+        "height": 22,
+        "x": 342,
+        "y": 252
+      },
+      {
+        "name": "Filter text input",
+        "file": "shared-2.png",
+        "sha256": "6d5d29c27c6c7ada47d1295bbea71cbbb30635eca9e5625b7cd0793974b50b50",
+        "width": 423,
+        "height": 42,
+        "x": 342,
+        "y": 278
+      },
+      {
+        "name": "Branch option list",
+        "file": "shared-3.png",
+        "sha256": "ba4b9e3aa7c27947f828491f0c5e2966e59e4507e56fe2250f6f7c54989dc75b",
+        "width": 403,
+        "height": 24,
+        "x": 352,
+        "y": 333
+      },
+      {
+        "name": "Branch option row",
+        "file": "shared-4.png",
+        "sha256": "3da8b53a7bb822f2e8939b1dc7dfa65645b53c55c12545c81c9a36e83343f7cf",
+        "width": 423,
+        "height": 42,
+        "x": 342,
+        "y": 324
+      },
+      {
+        "name": "Label and value pair",
+        "file": "shared-5.png",
+        "sha256": "e7c1c548d570a1c35ce8b6ebae36cf1e563e4bea7e6793a47b0160ef9b887585",
+        "width": 296,
+        "height": 23,
+        "x": 802,
+        "y": 278
+      },
+      {
+        "name": "Choice dropdown button",
+        "file": "shared-6.png",
+        "sha256": "e7ab9bb24804a8d720e6c257f467033953092728b7b96a269226022893865db5",
+        "width": 119,
+        "height": 40,
+        "x": 340,
+        "y": 178
+      },
+      {
+        "name": "Follow branch button",
+        "file": "shared-7.png",
+        "sha256": "36460049c781ded4799299d642fd8ce730b842dbfda8b801957c68ef6e609a6b",
+        "width": 122,
+        "height": 40,
+        "x": 978,
+        "y": 178
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.6401626107999999
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.4012346740166666
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.8561118746666667
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.458093849166667
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.4678513716666668
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.4680638392499997
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.46786091135000024
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.35789789121666693
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.2942491896000002
+        },
+        {
+          "stage": "elements-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0,
+          "minutes": 0.21400534810000002
+        },
+        {
+          "stage": "vision-check-2-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0,
+          "minutes": 0.2073405270333334
+        },
+        {
+          "stage": "elements-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.25748098455
+        },
+        {
+          "stage": "vision-check-3-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.22403035978333355
+        },
+        {
+          "stage": "elements-4",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.36118270136666736
+        },
+        {
+          "stage": "vision-check-4-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.33110065848333275
+        },
+        {
+          "stage": "elements-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.39123663881666626
+        },
+        {
+          "stage": "vision-check-5-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.27747404148333393
+        },
+        {
+          "stage": "elements-6",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0,
+          "minutes": 0.24410629428333389
+        },
+        {
+          "stage": "vision-check-6-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0,
+          "minutes": 0.22438037220000018
+        }
+      ],
+      "minutes": 7.1438641378333365,
+      "costUsd": 0,
+      "artboard": "designs/revision-picker-dialog/Desktop.html",
+      "artboardBlob": "98f53003c5ed6f2633e19316fa03af561634bab7"
+    },
+    "main": [
+      {
+        "name": "RevisionPickerDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Revision choices",
+        "description": "Top bar of the picker with the Branch and Commit selector buttons, the viewed context line showing the branch name, a separator and the last updated time, and the Follow branch toggle button.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Branch chooser",
+        "description": "Branch list panel with a Branch heading, a Filter branches text field with a search icon, and a selectable branch option showing feat/activity with its last-activity period, followed by the branch tip row showing commit 8f3c21a and its committed time (Oct 11, 2026, 1:00 AM).",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Commit chooser",
+        "description": "Commit list panel with a Commit heading and a commit row showing the Commit updated label and its Unknown value.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Bordered or filled box around grouped content, shown as the panel boxes holding the Branch chooser (448x176) and the Commit chooser (320x72).",
+        "usedBy": [
+          "Branch chooser",
+          "Commit chooser"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Panel heading",
+        "description": "Single line of heading text at the top of a chooser panel: 'Branch' above the filter and options, and 'Commit' above the commit update row.",
+        "usedBy": [
+          "Branch chooser",
+          "Commit chooser"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Filter text input",
+        "description": "Field 416x32 with a leading 16x16 search icon and placeholder text 'Filter branches'.",
+        "usedBy": [
+          "Branch chooser"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Branch option list",
+        "description": "List container for branch option rows; in the Branch chooser it holds one visible option, feat/activity.",
+        "usedBy": [
+          "Branch chooser"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Branch option row",
+        "description": "Selectable row 416x32 with a 16x16 icon, the bold branch name feat/activity, and the text 'last month'.",
+        "usedBy": [
+          "Branch option list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Label and value pair",
+        "description": "Label text followed by its value: 'Last updated' with the date Oct 11, 2026, 1:00 AM; 'Commit updated' with 'Unknown'; and 'Branch tip committed' with the date Oct 11, 2026, 1:00 AM.",
+        "usedBy": [
+          "Revision choices",
+          "Branch chooser",
+          "Commit chooser"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Choice dropdown button",
+        "description": "Labeled button, 112x32 or 120x32, showing a text label (Branch or Commit) with a 16x16 icon and an 8x8 icon.",
+        "usedBy": [
+          "Revision choices"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Follow branch button",
+        "description": "Button 112x32 with the accessible label 'Follow branch'; the primary design shows no visible text or icon node for it.",
+        "usedBy": [
+          "Revision choices"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Revision selection snapshot API",
+        "description": "Resolves the selected branch and commit for the revision picker and returns the validated read-only snapshot that backs its branch and commit choices.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Commit history source",
+        "description": "Reads one page of commit history for the commit chooser with completeness metadata.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "packages/hub/src/utils/git-source-history/hubHistory.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Revision picker state controller",
+        "description": "Holds dialog open and close state, the active chooser, branch filter text, and the selected branch and commit.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Branch filter helper",
+        "description": "Filters and orders branches by name and last-activity period for the branch chooser.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Revision time and tip formatter",
+        "description": "Formats last-updated timestamps, branch tip commit labels, and relative activity periods shown in the picker.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Follow-branch action",
+        "description": "Toggles whether the viewed context keeps following the branch tip and persists that choice.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/revision-picker-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e56",
+        "rect": {
+          "x": 310,
+          "y": 150,
+          "width": 820,
+          "height": 286
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/revision-picker-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 322,
+          "y": 162,
+          "width": 796,
+          "height": 262
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "RevisionPickerDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full app page screenshot with sidebar, header and background cards, with the dialog overlaid; nothing missing.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a256befbbad3518a306b85997c7ca39f0b929989c385cf3ae46a2252e8fa4c70",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "f2769accbe0e0d040cb758b17a808b4d6389936c54c0e931dc0c29c31a9980e3"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e56.",
+        "sha256": "f066ec88ff9d916aeecca3cfdbe2630a64dcc6bd986d52912c49696c7567df94"
+      },
+      {
+        "name": "Revision choices",
+        "image": "main-0.png",
+        "elementIds": [
+          "e57"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Top bar shows the Branch and Commit buttons, the feat/activity context line with its timestamp, and the Follow branch button, all whole.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b14e8fb27db6bdd2bb0c6783462a39ce59a93866c7a0f3d9c6faf50fbda7aa99",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Branch chooser",
+        "image": "main-1.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Branch heading, filter field, feat/activity option with last month label, and the branch tip row are all visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7a77652b8ef3db64878ad6299e0a69a3ebc2694f5511942c7a4b901edfd66fb4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Commit chooser",
+        "image": "main-2.png",
+        "elementIds": [
+          "e93"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Commit card shows its heading and the Commit updated Unknown row, complete within its border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7789c8ba81cfe7d433fac6360070793f89551a5db7095b2406d6c93c794bbe29",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e78",
+          "e93"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both bordered panels, the Branch chooser box and the Commit chooser box, are shown whole with their contents.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ca7bba784c05fd343ba8f43370f01456fe208dd04aaffb8525292fd35218a93e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Panel heading",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e79",
+          "e94"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows both BRANCH and COMMIT headings, the two texts the part names, with nothing else beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "56872df6b93370567bc4fff7cfd759ab0eb9196ed852b3fb28505ea3cdfed10a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter text input",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e80"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the search icon and the placeholder Filter branches inside the field, complete and with nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6d5d29c27c6c7ada47d1295bbea71cbbb30635eca9e5625b7cd0793974b50b50",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Branch option list",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e85",
+          "e88"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows the single feat/activity option row with check icon and last month text, complete.",
+        "model": "claude-sonnet-5-5",
+        "sha256": "ba4b9e3aa7c27947f828491f0c5e2966e59e4507e56fe2250f6f7c54989dc75b",
+        "priorFailures": [
+          "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+          "extra: The crop shows the whole Branch card: the BRANCH heading, the Filter branches input and the Branch tip footer caption, which are neighbouring parts beyond the option list. The option row itself is complete.",
+          "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+          "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+          "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+          "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": [
+          {
+            "attempt": 1,
+            "reason": "Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+            "model": "claude-opus-5-5"
+          }
+        ]
+      },
+      {
+        "name": "Branch option row",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e84"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full row with check icon, bold feat/activity and last month, intact and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3da8b53a7bb822f2e8939b1dc7dfa65645b53c55c12545c81c9a36e83343f7cf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label and value pair",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e95"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows Commit updated followed by its value Unknown, matching the described pair, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e7c1c548d570a1c35ce8b6ebae36cf1e563e4bea7e6793a47b0160ef9b887585",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Choice dropdown button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Whole labeled button shows the Branch text, the branch icon and the chevron icon inside its border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e7ab9bb24804a8d720e6c257f467033953092728b7b96a269226022893865db5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Follow branch button",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Whole button with its Follow branch label is visible inside its dashed border, with no extra content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "36460049c781ded4799299d642fd8ce730b842dbfda8b801957c68ef6e609a6b",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 14,
+    "layout": 2,
+    "main": 4,
+    "shared": 8,
+    "behaviors": 6,
+    "chargedAttempts": 19
+  },
+  "inputs": {
+    "manifest": "designs/pages/RevisionPickerDialog.json",
+    "artboards": [
+      {
+        "name": "Revision picker: desktop",
+        "path": "designs/revision-picker-dialog/Desktop.html",
+        "blob": "98f53003c5ed6f2633e19316fa03af561634bab7"
+      },
+      {
+        "name": "Revision picker: phone",
+        "path": "designs/revision-picker-dialog/Phone.html",
+        "blob": "50cf107c936da9b47493c587caf137b5d845dcf6"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Revision selection snapshot API",
+          "description": "Resolves the selected branch and commit for the revision picker and returns the validated read-only snapshot that backs its branch and commit choices.",
+          "usedBy": [
+            "RevisionPickerDialog"
+          ],
+          "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Commit history source",
+          "description": "Reads one page of commit history for the commit chooser with completeness metadata.",
+          "usedBy": [
+            "RevisionPickerDialog"
+          ],
+          "repoPath": "packages/hub/src/utils/git-source-history/hubHistory.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Revision picker state controller",
+          "description": "Holds dialog open and close state, the active chooser, branch filter text, and the selected branch and commit.",
+          "usedBy": [
+            "RevisionPickerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Branch filter helper",
+          "description": "Filters and orders branches by name and last-activity period for the branch chooser.",
+          "usedBy": [
+            "RevisionPickerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Revision time and tip formatter",
+          "description": "Formats last-updated timestamps, branch tip commit labels, and relative activity periods shown in the picker.",
+          "usedBy": [
+            "RevisionPickerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Follow-branch action",
+          "description": "Toggles whether the viewed context keeps following the branch tip and persists that choice.",
+          "usedBy": [
+            "RevisionPickerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Revision choices",
+          "description": "Top bar of the picker with the Branch and Commit selector buttons, the viewed context line showing the branch name, a separator and the last updated time, and the Follow branch toggle button."
+        },
+        {
+          "name": "Branch chooser",
+          "description": "Branch list panel with a Branch heading, a Filter branches text field with a search icon, and a selectable branch option showing feat/activity with its last-activity period, followed by the branch tip row showing commit 8f3c21a and its committed time (Oct 11, 2026, 1:00 AM)."
+        },
+        {
+          "name": "Commit chooser",
+          "description": "Commit list panel with a Commit heading and a commit row showing the Commit updated label and its Unknown value."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Bordered or filled box around grouped content, shown as the panel boxes holding the Branch chooser (448x176) and the Commit chooser (320x72).",
+          "usedBy": [
+            "Branch chooser",
+            "Commit chooser"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Panel heading",
+          "description": "Single line of heading text at the top of a chooser panel: 'Branch' above the filter and options, and 'Commit' above the commit update row.",
+          "usedBy": [
+            "Branch chooser",
+            "Commit chooser"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter text input",
+          "description": "Field 416x32 with a leading 16x16 search icon and placeholder text 'Filter branches'.",
+          "usedBy": [
+            "Branch chooser"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Branch option list",
+          "description": "List container for branch option rows; in the Branch chooser it holds one visible option, feat/activity.",
+          "usedBy": [
+            "Branch chooser"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Branch option row",
+          "description": "Selectable row 416x32 with a 16x16 icon, the bold branch name feat/activity, and the text 'last month'.",
+          "usedBy": [
+            "Branch option list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label and value pair",
+          "description": "Label text followed by its value: 'Last updated' with the date Oct 11, 2026, 1:00 AM; 'Commit updated' with 'Unknown'; and 'Branch tip committed' with the date Oct 11, 2026, 1:00 AM.",
+          "usedBy": [
+            "Revision choices",
+            "Branch chooser",
+            "Commit chooser"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Choice dropdown button",
+          "description": "Labeled button, 112x32 or 120x32, showing a text label (Branch or Commit) with a 16x16 icon and an 8x8 icon.",
+          "usedBy": [
+            "Revision choices"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Follow branch button",
+          "description": "Button 112x32 with the accessible label 'Follow branch'; the primary design shows no visible text or icon node for it.",
+          "usedBy": [
+            "Revision choices"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "RevisionPickerDialog",
+      "file": "artboard-0.png",
+      "sha256": "a256befbbad3518a306b85997c7ca39f0b929989c385cf3ae46a2252e8fa4c70",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "f2769accbe0e0d040cb758b17a808b4d6389936c54c0e931dc0c29c31a9980e3",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "f066ec88ff9d916aeecca3cfdbe2630a64dcc6bd986d52912c49696c7567df94",
+      "width": 820,
+      "height": 286,
+      "x": 310,
+      "y": 150
+    },
+    {
+      "name": "Revision choices",
+      "file": "main-0.png",
+      "sha256": "b14e8fb27db6bdd2bb0c6783462a39ce59a93866c7a0f3d9c6faf50fbda7aa99",
+      "width": 786,
+      "height": 62,
+      "x": 327,
+      "y": 167
+    },
+    {
+      "name": "Branch chooser",
+      "file": "main-1.png",
+      "sha256": "7a77652b8ef3db64878ad6299e0a69a3ebc2694f5511942c7a4b901edfd66fb4",
+      "width": 453,
+      "height": 182,
+      "x": 327,
+      "y": 237
+    },
+    {
+      "name": "Commit chooser",
+      "file": "main-2.png",
+      "sha256": "7789c8ba81cfe7d433fac6360070793f89551a5db7095b2406d6c93c794bbe29",
+      "width": 326,
+      "height": 79,
+      "x": 787,
+      "y": 237
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "ca7bba784c05fd343ba8f43370f01456fe208dd04aaffb8525292fd35218a93e",
+      "width": 786,
+      "height": 182,
+      "x": 327,
+      "y": 237
+    },
+    {
+      "name": "Panel heading",
+      "file": "shared-1.png",
+      "sha256": "56872df6b93370567bc4fff7cfd759ab0eb9196ed852b3fb28505ea3cdfed10a",
+      "width": 756,
+      "height": 22,
+      "x": 342,
+      "y": 252
+    },
+    {
+      "name": "Filter text input",
+      "file": "shared-2.png",
+      "sha256": "6d5d29c27c6c7ada47d1295bbea71cbbb30635eca9e5625b7cd0793974b50b50",
+      "width": 423,
+      "height": 42,
+      "x": 342,
+      "y": 278
+    },
+    {
+      "name": "Branch option list",
+      "file": "shared-3.png",
+      "sha256": "ba4b9e3aa7c27947f828491f0c5e2966e59e4507e56fe2250f6f7c54989dc75b",
+      "width": 403,
+      "height": 24,
+      "x": 352,
+      "y": 333
+    },
+    {
+      "name": "Branch option row",
+      "file": "shared-4.png",
+      "sha256": "3da8b53a7bb822f2e8939b1dc7dfa65645b53c55c12545c81c9a36e83343f7cf",
+      "width": 423,
+      "height": 42,
+      "x": 342,
+      "y": 324
+    },
+    {
+      "name": "Label and value pair",
+      "file": "shared-5.png",
+      "sha256": "e7c1c548d570a1c35ce8b6ebae36cf1e563e4bea7e6793a47b0160ef9b887585",
+      "width": 296,
+      "height": 23,
+      "x": 802,
+      "y": 278
+    },
+    {
+      "name": "Choice dropdown button",
+      "file": "shared-6.png",
+      "sha256": "e7ab9bb24804a8d720e6c257f467033953092728b7b96a269226022893865db5",
+      "width": 119,
+      "height": 40,
+      "x": 340,
+      "y": 178
+    },
+    {
+      "name": "Follow branch button",
+      "file": "shared-7.png",
+      "sha256": "36460049c781ded4799299d642fd8ce730b842dbfda8b801957c68ef6e609a6b",
+      "width": 122,
+      "height": 40,
+      "x": 978,
+      "y": 178
+    }
+  ]
+}

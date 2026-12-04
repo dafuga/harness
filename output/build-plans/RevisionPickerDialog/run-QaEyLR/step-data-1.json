@@ -1,0 +1,75 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/utils/development-tooling/hubRecords.ts: Load and validate committed unit manifests at the pinned revision.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/utils/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/networking-security/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/networking-security/hub-catalog/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/services/hub-evidence-service/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/utils/development-tooling/hub-metadata/hubMetadataPaths.ts: Select committed text metadata paths for bundled reads.\n- packages/hub/src/utils/development-tooling/hubJson.ts: Decode committed JSON, calculate hashes and reject invalid artifact names.\n- packages/hub/src/utils/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/utils/networking-security/hub-designs/design.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/networking-security/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceRevision.ts: Build evidence detail and judgment for an exact commit from pinned records and notes.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/utils/git-source-history/hubHistory.ts: Read one page of source history and expose commit events with completeness metadata.\n- packages/hub/src/utils/verification-evidence/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/controllers/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceRegistry.ts: Read unit and scenario manifests and budget history at the pinned revision.\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceViews.ts: Resolve record captures and inherited origins into displayable evidence views with explicit gaps.\n- packages/hub/src/adapters/d1-auth-store-adapter/D1AuthStoreAdapter.ts: Owns the D1AuthStoreAdapter integration boundary.\n- packages/hub/src/adapters/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/adapters/GithubApiAdapter.ts: Owns the GithubApiAdapter integration boundary.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/networking-security/hubLiveUpdates.ts: Owns the hubLiveUpdates library module.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\nApproved primary design for RevisionPickerDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne56|-|section|dialog|Choose branch||824x288\ne57|e56|div||Revision choices||776x56\ne58|e57|button||Choose branch|Branch|112x32\nt3|e58|text|||Branch|112x32\ne59|e58|svg||||16x16\ne64|e58|svg||||8x8\ne66|e57|button||Choose commit|Commit|120x32\nt7|e66|text|||Commit|120x32\ne67|e66|svg||||16x16\ne70|e66|svg||||8x8\ne72|e57|div||Viewed context||232x16\ne73|e72|strong|||feat/activity|80x16\ne74|e72|span|||·|8x16\ne75|e72|span||Last updated|Oct 11, 2026, 1:00 AM|136x16\ne76|e57|button|||Follow branch|112x32\ne77|e56|div||||776x176\ne78|e77|div||Branch chooser||448x176\ne79|e78|div|||Branch|416x16\ne80|e78|div|||Filter branches|416x32\nt19|e80|text|||Filter branches|416x32\ne81|e80|svg||||16x16\ne84|e78|div|option|||416x32\ne85|e84|svg||||16x16\ne87|e84|b|||feat/activity|80x16\ne88|e84|span|||last month|64x16\ne89|e78|div||||416x24\ne90|e89|span|||Branch tip committed|176x16\nt27|e90|text|||Branch tip|64x16\nt28|e90|text|||committed|64x16\ne91|e90|code|||8f3c21a|48x16\ne92|e89|span|||Oct 11, 2026, 1:00 AM|120x16\ne93|e77|div||Commit chooser||320x72\ne94|e93|div|||Commit|288x16\ne95|e93|div||||288x16\ne96|e95|span|||Commit updated|96x16\ne97|e95|span|||Unknown|56x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Revision picker: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x464\\ne2|e1|div||||40x8\\ne3|e1|div||||360x48\\ne4|e3|div||||360x48\\ne5|e4|button||Choose branch|Branch|176x48\\nt5|e5|text|||Branch|176x48\\ne6|e5|svg||||16x16\\ne11|e4|button||Choose commit|Commit|176x48\\ne12|e1|div||||360x96\\ne13|e12|div||||336x16\\ne14|e13|span|||feat/activity|88x16\\ne15|e13|span|||·|8x16\\ne16|e13|span||Last updated|Oct 11, 2026, 1:00 AM|144x16\\ne17|e12|button|||Follow branch|152x48\\nt14|e17|text|||Follow branch|152x48\\ne18|e17|svg||||16x16\\ne20|e1|div||||360x176\\ne21|e20|div|||Filter branches|336x48\\nt18|e21|text|||Filter branches|336x48\\ne22|e21|svg||||16x16\\ne25|e20|div||||336x48\\ne26|e25|svg||||16x16\\ne28|e25|span|||feat/activity|88x16\\ne29|e25|span|||last month|72x16\\ne30|e20|div||||336x48\\ne31|e30|span|||Branch tip 8f3c21a committed|200x16\\ne32|e30|span|||Oct 11, 2026, 1:00 AM|144x16\\ne33|e1|div||||360x40\\ne34|e33|div||||336x16\\ne35|e34|span|||Commit updated|112x16\\ne36|e34|span|||Unknown|64x16\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.6401626107999999
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Revision selection snapshot API",
+        "description": "Resolves the selected branch and commit for the revision picker and returns the validated read-only snapshot that backs its branch and commit choices.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Commit history source",
+        "description": "Reads one page of commit history for the commit chooser with completeness metadata.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "packages/hub/src/utils/git-source-history/hubHistory.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Revision picker state controller",
+        "description": "Holds dialog open and close state, the active chooser, branch filter text, and the selected branch and commit.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Branch filter helper",
+        "description": "Filters and orders branches by name and last-activity period for the branch chooser.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Revision time and tip formatter",
+        "description": "Formats last-updated timestamps, branch tip commit labels, and relative activity periods shown in the picker.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Follow-branch action",
+        "description": "Toggles whether the viewed context keeps following the branch tip and persists that choice.",
+        "usedBy": [
+          "RevisionPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}
