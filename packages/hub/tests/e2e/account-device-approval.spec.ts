@@ -133,10 +133,14 @@ async function decideFromBrowser(
 	await captureDeviceApproval(page, testInfo, 'inbox');
 	await review.click();
 	const dialog = page.getByRole('dialog', { name: 'Approve Harness Hub' });
-	const code = await dialog.getByText(/^\d{6}$/).textContent();
-	await expect(target.getByText(code!, { exact: true })).toBeVisible();
 	await captureDeviceApproval(page, testInfo, 'compare');
+	const input = dialog.getByRole('textbox', { name: 'Six-digit code' });
+	await expect(input).toBeVisible({ timeout: 15_000 });
+	const code = (await target.getByText(/^\d{6}$/).textContent())!;
+	await expect(dialog.getByText(code, { exact: true })).toHaveCount(0);
 	const approve = dialog.getByRole('button', { name: 'Approve device' });
+	await expect(approve).toBeDisabled();
+	await input.fill(code);
 	await approve.dispatchEvent('click');
 	await expect(dialog.getByRole('alert')).toHaveText(
 		'Could not complete this decision. Try again.'
