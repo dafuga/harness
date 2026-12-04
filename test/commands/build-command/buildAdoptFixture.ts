@@ -1,0 +1,74 @@
+import { vi } from 'vitest';
+import { adoptKeptPart } from '../../../src/commands/development-tooling/build-command/buildAdopt';
+import type { AdoptEffects } from '../../../src/commands/development-tooling/build-command/buildAdopt.types';
+import type {
+	BuildJudge,
+	TaskBuildPorts
+} from '../../../src/commands/development-tooling/build-command/buildTask.types';
+import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
+import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
+
+export const kept = 'c'.repeat(40);
+export const judge: BuildJudge = { rows: 'output/rows.json', hash: 'h'.repeat(64), out: '/out' };
+export const row = { actor: 'worker', detail: 'tried', minutes: 1 };
+
+/** A coder that fails the test when anything reaches it: adoption pays for no turn. */
+const coder = () => vi.fn(() => Promise.reject(new Error('the coder was called')));
+
+function report(verdict: PartReport['verdict']): PartReport {
+	const strict = { row: 'picture', check: 'ink', expected: '15%', seen: '18%' };
+	const eye = { model: 'claude-sonnet-5-5', effort: 'high', costUsd: 0.01, key: 'k' };
+	return {
+		...{ part: 'Pill', kind: 'component', target: 'Pill.svelte', rows: 3 },
+		...(verdict === 'pass'
+			? { verdict, failures: [], tolerated: [strict] }
+			: { verdict, failures: [strict] }),
+		eyeReview: {
+			...eye,
+			verdict: verdict === 'pass' ? 'too-strict' : 'real',
+			reason: verdict === 'pass' ? 'The same to a person.' : 'The heading is heavier.'
+		}
+	} as unknown as PartReport;
+}
+
+/** A build whose Pill failed its tester with both coder turns spent, its last candidate kept. */
+function failedBuild() {
+	const receipt = receiptFixture();
+	receipt.status = 'build-blocked';
+	receipt.costUsd = 0.04;
+	const pill = receipt.taskBuild!.parts.find((part) => part.name === 'Pill')!;
+	pill.module = 'hub.component.pill';
+	pill.checkpoint = kept;
+	pill.stages = [
+		{ ...row, stage: 'contracts', result: 'pass', costUsd: 0 },
+		{ ...row, stage: 'code', result: 'fail', cause: 'code', turns: 2, costUsd: 0.04 },
+		{ ...row, stage: 'tester', result: 'fail', cause: 'contract', costUsd: 0 }
+	];
+	return { receipt, pill };
+}
+
+export function rig(verdict: PartReport['verdict'] = 'pass', over: Partial<AdoptEffects> = {}) {
+	const { receipt, pill } = failedBuild();
+	const calls: string[] = [];
+	const coders = { work: coder(), add: coder(), retry: coder(), feature: coder() };
+	const ports = {
+		...coders,
+		judge: vi.fn(async () => judge),
+		land: vi.fn(async () => 'landed1'),
+		now: () => 0
+	} as unknown as TaskBuildPorts;
+	const effects: AdoptEffects = {
+		has: async () => true,
+		changed: async () => [],
+		restore: async (source, files) => void calls.push(`restore ${source} ${files.join(' ')}`),
+		check: vi.fn(async () => verdict === 'pass'),
+		report: async () => report(verdict),
+		...over
+	};
+	const save = vi.fn(async () => undefined);
+	const run = { receipt, plan: buildPlanFixture(), ports, effects, save };
+	return { run, pill, calls, coders, ports, effects, save };
+}
+
+export const adopt = (made: ReturnType<typeof rig>, request = {}) =>
+	adoptKeptPart(made.run, { part: 'Pill', ...request });
