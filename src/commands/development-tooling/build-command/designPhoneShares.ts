@@ -58,11 +58,15 @@ export function phoneOwners(parts: PartRows[], sections: PlanPart[], rows: Contr
 		return { held: held.flatMap(said), loose: own.filter((r) => !held.includes(r)).flatMap(said) };
 	});
 	const control = controlIds(rows);
-	// Words the phone draws both loose and on a control: each showing goes to its own kind.
+	// Words the phone writes both loose and as the label in a control: a title goes to a section's
+	// loose text and the label to its control. A control is claimed by any of them, as before.
 	const both = (row: ContractRow) =>
+		row.kind === 'text' &&
 		rows.some(
 			(other) =>
-				fold(other.value) === fold(row.value) && control.has(other.id) !== control.has(row.id)
+				other.kind === 'text' &&
+				fold(other.value) === fold(row.value) &&
+				control.has(other.id) !== control.has(row.id)
 		);
 	return rows.map((row) => {
 		const kind = control.has(row.id) ? 'held' : 'loose';
