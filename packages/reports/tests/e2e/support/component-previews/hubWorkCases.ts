@@ -31,6 +31,11 @@ const blockersHeaderPreview = {
 	title: '8 blockers',
 	summary: '3 need you · 2 wait on another item · duplicates merged'
 };
+const taskDetailHeaderPreview = {
+	statusLine: 'Delta · started 14:05',
+	badge: 'Needs you',
+	title: 'Ship the Delta importer'
+};
 const rowListPreview = {
 	rows: [
 		{ title: 'Check the importer', meta: 'Asked 12 min ago', status: 'Needs you', tone: 'need' },
@@ -43,11 +48,7 @@ export function hubWorkCases(): PreviewCases {
 	return {
 		'hub.component.planning-collaboration-hub-blockers-blocker-type-filter': blockersFilterPreview,
 		'hub.component.planning-collaboration-hub-blockers-page-header': blockersHeaderPreview,
-		'hub.component.planning-collaboration-hub-task-detail-task-header': {
-			statusLine: 'Delta · started 14:05',
-			badge: 'Needs you',
-			title: 'Ship the Delta importer'
-		},
+		'hub.component.planning-collaboration-hub-task-detail-task-header': taskDetailHeaderPreview,
 		[newTaskButtonUnit]: { label: 'New task' },
 		'hub.component.shared-primitives-add-button': { label: 'New task' },
 		'hub.component.shared-primitives-close-icon-button': { label: 'Close' },
