@@ -9,30 +9,34 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-done-filter-toggle",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubWorkDialogShowDoneToggle.svelte"
 		],
-		"symbols": ["HubWorkDialogShowDoneToggle"]
+		"symbols": ["HubWorkDialogShowDoneToggle", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubWorkDialogShowDoneToggle.label",
+				"name": "HubWorkDialogShowDoneToggle.text",
 				"type": "string",
-				"required": false,
-				"default": "HubWorkDialogShowDoneToggle"
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubWorkDialogShowDoneToggle",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +46,17 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-done-filter-toggle",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		}
