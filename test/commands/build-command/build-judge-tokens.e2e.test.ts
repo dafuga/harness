@@ -1,8 +1,12 @@
-import { withColourTokens } from '../../../src/commands/development-tooling/build-command/buildColourTokens';
+import {
+	missingTokenBlock,
+	withColourTokens
+} from '../../../src/commands/development-tooling/build-command/buildColourTokens';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
+import type { BuildRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { planLookArtboard } from './partLookFixture';
 import { partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 import { chipSheet, themeWithTokens, themeWithout } from './partTokenFixture';
@@ -75,6 +79,73 @@ describe('the theme token of each colour a part draws', () => {
 		await expect(fix(themeWithout)).rejects.toThrow(refusal);
 		expect(existsSync(join(workspace.root, rows))).toBe(false);
 	}, 120_000);
+});
+
+describe('mapping nearby colours to shared roles', () => {
+	test('the reported board colours map to shared tokens of the same role', () => {
+		const theme = {
+			'--hx-color-info-ink': 'rgb(27,90,153)',
+			'--hx-color-badge-slate': 'rgb(93,111,140)',
+			'--hx-color-added': 'rgb(169,200,183)',
+			'--hx-color-border-strong': 'rgb(178,184,191)',
+			'--hx-color-text-muted': 'rgb(86,96,106)',
+			'--hx-color-info-soft': 'rgb(233,243,255)'
+		};
+		const box = { x: 0, y: 0, width: 20, height: 20 };
+		const edge = { width: 1, line: 'solid', colour: 'rgb(169,177,187)' };
+		const rows = [
+			{
+				id: 'e1',
+				kind: 'text' as const,
+				value: 'Scope',
+				box,
+				look: { style: { colour: 'rgb(72,117,164)' } }
+			},
+			{
+				id: 'e2',
+				kind: 'text' as const,
+				value: 'Detail',
+				box,
+				look: { style: { colour: 'rgb(90,102,116)' } }
+			}
+		];
+		const input = {
+			page: [],
+			parts: [
+				{
+					part: 'Example',
+					style: { id: 'e0', background: 'rgb(215,231,248)', border: edge },
+					rows: [
+						...rows,
+						{ ...rows[1], id: 'e3', look: { style: { background: 'rgb(158,194,181)' } } }
+					]
+				}
+			]
+		};
+		const fixed = withColourTokens<BuildRows>(input, theme);
+		expect(missingTokenBlock(fixed, 'Example')).toBeUndefined();
+		expect(fixed.parts[0].colours?.map(({ token }) => token)).toEqual([
+			'--hx-color-info-soft',
+			'--hx-color-border-strong',
+			'--hx-color-info-ink',
+			'--hx-color-text-muted',
+			'--hx-color-added'
+		]);
+		expect(fixed.parts[0].rows[0].look?.style?.colour).toBe('rgb(27,90,153)');
+		expect(input.parts[0].rows[0].look.style.colour).toBe('rgb(72,117,164)');
+	});
+
+	test('a nearby token of another role and a distant token of the same role are refused', () => {
+		const input = {
+			page: [],
+			parts: [{ part: 'Example', rows: [], style: { id: 'e1', colour: 'rgb(72,117,164)' } }]
+		};
+		const fixed = withColourTokens(input, {
+			'--hx-color-info-soft': 'rgb(73,117,164)',
+			'--hx-color-info-ink': 'rgb(255,0,0)'
+		});
+		expect(missingTokenBlock(fixed, 'Example')).toContain('text #4875a4');
+	});
 });
 
 describe('remapping split fill tokens in row paint', () => {
