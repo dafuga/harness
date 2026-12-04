@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /var/tmp/sbk6ze-build.nCerVv8C/tmp/harness-snapshot-lEMqoH/source
+
+stdout | test/commands/build-command/part-page-header.e2e.test.ts > 'HubInviteDialog' phone=false uses its approved PageHeader crop
+PART TESTER PASS: Page header (2 rows)
+
+ ✓ test/commands/build-command/part-page-header.e2e.test.ts (6 tests | 5 skipped) 9234ms
+   ✓ 'HubInviteDialog' phone=false uses its approved PageHeader crop  9222ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  11:42:06
+   Duration  29.53s (transform 1.69s, setup 837ms, collect 3.20s, tests 9.23s, environment 0ms, prepare 150ms)
+
