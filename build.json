@@ -3270,7 +3270,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "recording-inventory",
+  "status": "awaiting-design",
   "costUsd": 0,
   "inventoryMinutes": 0.0507472007,
   "taskBuild": {
