@@ -9,12 +9,7 @@ import { exactPlanId, verifiedExactReceipt } from './checkExactReceipt';
 import { checkGit, checkMain, combineCandidates } from './checkGit';
 import { checkPlan } from './checkPlanning';
 import type { CheckQueue } from './checkQueue';
-import type { CheckRequest } from './sharedCheck.types';
-
-interface PeerDispatch {
-	signal: AbortSignal;
-	onClaim: () => void;
-}
+import type { CheckRequest, PeerDispatch } from './sharedCheck.types';
 
 export async function dispatchExactCheck(
 	queue: CheckQueue,

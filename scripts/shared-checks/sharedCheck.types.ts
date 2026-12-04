@@ -4,6 +4,12 @@ import type { CheckQueue } from './checkQueue';
 
 export type CheckPriority = 'urgent' | 'normal' | 'low';
 export type CheckClientStop = () => void;
+export type ExactCheckClaim = () => void;
+
+export interface PeerDispatch {
+	signal: AbortSignal;
+	onClaim: ExactCheckClaim;
+}
 
 export interface CheckRequest {
 	id: string;

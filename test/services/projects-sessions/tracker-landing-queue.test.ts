@@ -1,4 +1,5 @@
 import type { LandingRequest } from '../../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
+import type * as ChildProcess from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test, vi, onTestFinished } from 'vitest';
@@ -13,7 +14,7 @@ import { trackerLandingGit } from '../../../src/commands/projects-sessions/track
 
 const landingExec = vi.hoisted(() => vi.fn());
 vi.mock('node:child_process', async (original) => {
-	const actual = await original<typeof import('node:child_process')>();
+	const actual = await original<typeof ChildProcess>();
 	const { promisify } = await import('node:util');
 	return {
 		...actual,

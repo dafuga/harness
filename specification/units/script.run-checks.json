@@ -130,6 +130,8 @@
 			"workCheckQueue",
 			"CheckPriority",
 			"CheckClientStop",
+			"ExactCheckClaim",
+			"PeerDispatch",
 			"CheckRequest",
 			"CandidateTree",
 			"SharedCheck",
@@ -289,8 +291,9 @@
 			},
 			{
 				"name": "dispatchExactCheck.onClaim",
-				"type": "unknown",
-				"required": true
+				"type": "ExactCheckClaim",
+				"required": true,
+				"description": "Reserves the assignment after the peer accepts it so the local worker leaves it queued for that peer."
 			},
 			{
 				"name": "exactOfferSocket.home",
@@ -1249,8 +1252,9 @@
 					},
 					{
 						"name": "dispatchExactCheck.onClaim",
-						"type": "unknown",
-						"required": true
+						"type": "ExactCheckClaim",
+						"required": true,
+						"description": "Reserves the assignment after the peer accepts it so the local worker leaves it queued for that peer."
 					}
 				],
 				"outputs": [
