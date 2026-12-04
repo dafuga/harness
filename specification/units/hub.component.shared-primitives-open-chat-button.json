@@ -24,6 +24,12 @@
 				"name": "OpenChatButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "OpenChatButton.onActivate",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

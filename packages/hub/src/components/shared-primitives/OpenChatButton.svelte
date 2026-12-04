@@ -5,11 +5,13 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let { label, onActivate }: { label: string; onActivate?: () => void } = $props();
 </script>
 
 <hx-div data-harness-component="open-chat-button">
-	<hx-button type="button" class="open-chat-button">{label}</hx-button>
+	<hx-button type="button" class="open-chat-button" onclick={() => onActivate?.()}
+		>{label}</hx-button
+	>
 </hx-div>
 
 <style>
