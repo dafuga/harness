@@ -1,0 +1,1 @@
+{"name":"takeover-summary-1","page":"PrivateTakeoverDialog","target":"packages/hub/src/components/accounts-access/PrivateTakeoverDialog.svelte","parts":["Request summary"],"budgetUsd":1.5,"concurrency":3,"goal":"Build the approved PrivateTakeoverDialog design with fixture data only","owner":"vsg883"}
