@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubAboutPage",
+  "decision": "approved",
+  "approvalItem": "861g6c3p19",
+  "revision": "22d3280a664900ee78d936529cc3b0df091925bd",
+  "artboards": [
+    {
+      "name": "Harness front page: desktop",
+      "path": "designs/hub-about-page/Desktop.html",
+      "blob": "d208393321f52ee9ffdc5529efa9539112971a35"
+    },
+    {
+      "name": "HubAboutPage: phone",
+      "path": "designs/hub-about-page/Phone.html",
+      "blob": "5e2cb102f4a613caa6882b791a1d254fe105400b"
+    }
+  ],
+  "library": []
+}
