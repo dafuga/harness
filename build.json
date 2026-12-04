@@ -3319,7 +3319,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "parts-built",
   "costUsd": 0.011214390000000001,
   "inventoryMinutes": 0.06368181635,
   "taskBuild": {
@@ -3872,6 +3872,9 @@
           "props": "{ label, onclick }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/tracker/managed/97ce284057f8f6dbe5b17038dd3fad24b2f3c22ae3c8841e4134a05e7b1d1fe4/batch1-r177-detail/.cache/harness/part-tester/HubTaskDetailPage/run-KobnzN/sheet.png"
     }
   }
 }
