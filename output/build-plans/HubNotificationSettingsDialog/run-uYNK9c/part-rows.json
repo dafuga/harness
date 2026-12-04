@@ -1,0 +1,5397 @@
+{
+	"parts": [
+		{
+			"part": "HubNotificationSettingsDialog",
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 949,
+						"y": 95,
+						"width": 463,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "One notification covers every open decision. It is sent when a new one appears, then every 15 minutes while any stays open.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 968,
+						"y": 170,
+						"width": 425,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Quiet hours (Lisbon time)",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 968,
+						"y": 204,
+						"width": 206,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "From",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 968,
+						"y": 228,
+						"width": 206,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "22:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 206,
+							"height": 38,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 1187,
+						"y": 204,
+						"width": 206,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Until",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e215",
+					"box": {
+						"x": 1187,
+						"y": 228,
+						"width": 206,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "07:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 206,
+							"height": 38,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e223",
+					"box": {
+						"x": 949,
+						"y": 301,
+						"width": 463,
+						"height": 62
+					},
+					"kind": "text",
+					"value": "Last delivery status line (wording comes from lastDelivery in hubHomeNotificationText; that file is not in the source)",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"width": 463,
+							"height": 62,
+							"background": "rgb(227,230,235)",
+							"radius": 8,
+							"padding": [
+								12,
+								14,
+								12,
+								14
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e225",
+					"box": {
+						"x": 1142,
+						"y": 904,
+						"width": 196,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Turn off on this device",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 195,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e232",
+					"box": {
+						"x": 1347,
+						"y": 904,
+						"width": 65,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Save",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 64,
+							"height": 36,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 991,
+						"y": 23,
+						"width": 118,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "Notifications",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 971,
+						"y": 174,
+						"width": 12,
+						"height": 13
+					},
+					"points": [
+						0,
+						51,
+						7,
+						58,
+						14,
+						65,
+						21,
+						73,
+						29,
+						80,
+						36,
+						82,
+						43,
+						75,
+						50,
+						68,
+						57,
+						61,
+						64,
+						54,
+						71,
+						46,
+						79,
+						39,
+						86,
+						32,
+						93,
+						25,
+						100,
+						18
+					],
+					"mark": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5L20 7\"/></svg>",
+					"by": "Quiet hours (Lisbon time) Quiet hours (Lisbon..."
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 1144,
+						"y": 239,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						67,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						69,
+						96,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						35,
+						98,
+						27,
+						95,
+						20,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						71,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						29,
+						8,
+						22,
+						14,
+						15,
+						20,
+						10,
+						27,
+						5,
+						35,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						69,
+						4,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						33,
+						99,
+						42,
+						100,
+						50,
+						50,
+						22,
+						50,
+						30,
+						50,
+						38,
+						50,
+						46,
+						53,
+						52,
+						60,
+						57,
+						67,
+						61
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+					"by": "22:00 22:00"
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 1364,
+						"y": 239,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						67,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						69,
+						96,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						35,
+						98,
+						27,
+						95,
+						20,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						71,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						29,
+						8,
+						22,
+						14,
+						15,
+						20,
+						10,
+						27,
+						5,
+						35,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						69,
+						4,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						33,
+						99,
+						42,
+						100,
+						50,
+						50,
+						22,
+						50,
+						30,
+						50,
+						38,
+						50,
+						46,
+						53,
+						52,
+						60,
+						57,
+						67,
+						61
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+					"by": "07:00 07:00"
+				},
+				{
+					"id": "e220",
+					"box": {
+						"x": 963,
+						"y": 315,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						100,
+						0,
+						94,
+						6,
+						89,
+						11,
+						83,
+						17,
+						78,
+						22,
+						72,
+						28,
+						67,
+						33,
+						61,
+						39,
+						56,
+						44,
+						50,
+						50,
+						45,
+						55,
+						100,
+						0,
+						97,
+						7,
+						95,
+						14,
+						92,
+						21,
+						90,
+						29,
+						87,
+						36,
+						85,
+						43,
+						82,
+						50,
+						80,
+						57,
+						77,
+						64,
+						75,
+						71,
+						72,
+						79,
+						70,
+						86,
+						67,
+						93,
+						65,
+						100,
+						62,
+						93,
+						59,
+						86,
+						56,
+						79,
+						53,
+						72,
+						50,
+						65,
+						47,
+						58,
+						42,
+						53,
+						35,
+						50,
+						28,
+						47,
+						21,
+						44,
+						14,
+						41,
+						7,
+						38,
+						0,
+						35,
+						7,
+						33,
+						14,
+						30,
+						21,
+						28,
+						29,
+						25,
+						36,
+						23,
+						43,
+						20,
+						50,
+						18,
+						57,
+						15,
+						64,
+						13,
+						71,
+						10,
+						79,
+						8,
+						86,
+						5,
+						93,
+						3,
+						100,
+						0
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 2L11 13\"/><path d=\"M22 2l-7 20-4-9-9-4z\"/></svg>",
+					"by": "Last delivery status line (wording comes from..."
+				},
+				{
+					"id": "e226",
+					"box": {
+						"x": 1159,
+						"y": 915,
+						"width": 15,
+						"height": 14
+					},
+					"points": [
+						59,
+						95,
+						53,
+						99,
+						47,
+						99,
+						41,
+						95,
+						83,
+						55,
+						81,
+						47,
+						80,
+						38,
+						80,
+						30,
+						22,
+						22,
+						20,
+						29,
+						20,
+						36,
+						19,
+						44,
+						18,
+						51,
+						16,
+						58,
+						13,
+						65,
+						9,
+						71,
+						7,
+						75,
+						15,
+						75,
+						22,
+						75,
+						30,
+						75,
+						37,
+						75,
+						45,
+						75,
+						52,
+						75,
+						60,
+						75,
+						67,
+						75,
+						75,
+						75,
+						80,
+						30,
+						79,
+						23,
+						77,
+						16,
+						73,
+						10,
+						67,
+						6,
+						61,
+						2,
+						54,
+						0,
+						47,
+						0,
+						40,
+						2,
+						33,
+						5,
+						0,
+						0,
+						5,
+						5,
+						11,
+						11,
+						16,
+						16,
+						21,
+						21,
+						26,
+						26,
+						32,
+						32,
+						37,
+						37,
+						42,
+						42,
+						47,
+						47,
+						53,
+						53,
+						58,
+						58,
+						63,
+						63,
+						68,
+						68,
+						74,
+						74,
+						79,
+						79,
+						84,
+						84,
+						89,
+						89,
+						95,
+						95,
+						100,
+						100
+					],
+					"by": "Turn off on this device Turn off on this device"
+				},
+				{
+					"id": "e193",
+					"box": {
+						"x": 957,
+						"y": 30,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						19,
+						30,
+						20,
+						23,
+						23,
+						16,
+						27,
+						10,
+						33,
+						5,
+						39,
+						2,
+						47,
+						0,
+						54,
+						0,
+						61,
+						2,
+						68,
+						6,
+						73,
+						11,
+						77,
+						18,
+						79,
+						25,
+						79,
+						32,
+						80,
+						40,
+						81,
+						47,
+						82,
+						54,
+						85,
+						62,
+						88,
+						68,
+						93,
+						74,
+						89,
+						75,
+						82,
+						75,
+						74,
+						75,
+						67,
+						75,
+						59,
+						75,
+						52,
+						75,
+						44,
+						75,
+						37,
+						75,
+						29,
+						75,
+						22,
+						75,
+						15,
+						75,
+						7,
+						75,
+						7,
+						72,
+						11,
+						66,
+						14,
+						59,
+						17,
+						52,
+						18,
+						45,
+						19,
+						38,
+						19,
+						30,
+						41,
+						96,
+						46,
+						100,
+						53,
+						100,
+						58,
+						96
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>",
+					"by": "Notifications"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 920,
+						"y": 0,
+						"width": 520,
+						"height": 960
+					},
+					"rows": [
+						"e198",
+						"e200",
+						"e206",
+						"e208",
+						"e213",
+						"e215",
+						"e223",
+						"e225",
+						"e232",
+						"e196"
+					]
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 949,
+						"y": 153,
+						"width": 463,
+						"height": 131
+					},
+					"rows": [
+						"e200",
+						"e206",
+						"e208",
+						"e213",
+						"e215"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"region": {
+				"x": 920,
+				"y": 0,
+				"width": 520,
+				"height": 960
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Notifications",
+						"box": {
+							"x": 52,
+							"y": 31,
+							"width": 129,
+							"height": 26
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "One notification covers every open decision. It is sent when a new one appears, then every 15 minutes while any stays open.",
+						"box": {
+							"x": 20,
+							"y": 95,
+							"width": 331,
+							"height": 61
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Quiet hours (Lisbon time)",
+						"box": {
+							"x": 73,
+							"y": 197,
+							"width": 193,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "From",
+						"box": {
+							"x": 37,
+							"y": 237,
+							"width": 35,
+							"height": 17
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "22:00",
+						"box": {
+							"x": 52,
+							"y": 277,
+							"width": 44,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Until",
+						"box": {
+							"x": 37,
+							"y": 323,
+							"width": 32,
+							"height": 17
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "07:00",
+						"box": {
+							"x": 52,
+							"y": 363,
+							"width": 44,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Last delivery status line (wording comes from lastDelivery in hubHomeNotificationText; that file is not in the source)",
+						"box": {
+							"x": 63,
+							"y": 444,
+							"width": 274,
+							"height": 78
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Save",
+						"box": {
+							"x": 177,
+							"y": 604,
+							"width": 36,
+							"height": 18
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Turn off on this device",
+						"box": {
+							"x": 124,
+							"y": 662,
+							"width": 168,
+							"height": 18
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "dialog",
+						"value": "Notifications",
+						"box": {
+							"x": 0,
+							"y": 0,
+							"width": 390,
+							"height": 720
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "textbox",
+						"value": "22:00",
+						"box": {
+							"x": 37,
+							"y": 262,
+							"width": 316,
+							"height": 48
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "control",
+						"role": "textbox",
+						"value": "07:00",
+						"box": {
+							"x": 37,
+							"y": 349,
+							"width": 316,
+							"height": 48
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "control",
+						"role": "button",
+						"value": "Save",
+						"box": {
+							"x": 20,
+							"y": 590,
+							"width": 350,
+							"height": 48
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "control",
+						"role": "button",
+						"value": "Turn off on this device",
+						"box": {
+							"x": 20,
+							"y": 648,
+							"width": 350,
+							"height": 48
+						}
+					}
+				],
+				"absent": [],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 20,
+							"y": 34,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							19,
+							30,
+							20,
+							23,
+							23,
+							16,
+							27,
+							10,
+							33,
+							5,
+							39,
+							2,
+							47,
+							0,
+							54,
+							0,
+							61,
+							2,
+							68,
+							6,
+							73,
+							11,
+							77,
+							18,
+							79,
+							25,
+							79,
+							32,
+							80,
+							40,
+							81,
+							47,
+							82,
+							54,
+							85,
+							62,
+							88,
+							68,
+							93,
+							74,
+							89,
+							75,
+							82,
+							75,
+							74,
+							75,
+							67,
+							75,
+							59,
+							75,
+							52,
+							75,
+							44,
+							75,
+							37,
+							75,
+							29,
+							75,
+							22,
+							75,
+							15,
+							75,
+							7,
+							75,
+							7,
+							72,
+							11,
+							66,
+							14,
+							59,
+							17,
+							52,
+							18,
+							45,
+							19,
+							38,
+							19,
+							30,
+							41,
+							96,
+							46,
+							100,
+							53,
+							100,
+							58,
+							96
+						],
+						"mark": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>",
+						"by": "Notifications"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 41,
+							"y": 198,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							0,
+							52,
+							8,
+							60,
+							15,
+							68,
+							23,
+							76,
+							31,
+							83,
+							38,
+							78,
+							46,
+							71,
+							54,
+							63,
+							62,
+							55,
+							69,
+							48,
+							77,
+							40,
+							85,
+							32,
+							92,
+							24,
+							100,
+							17
+						],
+						"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>",
+						"by": "Quiet hours (Lisbon time)"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 320,
+							"y": 277,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							100,
+							50,
+							99,
+							58,
+							97,
+							67,
+							94,
+							74,
+							89,
+							81,
+							83,
+							88,
+							76,
+							93,
+							69,
+							96,
+							60,
+							99,
+							52,
+							100,
+							44,
+							100,
+							35,
+							98,
+							27,
+							95,
+							20,
+							90,
+							14,
+							85,
+							8,
+							78,
+							4,
+							71,
+							1,
+							62,
+							0,
+							54,
+							0,
+							46,
+							1,
+							38,
+							4,
+							29,
+							8,
+							22,
+							14,
+							15,
+							20,
+							10,
+							27,
+							5,
+							35,
+							2,
+							44,
+							0,
+							52,
+							0,
+							60,
+							1,
+							69,
+							4,
+							76,
+							7,
+							83,
+							12,
+							89,
+							19,
+							94,
+							26,
+							97,
+							33,
+							99,
+							42,
+							100,
+							50,
+							50,
+							22,
+							50,
+							30,
+							50,
+							38,
+							50,
+							46,
+							53,
+							52,
+							60,
+							57,
+							67,
+							61
+						],
+						"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+						"by": "22:00"
+					},
+					{
+						"id": "pi4",
+						"box": {
+							"x": 320,
+							"y": 364,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							100,
+							50,
+							99,
+							58,
+							97,
+							67,
+							94,
+							74,
+							89,
+							81,
+							83,
+							88,
+							76,
+							93,
+							69,
+							96,
+							60,
+							99,
+							52,
+							100,
+							44,
+							100,
+							35,
+							98,
+							27,
+							95,
+							20,
+							90,
+							14,
+							85,
+							8,
+							78,
+							4,
+							71,
+							1,
+							62,
+							0,
+							54,
+							0,
+							46,
+							1,
+							38,
+							4,
+							29,
+							8,
+							22,
+							14,
+							15,
+							20,
+							10,
+							27,
+							5,
+							35,
+							2,
+							44,
+							0,
+							52,
+							0,
+							60,
+							1,
+							69,
+							4,
+							76,
+							7,
+							83,
+							12,
+							89,
+							19,
+							94,
+							26,
+							97,
+							33,
+							99,
+							42,
+							100,
+							50,
+							50,
+							22,
+							50,
+							30,
+							50,
+							38,
+							50,
+							46,
+							53,
+							52,
+							60,
+							57,
+							67,
+							61
+						],
+						"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+						"by": "07:00"
+					},
+					{
+						"id": "pi5",
+						"box": {
+							"x": 35,
+							"y": 445,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							100,
+							0,
+							94,
+							6,
+							89,
+							11,
+							83,
+							17,
+							78,
+							22,
+							72,
+							28,
+							67,
+							33,
+							61,
+							39,
+							56,
+							44,
+							50,
+							50,
+							45,
+							55,
+							100,
+							0,
+							97,
+							7,
+							95,
+							14,
+							92,
+							21,
+							90,
+							29,
+							87,
+							36,
+							85,
+							43,
+							82,
+							50,
+							80,
+							57,
+							77,
+							64,
+							75,
+							71,
+							72,
+							79,
+							70,
+							86,
+							67,
+							93,
+							65,
+							100,
+							62,
+							93,
+							59,
+							86,
+							56,
+							79,
+							53,
+							72,
+							50,
+							65,
+							47,
+							58,
+							42,
+							53,
+							35,
+							50,
+							28,
+							47,
+							21,
+							44,
+							14,
+							41,
+							7,
+							38,
+							0,
+							35,
+							7,
+							33,
+							14,
+							30,
+							21,
+							28,
+							29,
+							25,
+							36,
+							23,
+							43,
+							20,
+							50,
+							18,
+							57,
+							15,
+							64,
+							13,
+							71,
+							10,
+							79,
+							8,
+							86,
+							5,
+							93,
+							3,
+							100,
+							0
+						],
+						"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 2L11 13\"/><path d=\"M22 2l-7 20-4-9-9-4 20-7z\"/></svg>",
+						"by": "Last delivery status line (wording comes from..."
+					},
+					{
+						"id": "pi6",
+						"box": {
+							"x": 98,
+							"y": 663,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							34,
+							5,
+							40,
+							2,
+							48,
+							0,
+							55,
+							0,
+							62,
+							3,
+							69,
+							7,
+							74,
+							12,
+							78,
+							19,
+							80,
+							26,
+							80,
+							33,
+							81,
+							41,
+							82,
+							48,
+							84,
+							55,
+							86,
+							63,
+							75,
+							75,
+							67,
+							75,
+							60,
+							75,
+							52,
+							75,
+							45,
+							75,
+							37,
+							75,
+							30,
+							75,
+							22,
+							75,
+							15,
+							75,
+							7,
+							75,
+							9,
+							71,
+							13,
+							65,
+							16,
+							58,
+							18,
+							50,
+							19,
+							43,
+							20,
+							35,
+							20,
+							28,
+							21,
+							21,
+							41,
+							95,
+							47,
+							99,
+							53,
+							99,
+							59,
+							95,
+							0,
+							0,
+							5,
+							5,
+							11,
+							11,
+							16,
+							16,
+							21,
+							21,
+							26,
+							26,
+							32,
+							32,
+							37,
+							37,
+							42,
+							42,
+							47,
+							47,
+							53,
+							53,
+							58,
+							58,
+							63,
+							63,
+							68,
+							68,
+							74,
+							74,
+							79,
+							79,
+							84,
+							84,
+							89,
+							89,
+							95,
+							95,
+							100,
+							100
+						],
+						"by": "Turn off on this device"
+					}
+				],
+				"shares": [
+					{
+						"part": "Intro description",
+						"rows": [
+							"p2"
+						]
+					},
+					{
+						"part": "Quiet hours",
+						"rows": [
+							"p3",
+							"p6",
+							"p7"
+						]
+					},
+					{
+						"part": "Last delivery status",
+						"rows": [
+							"p8"
+						]
+					},
+					{
+						"part": "Turn off on this device action",
+						"rows": [
+							"p10"
+						]
+					},
+					{
+						"part": "Save action",
+						"rows": [
+							"p9"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Intro description",
+			"box": {
+				"x": 949,
+				"y": 95,
+				"width": 463,
+				"height": 41
+			},
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 949,
+						"y": 95,
+						"width": 463,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "One notification covers every open decision. It is sent when a new one appears, then every 15 minutes while any stays open.",
+					"look": {
+						"struck": false,
+						"size": 14
+					}
+				}
+			],
+			"style": {
+				"id": "e198",
+				"colour": "rgb(51,65,79)",
+				"fontSize": 14,
+				"fontWeight": 400
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "One notification covers every open decision. It is sent when a new one appears, then every 15 minutes while any stays open.",
+						"box": {
+							"x": 20,
+							"y": 95,
+							"width": 331,
+							"height": 61
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Quiet hours",
+			"box": {
+				"x": 949,
+				"y": 153,
+				"width": 463,
+				"height": 131
+			},
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 968,
+						"y": 170,
+						"width": 425,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Quiet hours (Lisbon time)",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 968,
+						"y": 204,
+						"width": 206,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "From",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 968,
+						"y": 228,
+						"width": 206,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "22:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 206,
+							"height": 38,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 1187,
+						"y": 204,
+						"width": 206,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Until",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e215",
+					"box": {
+						"x": 1187,
+						"y": 228,
+						"width": 206,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "07:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 206,
+							"height": 38,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Label value pair",
+					"part": "Quiet hours",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"icons": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 971,
+						"y": 174,
+						"width": 12,
+						"height": 13
+					},
+					"points": [
+						0,
+						51,
+						7,
+						58,
+						14,
+						65,
+						21,
+						73,
+						29,
+						80,
+						36,
+						82,
+						43,
+						75,
+						50,
+						68,
+						57,
+						61,
+						64,
+						54,
+						71,
+						46,
+						79,
+						39,
+						86,
+						32,
+						93,
+						25,
+						100,
+						18
+					],
+					"mark": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5L20 7\"/></svg>",
+					"by": "Quiet hours (Lisbon time) Quiet hours (Lisbon..."
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 1144,
+						"y": 239,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						67,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						69,
+						96,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						35,
+						98,
+						27,
+						95,
+						20,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						71,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						29,
+						8,
+						22,
+						14,
+						15,
+						20,
+						10,
+						27,
+						5,
+						35,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						69,
+						4,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						33,
+						99,
+						42,
+						100,
+						50,
+						50,
+						22,
+						50,
+						30,
+						50,
+						38,
+						50,
+						46,
+						53,
+						52,
+						60,
+						57,
+						67,
+						61
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+					"by": "22:00 22:00"
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 1364,
+						"y": 239,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						67,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						69,
+						96,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						35,
+						98,
+						27,
+						95,
+						20,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						71,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						29,
+						8,
+						22,
+						14,
+						15,
+						20,
+						10,
+						27,
+						5,
+						35,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						69,
+						4,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						33,
+						99,
+						42,
+						100,
+						50,
+						50,
+						22,
+						50,
+						30,
+						50,
+						38,
+						50,
+						46,
+						53,
+						52,
+						60,
+						57,
+						67,
+						61
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+					"by": "07:00 07:00"
+				}
+			],
+			"paints": [
+				{
+					"id": "e201",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 968,
+						"y": 171,
+						"width": 18,
+						"height": 19
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e199",
+					"box": {
+						"x": 949,
+						"y": 153,
+						"width": 463,
+						"height": 131
+					},
+					"rows": [
+						"e200",
+						"e206",
+						"e208",
+						"e213",
+						"e215"
+					]
+				}
+			],
+			"style": {
+				"id": "e199",
+				"width": 463,
+				"height": 130,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10,
+				"padding": [
+					16,
+					18,
+					16,
+					18
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Quiet hours (Lisbon time)",
+						"box": {
+							"x": 73,
+							"y": 197,
+							"width": 193,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Until",
+						"box": {
+							"x": 37,
+							"y": 323,
+							"width": 32,
+							"height": 17
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "07:00",
+						"box": {
+							"x": 52,
+							"y": 363,
+							"width": 44,
+							"height": 18
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "control",
+						"role": "textbox",
+						"value": "07:00",
+						"box": {
+							"x": 37,
+							"y": 349,
+							"width": 316,
+							"height": 48
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Quiet hours time field",
+			"box": {
+				"x": 968,
+				"y": 204,
+				"width": 206,
+				"height": 63
+			},
+			"rows": [
+				{
+					"id": "e206",
+					"box": {
+						"x": 968,
+						"y": 204,
+						"width": 206,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "From",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 968,
+						"y": 228,
+						"width": 206,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "22:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 206,
+							"height": 38,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Label value pair",
+					"part": "Quiet hours time field",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"icons": [
+				{
+					"id": "e209",
+					"box": {
+						"x": 1144,
+						"y": 239,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						67,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						69,
+						96,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						35,
+						98,
+						27,
+						95,
+						20,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						71,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						29,
+						8,
+						22,
+						14,
+						15,
+						20,
+						10,
+						27,
+						5,
+						35,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						69,
+						4,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						33,
+						99,
+						42,
+						100,
+						50,
+						50,
+						22,
+						50,
+						30,
+						50,
+						38,
+						50,
+						46,
+						53,
+						52,
+						60,
+						57,
+						67,
+						61
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+					"by": "22:00 22:00"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Last delivery status",
+			"box": {
+				"x": 949,
+				"y": 301,
+				"width": 463,
+				"height": 62
+			},
+			"rows": [
+				{
+					"id": "e223",
+					"box": {
+						"x": 949,
+						"y": 301,
+						"width": 463,
+						"height": 62
+					},
+					"kind": "text",
+					"value": "Last delivery status line (wording comes from lastDelivery in hubHomeNotificationText; that file is not in the source)",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"width": 463,
+							"height": 62,
+							"background": "rgb(227,230,235)",
+							"radius": 8,
+							"padding": [
+								12,
+								14,
+								12,
+								14
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e220",
+					"box": {
+						"x": 963,
+						"y": 315,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						100,
+						0,
+						94,
+						6,
+						89,
+						11,
+						83,
+						17,
+						78,
+						22,
+						72,
+						28,
+						67,
+						33,
+						61,
+						39,
+						56,
+						44,
+						50,
+						50,
+						45,
+						55,
+						100,
+						0,
+						97,
+						7,
+						95,
+						14,
+						92,
+						21,
+						90,
+						29,
+						87,
+						36,
+						85,
+						43,
+						82,
+						50,
+						80,
+						57,
+						77,
+						64,
+						75,
+						71,
+						72,
+						79,
+						70,
+						86,
+						67,
+						93,
+						65,
+						100,
+						62,
+						93,
+						59,
+						86,
+						56,
+						79,
+						53,
+						72,
+						50,
+						65,
+						47,
+						58,
+						42,
+						53,
+						35,
+						50,
+						28,
+						47,
+						21,
+						44,
+						14,
+						41,
+						7,
+						38,
+						0,
+						35,
+						7,
+						33,
+						14,
+						30,
+						21,
+						28,
+						29,
+						25,
+						36,
+						23,
+						43,
+						20,
+						50,
+						18,
+						57,
+						15,
+						64,
+						13,
+						71,
+						10,
+						79,
+						8,
+						86,
+						5,
+						93,
+						3,
+						100,
+						0
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 2L11 13\"/><path d=\"M22 2l-7 20-4-9-9-4z\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e219",
+				"width": 463,
+				"height": 62,
+				"background": "rgb(227,230,235)",
+				"radius": 8,
+				"padding": [
+					12,
+					14,
+					12,
+					14
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Last delivery status line (wording comes from lastDelivery in hubHomeNotificationText; that file is not in the source)",
+						"box": {
+							"x": 63,
+							"y": 444,
+							"width": 274,
+							"height": 78
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Turn off on this device action",
+			"box": {
+				"x": 1142,
+				"y": 904,
+				"width": 196,
+				"height": 36
+			},
+			"rows": [
+				{
+					"id": "e225",
+					"box": {
+						"x": 1142,
+						"y": 904,
+						"width": 196,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Turn off on this device",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e226",
+					"box": {
+						"x": 1159,
+						"y": 915,
+						"width": 15,
+						"height": 14
+					},
+					"points": [
+						59,
+						95,
+						53,
+						99,
+						47,
+						99,
+						41,
+						95,
+						83,
+						55,
+						81,
+						47,
+						80,
+						38,
+						80,
+						30,
+						22,
+						22,
+						20,
+						29,
+						20,
+						36,
+						19,
+						44,
+						18,
+						51,
+						16,
+						58,
+						13,
+						65,
+						9,
+						71,
+						7,
+						75,
+						15,
+						75,
+						22,
+						75,
+						30,
+						75,
+						37,
+						75,
+						45,
+						75,
+						52,
+						75,
+						60,
+						75,
+						67,
+						75,
+						75,
+						75,
+						80,
+						30,
+						79,
+						23,
+						77,
+						16,
+						73,
+						10,
+						67,
+						6,
+						61,
+						2,
+						54,
+						0,
+						47,
+						0,
+						40,
+						2,
+						33,
+						5,
+						0,
+						0,
+						5,
+						5,
+						11,
+						11,
+						16,
+						16,
+						21,
+						21,
+						26,
+						26,
+						32,
+						32,
+						37,
+						37,
+						42,
+						42,
+						47,
+						47,
+						53,
+						53,
+						58,
+						58,
+						63,
+						63,
+						68,
+						68,
+						74,
+						74,
+						79,
+						79,
+						84,
+						84,
+						89,
+						89,
+						95,
+						95,
+						100,
+						100
+					]
+				}
+			],
+			"style": {
+				"id": "e225",
+				"width": 195,
+				"height": 36,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(178,184,191)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-4.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Turn off on this device",
+						"box": {
+							"x": 124,
+							"y": 662,
+							"width": 168,
+							"height": 18
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "control",
+						"role": "button",
+						"value": "Turn off on this device",
+						"box": {
+							"x": 20,
+							"y": 648,
+							"width": 350,
+							"height": 48
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Save action",
+			"box": {
+				"x": 1347,
+				"y": 904,
+				"width": 65,
+				"height": 36
+			},
+			"rows": [
+				{
+					"id": "e232",
+					"box": {
+						"x": 1347,
+						"y": 904,
+						"width": 65,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Save",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e232",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 1347,
+						"y": 904,
+						"width": 65,
+						"height": 36
+					}
+				}
+			],
+			"style": {
+				"id": "e232",
+				"width": 64,
+				"height": 36,
+				"background": "rgb(117,82,0)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(117,82,0)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				],
+				"colour": "rgb(255,255,255)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"picture": "main-5.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Save",
+						"box": {
+							"x": 177,
+							"y": 604,
+							"width": 36,
+							"height": 18
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "control",
+						"role": "button",
+						"value": "Save",
+						"box": {
+							"x": 20,
+							"y": 590,
+							"width": 350,
+							"height": 48
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 920,
+				"y": 0,
+				"width": 520,
+				"height": 960
+			},
+			"rows": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 991,
+						"y": 23,
+						"width": 118,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "Notifications",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 920,
+					"y": 73,
+					"width": 520,
+					"height": 887
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 957,
+						"y": 30,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						19,
+						30,
+						20,
+						23,
+						23,
+						16,
+						27,
+						10,
+						33,
+						5,
+						39,
+						2,
+						47,
+						0,
+						54,
+						0,
+						61,
+						2,
+						68,
+						6,
+						73,
+						11,
+						77,
+						18,
+						79,
+						25,
+						79,
+						32,
+						80,
+						40,
+						81,
+						47,
+						82,
+						54,
+						85,
+						62,
+						88,
+						68,
+						93,
+						74,
+						89,
+						75,
+						82,
+						75,
+						74,
+						75,
+						67,
+						75,
+						59,
+						75,
+						52,
+						75,
+						44,
+						75,
+						37,
+						75,
+						29,
+						75,
+						22,
+						75,
+						15,
+						75,
+						7,
+						75,
+						7,
+						72,
+						11,
+						66,
+						14,
+						59,
+						17,
+						52,
+						18,
+						45,
+						19,
+						38,
+						19,
+						30,
+						41,
+						96,
+						46,
+						100,
+						53,
+						100,
+						58,
+						96
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>",
+					"by": "Notifications"
+				}
+			],
+			"style": {
+				"id": "e190",
+				"width": 520,
+				"height": 960,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"left": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				}
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 921,
+				"y": 0,
+				"width": 519,
+				"height": 73
+			},
+			"rows": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 991,
+						"y": 23,
+						"width": 118,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "Notifications",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"icons": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 957,
+						"y": 30,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						19,
+						30,
+						20,
+						23,
+						23,
+						16,
+						27,
+						10,
+						33,
+						5,
+						39,
+						2,
+						47,
+						0,
+						54,
+						0,
+						61,
+						2,
+						68,
+						6,
+						73,
+						11,
+						77,
+						18,
+						79,
+						25,
+						79,
+						32,
+						80,
+						40,
+						81,
+						47,
+						82,
+						54,
+						85,
+						62,
+						88,
+						68,
+						93,
+						74,
+						89,
+						75,
+						82,
+						75,
+						74,
+						75,
+						67,
+						75,
+						59,
+						75,
+						52,
+						75,
+						44,
+						75,
+						37,
+						75,
+						29,
+						75,
+						22,
+						75,
+						15,
+						75,
+						7,
+						75,
+						7,
+						72,
+						11,
+						66,
+						14,
+						59,
+						17,
+						52,
+						18,
+						45,
+						19,
+						38,
+						19,
+						30,
+						41,
+						96,
+						46,
+						100,
+						53,
+						100,
+						58,
+						96
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e191",
+				"width": 519,
+				"height": 73,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					22,
+					28,
+					18,
+					28
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 949,
+				"y": 153,
+				"width": 463,
+				"height": 131
+			},
+			"rows": [],
+			"slots": [
+				{
+					"part": "Quiet hours card, Delivery status card",
+					"prop": "children",
+					"frame": true,
+					"box": {
+						"x": 949,
+						"y": 153,
+						"width": 463,
+						"height": 131
+					}
+				}
+			],
+			"style": {
+				"id": "e199",
+				"width": 463,
+				"height": 130,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10,
+				"padding": [
+					16,
+					18,
+					16,
+					18
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Quiet hours card",
+			"box": {
+				"x": 949,
+				"y": 153,
+				"width": 463,
+				"height": 131
+			},
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 968,
+						"y": 170,
+						"width": 425,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Quiet hours (Lisbon time)",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 968,
+						"y": 204,
+						"width": 206,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "From",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 968,
+						"y": 228,
+						"width": 206,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "22:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 206,
+							"height": 38,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 1187,
+						"y": 204,
+						"width": 206,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Until",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e215",
+					"box": {
+						"x": 1187,
+						"y": 228,
+						"width": 206,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "07:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 206,
+							"height": 38,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Quiet hours card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"icons": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 971,
+						"y": 174,
+						"width": 12,
+						"height": 13
+					},
+					"points": [
+						0,
+						51,
+						7,
+						58,
+						14,
+						65,
+						21,
+						73,
+						29,
+						80,
+						36,
+						82,
+						43,
+						75,
+						50,
+						68,
+						57,
+						61,
+						64,
+						54,
+						71,
+						46,
+						79,
+						39,
+						86,
+						32,
+						93,
+						25,
+						100,
+						18
+					],
+					"mark": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5L20 7\"/></svg>",
+					"by": "Quiet hours (Lisbon time) Quiet hours (Lisbon..."
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 1144,
+						"y": 239,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						67,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						69,
+						96,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						35,
+						98,
+						27,
+						95,
+						20,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						71,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						29,
+						8,
+						22,
+						14,
+						15,
+						20,
+						10,
+						27,
+						5,
+						35,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						69,
+						4,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						33,
+						99,
+						42,
+						100,
+						50,
+						50,
+						22,
+						50,
+						30,
+						50,
+						38,
+						50,
+						46,
+						53,
+						52,
+						60,
+						57,
+						67,
+						61
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+					"by": "22:00 22:00"
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 1364,
+						"y": 239,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						67,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						69,
+						96,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						35,
+						98,
+						27,
+						95,
+						20,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						71,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						29,
+						8,
+						22,
+						14,
+						15,
+						20,
+						10,
+						27,
+						5,
+						35,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						69,
+						4,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						33,
+						99,
+						42,
+						100,
+						50,
+						50,
+						22,
+						50,
+						30,
+						50,
+						38,
+						50,
+						46,
+						53,
+						52,
+						60,
+						57,
+						67,
+						61
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+					"by": "07:00 07:00"
+				}
+			],
+			"paints": [
+				{
+					"id": "e201",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 968,
+						"y": 171,
+						"width": 18,
+						"height": 19
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e199",
+					"box": {
+						"x": 949,
+						"y": 153,
+						"width": 463,
+						"height": 131
+					},
+					"rows": [
+						"e200",
+						"e206",
+						"e208",
+						"e213",
+						"e215"
+					]
+				}
+			],
+			"style": {
+				"id": "e199",
+				"width": 463,
+				"height": 130,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10,
+				"padding": [
+					16,
+					18,
+					16,
+					18
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Delivery status card",
+			"box": {
+				"x": 949,
+				"y": 301,
+				"width": 463,
+				"height": 62
+			},
+			"rows": [
+				{
+					"id": "e223",
+					"box": {
+						"x": 949,
+						"y": 301,
+						"width": 463,
+						"height": 62
+					},
+					"kind": "text",
+					"value": "Last delivery status line (wording comes from lastDelivery in hubHomeNotificationText; that file is not in the source)",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"width": 463,
+							"height": 62,
+							"background": "rgb(227,230,235)",
+							"radius": 8,
+							"padding": [
+								12,
+								14,
+								12,
+								14
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Delivery status card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"icons": [
+				{
+					"id": "e220",
+					"box": {
+						"x": 963,
+						"y": 315,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						100,
+						0,
+						94,
+						6,
+						89,
+						11,
+						83,
+						17,
+						78,
+						22,
+						72,
+						28,
+						67,
+						33,
+						61,
+						39,
+						56,
+						44,
+						50,
+						50,
+						45,
+						55,
+						100,
+						0,
+						97,
+						7,
+						95,
+						14,
+						92,
+						21,
+						90,
+						29,
+						87,
+						36,
+						85,
+						43,
+						82,
+						50,
+						80,
+						57,
+						77,
+						64,
+						75,
+						71,
+						72,
+						79,
+						70,
+						86,
+						67,
+						93,
+						65,
+						100,
+						62,
+						93,
+						59,
+						86,
+						56,
+						79,
+						53,
+						72,
+						50,
+						65,
+						47,
+						58,
+						42,
+						53,
+						35,
+						50,
+						28,
+						47,
+						21,
+						44,
+						14,
+						41,
+						7,
+						38,
+						0,
+						35,
+						7,
+						33,
+						14,
+						30,
+						21,
+						28,
+						29,
+						25,
+						36,
+						23,
+						43,
+						20,
+						50,
+						18,
+						57,
+						15,
+						64,
+						13,
+						71,
+						10,
+						79,
+						8,
+						86,
+						5,
+						93,
+						3,
+						100,
+						0
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 2L11 13\"/><path d=\"M22 2l-7 20-4-9-9-4z\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e219",
+				"width": 463,
+				"height": 62,
+				"background": "rgb(227,230,235)",
+				"radius": 8,
+				"padding": [
+					12,
+					14,
+					12,
+					14
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Quiet hours settings list",
+			"box": {
+				"x": 968,
+				"y": 170,
+				"width": 425,
+				"height": 97
+			},
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 968,
+						"y": 170,
+						"width": 425,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Quiet hours (Lisbon time)",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 968,
+						"y": 204,
+						"width": 206,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "From",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 968,
+						"y": 228,
+						"width": 206,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "22:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 206,
+							"height": 38,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 1187,
+						"y": 204,
+						"width": 206,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Until",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e215",
+					"box": {
+						"x": 1187,
+						"y": 228,
+						"width": 206,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "07:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 206,
+							"height": 38,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 971,
+						"y": 174,
+						"width": 12,
+						"height": 13
+					},
+					"points": [
+						0,
+						51,
+						7,
+						58,
+						14,
+						65,
+						21,
+						73,
+						29,
+						80,
+						36,
+						82,
+						43,
+						75,
+						50,
+						68,
+						57,
+						61,
+						64,
+						54,
+						71,
+						46,
+						79,
+						39,
+						86,
+						32,
+						93,
+						25,
+						100,
+						18
+					],
+					"mark": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5L20 7\"/></svg>"
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 1144,
+						"y": 239,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						67,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						69,
+						96,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						35,
+						98,
+						27,
+						95,
+						20,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						71,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						29,
+						8,
+						22,
+						14,
+						15,
+						20,
+						10,
+						27,
+						5,
+						35,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						69,
+						4,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						33,
+						99,
+						42,
+						100,
+						50,
+						50,
+						22,
+						50,
+						30,
+						50,
+						38,
+						50,
+						46,
+						53,
+						52,
+						60,
+						57,
+						67,
+						61
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+					"by": "22:00 22:00"
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 1364,
+						"y": 239,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						67,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						69,
+						96,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						35,
+						98,
+						27,
+						95,
+						20,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						71,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						29,
+						8,
+						22,
+						14,
+						15,
+						20,
+						10,
+						27,
+						5,
+						35,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						69,
+						4,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						33,
+						99,
+						42,
+						100,
+						50,
+						50,
+						22,
+						50,
+						30,
+						50,
+						38,
+						50,
+						46,
+						53,
+						52,
+						60,
+						57,
+						67,
+						61
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>",
+					"by": "07:00 07:00"
+				}
+			],
+			"paints": [
+				{
+					"id": "e201",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 968,
+						"y": 171,
+						"width": 18,
+						"height": 19
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Settings row",
+			"box": {
+				"x": 968,
+				"y": 170,
+				"width": 425,
+				"height": 21
+			},
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 968,
+						"y": 170,
+						"width": 425,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Quiet hours (Lisbon time)",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 971,
+						"y": 174,
+						"width": 12,
+						"height": 13
+					},
+					"points": [
+						0,
+						51,
+						7,
+						58,
+						14,
+						65,
+						21,
+						73,
+						29,
+						80,
+						36,
+						82,
+						43,
+						75,
+						50,
+						68,
+						57,
+						61,
+						64,
+						54,
+						71,
+						46,
+						79,
+						39,
+						86,
+						32,
+						93,
+						25,
+						100,
+						18
+					],
+					"mark": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5L20 7\"/></svg>"
+				}
+			],
+			"paints": [
+				{
+					"id": "e201",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 968,
+						"y": 171,
+						"width": 18,
+						"height": 19
+					}
+				}
+			],
+			"style": {
+				"id": "e200",
+				"colour": "rgb(26,35,48)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Quiet hours toggle",
+			"box": {
+				"x": 968,
+				"y": 171,
+				"width": 18,
+				"height": 19
+			},
+			"rows": [],
+			"icons": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 971,
+						"y": 174,
+						"width": 12,
+						"height": 13
+					},
+					"points": [
+						0,
+						51,
+						7,
+						58,
+						14,
+						65,
+						21,
+						73,
+						29,
+						80,
+						36,
+						82,
+						43,
+						75,
+						50,
+						68,
+						57,
+						61,
+						64,
+						54,
+						71,
+						46,
+						79,
+						39,
+						86,
+						32,
+						93,
+						25,
+						100,
+						18
+					],
+					"mark": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5L20 7\"/></svg>"
+				}
+			],
+			"paints": [
+				{
+					"id": "e201",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 968,
+						"y": 171,
+						"width": 18,
+						"height": 19
+					}
+				}
+			],
+			"style": {
+				"id": "e201",
+				"width": 18,
+				"height": 18,
+				"background": "rgb(117,82,0)",
+				"radius": 4
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Label value pair",
+			"box": {
+				"x": 968,
+				"y": 204,
+				"width": 206,
+				"height": 63
+			},
+			"rows": [],
+			"slots": [
+				{
+					"part": "Quiet hours time field, Quiet hours",
+					"prop": "children",
+					"frame": true,
+					"box": {
+						"x": 968,
+						"y": 204,
+						"width": 206,
+						"height": 63
+					}
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Time input",
+			"box": {
+				"x": 968,
+				"y": 228,
+				"width": 206,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e208",
+					"box": {
+						"x": 968,
+						"y": 228,
+						"width": 206,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "22:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e209",
+					"box": {
+						"x": 1144,
+						"y": 239,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						67,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						69,
+						96,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						35,
+						98,
+						27,
+						95,
+						20,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						71,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						29,
+						8,
+						22,
+						14,
+						15,
+						20,
+						10,
+						27,
+						5,
+						35,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						69,
+						4,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						33,
+						99,
+						42,
+						100,
+						50,
+						50,
+						22,
+						50,
+						30,
+						50,
+						38,
+						50,
+						46,
+						53,
+						52,
+						60,
+						57,
+						67,
+						61
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e208",
+				"width": 206,
+				"height": 38,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(178,184,191)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					12,
+					0,
+					12
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 14,
+				"fontWeight": 400
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Turn off button",
+			"box": {
+				"x": 1142,
+				"y": 904,
+				"width": 196,
+				"height": 36
+			},
+			"rows": [
+				{
+					"id": "e225",
+					"box": {
+						"x": 1142,
+						"y": 904,
+						"width": 196,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Turn off on this device",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e226",
+					"box": {
+						"x": 1159,
+						"y": 915,
+						"width": 15,
+						"height": 14
+					},
+					"points": [
+						59,
+						95,
+						53,
+						99,
+						47,
+						99,
+						41,
+						95,
+						83,
+						55,
+						81,
+						47,
+						80,
+						38,
+						80,
+						30,
+						22,
+						22,
+						20,
+						29,
+						20,
+						36,
+						19,
+						44,
+						18,
+						51,
+						16,
+						58,
+						13,
+						65,
+						9,
+						71,
+						7,
+						75,
+						15,
+						75,
+						22,
+						75,
+						30,
+						75,
+						37,
+						75,
+						45,
+						75,
+						52,
+						75,
+						60,
+						75,
+						67,
+						75,
+						75,
+						75,
+						80,
+						30,
+						79,
+						23,
+						77,
+						16,
+						73,
+						10,
+						67,
+						6,
+						61,
+						2,
+						54,
+						0,
+						47,
+						0,
+						40,
+						2,
+						33,
+						5,
+						0,
+						0,
+						5,
+						5,
+						11,
+						11,
+						16,
+						16,
+						21,
+						21,
+						26,
+						26,
+						32,
+						32,
+						37,
+						37,
+						42,
+						42,
+						47,
+						47,
+						53,
+						53,
+						58,
+						58,
+						63,
+						63,
+						68,
+						68,
+						74,
+						74,
+						79,
+						79,
+						84,
+						84,
+						89,
+						89,
+						95,
+						95,
+						100,
+						100
+					]
+				}
+			],
+			"style": {
+				"id": "e225",
+				"width": 195,
+				"height": 36,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(178,184,191)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-8.png"
+		},
+		{
+			"part": "Save button",
+			"box": {
+				"x": 1347,
+				"y": 904,
+				"width": 65,
+				"height": 36
+			},
+			"rows": [
+				{
+					"id": "e232",
+					"box": {
+						"x": 1347,
+						"y": 904,
+						"width": 65,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Save",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e232",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 1347,
+						"y": 904,
+						"width": 65,
+						"height": 36
+					}
+				}
+			],
+			"style": {
+				"id": "e232",
+				"width": 64,
+				"height": 36,
+				"background": "rgb(117,82,0)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(117,82,0)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				],
+				"colour": "rgb(255,255,255)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"picture": "shared-9.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Notification settings API",
+			"description": "Reads the owner's notification settings and saves the quiet-hours window from the dialog.",
+			"usedBy": [
+				"Quiet hours draft and save controller"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Browser push subscription API",
+			"description": "Saves or removes this browser's push subscription so turning notifications off on this device takes effect.",
+			"usedBy": [
+				"Turn off on this device action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Browser notification toggle action",
+			"description": "Turns browser notifications off for this device and keeps the Hub's subscription in step.",
+			"usedBy": [
+				"Turn off on this device action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Delivery status wording helper",
+			"description": "Provides the wording for the last delivery status line shown in the dialog.",
+			"usedBy": [
+				"Last delivery status line"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Quiet hours time helper",
+			"description": "Validates and formats the quiet-hours start and end times in Lisbon time.",
+			"usedBy": [
+				"Quiet hours draft and save controller"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Quiet hours draft and save controller",
+			"description": "Holds the draft quiet-hours window, tracks saving state, and sends it to the settings API from the Save action.",
+			"usedBy": [
+				"Quiet hours section",
+				"Save action"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "290b2ae298a3dd52c9e5c3e378939fe28f74d985",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 232,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubNotificationSettingsDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
