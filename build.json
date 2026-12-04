@@ -3535,7 +3535,12 @@
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-top-bar",
         "registered": "ddc0b7d4125a030b62bba25e80542d5d53c612f3",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/va7nyjxk19/main-0",
+          "doctor": "4rmvc7hszr",
+          "rows": 1
+        }
       },
       {
         "name": "Summary and new reminder bar",
