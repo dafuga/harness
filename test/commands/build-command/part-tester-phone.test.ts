@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { withPhone } from '../../../src/commands/development-tooling/build-command/designPhone';
 import { judgePart } from '../../../src/commands/development-tooling/build-command/part-tester/judgePart';
 import type { PartTools } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 
@@ -165,5 +166,40 @@ describe('sideways scroll at the phone size', () => {
 		const component = await judged({ phone }, { stacked: wide }, 'component');
 		expect(component.looks.filter((shot) => shot.includes('390'))).toEqual([]);
 		expect(component.failures).toEqual([]);
+	});
+});
+
+describe('phone layout boxes excluded from section phone row counts', () => {
+	test('a repeated label inside PhoneTabBar does not require a section to render it twice', () => {
+		const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+		const rows = {
+			page: [],
+			parts: [
+				{
+					part: 'HubHomePage',
+					rows: [{ id: 'e1', kind: 'text' as const, value: 'Home', box: box(0, 0, 50, 20) }]
+				},
+				{
+					part: 'Top bar status chips',
+					rows: [{ id: 'e1', kind: 'text' as const, value: 'Home', box: box(0, 0, 50, 20) }]
+				},
+				{ part: 'Phone tab bar', phoneOnly: true as const, box: box(0, 763, 390, 81), rows: [] }
+			]
+		};
+		const sight = {
+			texts: [
+				{ text: 'Home', edges: [16, 16, 66, 36] as [number, number, number, number] },
+				{ text: 'Home', edges: [20, 800, 56, 814] as [number, number, number, number] }
+			],
+			controls: []
+		};
+		const sections = [
+			{ name: 'Top bar status chips', description: '', usedBy: ['HubHomePage'], image: null }
+		];
+		const out = withPhone(rows, ['HubHomePage'], { width: 390, height: 844, sight }, sections);
+		const section = out.parts.find((part) => part.part === 'Top bar status chips')!;
+		const whole = out.parts.find((part) => part.part === 'HubHomePage')!;
+		expect(section.phone?.rows.map((row) => [row.value, row.times])).toEqual([['Home', undefined]]);
+		expect(whole.phone?.rows.map((row) => [row.value, row.times])).toEqual([['Home', 2]]);
 	});
 });
