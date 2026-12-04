@@ -9,28 +9,44 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-reminder-item",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-ul"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/ReminderList.svelte"],
-		"symbols": ["ReminderList"]
+		"symbols": ["ReminderList", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "ReminderList.label",
-				"type": "string",
+				"name": "ReminderList.items",
+				"type": "Array<{ title: string; href: string; timing: string; source: string }>",
+				"required": true
+			},
+			{
+				"name": "ReminderList.onsnooze",
+				"type": "(index: number, event: MouseEvent) => void",
 				"required": false,
-				"default": "ReminderList"
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "ReminderList.ondone",
+				"type": "(index: number, event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
 			{
 				"name": "ReminderList",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +56,17 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-reminder-item",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
 			"via": "import",
 			"origin": "derived"
 		}
