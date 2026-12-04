@@ -963,6 +963,11 @@
 						27
 					],
 					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 9l6 6 6-6\"/></svg>",
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Command details Command details"
 				},
 				{
@@ -1006,6 +1011,11 @@
 						15
 					],
 					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12l5 5 9-10\"/></svg>",
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Approve with Touch ID Approve with Touch ID"
 				},
 				{
@@ -1067,6 +1077,11 @@
 						100
 					],
 					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Review request"
 				}
 			],
@@ -1195,11 +1210,7 @@
 				{
 					"use": "border",
 					"colour": "rgb(226,194,98)",
-					"design": "--hx-color-primary-line",
-					"nearest": {
-						"token": "--hx-color-primary-light",
-						"colour": "rgb(186,153,54)"
-					}
+					"token": "--hx-color-primary-line-strong"
 				},
 				{
 					"use": "border",
@@ -1211,6 +1222,11 @@
 					"use": "text",
 					"colour": "rgb(161,24,31)",
 					"token": "--hx-color-error-ink"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				}
 			],
 			"region": {
@@ -3015,7 +3031,12 @@
 						100,
 						27
 					],
-					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 9l6 6 6-6\"/></svg>"
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 9l6 6 6-6\"/></svg>",
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 16,
+						"height": 16
+					}
 				}
 			],
 			"surfaces": [
@@ -3061,6 +3082,11 @@
 					"colour": "rgb(90,102,116)",
 					"token": "--hx-color-text-muted",
 					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				}
 			],
 			"picture": "main-3.png",
@@ -3484,6 +3510,11 @@
 						15
 					],
 					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12l5 5 9-10\"/></svg>",
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Approve with Touch ID Approve with Touch ID"
 				}
 			],
@@ -3509,11 +3540,7 @@
 				{
 					"use": "border",
 					"colour": "rgb(226,194,98)",
-					"design": "--hx-color-primary-line",
-					"nearest": {
-						"token": "--hx-color-primary-light",
-						"colour": "rgb(186,153,54)"
-					}
+					"token": "--hx-color-primary-line-strong"
 				},
 				{
 					"use": "text",
@@ -3535,6 +3562,11 @@
 					"use": "text",
 					"colour": "rgb(161,24,31)",
 					"token": "--hx-color-error-ink"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				}
 			],
 			"picture": "main-5.png",
@@ -3707,6 +3739,11 @@
 						100
 					],
 					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Review request"
 				}
 			],
@@ -3759,6 +3796,11 @@
 					"colour": "rgb(212,218,227)",
 					"token": "--hx-color-surface-card-line",
 					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				}
 			],
 			"picture": "layout-1.png"
@@ -3888,7 +3930,12 @@
 						2,
 						100
 					],
-					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>"
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 16,
+						"height": 16
+					}
 				}
 			],
 			"style": {
@@ -3924,6 +3971,11 @@
 				},
 				{
 					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "icon",
 					"colour": "rgb(13,26,38)",
 					"token": "--hx-color-text"
 				}
@@ -4019,7 +4071,12 @@
 						2,
 						100
 					],
-					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>"
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 16,
+						"height": 16
+					}
 				}
 			],
 			"style": {
@@ -4045,6 +4102,11 @@
 					"colour": "rgb(212,218,227)",
 					"token": "--hx-color-surface-card-line",
 					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				}
 			],
 			"picture": "shared-0.png"
@@ -4624,7 +4686,12 @@
 						100,
 						27
 					],
-					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 9l6 6 6-6\"/></svg>"
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 9l6 6 6-6\"/></svg>",
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 16,
+						"height": 16
+					}
 				}
 			],
 			"style": {
@@ -4662,6 +4729,11 @@
 				},
 				{
 					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "icon",
 					"colour": "rgb(13,26,38)",
 					"token": "--hx-color-text"
 				}
@@ -4929,7 +5001,12 @@
 						100,
 						15
 					],
-					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12l5 5 9-10\"/></svg>"
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12l5 5 9-10\"/></svg>",
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 16,
+						"height": 16
+					}
 				}
 			],
 			"paints": [
@@ -4975,14 +5052,15 @@
 				{
 					"use": "border",
 					"colour": "rgb(226,194,98)",
-					"design": "--hx-color-primary-line",
-					"nearest": {
-						"token": "--hx-color-primary-light",
-						"colour": "rgb(186,153,54)"
-					}
+					"token": "--hx-color-primary-line-strong"
 				},
 				{
 					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "icon",
 					"colour": "rgb(13,26,38)",
 					"token": "--hx-color-text"
 				}
