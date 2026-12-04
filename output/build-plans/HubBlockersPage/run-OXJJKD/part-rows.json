@@ -1216,6 +1216,11 @@
 						9
 					],
 					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M2 3h12l-4.5 5.5V13l-3-1.5V8.5z\" fill=\"currentColor\"/></svg>",
+					"colour": "rgb(86,96,106)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "All Decision Cost Access Waiting Person Techn..."
 				}
 			],
@@ -1388,6 +1393,12 @@
 					"use": "text",
 					"colour": "rgb(110,76,18)",
 					"token": "--hx-color-warning-ink"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
 				}
 			],
 			"region": {
@@ -2897,6 +2908,60 @@
 						"by": "Repair the failing browser test on main 3 dup..."
 					}
 				],
+				"ground": {
+					"width": 390,
+					"height": 1500,
+					"background": [
+						242,
+						239,
+						227
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.591
+						},
+						{
+							"rgb": [
+								242,
+								239,
+								227
+							],
+							"share": 0.308
+						},
+						{
+							"rgb": [
+								212,
+								218,
+								227
+							],
+							"share": 0.031
+						},
+						{
+							"rgb": [
+								13,
+								26,
+								38
+							],
+							"share": 0.025
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 1,
+						"y": 18,
+						"width": 388,
+						"height": 1474
+					},
+					"ink": 59308.5
+				},
 				"shares": [
 					{
 						"part": "Page header",
@@ -3572,7 +3637,12 @@
 						0,
 						9
 					],
-					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M2 3h12l-4.5 5.5V13l-3-1.5V8.5z\" fill=\"currentColor\"/></svg>"
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M2 3h12l-4.5 5.5V13l-3-1.5V8.5z\" fill=\"currentColor\"/></svg>",
+					"colour": "rgb(86,96,106)",
+					"size": {
+						"width": 16,
+						"height": 16
+					}
 				}
 			],
 			"colours": [
@@ -3608,6 +3678,12 @@
 					"use": "text",
 					"colour": "rgb(51,65,79)",
 					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
 				}
 			],
 			"picture": "main-1.png",
@@ -5787,6 +5863,7 @@
 		"elements": 67,
 		"scheme": "body-document-order"
 	},
+	"pageName": "HubBlockersPage",
 	"viewport": {
 		"width": 1440,
 		"height": 800
