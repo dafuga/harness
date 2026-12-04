@@ -3463,6 +3463,15 @@
             "costUsd": 0.38636147,
             "cause": "code",
             "minutes": 13.856801877083331
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 2a1c5275fe29a04dcc591ccc88c6bbc4afbfd634c3e06d65beb27cb4f95322e2: shared-5.png expected what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen 9% without one, mostly within 12x1 px at 3,0 of the part: another shape, size, weight, colour or place",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 7.083333330228925e-8
           }
         ],
         "module": "hub.component.shared-primitives-quiet-hours-toggle",
