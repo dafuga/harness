@@ -231,5 +231,5 @@ It does not show these desktop rows, which the phone artboard leaves out (hide t
 These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
 - Top bar status chips: p1
 - Summary tiles: p8, p11, p12, p13, p14, p15, p16, p17, p20, p21, p22, p23
-- Work lists: p4, p26, p27, p28, p30, p31, p33, p34
+- Work lists: p26, p27, p28, p30, p31, p33, p34
 At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

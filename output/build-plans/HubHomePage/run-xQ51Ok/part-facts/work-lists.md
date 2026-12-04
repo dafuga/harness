@@ -94,7 +94,6 @@ Colours of this part, each as the token of the app's theme that has its value. W
 - text: var(--hx-color-success-ink) = #0c6645
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
-- text "2" (p4) at 323,11, 6x11px
 - text "Open Tasks" (p26) at 283,456, 74x15px
 - text "Approve the Atlas release candidate" (p27) at 33,497, 193x37px
 - text "Atlas · asked 40 min ago" (p28) at 33,540, 148x14px
