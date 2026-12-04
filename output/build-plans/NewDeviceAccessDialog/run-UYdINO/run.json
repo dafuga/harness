@@ -397,17 +397,8 @@
     ],
     "data": [
       {
-        "name": "New device request API",
-        "description": "Reads the pending new-device access request for the signed-in account (account, device name, platform, and request time) through the browser auth API client.",
-        "usedBy": [
-          "NewDeviceAccessDialog"
-        ],
-        "repoPath": "packages/hub/src/utils/accounts-access/browserAuth.ts",
-        "status": "changes"
-      },
-      {
-        "name": "Device access approve and deny actions",
-        "description": "Mutation actions that confirm the new device after biometric confirmation, or deny it, and report the outcome back to the dialog.",
+        "name": "Request display inputs",
+        "description": "Receive open state, account label, device name, platform, requested-at display, confirmation method (Touch ID or Face ID) and busy/error state from the host.",
         "usedBy": [
           "NewDeviceAccessDialog"
         ],
@@ -415,8 +406,8 @@
         "status": "new"
       },
       {
-        "name": "Approval code validation helper",
-        "description": "Normalizes the typed code shown on the new device and decides whether the code is complete enough to enable confirmation.",
+        "name": "Code entry and dialog events",
+        "description": "Keep entered code in transient dialog state. Emit onConfirm(enteredCode), onDeny and onDismiss. Clear entry on dismissal. The host owns biometric confirmation, approval transport and enrollment.",
         "usedBy": [
           "NewDeviceAccessDialog"
         ],
@@ -424,17 +415,8 @@
         "status": "new"
       },
       {
-        "name": "Device request formatting helper",
-        "description": "Formats the account, device name, platform, and requested time with its origin location for the details list.",
-        "usedBy": [
-          "NewDeviceAccessDialog"
-        ],
-        "repoPath": "NEW",
-        "status": "new"
-      },
-      {
-        "name": "Access dialog open and code-entry controller",
-        "description": "Holds dialog open state, the typed code, submitting and error state, and closes the dialog after approve, deny, or dismissal.",
+        "name": "Synthetic visual fixture",
+        "description": "Use deterministic local request data and in-memory event handlers. Exercise confirm, deny, dismissal and failure without biometric prompts, network, credentials or provider calls. Keep the fixture out of production entry points.",
         "usedBy": [
           "NewDeviceAccessDialog"
         ],
