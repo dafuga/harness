@@ -135,6 +135,20 @@
 			"note": "REGISTRY v1; 17px; on the integration branch since PR #859"
 		},
 		{
+			"component": "SelectFieldButton",
+			"target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+				"packages/hub/test/components/shared-primitives/select-field-button.test.ts"
+			],
+			"owner": "HubNewProjectDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c",
+			"receipt": "a9aa61fb9dab324dd59f8da4b165a954ad447280b5e8a889c2cdc199adf4532f",
+			"at": "2026-12-04T18:54:13.615Z"
+		},
+		{
 			"component": "SessionCard",
 			"target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
 			"files": [
