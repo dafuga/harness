@@ -3228,7 +3228,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.02499773958333333,
   "taskBuild": {
@@ -3308,7 +3308,10 @@
         "task": "build-b2rms16n7j-status-badge",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-status-badge",
+        "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
+        "scaffold": "atomic"
       },
       {
         "name": "Add agent button",
@@ -3322,7 +3325,10 @@
         "task": "build-b2rms16n7j-add-agent-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-add-agent-button",
+        "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
+        "scaffold": "atomic"
       },
       {
         "name": "Card frame",
@@ -3336,7 +3342,10 @@
         "task": "build-b2rms16n7j-card-frame",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-card-frame",
+        "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
+        "scaffold": "atomic"
       },
       {
         "name": "Open chat button",
@@ -3350,7 +3359,10 @@
         "task": "build-b2rms16n7j-open-chat-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-open-chat-button",
+        "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
+        "scaffold": "atomic"
       },
       {
         "name": "Agent status card",
@@ -3465,6 +3477,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
