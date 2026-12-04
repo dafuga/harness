@@ -16,17 +16,31 @@
 		time,
 		title,
 		subtitle,
-		frequency
+		frequency,
+		paused = false,
+		pausedText,
+		showFrequencyIcon
 	}: {
 		time: string;
 		title: string;
 		subtitle: string;
 		frequency: string;
+		paused?: boolean;
+		pausedText?: string;
+		showFrequencyIcon?: boolean;
 	} = $props();
 </script>
 
 <hx-li data-harness-component="task-list-row" class="task-list-row">
-	<ScheduledTaskCard {time} {title} {subtitle} {frequency} />
+	<ScheduledTaskCard
+		{time}
+		{title}
+		{subtitle}
+		{frequency}
+		{paused}
+		{pausedText}
+		{showFrequencyIcon}
+	/>
 </hx-li>
 
 <style>

@@ -25,8 +25,20 @@
 	let {
 		items
 	}: {
-		items: { time: string; title: string; subtitle: string; frequency: string }[];
+		items: {
+			time: string;
+			title: string;
+			subtitle: string;
+			frequency: string;
+			paused?: boolean;
+			pausedText?: string;
+			showFrequencyIcon?: boolean;
+		}[];
 	} = $props();
+
+	/** An explicit showFrequencyIcon wins; otherwise the human-readable One-off text omits the repeat icon. */
+	const frequencyIconShown = (item: { frequency: string; showFrequencyIcon?: boolean }) =>
+		item.showFrequencyIcon ?? item.frequency !== 'One-off';
 </script>
 
 <hx-ul data-harness-component="task-list" class="task-list">
@@ -36,6 +48,9 @@
 			title={item.title}
 			subtitle={item.subtitle}
 			frequency={item.frequency}
+			paused={item.paused}
+			pausedText={item.pausedText}
+			showFrequencyIcon={frequencyIconShown(item)}
 		/>
 	{/each}
 </hx-ul>
