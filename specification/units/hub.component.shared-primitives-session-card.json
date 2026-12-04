@@ -9,28 +9,81 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-card-frame",
+			"hub.component.shared-primitives-label-value-pair",
+			"hub.component.shared-primitives-labeled-icon-button",
+			"hub.component.shared-primitives-status-badge",
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-circle",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-rect",
+			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/SessionCard.svelte"],
-		"symbols": ["SessionCard"]
+		"symbols": ["SessionCard", "example"]
 	},
 	"contract": {
 		"origin": "derived",
+		"primitives": ["hub.component.shared-primitives-status-badge"],
 		"inputs": [
 			{
-				"name": "SessionCard.label",
+				"name": "SessionCard.sourceLabel",
 				"type": "string",
-				"required": false,
-				"default": "SessionCard"
+				"required": true
+			},
+			{
+				"name": "SessionCard.sourceHref",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "SessionCard.host",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "SessionCard.taskLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "SessionCard.task",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "SessionCard.status",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "SessionCard.startedLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "SessionCard.started",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "SessionCard.viewerLabel",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "SessionCard",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +93,57 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-card-frame",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "hub.component.shared-primitives-label-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-labeled-icon-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-status-badge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-rect",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
 			"via": "import",
 			"origin": "derived"
 		}
