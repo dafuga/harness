@@ -1,4 +1,5 @@
 // @harness-uid u_3gjukogf6c
+import type {} from '../../../app.d.ts';
 import { env } from '$env/dynamic/private';
 import type { RequestHandler } from './$types';
 import { hubEnvConfig } from '../../../configs/development-tooling/hubEnvConfig';
