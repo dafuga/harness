@@ -287,6 +287,41 @@
 				"description": "Cancels the transport when the queue owner is stopping. Cancellation of any assigned request also cancels the transport."
 			},
 			{
+				"name": "exactOfferSocket.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "offerExactCheck.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "offerExactCheck.job",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "offerExactCheck.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "readProtocolLine.stream",
+				"type": "Readable",
+				"required": true
+			},
+			{
+				"name": "readProtocolLine.limit",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readProtocolLine.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
 				"name": "exactPlanId.plan",
 				"type": "CheckPlan",
 				"required": true,
@@ -717,6 +752,16 @@
 			{
 				"name": "checkTypeConfig.files",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "boundedPrimaryPlan.plan",
+				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "primaryBrowserCommand.command",
+				"type": "SharedCheck['command']",
 				"required": true
 			},
 			{
@@ -1180,6 +1225,80 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "exactOfferSocket",
+				"inputs": [
+					{
+						"name": "exactOfferSocket.home",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "exactOfferSocket",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "offerExactCheck",
+				"inputs": [
+					{
+						"name": "offerExactCheck.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "offerExactCheck.job",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "offerExactCheck.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "offerExactCheck",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readProtocolLine",
+				"inputs": [
+					{
+						"name": "readProtocolLine.stream",
+						"type": "Readable",
+						"required": true
+					},
+					{
+						"name": "readProtocolLine.limit",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "readProtocolLine.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readProtocolLine",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "exactPlanId",
@@ -2185,6 +2304,42 @@
 					{
 						"name": "checkTypeConfig",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "boundedPrimaryPlan",
+				"inputs": [
+					{
+						"name": "boundedPrimaryPlan.plan",
+						"type": "CheckPlan",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "boundedPrimaryPlan",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "primaryBrowserCommand",
+				"inputs": [
+					{
+						"name": "primaryBrowserCommand.command",
+						"type": "SharedCheck['command']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "primaryBrowserCommand",
+						"type": "string[] | undefined"
 					}
 				],
 				"errors": [],

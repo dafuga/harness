@@ -9,6 +9,18 @@ import {
 	trackerLandPull
 } from '../../../src/commands/projects-sessions/tracker-command/trackerLandPull';
 
+import { trackerLandingGit } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingGit';
+
+const landingExec = vi.hoisted(() => vi.fn());
+vi.mock('node:child_process', async (original) => {
+	const actual = await original<typeof import('node:child_process')>();
+	const { promisify } = await import('node:util');
+	return {
+		...actual,
+		execFile: Object.assign(() => {}, { [promisify.custom]: landingExec })
+	};
+});
+
 const base = '1'.repeat(40),
 	head = '2'.repeat(40),
 	squash = '3'.repeat(40);
@@ -111,4 +123,35 @@ test('merge pins the checked head and reconciliation checks its squash parent an
 	);
 	expect(await reconcileLanding({ id, pr }, queue, git)).toContain('released');
 	expect(git.verifyMerged).toHaveBeenCalledWith(squash, base, head, 'main');
+});
+
+test('the durable exact check client owns the wait while Git commands stay bounded', async () => {
+	const tree = '4'.repeat(40);
+	landingExec
+		.mockResolvedValueOnce({ stdout: '' })
+		.mockResolvedValueOnce({
+			stdout: JSON.stringify({ scripts: { check: 'bun scripts/shared-checks.ts' } })
+		})
+		.mockResolvedValueOnce({ stdout: tree })
+		.mockResolvedValueOnce({
+			stdout: JSON.stringify({
+				schemaVersion: 1,
+				status: 'passed',
+				mode: 'focused',
+				checks: [{ id: 'checked' }],
+				base,
+				commit: head,
+				testedCommit: head,
+				tree
+			})
+		});
+	await trackerLandingGit('.', signal).check(id, head, base);
+	expect(landingExec.mock.calls.slice(0, 3).map(([, , options]) => options.timeout)).toEqual([
+		60_000, 60_000, 60_000
+	]);
+	expect(landingExec.mock.calls[3]).toMatchObject([
+		'bun',
+		['run', 'check', '--item', id, '--commit', head, '--exact', '--json'],
+		{ timeout: 0, signal }
+	]);
 });
