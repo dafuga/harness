@@ -26,6 +26,18 @@
 				"name": "HubMembersInviteSomeoneButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "HubMembersInviteSomeoneButton.onActivate",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubMembersInviteSomeoneButton.ariaHaspopup",
+				"type": "'dialog'",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

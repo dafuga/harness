@@ -11,9 +11,9 @@
 		"level": "organism",
 		"uses": [
 			"hub.component.invitation-form",
+			"hub.component.planning-collaboration-hub-members-invite-someone-button",
 			"reports.component.modal",
 			"reports.component.shared-primitives-atoms-html-a",
-			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
 			"reports.component.shared-primitives-atoms-html-h2",
@@ -85,6 +85,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.component.planning-collaboration-hub-members-invite-someone-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.browser-context",
 			"via": "import",
 			"origin": "derived"
@@ -96,11 +101,6 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-a",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",
 			"origin": "derived"
 		},
