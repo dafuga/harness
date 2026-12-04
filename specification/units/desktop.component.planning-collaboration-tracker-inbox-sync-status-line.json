@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.component.planning-collaboration-tracker-inbox-sync-status-line",
+	"kind": "component",
+	"title": "TrackerInboxSyncStatusLine",
+	"responsibility": "Owns the TrackerInboxSyncStatusLine Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/desktop/src/components/planning-collaboration/TrackerInboxSyncStatusLine.svelte"
+		],
+		"symbols": ["TrackerInboxSyncStatusLine"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerInboxSyncStatusLine.label",
+				"type": "string",
+				"required": false,
+				"default": "TrackerInboxSyncStatusLine"
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerInboxSyncStatusLine",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/components/planning-collaboration/TrackerInboxSyncStatusLine.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/components/planning-collaboration/TrackerInboxSyncStatusLine.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
