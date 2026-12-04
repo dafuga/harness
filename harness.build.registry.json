@@ -33,6 +33,20 @@
 			"note": "REGISTRY v1"
 		},
 		{
+			"component": "DestinationRow",
+			"target": "packages/hub/src/components/shared-primitives/DestinationRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DestinationRow.svelte",
+				"packages/hub/test/components/shared-primitives/destination-row.test.ts"
+			],
+			"owner": "HubSettingsHomePage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "03aa8b2624852887d6b0c4334a6ba214b4e648c9",
+			"receipt": "a5bc2b2953d081fc3b18b3a3c2f9154e31a4ec69151cbf5ba36817122a6277f2",
+			"at": "2026-12-04T19:02:18.517Z"
+		},
+		{
 			"component": "DialogFrame",
 			"target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
 			"files": [
@@ -91,6 +105,20 @@
 				"DeviceLabelAndValuePair"
 			],
 			"note": "REGISTRY v1"
+		},
+		{
+			"component": "MenuLinkRow",
+			"target": "packages/hub/src/components/shared-primitives/MenuLinkRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MenuLinkRow.svelte",
+				"packages/hub/test/components/shared-primitives/menu-link-row.test.ts"
+			],
+			"owner": "HubAccountMenuDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "81613960ea5cd887bf4086335a4e587c07d6ef4a",
+			"receipt": "a64a4877556f0288a4ccecc6c3835cd518656bbdc186e5a9ee033a159564ad96",
+			"at": "2026-12-04T18:57:38.497Z"
 		},
 		{
 			"component": "PageHeader",
