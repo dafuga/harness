@@ -3,8 +3,8 @@
 	"id": "hub.component.planning-collaboration-hub-view-spec-dialog-out-of-scope",
 	"kind": "component",
 	"title": "HubViewSpecDialogOutOfScope",
-	"responsibility": "Owns the HubViewSpecDialogOutOfScope Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the Out of scope heading and exclusion list in the Hub Spec dialog.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -18,34 +18,41 @@
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubViewSpecDialogOutOfScope.svelte"
 		],
-		"symbols": ["HubViewSpecDialogOutOfScope", "example"]
+		"symbols": [
+			"HubViewSpecDialogOutOfScope",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubViewSpecDialogOutOfScope.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible heading for the exclusion section."
 			},
 			{
 				"name": "HubViewSpecDialogOutOfScope.rows",
 				"type": "{ text: string }[]",
-				"required": true
+				"required": true,
+				"description": "Exclusions in display order, each with the visible item text."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubViewSpecDialogOutOfScope",
-				"type": "markup"
+				"type": "markup",
+				"description": "A section with the supplied heading and an ExclusionList."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The approved Out of scope heading and its two example exclusions."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

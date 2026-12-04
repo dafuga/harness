@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-page-title-heading",
 	"kind": "component",
 	"title": "PageTitleHeading",
-	"responsibility": "Owns the PageTitleHeading Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the primary heading in the Hub Designs content area.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -14,30 +14,38 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/PageTitleHeading.svelte"],
-		"symbols": ["PageTitleHeading", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageTitleHeading.svelte"
+		],
+		"symbols": [
+			"PageTitleHeading",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageTitleHeading.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible text for the page heading."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageTitleHeading",
-				"type": "markup"
+				"type": "markup",
+				"description": "A section containing a level-one heading with the supplied label."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The approved label for the Harness Designs page."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

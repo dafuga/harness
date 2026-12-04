@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-add-design-button",
 	"kind": "component",
 	"title": "AddDesignButton",
-	"responsibility": "Owns the AddDesignButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the labeled New design button for the Hub Designs interface.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,30 +16,38 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/AddDesignButton.svelte"],
-		"symbols": ["AddDesignButton", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/AddDesignButton.svelte"
+		],
+		"symbols": [
+			"AddDesignButton",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "AddDesignButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible button label and accessible name."
 			}
 		],
 		"outputs": [
 			{
 				"name": "AddDesignButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native button with the supplied label and a decorative plus icon."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example label for the approved New design button crop."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

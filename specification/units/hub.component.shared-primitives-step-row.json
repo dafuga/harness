@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-step-row",
 	"kind": "component",
 	"title": "StepRow",
-	"responsibility": "Owns the StepRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows the titles of completed steps in a Hub plan detail list.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -18,30 +18,38 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/StepRow.svelte"],
-		"symbols": ["StepRow", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/StepRow.svelte"
+		],
+		"symbols": [
+			"StepRow",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "StepRow.rows",
 				"type": "string[]",
-				"required": true
+				"required": true,
+				"description": "Completed step titles in display order."
 			}
 		],
 		"outputs": [
 			{
 				"name": "StepRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "An unordered list with a title and a decorative success icon for each entry."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "A single completed step with the approved placeholder title."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

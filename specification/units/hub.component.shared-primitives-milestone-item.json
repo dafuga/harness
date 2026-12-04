@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-milestone-item",
 	"kind": "component",
 	"title": "MilestoneItem",
-	"responsibility": "Owns the MilestoneItem Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the status text for a completed plan milestone.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -17,30 +17,38 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/MilestoneItem.svelte"],
-		"symbols": ["MilestoneItem", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/MilestoneItem.svelte"
+		],
+		"symbols": [
+			"MilestoneItem",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "MilestoneItem.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible milestone label and status text, formatted by the caller."
 			}
 		],
 		"outputs": [
 			{
 				"name": "MilestoneItem",
-				"type": "markup"
+				"type": "markup",
+				"description": "A text row with a decorative success icon."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "An example completed milestone showing its title and status."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

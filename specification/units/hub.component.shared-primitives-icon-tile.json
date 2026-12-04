@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-icon-tile",
 	"kind": "component",
 	"title": "IconTile",
-	"responsibility": "Owns the IconTile Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the decorative canvas icon on a Hub Designs list row.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,30 +16,38 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/IconTile.svelte"],
-		"symbols": ["IconTile", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/IconTile.svelte"
+		],
+		"symbols": [
+			"IconTile",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "IconTile.props",
 				"type": "Record<string, never>",
-				"required": true
+				"required": true,
+				"description": "Empty props object. The icon and tile are fixed."
 			}
 		],
 		"outputs": [
 			{
 				"name": "IconTile",
-				"type": "markup"
+				"type": "markup",
+				"description": "A tile containing a canvas icon hidden from assistive technology."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Empty props for the approved icon tile."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},
