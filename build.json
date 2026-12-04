@@ -375,7 +375,12 @@
             "cause": "code",
             "minutes": 8.471666666688786e-8
           }
-        ]
+        ],
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/rx2vpcbn5r/shared-5",
+          "doctor": "4rmvc7hszr",
+          "rows": 3
+        }
       },
       {
         "name": "Request details",
