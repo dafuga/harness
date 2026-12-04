@@ -74,11 +74,11 @@
       {
         "name": "Page header",
         "file": "layout-2.png",
-        "sha256": "34cca4b50a554404eb318a5b7ca9fb296c769d151c1ce9eabe8535c6ed6afcb6",
+        "sha256": "0ecc75cfc3cc3b7e56afb5ea983b2051d14de6ed9e0e5dd41bbe9106f001fc9d",
         "width": 678,
-        "height": 69,
+        "height": 70,
         "x": 381,
-        "y": 127
+        "y": 121
       },
       {
         "name": "Sort controls",
@@ -528,9 +528,9 @@
         "elementId": "e191",
         "rect": {
           "x": 381,
-          "y": 127,
+          "y": 121,
           "width": 678,
-          "height": 69
+          "height": 70
         },
         "viewport": {
           "width": 1440,
@@ -951,11 +951,11 @@
     {
       "name": "Page header",
       "file": "layout-2.png",
-      "sha256": "34cca4b50a554404eb318a5b7ca9fb296c769d151c1ce9eabe8535c6ed6afcb6",
+      "sha256": "0ecc75cfc3cc3b7e56afb5ea983b2051d14de6ed9e0e5dd41bbe9106f001fc9d",
       "width": 678,
-      "height": 69,
+      "height": 70,
       "x": 381,
-      "y": 127
+      "y": 121
     },
     {
       "name": "Sort controls",
