@@ -1,0 +1,235 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e53 text "Home"
+- e59 text "Laptop overloaded"
+- e63 text "3 need you"
+- e68 text "2 reminders due"
+- e73 text "1 login needed"
+- e77 text "Needs you"
+- e78 text "3"
+- e79 text "Oldest waiting 40 min"
+- e84 text "Blocked"
+- e85 text "4"
+- e86 text "2 waiting on you"
+- e91 text "In progress"
+- e92 text "7"
+- e93 text "5 projects"
+- e95 text "Running sessions"
+- e96 text "9"
+- e97 text "On 3 computers"
+- e102 text "Computers"
+- e103 text "3"
+- e104 text "1 overloaded"
+- e106 text "Quota"
+- e107 text "95%"
+- e108 text "Resets 21:00"
+- e112 text "Needs you"
+- e113 text "3"
+- e114 text "Open Tasks"
+- e117 text "Approve the Atlas release candidate"
+- e118 text "Atlas · asked 40 min ago"
+- e119 text "Needs you"
+- e122 text "Pick a name for the Birch beta"
+- e123 text "Birch · asked 12 min ago"
+- e124 text "Needs you"
+- e127 text "Sign in to the Cedar store account"
+- e128 text "Cedar · asked 5 min ago"
+- e129 text "Needs you"
+- e132 text "Blocked"
+- e133 text "4"
+- e134 text "Open Tasks"
+- e137 text "Ship the Delta importer"
+- e138 text "Delta · waiting on your answer above"
+- e139 text "Blocked"
+- e142 text "Publish the Birch beta"
+- e143 text "Birch · waiting on a name"
+- e144 text "Blocked"
+- e147 text "Renew the Cedar certificate"
+- e148 text "Cedar · waiting on the store login"
+- e149 text "Blocked"
+- e152 text "Reminders due"
+- e153 text "2"
+- e154 text "Open Reminders"
+- e157 text "Run the weekly approvals"
+- e158 text "Work · Atlas · Weekly"
+- e159 text "Due now"
+- e162 text "Check the Birch payment balance"
+- e163 text "Work · Birch · Daily"
+- e164 text "Due now"
+- e167 text "Computers"
+- e168 text "3"
+- e169 text "Open Computers"
+- e172 text "Laptop"
+- e173 text "4 sessions · memory almost full"
+- e174 text "Overloaded"
+- e177 text "Studio Mac"
+- e178 text "3 sessions"
+- e179 text "Fine"
+- e182 text "Server"
+- e183 text "2 sessions"
+- e184 text "Fine"
+- e187 text "Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents."
+- e6 text "Harness Hub"
+- e11 text "Home"
+- e17 text "Tasks"
+- e18 text "3"
+- e23 text "Reminders"
+- e24 text "2"
+- e29 text "Agents"
+- e33 text "Projects"
+- e38 text "Scheduled"
+- e43 text "Plans"
+- e50 text "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Laptop overloaded" (e59): background var(--hx-color-primary-soft)
+- text "3 need you" (e63): background var(--hx-color-error-soft)
+- text "2 reminders due" (e68): background var(--hx-color-primary-soft)
+- text "1 login needed" (e73): background var(--hx-color-info-soft)
+- text "Needs you" (e119): background var(--hx-color-error-soft)
+- text "Needs you" (e124): background var(--hx-color-error-soft)
+- text "Needs you" (e129): background var(--hx-color-error-soft)
+- text "Blocked" (e139): background var(--hx-color-warning-soft)
+- text "Blocked" (e144): background var(--hx-color-warning-soft)
+- text "Blocked" (e149): background var(--hx-color-warning-soft)
+- text "Due now" (e159): background var(--hx-color-primary-soft)
+- text "Due now" (e164): background var(--hx-color-primary-soft)
+- text "Overloaded" (e174): background var(--hx-color-primary-soft)
+- text "Fine" (e179): background var(--hx-color-success-soft)
+- text "Fine" (e184): background var(--hx-color-success-soft)
+- text "3" (e18): background var(--hx-color-error)
+- text "2" (e24): background var(--hx-color-primary)
+- one box (e76) around the 3 rows from text "Needs you" (e77) to text "Oldest waiting 40 min" (e79)
+- one box (e80) around the 3 rows from text "Blocked" (e84) to text "2 waiting on you" (e86)
+- one box (e87) around the 3 rows from text "In progress" (e91) to text "5 projects" (e93)
+- one box (e94) around the 3 rows from text "Running sessions" (e95) to text "On 3 computers" (e97)
+- one box (e98) around the 3 rows from text "Computers" (e102) to text "1 overloaded" (e104)
+- one box (e105) around the 3 rows from text "Quota" (e106) to text "Resets 21:00" (e108)
+- one box (e110) around the 12 rows from text "Needs you" (e112) to text "Needs you" (e129)
+- one box (e130) around the 12 rows from text "Blocked" (e132) to text "Blocked" (e149)
+- one box (e150) around the 9 rows from text "Reminders due" (e152) to text "Due now" (e164)
+- one box (e165) around the 12 rows from text "Computers" (e167) to text "Fine" (e184)
+- icon beside "Laptop overloaded" (e56): <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 14h4M8 11v3"/></svg>
+- icon beside "3 need you" (e61) and 3 more like it: <svg viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+- icon beside "2 reminders due" (e65) and 1 more like it: <svg viewBox="0 0 16 16"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z"/><path d="M6.5 14h3"/></svg>
+- icon beside "1 login needed" (e70): <svg viewBox="0 0 16 16"><path d="M7 3H3.5v10H7"/><path d="M6.5 8h7M11 5.5 13.5 8 11 10.5"/></svg>
+- icon beside "Harness Hub" (e4): <svg viewBox="0 0 14 14"><rect width="14" height="14" rx="4"/></svg>
+- icon beside "Home" (e9): <svg viewBox="0 0 16 16"><path d="M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z"/></svg>
+- icon beside "Tasks 3" (e13): <svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="3" height="10" rx=".6"/><rect x="6.5" y="3" width="3" height="6.5" rx=".6"/><rect x="10.5" y="3" width="3" height="8" rx=".6"/></svg>
+- icon beside "Agents" (e26): <svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01"/></svg>
+- icon beside "Projects" (e31): <svg viewBox="0 0 16 16"><path d="M2.5 4.2a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+- icon beside "Scheduled" (e35): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>
+- icon beside "Plans" (e40): <svg viewBox="0 0 16 16"><path d="M4 2.5h5.2L12.5 5.8v7.7H4z"/><path d="M6.5 8.5h3.5M6.5 11h3.5"/></svg>
+- icon beside "Settings" (e46): <svg viewBox="0 0 16 16"><path d="M2.5 5h11M2.5 11h11"/><circle cx="6" cy="5" r="1.6"/><circle cx="10.5" cy="11" r="1.6"/></svg>
+- 28px text: "3", "4", "7", "9", "95%"
+- 18px text: "Home"
+- 15px text: "Harness Hub"
+- 14px text: "Home", "Tasks", "Reminders", "Agents", "Projects", "Scheduled" and 2 more
+- 13px text: "Needs you", "3", "Approve the Atlas release can...", "Pick a name for the Birch beta", "Sign in to the Cedar store ac...", "Blocked" and 13 more
+- 12px text: "Laptop overloaded", "3 need you", "2 reminders due", "1 login needed", "Needs you", "Blocked" and 4 more
+- 11px text: "Oldest waiting 40 min", "2 waiting on you", "5 projects", "On 3 computers", "1 overloaded", "Resets 21:00" and 18 more
+- 10px text: "Needs you", "Blocked", "Due now", "Overloaded", "Fine" and 5 more
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "3" (e18): 20x20px, background rgb(173,67,75), radius pill, padding 0px 6px 0px 6px, text rgb(255,255,255) 11px bold
+- text "2" (e24): 20x20px, background rgb(243,195,59), radius pill, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px bold
+- text "Fine" (e179): 40x20px, background rgb(218,247,237), radius 4px, padding 3px 8px 3px 8px, text rgb(12,102,69) 10px bold
+- text "Fine" (e184): 40x20px, background rgb(218,247,237), radius 4px, padding 3px 8px 3px 8px, text rgb(12,102,69) 10px bold
+- text "Blocked" (e139): 60x20px, background rgb(253,243,228), radius 4px, padding 3px 8px 3px 8px, text rgb(110,76,18) 10px bold
+- text "Blocked" (e144): 60x20px, background rgb(253,243,228), radius 4px, padding 3px 8px 3px 8px, text rgb(110,76,18) 10px bold
+- text "Blocked" (e149): 60x20px, background rgb(253,243,228), radius 4px, padding 3px 8px 3px 8px, text rgb(110,76,18) 10px bold
+- text "Due now" (e159): 65x20px, background rgb(252,242,212), radius 4px, padding 3px 8px 3px 8px, text rgb(107,74,0) 10px bold
+- text "Due now" (e164): 65x20px, background rgb(252,242,212), radius 4px, padding 3px 8px 3px 8px, text rgb(107,74,0) 10px bold
+- text "Needs you" (e119): 75x20px, background rgb(253,234,235), radius 4px, padding 3px 8px 3px 8px, text rgb(161,24,31) 10px bold
+- and 70 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+
+Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text) = #0d1a26
+- background: var(--hx-color-primary-soft) = #fcf2d4
+- border: var(--hx-color-primary-line) = #beb8a1
+- text: var(--hx-color-primary-ink) = #6b4a00
+- background: var(--hx-color-error-soft) = #fdeaeb
+- border: var(--hx-color-error-line) = #deb4b7
+- text: var(--hx-color-error-ink) = #a1181f
+- background: var(--hx-color-info-soft) = #e8f3ff
+- border: var(--hx-color-info-line) = #b6c8db
+- text: var(--hx-color-info-ink) = #1b5a99
+- text: var(--hx-color-text-supporting) = #3b4650
+- text: var(--hx-color-text-muted) = #56606a
+- background: var(--hx-color-warning-soft) = #fdf3e4
+- text: var(--hx-color-warning-ink) = #6e4c12
+- background: var(--hx-color-success-soft) = #daf7ed
+- text: var(--hx-color-success-ink) = #0c6645
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Home" (p1) at 16,15, 63x24px
+- text "1" (p2) at 235,11, 6x11px
+- text "3" (p3) at 279,11, 6x11px
+- text "2" (p4) at 323,11, 6x11px
+- text "Needs you" (p6) at 33,89, 77x15px
+- text "Oldest waiting 40 min" (p8) at 33,147, 132x14px
+- text "Blocked" (p9) at 234,89, 57x15px
+- text "4" (p10) at 219,109, 19x33px
+- text "2 waiting on you" (p11) at 219,147, 100x14px
+- text "In progress" (p12) at 48,208, 83x15px
+- text "7" (p13) at 33,228, 19x33px
+- text "5 projects" (p14) at 33,266, 59x14px
+- text "Running sessions" (p15) at 219,208, 128x15px
+- text "9" (p16) at 219,228, 19x33px
+- text "On 3 computers" (p17) at 219,266, 96x14px
+- text "Computers" (p18) at 48,327, 80x15px
+- text "1 overloaded" (p20) at 33,385, 79x14px
+- text "Quota" (p21) at 219,327, 44x15px
+- text "95%" (p22) at 219,347, 67x33px
+- text "Resets 21:00" (p23) at 219,385, 78x14px
+- text "Open Tasks" (p26) at 283,456, 74x15px
+- text "Approve the Atlas release candidate" (p27) at 33,497, 193x37px
+- text "Atlas · asked 40 min ago" (p28) at 33,540, 148x14px
+- text "Pick a name for the Birch beta" (p30) at 33,581, 189x37px
+- text "Birch · asked 12 min ago" (p31) at 33,624, 149x14px
+- text "Sign in to the Cedar store account" (p33) at 33,664, 192x38px
+- text "Cedar · asked 5 min ago" (p34) at 33,707, 146x14px
+- text "Tasks" (p38) at 102,798, 34x13px
+- text "Reminders" (p40) at 162,798, 66x13px
+- text "Agents" (p41) at 249,798, 43x13px
+- text "More" (p42) at 331,798, 31x13px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Laptop overloaded" (e59)
+- text "3 need you" (e63)
+- text "2 reminders due" (e68)
+- text "1 login needed" (e73)
+- text "Ship the Delta importer" (e137)
+- text "Delta · waiting on your answer above" (e138)
+- text "Publish the Birch beta" (e142)
+- text "Birch · waiting on a name" (e143)
+- text "Renew the Cedar certificate" (e147)
+- text "Cedar · waiting on the store login" (e148)
+- text "Reminders due" (e152)
+- text "Open Reminders" (e154)
+- text "Run the weekly approvals" (e157)
+- text "Work · Atlas · Weekly" (e158)
+- text "Due now" (e159)
+- text "Check the Birch payment balance" (e162)
+- text "Work · Birch · Daily" (e163)
+- text "Due now" (e164)
+- text "Open Computers" (e169)
+- text "Laptop" (e172)
+- text "4 sessions · memory almost full" (e173)
+- text "Studio Mac" (e177)
+- text "3 sessions" (e178)
+- text "Fine" (e179)
+- text "Server" (e182)
+- text "2 sessions" (e183)
+- text "Fine" (e184)
+- text "Home is the dashboard: each tile opens its pa..." (e187)
+- text "Harness Hub" (e6)
+- text "Scheduled" (e38)
+- text "Plans" (e43)
+- text "Settings" (e50)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Top bar status chips: p1
+- Summary tiles: p8, p11, p12, p13, p14, p15, p16, p17, p20, p21, p22, p23
+- Work lists: p4, p26, p27, p28, p30, p31, p33, p34
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
