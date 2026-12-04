@@ -13,8 +13,6 @@ import type { RegistryConfig, RegistryEntry, RegistryRow } from './componentRegi
 import { pinOf, publishNeeds, type SharedFiles } from './componentRegistryNeeds';
 import { registryIdentity, sharedTip } from './componentRegistryTip';
 
-type Pass = { entry: RegistryEntry; source: string };
-
 /**
  * A private index on the shared branch's tip: files are staged and committed there, so the
  * checkout, its index and its branch stay as they are.
@@ -105,7 +103,7 @@ async function shareCommits(
 export async function publishComponent(
 	git: GitAdapter,
 	config: RegistryConfig,
-	pass: Pass,
+	pass: { entry: RegistryEntry; source: string },
 	hooks: { raced?: (attempt: number) => Promise<void> } = {}
 ): Promise<{ published: boolean; commit?: string; tries: number; reason?: string }> {
 	for (let attempt = 1; attempt <= config.publishTries; attempt++) {
