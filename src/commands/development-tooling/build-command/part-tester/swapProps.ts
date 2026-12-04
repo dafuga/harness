@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow } from '../buildPartRows.types';
 import type { PropLeaf, PropMarker, RowFailure } from './partTester.types';
+import { valuePattern } from './partVisibility';
 import type { PageSight } from './partVisibility.types';
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -119,4 +120,26 @@ export function unshownSwaps(
 			};
 		});
 	});
+}
+
+/**
+ * Pure: by prop path, how many times its example value is shown by itself: the times the page
+ * saw it, less those inside a longer example value that holds it as whole words. "review" seen
+ * only in the title "Review request" is the title's text, not a showing of a style prop. A longer
+ * value counts for what it shows by itself too, so a word in a text in a longer text is taken
+ * off once. Undefined where the page did not count.
+ */
+export function ownShowings(leaves: PropLeaf[], times: (number | undefined)[]) {
+	const seen = new Map(leaves.map((leaf, at) => [leaf.value, times[at]]));
+	const longest = [...seen.keys()].sort((one, other) => other.length - one.length);
+	const own = new Map<string, number | undefined>();
+	for (const value of longest) {
+		const all = new RegExp(valuePattern(value).source, 'giu');
+		const inside = longest
+			.filter((longer) => longer.length > value.length)
+			.reduce((sum, longer) => sum + (own.get(longer) ?? 0) * (longer.match(all)?.length ?? 0), 0);
+		const shown = seen.get(value);
+		own.set(value, shown === undefined ? undefined : Math.max(0, shown - inside));
+	}
+	return new Map(leaves.map((leaf) => [leaf.path, own.get(leaf.value)]));
 }
