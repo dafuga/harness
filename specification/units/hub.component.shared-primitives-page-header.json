@@ -27,7 +27,9 @@
 			"example",
 			"examples",
 			"PageHeader.exampleActions",
-			"PageHeader.inviteActions"
+			"PageHeader.inviteActions",
+			"PageHeader.reviewActions",
+			"PageHeader.viewerActions"
 		]
 	},
 	"contract": {
@@ -62,10 +64,10 @@
 			},
 			{
 				"name": "PageHeader.variant",
-				"type": "'panel' | 'dialog' | 'page' | 'title' | 'toolbar'",
+				"type": "PageHeaderVariant",
 				"required": false,
 				"default": "panel",
-				"description": "Page, dialog, panel, title-only crop, or a toolbar with leading and trailing controls. Defaults to panel."
+				"description": "Selects the header layout, including toolbar and page-specific dialog variants. Defaults to the panel layout."
 			}
 		],
 		"outputs": [
@@ -82,7 +84,7 @@
 			{
 				"name": "examples",
 				"type": "unknown",
-				"description": "Page-specific test props for the Agents, Invite, Settings and Requests crops."
+				"description": "Props and slots for approved page-specific header examples, including browser, notification and Vault review headers."
 			}
 		],
 		"errors": [],
@@ -108,6 +110,30 @@
 				"outputs": [
 					{
 						"name": "PageHeader.inviteActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.reviewActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.reviewActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.viewerActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.viewerActions",
 						"type": "markup"
 					}
 				],
