@@ -1,0 +1,38 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Detail list row\",\"description\":\"Repeated 304-wide row in the Detail list that pairs one label with its value. Some rows add a helper caption under the value, such as the Account row's note about the GitHub vault item.\",\"priorIds\":[\"e43\"],\"failed\":[\"unrelated: Detail list row has the same picture as Label-value pair: pick a container showing multiple items instead of a single item.\"]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne34|-|div|dialog|Review request||680x936\ne35|e34|div||||680x72\ne36|e35|h1|||Review request|144x24\ne37|e35|button||Close||40x40\ne38|e37|svg||||16x16\ne40|e34|div||||680x344\ne41|e40|h2|||Request|632x16\ne42|e40|div||||632x144\ne43|e42|div||||304x32\ne44|e43|div|||Broker|304x16\ne45|e43|div|||Atlas-Mac|304x16\ne46|e42|div||||304x32\ne47|e46|div|||Service|304x16\ne48|e46|div|||github.com|304x16\ne49|e42|div||||304x48\ne50|e49|div|||Action|304x16\ne51|e49|div|||Sign in|304x16\ne52|e42|div||||304x48\ne53|e52|div|||Account|304x16\ne54|e52|div|||daniel@github|304x16\ne55|e52|div|||Comes from the vault item 'GitHub'.|304x16\ne56|e42|div||||304x32\ne57|e56|div|||Tracker item|304x16\ne58|e56|div|||TRK-2041|304x16\ne59|e42|div||||304x32\ne60|e59|div|||Session|304x16\ne61|e59|div|||s-7f3a|304x16\ne62|e40|div|||Push the design branch for Harness UI Work|632x40\ne63|e40|div|||Verification code only · No password is sent|632x16\ne64|e40|div||||632x32\ne65|e64|span|||Time left|48x16\ne66|e64|span|||42s|48x24\ne67|e34|div||||680x320\ne68|e67|h2|||Session key fingerprint|632x16\ne69|e67|span|||SHA256:4f:9a:1c:7e:22:b0|632x40\ne70|e67|button|||Command details|632x40\nt36|e70|text|||Command details|632x40\ne71|e70|svg||||16x16\ne73|e67|div||||632x160\ne74|e73|div|||git|608x16\ne75|e73|div|||push|608x16\ne76|e73|div|||origin|608x16\ne77|e73|div|||design/j8xn9q-missing-screens|608x16\ne78|e73|div||||608x48\ne79|e78|div||||232x32\ne80|e79|div|||Directory|232x16\ne81|e79|div|||/home/harness/projects/harness|232x16\ne82|e78|div||||56x32\ne83|e82|div|||Linux UID|56x16\ne84|e82|div|||1001|56x16\ne85|e34|div||||680x112\ne86|e85|h2|||Required verification code|632x16\ne87|e85|input||One-time code||632x48\ne88|e34|div||||680x88\ne89|e88|button|||Approve with Touch ID|544x48\nt55|e89|text|||Approve with Touch ID|544x48\ne90|e89|svg||||16x16\ne92|e88|button|||Deny|80x48",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007953000000000001,
+    "minutes": 1.3124042750000002,
+    "usage": {
+      "input_tokens": 2953,
+      "output_tokens": 1000,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Detail list row",
+        "ids": [
+          "e52"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}

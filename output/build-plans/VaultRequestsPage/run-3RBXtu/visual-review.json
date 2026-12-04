@@ -1,0 +1,225 @@
+[
+  {
+    "name": "VaultRequestsPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full screenshot shows the sidebar, top bar with Done and Requests, the Pending requests card, the Brokers card, and the Latest login card. Nothing of the page is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5fc6dca5f5a76bec1c3ad797d37bd336d36aa80e227fa5f26cc39cdeec8434f6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "c1b8f0c691d77a6feb08047e649c16c071bbca3a9979ee8b69f65d385a7e394a"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e42"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e42.",
+    "sha256": "19cfe471f3c4be97c88bb59e925349f3957e7657e3fd9131311534ceecd0b39b"
+  },
+  {
+    "name": "Brokers",
+    "image": "main-0.png",
+    "elementIds": [
+      "e51"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole Brokers card: the heading, Atlas-Mac and dcnuc3 rows with their online badges and check times, and the card's rounded border. Nothing extra is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "36e6434502231a017f243f885a1049cd3148c3e7ff0c258742a174fcdf371f34",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Pending requests",
+    "image": "main-1.png",
+    "elementIds": [
+      "e64"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full Pending requests card: the heading and all three request items with their titles, detail lines, and 42s, 180s, and 95s timers. Nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9968e6815ba8725431e6b937de1457a3c19a0a0c4ec49d2d87af1a38ed4e57db",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Latest login",
+    "image": "main-2.png",
+    "elementIds": [
+      "e82"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole Latest login card, including its heading 'Latest login · Atlas-Mac' and the summary line about github.com via Atlas-Mac 2 min ago, with the card border intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "950490783abb7a5bd15cbeb06ed3698a64fac6a5437a346d90b333bc46b48e72",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e53"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one intact h2 heading, 'Brokers', fully visible with margin. It is not marked as a section, so one representative heading is sufficient.",
+    "model": "claude-haiku-5-5",
+    "sha256": "3ec51272a19fd98d32757f65036b0f4af82b1f8ce26bc0043825667e53d70fd0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Broker list",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e54",
+      "e59"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows both broker rows, Atlas-Mac and dcnuc3, each with its status badge. Both divs are whole and nothing else appears beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "275fd94d6467a593ff6d0779d2eb31abe1a52b380987696f31be2db269661d15",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Broker row",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e54"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one complete Atlas-Mac row with its name and Online, checked 12s ago badge. Nothing beyond the row is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4f9138711d415f2b3561d59e900ea211abec88b07c272fe4e8109c1a4fab8faf",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Label and value pair",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e55",
+      "e56"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the Atlas-Mac name span and its Online, checked 12s ago status span, both whole. No other part of the row is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "61610ada60cb0409a02537b2904c33b25f3bfba699f9a2b466ee7bca21832c39",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e56"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete Online, checked 12s ago badge with its dot and text, with the pill edges intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7f5fe6c9ef0e764c0770a0ce1edcbf67c0da173cfd5b19271ea7ba79a13c9848",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Pending request list",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e67",
+      "e72",
+      "e77"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all three pending request rows (Sign in to github.com, Open AWS console, Import 14 passwords from Chrome) with their subtext and timers. All three buttons are whole.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6f456e7986005431a9a617cc7a52097bb7bc8f7a1f1a342363174bdc3bb9dd6d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Pending request row",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e67"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the full row: title 'Sign in to github.com', detail line, and '42s' countdown, with the row background intact at both edges.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e87b846764ecc9712b0bfb16d630722adb8082b0a4d91e0da7b522364b11370f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Done button",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e43"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole 'Done' text button with its rounded border on all sides; nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "855de5532066f9632838c3fbeff2e43c4fbe635292c598ee7684e971d7e25bb1",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Refresh icon button",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e46"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole icon-only button with its rounded border and the refresh icon centered inside; no part is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "48e1aa96a1e9c251884cc04704b9c55e04f4f5c5850c5bd66053340d02aa5412",
+    "priorFailures": [],
+    "retries": []
+  }
+]

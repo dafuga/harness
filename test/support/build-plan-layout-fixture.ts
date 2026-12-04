@@ -33,8 +33,8 @@ body{width:1440px;height:900px;position:relative;background:#f8f7f3}
 aside.sidebar{position:absolute;left:0;top:0;width:220px;height:900px;background:#f3f1eb;border-right:1px solid #ddd;padding:16px}
 header.topbar{position:absolute;left:220px;top:0;width:1220px;height:60px;background:#fff;border-bottom:1px solid #ddd;display:flex;align-items:center;padding:0 24px}
 div.scrim{position:absolute;inset:0;background:rgba(0,0,0,0.2)}
-section[role="dialog"]{position:absolute;left:920px;top:0;width:520px;height:900px;background:#fff;border-left:1px solid #ccc}
-header.head{height:68px;padding:16px 20px;border-bottom:1px solid #e5e5e5;display:flex;justify-content:space-between;align-items:center}
+section.drawer{position:absolute;left:920px;top:0;width:520px;height:900px;background:#fff;border-left:1px solid #ccc}
+div.bar{height:68px;padding:16px 20px;border-bottom:1px solid #e5e5e5;display:flex;justify-content:space-between;align-items:center}
 div.body{padding:20px}
 ul.items{list-style:none;display:flex;flex-direction:column;gap:8px}
 li.row{padding:12px;border:1px solid #ddd;border-radius:8px;background:#fafafa}
@@ -42,8 +42,8 @@ li.row{padding:12px;border:1px solid #ddd;border-radius:8px;background:#fafafa}
 <aside class="sidebar"><div>Harness Hub</div><nav><a href="#home">Home</a><a href="#tasks">Tasks</a><a href="#lists">Lists</a></nav></aside>
 <header class="topbar"><h1>Home</h1></header>
 <div class="scrim"></div>
-<section role="dialog" aria-modal="true">
-  <header class="head"><h2>Scheduled tasks</h2><button aria-label="Close">x</button></header>
+<section class="drawer">
+  <div class="bar"><h2>Scheduled tasks</h2><button aria-label="Close">x</button></div>
   <div class="body"><ul class="items"><li class="row">Daily sync</li><li class="row">Weekly check</li></ul></div>
 </section>
 </body></html>`;
