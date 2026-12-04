@@ -36,19 +36,23 @@ export class HostResourcesAdapter {
 			);
 			return { status: 'available', sampledAt: Date.now(), ...cpu, ...memory };
 		} catch (error) {
-			return {
-				status: 'unavailable',
-				sampledAt: Date.now(),
-				logicalCores: 0,
-				usableCores: 0,
-				cpuUsedPercent: null,
-				cpuAvailableCores: 0,
-				memoryTotalBytes: 0,
-				memoryAvailableBytes: 0,
-				memoryPressure: 'unknown',
-				reason: error instanceof Error ? error.message : 'Resource probe failed',
-				retryable: platform() !== 'linux' || error instanceof CpuIntervalError
-			};
+			return unavailableSnapshot(error);
 		}
 	}
+}
+
+function unavailableSnapshot(error: unknown): ResourceSnapshot {
+	return {
+		status: 'unavailable',
+		sampledAt: Date.now(),
+		logicalCores: 0,
+		usableCores: 0,
+		cpuUsedPercent: null,
+		cpuAvailableCores: 0,
+		memoryTotalBytes: 0,
+		memoryAvailableBytes: 0,
+		memoryPressure: 'unknown',
+		reason: error instanceof Error ? error.message : 'Resource probe failed',
+		retryable: platform() !== 'linux' || error instanceof CpuIntervalError
+	};
 }

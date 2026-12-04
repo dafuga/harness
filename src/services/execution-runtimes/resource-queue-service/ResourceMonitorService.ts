@@ -3,6 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { mib } from '../../../core/execution-runtimes/resourceTypes';
 import type {
+	ResourceConfig,
 	ResourceJob,
 	ResourceRequest,
 	ResourceSnapshot
@@ -74,12 +75,7 @@ export class ResourceMonitorService {
 				config = resourceConfig(this.options.home);
 			lastSample = sample;
 			check();
-			if (sample.status === 'unavailable' && sample.retryable === false)
-				throw new ExpectedCliError(
-					`Resource admission cannot read host telemetry: ${sample.reason ?? 'probe failed'}`
-				);
-			if (impossibleRequest(request, sample, config))
-				throw new ExpectedCliError('Resource request exceeds usable capacity after reserves');
+			checkCapacity(request, sample, config);
 			lastJobs = this.options.queue.schedule(sample, config);
 			const job = lastJobs.find((j) => j.id === id);
 			if (!job) throw new ExpectedCliError('Resource request disappeared');
@@ -92,6 +88,19 @@ export class ResourceMonitorService {
 			await delay(config.pollMs, undefined, { signal: options.signal });
 		}
 	}
+}
+
+function checkCapacity(
+	request: ResourceRequest,
+	sample: ResourceSnapshot,
+	config: ResourceConfig
+): void {
+	if (sample.status === 'unavailable' && sample.retryable === false)
+		throw new ExpectedCliError(
+			`Resource admission cannot read host telemetry: ${sample.reason ?? 'probe failed'}`
+		);
+	if (impossibleRequest(request, sample, config))
+		throw new ExpectedCliError('Resource request exceeds usable capacity after reserves');
 }
 
 function checkWaiting(options: RunOptions, deadline: number, message: () => string): void {

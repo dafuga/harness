@@ -186,7 +186,7 @@ test('Wait rejects a request larger than usable capacity', async () => {
 					status: 'unavailable',
 					reason: 'Cannot read Linux available memory',
 					retryable: false
-				} as ResourceSnapshot
+				}
 			}).queue
 		});
 		await expect(failedProbe.wait(JOB_ID, REQUEST, { waitTimeoutMs: 300000 })).rejects.toThrow(
