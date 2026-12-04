@@ -1,0 +1,47 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.planning-collaboration-hub-tasks-new-task-button at desktop (6.8s)
+
+
+  1) tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.planning-collaboration-hub-tasks-new-task-button at desktop 
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator:  locator('[data-preview-unit="hub.component.planning-collaboration-hub-tasks-new-task-button"]').locator('[data-harness-component="add-button"]')
+    Expected: "rgb(13, 26, 38)"
+    Received: "rgb(242, 245, 250)"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCSS" locator('[data-preview-unit="hub.component.planning-collaboration-hub-tasks-new-task-button"]').locator('[data-harness-component="add-button"]') with timeout 5000ms
+      - waiting for locator('[data-preview-unit="hub.component.planning-collaboration-hub-tasks-new-task-button"]').locator('[data-harness-component="add-button"]')
+        14 × locator resolved to <button type="button" class="add-button svelte-1e3gfzw" data-harness-component="add-button">New task</button>
+           - unexpected value "rgb(242, 245, 250)"
+
+
+       at support/component-previews/hubAdoptedPartAssertions.ts:105
+
+      103 | 	);
+      104 | 	expect(paint).not.toBe('rgba(0, 0, 0, 0)');
+    > 105 | 	await expect(control).toHaveCSS(property, paint);
+          | 	                      ^
+      106 | }
+      107 |
+        at assertHubPaint (/tmp/harness-snapshot-DONavp/source/packages/reports/tests/e2e/support/component-previews/hubAdoptedPartAssertions.ts:105:24)
+        at assertAddButtonInk (/tmp/harness-snapshot-DONavp/source/packages/reports/tests/e2e/support/component-previews/hubAdoptedPartAssertions.ts:70:2)
+        at assertHubAdoptedParts (/tmp/harness-snapshot-DONavp/source/packages/reports/tests/e2e/support/component-previews/hubAdoptedPartAssertions.ts:62:2)
+        at assertCatalogBeforeCapture (/tmp/harness-snapshot-DONavp/source/packages/reports/tests/e2e/support/component-previews/catalogBeforeCaptureChecks.ts:25:2)
+        at /tmp/harness-snapshot-DONavp/source/packages/reports/tests/e2e/explorer-shell-component-catalog.spec.ts:99:4
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/explorer-shell/explorer-shell-component-c-f22d5--new-task-button-at-desktop/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/explorer-shell/explorer-shell-component-c-f22d5--new-task-button-at-desktop/error-context.md
+
+    Error Context: test-results/explorer-shell/explorer-shell-component-c-f22d5--new-task-button-at-desktop/error-context.md
+
+  1 failed
+    tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.planning-collaboration-hub-tasks-new-task-button at desktop 
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
