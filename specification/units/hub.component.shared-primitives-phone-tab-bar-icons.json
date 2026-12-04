@@ -36,6 +36,12 @@
 				"name": "PhoneTabBarIcons.hubAgents",
 				"type": "boolean",
 				"required": true
+			},
+			{
+				"name": "PhoneTabBarIcons.variant",
+				"type": "PhoneTabBarVariant",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -50,6 +56,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-phone-tab-bar",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-svg-circle",
 			"via": "import",

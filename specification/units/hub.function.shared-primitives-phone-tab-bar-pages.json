@@ -1,0 +1,58 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.shared-primitives-phone-tab-bar-pages",
+	"kind": "function",
+	"title": "phoneTabBarPages",
+	"responsibility": "Owns the phoneTabBarPages shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/phoneTabBarPages.ts"],
+		"symbols": ["defaultPhoneTabBarExample", "phoneTabBarExamples", "phoneTabBarPageClasses"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "defaultPhoneTabBarExample",
+				"type": "unknown"
+			},
+			{
+				"name": "phoneTabBarExamples",
+				"type": "unknown"
+			},
+			{
+				"name": "phoneTabBarPageClasses",
+				"type": "Partial<Record<PhoneTabBarVariant, string>>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-phone-tab-bar",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/phoneTabBarPages.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/phoneTabBarPages.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

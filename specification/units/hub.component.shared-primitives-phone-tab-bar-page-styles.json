@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-phone-tab-bar-page-styles",
+	"kind": "component",
+	"title": "PhoneTabBarPageStyles",
+	"responsibility": "Owns the PhoneTabBarPageStyles Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": []
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PhoneTabBarPageStyles.svelte"],
+		"symbols": ["PhoneTabBarPageStyles"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "PhoneTabBarPageStyles.props",
+				"type": "Record<string, never>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "PhoneTabBarPageStyles",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PhoneTabBarPageStyles.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PhoneTabBarPageStyles.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
