@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubScheduledPage",
+  "decision": "approved",
+  "approvalItem": "348x65b8zb",
+  "revision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+  "artboards": [
+    {
+      "name": "Scheduled tasks: desktop",
+      "path": "designs/hub-scheduled-page/Desktop.html",
+      "blob": "4cb8b24fc2f6a252aefcadf1ae58734dc5e2d669"
+    },
+    {
+      "name": "Scheduled tasks: phone",
+      "path": "designs/hub-scheduled-page/Phone.html",
+      "blob": "57a252fb39ccd8f16190c3b7d5295d7f6dcdfc60"
+    }
+  ],
+  "library": []
+}

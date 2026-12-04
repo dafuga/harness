@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x1800">
+<title>Alpha activity entity page: phone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;background:var(--hx-color-background)}
+body{font-family:var(--hx-font-family-body);color:var(--hx-color-text);font-size:14px;line-height:1.35}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{width:390px;height:1800px;display:flex;flex-direction:column;background:var(--hx-color-background)}
+
+.top{padding:4px 16px 14px;border-bottom:1px solid var(--hx-color-border)}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 8px 0 0;border:0;background:transparent;color:var(--hx-color-text-supporting);font-size:15px;font-weight:600}
+.title-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.title-row h1{font-size:24px;font-weight:700;line-height:1.2;letter-spacing:-0.01em}
+.status-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.desc{margin-top:8px;color:var(--hx-color-text-muted);font-size:14px}
+
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 10px;border-radius:999px;border:1px solid transparent;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.kind{background:var(--hx-color-selected);color:var(--hx-color-text-supporting)}
+.chip.plan{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
+.chip.quiet{border-color:var(--hx-color-border-strong);color:var(--hx-color-text-muted);font-weight:500}
+.chip.info{background:var(--hx-color-info-soft);color:var(--hx-color-info-ink)}
+.chip.sel{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-ink)}
+.chip.neutral{background:var(--hx-color-surface-raised);border-color:var(--hx-color-border);color:var(--hx-color-text-supporting)}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 16px}
+.tab{min-height:44px;padding:0 4px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface);color:var(--hx-color-text-supporting);font-size:14px;font-weight:500;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--hx-color-selected);border-color:var(--hx-color-border-strong);color:var(--hx-color-text);font-weight:700}
+
+.stack{display:flex;flex-direction:column;gap:16px;padding:16px 16px 0}
+.card{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px}
+.row-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+h2.sec{font-size:18px;font-weight:700;line-height:1.25}
+.muted{color:var(--hx-color-text-muted);font-size:13px}
+.field{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;border:1px solid var(--hx-color-border-strong);border-radius:10px;background:var(--hx-color-surface-raised);font-size:15px;font-weight:600}
+
+.chips-row{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:0 14px;border:1px solid var(--hx-color-border-strong);border-radius:999px;background:var(--hx-color-surface-raised);color:var(--hx-color-text-supporting);font-size:14px;font-weight:600}
+.opt[aria-checked="true"],.opt[aria-pressed="true"]{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-ink)}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tools{display:flex;gap:6px}
+.tool-text{min-height:44px;padding:0 12px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface-raised);color:var(--hx-color-text);font-size:14px;font-weight:600}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface-raised);color:var(--hx-color-text-supporting)}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:14px;height:14px}
+
+.shot{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden}
+.shot-svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.shot-bg{fill:var(--hx-color-success)}
+.shot-stripe{fill:var(--hx-color-surface-raised)}
+.pin{position:absolute;left:60%;top:26%;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);border:2px solid var(--hx-color-surface-raised);font-size:13px;font-weight:700}
+
+.sheet{flex:1;display:flex;flex-direction:column;gap:12px;margin-top:16px;padding:8px 16px 24px;background:var(--hx-color-surface);border-top:1px solid var(--hx-color-border);border-radius:20px 20px 0 0;box-shadow:0 -6px 18px color-mix(in srgb, var(--hx-color-text) 10%, transparent)}
+.grab{width:40px;height:5px;margin:0 auto;border-radius:3px;background:var(--hx-color-border-strong)}
+.sheet-head{display:flex;align-items:center;gap:8px}
+.sheet-head h2{flex:1;font-size:18px;font-weight:700;line-height:1.25}
+.hist{border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-surface-raised)}
+.hist summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;color:var(--hx-color-text-supporting);font-size:14px;font-weight:600;cursor:pointer}
+.hist summary::-webkit-details-marker{display:none}
+.vcards{display:flex;flex-direction:column;gap:8px}
+.vcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:56px;padding:8px 14px;text-align:left;border:1px solid var(--hx-color-border-strong);border-radius:12px;background:var(--hx-color-surface-raised)}
+.vcard b{font-size:15px;font-weight:700;color:var(--hx-color-text)}
+.vcard span{font-size:13px;color:var(--hx-color-text-muted)}
+.vcard[aria-pressed="true"]{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line)}
+h3.sub{font-size:16px;font-weight:700}
+.group{display:flex;flex-direction:column;gap:8px}
+.comment{width:100%;min-height:88px;padding:12px;border:1px solid var(--hx-color-border-strong);border-radius:12px;background:var(--hx-color-surface-raised);color:var(--hx-color-text);font-size:15px;resize:none}
+.comment::placeholder{color:var(--hx-color-text-muted);opacity:1}
+.composer{display:flex;align-items:center;gap:8px}
+.modes{display:flex;flex:1;border:1px solid var(--hx-color-border-strong);border-radius:12px;background:var(--hx-color-surface-raised);overflow:hidden}
+.mode{flex:1;min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--hx-color-text-muted);font-size:14px;font-weight:600}
+.mode[aria-checked="true"]{background:var(--hx-color-selected);color:var(--hx-color-text)}
+.send{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;border:0;border-radius:12px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast)}
+.approve{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-size:16px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <button type="button" class="back">‹ Pages</button>
+    <div class="title-row">
+      <h1>Alpha activity</h1>
+      <span class="chip kind">page</span>
+    </div>
+    <div class="status-row">
+      <span class="chip plan">Plan</span>
+      <span class="chip quiet"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>Not verified</span>
+    </div>
+    <p class="desc">The activity page of Alpha.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="false">Overview</button>
+    <button class="tab" role="tab" aria-selected="false">APIs</button>
+    <button class="tab" role="tab" aria-selected="true">Designs</button>
+    <button class="tab" role="tab" aria-selected="false">Used In</button>
+    <button class="tab" role="tab" aria-selected="false">Uses</button>
+    <button class="tab" role="tab" aria-selected="false">States</button>
+    <button class="tab" role="tab" aria-selected="false">History</button>
+    <button class="tab" role="tab" aria-selected="false">Source</button>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="row-head">
+        <h2 class="sec">Proposed page</h2>
+        <span class="chip info">GPT image</span>
+      </div>
+      <div class="field" role="combobox" aria-expanded="false" aria-label="Version">
+        <span>v003</span>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <p class="muted">Committed design · v003</p>
+      <div class="chips-row" role="radiogroup">
+        <button class="opt" role="radio" aria-checked="false">Option 1</button>
+        <button class="opt" role="radio" aria-checked="true">Option 2</button>
+        <button class="opt" role="radio" aria-checked="false">Option 3</button>
+      </div>
+      <p class="muted">Direction 2</p>
+      <div class="chips-row">
+        <button class="opt" aria-pressed="true">Desktop</button>
+        <button class="opt" aria-pressed="true">Default</button>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="tool-text">Open full size ↗</button>
+        <div class="tools">
+          <button type="button" class="icon-btn" aria-label="Comment on image">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>
+          </button>
+          <button type="button" class="icon-btn" aria-label="Select region with keyboard">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9v6M9 12h6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="shot">
+        <svg class="shot-svg" viewBox="0 0 328 185" preserveAspectRatio="none" aria-hidden="true">
+          <rect class="shot-bg" x="0" y="0" width="328" height="185"/>
+          <rect class="shot-stripe" x="130" y="0" width="20" height="185"/>
+        </svg>
+        <span class="pin">3</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2>Alpha activity · New conversation</h2>
+      <button type="button" class="icon-btn" aria-label="Close">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="muted">desktop · v003</p>
+    <details class="hist">
+      <summary>page history<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+    </details>
+    <div class="vcards">
+      <button type="button" class="vcard" aria-pressed="false"><b>v002</b><span>Design</span></button>
+      <button type="button" class="vcard" aria-pressed="true"><b>v003</b><span>Design</span></button>
+    </div>
+    <h3 class="sub">Conversation</h3>
+    <div class="group">
+      <p class="muted">Threads on this image</p>
+      <div class="chips-row"><span class="chip sel">Thread 3 · v003</span></div>
+    </div>
+    <div class="group">
+      <p class="muted">Other threads</p>
+      <div class="chips-row"><span class="chip neutral">Thread 1 · v002</span></div>
+    </div>
+    <textarea class="comment" rows="3" placeholder="Leave a comment..."></textarea>
+    <div class="composer">
+      <div class="modes" role="radiogroup">
+        <button type="button" class="mode" role="radio" aria-checked="true">Comment</button>
+        <button type="button" class="mode" role="radio" aria-checked="false">Plan</button>
+        <button type="button" class="mode" role="radio" aria-checked="false">Change</button>
+      </div>
+      <button type="button" class="send" aria-label="Send">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <p class="muted">For people. A comment never starts an agent.</p>
+    <button type="button" class="approve">Approve v003</button>
+    <p class="muted">Approval saves the exact design. Code starts with a Change request.</p>
+  </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-size" content="390x844">
+<title>Join a shared project: phone</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:390px;max-width:390px;height:844px;overflow:hidden;background:var(--hx-color-background)}
+body{font-family:var(--hx-font-family-body);color:var(--hx-color-text)}
+.screen{width:390px;height:844px;display:flex;flex-direction:column;background:var(--hx-color-background);overflow:hidden}
+.top{padding:20px 16px 16px;border-bottom:1px solid var(--hx-color-border);background:var(--hx-color-background)}
+.top h1{margin:0;font-size:24px;line-height:30px;font-weight:700;color:var(--hx-color-text);overflow-wrap:anywhere}
+.main{padding:16px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card-text{margin:0;font-size:14px;line-height:20px;color:var(--hx-color-text-supporting);overflow-wrap:anywhere}
+.field-label{display:block;font-size:14px;line-height:20px;font-weight:600;color:var(--hx-color-text)}
+.field{display:block;width:100%;min-width:0;height:48px;margin:0;border:1px solid var(--hx-color-border-strong);border-radius:10px;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:16px;line-height:20px;padding:0 12px}
+.btn{display:block;width:100%;min-height:48px;margin:0;border:0;border-radius:10px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-family:var(--hx-font-family-body);font-size:16px;line-height:20px;font-weight:600;padding:14px 16px;text-align:center}
+.btn:disabled{opacity:0.5}
+</style>
+</head>
+<body>
+<div class="screen">
+  <header class="top">
+    <h1>Join a shared project</h1>
+  </header>
+  <main class="main">
+    <section class="card" aria-label="Invitation card">
+      <p class="card-text">Signed in as ada@example.invalid. The invitation works once, for the Google account it was made for.</p>
+      <label class="field-label" for="invitation-code">Invitation code</label>
+      <input class="field" id="invitation-code" type="text" required aria-required="true" autocomplete="off">
+      <button class="btn" type="button" disabled>Join project</button>
+    </section>
+  </main>
+</div>
+</body>
+</html>

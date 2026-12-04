@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x760">
+<title>Connect a Harness device</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:0;width:1440px;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.app{display:flex;width:1440px;height:760px;overflow:hidden;background:var(--hx-color-background)}
+
+/* Sidebar */
+.side{width:232px;flex:0 0 232px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);display:flex;flex-direction:column;padding:20px 12px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 22px;font-weight:700;font-size:15px;color:var(--hx-color-text)}
+.brand svg{width:12px;height:12px;flex:0 0 12px}
+.brand-mark{fill:var(--hx-color-primary)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:8px;color:var(--hx-color-text-supporting);font-size:14px;font-weight:500}
+.nav-item svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-foot{margin-top:auto}
+
+/* Main frame */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:64px;flex:0 0 64px;display:flex;align-items:center;padding:0 40px;border-bottom:1px solid var(--hx-color-border);background:var(--hx-color-background)}
+.topbar h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-0.01em;color:var(--hx-color-text)}
+.content{flex:1;padding:48px 40px;display:flex;justify-content:center;align-items:flex-start}
+
+/* Approval card */
+.card{width:620px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;padding:28px}
+.lead{display:flex;gap:16px;align-items:flex-start}
+.lead-icon{width:44px;height:44px;flex:0 0 44px;border-radius:10px;background:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);color:var(--hx-color-primary-ink);display:flex;align-items:center;justify-content:center}
+.lead-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sentence{margin:0;font-size:16px;line-height:1.6;color:var(--hx-color-text)}
+.sentence strong{font-weight:700}
+.acct{font-weight:600;word-break:break-all}
+
+.disclose{margin-top:22px;display:flex;align-items:center;gap:8px;padding:8px 0;background:transparent;border:0;font:inherit;font-weight:600;font-size:14px;color:var(--hx-color-text);cursor:pointer}
+.disclose svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(0deg)}
+.disclose[aria-expanded="false"] svg{transform:rotate(-90deg)}
+
+.allow{margin:8px 0 0;padding:14px 16px;border-radius:8px;background:var(--hx-color-background);border:1px solid var(--hx-color-border);color:var(--hx-color-text-supporting);font-size:14px;line-height:1.6}
+
+.caution{margin:20px 0 0;padding-left:14px;border-left:3px solid var(--hx-color-warning);color:var(--hx-color-text-supporting);font-size:14px;line-height:1.6}
+
+.field{margin-top:24px}
+.field label{display:block;margin-bottom:8px;font-weight:600;font-size:14px;color:var(--hx-color-text)}
+.field input{display:block;width:100%;height:48px;padding:0 14px;border:1px solid var(--hx-color-border-strong);border-radius:8px;background:var(--hx-color-surface-raised);color:var(--hx-color-text);font:inherit;font-size:16px;letter-spacing:0.08em;outline:none}
+.field input::placeholder{color:var(--hx-color-text-muted);letter-spacing:0.08em;opacity:1}
+.field input:focus{border-color:var(--hx-color-primary-line)}
+
+.btn{display:block;width:100%;height:48px;margin-top:24px;border:1px solid var(--hx-color-primary-line);border-radius:8px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.btn:disabled{background:var(--hx-color-primary-soft);color:var(--hx-color-text-muted);border-color:var(--hx-color-border);cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect class="brand-mark" width="12" height="12" rx="3"/></svg>
+      <span>Harness Hub</span>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>
+        <span>Tasks</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+        <span>Reminders</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>
+        <span>Agents</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Projects</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span>Scheduled</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>
+        <span>Plans</span>
+      </div>
+    </nav>
+    <div class="nav-foot">
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+        <span>Settings</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>Connect a Harness device</h1>
+    </header>
+
+    <section class="content">
+      <div class="card">
+        <div class="lead">
+          <span class="lead-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          </span>
+          <p class="sentence">It can open <strong>every shared project you can open, now and later</strong> as <span class="acct">ada@example.invalid</span></p>
+        </div>
+
+        <button class="disclose" type="button" aria-expanded="true" aria-controls="allow-text">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+          <span>What this allows</span>
+        </button>
+        <p class="allow" id="allow-text">Your project role controls access: readers can view, commenters can also comment, and writers can ask agents to make changes.</p>
+
+        <p class="caution">Approve only what you started yourself on your own Harness device just now. Never type a code that someone sent you.</p>
+
+        <div class="field">
+          <label for="device-code">Code shown on your Harness device</label>
+          <input id="device-code" type="text" placeholder="ABCD-EFGH" autocomplete="off" required>
+        </div>
+
+        <button class="btn" type="button" disabled>Approve this device</button>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

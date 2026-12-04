@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubAddSessionDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Hub add session: dialog desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Hub sessions you created: phone"
+		}
+	]
+}

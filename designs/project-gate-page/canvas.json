@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "ProjectGatePage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Project gate: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Project gate: phone"
+		}
+	]
+}

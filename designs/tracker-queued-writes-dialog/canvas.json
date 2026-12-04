@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "TrackerQueuedWritesDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Tracker queued writes: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Tracker queued writes: phone"
+		}
+	]
+}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x1100">
+<title>Scheduled tasks</title>
+<style>
+html,body{margin:0;padding:0;width:390px;height:1100px;overflow:hidden;}
+body{background:var(--hx-color-background);font-family:var(--hx-font-family-body);color:var(--hx-color-text);-webkit-font-smoothing:antialiased;}
+.sheet{box-sizing:border-box;width:390px;height:1100px;padding:8px 16px 24px;background:var(--hx-color-background);}
+.grip{width:36px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--hx-color-border-strong);}
+header{display:block;}
+.head{display:flex;align-items:flex-start;gap:12px;}
+.head-text{flex:1;min-width:0;}
+h1{margin:0;font-size:22px;line-height:28px;font-weight:700;color:var(--hx-color-text);}
+.sub{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--hx-color-text-muted);}
+.close{flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-surface);color:var(--hx-color-text-supporting);cursor:pointer;}
+.primary{display:block;box-sizing:border-box;width:100%;height:44px;margin-top:14px;padding:0 16px;border:0;border-radius:12px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-family:var(--hx-font-family-body);font-size:15px;font-weight:700;line-height:20px;cursor:pointer;}
+.filters{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.chip{display:block;width:100%;min-height:44px;box-sizing:border-box;margin:0;padding:10px 12px;border:1px solid var(--hx-color-border);border-radius:999px;background:var(--hx-color-surface);color:var(--hx-color-text-supporting);font-family:var(--hx-font-family-body);font-size:14px;font-weight:600;line-height:22px;text-align:center;white-space:nowrap;cursor:pointer;}
+.chip[aria-selected="true"]{background:var(--hx-color-selected);border-color:var(--hx-color-border-strong);color:var(--hx-color-text);}
+.cnt{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--hx-color-background);color:var(--hx-color-text-muted);font-size:12px;line-height:20px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;vertical-align:middle;}
+.day{margin-top:18px;}
+.day h2{margin:0 4px 8px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;color:var(--hx-color-text-muted);}
+.card{overflow:hidden;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;}
+.row{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:12px 14px;border-top:1px solid var(--hx-color-border);color:var(--hx-color-text);text-decoration:none;}
+.row:first-child{border-top:0;}
+.row.paused{opacity:.6;}
+.time{font-size:14px;line-height:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hx-color-text);}
+.body{display:block;min-width:0;}
+.title{display:block;font-size:15px;line-height:20px;font-weight:600;color:var(--hx-color-text);}
+.meta{display:block;margin-top:2px;font-size:13px;line-height:18px;color:var(--hx-color-text-muted);}
+.status{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:12px;line-height:18px;font-weight:600;}
+.s-routine{background:var(--hx-color-info-soft);color:var(--hx-color-info-ink);}
+.s-once{background:var(--hx-color-selected);color:var(--hx-color-text-supporting);}
+.s-paused{background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink);}
+.ic{display:block;flex:0 0 14px;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ic-close{width:20px;height:20px;stroke-width:2.2;}
+.ic-pause rect{fill:currentColor;stroke:none;}
+</style>
+</head>
+<body>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sched-title">
+  <div class="grip"></div>
+
+  <header>
+    <div class="head">
+      <div class="head-text">
+        <h1 id="sched-title">Scheduled tasks</h1>
+        <p class="sub">6 upcoming · 5 routines</p>
+      </div>
+      <button type="button" class="close" aria-label="Close">
+        <svg class="ic ic-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <button type="button" class="primary">Schedule</button>
+  </header>
+
+  <div class="filters" role="listbox">
+    <button type="button" class="chip" role="option" aria-selected="true">All <span class="cnt">6</span></button>
+    <button type="button" class="chip" role="option" aria-selected="false">Routines <span class="cnt">5</span></button>
+    <button type="button" class="chip" role="option" aria-selected="false">One-off <span class="cnt">1</span></button>
+    <button type="button" class="chip" role="option" aria-selected="false">Paused <span class="cnt">1</span></button>
+  </div>
+
+  <section class="day">
+    <h2>TODAY</h2>
+    <div class="card">
+      <a class="row" href="#" aria-label="Nightly tracker backup">
+        <span class="time">23:00</span>
+        <span class="body">
+          <span class="title">Nightly tracker backup</span>
+          <span class="meta">Tracker keeper · the box</span>
+          <span class="status s-routine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 2l4 4-4 4"/><path d="M3 11v-2a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Daily</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section class="day">
+    <h2>TOMORROW</h2>
+    <div class="card">
+      <a class="row" href="#" aria-label="Morning brief for Daniel">
+        <span class="time">07:30</span>
+        <span class="body">
+          <span class="title">Morning brief for Daniel</span>
+          <span class="meta">Chief of Staff · primary Mac</span>
+          <span class="status s-routine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 2l4 4-4 4"/><path d="M3 11v-2a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Every day</span>
+        </span>
+      </a>
+      <a class="row" href="#" aria-label="Nudge production call test">
+        <span class="time">09:00</span>
+        <span class="body">
+          <span class="title">Nudge production call test</span>
+          <span class="meta">Grok Bot · the box</span>
+          <span class="status s-once">One-off</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section class="day">
+    <h2>MON 23 NOV</h2>
+    <div class="card">
+      <a class="row" href="#" aria-label="Dependency update sweep">
+        <span class="time">10:00</span>
+        <span class="body">
+          <span class="title">Dependency update sweep</span>
+          <span class="meta">Harness builder · MB2</span>
+          <span class="status s-routine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 2l4 4-4 4"/><path d="M3 11v-2a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Weekly</span>
+        </span>
+      </a>
+      <a class="row" href="#" aria-label="Weekly cost report">
+        <span class="time">12:00</span>
+        <span class="body">
+          <span class="title">Weekly cost report</span>
+          <span class="meta">Chief of Staff · primary Mac</span>
+          <span class="status s-routine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 2l4 4-4 4"/><path d="M3 11v-2a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Weekly</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section class="day">
+    <h2>TUE 1 DEC</h2>
+    <div class="card">
+      <a class="row paused" href="#" aria-label="Rotate service tokens reminder">
+        <span class="time">09:00</span>
+        <span class="body">
+          <span class="title">Rotate service tokens reminder</span>
+          <span class="meta">Chief of Staff · primary Mac</span>
+          <span class="status s-paused"><svg class="ic ic-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Paused</span>
+        </span>
+      </a>
+    </div>
+  </section>
+</div>
+</body>
+</html>

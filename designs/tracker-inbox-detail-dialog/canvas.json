@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "TrackerInboxDetailDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Tracker inbox item detail: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Tracker inbox item detail: phone"
+		}
+	]
+}

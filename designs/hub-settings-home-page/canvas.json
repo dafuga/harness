@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubSettingsHomePage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Settings home: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Settings home: phone"
+		}
+	]
+}

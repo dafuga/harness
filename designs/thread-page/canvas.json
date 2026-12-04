@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "ThreadPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Thread conversation panel: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Thread page: phone"
+		}
+	]
+}

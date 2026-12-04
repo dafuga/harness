@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "NewDeviceAccessDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "New device access: desktop dialog"
+		},
+		{
+			"file": "Phone.html",
+			"title": "New device access: phone"
+		}
+	]
+}
