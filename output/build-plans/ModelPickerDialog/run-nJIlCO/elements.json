@@ -1,0 +1,665 @@
+[
+  {
+    "id": "e47",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "920x584",
+    "rect": {
+      "x": 376,
+      "y": 159,
+      "width": 920,
+      "height": 582
+    }
+  },
+  {
+    "id": "e48",
+    "parent": "e47",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "920x64",
+    "rect": {
+      "x": 377,
+      "y": 160,
+      "width": 918,
+      "height": 64
+    }
+  },
+  {
+    "id": "e49",
+    "parent": "e48",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Model: Claude · Opus 5.5",
+    "painted": false,
+    "trimmed": false,
+    "size": "872x24",
+    "rect": {
+      "x": 401,
+      "y": 180,
+      "width": 870,
+      "height": 27
+    }
+  },
+  {
+    "id": "e50",
+    "parent": "e47",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "920x440",
+    "rect": {
+      "x": 377,
+      "y": 223,
+      "width": 918,
+      "height": 436
+    }
+  },
+  {
+    "id": "e51",
+    "parent": "e50",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "872x88",
+    "rect": {
+      "x": 401,
+      "y": 241,
+      "width": 870,
+      "height": 85
+    }
+  },
+  {
+    "id": "e52",
+    "parent": "e51",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x48",
+    "rect": {
+      "x": 420,
+      "y": 258,
+      "width": 180,
+      "height": 51
+    }
+  },
+  {
+    "id": "e53",
+    "parent": "e52",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Claude",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x24",
+    "rect": {
+      "x": 420,
+      "y": 258,
+      "width": 180,
+      "height": 22
+    }
+  },
+  {
+    "id": "e54",
+    "parent": "e52",
+    "tag": "span",
+    "role": "status",
+    "label": "",
+    "text": "Signed in as Daniel",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x24",
+    "rect": {
+      "x": 420,
+      "y": 285,
+      "width": 128,
+      "height": 24
+    }
+  },
+  {
+    "id": "e55",
+    "parent": "e51",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x40",
+    "rect": {
+      "x": 618,
+      "y": 258,
+      "width": 634,
+      "height": 42
+    }
+  },
+  {
+    "id": "e56",
+    "parent": "e55",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Fable 5.2",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 618,
+      "y": 258,
+      "width": 153,
+      "height": 42
+    }
+  },
+  {
+    "id": "e57",
+    "parent": "e55",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Opus 5.5",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 778,
+      "y": 258,
+      "width": 153,
+      "height": 42
+    }
+  },
+  {
+    "id": "e58",
+    "parent": "e55",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Sonnet 5.5",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 939,
+      "y": 258,
+      "width": 153,
+      "height": 42
+    }
+  },
+  {
+    "id": "e59",
+    "parent": "e55",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Haiku 5.5",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 1099,
+      "y": 258,
+      "width": 153,
+      "height": 42
+    }
+  },
+  {
+    "id": "e60",
+    "parent": "e50",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "872x88",
+    "rect": {
+      "x": 401,
+      "y": 337,
+      "width": 870,
+      "height": 85
+    }
+  },
+  {
+    "id": "e61",
+    "parent": "e60",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x48",
+    "rect": {
+      "x": 420,
+      "y": 354,
+      "width": 180,
+      "height": 51
+    }
+  },
+  {
+    "id": "e62",
+    "parent": "e61",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Codex",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x24",
+    "rect": {
+      "x": 420,
+      "y": 354,
+      "width": 180,
+      "height": 22
+    }
+  },
+  {
+    "id": "e63",
+    "parent": "e61",
+    "tag": "span",
+    "role": "status",
+    "label": "",
+    "text": "Signed in",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x24",
+    "rect": {
+      "x": 420,
+      "y": 381,
+      "width": 72,
+      "height": 24
+    }
+  },
+  {
+    "id": "e64",
+    "parent": "e60",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x40",
+    "rect": {
+      "x": 618,
+      "y": 354,
+      "width": 634,
+      "height": 41
+    }
+  },
+  {
+    "id": "e65",
+    "parent": "e64",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "GPT-6.2 Sol",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 618,
+      "y": 354,
+      "width": 153,
+      "height": 41
+    }
+  },
+  {
+    "id": "e66",
+    "parent": "e64",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "GPT-6.1 Terra",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 778,
+      "y": 354,
+      "width": 153,
+      "height": 41
+    }
+  },
+  {
+    "id": "e67",
+    "parent": "e50",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "872x136",
+    "rect": {
+      "x": 401,
+      "y": 433,
+      "width": 870,
+      "height": 134
+    }
+  },
+  {
+    "id": "e68",
+    "parent": "e67",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x104",
+    "rect": {
+      "x": 420,
+      "y": 450,
+      "width": 180,
+      "height": 100
+    }
+  },
+  {
+    "id": "e69",
+    "parent": "e68",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Gemini",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x24",
+    "rect": {
+      "x": 420,
+      "y": 450,
+      "width": 180,
+      "height": 21
+    }
+  },
+  {
+    "id": "e70",
+    "parent": "e68",
+    "tag": "span",
+    "role": "status",
+    "label": "",
+    "text": "Signed out",
+    "painted": true,
+    "trimmed": false,
+    "size": "80x24",
+    "rect": {
+      "x": 420,
+      "y": 476,
+      "width": 81,
+      "height": 24
+    }
+  },
+  {
+    "id": "e71",
+    "parent": "e68",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x48",
+    "rect": {
+      "x": 420,
+      "y": 499,
+      "width": 180,
+      "height": 51
+    }
+  },
+  {
+    "id": "e72",
+    "parent": "e71",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Sign in to Gemini",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 420,
+      "y": 509,
+      "width": 152,
+      "height": 41
+    }
+  },
+  {
+    "id": "e73",
+    "parent": "e67",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x40",
+    "rect": {
+      "x": 618,
+      "y": 450,
+      "width": 634,
+      "height": 41
+    }
+  },
+  {
+    "id": "e74",
+    "parent": "e73",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Gemini 4 Neon",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 618,
+      "y": 450,
+      "width": 153,
+      "height": 41
+    }
+  },
+  {
+    "id": "e75",
+    "parent": "e73",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Gemini 4 Hydrogen",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 778,
+      "y": 450,
+      "width": 153,
+      "height": 41
+    }
+  },
+  {
+    "id": "e76",
+    "parent": "e73",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Gemini 4 Carbon",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 939,
+      "y": 450,
+      "width": 153,
+      "height": 41
+    }
+  },
+  {
+    "id": "e77",
+    "parent": "e50",
+    "tag": "section",
+    "role": "group",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "872x72",
+    "rect": {
+      "x": 401,
+      "y": 578,
+      "width": 870,
+      "height": 75
+    }
+  },
+  {
+    "id": "e78",
+    "parent": "e77",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Effort",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x24",
+    "rect": {
+      "x": 420,
+      "y": 604,
+      "width": 180,
+      "height": 22
+    }
+  },
+  {
+    "id": "e79",
+    "parent": "e77",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x40",
+    "rect": {
+      "x": 618,
+      "y": 595,
+      "width": 634,
+      "height": 41
+    }
+  },
+  {
+    "id": "e80",
+    "parent": "e79",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Low",
+    "painted": true,
+    "trimmed": false,
+    "size": "208x40",
+    "rect": {
+      "x": 618,
+      "y": 595,
+      "width": 206,
+      "height": 41
+    }
+  },
+  {
+    "id": "e81",
+    "parent": "e79",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Medium",
+    "painted": true,
+    "trimmed": false,
+    "size": "208x40",
+    "rect": {
+      "x": 832,
+      "y": 595,
+      "width": 206,
+      "height": 41
+    }
+  },
+  {
+    "id": "e82",
+    "parent": "e79",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "High",
+    "painted": true,
+    "trimmed": false,
+    "size": "208x40",
+    "rect": {
+      "x": 1046,
+      "y": 595,
+      "width": 206,
+      "height": 41
+    }
+  },
+  {
+    "id": "e83",
+    "parent": "e47",
+    "tag": "footer",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "920x72",
+    "rect": {
+      "x": 377,
+      "y": 670,
+      "width": 918,
+      "height": 70
+    }
+  },
+  {
+    "id": "e84",
+    "parent": "e83",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Cancel",
+    "painted": true,
+    "trimmed": false,
+    "size": "88x40",
+    "rect": {
+      "x": 1066,
+      "y": 685,
+      "width": 86,
+      "height": 41
+    }
+  },
+  {
+    "id": "e85",
+    "parent": "e83",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Use model",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x40",
+    "rect": {
+      "x": 1161,
+      "y": 685,
+      "width": 110,
+      "height": 41
+    }
+  }
+]

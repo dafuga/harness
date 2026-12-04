@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Model option list\",\"description\":\"A group of model choice buttons for one provider, shown beneath its heading. Each provider has its own list of model names.\",\"contains\":[\"button: Fable 5.2\",\"button: Opus 5.5\",\"button: Sonnet 5.5\",\"button: Haiku 5.5\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Model option button\",\"description\":\"Text button naming one model (for example Fable 5.2, Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon). It is the repeated item inside a model option list.\",\"contains\":[\"button: Fable 5.2\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Sign-in button\",\"description\":\"Text button labelled Sign in to Gemini, shown in place of model options while the provider is signed out.\",\"contains\":[\"button: Sign in to Gemini\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Setting row\",\"description\":\"A label and control pair for a setting. It shows the text label Effort beside its segmented choice.\",\"contains\":[\"div: Effort\",\"button: Low\",\"button: Medium\",\"button: High\"],\"holdsWhole\":[\"section\"]},{\"name\":\"Segmented choice\",\"description\":\"A group of equal-width option buttons where one option is chosen. In the approved design it holds Low, Medium and High.\",\"contains\":[\"button: Low\",\"button: Medium\",\"button: High\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "adbbfdcf363a7b85fccbae875a8829555d0dec82f60d7e326dfbc00607ec0759",
+      "51fef70894e178eab1de741eab4a3b7a783694ca38854c6fbdf79f8a3b461315",
+      "a6f32715a9e6e5b90bc1c3385e2b7df0d6f9e920481e64c47177c46c24451681",
+      "e6ca51f3727609de75c2ce95f2d2d3c0126bbf5010f0901b428f0b7c54c030f0",
+      "a5a87e96671469ae3b1212f546a47922e78e3facec47ee8c2acd610a355a89a2"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.28072569308333334
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Model option list",
+        "problem": "none",
+        "reason": "Shows the whole group of four model buttons (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5) with no heading or other part beside them."
+      },
+      {
+        "name": "Model option button",
+        "problem": "none",
+        "reason": "Shows one intact model button, Fable 5.2, with its full border and label and nothing beside it."
+      },
+      {
+        "name": "Sign-in button",
+        "problem": "none",
+        "reason": "Shows one intact button labelled Sign in to Gemini with its full border."
+      },
+      {
+        "name": "Setting row",
+        "problem": "none",
+        "reason": "Shows the Effort label beside the complete Low, Medium and High segmented choice inside its card, with the card edges visible."
+      },
+      {
+        "name": "Segmented choice",
+        "problem": "none",
+        "reason": "Shows the three equal-width Low, Medium and High buttons whole, with no Effort label or other content beside them."
+      }
+    ]
+  },
+  "validation": "passed"
+}

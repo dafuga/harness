@@ -1,0 +1,1420 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "ModelPickerDialog",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "5kgrrmx5xw",
+    "imageFolder": "output/build-plans/ModelPickerDialog/run-nJIlCO",
+    "pictures": [
+      {
+        "name": "ModelPickerDialog",
+        "file": "artboard-0.png",
+        "sha256": "96158eff30507e1e2be0e7c6901175a6508da0ef97ccfb94fafec05354b42595",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "ea0443502252798f3873792a8a7ff9dd380a928c68080eb3e01346703ee191aa",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "9aa0f1e04890a0266b0640a62afa18dd594854086a941ee604cb602b10b32968",
+        "width": 920,
+        "height": 582,
+        "x": 376,
+        "y": 159
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "2d43cd8c4d46f924ad306b975cb99bdcde75093ed11c59b910aa00440c2be2b4",
+        "width": 918,
+        "height": 68,
+        "x": 377,
+        "y": 160
+      },
+      {
+        "name": "Claude provider group",
+        "file": "main-0.png",
+        "sha256": "36be376a3b035481419f3200ef781f37da3d317c367a630f8d47f3bd975d9814",
+        "width": 878,
+        "height": 93,
+        "x": 397,
+        "y": 237
+      },
+      {
+        "name": "Codex provider group",
+        "file": "main-1.png",
+        "sha256": "00973d7598c94e70598546d7fb53cf900629ad2188ccfbe7ea1bbe3fd50c9d5d",
+        "width": 878,
+        "height": 93,
+        "x": 397,
+        "y": 333
+      },
+      {
+        "name": "Gemini provider group",
+        "file": "main-2.png",
+        "sha256": "989b58b227ec5909ac582f269c9214291d9e6f441e18e53497f856dd978358f3",
+        "width": 878,
+        "height": 142,
+        "x": 397,
+        "y": 429
+      },
+      {
+        "name": "Effort selector",
+        "file": "main-3.png",
+        "sha256": "a2499acc5745bf627894e23c7fea2214d12b8f0c5d1add3c4134a23d8b3f7b8f",
+        "width": 878,
+        "height": 83,
+        "x": 397,
+        "y": 574
+      },
+      {
+        "name": "Dialog footer actions",
+        "file": "main-4.png",
+        "sha256": "1475a2e5ed593f21f46ad14b90b6615bbc54ad8cfe90d63668b86721092b099f",
+        "width": 918,
+        "height": 74,
+        "x": 377,
+        "y": 666
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "36be376a3b035481419f3200ef781f37da3d317c367a630f8d47f3bd975d9814",
+        "width": 878,
+        "height": 93,
+        "x": 397,
+        "y": 237
+      },
+      {
+        "name": "Provider card",
+        "file": "shared-1.png",
+        "sha256": "36be376a3b035481419f3200ef781f37da3d317c367a630f8d47f3bd975d9814",
+        "width": 878,
+        "height": 93,
+        "x": 397,
+        "y": 237
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-2.png",
+        "sha256": "52203093d70dfc8fd12016a96bec9997aa342657f1f4f83f5dde82141e1fd8d4",
+        "width": 188,
+        "height": 30,
+        "x": 416,
+        "y": 254
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-3.png",
+        "sha256": "99f57f47c4447f7cddac348b8662a1c9153800be7441f96532cd5c085fc3a986",
+        "width": 136,
+        "height": 32,
+        "x": 416,
+        "y": 281
+      },
+      {
+        "name": "Model option list",
+        "file": "shared-4.png",
+        "sha256": "fd0616c5f4a96ffa9579016e5688a11de4d0709c070b12c46f640a61306aaafc",
+        "width": 642,
+        "height": 50,
+        "x": 614,
+        "y": 254
+      },
+      {
+        "name": "Model option button",
+        "file": "shared-5.png",
+        "sha256": "18000b81181680e93939fb99790fb80e119519daba6c2ed2e8e282e38c44b881",
+        "width": 161,
+        "height": 50,
+        "x": 614,
+        "y": 254
+      },
+      {
+        "name": "Sign-in button",
+        "file": "shared-6.png",
+        "sha256": "6fff588427c99dfc5aa536473ac4e8110e4906ac3b4cdec8ac777d23e4968bc4",
+        "width": 160,
+        "height": 49,
+        "x": 416,
+        "y": 505
+      },
+      {
+        "name": "Setting row",
+        "file": "shared-7.png",
+        "sha256": "a2499acc5745bf627894e23c7fea2214d12b8f0c5d1add3c4134a23d8b3f7b8f",
+        "width": 878,
+        "height": 83,
+        "x": 397,
+        "y": 574
+      },
+      {
+        "name": "Segmented choice",
+        "file": "shared-8.png",
+        "sha256": "6e16c9dc73320b98e6f4f93de6253f5d1730968d2f62a1fcbc2f9cfbf0e0ba41",
+        "width": 642,
+        "height": 49,
+        "x": 614,
+        "y": 591
+      },
+      {
+        "name": "Segmented option button",
+        "file": "shared-9.png",
+        "sha256": "5c8c362c48c0e32179961cc6d9ce5dd934faf15d10e3d553a1ccf01da6b0dee0",
+        "width": 214,
+        "height": 49,
+        "x": 614,
+        "y": 591
+      },
+      {
+        "name": "Cancel button",
+        "file": "shared-10.png",
+        "sha256": "1ec5b6a991186e5b51d96996252b2e5b5a2c6b8fb246ef4b2eb9331686d13ce9",
+        "width": 94,
+        "height": 49,
+        "x": 1062,
+        "y": 681
+      },
+      {
+        "name": "Use model button",
+        "file": "shared-11.png",
+        "sha256": "04edd4a17fb7c0106ded97f570183c0ef5252d4279409dd03dbf3cee82552ad9",
+        "width": 118,
+        "height": 49,
+        "x": 1157,
+        "y": 681
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.3183873217333334
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.21426412004999995
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.7423768806333334
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.29763564030000006
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.21381017345
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.28072569308333334
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.2809006719166665
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.34430420921666666
+        }
+      ],
+      "minutes": 2.6924047103833337,
+      "costUsd": 0,
+      "artboard": "designs/model-picker-dialog/Desktop.html",
+      "artboardBlob": "b0c1c0b441373db55867991e5e23246c756737fa"
+    },
+    "main": [
+      {
+        "name": "ModelPickerDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Claude provider group",
+        "description": "Section listing the Claude provider with its signed-in status (Signed in as Daniel) and the model choices Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Codex provider group",
+        "description": "Section listing the Codex provider with its signed-in status and the model choices GPT-6.2 Sol and GPT-6.1 Terra.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Gemini provider group",
+        "description": "Section listing the Gemini provider with its signed-out status, a Sign in to Gemini action, and the model choices Gemini 4 Neon, Gemini 4 Hydrogen and Gemini 4 Carbon.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Effort selector",
+        "description": "Grouped segmented choice for picking the effort level, with Low, Medium and High options.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Dialog footer actions",
+        "description": "Footer row with the Cancel button and the Use model confirm button.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "image": "main-4.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "The box that wraps one provider's heading, status badge and model options. It is the container around each provider's content in the approved design.",
+        "usedBy": [
+          "Provider card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Provider card",
+        "description": "A card built from the card frame. It holds a provider name heading, that provider's status badge and its model option list, or its sign-in button when signed out.",
+        "usedBy": [
+          "Claude provider group",
+          "Codex provider group",
+          "Gemini provider group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Text heading showing a provider name (Claude, Codex, Gemini) at the top of its provider card.",
+        "usedBy": [
+          "Claude provider group",
+          "Codex provider group",
+          "Gemini provider group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small status text beside a provider heading that reports its account state: Signed in as Daniel, Signed in, or Signed out.",
+        "usedBy": [
+          "Claude provider group",
+          "Codex provider group",
+          "Gemini provider group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Model option list",
+        "description": "A group of model choice buttons for one provider, shown beneath its heading. Each provider has its own list of model names.",
+        "usedBy": [
+          "Claude provider group",
+          "Codex provider group",
+          "Gemini provider group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Model option button",
+        "description": "Text button naming one model (for example Fable 5.2, Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon). It is the repeated item inside a model option list.",
+        "usedBy": [
+          "Claude provider group",
+          "Codex provider group",
+          "Gemini provider group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Sign-in button",
+        "description": "Text button labelled Sign in to Gemini, shown in place of model options while the provider is signed out.",
+        "usedBy": [
+          "Gemini provider group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Setting row",
+        "description": "A label and control pair for a setting. It shows the text label Effort beside its segmented choice.",
+        "usedBy": [
+          "Effort selector"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Segmented choice",
+        "description": "A group of equal-width option buttons where one option is chosen. In the approved design it holds Low, Medium and High.",
+        "usedBy": [
+          "Effort selector"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Segmented option button",
+        "description": "One text button inside a segmented choice, labelled with an effort level such as Low, Medium or High.",
+        "usedBy": [
+          "Effort selector"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      },
+      {
+        "name": "Cancel button",
+        "description": "Text button labelled Cancel, the smaller of the two buttons in the dialog footer.",
+        "usedBy": [
+          "Dialog footer actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-10.png"
+      },
+      {
+        "name": "Use model button",
+        "description": "Text button labelled Use model, the confirming action in the dialog footer beside Cancel.",
+        "usedBy": [
+          "Dialog footer actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-11.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Model catalog store",
+        "description": "Holds the provider groups (Claude, Codex, Gemini) and their models, with each provider's signed-in or signed-out state, for the picker to read.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Provider sign-in action",
+        "description": "Starts sign-in for a provider that is signed out, such as Gemini, and refreshes that provider's status when it finishes.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Model selection state",
+        "description": "Tracks the highlighted model and chosen effort (Low, Medium, High) and applies the Use model choice to the active model.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Provider grouping helper",
+        "description": "Pure helper that groups models under their provider and derives each group's status label from the catalog.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Model label formatter",
+        "description": "Pure helper that formats the dialog title and the current model name, such as Model: Claude · Opus 5.5.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Model picker dialog controller",
+        "description": "Controls opening and closing the picker, Cancel, and the Use model confirm step, including dismissing without changing the model.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/model-picker-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e47",
+        "rect": {
+          "x": 376,
+          "y": 159,
+          "width": 920,
+          "height": 582
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/model-picker-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 376,
+          "y": 224,
+          "width": 920,
+          "height": 517
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e48",
+        "rect": {
+          "x": 377,
+          "y": 160,
+          "width": 918,
+          "height": 64
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/model-picker-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "ModelPickerDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full dialog is visible with its header, all four provider rows, Effort row and Cancel/Use model footer; the sidebar beside it is part of the entire page.",
+        "model": "claude-haiku-5-5",
+        "sha256": "96158eff30507e1e2be0e7c6901175a6508da0ef97ccfb94fafec05354b42595",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "ea0443502252798f3873792a8a7ff9dd380a928c68080eb3e01346703ee191aa"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e47"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e47.",
+        "sha256": "9aa0f1e04890a0266b0640a62afa18dd594854086a941ee604cb602b10b32968"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e48"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e48.",
+        "sha256": "2d43cd8c4d46f924ad306b975cb99bdcde75093ed11c59b910aa00440c2be2b4"
+      },
+      {
+        "name": "Claude provider group",
+        "image": "main-0.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Claude heading, Signed in as Daniel chip, and all four model buttons (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5) inside the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "36be376a3b035481419f3200ef781f37da3d317c367a630f8d47f3bd975d9814",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Codex provider group",
+        "image": "main-1.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Codex heading, Signed in chip, and both model buttons (GPT-6.2 Sol, GPT-6.1 Terra) inside the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "00973d7598c94e70598546d7fb53cf900629ad2188ccfbe7ea1bbe3fd50c9d5d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Gemini provider group",
+        "image": "main-2.png",
+        "elementIds": [
+          "e67"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Gemini heading, Signed out chip, Sign in to Gemini button, and all three model buttons inside the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "989b58b227ec5909ac582f269c9214291d9e6f441e18e53497f856dd978358f3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Effort selector",
+        "image": "main-3.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Effort label and the Low, Medium and High segmented options inside the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a2499acc5745bf627894e23c7fea2214d12b8f0c5d1add3c4134a23d8b3f7b8f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Dialog footer actions",
+        "image": "main-4.png",
+        "elementIds": [
+          "e83"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the footer row with Cancel and Use model buttons, and nothing beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1475a2e5ed593f21f46ad14b90b6615bbc54ad8cfe90d63668b86721092b099f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole card box with its Claude heading, Signed in as Daniel badge and four model buttons, with edges visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "36be376a3b035481419f3200ef781f37da3d317c367a630f8d47f3bd975d9814",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Provider card",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full card with heading, status badge and model option list, with its border visible on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "36be376a3b035481419f3200ef781f37da3d317c367a630f8d47f3bd975d9814",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e53"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows only the Claude h3 heading, whole and enlarged, with nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "52203093d70dfc8fd12016a96bec9997aa342657f1f4f83f5dde82141e1fd8d4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole Signed in as Daniel pill with nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "99f57f47c4447f7cddac348b8662a1c9153800be7441f96532cd5c085fc3a986",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Model option list",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole group of four model buttons (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5) with no heading or other part beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fd0616c5f4a96ffa9579016e5688a11de4d0709c070b12c46f640a61306aaafc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Model option button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one intact model button, Fable 5.2, with its full border and label and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "18000b81181680e93939fb99790fb80e119519daba6c2ed2e8e282e38c44b881",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sign-in button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one intact button labelled Sign in to Gemini with its full border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6fff588427c99dfc5aa536473ac4e8110e4906ac3b4cdec8ac777d23e4968bc4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Setting row",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the Effort label beside the complete Low, Medium and High segmented choice inside its card, with the card edges visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a2499acc5745bf627894e23c7fea2214d12b8f0c5d1add3c4134a23d8b3f7b8f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Segmented choice",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the three equal-width Low, Medium and High buttons whole, with no Effort label or other content beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6e16c9dc73320b98e6f4f93de6253f5d1730968d2f62a1fcbc2f9cfbf0e0ba41",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Segmented option button",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e80"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole Low button with its rounded border and label, and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5c8c362c48c0e32179961cc6d9ce5dd934faf15d10e3d553a1ccf01da6b0dee0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Cancel button",
+        "image": "shared-10.png",
+        "elementIds": [
+          "e84"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole Cancel button outline and label, with no neighbouring Use model button or other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1ec5b6a991186e5b51d96996252b2e5b5a2c6b8fb246ef4b2eb9331686d13ce9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Use model button",
+        "image": "shared-11.png",
+        "elementIds": [
+          "e85"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole filled Use model button with its label, with no neighbouring Cancel button or other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "04edd4a17fb7c0106ded97f570183c0ef5252d4279409dd03dbf3cee82552ad9",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 21,
+    "layout": 3,
+    "main": 6,
+    "shared": 12,
+    "behaviors": 6,
+    "chargedAttempts": 8
+  },
+  "inputs": {
+    "manifest": "designs/pages/ModelPickerDialog.json",
+    "artboards": [
+      {
+        "name": "Model picker dialog: desktop",
+        "path": "designs/model-picker-dialog/Desktop.html",
+        "blob": "b0c1c0b441373db55867991e5e23246c756737fa"
+      },
+      {
+        "name": "Model picker dialog: phone",
+        "path": "designs/model-picker-dialog/Phone.html",
+        "blob": "274a6fe8bed86c15a17722971ea0299efdd9366a"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Model catalog store",
+          "description": "Holds the provider groups (Claude, Codex, Gemini) and their models, with each provider's signed-in or signed-out state, for the picker to read.",
+          "usedBy": [
+            "ModelPickerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Provider sign-in action",
+          "description": "Starts sign-in for a provider that is signed out, such as Gemini, and refreshes that provider's status when it finishes.",
+          "usedBy": [
+            "ModelPickerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Model selection state",
+          "description": "Tracks the highlighted model and chosen effort (Low, Medium, High) and applies the Use model choice to the active model.",
+          "usedBy": [
+            "ModelPickerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Provider grouping helper",
+          "description": "Pure helper that groups models under their provider and derives each group's status label from the catalog.",
+          "usedBy": [
+            "ModelPickerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Model label formatter",
+          "description": "Pure helper that formats the dialog title and the current model name, such as Model: Claude · Opus 5.5.",
+          "usedBy": [
+            "ModelPickerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Model picker dialog controller",
+          "description": "Controls opening and closing the picker, Cancel, and the Use model confirm step, including dismissing without changing the model.",
+          "usedBy": [
+            "ModelPickerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Claude provider group",
+          "description": "Section listing the Claude provider with its signed-in status (Signed in as Daniel) and the model choices Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5."
+        },
+        {
+          "name": "Codex provider group",
+          "description": "Section listing the Codex provider with its signed-in status and the model choices GPT-6.2 Sol and GPT-6.1 Terra."
+        },
+        {
+          "name": "Gemini provider group",
+          "description": "Section listing the Gemini provider with its signed-out status, a Sign in to Gemini action, and the model choices Gemini 4 Neon, Gemini 4 Hydrogen and Gemini 4 Carbon."
+        },
+        {
+          "name": "Effort selector",
+          "description": "Grouped segmented choice for picking the effort level, with Low, Medium and High options."
+        },
+        {
+          "name": "Dialog footer actions",
+          "description": "Footer row with the Cancel button and the Use model confirm button."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "The box that wraps one provider's heading, status badge and model options. It is the container around each provider's content in the approved design.",
+          "usedBy": [
+            "Provider card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Provider card",
+          "description": "A card built from the card frame. It holds a provider name heading, that provider's status badge and its model option list, or its sign-in button when signed out.",
+          "usedBy": [
+            "Claude provider group",
+            "Codex provider group",
+            "Gemini provider group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Text heading showing a provider name (Claude, Codex, Gemini) at the top of its provider card.",
+          "usedBy": [
+            "Claude provider group",
+            "Codex provider group",
+            "Gemini provider group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small status text beside a provider heading that reports its account state: Signed in as Daniel, Signed in, or Signed out.",
+          "usedBy": [
+            "Claude provider group",
+            "Codex provider group",
+            "Gemini provider group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Model option list",
+          "description": "A group of model choice buttons for one provider, shown beneath its heading. Each provider has its own list of model names.",
+          "usedBy": [
+            "Claude provider group",
+            "Codex provider group",
+            "Gemini provider group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Model option button",
+          "description": "Text button naming one model (for example Fable 5.2, Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon). It is the repeated item inside a model option list.",
+          "usedBy": [
+            "Claude provider group",
+            "Codex provider group",
+            "Gemini provider group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Sign-in button",
+          "description": "Text button labelled Sign in to Gemini, shown in place of model options while the provider is signed out.",
+          "usedBy": [
+            "Gemini provider group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Setting row",
+          "description": "A label and control pair for a setting. It shows the text label Effort beside its segmented choice.",
+          "usedBy": [
+            "Effort selector"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Segmented choice",
+          "description": "A group of equal-width option buttons where one option is chosen. In the approved design it holds Low, Medium and High.",
+          "usedBy": [
+            "Effort selector"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Segmented option button",
+          "description": "One text button inside a segmented choice, labelled with an effort level such as Low, Medium or High.",
+          "usedBy": [
+            "Effort selector"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Cancel button",
+          "description": "Text button labelled Cancel, the smaller of the two buttons in the dialog footer.",
+          "usedBy": [
+            "Dialog footer actions"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Use model button",
+          "description": "Text button labelled Use model, the confirming action in the dialog footer beside Cancel.",
+          "usedBy": [
+            "Dialog footer actions"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "ModelPickerDialog",
+      "file": "artboard-0.png",
+      "sha256": "96158eff30507e1e2be0e7c6901175a6508da0ef97ccfb94fafec05354b42595",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "ea0443502252798f3873792a8a7ff9dd380a928c68080eb3e01346703ee191aa",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "9aa0f1e04890a0266b0640a62afa18dd594854086a941ee604cb602b10b32968",
+      "width": 920,
+      "height": 582,
+      "x": 376,
+      "y": 159
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "2d43cd8c4d46f924ad306b975cb99bdcde75093ed11c59b910aa00440c2be2b4",
+      "width": 918,
+      "height": 68,
+      "x": 377,
+      "y": 160
+    },
+    {
+      "name": "Claude provider group",
+      "file": "main-0.png",
+      "sha256": "36be376a3b035481419f3200ef781f37da3d317c367a630f8d47f3bd975d9814",
+      "width": 878,
+      "height": 93,
+      "x": 397,
+      "y": 237
+    },
+    {
+      "name": "Codex provider group",
+      "file": "main-1.png",
+      "sha256": "00973d7598c94e70598546d7fb53cf900629ad2188ccfbe7ea1bbe3fd50c9d5d",
+      "width": 878,
+      "height": 93,
+      "x": 397,
+      "y": 333
+    },
+    {
+      "name": "Gemini provider group",
+      "file": "main-2.png",
+      "sha256": "989b58b227ec5909ac582f269c9214291d9e6f441e18e53497f856dd978358f3",
+      "width": 878,
+      "height": 142,
+      "x": 397,
+      "y": 429
+    },
+    {
+      "name": "Effort selector",
+      "file": "main-3.png",
+      "sha256": "a2499acc5745bf627894e23c7fea2214d12b8f0c5d1add3c4134a23d8b3f7b8f",
+      "width": 878,
+      "height": 83,
+      "x": 397,
+      "y": 574
+    },
+    {
+      "name": "Dialog footer actions",
+      "file": "main-4.png",
+      "sha256": "1475a2e5ed593f21f46ad14b90b6615bbc54ad8cfe90d63668b86721092b099f",
+      "width": 918,
+      "height": 74,
+      "x": 377,
+      "y": 666
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "36be376a3b035481419f3200ef781f37da3d317c367a630f8d47f3bd975d9814",
+      "width": 878,
+      "height": 93,
+      "x": 397,
+      "y": 237
+    },
+    {
+      "name": "Provider card",
+      "file": "shared-1.png",
+      "sha256": "36be376a3b035481419f3200ef781f37da3d317c367a630f8d47f3bd975d9814",
+      "width": 878,
+      "height": 93,
+      "x": 397,
+      "y": 237
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-2.png",
+      "sha256": "52203093d70dfc8fd12016a96bec9997aa342657f1f4f83f5dde82141e1fd8d4",
+      "width": 188,
+      "height": 30,
+      "x": 416,
+      "y": 254
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-3.png",
+      "sha256": "99f57f47c4447f7cddac348b8662a1c9153800be7441f96532cd5c085fc3a986",
+      "width": 136,
+      "height": 32,
+      "x": 416,
+      "y": 281
+    },
+    {
+      "name": "Model option list",
+      "file": "shared-4.png",
+      "sha256": "fd0616c5f4a96ffa9579016e5688a11de4d0709c070b12c46f640a61306aaafc",
+      "width": 642,
+      "height": 50,
+      "x": 614,
+      "y": 254
+    },
+    {
+      "name": "Model option button",
+      "file": "shared-5.png",
+      "sha256": "18000b81181680e93939fb99790fb80e119519daba6c2ed2e8e282e38c44b881",
+      "width": 161,
+      "height": 50,
+      "x": 614,
+      "y": 254
+    },
+    {
+      "name": "Sign-in button",
+      "file": "shared-6.png",
+      "sha256": "6fff588427c99dfc5aa536473ac4e8110e4906ac3b4cdec8ac777d23e4968bc4",
+      "width": 160,
+      "height": 49,
+      "x": 416,
+      "y": 505
+    },
+    {
+      "name": "Setting row",
+      "file": "shared-7.png",
+      "sha256": "a2499acc5745bf627894e23c7fea2214d12b8f0c5d1add3c4134a23d8b3f7b8f",
+      "width": 878,
+      "height": 83,
+      "x": 397,
+      "y": 574
+    },
+    {
+      "name": "Segmented choice",
+      "file": "shared-8.png",
+      "sha256": "6e16c9dc73320b98e6f4f93de6253f5d1730968d2f62a1fcbc2f9cfbf0e0ba41",
+      "width": 642,
+      "height": 49,
+      "x": 614,
+      "y": 591
+    },
+    {
+      "name": "Segmented option button",
+      "file": "shared-9.png",
+      "sha256": "5c8c362c48c0e32179961cc6d9ce5dd934faf15d10e3d553a1ccf01da6b0dee0",
+      "width": 214,
+      "height": 49,
+      "x": 614,
+      "y": 591
+    },
+    {
+      "name": "Cancel button",
+      "file": "shared-10.png",
+      "sha256": "1ec5b6a991186e5b51d96996252b2e5b5a2c6b8fb246ef4b2eb9331686d13ce9",
+      "width": 94,
+      "height": 49,
+      "x": 1062,
+      "y": 681
+    },
+    {
+      "name": "Use model button",
+      "file": "shared-11.png",
+      "sha256": "04edd4a17fb7c0106ded97f570183c0ef5252d4279409dd03dbf3cee82552ad9",
+      "width": 118,
+      "height": 49,
+      "x": 1157,
+      "y": 681
+    }
+  ]
+}

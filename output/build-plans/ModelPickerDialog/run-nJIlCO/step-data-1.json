@@ -1,0 +1,75 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubDesignCanvasRead.ts: hub Design Canvas Read\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/HubEvidenceService.ts: Owns the HubEvidenceService service workflow.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts: hub Design Canvases\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/HubProjectionService.ts: Owns the HubProjectionService service workflow.\n- packages/hub/src/routes/api/hub-home/homeDesignPolicy.ts: home Design Policy\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/+server.ts: Owns the /api/[...path] HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/D1AuthStoreAdapter.ts: Owns the D1AuthStoreAdapter integration boundary.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubApiController.ts: Owns the HubApiController controller unit.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceRead.ts: Route authenticated evidence reads to JSON or attested media responses.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubHttp.ts: Build uncached hub JSON responses and validate common query and body fields.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubRemoteController.ts: Owns the HubRemoteController controller unit.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntityContract.ts: Prefer the plan contract, otherwise hash the registered unit contract.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPngChunks.ts: Validate PNG headers, chunk checksums and ordering and collect compressed image data.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSize.ts: Summarize the sizes recorded in the source tree without reading file content.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubThreads.ts: Convert shared threads and comments into desktop display records.\n- packages/hub/src/routes/api/[...path]/hubCache.ts: Provide disposable projection caching in R2 or an in-memory fallback.\n- packages/hub/src/routes/api/[...path]/hubRateLimit.ts: Count selected POST requests in a per-address, per-route one-minute database window.\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/routes/api/[...path]/RelayManageAdapter.ts: Owns the RelayManageAdapter integration boundary.\n- packages/hub/src/routes/api/hub-home/+server.ts: Owns the /api/hub-home HTTP endpoint.\nApproved primary design for ModelPickerDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne47|-|div|dialog|||920x584\ne48|e47|header||||920x64\ne49|e48|h2|||Model: Claude · Opus 5.5|872x24\ne50|e47|div||||920x440\ne51|e50|section||||872x88\ne52|e51|div||||184x48\ne53|e52|h3|||Claude|184x24\ne54|e52|span|status||Signed in as Daniel|128x24\ne55|e51|div||||632x40\ne56|e55|button|||Fable 5.2|152x40\ne57|e55|button|||Opus 5.5|152x40\ne58|e55|button|||Sonnet 5.5|152x40\ne59|e55|button|||Haiku 5.5|152x40\ne60|e50|section||||872x88\ne61|e60|div||||184x48\ne62|e61|h3|||Codex|184x24\ne63|e61|span|status||Signed in|72x24\ne64|e60|div||||632x40\ne65|e64|button|||GPT-6.2 Sol|152x40\ne66|e64|button|||GPT-6.1 Terra|152x40\ne67|e50|section||||872x136\ne68|e67|div||||184x104\ne69|e68|h3|||Gemini|184x24\ne70|e68|span|status||Signed out|80x24\ne71|e68|div||||184x48\ne72|e71|button|||Sign in to Gemini|152x40\ne73|e67|div||||632x40\ne74|e73|button|||Gemini 4 Neon|152x40\ne75|e73|button|||Gemini 4 Hydrogen|152x40\ne76|e73|button|||Gemini 4 Carbon|152x40\ne77|e50|section|group|||872x72\ne78|e77|div|||Effort|184x24\ne79|e77|div||||632x40\ne80|e79|button|||Low|208x40\ne81|e79|button|||Medium|208x40\ne82|e79|button|||High|208x40\ne83|e47|footer||||920x72\ne84|e83|button|||Cancel|88x40\ne85|e83|button|||Use model|112x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Model picker dialog: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div|dialog|||392x1080\\ne2|e1|div||||392x24\\ne3|e2|span||||40x8\\ne4|e1|header||||392x40\\ne5|e4|h2|||Model: Claude · Opus 5.5|352x24\\ne6|e1|div||||392x928\\ne7|e6|section||||360x288\\ne8|e7|div||||328x32\\ne9|e8|h3|||Claude|56x24\\ne10|e8|span|status||Signed in as Daniel|128x24\\ne11|e7|div|group|Claude models||328x216\\ne12|e11|button||||328x48\\ne13|e12|span|||Fable 5.2|328x48\\ne14|e11|button||||328x48\\ne15|e14|span|||Opus 5.5|328x48\\ne16|e14|svg||||16x16\\ne18|e11|button||||328x48\\ne19|e18|span|||Sonnet 5.5|328x48\\ne20|e11|button||||328x48\\ne21|e20|span|||Haiku 5.5|328x48\\ne22|e6|section||||360x176\\ne23|e22|div||||328x32\\ne24|e23|h3|||Codex|48x24\\ne25|e23|span|status||Signed in|72x24\\ne26|e22|div|group|Codex models||328x104\\ne27|e26|button||||328x48\\ne28|e27|span|||GPT-6.2 Sol|328x48\\ne29|e26|button||||328x48\\ne30|e29|span|||GPT-6.1 Terra|328x48\\ne31|e6|section||||360x288\\ne32|e31|div||||328x32\\ne33|e32|h3|||Gemini|56x24\\ne34|e32|span|status||Signed out|80x24\\ne35|e31|button|||Sign in to Gemini|328x48\\ne36|e31|div|group|Gemini models||328x160\\ne37|e36|button||||328x48\\ne38|e37|span|||Gemini 4 Neon|328x48\\ne39|e36|button||||328x48\\ne40|e39|span|||Gemini 4 Hydrogen|328x48\\ne41|e36|button||||328x48\\ne42|e41|span|||Gemini 4 Carbon|328x48\\ne43|e6|section||||360x104\\ne44|e43|div|||Effort|328x16\\ne45|e43|div|group|||328x48\\ne46|e45|button||||104x48\\ne47|e46|span|||Low|104x48\\ne48|e45|button||||104x48\\ne49|e48|span|||Medium|104x48\\ne50|e45|button||||104x48\\ne51|e50|span|||High|104x48\\ne52|e1|footer||||392x88\\ne53|e52|button|||Cancel|176x48\\ne54|e52|button|||Use model|176x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.3183873217333334
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Model catalog store",
+        "description": "Holds the provider groups (Claude, Codex, Gemini) and their models, with each provider's signed-in or signed-out state, for the picker to read.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Provider sign-in action",
+        "description": "Starts sign-in for a provider that is signed out, such as Gemini, and refreshes that provider's status when it finishes.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Model selection state",
+        "description": "Tracks the highlighted model and chosen effort (Low, Medium, High) and applies the Use model choice to the active model.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Provider grouping helper",
+        "description": "Pure helper that groups models under their provider and derives each group's status label from the catalog.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Model label formatter",
+        "description": "Pure helper that formats the dialog title and the current model name, such as Model: Claude · Opus 5.5.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Model picker dialog controller",
+        "description": "Controls opening and closing the picker, Cancel, and the Use model confirm step, including dismissing without changing the model.",
+        "usedBy": [
+          "ModelPickerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

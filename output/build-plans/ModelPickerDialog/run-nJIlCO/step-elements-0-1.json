@@ -1,0 +1,123 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Claude provider group\",\"description\":\"Section listing the Claude provider with its signed-in status (Signed in as Daniel) and the model choices Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Codex provider group\",\"description\":\"Section listing the Codex provider with its signed-in status and the model choices GPT-6.2 Sol and GPT-6.1 Terra.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Gemini provider group\",\"description\":\"Section listing the Gemini provider with its signed-out status, a Sign in to Gemini action, and the model choices Gemini 4 Neon, Gemini 4 Hydrogen and Gemini 4 Carbon.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Effort selector\",\"description\":\"Grouped segmented choice for picking the effort level, with Low, Medium and High options.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Dialog footer actions\",\"description\":\"Footer row with the Cancel button and the Use model confirm button.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"The box that wraps one provider's heading, status badge and model options. It is the container around each provider's content in the approved design.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Provider card\",\"description\":\"A card built from the card frame. It holds a provider name heading, that provider's status badge and its model option list, or its sign-in button when signed out.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Text heading showing a provider name (Claude, Codex, Gemini) at the top of its provider card.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small status text beside a provider heading that reports its account state: Signed in as Daniel, Signed in, or Signed out.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Model option list\",\"description\":\"A group of model choice buttons for one provider, shown beneath its heading. Each provider has its own list of model names.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Model option button\",\"description\":\"Text button naming one model (for example Fable 5.2, Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon). It is the repeated item inside a model option list.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Sign-in button\",\"description\":\"Text button labelled Sign in to Gemini, shown in place of model options while the provider is signed out.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Setting row\",\"description\":\"A label and control pair for a setting. It shows the text label Effort beside its segmented choice.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Segmented choice\",\"description\":\"A group of equal-width option buttons where one option is chosen. In the approved design it holds Low, Medium and High.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Segmented option button\",\"description\":\"One text button inside a segmented choice, labelled with an effort level such as Low, Medium or High.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Cancel button\",\"description\":\"Text button labelled Cancel, the smaller of the two buttons in the dialog footer.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Use model button\",\"description\":\"Text button labelled Use model, the confirming action in the dialog footer beside Cancel.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne47|-|div|dialog|||920x584\ne48|e47|header||||920x64\ne49|e48|h2|||Model: Claude · Opus 5.5|872x24\ne50|e47|div||||920x440\ne51|e50|section||||872x88\ne52|e51|div||||184x48\ne53|e52|h3|||Claude|184x24\ne54|e52|span|status||Signed in as Daniel|128x24\ne55|e51|div||||632x40\ne56|e55|button|||Fable 5.2|152x40\ne57|e55|button|||Opus 5.5|152x40\ne58|e55|button|||Sonnet 5.5|152x40\ne59|e55|button|||Haiku 5.5|152x40\ne60|e50|section||||872x88\ne61|e60|div||||184x48\ne62|e61|h3|||Codex|184x24\ne63|e61|span|status||Signed in|72x24\ne64|e60|div||||632x40\ne65|e64|button|||GPT-6.2 Sol|152x40\ne66|e64|button|||GPT-6.1 Terra|152x40\ne67|e50|section||||872x136\ne68|e67|div||||184x104\ne69|e68|h3|||Gemini|184x24\ne70|e68|span|status||Signed out|80x24\ne71|e68|div||||184x48\ne72|e71|button|||Sign in to Gemini|152x40\ne73|e67|div||||632x40\ne74|e73|button|||Gemini 4 Neon|152x40\ne75|e73|button|||Gemini 4 Hydrogen|152x40\ne76|e73|button|||Gemini 4 Carbon|152x40\ne77|e50|section|group|||872x72\ne78|e77|div|||Effort|184x24\ne79|e77|div||||632x40\ne80|e79|button|||Low|208x40\ne81|e79|button|||Medium|208x40\ne82|e79|button|||High|208x40\ne83|e47|footer||||920x72\ne84|e83|button|||Cancel|88x40\ne85|e83|button|||Use model|112x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.29763564030000006
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Claude provider group",
+        "ids": [
+          "e51"
+        ]
+      },
+      {
+        "name": "Codex provider group",
+        "ids": [
+          "e60"
+        ]
+      },
+      {
+        "name": "Gemini provider group",
+        "ids": [
+          "e67"
+        ]
+      },
+      {
+        "name": "Effort selector",
+        "ids": [
+          "e77"
+        ]
+      },
+      {
+        "name": "Dialog footer actions",
+        "ids": [
+          "e83"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e51"
+        ]
+      },
+      {
+        "name": "Provider card",
+        "ids": [
+          "e51"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e53"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e54"
+        ]
+      },
+      {
+        "name": "Model option list",
+        "ids": [
+          "e55"
+        ]
+      },
+      {
+        "name": "Model option button",
+        "ids": [
+          "e56"
+        ]
+      },
+      {
+        "name": "Sign-in button",
+        "ids": [
+          "e72"
+        ]
+      },
+      {
+        "name": "Setting row",
+        "ids": [
+          "e77"
+        ]
+      },
+      {
+        "name": "Segmented choice",
+        "ids": [
+          "e79"
+        ]
+      },
+      {
+        "name": "Segmented option button",
+        "ids": [
+          "e80"
+        ]
+      },
+      {
+        "name": "Cancel button",
+        "ids": [
+          "e84"
+        ]
+      },
+      {
+        "name": "Use model button",
+        "ids": [
+          "e85"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
