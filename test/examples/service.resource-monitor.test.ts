@@ -176,6 +176,22 @@ test('Wait rejects a request larger than usable capacity', async () => {
 
 		expect(error).toBeInstanceOf(Error);
 		expect((error as Error).message).toContain('exceeds usable capacity after reserves');
+		const failedProbe = new ResourceMonitorService({
+			home,
+			queue: fakeQueue({
+				jobs: [],
+				previous: {
+					...SAMPLE,
+					sampledAt: Date.now(),
+					status: 'unavailable',
+					reason: 'Cannot read Linux available memory',
+					retryable: false
+				} as ResourceSnapshot
+			}).queue
+		});
+		await expect(failedProbe.wait(JOB_ID, REQUEST, { waitTimeoutMs: 300000 })).rejects.toThrow(
+			'Resource admission cannot read host telemetry: Cannot read Linux available memory'
+		);
 		recordExampleCases(
 			{
 				unitId: 'service.resource-monitor',
