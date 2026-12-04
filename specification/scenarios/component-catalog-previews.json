@@ -121,6 +121,7 @@
 		"hub.component.planning-collaboration-hosted-designs",
 		"hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
 		"hub.component.planning-collaboration-hub-blockers-page-header",
+		"hub.component.planning-collaboration-hub-tasks-new-task-button",
 		"hub.component.project-create",
 		"hub.component.project-list",
 		"hub.component.projects-sessions-delivered-features",
@@ -174,6 +175,7 @@
 		"hub.component.shared-primitives-row-list",
 		"hub.component.shared-primitives-schedule-button",
 		"hub.component.shared-primitives-sidebar",
+		"hub.component.shared-primitives-status-chip",
 		"hub.component.shared-primitives-status-tag",
 		"hub.component.shared-primitives-task-list-item",
 		"hub.component.shared-primitives-toggle-switch",
@@ -2300,6 +2302,12 @@
 			"units": ["hub.component.planning-collaboration-hub-blockers-page-header"]
 		},
 		{
+			"id": "hub-component-planning-collaboration-hub-tasks-new-task-button",
+			"title": "HubTasksNewTaskButton",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-tasks-new-task-button"]
+		},
+		{
 			"id": "hub-component-project-create",
 			"title": "Project create",
 			"coverage": "required",
@@ -2616,6 +2624,12 @@
 			"title": "Sidebar",
 			"coverage": "required",
 			"units": ["hub.component.shared-primitives-sidebar"]
+		},
+		{
+			"id": "hub-component-shared-primitives-status-chip",
+			"title": "StatusChip",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-status-chip"]
 		},
 		{
 			"id": "hub-component-shared-primitives-status-tag",
@@ -9634,6 +9648,7 @@
 				"hub-component-planning-collaboration-hosted-designs",
 				"hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
 				"hub-component-planning-collaboration-hub-blockers-page-header",
+				"hub-component-planning-collaboration-hub-tasks-new-task-button",
 				"hub-component-project-create",
 				"hub-component-project-list",
 				"hub-component-projects-sessions-delivered-features",
@@ -9687,6 +9702,7 @@
 				"hub-component-shared-primitives-row-list",
 				"hub-component-shared-primitives-schedule-button",
 				"hub-component-shared-primitives-sidebar",
+				"hub-component-shared-primitives-status-chip",
 				"hub-component-shared-primitives-status-tag",
 				"hub-component-shared-primitives-task-list-item",
 				"hub-component-shared-primitives-toggle-switch",

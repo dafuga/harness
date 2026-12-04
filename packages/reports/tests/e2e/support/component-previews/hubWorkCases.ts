@@ -1,6 +1,12 @@
 import { text } from './shared';
 import type { PreviewCases } from './shared';
 
+export const newTaskButtonUnit = 'hub.component.planning-collaboration-hub-tasks-new-task-button';
+
+export function newTaskButtonHidden(id: string, width: number | undefined) {
+	return id === newTaskButtonUnit && width !== undefined && width <= 600;
+}
+
 const hubNavigation = [
 	{ label: 'Home', href: '/', active: true },
 	{ label: 'Tasks', href: '/tracker-overview', count: '3', tone: 'error' },
@@ -37,6 +43,7 @@ export function hubWorkCases(): PreviewCases {
 	return {
 		'hub.component.planning-collaboration-hub-blockers-blocker-type-filter': blockersFilterPreview,
 		'hub.component.planning-collaboration-hub-blockers-page-header': blockersHeaderPreview,
+		[newTaskButtonUnit]: { label: 'New task' },
 		'hub.component.shared-primitives-add-button': { label: 'New task' },
 		'hub.component.shared-primitives-close-icon-button': { label: 'Close' },
 		'hub.component.shared-primitives-column-heading': { label: 'Needs you', count: '3' },
@@ -69,6 +76,7 @@ export function hubWorkCases(): PreviewCases {
 			settings: { label: 'Settings', href: '/settings' },
 			children: childContent
 		},
+		'hub.component.shared-primitives-status-chip': { text: 'Needs you' },
 		'hub.component.shared-primitives-status-tag': { text: 'Needs you' },
 		'hub.component.shared-primitives-task-list-item': {
 			title: 'Ship the Delta importer',

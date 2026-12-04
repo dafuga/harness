@@ -10,6 +10,7 @@ import type { ProjectAgentState } from './projectAgentStateFixtures.types';
 import { assertReportPreviewState } from './reportPreviewAssertions';
 import { assertPlatformsRouteReady } from './platformsPreviewAssertions';
 import type { Page, Locator } from '@playwright/test';
+import { newTaskButtonHidden, newTaskButtonUnit } from './hubWorkCases';
 
 export async function assertCatalogBeforeCapture({
 	page,
@@ -25,8 +26,19 @@ export async function assertCatalogBeforeCapture({
 	await assertAudioIconState(component, unit.id);
 	await assertAccountAndLayoutPreviews(component, unit.id);
 	await assertRequiredShellState(component, unit.id, variant);
+	if (unit.id === newTaskButtonUnit) {
+		const button = component.locator('button[data-harness-component="add-button"]');
+		await expect(button).toHaveText('New task');
+		if (newTaskButtonHidden(unit.id, viewport.width)) await expect(button).toBeHidden();
+		else await expect(button).toBeVisible();
+	}
 	if (unit.id === 'hub.component.shared-primitives-row-list')
 		await assertHubRowListTones(component);
+	if (unit.id === 'hub.component.shared-primitives-status-chip')
+		await assertHubChipFill(
+			component.getByText('Needs you', { exact: true }),
+			'--hx-color-chip-need'
+		);
 	await assertCatalogNames(component, unit.id, variant);
 	await assertCatalogState(component, unit.id, variant, viewport.id);
 	await assertPluginKitPreview(component, unit.id, variant);
@@ -53,19 +65,22 @@ async function assertHubRowListTones(component: Locator) {
 		{ label: 'Queued', token: '--hx-color-chip-grey' }
 	];
 	for (const { label, token } of tones) {
-		const chip = list.getByText(label, { exact: true });
-		await expect(chip).toBeVisible();
-		const fill = await chip.evaluate((node, colorToken) => {
-			const probe = document.createElement('span');
-			probe.style.backgroundColor = `var(${colorToken})`;
-			node.append(probe);
-			const paint = getComputedStyle(probe).backgroundColor;
-			probe.remove();
-			return paint;
-		}, token);
-		expect(fill).not.toBe('rgba(0, 0, 0, 0)');
-		await expect(chip).toHaveCSS('background-color', fill);
+		await assertHubChipFill(list.getByText(label, { exact: true }), token);
 	}
+}
+
+async function assertHubChipFill(chip: Locator, token: string) {
+	await expect(chip).toBeVisible();
+	const fill = await chip.evaluate((node, colorToken) => {
+		const probe = document.createElement('span');
+		probe.style.backgroundColor = `var(${colorToken})`;
+		node.append(probe);
+		const paint = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+		return paint;
+	}, token);
+	expect(fill).not.toBe('rgba(0, 0, 0, 0)');
+	await expect(chip).toHaveCSS('background-color', fill);
 }
 
 async function assertAgentPreview(page: Page, component: Locator, variant: string) {

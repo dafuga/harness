@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-status-chip",
+	"uid": "u_whhflzaxbf",
+	"kind": "component",
+	"title": "StatusChip",
+	"responsibility": "Displays a Task Detail status label with the Needs you chip treatment.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-span"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/StatusChip.svelte"],
+		"symbols": ["StatusChip", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "StatusChip.text",
+				"type": "string",
+				"required": true,
+				"description": "Visible status label. The verified Task Detail example uses Needs you."
+			}
+		],
+		"outputs": [
+			{
+				"name": "StatusChip",
+				"type": "markup",
+				"description": "A text chip using the shared Needs you fill and error ink."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Representative Needs you label for the approved-design tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/StatusChip.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
