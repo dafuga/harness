@@ -10,7 +10,11 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('SendIconButton shows its design', () => {
-	const { body } = render(SendIconButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('SendIconButton shows no visible text and takes its accessible name from props', () => {
+	const send = render(SendIconButton, { props: { label: 'Send' } });
+	const submit = render(SendIconButton, { props: { label: 'Submit message' } });
+	expect(visibleText(send.body)).toBe('');
+	expect(visibleText(submit.body)).toBe('');
+	expect(send.body).toContain('aria-label="Send"');
+	expect(submit.body).toContain('aria-label="Submit message"');
 });

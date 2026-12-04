@@ -10,7 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('RecipientListbox shows its design', () => {
-	const { body } = render(RecipientListbox, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('RecipientListbox shows the recipient the message is addressed to', () => {
+	const first = render(RecipientListbox, { props: { label: 'Chief of Staff' } });
+	const second = render(RecipientListbox, { props: { label: 'Operations lead' } });
+	expect(visibleText(first.body)).toBe('Chief of Staff');
+	expect(visibleText(second.body)).toBe('Operations lead');
 });
