@@ -50,6 +50,7 @@ function chipBox(id: string, { looks, tree, gone }: StyleSource): StyleFacts {
 		if (gone.has(at.id) || other) break;
 		const style = looks.get(at.id)?.style;
 		if (style?.width !== undefined) return boxOf(style);
+		if (/^h[1-6]$/.test(at.tag) || at.role === 'heading') break;
 	}
 	return {};
 }
