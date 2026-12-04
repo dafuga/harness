@@ -29,7 +29,7 @@ export function configuredLaunchRuntime(
 			database: join(root, 'db'),
 			legacyFenceFile: join(root, 'fence'),
 			syncSecretFile,
-			...(settings.routing && { routing: settings.routing }),
+			routing: { modelStatusFile: join(root, 'model-status.md'), ...settings.routing },
 			hostEffects: {
 				mode: 'active',
 				checkpoint: 'fixture',
