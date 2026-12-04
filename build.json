@@ -3387,6 +3387,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 5.570690308333333
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge c9cf6c3e5de760a3fe96a070272bb6b0109fc7ddab1f81620985a5bbe2180b78: e198 expected text \"This is a decision. Answer ?\" visible to a person; seen not in the page (+3 more)",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 7.01333328227823e-8
           }
         ],
         "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary",
