@@ -205,6 +205,20 @@
 			"note": "REGISTRY v1"
 		},
 		{
+			"component": "MenuLinkList",
+			"target": "packages/hub/src/components/shared-primitives/MenuLinkList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MenuLinkList.svelte",
+				"packages/hub/test/components/shared-primitives/menu-link-list.test.ts"
+			],
+			"owner": "HubAccountMenuDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "58158cd0b06ce34e1ac9c5577f8772b2a083b573",
+			"receipt": "094ad5843b9dbd712843d9c9b63c4425de866197a248a8dd857c2f0c1eca5b24",
+			"at": "2026-12-04T23:23:49.277Z"
+		},
+		{
 			"component": "MenuLinkRow",
 			"target": "packages/hub/src/components/shared-primitives/MenuLinkRow.svelte",
 			"files": [
