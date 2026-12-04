@@ -41,8 +41,9 @@ const options = {
  * by hand is held against the crop named as the stem, when one lies beside the rows. By hand,
  * leave out --hash and --test and give --props to try a part. --selftest only starts the browser.
  * When --eye-model names a reviewer as model[:effort], as every build does, a fail of visual
- * rows only goes to that eye review before it counts; --eye-disputed opus or fable asks a
- * stronger one. Without either the verdict is tier 1 alone.
+ * rows only goes to that eye review before it counts: it judges the design crop beside the
+ * built picture blind, without the failed rows. --eye-disputed opus or fable asks a stronger
+ * one. Without either the verdict is tier 1 alone.
  */
 export async function partTesterCheck(argv: string[], repo = process.cwd()): Promise<number> {
 	const { values } = parseArgs({ args: argv, options });

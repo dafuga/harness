@@ -49,7 +49,8 @@ const usual = { budgetUsd: () => 0.5, timeoutMs: 150_000 };
 
 /**
  * The reviewer that asks a model: the structured, picture-carrying Claude call the build's plan
- * stage already makes, with the design crop first and the built picture second. It is loaded
+ * stage already makes, with the design crop first and the built picture second, and the
+ * failed rows only when the choice says so. It is loaded
  * only when a review is run, so a verdict that needs none starts no model runner.
  */
 export function modelEyeReviewer(
@@ -58,14 +59,16 @@ export function modelEyeReviewer(
 	limits: EyeLimits = {}
 ): EyeReviewer {
 	const { budgetUsd, timeoutMs } = { ...usual, ...limits };
+	const { model, effort, rows } = choice;
 	return {
 		...choice,
 		review: async (pair) => {
 			const { structuredDesignCall } =
 				await import('../../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall');
 			const result = await structuredDesignCall(cwd, {
-				...choice,
-				...{ budget: budgetUsd(), schema: eyeAnswerSchema, prompt: eyePrompt(pair.rows) },
+				...{ model, effort, budget: budgetUsd(), schema: eyeAnswerSchema },
+				// Blind unless asked: the two pictures and the definitions, no tier-1 row.
+				prompt: eyePrompt(rows ? pair.rows : undefined),
 				images: [pair.design, pair.built],
 				signal: AbortSignal.timeout(timeoutMs)
 			});

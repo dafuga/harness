@@ -59,8 +59,9 @@ function chosenReviewer(options: EyeRejudgeOptions, place: RejudgePlace): EyeRev
  * `harness build eye-review`: re-judge stored tier-1 fails by eye review only. Each folder is
  * an evidence bundle (`design.png`, `built.png`, `verdict.json`, optionally `failure.json`);
  * nothing is rebuilt and no browser is started. Writes `results.json` and the flip sheet
- * `flips.html`, and gives the table with its totals to print. Answers are kept by pictures,
- * rows and model, so a second run pays for nothing it already asked.
+ * `flips.html`, and gives the table with its totals to print. The reviewer judges the two
+ * pictures blind unless `rows` is asked. Answers are kept by pictures, rows, instruction and
+ * model, so a second run pays for nothing it already asked.
  */
 export async function runEyeRejudge(
 	folders: string[],
@@ -95,6 +96,7 @@ export function registerEyeReview(build: Command) {
 		.option('--cache <folder>', 'Where answers are kept, so no bundle is paid for twice.')
 		.option('--model <id>', 'Reviewer as model[:effort] (default claude-sonnet-5-5:high).')
 		.option('--disputed [model]', 'Review with a stronger model: opus (default) or fable.')
+		.option('--rows', 'Show the reviewer the failed tier-1 rows; by default it judges blind.')
 		.option('--budget-usd <amount>', 'Most to spend on reviews in this run (default 1).')
 		.option('--mock [verdict]', 'Use the fake reviewer (real or too-strict): no model call.')
 		.action(async (bundles: string[], options: EyeRejudgeOptions) =>

@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { eyeReviewKey, keepEyeAnswer, keptEyeAnswer } from './partEyeCache';
-import { isVisualRow } from './partEyeKinds';
+import { isVisualRow, offPictureRows } from './partEyeKinds';
 import { eyeNotRunNote, toleratedNote } from './partEyeLines';
 import { readEyeAnswer } from './partEyePrompt';
 import type {
@@ -39,13 +39,15 @@ async function answered(
 	reviewer: EyeReviewer,
 	cache?: string
 ): Promise<{ answer: EyeAnswer; by: EyeBy }> {
-	const { model, effort, mock } = reviewer;
-	const who = { model, effort, ...(mock ? { mock } : {}) };
+	const { model, effort, mock, rows } = reviewer;
+	const who = { model, effort, ...(mock ? { mock } : {}), ...(rows ? { rows } : {}) };
 	const key = eyeReviewKey(pair, reviewer);
-	const kept = await keptEyeAnswer(cache, key, pair.rows.length);
+	// Only a reviewer that was shown the rows may number them.
+	const shown = rows ? pair.rows.length : undefined;
+	const kept = await keptEyeAnswer(cache, key, shown);
 	if (kept) return { answer: kept, by: { ...who, cached: true, costUsd: 0, key } };
 	const reply = await reviewer.review(pair);
-	const answer = readEyeAnswer(reply.data, pair.rows.length);
+	const answer = readEyeAnswer(reply.data, shown);
 	const paid = reply.costUsd === undefined ? {} : { costUsd: reply.costUsd };
 	const by: EyeBy = { ...who, ...paid, key };
 	// A cache that cannot be written costs a second review later, never this verdict.
@@ -75,15 +77,16 @@ export function settleEyeReview(report: PartReport, answer: EyeAnswer, by: EyeBy
 /**
  * Tier 2 of a part's verdict. Tier 1, the pixel and geometry checks, is left as it is: a pass
  * stays a pass and asks no reviewer. So does a fail that holds a row no eye can excuse
- * (render, compose, scaffold, swap, slot, a look nobody read): it fails as before. Any other
- * tier-1 fail is shown to the reviewer, the design crop beside the built picture with the
- * failed rows, and only what it holds real still fails. It fails closed: without a picture
- * pair, a reviewer or a sound answer the tier-1 fail stands, and a note says the review did
- * not run.
+ * (render, compose, scaffold, swap, slot, a look nobody read, a row measured at another screen
+ * size than the pictures): it fails as before. Any other tier-1 fail is shown to the
+ * reviewer: the design crop beside the built picture, blind, without the failed rows unless
+ * the reviewer is one that reads them. Only what it holds real still fails. It fails closed:
+ * without a picture pair, a reviewer or a sound answer the tier-1 fail stands, and a note
+ * says the review did not run.
  */
 export async function eyeTier(report: PartReport, ports: EyePorts): Promise<EyeOutcome> {
 	if (!report.failures.length) return 'pass';
-	if (!report.failures.every(isVisualRow)) return 'unexcused';
+	if (!report.failures.every(isVisualRow) || offPictureRows(report).length) return 'unexcused';
 	try {
 		const pair = await picturePair(report, ports.pictures);
 		const { answer, by } = await answered(pair, ports.reviewer(), ports.cache);

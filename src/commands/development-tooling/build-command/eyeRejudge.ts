@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
-import { isVisualRow, rowKinds } from './part-tester/partEyeKinds';
+import { isVisualRow, offPictureRows, rowKinds } from './part-tester/partEyeKinds';
 import { eyeNotRunStart, isEyeNote } from './part-tester/partEyeLines';
 import { eyeTier } from './part-tester/partEyeTier';
 import type { EyeOutcome, EyePorts } from './part-tester/partEyeReview.types';
@@ -48,16 +48,23 @@ async function bundleItem(folder: string): Promise<string | undefined> {
 	}
 }
 
-function unexcused(rows: RowFailure[]): string {
-	const never = rows.filter((row) => !isVisualRow(row));
-	return `${rowKinds(never)} row${never.length === 1 ? '' : 's'} can never be excused by eye`;
+/** Why no eye can excuse a stored fail: a row no picture settles, or one outside the pictures. */
+function unexcused(tier1: Pick<PartReport, 'failures' | 'screenshots'>): string {
+	const never = tier1.failures.filter((row) => !isVisualRow(row));
+	const end = 'can never be excused by eye';
+	if (never.length) return `${rowKinds(never)} row${never.length === 1 ? '' : 's'} ${end}`;
+	const off = offPictureRows(tier1);
+	const sizes = [...new Set(off.map((row) => row.viewport))].join(', ');
+	const are = off.length === 1 ? `row at ${sizes} is` : `rows at ${sizes} are`;
+	return `${rowKinds(off)} ${are} not in the pictures and ${end}`;
 }
 
 /** What the tier's outcome means for a stored fail: its verdict, its reason and its rows. */
 function settled(report: PartReport, outcome: EyeOutcome, tier1: RowFailure[]) {
 	const none = { outcome: 'not-reviewable' as const, real: tier1, tolerated: [] };
 	if (outcome === 'pass') return { ...none, reason: 'tier 1 passed: nothing to review' };
-	if (outcome === 'unexcused') return { ...none, reason: unexcused(tier1) };
+	if (outcome === 'unexcused')
+		return { ...none, reason: unexcused({ ...report, failures: tier1 }) };
 	const note = report.notes.filter((line) => line.startsWith(eyeNotRunStart)).at(-1);
 	if (outcome === 'not-run' || !report.eyeReview)
 		return { ...none, reason: note ?? 'eye review did not run' };

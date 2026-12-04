@@ -49,6 +49,8 @@ export interface EyeRejudgeOptions {
 	model?: string;
 	/** Review with a stronger model: `opus` (also bare) or `fable`. */
 	disputed?: string | boolean;
+	/** Show the reviewer the failed tier-1 rows; left out, it judges the pictures blind. */
+	rows?: boolean;
 	/** The most the run may spend on reviews, in USD; 1 unless given. */
 	budgetUsd?: string;
 	/** Mock mode: the fake reviews; a text names its answer (`real`, `too-strict`). */

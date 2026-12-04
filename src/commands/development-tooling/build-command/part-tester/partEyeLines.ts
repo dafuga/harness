@@ -9,8 +9,10 @@ export const eyeVerdictWord = ({ verdict, mock }: Pick<EyeReview, 'verdict' | 'm
 	`${mock ? 'MOCK ' : ''}${words[verdict]}`;
 
 /** Pure: who decided: the model and its effort, a kept answer said so, or the fake. */
-export const eyeByWords = ({ model, effort, mock, cached }: Omit<EyeBy, 'key'>) =>
-	mock ? 'fake reviewer, no model called' : `${model} ${effort}${cached ? ', kept answer' : ''}`;
+export const eyeByWords = ({ model, effort, mock, cached, rows }: Omit<EyeBy, 'key'>) =>
+	mock
+		? 'fake reviewer, no model called'
+		: `${model} ${effort}${rows ? ', shown the rows' : ''}${cached ? ', kept answer' : ''}`;
 
 /** Pure: the one line of an eye review: verdict, who decided and the reason to act on. */
 export const eyeReviewLine = (review: EyeReview) =>

@@ -4,7 +4,10 @@ import type { RowFailure } from './partTester.types';
 /** What the eye review decides of a tier-1 fail: really wrong, or the same to a person. */
 export type EyeVerdict = 'real' | 'too-strict';
 
-/** What a reviewer is shown: the design crop, the built picture and the failed tier-1 rows. */
+/**
+ * What a review is of: the design crop, the built picture and the failed tier-1 rows. A blind
+ * reviewer, the default, is shown the two pictures only.
+ */
 export interface EyePair {
 	design: Buffer;
 	built: Buffer;
@@ -16,7 +19,7 @@ export interface EyeAnswer {
 	verdict: EyeVerdict;
 	/** One sentence: what to change in the part, or why a person would not see the difference. */
 	reason: string;
-	/** The rows it holds really wrong, numbered from 1 in the order they were shown. */
+	/** The rows it holds really wrong, numbered from 1 as they were shown; none means every row. */
 	real: number[];
 }
 
@@ -30,6 +33,8 @@ export interface EyeReply {
 export interface EyeModel {
 	model: string;
 	effort: string;
+	/** True when the reviewer is shown the tier-1 rows; left out, it judges the pictures blind. */
+	rows?: boolean;
 }
 
 /** The port a tier-1 fail is reviewed through: a model, or the deterministic fake. */
@@ -78,6 +83,8 @@ export interface EyeAsk {
 	disputed?: string | boolean;
 	/** Use the fake; a text names what it answers (`real`, `too-strict`). */
 	mock?: string | boolean;
+	/** Show the reviewer the failed tier-1 rows too; by default it judges the pictures blind. */
+	rows?: boolean;
 }
 
 /** What one paid review may take: its share of the money left, and its time. */

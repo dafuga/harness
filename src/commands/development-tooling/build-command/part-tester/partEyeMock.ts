@@ -62,7 +62,8 @@ export function eyeReviewerFrom(
 	limits?: EyeLimits
 ): EyeReviewer {
 	const script = mockScript(ask.mock, env);
-	if (!script) return modelEyeReviewer(cwd, eyeModelChoice(ask), limits);
+	const shown = ask.rows ? { rows: true } : {};
+	if (!script) return modelEyeReviewer(cwd, { ...eyeModelChoice(ask), ...shown }, limits);
 	if (env.NODE_ENV === 'production')
 		throw new ExpectedCliError('The MOCK eye reviewer is refused in production.');
 	return mockEyeReviewer(script);
