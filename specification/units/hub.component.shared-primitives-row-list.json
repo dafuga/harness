@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-row-list",
+	"uid": "u_p2o2tfgnpl",
 	"kind": "component",
 	"title": "RowList",
-	"responsibility": "Owns the RowList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays an ordered list of Hub work entries with metadata and status chips.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -21,22 +22,25 @@
 		"symbols": ["RowList", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "RowList.rows",
 				"type": "{\n\t\t\ttitle: string;\n\t\t\tmeta: string;\n\t\t\tstatus: string;\n\t\t\t/** Chip colour: need (error), run (success) or grey (neutral). */\n\t\t\ttone: 'need' | 'run' | 'grey';\n\t\t}[]",
-				"required": true
+				"required": true,
+				"description": "Entries in display order. Each has a title, secondary text, status label and attention, running or neutral tone."
 			}
 		],
 		"outputs": [
 			{
 				"name": "RowList",
-				"type": "markup"
+				"type": "markup",
+				"description": "A bordered list with one row and status chip per entry."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Representative work entries with attention, running and neutral statuses for the approved-design tester."
 			}
 		],
 		"errors": [],

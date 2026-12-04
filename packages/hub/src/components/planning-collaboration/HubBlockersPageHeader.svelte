@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_cd7ebehrw4 -->
 <script module lang="ts">
 	export const example = {
 		eyebrow: 'Blockers',

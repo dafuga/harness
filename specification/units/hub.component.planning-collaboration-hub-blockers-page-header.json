@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-blockers-page-header",
+	"uid": "u_cd7ebehrw4",
 	"kind": "component",
 	"title": "HubBlockersPageHeader",
-	"responsibility": "Owns the HubBlockersPageHeader Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the Hub Blockers page label, blocker count and summary.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -19,32 +20,37 @@
 		"symbols": ["HubBlockersPageHeader", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubBlockersPageHeader.eyebrow",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Page label displayed above the heading."
 			},
 			{
 				"name": "HubBlockersPageHeader.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Formatted blocker count used as the page heading."
 			},
 			{
 				"name": "HubBlockersPageHeader.summary",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Summary of blockers that need action, are waiting or were merged."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubBlockersPageHeader",
-				"type": "markup"
+				"type": "markup",
+				"description": "A responsive header with an eyebrow, heading and summary."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Representative blocker heading and summary for the approved-design tester."
 			}
 		],
 		"errors": [],
