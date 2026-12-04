@@ -7,6 +7,7 @@
 
 	export const example = {
 		title: 'Give this new device access?',
+		open: true,
 		rows: requestDetails.rows,
 		label: codeEntry.label,
 		fieldName: codeEntry.fieldName,
