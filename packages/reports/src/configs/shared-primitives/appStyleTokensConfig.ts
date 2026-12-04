@@ -1,4 +1,6 @@
 // @harness-uid u_aownyn25pz
+import { appStyleColorRolesConfig } from './appStyleColorRolesConfig';
+
 /** Tokens by group, in Styles order: purpose-named choices, then the foundation scales. */
 const groupPrefixes = {
 	Colors: /^--hx-color-/,
@@ -29,7 +31,7 @@ export const appStyleTokensConfig = {
 	groupPrefixes, // A token name no group claims stays unclassified.
 	groupDescriptions: {
 		Colors:
-			'One base variable per purpose, then treatments mixed from it: -soft fills behind its text, -line borders that fill, -ink is the text on it, -wash glows, -tint fills checked controls, and direct, indirect, added and removed paint change-map nodes.',
+			'One base variable per purpose, then its treatments: -soft fills behind its text, -line borders that fill, -ink is its colour as text, -contrast and on- are the text on a fill, -wash glows, -tint fills checked controls, and direct, indirect, added and removed paint change-map nodes.',
 		Typography: 'The typefaces and sizes to read for body text, headings, code and captions.',
 		'Spacing and corners': 'The gaps and corners to read for page sections, controls and panels.',
 		Shadows: 'Elevation of popovers to sheets, and the outline, halo and selection rings.',
@@ -45,112 +47,7 @@ export const appStyleTokensConfig = {
 	},
 	/** Each choice: its purpose, its one base variable, its readers. Treatments never add a base. */
 	roles: {
-		Colors: [
-			{
-				name: 'Primary',
-				use: 'the main action of a view, the current selection and checked controls. A quieter action is a -soft fill with a -line border and -ink text.',
-				where:
-					'Primary actions, the current navigation item and tab, checked switches, focused fields, the brand mark, selected map nodes and Desktop focus rings.',
-				base: '--hx-color-primary',
-				tokens: [
-					'--hx-color-primary-soft',
-					'--hx-color-primary-line',
-					'--hx-color-primary-ink',
-					'--hx-color-primary-tint',
-					'--hx-color-primary-wash',
-					'--hx-color-primary-light',
-					'--hx-color-primary-contrast',
-					'--hx-color-direct'
-				]
-			},
-			{
-				name: 'Secondary',
-				use: 'supporting controls beside the main action: the outline around a plain label.',
-				where:
-					'Outlines of Desktop and Hub buttons, outline links, inputs, selects and textareas, and of the Reports search field and switch track.',
-				base: '--hx-color-secondary'
-			},
-			{
-				name: 'Tertiary',
-				use: 'a contrasting accent that marks where keyboard focus is.',
-				where: 'The Reports keyboard focus ring.',
-				base: '--hx-color-tertiary'
-			},
-			{
-				name: 'Success',
-				use: 'passed checks and completed proof.',
-				where: 'Passed badges and verdicts, proof and provider rules, finished deployment steps.',
-				base: '--hx-color-success',
-				tokens: ['--hx-color-success-soft', '--hx-color-success-line', '--hx-color-added']
-			},
-			{
-				name: 'Warning',
-				use: 'blocked, unproven or interrupted work that needs attention but has not failed.',
-				where: 'Blocked badges, unproven notices, audio and replay warnings, project activity.',
-				base: '--hx-color-warning',
-				tokens: ['--hx-color-warning-soft', '--hx-color-warning-line', '--hx-color-warning-ink']
-			},
-			{
-				name: 'Error',
-				use: 'failed checks, errors and broken states that stopped the work.',
-				where: 'Failed badges and verdicts, error messages and notices, failed deployment steps.',
-				base: '--hx-color-error',
-				tokens: [
-					'--hx-color-error-soft',
-					'--hx-color-error-line',
-					'--hx-color-error-ink',
-					'--hx-color-removed'
-				]
-			},
-			{
-				name: 'Info',
-				use: 'running work and informative highlights; never an action fill.',
-				where: 'Running badges, numeric config values, proof links and deployment targets.',
-				base: '--hx-color-info',
-				tokens: ['--hx-color-info-soft', '--hx-color-info-line', '--hx-color-indirect']
-			},
-			{
-				name: 'Background',
-				use: 'the page under everything; its treatments shade what sits behind dialogs and shadows.',
-				where: 'The page of every app, the Desktop and Hub top bar, and code and media wells.',
-				base: '--hx-color-background',
-				tokens: ['--hx-color-scrim', '--hx-color-scrim-strong', '--hx-color-shadow']
-			},
-			{
-				name: 'Surface',
-				use: 'panels, dialogs and bars on the background; raised layers and row states sit on it. A card or control inside a panel is the brighter -card fill with a -card-line edge.',
-				where: 'The Reports navigation bar, cards, notices and search field, and Hub cards.',
-				base: '--hx-color-surface',
-				tokens: [
-					'--hx-color-surface-raised',
-					'--hx-color-surface-card',
-					'--hx-color-surface-card-line',
-					'--hx-color-hover',
-					'--hx-color-selected'
-				]
-			},
-			{
-				name: 'Neutral chip',
-				use: 'counts and quiet chips that carry no status; its -text is the label on it, and text-paused labels a paused chip or row.',
-				where: 'Count badges, paused chips and paused rows of the approved Hub designs.',
-				base: '--hx-color-chip-grey',
-				tokens: ['--hx-color-chip-grey-text', '--hx-color-text-paused']
-			},
-			{
-				name: 'Text',
-				use: 'headings, values and key labels; quieter levels rank body copy, then captions. -dialog is the text the approved Hub dialog and drawer designs draw.',
-				where: 'The default text of Reports, Desktop and Hub, and the current breadcrumb.',
-				base: '--hx-color-text',
-				tokens: ['--hx-color-text-supporting', '--hx-color-text-muted', '--hx-color-text-dialog']
-			},
-			{
-				name: 'Border',
-				use: 'dividers and panel edges; separate layers with lines, not new shades.',
-				where: 'Navigation and top bar edges, cards, tables and the rules inside Styles cards.',
-				base: '--hx-color-border',
-				tokens: ['--hx-color-border-strong']
-			}
-		],
+		Colors: appStyleColorRolesConfig,
 		Typography: [
 			{
 				name: 'Body text',
