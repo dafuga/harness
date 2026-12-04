@@ -1,0 +1,8071 @@
+{
+	"parts": [
+		{
+			"part": "HubScheduledPage",
+			"rows": [
+				{
+					"id": "e88",
+					"box": {
+						"x": 305,
+						"y": 97,
+						"width": 200,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Scheduled tasks",
+					"look": {
+						"struck": false,
+						"size": 22,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 22,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 305,
+						"y": 129,
+						"width": 200,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "6 upcoming · 5 routines",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 956,
+						"y": 103,
+						"width": 127,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Schedule",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 126,
+							"height": 40,
+							"background": "rgb(243,195,59)",
+							"radius": 10,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 1095,
+						"y": 103,
+						"width": 40,
+						"height": 41
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 40,
+							"height": 40
+						},
+						"style": {
+							"width": 40,
+							"height": 40,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 10
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 320,
+						"y": 192,
+						"width": 19,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "All",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(107,74,0)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 346,
+						"y": 192,
+						"width": 11,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "6",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(107,74,0)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 394,
+						"y": 192,
+						"width": 57,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Routines",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e104",
+					"box": {
+						"x": 458,
+						"y": 192,
+						"width": 10,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "5",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e106",
+					"box": {
+						"x": 505,
+						"y": 192,
+						"width": 49,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "One-off",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e107",
+					"box": {
+						"x": 561,
+						"y": 192,
+						"width": 10,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "1",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e109",
+					"box": {
+						"x": 608,
+						"y": 192,
+						"width": 48,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Paused",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e110",
+					"box": {
+						"x": 663,
+						"y": 192,
+						"width": 10,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "1",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e113",
+					"box": {
+						"x": 305,
+						"y": 241,
+						"width": 830,
+						"height": 33
+					},
+					"kind": "text",
+					"value": "TODAY",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e116",
+					"box": {
+						"x": 322,
+						"y": 299,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "23:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e118",
+					"box": {
+						"x": 402,
+						"y": 288,
+						"width": 626,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nightly tracker backup",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e119",
+					"box": {
+						"x": 402,
+						"y": 311,
+						"width": 626,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Tracker keeper · the box",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e126",
+					"box": {
+						"x": 1043,
+						"y": 297,
+						"width": 75,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Daily",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 74,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e128",
+					"box": {
+						"x": 305,
+						"y": 361,
+						"width": 830,
+						"height": 33
+					},
+					"kind": "text",
+					"value": "TOMORROW",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e131",
+					"box": {
+						"x": 322,
+						"y": 419,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "07:30",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e133",
+					"box": {
+						"x": 402,
+						"y": 408,
+						"width": 594,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Morning brief for Daniel",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e134",
+					"box": {
+						"x": 402,
+						"y": 431,
+						"width": 594,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Chief of Staff · primary Mac",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e141",
+					"box": {
+						"x": 1011,
+						"y": 417,
+						"width": 107,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Every day",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e143",
+					"box": {
+						"x": 322,
+						"y": 489,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "09:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e145",
+					"box": {
+						"x": 402,
+						"y": 479,
+						"width": 629,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nudge production call test",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e146",
+					"box": {
+						"x": 402,
+						"y": 502,
+						"width": 629,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Grok Bot · the box",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e148",
+					"box": {
+						"x": 1046,
+						"y": 487,
+						"width": 72,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "One-off",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 72,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e150",
+					"box": {
+						"x": 305,
+						"y": 551,
+						"width": 830,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "MON 23 NOV",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e153",
+					"box": {
+						"x": 322,
+						"y": 609,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "10:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e155",
+					"box": {
+						"x": 402,
+						"y": 599,
+						"width": 611,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Dependency update sweep",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e156",
+					"box": {
+						"x": 402,
+						"y": 622,
+						"width": 611,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Harness builder · MB2",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e163",
+					"box": {
+						"x": 1028,
+						"y": 607,
+						"width": 90,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Weekly",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 89,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e165",
+					"box": {
+						"x": 322,
+						"y": 680,
+						"width": 64,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "12:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e167",
+					"box": {
+						"x": 402,
+						"y": 669,
+						"width": 611,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Weekly cost report",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e168",
+					"box": {
+						"x": 402,
+						"y": 692,
+						"width": 611,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Chief of Staff · primary Mac",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e175",
+					"box": {
+						"x": 1028,
+						"y": 677,
+						"width": 90,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Weekly",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 89,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e177",
+					"box": {
+						"x": 305,
+						"y": 741,
+						"width": 830,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "TUE 1 DEC",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e180",
+					"box": {
+						"x": 322,
+						"y": 800,
+						"width": 64,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "09:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e182",
+					"box": {
+						"x": 402,
+						"y": 789,
+						"width": 612,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Rotate service tokens reminder",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e183",
+					"box": {
+						"x": 402,
+						"y": 812,
+						"width": 612,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Chief of Staff · primary Mac",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e188",
+					"box": {
+						"x": 1029,
+						"y": 797,
+						"width": 89,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Paused",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 89,
+							"height": 24,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e92",
+					"box": {
+						"x": 972,
+						"y": 116,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						45,
+						0,
+						45,
+						10,
+						45,
+						20,
+						45,
+						30,
+						45,
+						40,
+						45,
+						50,
+						45,
+						60,
+						45,
+						70,
+						45,
+						80,
+						45,
+						90,
+						45,
+						100,
+						5,
+						50,
+						15,
+						50,
+						25,
+						50,
+						35,
+						50,
+						45,
+						50,
+						55,
+						50,
+						65,
+						50,
+						75,
+						50,
+						85,
+						50,
+						95,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M8 3v10M3 8h10\"/></svg>",
+					"by": "Schedule"
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 1107,
+						"y": 115,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>",
+					"by": "Schedule"
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 1054,
+						"y": 303,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Daily"
+				},
+				{
+					"id": "e136",
+					"box": {
+						"x": 1022,
+						"y": 423,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Every day"
+				},
+				{
+					"id": "e158",
+					"box": {
+						"x": 1039,
+						"y": 613,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Weekly"
+				},
+				{
+					"id": "e170",
+					"box": {
+						"x": 1039,
+						"y": 683,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Weekly"
+				},
+				{
+					"id": "e185",
+					"box": {
+						"x": 1040,
+						"y": 803,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						18,
+						0,
+						28,
+						0,
+						36,
+						7,
+						36,
+						17,
+						36,
+						27,
+						36,
+						37,
+						36,
+						48,
+						36,
+						58,
+						36,
+						68,
+						36,
+						78,
+						36,
+						88,
+						33,
+						98,
+						23,
+						100,
+						13,
+						98,
+						10,
+						88,
+						10,
+						78,
+						10,
+						68,
+						10,
+						58,
+						10,
+						47,
+						10,
+						37,
+						10,
+						27,
+						10,
+						17,
+						10,
+						7,
+						18,
+						0,
+						72,
+						0,
+						82,
+						0,
+						90,
+						7,
+						90,
+						17,
+						90,
+						27,
+						90,
+						37,
+						90,
+						48,
+						90,
+						58,
+						90,
+						68,
+						90,
+						78,
+						90,
+						88,
+						87,
+						98,
+						77,
+						100,
+						67,
+						98,
+						64,
+						88,
+						64,
+						78,
+						64,
+						68,
+						64,
+						58,
+						64,
+						47,
+						64,
+						37,
+						64,
+						27,
+						64,
+						17,
+						64,
+						7,
+						72,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\"><rect x=\"4\" y=\"3\" width=\"2.6\" height=\"10\" rx=\"0.8\"/><rect x=\"9.4\" y=\"3\" width=\"2.6\" height=\"10\" rx=\"0.8\"/></svg>",
+					"by": "Paused"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e85",
+					"box": {
+						"x": 280,
+						"y": 72,
+						"width": 880,
+						"height": 799
+					},
+					"rows": [
+						"e88",
+						"e89",
+						"e94",
+						"e95",
+						"e100",
+						"e101",
+						"e103",
+						"e104",
+						"e106",
+						"e107",
+						"e109",
+						"e110",
+						"e113",
+						"e116",
+						"e118",
+						"e119",
+						"e126",
+						"e128",
+						"e131",
+						"e133",
+						"e134",
+						"e141",
+						"e143",
+						"e145",
+						"e146",
+						"e148",
+						"e150",
+						"e153",
+						"e155",
+						"e156",
+						"e163",
+						"e165",
+						"e167",
+						"e168",
+						"e175",
+						"e177",
+						"e180",
+						"e182",
+						"e183",
+						"e188"
+					]
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 305,
+						"y": 184,
+						"width": 67,
+						"height": 33
+					},
+					"rows": [
+						"e100",
+						"e101"
+					]
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 379,
+						"y": 184,
+						"width": 104,
+						"height": 33
+					},
+					"rows": [
+						"e103",
+						"e104"
+					]
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 490,
+						"y": 184,
+						"width": 96,
+						"height": 33
+					},
+					"rows": [
+						"e106",
+						"e107"
+					]
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 593,
+						"y": 184,
+						"width": 95,
+						"height": 33
+					},
+					"rows": [
+						"e109",
+						"e110"
+					]
+				},
+				{
+					"id": "e114",
+					"box": {
+						"x": 305,
+						"y": 273,
+						"width": 830,
+						"height": 73
+					},
+					"rows": [
+						"e116",
+						"e118",
+						"e119",
+						"e126"
+					]
+				},
+				{
+					"id": "e129",
+					"box": {
+						"x": 305,
+						"y": 393,
+						"width": 830,
+						"height": 143
+					},
+					"rows": [
+						"e131",
+						"e133",
+						"e134",
+						"e141",
+						"e143",
+						"e145",
+						"e146",
+						"e148"
+					]
+				},
+				{
+					"id": "e151",
+					"box": {
+						"x": 305,
+						"y": 584,
+						"width": 830,
+						"height": 142
+					},
+					"rows": [
+						"e153",
+						"e155",
+						"e156",
+						"e163",
+						"e165",
+						"e167",
+						"e168",
+						"e175"
+					]
+				},
+				{
+					"id": "e178",
+					"box": {
+						"x": 305,
+						"y": 774,
+						"width": 830,
+						"height": 72
+					},
+					"rows": [
+						"e180",
+						"e182",
+						"e183",
+						"e188"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,228,192)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(110,76,18)",
+					"token": "--hx-color-warning-ink"
+				}
+			],
+			"region": {
+				"x": 280,
+				"y": 72,
+				"width": 880,
+				"height": 799
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1100,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Scheduled tasks",
+						"box": {
+							"x": 16,
+							"y": 25,
+							"width": 203,
+							"height": 25
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "6 upcoming · 5 routines",
+						"box": {
+							"x": 16,
+							"y": 55,
+							"width": 155,
+							"height": 15
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Schedule",
+						"box": {
+							"x": 156,
+							"y": 99,
+							"width": 78,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "All",
+						"box": {
+							"x": 71,
+							"y": 158,
+							"width": 25,
+							"height": 16
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "6",
+						"box": {
+							"x": 115,
+							"y": 160,
+							"width": 8,
+							"height": 14
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Routines",
+						"box": {
+							"x": 229,
+							"y": 158,
+							"width": 75,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "5",
+						"box": {
+							"x": 323,
+							"y": 160,
+							"width": 8,
+							"height": 14
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "One-off",
+						"box": {
+							"x": 52,
+							"y": 210,
+							"width": 63,
+							"height": 16
+						},
+						"times": 2
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "1",
+						"box": {
+							"x": 134,
+							"y": 212,
+							"width": 8,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Paused",
+						"box": {
+							"x": 235,
+							"y": 210,
+							"width": 63,
+							"height": 16
+						},
+						"times": 2
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "TODAY",
+						"box": {
+							"x": 20,
+							"y": 259,
+							"width": 50,
+							"height": 14
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "23:00",
+						"box": {
+							"x": 31,
+							"y": 297,
+							"width": 45,
+							"height": 16
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Nightly tracker backup",
+						"box": {
+							"x": 93,
+							"y": 296,
+							"width": 194,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Tracker keeper · the box",
+						"box": {
+							"x": 93,
+							"y": 318,
+							"width": 157,
+							"height": 15
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Daily",
+						"box": {
+							"x": 121,
+							"y": 345,
+							"width": 34,
+							"height": 14
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "TOMORROW",
+						"box": {
+							"x": 20,
+							"y": 395,
+							"width": 90,
+							"height": 14
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "07:30",
+						"box": {
+							"x": 31,
+							"y": 433,
+							"width": 45,
+							"height": 16
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Morning brief for Daniel",
+						"box": {
+							"x": 93,
+							"y": 432,
+							"width": 203,
+							"height": 18
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Chief of Staff · primary Mac",
+						"box": {
+							"x": 93,
+							"y": 454,
+							"width": 178,
+							"height": 15
+						},
+						"times": 3
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Every day",
+						"box": {
+							"x": 121,
+							"y": 481,
+							"width": 66,
+							"height": 14
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "09:00",
+						"box": {
+							"x": 31,
+							"y": 526,
+							"width": 45,
+							"height": 16
+						},
+						"times": 2
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Nudge production call test",
+						"box": {
+							"x": 93,
+							"y": 525,
+							"width": 225,
+							"height": 18
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Grok Bot · the box",
+						"box": {
+							"x": 93,
+							"y": 547,
+							"width": 118,
+							"height": 15
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "MON 23 NOV",
+						"box": {
+							"x": 20,
+							"y": 624,
+							"width": 96,
+							"height": 14
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "10:00",
+						"box": {
+							"x": 31,
+							"y": 662,
+							"width": 45,
+							"height": 16
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "Dependency update sweep",
+						"box": {
+							"x": 93,
+							"y": 661,
+							"width": 228,
+							"height": 18
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "Harness builder · MB2",
+						"box": {
+							"x": 93,
+							"y": 683,
+							"width": 143,
+							"height": 15
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "Weekly",
+						"box": {
+							"x": 121,
+							"y": 710,
+							"width": 49,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p31",
+						"kind": "text",
+						"value": "12:00",
+						"box": {
+							"x": 31,
+							"y": 755,
+							"width": 45,
+							"height": 16
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "Weekly cost report",
+						"box": {
+							"x": 93,
+							"y": 754,
+							"width": 160,
+							"height": 18
+						}
+					},
+					{
+						"id": "p35",
+						"kind": "text",
+						"value": "TUE 1 DEC",
+						"box": {
+							"x": 20,
+							"y": 853,
+							"width": 78,
+							"height": 14
+						}
+					},
+					{
+						"id": "p37",
+						"kind": "text",
+						"value": "Rotate service tokens reminder",
+						"box": {
+							"x": 93,
+							"y": 890,
+							"width": 184,
+							"height": 38
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "dialog",
+						"value": "Scheduled tasks",
+						"box": {
+							"x": 0,
+							"y": 0,
+							"width": 390,
+							"height": 1100
+						}
+					},
+					{
+						"id": "p41",
+						"kind": "control",
+						"role": "button",
+						"value": "Close",
+						"box": {
+							"x": 330,
+							"y": 24,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "control",
+						"role": "button",
+						"value": "Schedule",
+						"box": {
+							"x": 16,
+							"y": 86,
+							"width": 358,
+							"height": 44
+						}
+					},
+					{
+						"id": "p43",
+						"kind": "control",
+						"role": "listbox",
+						"value": "All 6 Routines 5 One-off 1 Paused 1",
+						"box": {
+							"x": 16,
+							"y": 144,
+							"width": 358,
+							"height": 96
+						}
+					},
+					{
+						"id": "p44",
+						"kind": "control",
+						"role": "option",
+						"value": "All 6",
+						"box": {
+							"x": 16,
+							"y": 144,
+							"width": 175,
+							"height": 44
+						}
+					},
+					{
+						"id": "p45",
+						"kind": "control",
+						"role": "option",
+						"value": "Routines 5",
+						"box": {
+							"x": 199,
+							"y": 144,
+							"width": 175,
+							"height": 44
+						}
+					},
+					{
+						"id": "p46",
+						"kind": "control",
+						"role": "option",
+						"value": "One-off 1",
+						"box": {
+							"x": 16,
+							"y": 196,
+							"width": 175,
+							"height": 44
+						}
+					},
+					{
+						"id": "p47",
+						"kind": "control",
+						"role": "option",
+						"value": "Paused 1",
+						"box": {
+							"x": 199,
+							"y": 196,
+							"width": 175,
+							"height": 44
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "control",
+						"role": "button",
+						"value": "Nightly tracker backup",
+						"box": {
+							"x": 17,
+							"y": 283,
+							"width": 356,
+							"height": 92
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "control",
+						"role": "button",
+						"value": "Morning brief for Daniel",
+						"box": {
+							"x": 17,
+							"y": 419,
+							"width": 356,
+							"height": 92
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "control",
+						"role": "button",
+						"value": "Nudge production call test",
+						"box": {
+							"x": 17,
+							"y": 511,
+							"width": 356,
+							"height": 93
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "control",
+						"role": "button",
+						"value": "Dependency update sweep",
+						"box": {
+							"x": 17,
+							"y": 648,
+							"width": 356,
+							"height": 92
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "control",
+						"role": "button",
+						"value": "Weekly cost report",
+						"box": {
+							"x": 17,
+							"y": 740,
+							"width": 356,
+							"height": 93
+						}
+					},
+					{
+						"id": "p37",
+						"kind": "control",
+						"role": "button",
+						"value": "Rotate service tokens reminder",
+						"box": {
+							"x": 17,
+							"y": 877,
+							"width": 356,
+							"height": 112
+						}
+					}
+				],
+				"absent": [],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 342,
+							"y": 36,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							2,
+							0,
+							11,
+							9,
+							20,
+							17,
+							28,
+							26,
+							37,
+							35,
+							46,
+							43,
+							54,
+							52,
+							63,
+							61,
+							72,
+							70,
+							80,
+							78,
+							89,
+							87,
+							98,
+							96,
+							98,
+							4,
+							89,
+							13,
+							80,
+							22,
+							72,
+							30,
+							63,
+							39,
+							54,
+							48,
+							46,
+							57,
+							37,
+							65,
+							28,
+							74,
+							20,
+							83,
+							11,
+							91,
+							2,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+						"by": "Scheduled tasks 6 upcoming · 5 routines"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 101,
+							"y": 345,
+							"width": 14,
+							"height": 14
+						},
+						"points": [
+							75,
+							0,
+							80,
+							5,
+							85,
+							10,
+							90,
+							15,
+							95,
+							20,
+							90,
+							25,
+							85,
+							30,
+							80,
+							35,
+							75,
+							40,
+							5,
+							45,
+							5,
+							38,
+							6,
+							30,
+							9,
+							23,
+							14,
+							18,
+							21,
+							15,
+							28,
+							15,
+							36,
+							15,
+							43,
+							15,
+							50,
+							15,
+							58,
+							15,
+							65,
+							15,
+							73,
+							15,
+							80,
+							15,
+							88,
+							15,
+							95,
+							15,
+							25,
+							100,
+							20,
+							95,
+							15,
+							90,
+							10,
+							85,
+							5,
+							80,
+							10,
+							75,
+							15,
+							70,
+							20,
+							65,
+							25,
+							60,
+							95,
+							55,
+							95,
+							62,
+							94,
+							70,
+							91,
+							77,
+							86,
+							82,
+							79,
+							85,
+							72,
+							85,
+							64,
+							85,
+							57,
+							85,
+							50,
+							85,
+							42,
+							85,
+							35,
+							85,
+							27,
+							85,
+							20,
+							85,
+							12,
+							85,
+							5,
+							85
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11v-2a4 4 0 0 1 4-4h14\"/><path d=\"M7 22l-4-4 4-4\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/></svg>",
+						"by": "Daily"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 101,
+							"y": 481,
+							"width": 14,
+							"height": 14
+						},
+						"points": [
+							75,
+							0,
+							80,
+							5,
+							85,
+							10,
+							90,
+							15,
+							95,
+							20,
+							90,
+							25,
+							85,
+							30,
+							80,
+							35,
+							75,
+							40,
+							5,
+							45,
+							5,
+							38,
+							6,
+							30,
+							9,
+							23,
+							14,
+							18,
+							21,
+							15,
+							28,
+							15,
+							36,
+							15,
+							43,
+							15,
+							50,
+							15,
+							58,
+							15,
+							65,
+							15,
+							73,
+							15,
+							80,
+							15,
+							88,
+							15,
+							95,
+							15,
+							25,
+							100,
+							20,
+							95,
+							15,
+							90,
+							10,
+							85,
+							5,
+							80,
+							10,
+							75,
+							15,
+							70,
+							20,
+							65,
+							25,
+							60,
+							95,
+							55,
+							95,
+							62,
+							94,
+							70,
+							91,
+							77,
+							86,
+							82,
+							79,
+							85,
+							72,
+							85,
+							64,
+							85,
+							57,
+							85,
+							50,
+							85,
+							42,
+							85,
+							35,
+							85,
+							27,
+							85,
+							20,
+							85,
+							12,
+							85,
+							5,
+							85
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11v-2a4 4 0 0 1 4-4h14\"/><path d=\"M7 22l-4-4 4-4\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/></svg>",
+						"by": "Every day"
+					},
+					{
+						"id": "pi4",
+						"box": {
+							"x": 101,
+							"y": 710,
+							"width": 14,
+							"height": 14
+						},
+						"points": [
+							75,
+							0,
+							80,
+							5,
+							85,
+							10,
+							90,
+							15,
+							95,
+							20,
+							90,
+							25,
+							85,
+							30,
+							80,
+							35,
+							75,
+							40,
+							5,
+							45,
+							5,
+							38,
+							6,
+							30,
+							9,
+							23,
+							14,
+							18,
+							21,
+							15,
+							28,
+							15,
+							36,
+							15,
+							43,
+							15,
+							50,
+							15,
+							58,
+							15,
+							65,
+							15,
+							73,
+							15,
+							80,
+							15,
+							88,
+							15,
+							95,
+							15,
+							25,
+							100,
+							20,
+							95,
+							15,
+							90,
+							10,
+							85,
+							5,
+							80,
+							10,
+							75,
+							15,
+							70,
+							20,
+							65,
+							25,
+							60,
+							95,
+							55,
+							95,
+							62,
+							94,
+							70,
+							91,
+							77,
+							86,
+							82,
+							79,
+							85,
+							72,
+							85,
+							64,
+							85,
+							57,
+							85,
+							50,
+							85,
+							42,
+							85,
+							35,
+							85,
+							27,
+							85,
+							20,
+							85,
+							12,
+							85,
+							5,
+							85
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11v-2a4 4 0 0 1 4-4h14\"/><path d=\"M7 22l-4-4 4-4\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/></svg>",
+						"by": "Weekly"
+					},
+					{
+						"id": "pi5",
+						"box": {
+							"x": 101,
+							"y": 803,
+							"width": 14,
+							"height": 14
+						},
+						"points": [
+							75,
+							0,
+							80,
+							5,
+							85,
+							10,
+							90,
+							15,
+							95,
+							20,
+							90,
+							25,
+							85,
+							30,
+							80,
+							35,
+							75,
+							40,
+							5,
+							45,
+							5,
+							38,
+							6,
+							30,
+							9,
+							23,
+							14,
+							18,
+							21,
+							15,
+							28,
+							15,
+							36,
+							15,
+							43,
+							15,
+							50,
+							15,
+							58,
+							15,
+							65,
+							15,
+							73,
+							15,
+							80,
+							15,
+							88,
+							15,
+							95,
+							15,
+							25,
+							100,
+							20,
+							95,
+							15,
+							90,
+							10,
+							85,
+							5,
+							80,
+							10,
+							75,
+							15,
+							70,
+							20,
+							65,
+							25,
+							60,
+							95,
+							55,
+							95,
+							62,
+							94,
+							70,
+							91,
+							77,
+							86,
+							82,
+							79,
+							85,
+							72,
+							85,
+							64,
+							85,
+							57,
+							85,
+							50,
+							85,
+							42,
+							85,
+							35,
+							85,
+							27,
+							85,
+							20,
+							85,
+							12,
+							85,
+							5,
+							85
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M17 2l4 4-4 4\"/><path d=\"M3 11v-2a4 4 0 0 1 4-4h14\"/><path d=\"M7 22l-4-4 4-4\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/></svg>",
+						"by": "Weekly"
+					},
+					{
+						"id": "pi6",
+						"box": {
+							"x": 101,
+							"y": 959,
+							"width": 14,
+							"height": 14
+						},
+						"points": [
+							14,
+							0,
+							25,
+							0,
+							35,
+							5,
+							36,
+							16,
+							36,
+							26,
+							36,
+							37,
+							36,
+							48,
+							36,
+							59,
+							36,
+							70,
+							36,
+							81,
+							36,
+							92,
+							29,
+							100,
+							18,
+							100,
+							8,
+							95,
+							7,
+							84,
+							7,
+							74,
+							7,
+							63,
+							7,
+							52,
+							7,
+							41,
+							7,
+							30,
+							7,
+							19,
+							7,
+							8,
+							14,
+							0,
+							71,
+							0,
+							82,
+							0,
+							92,
+							5,
+							93,
+							16,
+							93,
+							26,
+							93,
+							37,
+							93,
+							48,
+							93,
+							59,
+							93,
+							70,
+							93,
+							81,
+							93,
+							92,
+							86,
+							100,
+							75,
+							100,
+							65,
+							95,
+							64,
+							84,
+							64,
+							74,
+							64,
+							63,
+							64,
+							52,
+							64,
+							41,
+							64,
+							30,
+							64,
+							19,
+							64,
+							8,
+							71,
+							0
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/></svg>",
+						"by": "Paused"
+					}
+				],
+				"shares": [
+					{
+						"part": "Top bar title",
+						"rows": [
+							"p1",
+							"p2"
+						]
+					},
+					{
+						"part": "Top bar actions",
+						"rows": [
+							"p3",
+							"p41"
+						]
+					},
+					{
+						"part": "Filter tabs",
+						"rows": [
+							"p4",
+							"p5",
+							"p6",
+							"p7",
+							"p9",
+							"p44",
+							"p45",
+							"p46",
+							"p47"
+						]
+					},
+					{
+						"part": "Day sections",
+						"rows": [
+							"p12",
+							"p17",
+							"p26",
+							"p35"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Top bar title",
+			"box": {
+				"x": 305,
+				"y": 97,
+				"width": 200,
+				"height": 53
+			},
+			"rows": [
+				{
+					"id": "e88",
+					"box": {
+						"x": 305,
+						"y": 97,
+						"width": 200,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Scheduled tasks",
+					"look": {
+						"struck": false,
+						"size": 22,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 22,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 305,
+						"y": 129,
+						"width": 200,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "6 upcoming · 5 routines",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1100,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Scheduled tasks",
+						"box": {
+							"x": 16,
+							"y": 25,
+							"width": 203,
+							"height": 25
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "6 upcoming · 5 routines",
+						"box": {
+							"x": 16,
+							"y": 55,
+							"width": 155,
+							"height": 15
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "dialog",
+						"value": "Scheduled tasks",
+						"box": {
+							"x": 0,
+							"y": 0,
+							"width": 390,
+							"height": 1100
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Top bar actions",
+			"box": {
+				"x": 956,
+				"y": 103,
+				"width": 179,
+				"height": 41
+			},
+			"rows": [
+				{
+					"id": "e94",
+					"box": {
+						"x": 956,
+						"y": 103,
+						"width": 127,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Schedule",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 126,
+							"height": 40,
+							"background": "rgb(243,195,59)",
+							"radius": 10,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 1095,
+						"y": 103,
+						"width": 40,
+						"height": 41
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 40,
+							"height": 40
+						},
+						"style": {
+							"width": 40,
+							"height": 40,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 10
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e92",
+					"box": {
+						"x": 972,
+						"y": 116,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						45,
+						0,
+						45,
+						10,
+						45,
+						20,
+						45,
+						30,
+						45,
+						40,
+						45,
+						50,
+						45,
+						60,
+						45,
+						70,
+						45,
+						80,
+						45,
+						90,
+						45,
+						100,
+						5,
+						50,
+						15,
+						50,
+						25,
+						50,
+						35,
+						50,
+						45,
+						50,
+						55,
+						50,
+						65,
+						50,
+						75,
+						50,
+						85,
+						50,
+						95,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M8 3v10M3 8h10\"/></svg>",
+					"by": "Schedule"
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 1107,
+						"y": 115,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>"
+				}
+			],
+			"paints": [
+				{
+					"id": "e91",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 956,
+						"y": 103,
+						"width": 127,
+						"height": 41
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 1100,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Schedule",
+						"box": {
+							"x": 156,
+							"y": 99,
+							"width": 78,
+							"height": 18
+						}
+					},
+					{
+						"id": "p41",
+						"kind": "control",
+						"role": "button",
+						"value": "Close",
+						"box": {
+							"x": 330,
+							"y": 24,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "control",
+						"role": "button",
+						"value": "Schedule",
+						"box": {
+							"x": 16,
+							"y": 86,
+							"width": 358,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Filter tabs",
+			"box": {
+				"x": 281,
+				"y": 167,
+				"width": 878,
+				"height": 67
+			},
+			"rows": [
+				{
+					"id": "e100",
+					"box": {
+						"x": 320,
+						"y": 192,
+						"width": 19,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "All",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(107,74,0)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 346,
+						"y": 192,
+						"width": 11,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "6",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(107,74,0)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 394,
+						"y": 192,
+						"width": 57,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Routines",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e104",
+					"box": {
+						"x": 458,
+						"y": 192,
+						"width": 10,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "5",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e106",
+					"box": {
+						"x": 505,
+						"y": 192,
+						"width": 49,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "One-off",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e107",
+					"box": {
+						"x": 561,
+						"y": 192,
+						"width": 10,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "1",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e109",
+					"box": {
+						"x": 608,
+						"y": 192,
+						"width": 48,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Paused",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e110",
+					"box": {
+						"x": 663,
+						"y": 192,
+						"width": 10,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "1",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e99",
+					"hue": 46,
+					"colour": "rgb(251,235,188)",
+					"box": {
+						"x": 305,
+						"y": 184,
+						"width": 67,
+						"height": 33
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e99",
+					"box": {
+						"x": 305,
+						"y": 184,
+						"width": 67,
+						"height": 33
+					},
+					"rows": [
+						"e100",
+						"e101"
+					]
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 379,
+						"y": 184,
+						"width": 104,
+						"height": 33
+					},
+					"rows": [
+						"e103",
+						"e104"
+					]
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 490,
+						"y": 184,
+						"width": 96,
+						"height": 33
+					},
+					"rows": [
+						"e106",
+						"e107"
+					]
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 593,
+						"y": 184,
+						"width": 95,
+						"height": 33
+					},
+					"rows": [
+						"e109",
+						"e110"
+					]
+				}
+			],
+			"style": {
+				"id": "e98",
+				"width": 878,
+				"height": 66,
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					},
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					16,
+					24,
+					16,
+					24
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 1100,
+				"rows": [
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "All",
+						"box": {
+							"x": 71,
+							"y": 158,
+							"width": 25,
+							"height": 16
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "6",
+						"box": {
+							"x": 115,
+							"y": 160,
+							"width": 8,
+							"height": 14
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Routines",
+						"box": {
+							"x": 229,
+							"y": 158,
+							"width": 75,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "5",
+						"box": {
+							"x": 323,
+							"y": 160,
+							"width": 8,
+							"height": 14
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "1",
+						"box": {
+							"x": 134,
+							"y": 212,
+							"width": 8,
+							"height": 14
+						},
+						"times": 2
+					},
+					{
+						"id": "p44",
+						"kind": "control",
+						"role": "option",
+						"value": "All 6",
+						"box": {
+							"x": 16,
+							"y": 144,
+							"width": 175,
+							"height": 44
+						}
+					},
+					{
+						"id": "p45",
+						"kind": "control",
+						"role": "option",
+						"value": "Routines 5",
+						"box": {
+							"x": 199,
+							"y": 144,
+							"width": 175,
+							"height": 44
+						}
+					},
+					{
+						"id": "p46",
+						"kind": "control",
+						"role": "option",
+						"value": "One-off 1",
+						"box": {
+							"x": 16,
+							"y": 196,
+							"width": 175,
+							"height": 44
+						}
+					},
+					{
+						"id": "p47",
+						"kind": "control",
+						"role": "option",
+						"value": "Paused 1",
+						"box": {
+							"x": 199,
+							"y": 196,
+							"width": 175,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Day sections",
+			"box": {
+				"x": 305,
+				"y": 241,
+				"width": 830,
+				"height": 605
+			},
+			"rows": [
+				{
+					"id": "e113",
+					"box": {
+						"x": 305,
+						"y": 241,
+						"width": 830,
+						"height": 33
+					},
+					"kind": "text",
+					"value": "TODAY",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e116",
+					"box": {
+						"x": 322,
+						"y": 299,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "23:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e118",
+					"box": {
+						"x": 402,
+						"y": 288,
+						"width": 626,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nightly tracker backup",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e119",
+					"box": {
+						"x": 402,
+						"y": 311,
+						"width": 626,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Tracker keeper · the box",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e126",
+					"box": {
+						"x": 1043,
+						"y": 297,
+						"width": 75,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Daily",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 74,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e128",
+					"box": {
+						"x": 305,
+						"y": 361,
+						"width": 830,
+						"height": 33
+					},
+					"kind": "text",
+					"value": "TOMORROW",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e131",
+					"box": {
+						"x": 322,
+						"y": 419,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "07:30",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e133",
+					"box": {
+						"x": 402,
+						"y": 408,
+						"width": 594,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Morning brief for Daniel",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e134",
+					"box": {
+						"x": 402,
+						"y": 431,
+						"width": 594,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Chief of Staff · primary Mac",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e141",
+					"box": {
+						"x": 1011,
+						"y": 417,
+						"width": 107,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Every day",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e143",
+					"box": {
+						"x": 322,
+						"y": 489,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "09:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e145",
+					"box": {
+						"x": 402,
+						"y": 479,
+						"width": 629,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nudge production call test",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e146",
+					"box": {
+						"x": 402,
+						"y": 502,
+						"width": 629,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Grok Bot · the box",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e148",
+					"box": {
+						"x": 1046,
+						"y": 487,
+						"width": 72,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "One-off",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 72,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e150",
+					"box": {
+						"x": 305,
+						"y": 551,
+						"width": 830,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "MON 23 NOV",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e153",
+					"box": {
+						"x": 322,
+						"y": 609,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "10:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e155",
+					"box": {
+						"x": 402,
+						"y": 599,
+						"width": 611,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Dependency update sweep",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e156",
+					"box": {
+						"x": 402,
+						"y": 622,
+						"width": 611,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Harness builder · MB2",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e163",
+					"box": {
+						"x": 1028,
+						"y": 607,
+						"width": 90,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Weekly",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 89,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e165",
+					"box": {
+						"x": 322,
+						"y": 680,
+						"width": 64,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "12:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e167",
+					"box": {
+						"x": 402,
+						"y": 669,
+						"width": 611,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Weekly cost report",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e168",
+					"box": {
+						"x": 402,
+						"y": 692,
+						"width": 611,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Chief of Staff · primary Mac",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e175",
+					"box": {
+						"x": 1028,
+						"y": 677,
+						"width": 90,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Weekly",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 89,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e177",
+					"box": {
+						"x": 305,
+						"y": 741,
+						"width": 830,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "TUE 1 DEC",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e180",
+					"box": {
+						"x": 322,
+						"y": 800,
+						"width": 64,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "09:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e182",
+					"box": {
+						"x": 402,
+						"y": 789,
+						"width": 612,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Rotate service tokens reminder",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e183",
+					"box": {
+						"x": 402,
+						"y": 812,
+						"width": 612,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Chief of Staff · primary Mac",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e188",
+					"box": {
+						"x": 1029,
+						"y": 797,
+						"width": 89,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Paused",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 89,
+							"height": 24,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e121",
+					"box": {
+						"x": 1054,
+						"y": 303,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Daily"
+				},
+				{
+					"id": "e136",
+					"box": {
+						"x": 1022,
+						"y": 423,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Every day"
+				},
+				{
+					"id": "e158",
+					"box": {
+						"x": 1039,
+						"y": 613,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Weekly"
+				},
+				{
+					"id": "e170",
+					"box": {
+						"x": 1039,
+						"y": 683,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Weekly"
+				},
+				{
+					"id": "e185",
+					"box": {
+						"x": 1040,
+						"y": 803,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						18,
+						0,
+						28,
+						0,
+						36,
+						7,
+						36,
+						17,
+						36,
+						27,
+						36,
+						37,
+						36,
+						48,
+						36,
+						58,
+						36,
+						68,
+						36,
+						78,
+						36,
+						88,
+						33,
+						98,
+						23,
+						100,
+						13,
+						98,
+						10,
+						88,
+						10,
+						78,
+						10,
+						68,
+						10,
+						58,
+						10,
+						47,
+						10,
+						37,
+						10,
+						27,
+						10,
+						17,
+						10,
+						7,
+						18,
+						0,
+						72,
+						0,
+						82,
+						0,
+						90,
+						7,
+						90,
+						17,
+						90,
+						27,
+						90,
+						37,
+						90,
+						48,
+						90,
+						58,
+						90,
+						68,
+						90,
+						78,
+						90,
+						88,
+						87,
+						98,
+						77,
+						100,
+						67,
+						98,
+						64,
+						88,
+						64,
+						78,
+						64,
+						68,
+						64,
+						58,
+						64,
+						47,
+						64,
+						37,
+						64,
+						27,
+						64,
+						17,
+						64,
+						7,
+						72,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\"><rect x=\"4\" y=\"3\" width=\"2.6\" height=\"10\" rx=\"0.8\"/><rect x=\"9.4\" y=\"3\" width=\"2.6\" height=\"10\" rx=\"0.8\"/></svg>",
+					"by": "Paused"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e114",
+					"box": {
+						"x": 305,
+						"y": 273,
+						"width": 830,
+						"height": 73
+					},
+					"rows": [
+						"e116",
+						"e118",
+						"e119",
+						"e126"
+					]
+				},
+				{
+					"id": "e129",
+					"box": {
+						"x": 305,
+						"y": 393,
+						"width": 830,
+						"height": 143
+					},
+					"rows": [
+						"e131",
+						"e133",
+						"e134",
+						"e141",
+						"e143",
+						"e145",
+						"e146",
+						"e148"
+					]
+				},
+				{
+					"id": "e151",
+					"box": {
+						"x": 305,
+						"y": 584,
+						"width": 830,
+						"height": 142
+					},
+					"rows": [
+						"e153",
+						"e155",
+						"e156",
+						"e163",
+						"e165",
+						"e167",
+						"e168",
+						"e175"
+					]
+				},
+				{
+					"id": "e178",
+					"box": {
+						"x": 305,
+						"y": 774,
+						"width": 830,
+						"height": 72
+					},
+					"rows": [
+						"e180",
+						"e182",
+						"e183",
+						"e188"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,228,192)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(110,76,18)",
+					"token": "--hx-color-warning-ink"
+				}
+			],
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 1100,
+				"rows": [
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "TODAY",
+						"box": {
+							"x": 20,
+							"y": 259,
+							"width": 50,
+							"height": 14
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "TOMORROW",
+						"box": {
+							"x": 20,
+							"y": 395,
+							"width": 90,
+							"height": 14
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "MON 23 NOV",
+						"box": {
+							"x": 20,
+							"y": 624,
+							"width": 96,
+							"height": 14
+						}
+					},
+					{
+						"id": "p35",
+						"kind": "text",
+						"value": "TUE 1 DEC",
+						"box": {
+							"x": 20,
+							"y": 853,
+							"width": 78,
+							"height": 14
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Schedule rows",
+			"box": {
+				"x": 305,
+				"y": 273,
+				"width": 830,
+				"height": 573
+			},
+			"rows": [
+				{
+					"id": "e116",
+					"box": {
+						"x": 322,
+						"y": 299,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "23:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e118",
+					"box": {
+						"x": 402,
+						"y": 288,
+						"width": 626,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nightly tracker backup",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e119",
+					"box": {
+						"x": 402,
+						"y": 311,
+						"width": 626,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Tracker keeper · the box",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e126",
+					"box": {
+						"x": 1043,
+						"y": 297,
+						"width": 75,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Daily",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 74,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e131",
+					"box": {
+						"x": 322,
+						"y": 419,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "07:30",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e133",
+					"box": {
+						"x": 402,
+						"y": 408,
+						"width": 594,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Morning brief for Daniel",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e134",
+					"box": {
+						"x": 402,
+						"y": 431,
+						"width": 594,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Chief of Staff · primary Mac",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e141",
+					"box": {
+						"x": 1011,
+						"y": 417,
+						"width": 107,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Every day",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e143",
+					"box": {
+						"x": 322,
+						"y": 489,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "09:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e145",
+					"box": {
+						"x": 402,
+						"y": 479,
+						"width": 629,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nudge production call test",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e146",
+					"box": {
+						"x": 402,
+						"y": 502,
+						"width": 629,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Grok Bot · the box",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e148",
+					"box": {
+						"x": 1046,
+						"y": 487,
+						"width": 72,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "One-off",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 72,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e153",
+					"box": {
+						"x": 322,
+						"y": 609,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "10:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e155",
+					"box": {
+						"x": 402,
+						"y": 599,
+						"width": 611,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Dependency update sweep",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e156",
+					"box": {
+						"x": 402,
+						"y": 622,
+						"width": 611,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Harness builder · MB2",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e163",
+					"box": {
+						"x": 1028,
+						"y": 607,
+						"width": 90,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Weekly",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 89,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e165",
+					"box": {
+						"x": 322,
+						"y": 680,
+						"width": 64,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "12:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e167",
+					"box": {
+						"x": 402,
+						"y": 669,
+						"width": 611,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Weekly cost report",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e168",
+					"box": {
+						"x": 402,
+						"y": 692,
+						"width": 611,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Chief of Staff · primary Mac",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e175",
+					"box": {
+						"x": 1028,
+						"y": 677,
+						"width": 90,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Weekly",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 89,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e180",
+					"box": {
+						"x": 322,
+						"y": 800,
+						"width": 64,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "09:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e182",
+					"box": {
+						"x": 402,
+						"y": 789,
+						"width": 612,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Rotate service tokens reminder",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e183",
+					"box": {
+						"x": 402,
+						"y": 812,
+						"width": 612,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Chief of Staff · primary Mac",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e188",
+					"box": {
+						"x": 1029,
+						"y": 797,
+						"width": 89,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Paused",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 89,
+							"height": 24,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e121",
+					"box": {
+						"x": 1054,
+						"y": 303,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Daily"
+				},
+				{
+					"id": "e136",
+					"box": {
+						"x": 1022,
+						"y": 423,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Every day"
+				},
+				{
+					"id": "e158",
+					"box": {
+						"x": 1039,
+						"y": 613,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Weekly"
+				},
+				{
+					"id": "e170",
+					"box": {
+						"x": 1039,
+						"y": 683,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Weekly"
+				},
+				{
+					"id": "e185",
+					"box": {
+						"x": 1040,
+						"y": 803,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						18,
+						0,
+						28,
+						0,
+						36,
+						7,
+						36,
+						17,
+						36,
+						27,
+						36,
+						37,
+						36,
+						48,
+						36,
+						58,
+						36,
+						68,
+						36,
+						78,
+						36,
+						88,
+						33,
+						98,
+						23,
+						100,
+						13,
+						98,
+						10,
+						88,
+						10,
+						78,
+						10,
+						68,
+						10,
+						58,
+						10,
+						47,
+						10,
+						37,
+						10,
+						27,
+						10,
+						17,
+						10,
+						7,
+						18,
+						0,
+						72,
+						0,
+						82,
+						0,
+						90,
+						7,
+						90,
+						17,
+						90,
+						27,
+						90,
+						37,
+						90,
+						48,
+						90,
+						58,
+						90,
+						68,
+						90,
+						78,
+						90,
+						88,
+						87,
+						98,
+						77,
+						100,
+						67,
+						98,
+						64,
+						88,
+						64,
+						78,
+						64,
+						68,
+						64,
+						58,
+						64,
+						47,
+						64,
+						37,
+						64,
+						27,
+						64,
+						17,
+						64,
+						7,
+						72,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\"><rect x=\"4\" y=\"3\" width=\"2.6\" height=\"10\" rx=\"0.8\"/><rect x=\"9.4\" y=\"3\" width=\"2.6\" height=\"10\" rx=\"0.8\"/></svg>",
+					"by": "Paused"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,228,192)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(110,76,18)",
+					"token": "--hx-color-warning-ink"
+				}
+			],
+			"picture": "main-4.png",
+			"phone": {
+				"width": 390,
+				"height": 1100,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 280,
+				"y": 72,
+				"width": 880,
+				"height": 799
+			},
+			"rows": [],
+			"view": {
+				"width": 1440,
+				"height": 920
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 292,
+					"y": 84,
+					"width": 856,
+					"height": 775
+				},
+				"from": "plan"
+			},
+			"style": {
+				"id": "e85",
+				"width": 880,
+				"height": 799,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 16
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Day heading",
+			"box": {
+				"x": 305,
+				"y": 241,
+				"width": 830,
+				"height": 33
+			},
+			"rows": [
+				{
+					"id": "e113",
+					"box": {
+						"x": 305,
+						"y": 241,
+						"width": 830,
+						"height": 33
+					},
+					"kind": "text",
+					"value": "TODAY",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e113",
+				"colour": "rgb(86,96,106)",
+				"fontSize": 12,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Schedule list",
+			"box": {
+				"x": 305,
+				"y": 393,
+				"width": 830,
+				"height": 143
+			},
+			"rows": [
+				{
+					"id": "e131",
+					"box": {
+						"x": 322,
+						"y": 419,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "07:30",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e133",
+					"box": {
+						"x": 402,
+						"y": 408,
+						"width": 594,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Morning brief for Daniel",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e134",
+					"box": {
+						"x": 402,
+						"y": 431,
+						"width": 594,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Chief of Staff · primary Mac",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e141",
+					"box": {
+						"x": 1011,
+						"y": 417,
+						"width": 107,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Every day",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e143",
+					"box": {
+						"x": 322,
+						"y": 489,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "09:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e145",
+					"box": {
+						"x": 402,
+						"y": 479,
+						"width": 629,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nudge production call test",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e146",
+					"box": {
+						"x": 402,
+						"y": 502,
+						"width": 629,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Grok Bot · the box",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e148",
+					"box": {
+						"x": 1046,
+						"y": 487,
+						"width": 72,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "One-off",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 72,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e136",
+					"box": {
+						"x": 1022,
+						"y": 423,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Every day"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e129",
+					"box": {
+						"x": 305,
+						"y": 393,
+						"width": 830,
+						"height": 143
+					},
+					"rows": [
+						"e131",
+						"e133",
+						"e134",
+						"e141",
+						"e143",
+						"e145",
+						"e146",
+						"e148"
+					]
+				}
+			],
+			"style": {
+				"id": "e129",
+				"width": 830,
+				"height": 141,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Schedule task card",
+			"box": {
+				"x": 305,
+				"y": 273,
+				"width": 830,
+				"height": 73
+			},
+			"rows": [
+				{
+					"id": "e116",
+					"box": {
+						"x": 322,
+						"y": 299,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "23:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e118",
+					"box": {
+						"x": 402,
+						"y": 288,
+						"width": 626,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nightly tracker backup",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e119",
+					"box": {
+						"x": 402,
+						"y": 311,
+						"width": 626,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Tracker keeper · the box",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e126",
+					"box": {
+						"x": 1043,
+						"y": 297,
+						"width": 75,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Daily",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 74,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e121",
+					"box": {
+						"x": 1054,
+						"y": 303,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Daily"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 305,
+				"y": 273,
+				"width": 830,
+				"height": 73
+			},
+			"rows": [
+				{
+					"id": "e116",
+					"box": {
+						"x": 322,
+						"y": 299,
+						"width": 64,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "23:00",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e118",
+					"box": {
+						"x": 402,
+						"y": 288,
+						"width": 626,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nightly tracker backup",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e119",
+					"box": {
+						"x": 402,
+						"y": 311,
+						"width": 626,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Tracker keeper · the box",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e126",
+					"box": {
+						"x": 1043,
+						"y": 297,
+						"width": 75,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Daily",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 74,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e121",
+					"box": {
+						"x": 1054,
+						"y": 303,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>",
+					"by": "Daily"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Frequency chip",
+			"box": {
+				"x": 1043,
+				"y": 297,
+				"width": 75,
+				"height": 25
+			},
+			"rows": [
+				{
+					"id": "e126",
+					"box": {
+						"x": 1043,
+						"y": 297,
+						"width": 75,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Daily",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 74,
+							"height": 24,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e121",
+					"box": {
+						"x": 1054,
+						"y": 303,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						0,
+						52,
+						0,
+						43,
+						1,
+						34,
+						5,
+						26,
+						13,
+						21,
+						22,
+						20,
+						31,
+						20,
+						40,
+						20,
+						50,
+						20,
+						59,
+						20,
+						68,
+						20,
+						77,
+						20,
+						86,
+						20,
+						95,
+						20,
+						77,
+						7,
+						85,
+						12,
+						92,
+						18,
+						92,
+						23,
+						85,
+						29,
+						77,
+						34,
+						100,
+						61,
+						100,
+						71,
+						99,
+						80,
+						95,
+						88,
+						87,
+						92,
+						78,
+						93,
+						69,
+						93,
+						60,
+						93,
+						50,
+						93,
+						41,
+						93,
+						32,
+						93,
+						23,
+						93,
+						14,
+						93,
+						5,
+						93,
+						23,
+						89,
+						15,
+						83,
+						8,
+						78,
+						8,
+						72,
+						15,
+						67,
+						23,
+						61
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5V6a2 2 0 0 1 2-2h8.5\"/><path d=\"M11 2.5 13 4l-2 1.5\"/><path d=\"M13.5 8.5V10a2 2 0 0 1-2 2H3\"/><path d=\"M5 11.5 3 10l2-1.5\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e120",
+				"width": 74,
+				"height": 24,
+				"background": "rgb(228,232,237)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(182,200,219)"
+				},
+				"radius": "pill",
+				"padding": [
+					0,
+					10,
+					0,
+					10
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Status badge",
+			"box": {
+				"x": 1029,
+				"y": 797,
+				"width": 89,
+				"height": 25
+			},
+			"rows": [
+				{
+					"id": "e188",
+					"box": {
+						"x": 1029,
+						"y": 797,
+						"width": 89,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Paused",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 89,
+							"height": 24,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e185",
+					"box": {
+						"x": 1040,
+						"y": 803,
+						"width": 13,
+						"height": 13
+					},
+					"points": [
+						18,
+						0,
+						28,
+						0,
+						36,
+						7,
+						36,
+						17,
+						36,
+						27,
+						36,
+						37,
+						36,
+						48,
+						36,
+						58,
+						36,
+						68,
+						36,
+						78,
+						36,
+						88,
+						33,
+						98,
+						23,
+						100,
+						13,
+						98,
+						10,
+						88,
+						10,
+						78,
+						10,
+						68,
+						10,
+						58,
+						10,
+						47,
+						10,
+						37,
+						10,
+						27,
+						10,
+						17,
+						10,
+						7,
+						18,
+						0,
+						72,
+						0,
+						82,
+						0,
+						90,
+						7,
+						90,
+						17,
+						90,
+						27,
+						90,
+						37,
+						90,
+						48,
+						90,
+						58,
+						90,
+						68,
+						90,
+						78,
+						90,
+						88,
+						87,
+						98,
+						77,
+						100,
+						67,
+						98,
+						64,
+						88,
+						64,
+						78,
+						64,
+						68,
+						64,
+						58,
+						64,
+						47,
+						64,
+						37,
+						64,
+						27,
+						64,
+						17,
+						64,
+						7,
+						72,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\"><rect x=\"4\" y=\"3\" width=\"2.6\" height=\"10\" rx=\"0.8\"/><rect x=\"9.4\" y=\"3\" width=\"2.6\" height=\"10\" rx=\"0.8\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e184",
+				"width": 89,
+				"height": 24,
+				"background": "rgb(236,223,180)",
+				"radius": "pill",
+				"padding": [
+					0,
+					10,
+					0,
+					10
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(243,228,192)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(110,76,18)",
+					"token": "--hx-color-warning-ink"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Filter option button",
+			"box": {
+				"x": 305,
+				"y": 184,
+				"width": 67,
+				"height": 33
+			},
+			"rows": [
+				{
+					"id": "e100",
+					"box": {
+						"x": 320,
+						"y": 192,
+						"width": 19,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "All",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(107,74,0)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 346,
+						"y": 192,
+						"width": 11,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "6",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(107,74,0)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e99",
+					"hue": 46,
+					"colour": "rgb(251,235,188)",
+					"box": {
+						"x": 305,
+						"y": 184,
+						"width": 67,
+						"height": 33
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e99",
+					"box": {
+						"x": 305,
+						"y": 184,
+						"width": 67,
+						"height": 33
+					},
+					"rows": [
+						"e100",
+						"e101"
+					]
+				}
+			],
+			"style": {
+				"id": "e99",
+				"width": 66,
+				"height": 32,
+				"background": "rgb(251,235,188)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(226,194,98)"
+				},
+				"radius": "pill",
+				"padding": [
+					0,
+					14,
+					0,
+					14
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"design": "--hx-color-primary-line",
+					"nearest": {
+						"token": "--hx-color-primary-light",
+						"colour": "rgb(186,153,54)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Count badge",
+			"box": {
+				"x": 346,
+				"y": 192,
+				"width": 11,
+				"height": 16
+			},
+			"rows": [
+				{
+					"id": "e101",
+					"box": {
+						"x": 346,
+						"y": 192,
+						"width": 11,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "6",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e101",
+				"colour": "rgb(107,74,0)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				}
+			],
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Labeled icon button",
+			"box": {
+				"x": 956,
+				"y": 103,
+				"width": 127,
+				"height": 41
+			},
+			"rows": [
+				{
+					"id": "e94",
+					"box": {
+						"x": 956,
+						"y": 103,
+						"width": 127,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Schedule",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 126,
+							"height": 40,
+							"background": "rgb(243,195,59)",
+							"radius": 10,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e92",
+					"box": {
+						"x": 972,
+						"y": 116,
+						"width": 15,
+						"height": 15
+					},
+					"points": [
+						45,
+						0,
+						45,
+						10,
+						45,
+						20,
+						45,
+						30,
+						45,
+						40,
+						45,
+						50,
+						45,
+						60,
+						45,
+						70,
+						45,
+						80,
+						45,
+						90,
+						45,
+						100,
+						5,
+						50,
+						15,
+						50,
+						25,
+						50,
+						35,
+						50,
+						45,
+						50,
+						55,
+						50,
+						65,
+						50,
+						75,
+						50,
+						85,
+						50,
+						95,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M8 3v10M3 8h10\"/></svg>"
+				}
+			],
+			"paints": [
+				{
+					"id": "e91",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 956,
+						"y": 103,
+						"width": 127,
+						"height": 41
+					}
+				}
+			],
+			"style": {
+				"id": "e91",
+				"width": 126,
+				"height": 40,
+				"background": "rgb(243,195,59)",
+				"radius": 10,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-8.png"
+		},
+		{
+			"part": "Icon-only close button",
+			"box": {
+				"x": 1095,
+				"y": 103,
+				"width": 40,
+				"height": 41
+			},
+			"rows": [
+				{
+					"id": "e95",
+					"box": {
+						"x": 1095,
+						"y": 103,
+						"width": 40,
+						"height": 41
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 40,
+							"height": 40
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e96",
+					"box": {
+						"x": 1107,
+						"y": 115,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e95",
+				"width": 40,
+				"height": 40,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(182,200,219)"
+				},
+				"radius": 10
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "shared-9.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Scheduled tasks store / API",
+			"description": "Loads the upcoming routines and one-off tasks for the signed-in workspace and holds the snapshot, loading state and errors for the page.",
+			"usedBy": [
+				"Header count line",
+				"Filter tabs",
+				"Day sections",
+				"Schedule rows"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Browser request helpers",
+			"description": "Sends the scheduled tasks list and create requests to the hub API using the existing same-origin session cookie.",
+			"usedBy": [
+				"Scheduled tasks store / API",
+				"Create-schedule action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Page API context",
+			"description": "Retrieves the page-scoped API service from Svelte context so the page store and actions share one client.",
+			"usedBy": [
+				"Scheduled tasks store / API",
+				"Create-schedule action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Day grouping and ordering helper",
+			"description": "Pure helper that sorts tasks by time and groups them under day headings (today, tomorrow, then dated days), dropping empty days.",
+			"usedBy": [
+				"Day sections"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Filter state and counts",
+			"description": "Holds the selected filter (All, Routines, One-off, Paused), applies it to the task list and computes the count shown on each tab.",
+			"usedBy": [
+				"Filter tabs",
+				"Day sections",
+				"Header count line"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Schedule row formatting helper",
+			"description": "Formats each row's start time, recurrence label (Daily, Every day, Weekly, One-off, Paused) and owning computer line.",
+			"usedBy": [
+				"Schedule rows"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Create-schedule action",
+			"description": "Submits a new scheduled task through the API and refreshes the list when it succeeds.",
+			"usedBy": [
+				"Schedule button"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Schedule dialog open/close controller",
+			"description": "Tracks whether the create-schedule dialog and the page are open and handles the Schedule and Close actions.",
+			"usedBy": [
+				"Schedule button",
+				"Close button"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "4cb8b24fc2f6a252aefcadf1ae58734dc5e2d669",
+		"viewport": {
+			"width": 1440,
+			"height": 920
+		},
+		"elements": 188,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubScheduledPage",
+	"viewport": {
+		"width": 1440,
+		"height": 920
+	}
+}

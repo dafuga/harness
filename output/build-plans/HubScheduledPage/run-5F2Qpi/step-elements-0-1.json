@@ -1,0 +1,144 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Top bar title\",\"description\":\"Header block at the top of the page with the 'Scheduled tasks' heading and the summary line '6 upcoming · 5 routines'.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Top bar actions\",\"description\":\"Top-bar button group with the 'Schedule' button (with plus icon) that opens the create-schedule flow and the icon-only 'Close' button.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter tabs\",\"description\":\"Row of four filter tab buttons (All, Routines, One-off, Paused), each showing a label and a count badge. One tab is selected at a time.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Day sections\",\"description\":\"Repeated day groups, each with an uppercase day heading (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC) followed by its list of schedule rows.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Schedule rows\",\"description\":\"Repeated clickable task rows inside each day section. Each row shows the start time, the task name, the owning computer line, and a recurrence label (Daily, Every day, Weekly, One-off, or Paused) with an optional repeat icon.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Day heading\",\"description\":\"Section heading (h3) that labels each day group with uppercase text: TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC. Sits above that day's list of schedule items.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Schedule list\",\"description\":\"Container that stacks the schedule task cards for one day group. In TODAY it holds one item; in TOMORROW, MON 23 NOV, and TUE 1 DEC it holds one or two items.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Schedule task card\",\"description\":\"Repeated clickable row (link) for one scheduled task. Shows a time at the left, a task title with a subtitle line (owner or host, such as 'Tracker keeper · the box'), and a trailing frequency chip or status badge.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Bordered box that surrounds a single schedule item's content. Each schedule task card is built on this frame.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Frequency chip\",\"description\":\"Small tag (72–104px wide, 24px tall) showing a recurrence label such as Daily, Every day, One-off, or Weekly. Some chips include a 16px leading icon; the One-off chip shows text only.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small badge (88px wide, 24px tall) showing the Paused state, with a 16px leading icon and the text 'Paused'.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter option button\",\"description\":\"Button (64–104px wide, 32px tall) with a text label and a trailing count. Four are shown: All, Routines, One-off, and Paused.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Count badge\",\"description\":\"Small numeric label (8px wide, 16px tall) inside a filter option button, showing the item count for that option: 6, 5, 1, and 1.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Labeled icon button\",\"description\":\"Button (128x40) with a 16x16 icon at the start and the visible text 'Schedule'. It sits in the top bar actions.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Icon-only close button\",\"description\":\"Square 40x40 button with no visible text, showing a 16x16 icon. Its accessible label is 'Close'. It sits in the top bar actions.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne85|-|section|dialog|||880x800\ne86|e85|div||||880x96\ne87|e86|div||||200x56\ne88|e87|h2|||Scheduled tasks|200x32\ne89|e87|p|||6 upcoming · 5 routines|200x24\ne90|e86|div||||176x40\ne91|e90|button||||128x40\ne92|e91|svg||||16x16\ne94|e91|span|||Schedule|128x40\ne95|e90|button||Close||40x40\ne96|e95|svg||||16x16\ne98|e85|div||||880x64\ne99|e98|button||||64x32\ne100|e99|span|||All|16x16\ne101|e99|span|||6|8x16\ne102|e98|button||||104x32\ne103|e102|span|||Routines|56x16\ne104|e102|span|||5|8x16\ne105|e98|button||||96x32\ne106|e105|span|||One-off|48x16\ne107|e105|span|||1|8x16\ne108|e98|button||||96x32\ne109|e108|span|||Paused|48x16\ne110|e108|span|||1|8x16\ne111|e85|div||||880x640\ne112|e111|section||||832x104\ne113|e112|h3|||TODAY|832x32\ne114|e112|div||||832x72\ne115|e114|a||||832x72\ne116|e115|span|||23:00|64x24\ne117|e115|span||||624x40\ne118|e117|span|||Nightly tracker backup|624x24\ne119|e117|span|||Tracker keeper · the box|624x24\ne120|e115|span||||72x24\ne121|e120|svg||||16x16\ne126|e120|span|||Daily|72x24\ne127|e111|section||||832x176\ne128|e127|h3|||TOMORROW|832x32\ne129|e127|div||||832x144\ne130|e129|a||||832x72\ne131|e130|span|||07:30|64x24\ne132|e130|span||||592x40\ne133|e132|span|||Morning brief for Daniel|592x24\ne134|e132|span|||Chief of Staff · primary Mac|592x24\ne135|e130|span||||104x24\ne136|e135|svg||||16x16\ne141|e135|span|||Every day|104x24\ne142|e129|a||||832x72\ne143|e142|span|||09:00|64x24\ne144|e142|span||||632x40\ne145|e144|span|||Nudge production call test|632x24\ne146|e144|span|||Grok Bot · the box|632x16\ne147|e142|span||||72x24\ne148|e147|span|||One-off|72x24\ne149|e111|section||||832x176\ne150|e149|h3|||MON 23 NOV|832x32\ne151|e149|div||||832x144\ne152|e151|a||||832x72\ne153|e152|span|||10:00|64x24\ne154|e152|span||||608x40\ne155|e154|span|||Dependency update sweep|608x24\ne156|e154|span|||Harness builder · MB2|608x16\ne157|e152|span||||88x24\ne158|e157|svg||||16x16\ne163|e157|span|||Weekly|88x24\ne164|e151|a||||832x72\ne165|e164|span|||12:00|64x24\ne166|e164|span||||608x40\ne167|e166|span|||Weekly cost report|608x24\ne168|e166|span|||Chief of Staff · primary Mac|608x16\ne169|e164|span||||88x24\ne170|e169|svg||||16x16\ne175|e169|span|||Weekly|88x24\ne176|e111|section||||832x104\ne177|e176|h3|||TUE 1 DEC|832x32\ne178|e176|div||||832x72\ne179|e178|a||||832x72\ne180|e179|span|||09:00|64x24\ne181|e179|span||||616x40\ne182|e181|span|||Rotate service tokens reminder|616x24\ne183|e181|span|||Chief of Staff · primary Mac|616x16\ne184|e179|span||||88x24\ne185|e184|svg||||16x16\ne188|e184|span|||Paused|88x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0024332,
+    "minutes": 0.30040118774999985,
+    "usage": {
+      "input_tokens": 4482,
+      "output_tokens": 3970,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Top bar title",
+        "ids": [
+          "e87"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Top bar actions",
+        "ids": [
+          "e90"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Filter tabs",
+        "ids": [
+          "e98"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Day sections",
+        "ids": [
+          "e112",
+          "e127",
+          "e149",
+          "e176"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Schedule rows",
+        "ids": [
+          "e115",
+          "e130",
+          "e142",
+          "e152",
+          "e164",
+          "e179"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Day heading",
+        "ids": [
+          "e113"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Schedule list",
+        "ids": [
+          "e129"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Schedule task card",
+        "ids": [
+          "e115"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e115"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Frequency chip",
+        "ids": [
+          "e120"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e184"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Filter option button",
+        "ids": [
+          "e99"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Count badge",
+        "ids": [
+          "e101"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Labeled icon button",
+        "ids": [
+          "e91"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Icon-only close button",
+        "ids": [
+          "e95"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}

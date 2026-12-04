@@ -1,0 +1,146 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e88 text "Scheduled tasks"
+- e89 text "6 upcoming · 5 routines"
+- e94 text "Schedule"
+- e95 button "Close"
+- e100 text "All"
+- e101 text "6"
+- e103 text "Routines"
+- e104 text "5"
+- e106 text "One-off"
+- e107 text "1"
+- e109 text "Paused"
+- e110 text "1"
+- e113 text "TODAY"
+- e116 text "23:00"
+- e118 text "Nightly tracker backup"
+- e119 text "Tracker keeper · the box"
+- e126 text "Daily"
+- e128 text "TOMORROW"
+- e131 text "07:30"
+- e133 text "Morning brief for Daniel"
+- e134 text "Chief of Staff · primary Mac"
+- e141 text "Every day"
+- e143 text "09:00"
+- e145 text "Nudge production call test"
+- e146 text "Grok Bot · the box"
+- e148 text "One-off"
+- e150 text "MON 23 NOV"
+- e153 text "10:00"
+- e155 text "Dependency update sweep"
+- e156 text "Harness builder · MB2"
+- e163 text "Weekly"
+- e165 text "12:00"
+- e167 text "Weekly cost report"
+- e168 text "Chief of Staff · primary Mac"
+- e175 text "Weekly"
+- e177 text "TUE 1 DEC"
+- e180 text "09:00"
+- e182 text "Rotate service tokens reminder"
+- e183 text "Chief of Staff · primary Mac"
+- e188 text "Paused"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Schedule" (e94): background var(--hx-color-primary-fill)
+- text "Paused" (e188): background var(--hx-color-chip-rec)
+- one box (e85) around the 40 rows from text "Scheduled tasks" (e88) to text "Paused" (e188)
+- one box (e99) around the 2 rows from text "All" (e100) to text "6" (e101)
+- one box (e102) around the 2 rows from text "Routines" (e103) to text "5" (e104)
+- one box (e105) around the 2 rows from text "One-off" (e106) to text "1" (e107)
+- one box (e108) around the 2 rows from text "Paused" (e109) to text "1" (e110)
+- one box (e114) around the 4 rows from text "23:00" (e116) to text "Daily" (e126)
+- one box (e129) around the 8 rows from text "07:30" (e131) to text "One-off" (e148)
+- one box (e151) around the 8 rows from text "10:00" (e153) to text "Weekly" (e175)
+- one box (e178) around the 4 rows from text "09:00" (e180) to text "Paused" (e188)
+- icon beside "Schedule" (e92): <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+- icon beside "Schedule" (e96): <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+- icon beside "Daily" (e121) and 3 more like it: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5V6a2 2 0 0 1 2-2h8.5"/><path d="M11 2.5 13 4l-2 1.5"/><path d="M13.5 8.5V10a2 2 0 0 1-2 2H3"/><path d="M5 11.5 3 10l2-1.5"/></svg>
+- icon beside "Paused" (e185): <svg viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3" width="2.6" height="10" rx="0.8"/><rect x="9.4" y="3" width="2.6" height="10" rx="0.8"/></svg>
+- 22px text: "Scheduled tasks"
+- 15px text: "Nightly tracker backup", "Morning brief for Daniel", "Nudge production call test", "Dependency update sweep", "Weekly cost report", "Rotate service tokens reminder"
+- 14px text: "6 upcoming · 5 routines", "Schedule", "23:00", "07:30", "09:00", "10:00" and 2 more
+- 13px text: "All", "6", "Routines", "5", "One-off", "1" and 8 more
+- 12px text: "TODAY", "Daily", "TOMORROW", "Every day", "One-off", "MON 23 NOV" and 4 more
+- button "Close" (e95): its box is drawn 40x40px
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- button "Close" (e95): 40x40px, background rgb(242,245,250), border 1px solid rgb(182,200,219), radius 10px
+- text "One-off" (e148): 72x24px, background rgb(228,232,237), border 1px solid rgb(182,200,219), radius pill, padding 0px 10px 0px 10px, text rgb(51,65,79) 12px bold
+- text "Daily" (e126): 74x24px, background rgb(228,232,237), border 1px solid rgb(182,200,219), radius pill, padding 0px 10px 0px 10px, text rgb(51,65,79) 12px bold
+- text "Paused" (e188): 89x24px, background rgb(236,223,180), radius pill, padding 0px 10px 0px 10px, text rgb(110,76,18) 12px bold
+- text "Weekly" (e163): 89x24px, background rgb(228,232,237), border 1px solid rgb(182,200,219), radius pill, padding 0px 10px 0px 10px, text rgb(51,65,79) 12px bold
+- text "Weekly" (e175): 89x24px, background rgb(228,232,237), border 1px solid rgb(182,200,219), radius pill, padding 0px 10px 0px 10px, text rgb(51,65,79) 12px bold
+- text "Every day" (e141): 106x24px, background rgb(228,232,237), border 1px solid rgb(182,200,219), radius pill, padding 0px 10px 0px 10px, text rgb(51,65,79) 12px bold
+- text "Schedule" (e94): 126x40px, background rgb(243,195,59), radius 10px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px bold
+- text "5" (e104): text rgb(86,96,106) 13px bold
+- text "1" (e107): text rgb(86,96,106) 13px bold
+- and 30 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text) = #0d1a26
+- text: var(--hx-color-text-muted) = #56606a (board #5a6674)
+- background: var(--hx-color-primary-fill) = #f3c33b
+- background: var(--hx-color-surface) = #f2f5fa
+- border: var(--hx-color-info-line) = #b6c8db (board #b7c1cf)
+- text: var(--hx-color-primary-ink) = #6b4a00
+- text: var(--hx-color-chip-grey-text) = #33414f
+- background: var(--hx-color-surface-raised) = #e4e8ed (board #e0e6ef)
+- background: var(--hx-color-chip-rec) = #ecdfb4 (board #f3e4c0)
+- text: var(--hx-color-warning-ink) = #6e4c12
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1100: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Scheduled tasks" (p1) at 16,25, 203x25px
+- text "6 upcoming · 5 routines" (p2) at 16,55, 155x15px
+- text "Schedule" (p3) at 156,99, 78x18px
+- text "All" (p4) at 71,158, 25x16px
+- text "6" (p5) at 115,160, 8x14px
+- text "Routines" (p6) at 229,158, 75x16px
+- text "5" (p7) at 323,160, 8x14px
+- text "One-off" (p8) at 52,210, 63x16px
+- text "1" (p9) at 134,212, 8x14px
+- text "Paused" (p10) at 235,210, 63x16px
+- text "TODAY" (p12) at 20,259, 50x14px
+- text "23:00" (p13) at 31,297, 45x16px
+- text "Nightly tracker backup" (p14) at 93,296, 194x18px
+- text "Tracker keeper · the box" (p15) at 93,318, 157x15px
+- text "Daily" (p16) at 121,345, 34x14px
+- text "TOMORROW" (p17) at 20,395, 90x14px
+- text "07:30" (p18) at 31,433, 45x16px
+- text "Morning brief for Daniel" (p19) at 93,432, 203x18px
+- text "Chief of Staff · primary Mac" (p20) at 93,454, 178x15px
+- text "Every day" (p21) at 121,481, 66x14px
+- text "09:00" (p22) at 31,526, 45x16px
+- text "Nudge production call test" (p23) at 93,525, 225x18px
+- text "Grok Bot · the box" (p24) at 93,547, 118x15px
+- text "MON 23 NOV" (p26) at 20,624, 96x14px
+- text "10:00" (p27) at 31,662, 45x16px
+- text "Dependency update sweep" (p28) at 93,661, 228x18px
+- text "Harness builder · MB2" (p29) at 93,683, 143x15px
+- text "Weekly" (p30) at 121,710, 49x14px
+- text "12:00" (p31) at 31,755, 45x16px
+- text "Weekly cost report" (p32) at 93,754, 160x18px
+- text "TUE 1 DEC" (p35) at 20,853, 78x14px
+- text "Rotate service tokens reminder" (p37) at 93,890, 184x38px
+- dialog "Scheduled tasks" (p1) at 0,0, 390x1100px
+- button "Close" (p41) at 330,24, 44x44px
+- button "Schedule" (p3) at 16,86, 358x44px
+- listbox "All 6 Routines 5 One-off 1 Paused 1" (p43) at 16,144, 358x96px
+- option "All 6" (p44) at 16,144, 175x44px
+- option "Routines 5" (p45) at 199,144, 175x44px
+- option "One-off 1" (p46) at 16,196, 175x44px
+- option "Paused 1" (p47) at 199,196, 175x44px
+- button "Nightly tracker backup" (p14) at 17,283, 356x92px
+- button "Morning brief for Daniel" (p19) at 17,419, 356x92px
+- button "Nudge production call test" (p23) at 17,511, 356x93px
+- button "Dependency update sweep" (p28) at 17,648, 356x92px
+- button "Weekly cost report" (p32) at 17,740, 356x93px
+- button "Rotate service tokens reminder" (p37) at 17,877, 356x112px
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Top bar title: p1, p2
+- Top bar actions: p3, p41
+- Filter tabs: p4, p5, p6, p7, p9, p44, p45, p46, p47
+- Day sections: p12, p17, p26, p35
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
