@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { isExpectedCliError } from '../../../src/core/errors';
 
 const project = { root: 'packages/hub', styles: [], html: '' };
@@ -20,15 +20,12 @@ function expectPlainLine(error: Error | undefined) {
 
 // The CLI is bundled without Vite, so a checkout or install that lacks it must hear so in one
 // plain line when the tester first needs it, not fail to start or print a module loader's stack.
-beforeEach(() => {
+beforeAll(() => {
 	vi.doMock('vite', () => {
 		throw new Error("Cannot find package 'vite' imported from the tester\n    at load");
 	});
 });
-afterEach(() => {
-	vi.doUnmock('vite');
-	vi.resetModules();
-});
+afterAll(() => vi.doUnmock('vite'));
 
 test('a renderer that cannot load Vite says so in one plain line', async () => {
 	const { openPartRenderer } =
