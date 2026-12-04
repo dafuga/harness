@@ -8,6 +8,7 @@ export type CheckOutcome = Omit<CheckResult, 'batch'>;
 export interface CheckExecutionOptions {
 	signal: AbortSignal;
 	readOnly?: boolean;
+	primaryWorker?: boolean;
 }
 
 export interface CheckSnapshot {

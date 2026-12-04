@@ -983,16 +983,25 @@ the exact tested tree, check IDs, cache sources, logs and elapsed time. Matching
 checks can satisfy a request. The Macs share compatible successful check receipts through
 `refs/harness/check-cache/v1/`; the objects contain result keys and carry no source tree. A short renewable Git lease lets one Mac check an uncached tree while the other waits for its proof.
 
-To use a second exact worker, place an executable named `exact-worker` in the coordinator's
-queue directory (`~/.local/state/harness/shared-checks`). The executable forwards
-`BASE COMMIT TREE PLAN_ID` via the approved host transport to
-`bun scripts/shared-checks/checkExactWorker.ts` in a peer Harness checkout with read access to
-`origin`. The transport carries the worker's output and exit status and propagates cancellation.
-The peer fetches the published commit, checks its ancestry and tree, and recomputes the focused
-plan. The coordinator accepts a passing receipt only when it matches all four values and covers
-every selected check. The peer must support any browser checks in the plan. Native, release,
-and unresolved work stay on the local queue.
-Requests also stay queued for local checking if dispatch or receipt validation fails.
+To enable the primary Mac as a second exact worker, use the same Harness revision in
+dedicated checkouts on both Macs. In the MB2 queue directory
+(`~/.local/state/harness/shared-checks`), create an empty file named `exact-pull`. On the
+primary Mac, enter its worker checkout and run:
+
+```sh
+bun scripts/shared-checks/checkExactPull.ts pull /absolute/path/to/mb2-worker-checkout
+```
+
+The worker pulls one assignment at a time over `harbor-mbp-2` SSH. Only the elected MB2
+coordinator assigns work, in urgent-first FIFO order. Each worker verifies the published
+commit, base, tree, and full focused plan. A renewable tree lease prevents duplicate execution
+during a disconnect and fallback. Direct Playwright checks use at most four workers on the
+primary Mac. Native, release, unresolved, and browser jobs whose worker count cannot be bounded
+stay on MB2. Remove the `exact-pull` file to disable new assignments. Existing transport
+executables named `exact-worker` remain supported.
+
+Landing continues to renew its Tracker slot during an exact check, including checks that
+run longer than one hour. The receipt and current base and head must still match before merge.
 
 **CI.** `.github/workflows/harness-verify.yml` runs the relevant check plan for pull requests
 and pushes to `main`. Dispatch it with `release` for the complete matrix

@@ -1,6 +1,7 @@
 // @harness-uid u_sbz3zzk4fx
 import { getPriority, hostname, setPriority } from 'node:os';
 import { executePlannedCandidate } from './checkExecution';
+import { withSharedCheckLease } from './checkLease';
 import { exactPlanId, exactReceiptPrefix } from './checkExactReceipt';
 import { checkCommit, checkGit, checkRepository } from './checkGit';
 import { checkPlan } from './checkPlanning';
@@ -8,7 +9,9 @@ import { CheckQueue, sharedCheckHome } from './checkQueue';
 import { trustedCheckRemote } from './checkCache';
 
 async function checkExactWorker(signal: AbortSignal): Promise<number> {
-	const [base, commit, tree, planId, ...extra] = process.argv.slice(2);
+	const args = process.argv.slice(2);
+	const pulled = args[0] === '--pulled';
+	const [base, commit, tree, planId, ...extra] = pulled ? args.slice(1) : args;
 	const repo = checkRepository(process.cwd());
 	const format = checkGit(repo, ['rev-parse', '--show-object-format']);
 	const oid = /^[a-f0-9]+$/;
@@ -34,10 +37,20 @@ async function checkExactWorker(signal: AbortSignal): Promise<number> {
 			const plan = await checkPlan(candidate, false);
 			signal.throwIfAborted();
 			if (exactPlanId(plan) !== planId) return;
-			const result = await executePlannedCandidate(queue, candidate, plan, {
+			const run = (checkSignal: AbortSignal) =>
+				executePlannedCandidate(queue, candidate, plan, {
+					signal: checkSignal,
+					readOnly: true,
+					primaryWorker: pulled
+				});
+			// The coordinator may fall back after losing its SSH session. Reuse its tree
+			// lease so the replacement cannot execute until this worker has stopped.
+			const result = await withSharedCheckLease(
+				candidate,
+				pulled ? 'origin' : undefined,
 				signal,
-				readOnly: true
-			});
+				run
+			);
 			if (result.status !== 'passed') {
 				console.error(result.detail ?? 'The second worker could not pass this candidate.');
 				return;

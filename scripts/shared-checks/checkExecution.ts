@@ -10,7 +10,7 @@ import { checkPlan, installCheckChromium, installCheckDependencies } from './che
 import type { CheckQueue } from './checkQueue';
 import type { CheckExecutionOptions, CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
-import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
+import { allowsE2e, boundedPrimaryPlan, checkNeedsHeavyLane } from './checkScheduling';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import { rustPreflight } from './checkToolchain';
 import type {
@@ -53,7 +53,11 @@ export async function executePlannedCandidate(
 			[...satisfied.values()],
 			`${plan.reason} Include this candidate in the combined release check.`
 		);
-	if (!allowsE2e() && hasPendingBrowserWork(plan, satisfied)) {
+	const bounded = options.primaryWorker && boundedPrimaryPlan(plan);
+	if (
+		(options.primaryWorker && !bounded) ||
+		(!options.primaryWorker && !allowsE2e() && hasPendingBrowserWork(plan, satisfied))
+	) {
 		return finish(
 			'blocked',
 			[...satisfied.values()],
@@ -64,7 +68,7 @@ export async function executePlannedCandidate(
 		refreshSharedProof(cache, plan.checks, satisfied);
 		if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
 		const { status, detail, observed } = await runCandidateChecks(
-			{ queue, candidate, plan, cache },
+			{ queue, candidate, plan, cache, primaryWorker: options.primaryWorker },
 			satisfied,
 			leaseSignal
 		);
@@ -97,7 +101,7 @@ function hasPendingBrowserWork(
 }
 
 async function runCandidateChecks(
-	{ queue, candidate, plan, cache }: CandidateRun,
+	{ queue, candidate, plan, cache, primaryWorker }: CandidateRun,
 	satisfied: ReadonlyMap<string, CheckObservation>,
 	signal: AbortSignal
 ) {
@@ -113,7 +117,15 @@ async function runCandidateChecks(
 					if (blocked) return { status: 'blocked' as const, detail: blocked };
 					const failed = await runPlan(
 						{ plan, satisfied },
-						{ candidate, directory, queue, signal, env, resources, beforeStart },
+						{
+							candidate,
+							directory,
+							queue,
+							signal,
+							resources,
+							beforeStart,
+							env: primaryWorker ? { ...env, HARNESS_RESOURCE_PRIMARY_EXACT: '1' } : env
+						},
 						cache,
 						observed
 					);

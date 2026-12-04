@@ -1,7 +1,15 @@
-import { chmodSync, existsSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createConnection } from 'node:net';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
+import {
+	exactOfferSocket,
+	offerExactCheck,
+	readProtocolLine
+} from '../scripts/shared-checks/checkExactOffer';
+import { primaryBrowserCommand } from '../scripts/shared-checks/checkScheduling';
 import { fixture, git, holdCheckWorker, submit } from './shared-checks.fixture';
 
 const scripts = new URL('../scripts/shared-checks/', import.meta.url);
@@ -122,3 +130,45 @@ try {
 `
 	);
 }
+
+test.each(['receipt', 'cancel'] as const)(
+	'a pulled offer has one consumer and handles %s',
+	async (mode) => {
+		// Keep the socket path inside the macOS Unix-domain length limit.
+		const home = mkdtempSync(join(tmpdir(), 'hx-'));
+		const stop = new AbortController();
+		const args = ['base', 'commit', 'tree', 'plan'];
+		const offered = offerExactCheck(home, args, stop.signal);
+		const outcome = Promise.allSettled([offered]);
+		const worker = createConnection(exactOfferSocket(home));
+		try {
+			const message = await readProtocolLine(worker, 1024, AbortSignal.timeout(2000));
+			expect(JSON.parse(message)).toEqual(args);
+			if (mode === 'cancel') {
+				stop.abort();
+				await expect(offered).rejects.toThrow();
+			} else {
+				worker.end('receipt\n');
+				await expect(offered).resolves.toBe('receipt');
+			}
+			expect(existsSync(exactOfferSocket(home))).toBe(false);
+		} finally {
+			worker.destroy();
+			stop.abort();
+			await outcome;
+			rmSync(home, { recursive: true, force: true });
+		}
+	}
+);
+
+test('the primary worker caps direct Playwright and leaves unbounded wrappers on MB2', () => {
+	expect(
+		primaryBrowserCommand(['/bin/sh', '-c', 'CI=1 bun x playwright test flow.spec.ts'])
+	).toEqual(['/bin/sh', '-c', 'CI=1 bun x playwright test --workers=4 flow.spec.ts']);
+	for (const command of [
+		'bun run test:e2e',
+		'bun x playwright test --workers=8',
+		'bun x playwright test a.spec.ts && bun x playwright test b.spec.ts'
+	])
+		expect(primaryBrowserCommand(['/bin/sh', '-c', command])).toBeUndefined();
+});

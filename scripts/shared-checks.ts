@@ -33,8 +33,7 @@ export async function runSharedChecks(
 	if (values.help) {
 		console.log(
 			`${usage}\nCancel on the submission host with bun run check --cancel REQUEST_ID.\nRun the foreground host worker with bun run check --serve.\n` +
-				'For a second worker, install an exact-worker transport executable in the queue directory. ' +
-				'It forwards BASE COMMIT TREE PLAN_ID to scripts/shared-checks/checkExactWorker.ts in the peer checkout.'
+				'For the primary-Mac worker, enable exact-pull on MB2 and run scripts/shared-checks/checkExactPull.ts pull from the primary checkout. See README.md.'
 		);
 		return 0;
 	}

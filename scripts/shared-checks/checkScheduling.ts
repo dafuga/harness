@@ -5,7 +5,7 @@ import { getPriority, homedir, hostname } from 'node:os';
 import { join, relative } from 'node:path';
 
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
-import type { CheckPlan } from './sharedCheck.types';
+import type { CheckPlan, SharedCheck } from './sharedCheck.types';
 
 export function checkNeedsHeavyLane(plan: CheckPlan): boolean {
 	return (
@@ -57,4 +57,28 @@ export function checkTypeConfig(root: string, cwd: string, files: string[]): str
 		{ flag: 'wx' }
 	);
 	return config;
+}
+
+const directPlaywright =
+	/^(?:(?:CI=1|ENTITY_PREVIEW_HOME=output\/entity-preview) )?bun x (?:--no-install )?playwright test(?= |$)/;
+
+export function boundedPrimaryPlan(plan: CheckPlan): boolean {
+	return [...(plan.setup ?? []), ...plan.checks].every(
+		({ browser, command }) =>
+			(!browser && !isHeavyTestCommand(command)) || Boolean(primaryBrowserCommand(command))
+	);
+}
+
+export function primaryBrowserCommand(command: SharedCheck['command']): string[] | undefined {
+	const [shell, flag, script] = command;
+	if (
+		shell !== '/bin/sh' ||
+		flag !== '-c' ||
+		!script ||
+		command.length !== 3 ||
+		!directPlaywright.test(script) ||
+		/[;&|<>\x60$\n]|--workers|(?:^|\s)-j\b/.test(script)
+	)
+		return;
+	return [shell, flag, script.replace(directPlaywright, '$& --workers=4')];
 }

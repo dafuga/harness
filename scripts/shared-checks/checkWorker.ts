@@ -31,33 +31,20 @@ async function drainBatches(
 ) {
 	const first = waiting[0];
 	if (!first) return;
-	const peer =
-		first.exact &&
-		!first.release &&
-		waiting.find(
-			(request) =>
-				request.repo === first.repo &&
-				request.exact &&
-				!request.release &&
-				request.commit !== first.commit
-		);
-	if (!peer) return await finishBatch(queue, takeBatch(waiting, first), deps);
-	let dispatching = true;
-	const remote = dispatchExactCheck(queue, takeBatch(waiting, peer), first, deps.signal).finally(
-		() => {
-			dispatching = false;
-		}
-	);
+	const second = waiting.find((request) => !batchCompatible(first, request));
+	const local = finishBatch(queue, takeBatch(waiting, first), deps);
+	if (
+		!first.exact ||
+		first.release ||
+		!second?.exact ||
+		second.release ||
+		second.repo !== first.repo ||
+		second.commit === first.commit
+	)
+		return await local;
+	const remote = dispatchExactCheck(queue, takeBatch(waiting, second), first, deps.signal);
 	try {
-		await finishBatch(queue, takeBatch(waiting, first), deps);
-		while (dispatching && !deps.signal.aborted) {
-			await reportCompleted(queue, deps);
-			const pending = queue
-				.pending()
-				.filter((request) => request.repo !== peer.repo || request.commit !== peer.commit);
-			if (pending[0]) await finishBatch(queue, takeBatch(pending, pending[0]), deps);
-			else await Promise.race([remote, Bun.sleep(500)]);
-		}
+		await local;
 	} finally {
 		await remote;
 	}

@@ -131,10 +131,11 @@ function landingCommands(
 					'Shared focused check entry point from tzd4cw is required before landing'
 				);
 			const expectedTree = await command('git', ['rev-parse', head + '^{tree}']);
+			// The durable check client and landing heartbeat own this wait.
 			const output = await command(
 				'bun',
 				['run', 'check', '--item', id, '--commit', head, '--exact', '--json'],
-				3600000
+				0
 			);
 			verifyReceipt(output, head, base, expectedTree);
 		},
