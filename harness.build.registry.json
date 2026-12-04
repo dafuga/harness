@@ -247,6 +247,20 @@
 			"note": "REGISTRY v1; text-only"
 		},
 		{
+			"component": "StepRow",
+			"target": "packages/hub/src/components/shared-primitives/StepRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/StepRow.svelte",
+				"packages/hub/test/components/shared-primitives/step-row.test.ts"
+			],
+			"owner": "HubPlanDetailDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "e001239aff4d794a924686520376e853d27d3b6e",
+			"receipt": "9700a7e2dad4e7a7ceecd19dc61f8a6c8a5efccde576796183201009db10dc00",
+			"at": "2026-12-04T19:09:46.839Z"
+		},
+		{
 			"component": "TextButton",
 			"target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
 			"files": [
