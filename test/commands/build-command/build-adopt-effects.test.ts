@@ -92,6 +92,28 @@ describe('the check and the report of an adoption', () => {
 		const mock = "process.exit(process.env.HARNESS_BUILD_MOCK_EYE === '1' ? 0 : 1)";
 		expect(await effects.check(['node', '-e', mock], 20_000)).toBe(true);
 	});
+});
+
+describe('how long the check of an adoption waits, and what it is given', () => {
+	test('the check ends when its process exits, though something it started still runs', async () => {
+		const effects = adoptEffects(root);
+		const started = Date.now();
+		expect(await effects.check(['sh', '-c', '(sleep 20 &) ; exit 1'], 30_000)).toBe(false);
+		expect(await effects.check(['sh', '-c', '(sleep 20 &) ; exit 0'], 30_000)).toBe(true);
+		expect(Date.now() - started).toBeLessThan(10_000);
+	});
+
+	test('a check that outlives its time limit is stopped and fails', async () => {
+		const effects = adoptEffects(root);
+		const started = Date.now();
+		expect(await effects.check(['sleep', '20'], 500)).toBe(false);
+		expect(Date.now() - started).toBeLessThan(10_000);
+	});
+
+	test('a check whose program is not there fails', async () => {
+		const effects = adoptEffects(root);
+		expect(await effects.check(['no-such-program-here'], 5_000)).toBe(false);
+	});
 
 	test('the check is given the user name: the eye reviewer signs in to its model with it', async () => {
 		const env = { PATH: process.env.PATH, HOME: root, USER: 'dana', LOGNAME: 'dana' };
