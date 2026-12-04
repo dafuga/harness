@@ -99,7 +99,6 @@ export interface CheckCliDependencies {
 }
 
 export interface CandidateRun {
-	primaryWorker?: boolean;
 	queue: CheckQueue;
 	candidate: CandidateTree;
 	plan: CheckPlan;

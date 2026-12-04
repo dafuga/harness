@@ -69,7 +69,7 @@ export async function executePlannedCandidate(
 		refreshSharedProof(cache, plan.checks, satisfied);
 		if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
 		const { status, detail, observed } = await runCandidateChecks(
-			{ queue, candidate, plan, cache, primaryWorker: options.primaryWorker },
+			{ queue, candidate, plan, cache },
 			satisfied,
 			leaseSignal
 		);
@@ -92,7 +92,7 @@ async function loadCandidatePlan(
 }
 
 async function runCandidateChecks(
-	{ queue, candidate, plan, cache, primaryWorker }: CandidateRun,
+	{ queue, candidate, plan, cache }: CandidateRun,
 	satisfied: ReadonlyMap<string, CheckObservation>,
 	signal: AbortSignal
 ) {
@@ -102,8 +102,7 @@ async function runCandidateChecks(
 		const outcome = await withMacHeavyTestLane(
 			{
 				enabled: checkNeedsHeavyLane(plan),
-				signal,
-				env: primaryWorker ? { ...process.env, HARNESS_RESOURCE_PRIMARY_EXACT: '1' } : undefined
+				signal
 			},
 			async (env, beforeStart) => {
 				await beforeStart();

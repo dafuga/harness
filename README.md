@@ -995,9 +995,8 @@ bun scripts/shared-checks/checkExactPull.ts pull /absolute/path/to/mb2-worker-ch
 The worker pulls one assignment at a time over `harbor-mbp-2` SSH. Only the elected MB2
 coordinator assigns work, in urgent-first FIFO order. Each worker verifies the published
 commit, base, tree, and full focused plan. A renewable tree lease prevents duplicate execution
-during a disconnect and fallback. Direct Playwright checks use at most four workers on the
-primary Mac. Native, release, unresolved, and browser jobs whose worker count cannot be bounded
-stay on MB2. Remove the `exact-pull` file to disable new assignments. Existing transport
+during a disconnect and fallback. Browser, native, release, and unresolved jobs stay on MB2.
+Remove the `exact-pull` file to disable new assignments. Existing transport
 executables named `exact-worker` remain supported.
 
 Landing continues to renew its Tracker slot during an exact check, including checks that

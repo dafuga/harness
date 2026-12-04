@@ -9,6 +9,7 @@ import { exactPlanId, verifiedExactReceipt } from './checkExactReceipt';
 import { checkGit, checkMain, combineCandidates } from './checkGit';
 import { checkPlan } from './checkPlanning';
 import type { CheckQueue } from './checkQueue';
+import { allowsWorkerPlan } from './checkScheduling';
 import type { CheckRequest, PeerDispatch } from './sharedCheck.types';
 
 export async function dispatchExactCheck(
@@ -59,7 +60,9 @@ async function remoteOutcome(
 	const planId = exactPlanId(plan);
 	if (!planId) return;
 	const args = [base, commit, candidate.tree, planId];
-	const output = hasPullWorker(queue, batch[0]!)
+	const pull = hasPullWorker(queue, batch[0]!);
+	if (pull && !allowsWorkerPlan(plan, new Map(), true)) return;
+	const output = pull
 		? await offerExactCheck(queue.home, args, signal, onClaim)
 		: await runExactTransport(queue, args, dispatch);
 	if (output) return verifiedExactReceipt(output, candidate, plan, planId);

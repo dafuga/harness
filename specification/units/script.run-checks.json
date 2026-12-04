@@ -118,7 +118,6 @@
 			"checkEnvironment",
 			"checkTypeConfig",
 			"allowsWorkerPlan",
-			"primaryBrowserCommand",
 			"hasPendingBrowserWork",
 			"rustPreflight",
 			"unitTestCommand",
@@ -783,11 +782,6 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
-			},
-			{
-				"name": "primaryBrowserCommand.command",
-				"type": "SharedCheck['command']",
-				"required": true
 			},
 			{
 				"name": "hasPendingBrowserWork.plan",
@@ -2379,24 +2373,6 @@
 					{
 						"name": "allowsWorkerPlan",
 						"type": "boolean"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "primaryBrowserCommand",
-				"inputs": [
-					{
-						"name": "primaryBrowserCommand.command",
-						"type": "SharedCheck['command']",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "primaryBrowserCommand",
-						"type": "string[] | undefined"
 					}
 				],
 				"errors": [],
