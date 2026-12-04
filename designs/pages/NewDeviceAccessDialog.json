@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "NewDeviceAccessDialog",
+  "decision": "approved",
+  "approvalItem": "r3bwezcgyv",
+  "revision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+  "artboards": [
+    {
+      "name": "New device access: desktop",
+      "path": "designs/new-device-access-dialog/Desktop.html",
+      "blob": "5bbf61a028ced26dcfaca48cc2cd258b9792f8d8"
+    },
+    {
+      "name": "New device access: phone",
+      "path": "designs/new-device-access-dialog/Phone.html",
+      "blob": "bd85271ac80bf68422f7028eb669205566721ad6"
+    }
+  ],
+  "library": []
+}
