@@ -1,0 +1,138 @@
+[
+  {
+    "id": "e1",
+    "parent": "-",
+    "tag": "main",
+    "role": "",
+    "label": "Sign in",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1440x800",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 800
+    }
+  },
+  {
+    "id": "e2",
+    "parent": "e1",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "440x360",
+    "rect": {
+      "x": 500,
+      "y": 221,
+      "width": 440,
+      "height": 358
+    }
+  },
+  {
+    "id": "e3",
+    "parent": "e2",
+    "tag": "svg",
+    "role": "img",
+    "label": "Harness",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "72x72",
+    "rect": {
+      "x": 684,
+      "y": 278,
+      "width": 72,
+      "height": 73
+    }
+  },
+  {
+    "id": "e11",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "344x8",
+    "rect": {
+      "x": 549,
+      "y": 390,
+      "width": 342,
+      "height": 2
+    }
+  },
+  {
+    "id": "e12",
+    "parent": "e2",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "344x48",
+    "rect": {
+      "x": 549,
+      "y": 423,
+      "width": 342,
+      "height": 47
+    }
+  },
+  {
+    "id": "e13",
+    "parent": "e12",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 634,
+      "y": 436,
+      "width": 21,
+      "height": 21
+    }
+  },
+  {
+    "id": "e18",
+    "parent": "e12",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Sign in with Google",
+    "painted": true,
+    "trimmed": false,
+    "size": "344x48",
+    "rect": {
+      "x": 549,
+      "y": 423,
+      "width": 342,
+      "height": 47
+    }
+  },
+  {
+    "id": "e19",
+    "parent": "e2",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Use the same Google account on your phone and computer.",
+    "painted": false,
+    "trimmed": false,
+    "size": "344x40",
+    "rect": {
+      "x": 549,
+      "y": 489,
+      "width": 342,
+      "height": 41
+    }
+  }
+]
