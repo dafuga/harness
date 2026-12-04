@@ -1,0 +1,1829 @@
+{
+	"parts": [
+		{
+			"part": "HubNewProjectDialog",
+			"rows": [
+				{
+					"id": "e113",
+					"box": {
+						"x": 485,
+						"y": 338,
+						"width": 470,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Repository",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e115",
+					"box": {
+						"x": 485,
+						"y": 362,
+						"width": 470,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "Choose a repository",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 470,
+							"height": 42,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e119",
+					"box": {
+						"x": 485,
+						"y": 424,
+						"width": 470,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Project name",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 485,
+						"y": 514,
+						"width": 470,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Create project",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 470,
+							"height": 44,
+							"background": "rgb(227,230,235)",
+							"radius": 8,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 485,
+						"y": 514,
+						"width": 470,
+						"height": 45
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Create project",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 470,
+							"height": 44
+						}
+					}
+				},
+				{
+					"id": "e123",
+					"box": {
+						"x": 485,
+						"y": 599,
+						"width": 470,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Connected as ada-example. The server checks again that you administer the repository.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"width": 518,
+							"height": 72,
+							"border": {
+								"top": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(201,196,172)"
+								}
+							},
+							"padding": [
+								16,
+								24,
+								16,
+								24
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e107",
+					"box": {
+						"x": 485,
+						"y": 269,
+						"width": 103,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "New project",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 923,
+						"y": 263,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e116",
+					"box": {
+						"x": 930,
+						"y": 377,
+						"width": 12,
+						"height": 13
+					},
+					"points": [
+						0,
+						27,
+						8,
+						35,
+						15,
+						42,
+						23,
+						50,
+						31,
+						58,
+						38,
+						65,
+						46,
+						73,
+						54,
+						73,
+						62,
+						65,
+						69,
+						58,
+						77,
+						50,
+						85,
+						42,
+						92,
+						35,
+						100,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 12 12\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg>",
+					"by": "Choose a repository"
+				},
+				{
+					"id": "e109",
+					"box": {
+						"x": 932,
+						"y": 272,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						0,
+						0,
+						8,
+						8,
+						15,
+						15,
+						23,
+						23,
+						31,
+						31,
+						38,
+						38,
+						46,
+						46,
+						54,
+						54,
+						62,
+						62,
+						69,
+						69,
+						77,
+						77,
+						85,
+						85,
+						92,
+						92,
+						100,
+						100,
+						92,
+						8,
+						85,
+						15,
+						77,
+						23,
+						69,
+						31,
+						62,
+						38,
+						54,
+						46,
+						46,
+						54,
+						38,
+						62,
+						31,
+						69,
+						23,
+						77,
+						15,
+						85,
+						8,
+						92,
+						0,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 14 14\"><path d=\"M3 3l8 8M11 3l-8 8\"/></svg>",
+					"by": "New project"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e105",
+					"box": {
+						"x": 460,
+						"y": 244,
+						"width": 520,
+						"height": 412
+					},
+					"rows": [
+						"e113",
+						"e115",
+						"e119",
+						"e121",
+						"e123",
+						"e107",
+						"e108"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				}
+			],
+			"region": {
+				"x": 460,
+				"y": 244,
+				"width": 520,
+				"height": 412
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "New project",
+						"box": {
+							"x": 20,
+							"y": 31,
+							"width": 113,
+							"height": 23
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Repository",
+						"box": {
+							"x": 20,
+							"y": 90,
+							"width": 69,
+							"height": 16
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Project name",
+						"box": {
+							"x": 20,
+							"y": 186,
+							"width": 83,
+							"height": 16
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Create project",
+						"box": {
+							"x": 141,
+							"y": 304,
+							"width": 108,
+							"height": 18
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Connected as ada-example. The server checks again that you administer the repository.",
+						"box": {
+							"x": 20,
+							"y": 532,
+							"width": 348,
+							"height": 36
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "dialog",
+						"value": "New project",
+						"box": {
+							"x": 0,
+							"y": 0,
+							"width": 390,
+							"height": 600
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "control",
+						"role": "button",
+						"value": "Close",
+						"box": {
+							"x": 334,
+							"y": 21,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "control",
+						"role": "combobox",
+						"value": "Repository",
+						"box": {
+							"x": 35,
+							"y": 116,
+							"width": 292,
+							"height": 50
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Project name",
+						"box": {
+							"x": 35,
+							"y": 212,
+							"width": 320,
+							"height": 50
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "Create project",
+						"box": {
+							"x": 20,
+							"y": 287,
+							"width": 350,
+							"height": 52
+						}
+					}
+				],
+				"absent": [
+					"e115"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 345,
+							"y": 32,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							2,
+							0,
+							11,
+							9,
+							20,
+							17,
+							28,
+							26,
+							37,
+							35,
+							46,
+							43,
+							54,
+							52,
+							63,
+							61,
+							72,
+							70,
+							80,
+							78,
+							89,
+							87,
+							98,
+							96,
+							98,
+							4,
+							89,
+							13,
+							80,
+							22,
+							72,
+							30,
+							63,
+							39,
+							54,
+							48,
+							46,
+							57,
+							37,
+							65,
+							28,
+							74,
+							20,
+							83,
+							11,
+							91,
+							2,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+						"by": "New project"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 335,
+							"y": 131,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							0,
+							27,
+							9,
+							36,
+							18,
+							45,
+							27,
+							55,
+							36,
+							64,
+							45,
+							73,
+							55,
+							73,
+							64,
+							64,
+							73,
+							55,
+							82,
+							45,
+							91,
+							36,
+							100,
+							27
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg>",
+						"by": "Choose a repository"
+					}
+				],
+				"shares": [
+					{
+						"part": "Repository picker",
+						"rows": [
+							"p2",
+							"p8"
+						]
+					},
+					{
+						"part": "Project name field",
+						"rows": [
+							"p3",
+							"p9"
+						]
+					},
+					{
+						"part": "Create project button",
+						"rows": [
+							"p4"
+						]
+					},
+					{
+						"part": "Connected account note",
+						"rows": [
+							"p5"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Repository picker",
+			"box": {
+				"x": 485,
+				"y": 338,
+				"width": 470,
+				"height": 67
+			},
+			"rows": [
+				{
+					"id": "e113",
+					"box": {
+						"x": 485,
+						"y": 338,
+						"width": 470,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Repository",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e115",
+					"box": {
+						"x": 485,
+						"y": 362,
+						"width": 470,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "Choose a repository",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 470,
+							"height": 42,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e116",
+					"box": {
+						"x": 930,
+						"y": 377,
+						"width": 12,
+						"height": 13
+					},
+					"points": [
+						0,
+						27,
+						8,
+						35,
+						15,
+						42,
+						23,
+						50,
+						31,
+						58,
+						38,
+						65,
+						46,
+						73,
+						54,
+						73,
+						62,
+						65,
+						69,
+						58,
+						77,
+						50,
+						85,
+						42,
+						92,
+						35,
+						100,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 12 12\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg>",
+					"by": "Choose a repository"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Repository",
+						"box": {
+							"x": 20,
+							"y": 90,
+							"width": 69,
+							"height": 16
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "control",
+						"role": "combobox",
+						"value": "Repository",
+						"box": {
+							"x": 35,
+							"y": 116,
+							"width": 292,
+							"height": 50
+						}
+					}
+				],
+				"absent": [
+					"e115"
+				]
+			}
+		},
+		{
+			"part": "Project name field",
+			"box": {
+				"x": 485,
+				"y": 424,
+				"width": 470,
+				"height": 67
+			},
+			"rows": [
+				{
+					"id": "e119",
+					"box": {
+						"x": 485,
+						"y": 424,
+						"width": 470,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Project name",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Project name",
+						"box": {
+							"x": 20,
+							"y": 186,
+							"width": 83,
+							"height": 16
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Project name",
+						"box": {
+							"x": 35,
+							"y": 212,
+							"width": 320,
+							"height": 50
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Create project button",
+			"box": {
+				"x": 485,
+				"y": 514,
+				"width": 470,
+				"height": 45
+			},
+			"rows": [
+				{
+					"id": "e121",
+					"box": {
+						"x": 485,
+						"y": 514,
+						"width": 470,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Create project",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 485,
+						"y": 514,
+						"width": 470,
+						"height": 45
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Create project",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 470,
+							"height": 44
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e121",
+				"width": 470,
+				"height": 44,
+				"background": "rgb(227,230,235)",
+				"radius": 8,
+				"padding": [
+					1,
+					6,
+					1,
+					6
+				],
+				"colour": "rgb(86,96,106)",
+				"fontSize": 15,
+				"fontWeight": 650
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Create project",
+						"box": {
+							"x": 141,
+							"y": 304,
+							"width": 108,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "Create project",
+						"box": {
+							"x": 20,
+							"y": 287,
+							"width": 350,
+							"height": 52
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Connected account note",
+			"box": {
+				"x": 485,
+				"y": 599,
+				"width": 470,
+				"height": 40
+			},
+			"rows": [
+				{
+					"id": "e123",
+					"box": {
+						"x": 485,
+						"y": 599,
+						"width": 470,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Connected as ada-example. The server checks again that you administer the repository.",
+					"look": {
+						"struck": false,
+						"size": 13
+					}
+				}
+			],
+			"style": {
+				"id": "e123",
+				"colour": "rgb(86,96,106)",
+				"fontSize": 13,
+				"fontWeight": 400
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Connected as ada-example. The server checks again that you administer the repository.",
+						"box": {
+							"x": 20,
+							"y": 532,
+							"width": 348,
+							"height": 36
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 460,
+				"y": 244,
+				"width": 520,
+				"height": 412
+			},
+			"rows": [
+				{
+					"id": "e107",
+					"box": {
+						"x": 485,
+						"y": 269,
+						"width": 103,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "New project",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 923,
+						"y": 263,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 900
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 460,
+					"y": 315,
+					"width": 520,
+					"height": 341
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e109",
+					"box": {
+						"x": 932,
+						"y": 272,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						0,
+						0,
+						8,
+						8,
+						15,
+						15,
+						23,
+						23,
+						31,
+						31,
+						38,
+						38,
+						46,
+						46,
+						54,
+						54,
+						62,
+						62,
+						69,
+						69,
+						77,
+						77,
+						85,
+						85,
+						92,
+						92,
+						100,
+						100,
+						92,
+						8,
+						85,
+						15,
+						77,
+						23,
+						69,
+						31,
+						62,
+						38,
+						54,
+						46,
+						46,
+						54,
+						38,
+						62,
+						31,
+						69,
+						23,
+						77,
+						15,
+						85,
+						8,
+						92,
+						0,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 14 14\"><path d=\"M3 3l8 8M11 3l-8 8\"/></svg>",
+					"by": "New project"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e105",
+					"box": {
+						"x": 460,
+						"y": 244,
+						"width": 520,
+						"height": 412
+					},
+					"rows": [
+						"e107",
+						"e108"
+					]
+				}
+			],
+			"style": {
+				"id": "e105",
+				"width": 520,
+				"height": 411,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 14
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 461,
+				"y": 245,
+				"width": 518,
+				"height": 70
+			},
+			"rows": [
+				{
+					"id": "e107",
+					"box": {
+						"x": 485,
+						"y": 269,
+						"width": 103,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "New project",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 923,
+						"y": 263,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 900
+			},
+			"icons": [
+				{
+					"id": "e109",
+					"box": {
+						"x": 932,
+						"y": 272,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						0,
+						0,
+						8,
+						8,
+						15,
+						15,
+						23,
+						23,
+						31,
+						31,
+						38,
+						38,
+						46,
+						46,
+						54,
+						54,
+						62,
+						62,
+						69,
+						69,
+						77,
+						77,
+						85,
+						85,
+						92,
+						92,
+						100,
+						100,
+						92,
+						8,
+						85,
+						15,
+						77,
+						23,
+						69,
+						31,
+						62,
+						38,
+						54,
+						46,
+						46,
+						54,
+						38,
+						62,
+						31,
+						69,
+						23,
+						77,
+						15,
+						85,
+						8,
+						92,
+						0,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 14 14\"><path d=\"M3 3l8 8M11 3l-8 8\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e106",
+				"width": 518,
+				"height": 69,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(201,196,172)"
+					}
+				},
+				"padding": [
+					18,
+					24,
+					18,
+					24
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 485,
+				"y": 269,
+				"width": 103,
+				"height": 21
+			},
+			"rows": [
+				{
+					"id": "e107",
+					"box": {
+						"x": 485,
+						"y": 269,
+						"width": 103,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "New project",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e107",
+				"colour": "rgb(26,35,48)",
+				"fontSize": 18,
+				"fontWeight": 650
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Icon-only close button",
+			"box": {
+				"x": 923,
+				"y": 263,
+				"width": 32,
+				"height": 33
+			},
+			"rows": [
+				{
+					"id": "e108",
+					"box": {
+						"x": 923,
+						"y": 263,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e109",
+					"box": {
+						"x": 932,
+						"y": 272,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						0,
+						0,
+						8,
+						8,
+						15,
+						15,
+						23,
+						23,
+						31,
+						31,
+						38,
+						38,
+						46,
+						46,
+						54,
+						54,
+						62,
+						62,
+						69,
+						69,
+						77,
+						77,
+						85,
+						85,
+						92,
+						92,
+						100,
+						100,
+						92,
+						8,
+						85,
+						15,
+						77,
+						23,
+						69,
+						31,
+						62,
+						38,
+						54,
+						46,
+						46,
+						54,
+						38,
+						62,
+						31,
+						69,
+						23,
+						77,
+						15,
+						85,
+						8,
+						92,
+						0,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 14 14\"><path d=\"M3 3l8 8M11 3l-8 8\"/></svg>"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Select field button",
+			"box": {
+				"x": 485,
+				"y": 362,
+				"width": 470,
+				"height": 43
+			},
+			"rows": [
+				{
+					"id": "e115",
+					"box": {
+						"x": 485,
+						"y": 362,
+						"width": 470,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "Choose a repository",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 470,
+							"height": 42,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e116",
+					"box": {
+						"x": 930,
+						"y": 377,
+						"width": 12,
+						"height": 13
+					},
+					"points": [
+						0,
+						27,
+						8,
+						35,
+						15,
+						42,
+						23,
+						50,
+						31,
+						58,
+						38,
+						65,
+						46,
+						73,
+						54,
+						73,
+						62,
+						65,
+						69,
+						58,
+						77,
+						50,
+						85,
+						42,
+						92,
+						35,
+						100,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 12 12\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e114",
+				"width": 470,
+				"height": 42,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					12,
+					0,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Text input",
+			"box": {
+				"x": 485,
+				"y": 448,
+				"width": 470,
+				"height": 43
+			},
+			"rows": [],
+			"style": {
+				"id": "e120",
+				"width": 470,
+				"height": 42,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					12,
+					0,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Primary action button",
+			"box": {
+				"x": 485,
+				"y": 514,
+				"width": 470,
+				"height": 45
+			},
+			"rows": [
+				{
+					"id": "e121",
+					"box": {
+						"x": 485,
+						"y": 514,
+						"width": 470,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Create project",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 485,
+						"y": 514,
+						"width": 470,
+						"height": 45
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Create project",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 470,
+							"height": 44
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e121",
+				"width": 470,
+				"height": 44,
+				"background": "rgb(227,230,235)",
+				"radius": 8,
+				"padding": [
+					1,
+					6,
+					1,
+					6
+				],
+				"colour": "rgb(86,96,106)",
+				"fontSize": 15,
+				"fontWeight": 650
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-4.png"
+		}
+	],
+	"page": [
+		{
+			"name": "New project form state",
+			"description": "Holds the chosen repository, typed project name, pending and error state for the dialog, and resets them when the dialog closes.",
+			"usedBy": [
+				"Repository picker",
+				"Project name field",
+				"Create project button"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Dialog open/close controller",
+			"description": "Opens and closes the New project dialog from the close control and dismissal, and signals the parent when a project is created.",
+			"usedBy": [
+				"New project dialog",
+				"Close button"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Project name validation helper",
+			"description": "Pure helper that validates the project name, suggests a default name from the chosen repository, and decides when Create project is enabled.",
+			"usedBy": [
+				"Project name field",
+				"Create project button"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Browser projects API client",
+			"description": "Exposes the signed-in browser's calls to list the repositories the account can use and to create a project in the selected repository.",
+			"usedBy": [
+				"Repository picker",
+				"Create project action"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Create project action",
+			"description": "Submits the selected repository and project name to the server, tracks the in-flight request, surfaces failures, and hands off to the new project on success.",
+			"usedBy": [
+				"Create project button"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Signed-in account source",
+			"description": "Supplies the signed-in browser session so the footer can show which account is connected.",
+			"usedBy": [
+				"Connected account note"
+			],
+			"status": "exists"
+		}
+	],
+	"read": {
+		"blob": "d5afe17700b33dd8a0faca0c00968afac39965d5",
+		"viewport": {
+			"width": 1440,
+			"height": 900
+		},
+		"elements": 123,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubNewProjectDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 900
+	}
+}

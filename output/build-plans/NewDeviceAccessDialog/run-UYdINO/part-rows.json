@@ -1,0 +1,2563 @@
+{
+	"parts": [
+		{
+			"part": "NewDeviceAccessDialog",
+			"rows": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 462,
+						"y": 343,
+						"width": 50,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Account",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 862,
+						"y": 343,
+						"width": 116,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Personal account",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				},
+				{
+					"id": "e198",
+					"box": {
+						"x": 462,
+						"y": 383,
+						"width": 113,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Name it gave itself",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 882,
+						"y": 383,
+						"width": 96,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "harbor-mbp-2",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 462,
+						"y": 423,
+						"width": 52,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Platform",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e202",
+					"box": {
+						"x": 802,
+						"y": 423,
+						"width": 176,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "macOS 26.1, MacBook Pro",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				},
+				{
+					"id": "e204",
+					"box": {
+						"x": 462,
+						"y": 463,
+						"width": 65,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Requested",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e205",
+					"box": {
+						"x": 828,
+						"y": 463,
+						"width": 150,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "23:58 from Lisbon, PT",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				},
+				{
+					"id": "e207",
+					"box": {
+						"x": 462,
+						"y": 529,
+						"width": 516,
+						"height": 47
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Type the code shown on the new device Type the code shown on the new device",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 516,
+							"height": 46
+						},
+						"style": {
+							"width": 516,
+							"height": 46,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							]
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 462,
+						"y": 585,
+						"width": 516,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Only approve if you just signed in on that device.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 550,
+							"height": 104,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 10,
+							"padding": [
+								14,
+								16,
+								14,
+								16
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 709,
+						"y": 638,
+						"width": 69,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 69,
+							"height": 40,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 709,
+						"y": 638,
+						"width": 69,
+						"height": 41
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 69,
+							"height": 40
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 785,
+						"y": 638,
+						"width": 210,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Confirm with Touch ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 209,
+							"height": 40,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e192",
+					"box": {
+						"x": 445,
+						"y": 283,
+						"width": 550,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "Give this new device access?",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 650
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e212",
+					"box": {
+						"x": 802,
+						"y": 649,
+						"width": 19,
+						"height": 19
+					},
+					"points": [
+						52,
+						44,
+						52,
+						52,
+						52,
+						61,
+						54,
+						69,
+						58,
+						77,
+						17,
+						72,
+						14,
+						63,
+						12,
+						53,
+						12,
+						44,
+						14,
+						34,
+						17,
+						25,
+						23,
+						17,
+						30,
+						10,
+						38,
+						5,
+						47,
+						1,
+						56,
+						0,
+						66,
+						2,
+						75,
+						5,
+						83,
+						10,
+						90,
+						17,
+						95,
+						25,
+						5,
+						53,
+						5,
+						63,
+						8,
+						72,
+						12,
+						81,
+						17,
+						88,
+						25,
+						95,
+						33,
+						100,
+						33,
+						50,
+						35,
+						41,
+						41,
+						34,
+						49,
+						31,
+						58,
+						32,
+						66,
+						38,
+						70,
+						46,
+						70,
+						55,
+						71,
+						64,
+						73,
+						73,
+						77,
+						81,
+						83,
+						56,
+						83,
+						66,
+						84,
+						75,
+						86,
+						85,
+						89,
+						94
+					],
+					"by": "Confirm with Touch ID"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 420,
+						"y": 258,
+						"width": 600,
+						"height": 444
+					},
+					"rows": [
+						"e195",
+						"e196",
+						"e198",
+						"e199",
+						"e201",
+						"e202",
+						"e204",
+						"e205",
+						"e207",
+						"e208",
+						"e210",
+						"e218",
+						"e192"
+					]
+				},
+				{
+					"id": "e193",
+					"box": {
+						"x": 445,
+						"y": 327,
+						"width": 550,
+						"height": 170
+					},
+					"rows": [
+						"e195",
+						"e196",
+						"e198",
+						"e199",
+						"e201",
+						"e202",
+						"e204",
+						"e205"
+					]
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 445,
+						"y": 514,
+						"width": 550,
+						"height": 105
+					},
+					"rows": [
+						"e207",
+						"e208"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"region": {
+				"x": 420,
+				"y": 258,
+				"width": 600,
+				"height": 444
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 780,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Give this new device access?",
+						"box": {
+							"x": 20,
+							"y": 31,
+							"width": 279,
+							"height": 24
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Account",
+						"box": {
+							"x": 31,
+							"y": 100,
+							"width": 51,
+							"height": 15
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Personal account",
+						"box": {
+							"x": 31,
+							"y": 120,
+							"width": 124,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Name it gave itself",
+						"box": {
+							"x": 31,
+							"y": 164,
+							"width": 113,
+							"height": 15
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "harbor-mbp-2",
+						"box": {
+							"x": 31,
+							"y": 183,
+							"width": 102,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Platform",
+						"box": {
+							"x": 31,
+							"y": 227,
+							"width": 53,
+							"height": 15
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "macOS 26.1, MacBook Pro",
+						"box": {
+							"x": 31,
+							"y": 247,
+							"width": 188,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Requested",
+						"box": {
+							"x": 31,
+							"y": 291,
+							"width": 65,
+							"height": 15
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "23:58 from Lisbon, PT",
+						"box": {
+							"x": 31,
+							"y": 310,
+							"width": 160,
+							"height": 18
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Type the code shown on the new device",
+						"box": {
+							"x": 31,
+							"y": 372,
+							"width": 273,
+							"height": 17
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Only approve if you just signed in on that device.",
+						"box": {
+							"x": 31,
+							"y": 460,
+							"width": 294,
+							"height": 16
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Confirm with Face ID",
+						"box": {
+							"x": 131,
+							"y": 662,
+							"width": 160,
+							"height": 18
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Deny",
+						"box": {
+							"x": 175,
+							"y": 722,
+							"width": 40,
+							"height": 18
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "dialog",
+						"value": "Give this new device access?",
+						"box": {
+							"x": 0,
+							"y": 0,
+							"width": 390,
+							"height": 780
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Type the code shown on the new device",
+						"box": {
+							"x": 32,
+							"y": 400,
+							"width": 326,
+							"height": 50
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "control",
+						"role": "button",
+						"value": "Confirm with Face ID",
+						"box": {
+							"x": 16,
+							"y": 646,
+							"width": 358,
+							"height": 50
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "control",
+						"role": "button",
+						"value": "Deny",
+						"box": {
+							"x": 16,
+							"y": 706,
+							"width": 358,
+							"height": 50
+						}
+					}
+				],
+				"absent": [
+					"e207",
+					"e218"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 99,
+							"y": 660,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							0,
+							28,
+							0,
+							20,
+							0,
+							11,
+							4,
+							4,
+							11,
+							0,
+							20,
+							0,
+							28,
+							0,
+							72,
+							0,
+							80,
+							0,
+							89,
+							0,
+							96,
+							4,
+							100,
+							11,
+							100,
+							20,
+							100,
+							28,
+							100,
+							72,
+							100,
+							80,
+							100,
+							89,
+							96,
+							96,
+							89,
+							100,
+							80,
+							100,
+							72,
+							100,
+							28,
+							100,
+							20,
+							100,
+							11,
+							100,
+							4,
+							96,
+							0,
+							89,
+							0,
+							80,
+							0,
+							72,
+							31,
+							33,
+							31,
+							38,
+							31,
+							42,
+							69,
+							33,
+							69,
+							38,
+							69,
+							42,
+							50,
+							33,
+							50,
+							43,
+							50,
+							52,
+							44,
+							56,
+							33,
+							72,
+							41,
+							76,
+							50,
+							78,
+							59,
+							76,
+							67,
+							72
+						],
+						"by": "Confirm with Face ID"
+					}
+				],
+				"shares": [
+					{
+						"part": "Request details",
+						"rows": [
+							"p2",
+							"p3",
+							"p4",
+							"p5",
+							"p6",
+							"p7",
+							"p8",
+							"p9"
+						]
+					},
+					{
+						"part": "Approval code entry",
+						"rows": [
+							"p10",
+							"p11",
+							"p15"
+						]
+					},
+					{
+						"part": "Approval actions",
+						"rows": [
+							"p13"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Request details",
+			"box": {
+				"x": 445,
+				"y": 327,
+				"width": 550,
+				"height": 170
+			},
+			"rows": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 462,
+						"y": 343,
+						"width": 50,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Account",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 862,
+						"y": 343,
+						"width": 116,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Personal account",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				},
+				{
+					"id": "e198",
+					"box": {
+						"x": 462,
+						"y": 383,
+						"width": 113,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Name it gave itself",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 882,
+						"y": 383,
+						"width": 96,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "harbor-mbp-2",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 462,
+						"y": 423,
+						"width": 52,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Platform",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e202",
+					"box": {
+						"x": 802,
+						"y": 423,
+						"width": 176,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "macOS 26.1, MacBook Pro",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				},
+				{
+					"id": "e204",
+					"box": {
+						"x": 462,
+						"y": 463,
+						"width": 65,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Requested",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e205",
+					"box": {
+						"x": 828,
+						"y": 463,
+						"width": 150,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "23:58 from Lisbon, PT",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 445,
+						"y": 327,
+						"width": 550,
+						"height": 170
+					},
+					"rows": [
+						"e195",
+						"e196",
+						"e198",
+						"e199",
+						"e201",
+						"e202",
+						"e204",
+						"e205"
+					]
+				}
+			],
+			"style": {
+				"id": "e193",
+				"width": 550,
+				"height": 169,
+				"background": "rgb(241,238,222)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 10,
+				"padding": [
+					4,
+					16,
+					4,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 780,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Account",
+						"box": {
+							"x": 31,
+							"y": 100,
+							"width": 51,
+							"height": 15
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Personal account",
+						"box": {
+							"x": 31,
+							"y": 120,
+							"width": 124,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Name it gave itself",
+						"box": {
+							"x": 31,
+							"y": 164,
+							"width": 113,
+							"height": 15
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "harbor-mbp-2",
+						"box": {
+							"x": 31,
+							"y": 183,
+							"width": 102,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Platform",
+						"box": {
+							"x": 31,
+							"y": 227,
+							"width": 53,
+							"height": 15
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "macOS 26.1, MacBook Pro",
+						"box": {
+							"x": 31,
+							"y": 247,
+							"width": 188,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Requested",
+						"box": {
+							"x": 31,
+							"y": 291,
+							"width": 65,
+							"height": 15
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "23:58 from Lisbon, PT",
+						"box": {
+							"x": 31,
+							"y": 310,
+							"width": 160,
+							"height": 18
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Approval code entry",
+			"box": {
+				"x": 445,
+				"y": 514,
+				"width": 550,
+				"height": 105
+			},
+			"rows": [
+				{
+					"id": "e207",
+					"box": {
+						"x": 462,
+						"y": 529,
+						"width": 516,
+						"height": 47
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Type the code shown on the new device Type the code shown on the new device",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 516,
+							"height": 46
+						},
+						"style": {
+							"width": 516,
+							"height": 46,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							]
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 462,
+						"y": 585,
+						"width": 516,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Only approve if you just signed in on that device.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 550,
+							"height": 104,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 10,
+							"padding": [
+								14,
+								16,
+								14,
+								16
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e206",
+					"box": {
+						"x": 445,
+						"y": 514,
+						"width": 550,
+						"height": 105
+					},
+					"rows": [
+						"e207",
+						"e208"
+					]
+				}
+			],
+			"style": {
+				"id": "e206",
+				"width": 550,
+				"height": 104,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 10,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 780,
+				"rows": [
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Type the code shown on the new device",
+						"box": {
+							"x": 31,
+							"y": 372,
+							"width": 273,
+							"height": 17
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Only approve if you just signed in on that device.",
+						"box": {
+							"x": 31,
+							"y": 460,
+							"width": 294,
+							"height": 16
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Type the code shown on the new device",
+						"box": {
+							"x": 32,
+							"y": 400,
+							"width": 326,
+							"height": 50
+						}
+					}
+				],
+				"absent": [
+					"e207"
+				]
+			}
+		},
+		{
+			"part": "Approval actions",
+			"box": {
+				"x": 445,
+				"y": 638,
+				"width": 550,
+				"height": 41
+			},
+			"rows": [
+				{
+					"id": "e210",
+					"box": {
+						"x": 709,
+						"y": 638,
+						"width": 69,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 69,
+							"height": 40,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 709,
+						"y": 638,
+						"width": 69,
+						"height": 41
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 69,
+							"height": 40
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 785,
+						"y": 638,
+						"width": 210,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Confirm with Touch ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 209,
+							"height": 40,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e212",
+					"box": {
+						"x": 802,
+						"y": 649,
+						"width": 19,
+						"height": 19
+					},
+					"points": [
+						52,
+						44,
+						52,
+						52,
+						52,
+						61,
+						54,
+						69,
+						58,
+						77,
+						17,
+						72,
+						14,
+						63,
+						12,
+						53,
+						12,
+						44,
+						14,
+						34,
+						17,
+						25,
+						23,
+						17,
+						30,
+						10,
+						38,
+						5,
+						47,
+						1,
+						56,
+						0,
+						66,
+						2,
+						75,
+						5,
+						83,
+						10,
+						90,
+						17,
+						95,
+						25,
+						5,
+						53,
+						5,
+						63,
+						8,
+						72,
+						12,
+						81,
+						17,
+						88,
+						25,
+						95,
+						33,
+						100,
+						33,
+						50,
+						35,
+						41,
+						41,
+						34,
+						49,
+						31,
+						58,
+						32,
+						66,
+						38,
+						70,
+						46,
+						70,
+						55,
+						71,
+						64,
+						73,
+						73,
+						77,
+						81,
+						83,
+						56,
+						83,
+						66,
+						84,
+						75,
+						86,
+						85,
+						89,
+						94
+					],
+					"by": "Confirm with Touch ID"
+				}
+			],
+			"paints": [
+				{
+					"id": "e211",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 785,
+						"y": 638,
+						"width": 210,
+						"height": 41
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 780,
+				"rows": [
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Deny",
+						"box": {
+							"x": 175,
+							"y": 722,
+							"width": 40,
+							"height": 18
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "control",
+						"role": "button",
+						"value": "Deny",
+						"box": {
+							"x": 16,
+							"y": 706,
+							"width": 358,
+							"height": 50
+						}
+					}
+				],
+				"absent": [
+					"e218"
+				]
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 420,
+				"y": 258,
+				"width": 600,
+				"height": 444
+			},
+			"rows": [],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 432,
+					"y": 270,
+					"width": 576,
+					"height": 420
+				},
+				"from": "plan"
+			},
+			"style": {
+				"id": "e190",
+				"width": 600,
+				"height": 443,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 14,
+				"padding": [
+					24,
+					24,
+					22,
+					24
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Details list",
+			"box": {
+				"x": 445,
+				"y": 327,
+				"width": 550,
+				"height": 170
+			},
+			"rows": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 462,
+						"y": 343,
+						"width": 50,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Account",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 862,
+						"y": 343,
+						"width": 116,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Personal account",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				},
+				{
+					"id": "e198",
+					"box": {
+						"x": 462,
+						"y": 383,
+						"width": 113,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Name it gave itself",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 882,
+						"y": 383,
+						"width": 96,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "harbor-mbp-2",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 462,
+						"y": 423,
+						"width": 52,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Platform",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e202",
+					"box": {
+						"x": 802,
+						"y": 423,
+						"width": 176,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "macOS 26.1, MacBook Pro",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				},
+				{
+					"id": "e204",
+					"box": {
+						"x": 462,
+						"y": 463,
+						"width": 65,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Requested",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e205",
+					"box": {
+						"x": 828,
+						"y": 463,
+						"width": 150,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "23:58 from Lisbon, PT",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 445,
+						"y": 327,
+						"width": 550,
+						"height": 170
+					},
+					"rows": [
+						"e195",
+						"e196",
+						"e198",
+						"e199",
+						"e201",
+						"e202",
+						"e204",
+						"e205"
+					]
+				}
+			],
+			"style": {
+				"id": "e193",
+				"width": 550,
+				"height": 169,
+				"background": "rgb(241,238,222)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 10,
+				"padding": [
+					4,
+					16,
+					4,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Detail row",
+			"box": {
+				"x": 462,
+				"y": 332,
+				"width": 516,
+				"height": 40
+			},
+			"rows": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 462,
+						"y": 343,
+						"width": 50,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Account",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 862,
+						"y": 343,
+						"width": 116,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Personal account",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Label value pair",
+			"box": {
+				"x": 462,
+				"y": 343,
+				"width": 516,
+				"height": 18
+			},
+			"rows": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 462,
+						"y": 343,
+						"width": 50,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Account",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 862,
+						"y": 343,
+						"width": 116,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Personal account",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 550
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Approval code input",
+			"box": {
+				"x": 462,
+				"y": 529,
+				"width": 516,
+				"height": 47
+			},
+			"rows": [
+				{
+					"id": "e207",
+					"box": {
+						"x": 462,
+						"y": 529,
+						"width": 516,
+						"height": 47
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Type the code shown on the new device Type the code shown on the new device",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 516,
+							"height": 46
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e207",
+				"width": 516,
+				"height": 46,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					14,
+					0,
+					14
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Deny button",
+			"box": {
+				"x": 709,
+				"y": 638,
+				"width": 69,
+				"height": 41
+			},
+			"rows": [
+				{
+					"id": "e210",
+					"box": {
+						"x": 709,
+						"y": 638,
+						"width": 69,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 709,
+						"y": 638,
+						"width": 69,
+						"height": 41
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 69,
+							"height": 40
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e210",
+				"width": 69,
+				"height": 40,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Touch ID confirm button",
+			"box": {
+				"x": 785,
+				"y": 638,
+				"width": 210,
+				"height": 41
+			},
+			"rows": [
+				{
+					"id": "e218",
+					"box": {
+						"x": 785,
+						"y": 638,
+						"width": 210,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Confirm with Touch ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 209,
+							"height": 40,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e212",
+					"box": {
+						"x": 802,
+						"y": 649,
+						"width": 19,
+						"height": 19
+					},
+					"points": [
+						52,
+						44,
+						52,
+						52,
+						52,
+						61,
+						54,
+						69,
+						58,
+						77,
+						17,
+						72,
+						14,
+						63,
+						12,
+						53,
+						12,
+						44,
+						14,
+						34,
+						17,
+						25,
+						23,
+						17,
+						30,
+						10,
+						38,
+						5,
+						47,
+						1,
+						56,
+						0,
+						66,
+						2,
+						75,
+						5,
+						83,
+						10,
+						90,
+						17,
+						95,
+						25,
+						5,
+						53,
+						5,
+						63,
+						8,
+						72,
+						12,
+						81,
+						17,
+						88,
+						25,
+						95,
+						33,
+						100,
+						33,
+						50,
+						35,
+						41,
+						41,
+						34,
+						49,
+						31,
+						58,
+						32,
+						66,
+						38,
+						70,
+						46,
+						70,
+						55,
+						71,
+						64,
+						73,
+						73,
+						77,
+						81,
+						83,
+						56,
+						83,
+						66,
+						84,
+						75,
+						86,
+						85,
+						89,
+						94
+					]
+				}
+			],
+			"paints": [
+				{
+					"id": "e211",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 785,
+						"y": 638,
+						"width": 210,
+						"height": 41
+					}
+				}
+			],
+			"style": {
+				"id": "e211",
+				"width": 209,
+				"height": 40,
+				"background": "rgb(117,82,0)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(117,82,0)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"picture": "shared-5.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Request display inputs",
+			"description": "Receive open state, account label, device name, platform, requested-at display, confirmation method (Touch ID or Face ID) and busy/error state from the host.",
+			"usedBy": [
+				"NewDeviceAccessDialog"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Code entry and dialog events",
+			"description": "Keep entered code in transient dialog state. Emit onConfirm(enteredCode), onDeny and onDismiss. Clear entry on dismissal. The host owns biometric confirmation, approval transport and enrollment.",
+			"usedBy": [
+				"NewDeviceAccessDialog"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Synthetic visual fixture",
+			"description": "Use deterministic local request data and in-memory event handlers. Exercise confirm, deny, dismissal and failure without biometric prompts, network, credentials or provider calls. Keep the fixture out of production entry points.",
+			"usedBy": [
+				"NewDeviceAccessDialog"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "5bbf61a028ced26dcfaca48cc2cd258b9792f8d8",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 218,
+		"scheme": "body-document-order"
+	},
+	"pageName": "NewDeviceAccessDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}

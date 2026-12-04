@@ -1,0 +1,177 @@
+[
+  {
+    "name": "NewDeviceAccessDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full page: sidebar, header, dashboard tiles, and the dimmed background, with the dialog centred on top. Nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "90e6c53a97d4f4ee7509a5e530710845f7897ff8a7979424f1cbd87199f05f5c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e190"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+    "sha256": "d36d92ae6e6d984acc5fbaba0a1f048365285a8bb2e52804553e4806be47fece"
+  },
+  {
+    "name": "Request details",
+    "image": "main-0.png",
+    "elementIds": [
+      "e193"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "All four dt/dd rows (Account, Name it gave itself, Platform, Requested) sit inside the list card. Nothing extra is shown.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f6c284041b9abe44c535c7828e866dd10de519db6e2c971e04008fdc48ee535b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Approval code entry",
+    "image": "main-1.png",
+    "elementIds": [
+      "e206"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The text input and its helper line 'Only approve if you just signed in on that device.' are both inside the tinted section card, with no clipping and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "05cde1f0ead5387a38878879cd76311b241701af43efde04a181805e18fa2ace",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Approval actions",
+    "image": "main-2.png",
+    "elementIds": [
+      "e209"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The Deny button and the wide Confirm with Touch ID button, including its fingerprint icon, are both fully visible in the footer group. Nothing beside them is shown.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e644c1e48ee9549b1fa51917d713433f806df096b4bb530d206dcbbaf89e5ce1",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Details list",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e193"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The labelled list shows all four entries (Account, Name it gave itself, Platform, Requested) with their values, fully inside the card.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f6c284041b9abe44c535c7828e866dd10de519db6e2c971e04008fdc48ee535b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Detail row",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e194"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete row with the label 'Account' and its value 'Personal account', with no neighbouring rows or other parts.",
+    "model": "claude-haiku-5-5",
+    "sha256": "59c55d3bd7bb18fba1f5a5b24f85b0de50bcc9d2fabcd197364507cc26aea640",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Label value pair",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e195",
+      "e196"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full 'Account' label and its 'Personal account' value, with nothing beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e09db19b4c26a327e296c68610d4f34315137386435b3a918062aca6de1c01d8",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Approval code input",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e207"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole text input with its placeholder 'Type the code shown on the new device' and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8ad6a5eca2edc2106e18a15c23aaac538ccf200aa0de68ceec9bbbc8c26032e8",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Deny button",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e210"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete bordered button with its 'Deny' label, enlarged 3 times, and nothing else.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d3984512650a0e9901ed78a1d11ee155b526e4821b55914e798232a0b4bc31c9",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Touch ID confirm button",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e211"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole wide button, including the fingerprint icon and the 'Confirm with Touch ID' label, enlarged 3 times.",
+    "model": "claude-haiku-5-5",
+    "sha256": "197fa1eaca7dc9ba55f5ffb344056c25b3b418fab4fb043528049bc6f6e87a83",
+    "priorFailures": [],
+    "retries": []
+  }
+]

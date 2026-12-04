@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Close icon button\",\"description\":\"Icon-only button with the accessible label \\\"Close\\\", about 40x40, containing a 16x16 icon.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"User avatar\",\"description\":\"Span about 48x48 holding a 24x24 icon, shown as the placeholder avatar for the signed-in account.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":3},{\"name\":\"Menu link list\",\"description\":\"Unordered list of navigation entries, about 400x280, with four rows: Projects, Devices, Settings, and Download.\",\"contains\":[\"svg\",\"span: Projects\",\"span: Devices\",\"span: Settings\",\"span: Download\"],\"holdsWhole\":[\"ul\"]},{\"name\":\"Menu link row\",\"description\":\"Repeated list item, about 368x64, wrapping a link. Each row shows a 32x32 icon container with a 16x16 icon, a text label, and a 16x16 icon after the label. Instances: Projects, Devices, Settings, Download.\",\"contains\":[\"svg\",\"span: Projects\"],\"holdsWhole\":[\"li\"],\"enlarged\":2},{\"name\":\"Sign out button\",\"description\":\"Full-width button labelled \\\"Sign out\\\", about 352x48, with a 16x16 icon alongside the label.\",\"contains\":[\"button: Sign out\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":2}]",
+    "images": [
+      "7b2c86424f81b63a297d54fbc77e352324a4bb7906ce643aa50499e3b669fc3d",
+      "006387aafb50f931af8301d054f0e901185b9683418b652a5cfcdd42287ba444",
+      "9d3d012cbe1d7352ed5181d18ca286ca30f321e5918d37a756e5b7ce97a34168",
+      "2ff724399adffb38d1ba3d6ba68884f1f19ae60d113007e71ccf7eb4b327e77e",
+      "81572ce7fa717e9250bb928c22bc2239e63e05dea11245640b3b47b3b5179077"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007012,
+    "minutes": 0.08327982221666667,
+    "usage": {
+      "input_tokens": 3092,
+      "output_tokens": 784,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "Shows the whole rounded button with its border and the centred X icon; no part is cut off and nothing beside it."
+      },
+      {
+        "name": "User avatar",
+        "problem": "none",
+        "reason": "Shows the full circular avatar with the person icon centred; the circle is intact and no neighbouring content appears."
+      },
+      {
+        "name": "Menu link list",
+        "problem": "none",
+        "reason": "Shows all four rows (Projects, Devices, Settings, Download) with their icons, labels and chevrons, with the list edges visible at top and bottom."
+      },
+      {
+        "name": "Menu link row",
+        "problem": "none",
+        "reason": "Shows one complete Projects row: the 32x32 icon container, the label and the trailing chevron, all within the row border."
+      },
+      {
+        "name": "Sign out button",
+        "problem": "none",
+        "reason": "Shows the full-width Sign out button with its icon and label and the complete rounded border."
+      }
+    ]
+  },
+  "validation": "passed"
+}

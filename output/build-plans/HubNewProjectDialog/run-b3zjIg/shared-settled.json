@@ -1,0 +1,50 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Heading text \"New project\" (h2, about 104x24) that titles the dialog.",
+      "usedBy": [
+        "HubNewProjectDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon-only close button",
+      "description": "Button labeled Close with no visible text, holding a 16x16 icon, about 32x32.",
+      "usedBy": [
+        "HubNewProjectDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Select field button",
+      "description": "Full-width button (about 472x40) that shows the placeholder text \"Choose a repository\" and carries a 16x16 icon. It works as the picker trigger for the repository field.",
+      "usedBy": [
+        "Repository picker"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text input",
+      "description": "Single-line text input field, about 472x40, with no visible value in the approved design.",
+      "usedBy": [
+        "Project name field"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Primary action button",
+      "description": "Full-width button labeled \"Create project\", about 472x48.",
+      "usedBy": [
+        "Create project button"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
