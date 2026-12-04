@@ -3254,7 +3254,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.011757990000000001,
   "inventoryMinutes": 0.029782401383333337,
   "taskBuild": {
     "plan": "output/build-plans/HubNewReminderDialog/run-vtvCNN",
@@ -3340,11 +3340,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.03745808750000003
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed bb690a6af2693be78c6e9f67216fff734f75653f",
+            "result": "pass",
+            "costUsd": 0.011757990000000001,
+            "minutes": 3.4941742354166663
           }
         ],
         "module": "hub.component.shared-primitives-area-option-button",
         "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "bb690a6af2693be78c6e9f67216fff734f75653f"
       },
       {
         "name": "Section heading",
