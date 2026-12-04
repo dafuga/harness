@@ -1,0 +1,1486 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "TrackerInboxDetailDialog",
+    "designRevision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+    "approvalItem": "06exm6kj6c",
+    "imageFolder": "output/build-plans/TrackerInboxDetailDialog/run-qnzdQt",
+    "pictures": [
+      {
+        "name": "TrackerInboxDetailDialog",
+        "file": "artboard-0.png",
+        "sha256": "62de4f0dbb6d40b2608e495b3880be02b6a30dc1fa5f81d72e66bb2fe49b6d27",
+        "width": 1440,
+        "height": 1120,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "2da113dee66acb034a27ad27f26b8f08cf1575c47cd0b1cc545f8e3a5f0b6174",
+        "width": 1440,
+        "height": 1120,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "516d7b848eac1548bc3b597223d5c0f929be6f8aabfd9bc8335865d74c606adc",
+        "width": 920,
+        "height": 816,
+        "x": 370,
+        "y": 32
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "5b3714894faa3624f81b128d1ad968f65bea3197720546df1a19950ba02d8e8c",
+        "width": 918,
+        "height": 107,
+        "x": 371,
+        "y": 33
+      },
+      {
+        "name": "Needs-you question",
+        "file": "main-0.png",
+        "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+        "width": 870,
+        "height": 207,
+        "x": 395,
+        "y": 153
+      },
+      {
+        "name": "Answer options group",
+        "file": "main-1.png",
+        "sha256": "3da4099787e4102f8a6c886f816fb28ff27fdef8ef8e057448e777625226bfae",
+        "width": 828,
+        "height": 105,
+        "x": 416,
+        "y": 236
+      },
+      {
+        "name": "Note composer",
+        "file": "main-2.png",
+        "sha256": "862a15bf9763a28cf35160739e7760649fe632eda2a15d3dbdc28496ce4128a0",
+        "width": 828,
+        "height": 153,
+        "x": 416,
+        "y": 444
+      },
+      {
+        "name": "Note actions",
+        "file": "main-3.png",
+        "sha256": "48533eed6e9f55be5b76aeff2466b497f19ed6353e70fe720a1638cf3e7ddfcb",
+        "width": 828,
+        "height": 257,
+        "x": 416,
+        "y": 392
+      },
+      {
+        "name": "Review before sending step",
+        "file": "main-4.png",
+        "sha256": "bbc082fa5bfdbbf08a66da3cd6daeb0a6c140b40ec72aaecb3ef63b8ea45e949",
+        "width": 828,
+        "height": 148,
+        "x": 416,
+        "y": 656
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+        "width": 870,
+        "height": 207,
+        "x": 395,
+        "y": 153
+      },
+      {
+        "name": "Question card",
+        "file": "shared-1.png",
+        "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+        "width": 870,
+        "height": 207,
+        "x": 395,
+        "y": 153
+      },
+      {
+        "name": "Send preview card",
+        "file": "shared-2.png",
+        "sha256": "bbc082fa5bfdbbf08a66da3cd6daeb0a6c140b40ec72aaecb3ef63b8ea45e949",
+        "width": 828,
+        "height": 148,
+        "x": 416,
+        "y": 656
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-3.png",
+        "sha256": "bc7ca100224336cc77d083ba1c2602dcb995560f200c652a5ffbbf5fbd57b759",
+        "width": 828,
+        "height": 27,
+        "x": 416,
+        "y": 172
+      },
+      {
+        "name": "Choice list",
+        "file": "shared-4.png",
+        "sha256": "3da4099787e4102f8a6c886f816fb28ff27fdef8ef8e057448e777625226bfae",
+        "width": 828,
+        "height": 105,
+        "x": 416,
+        "y": 236
+      },
+      {
+        "name": "Choice row",
+        "file": "shared-5.png",
+        "sha256": "ee47ccb27667c14b25ee438216ece4326cb31ad5ee9712cb95cacb589d90e2d4",
+        "width": 206,
+        "height": 105,
+        "x": 623,
+        "y": 236
+      },
+      {
+        "name": "Recommended tag",
+        "file": "shared-6.png",
+        "sha256": "cf5a101967a37b07e7c4e6eef5bfbd487970f44743c49cfc884d7c401cb17f12",
+        "width": 111,
+        "height": 29,
+        "x": 431,
+        "y": 275
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-7.png",
+        "sha256": "c8264705a63e43709971cfb1f61c30e96fe852c6eca2aba026341afd9082251e",
+        "width": 71,
+        "height": 29,
+        "x": 584,
+        "y": 92
+      },
+      {
+        "name": "Note text input",
+        "file": "shared-8.png",
+        "sha256": "1df8990f63db982be33fad888eac55fa1c548d58290031a98cee3ad9f439df05",
+        "width": 828,
+        "height": 129,
+        "x": 416,
+        "y": 445
+      },
+      {
+        "name": "Icon text button",
+        "file": "shared-9.png",
+        "sha256": "d55b3394783cb565f3fbbbb11189287d481e587bf2a16dbfd1358b182842eed3",
+        "width": 120,
+        "height": 45,
+        "x": 416,
+        "y": 392
+      },
+      {
+        "name": "Text button",
+        "file": "shared-10.png",
+        "sha256": "28543aa5ce5a768143348fe1a819c08ef91896e8c36721fbf502c829058aef71",
+        "width": 65,
+        "height": 45,
+        "x": 594,
+        "y": 759
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0029319000000000003,
+          "minutes": 0.8424812923666666,
+          "usage": {
+            "input_tokens": 6899,
+            "output_tokens": 4484,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001904,
+          "minutes": 1.1476694229166666,
+          "usage": {
+            "input_tokens": 4280,
+            "output_tokens": 2952,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.006530299999999999,
+          "minutes": 1.9478941263833331,
+          "usage": {
+            "input_tokens": 4068,
+            "output_tokens": 12247,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0028434,
+          "minutes": 1.377270616666667,
+          "usage": {
+            "input_tokens": 4169,
+            "output_tokens": 4853,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004853,
+          "minutes": 0.853048115966667,
+          "usage": {
+            "input_tokens": 2443,
+            "output_tokens": 482,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008489,
+          "minutes": 0.9593322506999995,
+          "usage": {
+            "input_tokens": 3304,
+            "output_tokens": 1037,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0016216,
+          "minutes": 1.0431561541666665,
+          "usage": {
+            "input_tokens": 3756,
+            "output_tokens": 2492,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018261,
+          "minutes": 1.142869231933334,
+          "usage": {
+            "input_tokens": 4536,
+            "output_tokens": 2745,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 9.3137212111,
+      "costUsd": 0.018991499999999998,
+      "artboard": "designs/tracker-inbox-detail-dialog/Desktop.html",
+      "artboardBlob": "4cc610bec7fefb2020af3d330732f8b5431c7dd3"
+    },
+    "main": [
+      {
+        "name": "TrackerInboxDetailDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Needs-you question",
+        "description": "Top section of the dialog body. Shows the \"Needs you\" label with its icon and the question prompt asking which export format the weekly report should use.",
+        "usedBy": [
+          "TrackerInboxDetailDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Answer options group",
+        "description": "Labeled choice group (\"Choose an answer\") with four repeated answer option buttons stacked vertically: Keep CSV only (marked Recommended), Add a PDF copy, Pause the export, and Other…, each with a short description line.",
+        "usedBy": [
+          "TrackerInboxDetailDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Note composer",
+        "description": "Note entry area with a \"Your text\" label, a multi-line text field for the draft note, and a live character counter showing the count against the 512 limit.",
+        "usedBy": [
+          "TrackerInboxDetailDialog"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Note actions",
+        "description": "Row of three note action buttons (Add note, Flag for follow-up, Review again), each with an icon, followed by a full-width \"Review before sending\" button that opens the review step.",
+        "usedBy": [
+          "TrackerInboxDetailDialog"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Review before sending step",
+        "description": "Confirmation panel that states the recipient and note subject (\"Send this note to ?\" with the weekly report export format), shows the quoted note text, and offers Confirm and send (with icon), Edit, and Cancel buttons.",
+        "usedBy": [
+          "TrackerInboxDetailDialog"
+        ],
+        "image": "main-4.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Boxed container that groups related content. It appears as the 864x200 block around the needs-you question and as the 824x144 block around the send preview.",
+        "usedBy": [
+          "Question card",
+          "Send preview card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Question card",
+        "description": "Specific card built from the card frame. It is an 864x200 box holding the 'Needs you' heading and the question 'Which export format should the weekly report use?'.",
+        "usedBy": [
+          "Needs-you question"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Send preview card",
+        "description": "Specific card built from the card frame. It is an 824x144 box showing 'Send this note to' with the bold target name, followed by the quoted text 'Use the CSV export for finance.'",
+        "usedBy": [
+          "Review before sending step"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading row with the text 'Needs you' and a 16x16 icon beside it, 824x16 wide.",
+        "usedBy": [
+          "Needs-you question"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Choice list",
+        "description": "Group of answer choices labeled 'Choose an answer', 824x96, holding four choice rows.",
+        "usedBy": [
+          "Answer options group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Choice row",
+        "description": "Repeated answer button, 200x96 each. Each shows a title and a description: Keep CSV only, Add a PDF copy, Pause the export, and Other…. The first choice also shows a Recommended tag.",
+        "usedBy": [
+          "Choice list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Recommended tag",
+        "description": "Small 104x24 tag reading 'Recommended', shown inside the 'Keep CSV only' choice.",
+        "usedBy": [
+          "Choice row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small 64x24 badge reading 'Blocked', shown in the dialog header metadata beside the source label and the 8f3c21a reference.",
+        "usedBy": [
+          "TrackerInboxDetailDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Note text input",
+        "description": "Labeled multi-line text area with the label 'Your text', an 824x96 empty field, and a separate '0 / 512' character count beside it.",
+        "usedBy": [
+          "Note composer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Icon text button",
+        "description": "40px-tall button with a 16x16 icon followed by a text label. It is used for Add note (112 wide), Flag for follow-up (168), Review again (136), and Confirm and send (168).",
+        "usedBy": [
+          "Note actions",
+          "Review before sending step"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      },
+      {
+        "name": "Text button",
+        "description": "40px-tall button with text only, no icon. It is used for Review before sending (176 wide), Edit (56), and Cancel (80).",
+        "usedBy": [
+          "Note composer",
+          "Review before sending step"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-10.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Inbox item detail store / API",
+        "description": "Loads one tracker inbox item by id, including its title, harness, commit, blocked status, open question and answer options, with reactive loading and error state.",
+        "usedBy": [
+          "Item header",
+          "Needs-you question",
+          "Answer options group"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Browser request helper",
+        "description": "Sends the item read and note send requests through the existing same-origin session cookie.",
+        "usedBy": [
+          "Inbox item detail store / API",
+          "Note send action"
+        ],
+        "repoPath": "packages/hub/src/utils/browserApi.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Answer selection controller",
+        "description": "Holds the single selected answer option, including the Other free-text path, and resets when the question changes.",
+        "usedBy": [
+          "Answer options group"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Note composer controller",
+        "description": "Owns the draft note text, the add, flag and review-again note actions, and the review step with edit and cancel transitions.",
+        "usedBy": [
+          "Note composer",
+          "Note actions",
+          "Review before sending step"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Note draft helper",
+        "description": "Pure helper that trims the draft, enforces and counts the 512-character limit, and builds the confirmation summary for the recipient and quoted note.",
+        "usedBy": [
+          "Note composer",
+          "Review before sending step"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Note send action",
+        "description": "Sends the confirmed note and chosen answer to the project's agent through the existing comment and agent-request channel, only after the confirm-and-send step.",
+        "usedBy": [
+          "Review before sending step"
+        ],
+        "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Item header formatting helper",
+        "description": "Pure helper that joins the harness name, short commit and blocked status into the header metadata line and maps status to its display form.",
+        "usedBy": [
+          "Item header"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Detail open and close controller",
+        "description": "Tracks which inbox item the detail dialog shows, opening and closing it while keeping any unsent note draft for that item.",
+        "usedBy": [
+          "Inbox item detail store / API",
+          "Note composer controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "TrackerInboxDetailDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e1",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 1120
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1120
+        },
+        "artboard": "designs/tracker-inbox-detail-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 1120
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "TrackerInboxDetailDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e39",
+        "rect": {
+          "x": 370,
+          "y": 32,
+          "width": 920,
+          "height": 816
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1120
+        },
+        "artboard": "designs/tracker-inbox-detail-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 370,
+          "y": 136,
+          "width": 920,
+          "height": 712
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "TrackerInboxDetailDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e40",
+        "rect": {
+          "x": 371,
+          "y": 33,
+          "width": 918,
+          "height": 103
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1120
+        },
+        "artboard": "designs/tracker-inbox-detail-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "TrackerInboxDetailDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full-page crop shows the sidebar and the complete dialog with header, Needs you card, note area, and confirm row. Nothing of the primary page is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "62de4f0dbb6d40b2608e495b3880be02b6a30dc1fa5f81d72e66bb2fe49b6d27",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e1"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e1.",
+        "sha256": "2da113dee66acb034a27ad27f26b8f08cf1575c47cd0b1cc545f8e3a5f0b6174"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e39"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e39.",
+        "sha256": "516d7b848eac1548bc3b597223d5c0f929be6f8aabfd9bc8335865d74c606adc"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e40"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e40.",
+        "sha256": "5b3714894faa3624f81b128d1ad968f65bea3197720546df1a19950ba02d8e8c"
+      },
+      {
+        "name": "Needs-you question",
+        "image": "main-0.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole Needs you card: the icon and label, the question, and all four option cards with their descriptions, with a small margin around the edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Answer options group",
+        "image": "main-1.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all four stacked answer option cards, with Keep CSV only marked Recommended, and nothing beside them. The \"Choose an answer\" label named in the description is not visible in the image.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3da4099787e4102f8a6c886f816fb28ff27fdef8ef8e057448e777625226bfae",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Note composer",
+        "image": "main-2.png",
+        "elementIds": [
+          "e80"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Your text label, the empty multi-line text field, and the 0 / 512 counter, with nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "862a15bf9763a28cf35160739e7760649fe632eda2a15d3dbdc28496ce4128a0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Note actions",
+        "image": "main-3.png",
+        "elementIds": [
+          "e70",
+          "e84"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the three icon buttons (Add note, Flag for follow-up, Review again) and the Review before sending button, with a plain gap between the two pieces and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "48533eed6e9f55be5b76aeff2466b497f19ed6353e70fe720a1638cf3e7ddfcb",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Review before sending step",
+        "image": "main-4.png",
+        "elementIds": [
+          "e85"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full confirmation panel: the 'Send this note to Weekly report export format?' line, the quoted note, and the Confirm and send, Edit, and Cancel buttons. Nothing beside it is named by the description, so the likeLeftOut item is not missing.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bbc082fa5bfdbbf08a66da3cd6daeb0a6c140b40ec72aaecb3ef63b8ea45e949",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete needs-you card with its border, the 'Needs you' heading, the question, and the four option cards. It contains no send-preview content, and a representative instance suffices.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Question card",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole 864x200 card: the 'Needs you' heading, the question, and its option cards, which belong to the card. Nothing extra is visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Send preview card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e85"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete send preview: the bold target name in the question line, the quoted text, and the Confirm and send, Edit, and Cancel buttons. Nothing outside the card is visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bbc082fa5bfdbbf08a66da3cd6daeb0a6c140b40ec72aaecb3ef63b8ea45e949",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the 'NEEDS YOU' label with its circle icon at the left edge, complete and unclipped. No other content is visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bc7ca100224336cc77d083ba1c2602dcb995560f200c652a5ffbbf5fbd57b759",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Choice list",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all four choice cards with their titles and descriptions, and the group's edges are intact. The 'Choose an answer' label is not in the crop, but it is not part of the group's visible content, so nothing is missing.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3da4099787e4102f8a6c886f816fb28ff27fdef8ef8e057448e777625226bfae",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Choice row",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete 'Add a PDF copy' card with its title and description, and all four card edges are visible. It is not the first card, so no Recommended tag is expected.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ee47ccb27667c14b25ee438216ece4326cb31ad5ee9712cb95cacb589d90e2d4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Recommended tag",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole 'Recommended' pill with its background and text, with no extra content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cf5a101967a37b07e7c4e6eef5bfbd487970f44743c49cfc884d7c401cb17f12",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e47"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole 'Blocked' pill with its background and text, and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c8264705a63e43709971cfb1f61c30e96fe852c6eca2aba026341afd9082251e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Note text input",
+        "image": "shared-8.png",
+        "elementIds": [
+          "t42",
+          "e81"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the 'Your text' label and the full empty textarea with all borders visible. The '0 / 512' count is not in the crop, which is correct because the count is beside the part and not part of it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1df8990f63db982be33fad888eac55fa1c548d58290031a98cee3ad9f439df05",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon text button",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e71"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete 40px button with a pencil icon followed by the 'Add note' label, with its rounded border fully visible on all sides. The crop holds nothing beyond the button.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d55b3394783cb565f3fbbbb11189287d481e587bf2a16dbfd1358b182842eed3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text button",
+        "image": "shared-10.png",
+        "elementIds": [
+          "e93"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete text-only button labelled 'Edit' with its rounded border fully visible on all sides and no icon. The crop holds nothing beyond the button.",
+        "model": "claude-haiku-5-5",
+        "sha256": "28543aa5ce5a768143348fe1a819c08ef91896e8c36721fbf502c829058aef71",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 20,
+    "layout": 3,
+    "main": 6,
+    "shared": 11,
+    "behaviors": 8,
+    "chargedAttempts": 8
+  },
+  "inputs": {
+    "manifest": "designs/pages/TrackerInboxDetailDialog.json",
+    "artboards": [
+      {
+        "name": "Tracker inbox item detail: desktop",
+        "path": "designs/tracker-inbox-detail-dialog/Desktop.html",
+        "blob": "4cc610bec7fefb2020af3d330732f8b5431c7dd3"
+      },
+      {
+        "name": "Tracker inbox item detail: phone",
+        "path": "designs/tracker-inbox-detail-dialog/Phone.html",
+        "blob": "32150c3e50bc38876627680ca35b0cd095156f86"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Inbox item detail store / API",
+          "description": "Loads one tracker inbox item by id, including its title, harness, commit, blocked status, open question and answer options, with reactive loading and error state.",
+          "usedBy": [
+            "Item header",
+            "Needs-you question",
+            "Answer options group"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Browser request helper",
+          "description": "Sends the item read and note send requests through the existing same-origin session cookie.",
+          "usedBy": [
+            "Inbox item detail store / API",
+            "Note send action"
+          ],
+          "repoPath": "packages/hub/src/utils/browserApi.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Answer selection controller",
+          "description": "Holds the single selected answer option, including the Other free-text path, and resets when the question changes.",
+          "usedBy": [
+            "Answer options group"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Note composer controller",
+          "description": "Owns the draft note text, the add, flag and review-again note actions, and the review step with edit and cancel transitions.",
+          "usedBy": [
+            "Note composer",
+            "Note actions",
+            "Review before sending step"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Note draft helper",
+          "description": "Pure helper that trims the draft, enforces and counts the 512-character limit, and builds the confirmation summary for the recipient and quoted note.",
+          "usedBy": [
+            "Note composer",
+            "Review before sending step"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Note send action",
+          "description": "Sends the confirmed note and chosen answer to the project's agent through the existing comment and agent-request channel, only after the confirm-and-send step.",
+          "usedBy": [
+            "Review before sending step"
+          ],
+          "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Item header formatting helper",
+          "description": "Pure helper that joins the harness name, short commit and blocked status into the header metadata line and maps status to its display form.",
+          "usedBy": [
+            "Item header"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Detail open and close controller",
+          "description": "Tracks which inbox item the detail dialog shows, opening and closing it while keeping any unsent note draft for that item.",
+          "usedBy": [
+            "Inbox item detail store / API",
+            "Note composer controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Needs-you question",
+          "description": "Top section of the dialog body. Shows the \"Needs you\" label with its icon and the question prompt asking which export format the weekly report should use."
+        },
+        {
+          "name": "Answer options group",
+          "description": "Labeled choice group (\"Choose an answer\") with four repeated answer option buttons stacked vertically: Keep CSV only (marked Recommended), Add a PDF copy, Pause the export, and Other…, each with a short description line."
+        },
+        {
+          "name": "Note composer",
+          "description": "Note entry area with a \"Your text\" label, a multi-line text field for the draft note, and a live character counter showing the count against the 512 limit."
+        },
+        {
+          "name": "Note actions",
+          "description": "Row of three note action buttons (Add note, Flag for follow-up, Review again), each with an icon, followed by a full-width \"Review before sending\" button that opens the review step."
+        },
+        {
+          "name": "Review before sending step",
+          "description": "Confirmation panel that states the recipient and note subject (\"Send this note to ?\" with the weekly report export format), shows the quoted note text, and offers Confirm and send (with icon), Edit, and Cancel buttons."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Boxed container that groups related content. It appears as the 864x200 block around the needs-you question and as the 824x144 block around the send preview.",
+          "usedBy": [
+            "Question card",
+            "Send preview card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Question card",
+          "description": "Specific card built from the card frame. It is an 864x200 box holding the 'Needs you' heading and the question 'Which export format should the weekly report use?'.",
+          "usedBy": [
+            "Needs-you question"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Send preview card",
+          "description": "Specific card built from the card frame. It is an 824x144 box showing 'Send this note to' with the bold target name, followed by the quoted text 'Use the CSV export for finance.'",
+          "usedBy": [
+            "Review before sending step"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Heading row with the text 'Needs you' and a 16x16 icon beside it, 824x16 wide.",
+          "usedBy": [
+            "Needs-you question"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Choice list",
+          "description": "Group of answer choices labeled 'Choose an answer', 824x96, holding four choice rows.",
+          "usedBy": [
+            "Answer options group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Choice row",
+          "description": "Repeated answer button, 200x96 each. Each shows a title and a description: Keep CSV only, Add a PDF copy, Pause the export, and Other…. The first choice also shows a Recommended tag.",
+          "usedBy": [
+            "Choice list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Recommended tag",
+          "description": "Small 104x24 tag reading 'Recommended', shown inside the 'Keep CSV only' choice.",
+          "usedBy": [
+            "Choice row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small 64x24 badge reading 'Blocked', shown in the dialog header metadata beside the source label and the 8f3c21a reference.",
+          "usedBy": [
+            "TrackerInboxDetailDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Note text input",
+          "description": "Labeled multi-line text area with the label 'Your text', an 824x96 empty field, and a separate '0 / 512' character count beside it.",
+          "usedBy": [
+            "Note composer"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Icon text button",
+          "description": "40px-tall button with a 16x16 icon followed by a text label. It is used for Add note (112 wide), Flag for follow-up (168), Review again (136), and Confirm and send (168).",
+          "usedBy": [
+            "Note actions",
+            "Review before sending step"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Text button",
+          "description": "40px-tall button with text only, no icon. It is used for Review before sending (176 wide), Edit (56), and Cancel (80).",
+          "usedBy": [
+            "Note composer",
+            "Review before sending step"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "TrackerInboxDetailDialog",
+      "file": "artboard-0.png",
+      "sha256": "62de4f0dbb6d40b2608e495b3880be02b6a30dc1fa5f81d72e66bb2fe49b6d27",
+      "width": 1440,
+      "height": 1120,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "2da113dee66acb034a27ad27f26b8f08cf1575c47cd0b1cc545f8e3a5f0b6174",
+      "width": 1440,
+      "height": 1120,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "516d7b848eac1548bc3b597223d5c0f929be6f8aabfd9bc8335865d74c606adc",
+      "width": 920,
+      "height": 816,
+      "x": 370,
+      "y": 32
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "5b3714894faa3624f81b128d1ad968f65bea3197720546df1a19950ba02d8e8c",
+      "width": 918,
+      "height": 107,
+      "x": 371,
+      "y": 33
+    },
+    {
+      "name": "Needs-you question",
+      "file": "main-0.png",
+      "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+      "width": 870,
+      "height": 207,
+      "x": 395,
+      "y": 153
+    },
+    {
+      "name": "Answer options group",
+      "file": "main-1.png",
+      "sha256": "3da4099787e4102f8a6c886f816fb28ff27fdef8ef8e057448e777625226bfae",
+      "width": 828,
+      "height": 105,
+      "x": 416,
+      "y": 236
+    },
+    {
+      "name": "Note composer",
+      "file": "main-2.png",
+      "sha256": "862a15bf9763a28cf35160739e7760649fe632eda2a15d3dbdc28496ce4128a0",
+      "width": 828,
+      "height": 153,
+      "x": 416,
+      "y": 444
+    },
+    {
+      "name": "Note actions",
+      "file": "main-3.png",
+      "sha256": "48533eed6e9f55be5b76aeff2466b497f19ed6353e70fe720a1638cf3e7ddfcb",
+      "width": 828,
+      "height": 257,
+      "x": 416,
+      "y": 392
+    },
+    {
+      "name": "Review before sending step",
+      "file": "main-4.png",
+      "sha256": "bbc082fa5bfdbbf08a66da3cd6daeb0a6c140b40ec72aaecb3ef63b8ea45e949",
+      "width": 828,
+      "height": 148,
+      "x": 416,
+      "y": 656
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+      "width": 870,
+      "height": 207,
+      "x": 395,
+      "y": 153
+    },
+    {
+      "name": "Question card",
+      "file": "shared-1.png",
+      "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+      "width": 870,
+      "height": 207,
+      "x": 395,
+      "y": 153
+    },
+    {
+      "name": "Send preview card",
+      "file": "shared-2.png",
+      "sha256": "bbc082fa5bfdbbf08a66da3cd6daeb0a6c140b40ec72aaecb3ef63b8ea45e949",
+      "width": 828,
+      "height": 148,
+      "x": 416,
+      "y": 656
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-3.png",
+      "sha256": "bc7ca100224336cc77d083ba1c2602dcb995560f200c652a5ffbbf5fbd57b759",
+      "width": 828,
+      "height": 27,
+      "x": 416,
+      "y": 172
+    },
+    {
+      "name": "Choice list",
+      "file": "shared-4.png",
+      "sha256": "3da4099787e4102f8a6c886f816fb28ff27fdef8ef8e057448e777625226bfae",
+      "width": 828,
+      "height": 105,
+      "x": 416,
+      "y": 236
+    },
+    {
+      "name": "Choice row",
+      "file": "shared-5.png",
+      "sha256": "ee47ccb27667c14b25ee438216ece4326cb31ad5ee9712cb95cacb589d90e2d4",
+      "width": 206,
+      "height": 105,
+      "x": 623,
+      "y": 236
+    },
+    {
+      "name": "Recommended tag",
+      "file": "shared-6.png",
+      "sha256": "cf5a101967a37b07e7c4e6eef5bfbd487970f44743c49cfc884d7c401cb17f12",
+      "width": 111,
+      "height": 29,
+      "x": 431,
+      "y": 275
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-7.png",
+      "sha256": "c8264705a63e43709971cfb1f61c30e96fe852c6eca2aba026341afd9082251e",
+      "width": 71,
+      "height": 29,
+      "x": 584,
+      "y": 92
+    },
+    {
+      "name": "Note text input",
+      "file": "shared-8.png",
+      "sha256": "1df8990f63db982be33fad888eac55fa1c548d58290031a98cee3ad9f439df05",
+      "width": 828,
+      "height": 129,
+      "x": 416,
+      "y": 445
+    },
+    {
+      "name": "Icon text button",
+      "file": "shared-9.png",
+      "sha256": "d55b3394783cb565f3fbbbb11189287d481e587bf2a16dbfd1358b182842eed3",
+      "width": 120,
+      "height": 45,
+      "x": 416,
+      "y": 392
+    },
+    {
+      "name": "Text button",
+      "file": "shared-10.png",
+      "sha256": "28543aa5ce5a768143348fe1a819c08ef91896e8c36721fbf502c829058aef71",
+      "width": 65,
+      "height": 45,
+      "x": 594,
+      "y": 759
+    }
+  ]
+}

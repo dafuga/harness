@@ -1,0 +1,1005 @@
+[
+  {
+    "id": "e39",
+    "parent": "-",
+    "tag": "section",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "920x816",
+    "rect": {
+      "x": 370,
+      "y": 32,
+      "width": 920,
+      "height": 816
+    }
+  },
+  {
+    "id": "e40",
+    "parent": "e39",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "920x104",
+    "rect": {
+      "x": 371,
+      "y": 33,
+      "width": 918,
+      "height": 103
+    }
+  },
+  {
+    "id": "e41",
+    "parent": "e40",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Weekly report export format",
+    "painted": false,
+    "trimmed": false,
+    "size": "864x32",
+    "rect": {
+      "x": 399,
+      "y": 57,
+      "width": 862,
+      "height": 32
+    }
+  },
+  {
+    "id": "e42",
+    "parent": "e40",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "864x24",
+    "rect": {
+      "x": 399,
+      "y": 96,
+      "width": 862,
+      "height": 21
+    }
+  },
+  {
+    "id": "e43",
+    "parent": "e42",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Harness reports",
+    "painted": false,
+    "trimmed": false,
+    "size": "96x24",
+    "rect": {
+      "x": 399,
+      "y": 97,
+      "width": 98,
+      "height": 20
+    }
+  },
+  {
+    "id": "e44",
+    "parent": "e42",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "·",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x24",
+    "rect": {
+      "x": 504,
+      "y": 97,
+      "width": 4,
+      "height": 20
+    }
+  },
+  {
+    "id": "e45",
+    "parent": "e42",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "8f3c21a",
+    "painted": false,
+    "trimmed": false,
+    "size": "56x16",
+    "rect": {
+      "x": 516,
+      "y": 97,
+      "width": 53,
+      "height": 19
+    }
+  },
+  {
+    "id": "e46",
+    "parent": "e42",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "·",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x24",
+    "rect": {
+      "x": 576,
+      "y": 97,
+      "width": 5,
+      "height": 20
+    }
+  },
+  {
+    "id": "e47",
+    "parent": "e42",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Blocked",
+    "painted": true,
+    "trimmed": false,
+    "size": "64x24",
+    "rect": {
+      "x": 588,
+      "y": 96,
+      "width": 63,
+      "height": 21
+    }
+  },
+  {
+    "id": "e48",
+    "parent": "e39",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "920x712",
+    "rect": {
+      "x": 371,
+      "y": 135,
+      "width": 918,
+      "height": 712
+    }
+  },
+  {
+    "id": "e49",
+    "parent": "e48",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "864x200",
+    "rect": {
+      "x": 399,
+      "y": 157,
+      "width": 862,
+      "height": 199
+    }
+  },
+  {
+    "id": "e50",
+    "parent": "e49",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Needs you",
+    "painted": false,
+    "trimmed": false,
+    "size": "824x16",
+    "rect": {
+      "x": 420,
+      "y": 176,
+      "width": 820,
+      "height": 19
+    }
+  },
+  {
+    "parent": "e50",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Needs you",
+    "trimmed": false,
+    "id": "t12",
+    "size": "80x16",
+    "rect": {
+      "x": 443,
+      "y": 177,
+      "width": 77,
+      "height": 16
+    }
+  },
+  {
+    "id": "e51",
+    "parent": "e50",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 420,
+      "y": 178,
+      "width": 15,
+      "height": 16
+    }
+  },
+  {
+    "id": "e54",
+    "parent": "e49",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Which export format should the weekly report use?",
+    "painted": false,
+    "trimmed": false,
+    "size": "824x24",
+    "rect": {
+      "x": 420,
+      "y": 202,
+      "width": 820,
+      "height": 25
+    }
+  },
+  {
+    "id": "e55",
+    "parent": "e49",
+    "tag": "div",
+    "role": "group",
+    "label": "Choose an answer",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "824x96",
+    "rect": {
+      "x": 420,
+      "y": 240,
+      "width": 820,
+      "height": 97
+    }
+  },
+  {
+    "id": "e56",
+    "parent": "e55",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "200x96",
+    "rect": {
+      "x": 420,
+      "y": 240,
+      "width": 198,
+      "height": 97
+    }
+  },
+  {
+    "id": "e57",
+    "parent": "e56",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Keep CSV only",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x48",
+    "rect": {
+      "x": 435,
+      "y": 253,
+      "width": 168,
+      "height": 47
+    }
+  },
+  {
+    "parent": "e57",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Keep CSV only",
+    "trimmed": false,
+    "id": "t18",
+    "size": "104x16",
+    "rect": {
+      "x": 435,
+      "y": 254,
+      "width": 101,
+      "height": 18
+    }
+  },
+  {
+    "id": "e58",
+    "parent": "e57",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Recommended",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x24",
+    "rect": {
+      "x": 435,
+      "y": 279,
+      "width": 103,
+      "height": 21
+    }
+  },
+  {
+    "id": "e59",
+    "parent": "e56",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Exports one file per week.",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x16",
+    "rect": {
+      "x": 435,
+      "y": 305,
+      "width": 168,
+      "height": 19
+    }
+  },
+  {
+    "id": "e60",
+    "parent": "e55",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "200x96",
+    "rect": {
+      "x": 627,
+      "y": 240,
+      "width": 198,
+      "height": 97
+    }
+  },
+  {
+    "id": "e61",
+    "parent": "e60",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Add a PDF copy",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x24",
+    "rect": {
+      "x": 642,
+      "y": 253,
+      "width": 168,
+      "height": 21
+    }
+  },
+  {
+    "id": "e62",
+    "parent": "e60",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Builds a PDF next to each CSV.",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x40",
+    "rect": {
+      "x": 642,
+      "y": 279,
+      "width": 168,
+      "height": 37
+    }
+  },
+  {
+    "id": "e63",
+    "parent": "e55",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "200x96",
+    "rect": {
+      "x": 835,
+      "y": 240,
+      "width": 198,
+      "height": 97
+    }
+  },
+  {
+    "id": "e64",
+    "parent": "e63",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Pause the export",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x24",
+    "rect": {
+      "x": 850,
+      "y": 253,
+      "width": 168,
+      "height": 21
+    }
+  },
+  {
+    "id": "e65",
+    "parent": "e63",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Stops weekly exports until you restart them.",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x40",
+    "rect": {
+      "x": 850,
+      "y": 279,
+      "width": 168,
+      "height": 37
+    }
+  },
+  {
+    "id": "e66",
+    "parent": "e55",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "200x96",
+    "rect": {
+      "x": 1042,
+      "y": 240,
+      "width": 198,
+      "height": 97
+    }
+  },
+  {
+    "id": "e67",
+    "parent": "e66",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Other…",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x24",
+    "rect": {
+      "x": 1057,
+      "y": 253,
+      "width": 168,
+      "height": 21
+    }
+  },
+  {
+    "id": "e68",
+    "parent": "e66",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Write a different answer.",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x16",
+    "rect": {
+      "x": 1057,
+      "y": 279,
+      "width": 168,
+      "height": 19
+    }
+  },
+  {
+    "id": "e69",
+    "parent": "e48",
+    "tag": "section",
+    "role": "",
+    "label": "Confirm a write",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "864x440",
+    "rect": {
+      "x": 399,
+      "y": 377,
+      "width": 862,
+      "height": 442
+    }
+  },
+  {
+    "id": "e70",
+    "parent": "e69",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "824x40",
+    "rect": {
+      "x": 420,
+      "y": 396,
+      "width": 820,
+      "height": 37
+    }
+  },
+  {
+    "id": "e71",
+    "parent": "e70",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Add note",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x40",
+    "rect": {
+      "x": 420,
+      "y": 396,
+      "width": 112,
+      "height": 37
+    }
+  },
+  {
+    "parent": "e71",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Add note",
+    "trimmed": false,
+    "id": "t33",
+    "size": "112x40",
+    "rect": {
+      "x": 420,
+      "y": 396,
+      "width": 112,
+      "height": 37
+    }
+  },
+  {
+    "id": "e72",
+    "parent": "e71",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 435,
+      "y": 407,
+      "width": 15,
+      "height": 16
+    }
+  },
+  {
+    "id": "e74",
+    "parent": "e70",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Flag for follow-up",
+    "painted": true,
+    "trimmed": false,
+    "size": "168x40",
+    "rect": {
+      "x": 541,
+      "y": 396,
+      "width": 170,
+      "height": 37
+    }
+  },
+  {
+    "parent": "e74",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Flag for follow-up",
+    "trimmed": false,
+    "id": "t36",
+    "size": "168x40",
+    "rect": {
+      "x": 541,
+      "y": 396,
+      "width": 170,
+      "height": 37
+    }
+  },
+  {
+    "id": "e75",
+    "parent": "e74",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 556,
+      "y": 407,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e77",
+    "parent": "e70",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Review again",
+    "painted": true,
+    "trimmed": false,
+    "size": "136x40",
+    "rect": {
+      "x": 720,
+      "y": 396,
+      "width": 139,
+      "height": 37
+    }
+  },
+  {
+    "parent": "e77",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Review again",
+    "trimmed": false,
+    "id": "t39",
+    "size": "136x40",
+    "rect": {
+      "x": 720,
+      "y": 396,
+      "width": 139,
+      "height": 37
+    }
+  },
+  {
+    "id": "e78",
+    "parent": "e77",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 735,
+      "y": 407,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e80",
+    "parent": "e69",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "Your text",
+    "painted": false,
+    "trimmed": false,
+    "size": "824x144",
+    "rect": {
+      "x": 420,
+      "y": 448,
+      "width": 820,
+      "height": 145
+    }
+  },
+  {
+    "parent": "e80",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Your text",
+    "trimmed": false,
+    "id": "t42",
+    "size": "56x16",
+    "rect": {
+      "x": 420,
+      "y": 449,
+      "width": 57,
+      "height": 17
+    }
+  },
+  {
+    "id": "e81",
+    "parent": "e80",
+    "tag": "textarea",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "824x96",
+    "rect": {
+      "x": 420,
+      "y": 473,
+      "width": 820,
+      "height": 97
+    }
+  },
+  {
+    "id": "e82",
+    "parent": "e80",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "0 / 512",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 1201,
+      "y": 575,
+      "width": 39,
+      "height": 18
+    }
+  },
+  {
+    "id": "e83",
+    "parent": "e69",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "824x40",
+    "rect": {
+      "x": 420,
+      "y": 608,
+      "width": 820,
+      "height": 37
+    }
+  },
+  {
+    "id": "e84",
+    "parent": "e83",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Review before sending",
+    "painted": true,
+    "trimmed": false,
+    "size": "176x40",
+    "rect": {
+      "x": 420,
+      "y": 608,
+      "width": 179,
+      "height": 37
+    }
+  },
+  {
+    "id": "e85",
+    "parent": "e69",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "824x144",
+    "rect": {
+      "x": 420,
+      "y": 660,
+      "width": 820,
+      "height": 140
+    }
+  },
+  {
+    "id": "e86",
+    "parent": "e85",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Send this note to ?",
+    "painted": false,
+    "trimmed": false,
+    "size": "824x24",
+    "rect": {
+      "x": 420,
+      "y": 677,
+      "width": 820,
+      "height": 22
+    }
+  },
+  {
+    "parent": "e86",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Send this note to",
+    "trimmed": false,
+    "id": "t49",
+    "size": "120x16",
+    "rect": {
+      "x": 420,
+      "y": 679,
+      "width": 117,
+      "height": 18
+    }
+  },
+  {
+    "parent": "e86",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "?",
+    "trimmed": false,
+    "id": "t50",
+    "size": "8x16",
+    "rect": {
+      "x": 738,
+      "y": 679,
+      "width": 8,
+      "height": 18
+    }
+  },
+  {
+    "id": "e87",
+    "parent": "e86",
+    "tag": "strong",
+    "role": "",
+    "label": "",
+    "text": "Weekly report export format",
+    "painted": false,
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 536,
+      "y": 679,
+      "width": 203,
+      "height": 18
+    }
+  },
+  {
+    "id": "e88",
+    "parent": "e85",
+    "tag": "blockquote",
+    "role": "",
+    "label": "",
+    "text": "Use the CSV export for finance.",
+    "painted": true,
+    "trimmed": false,
+    "size": "824x40",
+    "rect": {
+      "x": 420,
+      "y": 710,
+      "width": 820,
+      "height": 42
+    }
+  },
+  {
+    "id": "e89",
+    "parent": "e85",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "824x40",
+    "rect": {
+      "x": 420,
+      "y": 763,
+      "width": 820,
+      "height": 37
+    }
+  },
+  {
+    "id": "e90",
+    "parent": "e89",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Confirm and send",
+    "painted": true,
+    "trimmed": false,
+    "size": "168x40",
+    "rect": {
+      "x": 420,
+      "y": 763,
+      "width": 169,
+      "height": 37
+    }
+  },
+  {
+    "parent": "e90",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Confirm and send",
+    "trimmed": false,
+    "id": "t55",
+    "size": "168x40",
+    "rect": {
+      "x": 420,
+      "y": 763,
+      "width": 169,
+      "height": 37
+    }
+  },
+  {
+    "id": "e91",
+    "parent": "e90",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 435,
+      "y": 773,
+      "width": 15,
+      "height": 16
+    }
+  },
+  {
+    "id": "e93",
+    "parent": "e89",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Edit",
+    "painted": true,
+    "trimmed": false,
+    "size": "56x40",
+    "rect": {
+      "x": 598,
+      "y": 763,
+      "width": 57,
+      "height": 37
+    }
+  },
+  {
+    "id": "e94",
+    "parent": "e89",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Cancel",
+    "painted": false,
+    "trimmed": false,
+    "size": "80x40",
+    "rect": {
+      "x": 664,
+      "y": 763,
+      "width": 76,
+      "height": 37
+    }
+  }
+]
