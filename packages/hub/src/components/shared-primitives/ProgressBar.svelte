@@ -25,7 +25,7 @@
 <style>
 	.track {
 		height: 7px;
-		border-radius: 0;
+		border-radius: var(--hx-radius-hairline);
 		background: var(--hx-color-surface-card-line);
 		overflow: hidden;
 	}
@@ -33,7 +33,7 @@
 	.fill {
 		display: block;
 		height: 100%;
-		border-radius: 0;
+		border-radius: var(--hx-radius-hairline);
 		background: var(--hx-color-primary-fill);
 	}
 </style>
