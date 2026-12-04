@@ -1,0 +1,85 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubAccountMenuDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne67|-|aside|dialog|||400x904\ne68|e67|header||||400x80\ne69|e68|h2|||Menu|48x24\ne70|e68|button||Close||40x40\ne71|e70|svg||||16x16\ne73|e67|div||||400x88\ne74|e73|span||||48x48\ne75|e74|svg||||24x24\ne78|e73|span|||Ada Example|96x24\ne79|e67|ul||||400x280\ne80|e79|li||||368x64\ne81|e80|a||||368x64\ne82|e81|span||||32x32\ne83|e82|svg||||16x16\ne85|e81|span|||Projects|368x64\ne86|e81|svg||||16x16\ne88|e79|li||||368x64\ne89|e88|a||||368x64\ne90|e89|span||||32x32\ne91|e90|svg||||16x16\ne94|e89|span|||Devices|368x64\ne95|e89|svg||||16x16\ne97|e79|li||||368x64\ne98|e97|a||||368x64\ne99|e98|span||||32x32\ne100|e99|svg||||16x16\ne103|e98|span|||Settings|368x64\ne104|e98|svg||||16x16\ne106|e79|li||||368x64\ne107|e106|a||||368x64\ne108|e107|span||||32x32\ne109|e108|svg||||16x16\ne111|e107|span|||Download|368x64\ne112|e107|svg||||16x16\ne114|e67|div||||400x96\ne115|e114|button|||Sign out|352x48\nt36|e115|text|||Sign out|352x48\ne116|e115|svg||||16x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Hub account menu: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|header||||392x72\\ne2|e1|h1|||Menu|56x24\\ne3|e1|button||Close||48x48\\ne4|e3|svg||||24x24\\ne6|-|main||||392x408\\ne7|e6|div||||360x72\\ne8|e7|div||||40x40\\ne9|e8|svg||||24x24\\ne12|e7|span|||Ada Example|104x16\\ne13|e6|ul||||360x296\\ne14|e13|li||||360x56\\ne15|e14|a||||360x56\\ne16|e15|svg||||24x24\\ne18|e15|span|||Projects|360x56\\ne19|e13|li||||360x56\\ne20|e19|a||||360x56\\ne21|e20|svg||||24x24\\ne24|e20|span|||Devices|360x56\\ne25|e13|li||||360x56\\ne26|e25|a||||360x56\\ne27|e26|svg||||24x24\\ne30|e26|span|||Settings|360x56\\ne31|e13|li||||360x56\\ne32|e31|a||||360x56\\ne33|e32|svg||||24x24\\ne35|e32|span|||Download|360x56\\ne36|e13|li||||360x56\\ne37|e36|button||||360x56\\ne38|e37|svg||||24x24\\ne40|e37|span|||Sign out|360x56\"}]\nPage sections [\"HubAccountMenuDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Account summary\",\"Account navigation list\",\"Sign-out footer\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0024613,
+    "minutes": 0.3466324041666667,
+    "usage": {
+      "input_tokens": 3048,
+      "output_tokens": 4313,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Menu heading",
+        "description": "Level-2 heading reading \"Menu\", about 48x24, shown in the dialog's top bar.",
+        "usedBy": [
+          "HubAccountMenuDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button with the accessible label \"Close\", about 40x40, containing a 16x16 icon.",
+        "usedBy": [
+          "HubAccountMenuDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "User avatar",
+        "description": "Span about 48x48 holding a 24x24 icon, shown as the placeholder avatar for the signed-in account.",
+        "usedBy": [
+          "Account summary"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Menu link list",
+        "description": "Unordered list of navigation entries, about 400x280, with four rows: Projects, Devices, Settings, and Download.",
+        "usedBy": [
+          "Account navigation list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Menu link row",
+        "description": "Repeated list item, about 368x64, wrapping a link. Each row shows a 32x32 icon container with a 16x16 icon, a text label, and a 16x16 icon after the label. Instances: Projects, Devices, Settings, Download.",
+        "usedBy": [
+          "Menu link list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Sign out button",
+        "description": "Full-width button labelled \"Sign out\", about 352x48, with a 16x16 icon alongside the label.",
+        "usedBy": [
+          "Sign-out footer"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}
