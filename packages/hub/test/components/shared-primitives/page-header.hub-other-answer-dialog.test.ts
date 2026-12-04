@@ -1,6 +1,7 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import PageHeader, { examples } from '../../../src/components/shared-primitives/PageHeader.svelte';
+import PageHeader from '../../../src/components/shared-primitives/PageHeader.svelte';
+import { examples } from '../../../src/components/shared-primitives/PageHeader.examples';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
