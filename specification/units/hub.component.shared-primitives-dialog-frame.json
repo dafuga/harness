@@ -67,7 +67,7 @@
 			},
 			{
 				"name": "DialogFrame.variant",
-				"type": "'notification-settings'",
+				"type": "'notification-settings' | 'vault-approval'",
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Selects the approved notification settings layout, including its mobile grab handle. Omit for the standard panel."
