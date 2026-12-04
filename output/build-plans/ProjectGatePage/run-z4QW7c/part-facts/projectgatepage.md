@@ -1,0 +1,130 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e48 text "Open project"
+- e48 button "Open project"
+- e51 text "New project"
+- e51 button "New project"
+- e57 text "Recent projects"
+- e58 text "Project Overview"
+- e58 button "Project Overview"
+- e61 text "Harness"
+- e62 text "~/projects/harness"
+- e65 text "opened 23:40"
+- e69 text "Fluora"
+- e72 text "On this device"
+- e73 text "opened yesterday"
+- e77 text "BuildFlexity"
+- e80 text "On this device"
+- e81 text "opened 1 Dec"
+- e85 text "Elan"
+- e88 text "Not on this device"
+- e91 text "Clone"
+- e91 button "Clone"
+- e94 text "Nudge"
+- e97 text "Not on this device"
+- e100 text "Clone"
+- e100 button "Clone"
+- e107 text "Open Harness on your iPhone or the web and sign in with the same Google account."
+- e108 text "Linked devices"
+- e108 button "Linked devices"
+- e110 text "Connect shared projects"
+- e110 button "Connect shared projects"
+- e7 text "Home"
+- e7 button "Home"
+- e10 text "Tasks"
+- e10 button "Tasks"
+- e15 text "Reminders"
+- e15 button "Reminders"
+- e19 text "Agents"
+- e19 button "Agents"
+- e23 text "Projects"
+- e23 button "Projects"
+- e26 text "Scheduled"
+- e26 button "Scheduled"
+- e30 text "Plans"
+- e30 button "Plans"
+- e35 text "Settings"
+- e35 button "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Open project" (e48): background var(--hx-color-primary)
+- button "Open project" (e48): background var(--hx-color-primary), filled yellow (hue 44)
+- text "On this device" (e72): background var(--hx-color-success-soft)
+- text "On this device" (e80): background var(--hx-color-success-soft)
+- one box (e55) around the 17 rows from text "Recent projects" (e57) to button "Clone" (e100)
+- one box (e101) around the 2 rows from text "Open Harness on your iPhone or the web and si..." (e107) to button "Linked devices" (e108)
+- icon beside "Open project Open project" (e49) and 1 more like it: <svg viewBox="0 0 24 24"><path d="M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>
+- icon beside "New project New project" (e52): <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+- icon beside "Open Harness on your iPhone or the web and si..." (e104): <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>
+- icon beside "Home Home Tasks Tasks Reminders Reminders Age..." (e4): <svg viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="4"/></svg>
+- icon beside "Home Home" (e8): <svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>
+- icon beside "Tasks Tasks" (e11): <svg viewBox="0 0 24 24"><rect x="4" y="5" width="4" height="14" rx="1"/><rect x="10" y="5" width="4" height="9" rx="1"/><rect x="16" y="5" width="4" height="11" rx="1"/></svg>
+- icon beside "Reminders Reminders" (e16): <svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20h4"/></svg>
+- icon beside "Agents Agents" (e20): <svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5M9 13h.01M15 13h.01"/></svg>
+- icon beside "Scheduled Scheduled" (e27): <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+- icon beside "Plans Plans" (e31): <svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>
+- icon beside "Settings Settings" (e36): <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+- 15px text: "Recent projects", "Harness", "Fluora", "BuildFlexity", "Elan", "Nudge"
+- 14px text: "Open project", "New project", "Open Harness on your iPhone o...", "Linked devices", "Home", "Tasks" and 6 more
+- 13px text: "Project Overview", "~/projects/harness", "opened 23:40", "opened yesterday", "opened 1 Dec", "Not on this device" and 4 more
+- 12px text: "On this device"
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "Clone" (e91): 58x28px, background rgb(242,245,250), border 1px solid rgb(183,193,207), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 13px bold
+- text "Clone" (e100): 58x28px, background rgb(242,245,250), border 1px solid rgb(183,193,207), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 13px bold
+- text "On this device" (e80): 102x23px, background rgb(210,239,225), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 12px bold
+- text "On this device" (e72): 102x23px, background rgb(210,239,225), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 12px bold
+- text "Linked devices" (e108): 128x36px, border 1px solid rgb(212,218,227), radius 8px, padding 0px 14px 0px 14px, text rgb(51,65,79) 14px regular
+- text "New project" (e51): 135x36px, background rgb(242,245,250), border 1px solid rgb(183,193,207), radius 8px, padding 0px 14px 0px 14px, text rgb(13,26,38) 14px bold
+- text "Connect shared projects" (e110): 177x28px, background rgb(242,245,250), border 1px solid rgb(183,193,207), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 13px bold
+- text "Open project" (e48): 142x36px, background rgb(243,195,59), border 1px solid rgb(226,194,98), radius 8px, padding 0px 14px 0px 14px, text rgb(13,26,38) 14px bold
+- text "Projects" (e23): 195x36px, background rgb(224,230,239), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 14px bold
+- text "Not on this device" (e88): text rgb(90,102,116) 13px regular
+- and 20 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x960: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Harness" (p1) at 58,28, 107x33px
+- text "Understand your project. Design what comes next." (p2) at 16,70, 347x18px
+- text "Open project" (p3) at 160,127, 98x18px
+- text "New project" (p4) at 163,189, 92x18px
+- text "Recent projects" (p5) at 33,265, 125x20px
+- text "Project Overview" (p6) at 242,266, 115x17px
+- text "~/projects/harness" (p8) at 33,342, 113x16px
+- text "opened 23:40" (p9) at 156,342, 85x16px
+- text "Fluora" (p10) at 33,386, 47x18px
+- text "On this device" (p11) at 41,415, 84x15px
+- text "opened yesterday" (p12) at 143,415, 108x16px
+- text "BuildFlexity" (p13) at 33,461, 88x18px
+- text "opened 1 Dec" (p15) at 143,490, 83x16px
+- text "Elan" (p16) at 33,536, 32x18px
+- text "Not on this device" (p17) at 41,565, 106x15px
+- text "Clone" (p18) at 307,550, 39x17px
+- text "Nudge" (p19) at 33,611, 50x18px
+- text "Open Harness on your iPhone or the web and si..." (p22) at 33,715, 310x40px
+- text "Linked devices" (p23) at 61,778, 106x18px
+- text "Connect shared projects" (p24) at 33,855, 166x17px
+- button "Open project" (p3) at 16,110, 358x52px
+- button "New project" (p4) at 16,172, 358x52px
+- button "Project Overview" (p6) at 230,253, 139x44px
+- button "Harness ~/projects/harness opened 23:40" (p28) at 33,301, 304x70px
+- button "Fluora On this device opened yesterday" (p29) at 33,372, 304x74px
+- button "BuildFlexity On this device opened 1 Dec" (p30) at 33,447, 304x74px
+- button "Clone" (p18) at 292,537, 69x44px
+- button "Linked devices" (p23) at 33,765, 142x44px
+- button "Connect shared projects" (p24) at 16,842, 200x44px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Home" (e7)
+- text "Tasks" (e10)
+- text "Reminders" (e15)
+- text "Agents" (e19)
+- text "Scheduled" (e26)
+- text "Plans" (e30)
+- text "Settings" (e35)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Open and new project actions: p3, p4
+- Recent projects list: p1, p5, p6, p8, p9, p10, p11, p12, p13, p15, p16, p17, p19, p28, p29, p30
+- Linked devices prompt: p22, p23
+- Connect shared projects control: p24
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

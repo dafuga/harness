@@ -1,0 +1,7583 @@
+{
+	"parts": [
+		{
+			"part": "ProjectGatePage",
+			"rows": [
+				{
+					"id": "e48",
+					"box": {
+						"x": 1121,
+						"y": 42,
+						"width": 142,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Open project",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 142,
+							"height": 36,
+							"background": "rgb(243,195,59)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e48",
+					"box": {
+						"x": 1121,
+						"y": 42,
+						"width": 142,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open project",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 142,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e51",
+					"box": {
+						"x": 1272,
+						"y": 42,
+						"width": 136,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "New project",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 135,
+							"height": 36,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e51",
+					"box": {
+						"x": 1272,
+						"y": 42,
+						"width": 136,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "New project",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 135,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e57",
+					"box": {
+						"x": 271,
+						"y": 129,
+						"width": 116,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Recent projects",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 926,
+						"y": 130,
+						"width": 103,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Project Overview",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(27,90,153)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 926,
+						"y": 130,
+						"width": 103,
+						"height": 19
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Project Overview",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 271,
+						"y": 181,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Harness",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 271,
+						"y": 204,
+						"width": 390,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "~/projects/harness",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 831,
+						"y": 192,
+						"width": 120,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "opened 23:40",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 271,
+						"y": 252,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Fluora",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 677,
+						"y": 251,
+						"width": 102,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "On this device",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-success-soft"
+						],
+						"style": {
+							"width": 102,
+							"height": 23,
+							"background": "rgb(210,239,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e73",
+					"box": {
+						"x": 831,
+						"y": 253,
+						"width": 120,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "opened yesterday",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 271,
+						"y": 304,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "BuildFlexity",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 677,
+						"y": 303,
+						"width": 102,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "On this device",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-success-soft"
+						],
+						"style": {
+							"width": 102,
+							"height": 23,
+							"background": "rgb(210,239,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 831,
+						"y": 305,
+						"width": 120,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "opened 1 Dec",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 271,
+						"y": 358,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Elan",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 677,
+						"y": 361,
+						"width": 110,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Not on this device",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 970,
+						"y": 354,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Clone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 58,
+							"height": 28,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 970,
+						"y": 354,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Clone",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 58,
+							"height": 28
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 271,
+						"y": 415,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nudge",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 677,
+						"y": 418,
+						"width": 110,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Not on this device",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 970,
+						"y": 411,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Clone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 58,
+							"height": 28,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 970,
+						"y": 411,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Clone",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 58,
+							"height": 28
+						}
+					}
+				},
+				{
+					"id": "e107",
+					"box": {
+						"x": 1087,
+						"y": 179,
+						"width": 302,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "Open Harness on your iPhone or the web and sign in with the same Google account.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 1087,
+						"y": 233,
+						"width": 129,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Linked devices",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 128,
+							"height": 36,
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 1087,
+						"y": 233,
+						"width": 129,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Linked devices",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 128,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e110",
+					"box": {
+						"x": 252,
+						"y": 474,
+						"width": 178,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Connect shared projects",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 177,
+							"height": 28,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e110",
+					"box": {
+						"x": 252,
+						"y": 474,
+						"width": 178,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Connect shared projects",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 177,
+							"height": 28
+						}
+					}
+				},
+				{
+					"id": "e7",
+					"box": {
+						"x": 12,
+						"y": 60,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e7",
+					"box": {
+						"x": 12,
+						"y": 60,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Home",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 98,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 98,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Tasks",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 12,
+						"y": 136,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 12,
+						"y": 136,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Reminders",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 12,
+						"y": 174,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 12,
+						"y": 174,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Agents",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 12,
+						"y": 212,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 195,
+							"height": 36,
+							"background": "rgb(224,230,239)",
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 12,
+						"y": 212,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Projects",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 195,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 12,
+						"y": 250,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Scheduled",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 12,
+						"y": 250,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Scheduled",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 12,
+						"y": 288,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Plans",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 12,
+						"y": 288,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Plans",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 12,
+						"y": 584,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Settings",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 12,
+						"y": 584,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Settings",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Sidebar",
+					"slot": "page-content"
+				}
+			],
+			"icons": [
+				{
+					"id": "e49",
+					"box": {
+						"x": 1136,
+						"y": 52,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						0,
+						19,
+						6,
+						13,
+						15,
+						13,
+						25,
+						13,
+						33,
+						15,
+						40,
+						21,
+						48,
+						25,
+						58,
+						25,
+						67,
+						25,
+						77,
+						25,
+						86,
+						25,
+						96,
+						25,
+						100,
+						33,
+						100,
+						42,
+						100,
+						52,
+						100,
+						61,
+						100,
+						71,
+						100,
+						80,
+						95,
+						87,
+						86,
+						87,
+						76,
+						87,
+						67,
+						87,
+						57,
+						87,
+						48,
+						87,
+						38,
+						87,
+						29,
+						87,
+						19,
+						87,
+						10,
+						87,
+						1,
+						85,
+						0,
+						76,
+						0,
+						66,
+						0,
+						57,
+						0,
+						47,
+						0,
+						38,
+						0,
+						28,
+						0,
+						19
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Open project Open project"
+				},
+				{
+					"id": "e52",
+					"box": {
+						"x": 1287,
+						"y": 52,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						47,
+						0,
+						47,
+						11,
+						47,
+						22,
+						47,
+						33,
+						47,
+						44,
+						47,
+						56,
+						47,
+						67,
+						47,
+						78,
+						47,
+						89,
+						47,
+						100,
+						0,
+						53,
+						11,
+						53,
+						22,
+						53,
+						33,
+						53,
+						44,
+						53,
+						56,
+						53,
+						67,
+						53,
+						78,
+						53,
+						89,
+						53,
+						100,
+						53
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg>",
+					"by": "New project New project"
+				},
+				{
+					"id": "e104",
+					"box": {
+						"x": 1096,
+						"y": 140,
+						"width": 18,
+						"height": 19
+					},
+					"points": [
+						33,
+						0,
+						42,
+						0,
+						50,
+						0,
+						58,
+						0,
+						67,
+						0,
+						75,
+						4,
+						78,
+						12,
+						78,
+						21,
+						78,
+						29,
+						78,
+						38,
+						78,
+						46,
+						78,
+						54,
+						78,
+						63,
+						78,
+						71,
+						78,
+						79,
+						78,
+						88,
+						75,
+						96,
+						67,
+						100,
+						58,
+						100,
+						50,
+						100,
+						42,
+						100,
+						33,
+						100,
+						25,
+						96,
+						22,
+						88,
+						22,
+						79,
+						22,
+						71,
+						22,
+						62,
+						22,
+						54,
+						22,
+						46,
+						22,
+						37,
+						22,
+						29,
+						22,
+						21,
+						22,
+						12,
+						25,
+						4,
+						33,
+						0,
+						44,
+						83,
+						50,
+						83,
+						56,
+						83
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"7\" y=\"3\" width=\"10\" height=\"18\" rx=\"2\"/><path d=\"M11 18h2\"/></svg>",
+					"by": "Open Harness on your iPhone or the web and si..."
+				},
+				{
+					"id": "e4",
+					"box": {
+						"x": 22,
+						"y": 24,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						29,
+						0,
+						36,
+						0,
+						43,
+						0,
+						50,
+						0,
+						57,
+						0,
+						65,
+						0,
+						72,
+						0,
+						79,
+						1,
+						86,
+						4,
+						92,
+						9,
+						96,
+						15,
+						99,
+						22,
+						100,
+						29,
+						100,
+						36,
+						100,
+						43,
+						100,
+						50,
+						100,
+						57,
+						100,
+						65,
+						100,
+						72,
+						99,
+						79,
+						96,
+						86,
+						91,
+						92,
+						85,
+						96,
+						78,
+						99,
+						71,
+						100,
+						64,
+						100,
+						57,
+						100,
+						50,
+						100,
+						43,
+						100,
+						35,
+						100,
+						28,
+						100,
+						21,
+						99,
+						14,
+						96,
+						8,
+						91,
+						4,
+						85,
+						1,
+						78,
+						0,
+						71,
+						0,
+						64,
+						0,
+						57,
+						0,
+						50,
+						0,
+						43,
+						0,
+						35,
+						0,
+						28,
+						1,
+						21,
+						4,
+						14,
+						9,
+						8,
+						15,
+						4,
+						22,
+						1,
+						29,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"1\" y=\"1\" width=\"14\" height=\"14\" rx=\"4\"/></svg>",
+					"by": "Home Home Tasks Tasks Reminders Reminders Age..."
+				},
+				{
+					"id": "e8",
+					"box": {
+						"x": 22,
+						"y": 70,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						40,
+						8,
+						34,
+						15,
+						28,
+						23,
+						23,
+						30,
+						17,
+						38,
+						11,
+						45,
+						6,
+						53,
+						4,
+						60,
+						10,
+						68,
+						15,
+						75,
+						21,
+						83,
+						27,
+						90,
+						32,
+						98,
+						38,
+						100,
+						46,
+						100,
+						56,
+						100,
+						65,
+						100,
+						74,
+						100,
+						84,
+						99,
+						93,
+						91,
+						96,
+						81,
+						96,
+						72,
+						96,
+						69,
+						90,
+						69,
+						80,
+						69,
+						71,
+						66,
+						65,
+						56,
+						65,
+						47,
+						65,
+						37,
+						65,
+						31,
+						68,
+						31,
+						77,
+						31,
+						87,
+						31,
+						96,
+						22,
+						96,
+						12,
+						96,
+						3,
+						95,
+						0,
+						87,
+						0,
+						77,
+						0,
+						68,
+						0,
+						58,
+						0,
+						49,
+						0,
+						40
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Home Home"
+				},
+				{
+					"id": "e11",
+					"box": {
+						"x": 22,
+						"y": 108,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						6,
+						6,
+						16,
+						6,
+						25,
+						10,
+						25,
+						20,
+						25,
+						29,
+						25,
+						39,
+						25,
+						49,
+						25,
+						58,
+						25,
+						68,
+						25,
+						77,
+						25,
+						87,
+						19,
+						94,
+						9,
+						94,
+						0,
+						90,
+						0,
+						80,
+						0,
+						71,
+						0,
+						61,
+						0,
+						51,
+						0,
+						42,
+						0,
+						32,
+						0,
+						23,
+						0,
+						13,
+						6,
+						6,
+						44,
+						6,
+						53,
+						6,
+						62,
+						10,
+						63,
+						19,
+						63,
+						28,
+						63,
+						37,
+						63,
+						47,
+						63,
+						56,
+						56,
+						63,
+						47,
+						63,
+						38,
+						59,
+						38,
+						50,
+						38,
+						41,
+						38,
+						31,
+						38,
+						22,
+						38,
+						13,
+						44,
+						6,
+						81,
+						6,
+						91,
+						6,
+						100,
+						10,
+						100,
+						20,
+						100,
+						30,
+						100,
+						39,
+						100,
+						49,
+						100,
+						58,
+						100,
+						68,
+						94,
+						75,
+						84,
+						75,
+						75,
+						71,
+						75,
+						61,
+						75,
+						52,
+						75,
+						42,
+						75,
+						32,
+						75,
+						23,
+						75,
+						13,
+						81,
+						6
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"10\" y=\"5\" width=\"4\" height=\"9\" rx=\"1\"/><rect x=\"16\" y=\"5\" width=\"4\" height=\"11\" rx=\"1\"/></svg>",
+					"by": "Tasks Tasks"
+				},
+				{
+					"id": "e16",
+					"box": {
+						"x": 22,
+						"y": 146,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						12,
+						73,
+						12,
+						63,
+						12,
+						53,
+						12,
+						44,
+						12,
+						34,
+						15,
+						25,
+						20,
+						17,
+						27,
+						10,
+						35,
+						5,
+						44,
+						2,
+						53,
+						2,
+						63,
+						4,
+						71,
+						8,
+						79,
+						14,
+						84,
+						21,
+						88,
+						30,
+						89,
+						40,
+						89,
+						49,
+						89,
+						59,
+						89,
+						68,
+						93,
+						76,
+						100,
+						83,
+						96,
+						85,
+						86,
+						85,
+						77,
+						85,
+						67,
+						85,
+						57,
+						85,
+						48,
+						85,
+						38,
+						85,
+						29,
+						85,
+						19,
+						85,
+						10,
+						85,
+						0,
+						85,
+						5,
+						79,
+						12,
+						73,
+						38,
+						98,
+						46,
+						98,
+						55,
+						98,
+						64,
+						98
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 20h4\"/></svg>",
+					"by": "Reminders Reminders"
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 22,
+						"y": 184,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						21,
+						16,
+						32,
+						16,
+						43,
+						16,
+						53,
+						16,
+						64,
+						16,
+						74,
+						16,
+						85,
+						17,
+						94,
+						23,
+						99,
+						32,
+						100,
+						43,
+						100,
+						53,
+						100,
+						64,
+						100,
+						74,
+						97,
+						84,
+						89,
+						92,
+						79,
+						95,
+						68,
+						95,
+						57,
+						95,
+						47,
+						95,
+						36,
+						95,
+						26,
+						95,
+						15,
+						94,
+						6,
+						88,
+						1,
+						78,
+						0,
+						68,
+						0,
+						58,
+						0,
+						47,
+						0,
+						37,
+						3,
+						26,
+						11,
+						19,
+						21,
+						16,
+						50,
+						16,
+						50,
+						5,
+						72,
+						52
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"5\" y=\"8\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M12 8V5M9 13h.01M15 13h.01\"/></svg>",
+					"by": "Agents Agents"
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 22,
+						"y": 222,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						19,
+						6,
+						13,
+						15,
+						12,
+						25,
+						12,
+						33,
+						15,
+						40,
+						21,
+						48,
+						25,
+						58,
+						25,
+						67,
+						25,
+						77,
+						25,
+						86,
+						25,
+						96,
+						25,
+						100,
+						33,
+						100,
+						42,
+						100,
+						52,
+						100,
+						61,
+						100,
+						71,
+						100,
+						80,
+						95,
+						87,
+						86,
+						88,
+						76,
+						88,
+						67,
+						88,
+						57,
+						88,
+						48,
+						88,
+						38,
+						88,
+						29,
+						88,
+						19,
+						88,
+						10,
+						88,
+						1,
+						85,
+						0,
+						76,
+						0,
+						66,
+						0,
+						57,
+						0,
+						47,
+						0,
+						38,
+						0,
+						28,
+						0,
+						19
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Projects Projects"
+				},
+				{
+					"id": "e27",
+					"box": {
+						"x": 22,
+						"y": 260,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						9,
+						23,
+						9,
+						32,
+						9,
+						41,
+						9,
+						50,
+						9,
+						59,
+						9,
+						68,
+						9,
+						78,
+						9,
+						87,
+						9,
+						96,
+						13,
+						98,
+						23,
+						98,
+						32,
+						98,
+						41,
+						98,
+						50,
+						98,
+						59,
+						98,
+						68,
+						98,
+						78,
+						98,
+						87,
+						95,
+						96,
+						86,
+						100,
+						77,
+						100,
+						68,
+						100,
+						59,
+						100,
+						50,
+						100,
+						41,
+						100,
+						32,
+						100,
+						22,
+						100,
+						13,
+						100,
+						4,
+						96,
+						2,
+						86,
+						2,
+						77,
+						2,
+						68,
+						2,
+						59,
+						2,
+						50,
+						2,
+						41,
+						2,
+						31,
+						2,
+						22,
+						5,
+						13,
+						14,
+						9,
+						2,
+						39,
+						11,
+						39,
+						20,
+						39,
+						29,
+						39,
+						38,
+						39,
+						47,
+						39,
+						56,
+						39,
+						65,
+						39,
+						74,
+						39,
+						83,
+						39,
+						92,
+						39,
+						32,
+						0,
+						32,
+						9,
+						32,
+						18,
+						68,
+						3,
+						68,
+						12,
+						68,
+						21
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/></svg>",
+					"by": "Scheduled Scheduled"
+				},
+				{
+					"id": "e31",
+					"box": {
+						"x": 22,
+						"y": 298,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						19,
+						0,
+						28,
+						0,
+						36,
+						0,
+						45,
+						0,
+						53,
+						0,
+						60,
+						2,
+						66,
+						8,
+						72,
+						14,
+						78,
+						20,
+						81,
+						27,
+						81,
+						35,
+						81,
+						44,
+						81,
+						52,
+						81,
+						61,
+						81,
+						69,
+						81,
+						77,
+						81,
+						86,
+						81,
+						94,
+						78,
+						100,
+						70,
+						100,
+						62,
+						100,
+						53,
+						100,
+						45,
+						100,
+						36,
+						100,
+						28,
+						100,
+						20,
+						100,
+						19,
+						92,
+						19,
+						84,
+						19,
+						75,
+						19,
+						67,
+						19,
+						58,
+						19,
+						50,
+						19,
+						42,
+						19,
+						33,
+						19,
+						25,
+						19,
+						17,
+						19,
+						8,
+						19,
+						0,
+						58,
+						0,
+						58,
+						9,
+						58,
+						17,
+						62,
+						22,
+						70,
+						22,
+						79,
+						22,
+						37,
+						50,
+						46,
+						50,
+						54,
+						50,
+						63,
+						50,
+						38,
+						72,
+						47,
+						72,
+						55,
+						72,
+						64,
+						72
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M14 3v4h4M9 12h6M9 16h6\"/></svg>",
+					"by": "Plans Plans"
+				},
+				{
+					"id": "e36",
+					"box": {
+						"x": 22,
+						"y": 594,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						19,
+						9,
+						19,
+						19,
+						19,
+						28,
+						19,
+						38,
+						19,
+						47,
+						19,
+						56,
+						19,
+						91,
+						19,
+						100,
+						19,
+						9,
+						81,
+						44,
+						81,
+						53,
+						81,
+						63,
+						81,
+						72,
+						81,
+						81,
+						81,
+						91,
+						81,
+						100,
+						81,
+						88,
+						19,
+						84,
+						28,
+						75,
+						31,
+						66,
+						28,
+						63,
+						19,
+						66,
+						10,
+						75,
+						6,
+						84,
+						10,
+						88,
+						19,
+						38,
+						81,
+						34,
+						90,
+						25,
+						94,
+						16,
+						90,
+						13,
+						81,
+						16,
+						72,
+						25,
+						69,
+						34,
+						72,
+						38,
+						81
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/></svg>",
+					"by": "Settings Settings"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e55",
+					"box": {
+						"x": 252,
+						"y": 112,
+						"width": 796,
+						"height": 343
+					},
+					"rows": [
+						"e57",
+						"e58",
+						"e61",
+						"e62",
+						"e65",
+						"e69",
+						"e72",
+						"e73",
+						"e77",
+						"e80",
+						"e81",
+						"e85",
+						"e88",
+						"e91",
+						"e94",
+						"e97",
+						"e100"
+					]
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 1068,
+						"y": 112,
+						"width": 340,
+						"height": 177
+					},
+					"rows": [
+						"e107",
+						"e108"
+					]
+				}
+			],
+			"region": {
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 640
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 960,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Harness",
+						"box": {
+							"x": 58,
+							"y": 28,
+							"width": 107,
+							"height": 33
+						},
+						"times": 2
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Understand your project. Design what comes next.",
+						"box": {
+							"x": 16,
+							"y": 70,
+							"width": 347,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Open project",
+						"box": {
+							"x": 160,
+							"y": 127,
+							"width": 98,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "New project",
+						"box": {
+							"x": 163,
+							"y": 189,
+							"width": 92,
+							"height": 18
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Recent projects",
+						"box": {
+							"x": 33,
+							"y": 265,
+							"width": 125,
+							"height": 20
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Project Overview",
+						"box": {
+							"x": 242,
+							"y": 266,
+							"width": 115,
+							"height": 17
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "~/projects/harness",
+						"box": {
+							"x": 33,
+							"y": 342,
+							"width": 113,
+							"height": 16
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "opened 23:40",
+						"box": {
+							"x": 156,
+							"y": 342,
+							"width": 85,
+							"height": 16
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Fluora",
+						"box": {
+							"x": 33,
+							"y": 386,
+							"width": 47,
+							"height": 18
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "On this device",
+						"box": {
+							"x": 41,
+							"y": 415,
+							"width": 84,
+							"height": 15
+						},
+						"times": 2
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "opened yesterday",
+						"box": {
+							"x": 143,
+							"y": 415,
+							"width": 108,
+							"height": 16
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "BuildFlexity",
+						"box": {
+							"x": 33,
+							"y": 461,
+							"width": 88,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "opened 1 Dec",
+						"box": {
+							"x": 143,
+							"y": 490,
+							"width": 83,
+							"height": 16
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Elan",
+						"box": {
+							"x": 33,
+							"y": 536,
+							"width": 32,
+							"height": 18
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Not on this device",
+						"box": {
+							"x": 41,
+							"y": 565,
+							"width": 106,
+							"height": 15
+						},
+						"times": 2
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Clone",
+						"box": {
+							"x": 307,
+							"y": 550,
+							"width": 39,
+							"height": 17
+						},
+						"times": 2
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Nudge",
+						"box": {
+							"x": 33,
+							"y": 611,
+							"width": 50,
+							"height": 18
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Open Harness on your iPhone or the web and sign in with the same Google account.",
+						"box": {
+							"x": 33,
+							"y": 715,
+							"width": 310,
+							"height": 40
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Linked devices",
+						"box": {
+							"x": 61,
+							"y": 778,
+							"width": 106,
+							"height": 18
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Connect shared projects",
+						"box": {
+							"x": 33,
+							"y": 855,
+							"width": 166,
+							"height": 17
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "control",
+						"role": "button",
+						"value": "Open project",
+						"box": {
+							"x": 16,
+							"y": 110,
+							"width": 358,
+							"height": 52
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "New project",
+						"box": {
+							"x": 16,
+							"y": 172,
+							"width": 358,
+							"height": 52
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Project Overview",
+						"box": {
+							"x": 230,
+							"y": 253,
+							"width": 139,
+							"height": 44
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "control",
+						"role": "button",
+						"value": "Harness ~/projects/harness opened 23:40",
+						"box": {
+							"x": 33,
+							"y": 301,
+							"width": 304,
+							"height": 70
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "control",
+						"role": "button",
+						"value": "Fluora On this device opened yesterday",
+						"box": {
+							"x": 33,
+							"y": 372,
+							"width": 304,
+							"height": 74
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "control",
+						"role": "button",
+						"value": "BuildFlexity On this device opened 1 Dec",
+						"box": {
+							"x": 33,
+							"y": 447,
+							"width": 304,
+							"height": 74
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "control",
+						"role": "button",
+						"value": "Clone",
+						"box": {
+							"x": 292,
+							"y": 537,
+							"width": 69,
+							"height": 44
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "control",
+						"role": "button",
+						"value": "Linked devices",
+						"box": {
+							"x": 33,
+							"y": 765,
+							"width": 142,
+							"height": 44
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "control",
+						"role": "button",
+						"value": "Connect shared projects",
+						"box": {
+							"x": 16,
+							"y": 842,
+							"width": 200,
+							"height": 44
+						}
+					}
+				],
+				"absent": [
+					"e7",
+					"e10",
+					"e15",
+					"e19",
+					"e26",
+					"e30",
+					"e35"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 16,
+							"y": 29,
+							"width": 32,
+							"height": 32
+						},
+						"points": [
+							28,
+							0,
+							34,
+							0,
+							41,
+							0,
+							47,
+							0,
+							53,
+							0,
+							59,
+							0,
+							66,
+							0,
+							72,
+							0,
+							78,
+							1,
+							84,
+							3,
+							89,
+							6,
+							94,
+							11,
+							97,
+							16,
+							99,
+							22,
+							100,
+							28,
+							100,
+							34,
+							100,
+							41,
+							100,
+							47,
+							100,
+							53,
+							100,
+							59,
+							100,
+							66,
+							100,
+							72,
+							99,
+							78,
+							97,
+							84,
+							94,
+							89,
+							89,
+							94,
+							84,
+							97,
+							78,
+							99,
+							72,
+							100,
+							66,
+							100,
+							59,
+							100,
+							53,
+							100,
+							47,
+							100,
+							41,
+							100,
+							34,
+							100,
+							28,
+							100,
+							22,
+							99,
+							16,
+							97,
+							11,
+							94,
+							6,
+							89,
+							3,
+							84,
+							1,
+							78,
+							0,
+							72,
+							0,
+							66,
+							0,
+							59,
+							0,
+							53,
+							0,
+							47,
+							0,
+							41,
+							0,
+							34,
+							0,
+							28,
+							1,
+							22,
+							3,
+							16,
+							6,
+							11,
+							11,
+							6,
+							16,
+							3,
+							22,
+							1,
+							28,
+							0,
+							25,
+							28,
+							31,
+							28,
+							34,
+							33,
+							34,
+							39,
+							34,
+							45,
+							34,
+							52,
+							34,
+							58,
+							34,
+							64,
+							34,
+							70,
+							28,
+							72,
+							22,
+							70,
+							22,
+							64,
+							22,
+							58,
+							22,
+							52,
+							22,
+							45,
+							22,
+							39,
+							22,
+							33,
+							25,
+							28,
+							47,
+							28,
+							53,
+							28,
+							56,
+							33,
+							56,
+							39,
+							56,
+							45,
+							56,
+							52,
+							56,
+							58,
+							56,
+							64,
+							56,
+							70,
+							50,
+							72,
+							44,
+							70,
+							44,
+							64,
+							44,
+							58,
+							44,
+							52,
+							44,
+							45,
+							44,
+							39,
+							44,
+							33,
+							47,
+							28,
+							69,
+							28,
+							75,
+							28,
+							78,
+							33,
+							78,
+							39,
+							78,
+							45,
+							78,
+							52,
+							78,
+							58,
+							78,
+							64,
+							78,
+							70,
+							72,
+							72,
+							66,
+							70,
+							66,
+							64,
+							66,
+							58,
+							66,
+							52,
+							66,
+							45,
+							66,
+							39,
+							66,
+							33,
+							69,
+							28
+						],
+						"mark": "<svg viewBox=\"0 0 32 32\"><rect x=\"0\" y=\"0\" width=\"32\" height=\"32\" rx=\"9\"/><rect x=\"7\" y=\"9\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"9\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"21\" y=\"9\" width=\"4\" height=\"14\" rx=\"1\"/></svg>",
+						"by": "Harness"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 132,
+							"y": 126,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							0,
+							22,
+							3,
+							15,
+							10,
+							11,
+							18,
+							11,
+							27,
+							11,
+							34,
+							12,
+							40,
+							18,
+							47,
+							22,
+							55,
+							22,
+							63,
+							22,
+							72,
+							22,
+							80,
+							22,
+							88,
+							22,
+							96,
+							25,
+							100,
+							32,
+							100,
+							40,
+							100,
+							48,
+							100,
+							56,
+							100,
+							65,
+							100,
+							73,
+							100,
+							81,
+							95,
+							87,
+							87,
+							89,
+							78,
+							89,
+							70,
+							89,
+							62,
+							89,
+							54,
+							89,
+							45,
+							89,
+							37,
+							89,
+							29,
+							89,
+							21,
+							89,
+							12,
+							89,
+							5,
+							87,
+							0,
+							80,
+							0,
+							72,
+							0,
+							63,
+							0,
+							55,
+							0,
+							47,
+							0,
+							39,
+							0,
+							30,
+							0,
+							22
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>",
+						"by": "Open project"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 135,
+							"y": 188,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							47,
+							0,
+							47,
+							11,
+							47,
+							22,
+							47,
+							33,
+							47,
+							44,
+							47,
+							56,
+							47,
+							67,
+							47,
+							78,
+							47,
+							89,
+							47,
+							100,
+							0,
+							53,
+							11,
+							53,
+							22,
+							53,
+							33,
+							53,
+							44,
+							53,
+							56,
+							53,
+							67,
+							53,
+							78,
+							53,
+							89,
+							53,
+							100,
+							53
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg>",
+						"by": "New project"
+					},
+					{
+						"id": "pi4",
+						"box": {
+							"x": 345,
+							"y": 328,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+						"by": "Harness ~/projects/harness opened 23:40"
+					},
+					{
+						"id": "pi5",
+						"box": {
+							"x": 345,
+							"y": 401,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+						"by": "Fluora On this device opened yesterday"
+					},
+					{
+						"id": "pi6",
+						"box": {
+							"x": 345,
+							"y": 476,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+						"by": "BuildFlexity On this device opened 1 Dec"
+					},
+					{
+						"id": "pi7",
+						"box": {
+							"x": 33,
+							"y": 777,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							37,
+							63,
+							45,
+							68,
+							55,
+							70,
+							64,
+							69,
+							73,
+							63,
+							80,
+							57,
+							86,
+							50,
+							93,
+							43,
+							98,
+							34,
+							100,
+							25,
+							98,
+							15,
+							92,
+							7,
+							84,
+							2,
+							75,
+							0,
+							65,
+							2,
+							57,
+							7,
+							50,
+							14,
+							63,
+							37,
+							55,
+							32,
+							45,
+							30,
+							36,
+							31,
+							27,
+							37,
+							20,
+							43,
+							14,
+							50,
+							7,
+							57,
+							2,
+							66,
+							0,
+							75,
+							2,
+							85,
+							8,
+							93,
+							16,
+							98,
+							25,
+							100,
+							35,
+							98,
+							43,
+							93,
+							50,
+							86
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1\"/></svg>",
+						"by": "Linked devices"
+					}
+				],
+				"ground": {
+					"width": 390,
+					"height": 960,
+					"background": [
+						242,
+						239,
+						227
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.543
+						},
+						{
+							"rgb": [
+								242,
+								239,
+								227
+							],
+							"share": 0.341
+						},
+						{
+							"rgb": [
+								243,
+								195,
+								59
+							],
+							"share": 0.047
+						},
+						{
+							"rgb": [
+								212,
+								218,
+								227
+							],
+							"share": 0.016
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 16,
+						"y": 29,
+						"width": 358,
+						"height": 857
+					},
+					"ink": 40090.8
+				},
+				"shares": [
+					{
+						"part": "Open and new project actions",
+						"rows": [
+							"p3",
+							"p4"
+						]
+					},
+					{
+						"part": "Recent projects list",
+						"rows": [
+							"p1",
+							"p5",
+							"p6",
+							"p8",
+							"p9",
+							"p10",
+							"p11",
+							"p12",
+							"p13",
+							"p15",
+							"p16",
+							"p17",
+							"p19",
+							"p28",
+							"p29",
+							"p30"
+						]
+					},
+					{
+						"part": "Linked devices prompt",
+						"rows": [
+							"p22",
+							"p23"
+						]
+					},
+					{
+						"part": "Connect shared projects control",
+						"rows": [
+							"p24"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Open and new project actions",
+			"box": {
+				"x": 1121,
+				"y": 42,
+				"width": 287,
+				"height": 37
+			},
+			"rows": [
+				{
+					"id": "e48",
+					"box": {
+						"x": 1121,
+						"y": 42,
+						"width": 142,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Open project",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 142,
+							"height": 36,
+							"background": "rgb(243,195,59)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e48",
+					"box": {
+						"x": 1121,
+						"y": 42,
+						"width": 142,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open project",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 142,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e51",
+					"box": {
+						"x": 1272,
+						"y": 42,
+						"width": 136,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "New project",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 135,
+							"height": 36,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e51",
+					"box": {
+						"x": 1272,
+						"y": 42,
+						"width": 136,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "New project",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 135,
+							"height": 36
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e49",
+					"box": {
+						"x": 1136,
+						"y": 52,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						0,
+						19,
+						6,
+						13,
+						15,
+						13,
+						25,
+						13,
+						33,
+						15,
+						40,
+						21,
+						48,
+						25,
+						58,
+						25,
+						67,
+						25,
+						77,
+						25,
+						86,
+						25,
+						96,
+						25,
+						100,
+						33,
+						100,
+						42,
+						100,
+						52,
+						100,
+						61,
+						100,
+						71,
+						100,
+						80,
+						95,
+						87,
+						86,
+						87,
+						76,
+						87,
+						67,
+						87,
+						57,
+						87,
+						48,
+						87,
+						38,
+						87,
+						29,
+						87,
+						19,
+						87,
+						10,
+						87,
+						1,
+						85,
+						0,
+						76,
+						0,
+						66,
+						0,
+						57,
+						0,
+						47,
+						0,
+						38,
+						0,
+						28,
+						0,
+						19
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Open project Open project"
+				},
+				{
+					"id": "e52",
+					"box": {
+						"x": 1287,
+						"y": 52,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						47,
+						0,
+						47,
+						11,
+						47,
+						22,
+						47,
+						33,
+						47,
+						44,
+						47,
+						56,
+						47,
+						67,
+						47,
+						78,
+						47,
+						89,
+						47,
+						100,
+						0,
+						53,
+						11,
+						53,
+						22,
+						53,
+						33,
+						53,
+						44,
+						53,
+						56,
+						53,
+						67,
+						53,
+						78,
+						53,
+						89,
+						53,
+						100,
+						53
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg>",
+					"by": "New project New project"
+				}
+			],
+			"paints": [
+				{
+					"id": "e48",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 1121,
+						"y": 42,
+						"width": 142,
+						"height": 37
+					}
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 960,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Open project",
+						"box": {
+							"x": 160,
+							"y": 127,
+							"width": 98,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "New project",
+						"box": {
+							"x": 163,
+							"y": 189,
+							"width": 92,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "control",
+						"role": "button",
+						"value": "Open project",
+						"box": {
+							"x": 16,
+							"y": 110,
+							"width": 358,
+							"height": 52
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "New project",
+						"box": {
+							"x": 16,
+							"y": 172,
+							"width": 358,
+							"height": 52
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Recent projects list",
+			"box": {
+				"x": 252,
+				"y": 112,
+				"width": 796,
+				"height": 343
+			},
+			"rows": [
+				{
+					"id": "e57",
+					"box": {
+						"x": 271,
+						"y": 129,
+						"width": 116,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Recent projects",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 926,
+						"y": 130,
+						"width": 103,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Project Overview",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(27,90,153)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 926,
+						"y": 130,
+						"width": 103,
+						"height": 19
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Project Overview",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 271,
+						"y": 181,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Harness",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 271,
+						"y": 204,
+						"width": 390,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "~/projects/harness",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 831,
+						"y": 192,
+						"width": 120,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "opened 23:40",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 271,
+						"y": 252,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Fluora",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 677,
+						"y": 251,
+						"width": 102,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "On this device",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-success-soft"
+						],
+						"style": {
+							"width": 102,
+							"height": 23,
+							"background": "rgb(210,239,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e73",
+					"box": {
+						"x": 831,
+						"y": 253,
+						"width": 120,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "opened yesterday",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 271,
+						"y": 304,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "BuildFlexity",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 677,
+						"y": 303,
+						"width": 102,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "On this device",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-success-soft"
+						],
+						"style": {
+							"width": 102,
+							"height": 23,
+							"background": "rgb(210,239,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 831,
+						"y": 305,
+						"width": 120,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "opened 1 Dec",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 271,
+						"y": 358,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Elan",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 677,
+						"y": 361,
+						"width": 110,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Not on this device",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 970,
+						"y": 354,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Clone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 58,
+							"height": 28,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 970,
+						"y": 354,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Clone",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 58,
+							"height": 28
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 271,
+						"y": 415,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nudge",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 677,
+						"y": 418,
+						"width": 110,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Not on this device",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 970,
+						"y": 411,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Clone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 58,
+							"height": 28,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 970,
+						"y": 411,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Clone",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 58,
+							"height": 28
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e55",
+					"box": {
+						"x": 252,
+						"y": 112,
+						"width": 796,
+						"height": 343
+					},
+					"rows": [
+						"e57",
+						"e58",
+						"e61",
+						"e62",
+						"e65",
+						"e69",
+						"e72",
+						"e73",
+						"e77",
+						"e80",
+						"e81",
+						"e85",
+						"e88",
+						"e91",
+						"e94",
+						"e97",
+						"e100"
+					]
+				}
+			],
+			"style": {
+				"id": "e55",
+				"width": 796,
+				"height": 343,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(212,218,227)"
+				},
+				"radius": 12
+			},
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 960,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Harness",
+						"box": {
+							"x": 58,
+							"y": 28,
+							"width": 107,
+							"height": 33
+						},
+						"times": 2
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Recent projects",
+						"box": {
+							"x": 33,
+							"y": 265,
+							"width": 125,
+							"height": 20
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Project Overview",
+						"box": {
+							"x": 242,
+							"y": 266,
+							"width": 115,
+							"height": 17
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "~/projects/harness",
+						"box": {
+							"x": 33,
+							"y": 342,
+							"width": 113,
+							"height": 16
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "opened 23:40",
+						"box": {
+							"x": 156,
+							"y": 342,
+							"width": 85,
+							"height": 16
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Fluora",
+						"box": {
+							"x": 33,
+							"y": 386,
+							"width": 47,
+							"height": 18
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "On this device",
+						"box": {
+							"x": 41,
+							"y": 415,
+							"width": 84,
+							"height": 15
+						},
+						"times": 2
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "opened yesterday",
+						"box": {
+							"x": 143,
+							"y": 415,
+							"width": 108,
+							"height": 16
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "BuildFlexity",
+						"box": {
+							"x": 33,
+							"y": 461,
+							"width": 88,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "opened 1 Dec",
+						"box": {
+							"x": 143,
+							"y": 490,
+							"width": 83,
+							"height": 16
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Elan",
+						"box": {
+							"x": 33,
+							"y": 536,
+							"width": 32,
+							"height": 18
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Not on this device",
+						"box": {
+							"x": 41,
+							"y": 565,
+							"width": 106,
+							"height": 15
+						},
+						"times": 2
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Nudge",
+						"box": {
+							"x": 33,
+							"y": 611,
+							"width": 50,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Project Overview",
+						"box": {
+							"x": 230,
+							"y": 253,
+							"width": 139,
+							"height": 44
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "control",
+						"role": "button",
+						"value": "Harness ~/projects/harness opened 23:40",
+						"box": {
+							"x": 33,
+							"y": 301,
+							"width": 304,
+							"height": 70
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "control",
+						"role": "button",
+						"value": "Fluora On this device opened yesterday",
+						"box": {
+							"x": 33,
+							"y": 372,
+							"width": 304,
+							"height": 74
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "control",
+						"role": "button",
+						"value": "BuildFlexity On this device opened 1 Dec",
+						"box": {
+							"x": 33,
+							"y": 447,
+							"width": 304,
+							"height": 74
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Clone control",
+			"box": {
+				"x": 970,
+				"y": 354,
+				"width": 59,
+				"height": 86
+			},
+			"rows": [
+				{
+					"id": "e91",
+					"box": {
+						"x": 970,
+						"y": 354,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Clone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 58,
+							"height": 28,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 970,
+						"y": 354,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Clone",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 58,
+							"height": 28
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 970,
+						"y": 411,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Clone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 58,
+							"height": 28,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 970,
+						"y": 411,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Clone",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 58,
+							"height": 28
+						}
+					}
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 960,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Linked devices prompt",
+			"box": {
+				"x": 1068,
+				"y": 112,
+				"width": 340,
+				"height": 177
+			},
+			"rows": [
+				{
+					"id": "e107",
+					"box": {
+						"x": 1087,
+						"y": 179,
+						"width": 302,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "Open Harness on your iPhone or the web and sign in with the same Google account.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 1087,
+						"y": 233,
+						"width": 129,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Linked devices",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 128,
+							"height": 36,
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 1087,
+						"y": 233,
+						"width": 129,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Linked devices",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 128,
+							"height": 36
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e104",
+					"box": {
+						"x": 1096,
+						"y": 140,
+						"width": 18,
+						"height": 19
+					},
+					"points": [
+						33,
+						0,
+						42,
+						0,
+						50,
+						0,
+						58,
+						0,
+						67,
+						0,
+						75,
+						4,
+						78,
+						12,
+						78,
+						21,
+						78,
+						29,
+						78,
+						38,
+						78,
+						46,
+						78,
+						54,
+						78,
+						63,
+						78,
+						71,
+						78,
+						79,
+						78,
+						88,
+						75,
+						96,
+						67,
+						100,
+						58,
+						100,
+						50,
+						100,
+						42,
+						100,
+						33,
+						100,
+						25,
+						96,
+						22,
+						88,
+						22,
+						79,
+						22,
+						71,
+						22,
+						62,
+						22,
+						54,
+						22,
+						46,
+						22,
+						37,
+						22,
+						29,
+						22,
+						21,
+						22,
+						12,
+						25,
+						4,
+						33,
+						0,
+						44,
+						83,
+						50,
+						83,
+						56,
+						83
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"7\" y=\"3\" width=\"10\" height=\"18\" rx=\"2\"/><path d=\"M11 18h2\"/></svg>",
+					"by": "Open Harness on your iPhone or the web and si..."
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e101",
+					"box": {
+						"x": 1068,
+						"y": 112,
+						"width": 340,
+						"height": 177
+					},
+					"rows": [
+						"e107",
+						"e108"
+					]
+				}
+			],
+			"style": {
+				"id": "e101",
+				"width": 340,
+				"height": 176,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(212,218,227)"
+				},
+				"radius": 12
+			},
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 960,
+				"rows": [
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Open Harness on your iPhone or the web and sign in with the same Google account.",
+						"box": {
+							"x": 33,
+							"y": 715,
+							"width": 310,
+							"height": 40
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Linked devices",
+						"box": {
+							"x": 61,
+							"y": 778,
+							"width": 106,
+							"height": 18
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "control",
+						"role": "button",
+						"value": "Linked devices",
+						"box": {
+							"x": 33,
+							"y": 765,
+							"width": 142,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Connect shared projects control",
+			"box": {
+				"x": 252,
+				"y": 474,
+				"width": 1156,
+				"height": 29
+			},
+			"rows": [
+				{
+					"id": "e110",
+					"box": {
+						"x": 252,
+						"y": 474,
+						"width": 178,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Connect shared projects",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 177,
+							"height": 28,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e110",
+					"box": {
+						"x": 252,
+						"y": 474,
+						"width": 178,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Connect shared projects",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 177,
+							"height": 28
+						}
+					}
+				}
+			],
+			"picture": "main-4.png",
+			"phone": {
+				"width": 390,
+				"height": 960,
+				"rows": [
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Connect shared projects",
+						"box": {
+							"x": 33,
+							"y": 855,
+							"width": 166,
+							"height": 17
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "control",
+						"role": "button",
+						"value": "Connect shared projects",
+						"box": {
+							"x": 16,
+							"y": 842,
+							"width": 200,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Sidebar",
+			"box": {
+				"x": 0,
+				"y": 0,
+				"width": 220,
+				"height": 640
+			},
+			"rows": [
+				{
+					"id": "e7",
+					"box": {
+						"x": 12,
+						"y": 60,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e7",
+					"box": {
+						"x": 12,
+						"y": 60,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Home",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 98,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e10",
+					"box": {
+						"x": 12,
+						"y": 98,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Tasks",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 12,
+						"y": 136,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 12,
+						"y": 136,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Reminders",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 12,
+						"y": 174,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 12,
+						"y": 174,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Agents",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 12,
+						"y": 212,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 195,
+							"height": 36,
+							"background": "rgb(224,230,239)",
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 12,
+						"y": 212,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Projects",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 195,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 12,
+						"y": 250,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Scheduled",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 12,
+						"y": 250,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Scheduled",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 12,
+						"y": 288,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Plans",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 12,
+						"y": 288,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Plans",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 12,
+						"y": 584,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Settings",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 12,
+						"y": 584,
+						"width": 195,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Settings",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 640
+			},
+			"shell": {
+				"name": "page-content",
+				"box": {
+					"x": 220,
+					"y": 0,
+					"width": 1220,
+					"height": 640
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e4",
+					"box": {
+						"x": 22,
+						"y": 24,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						29,
+						0,
+						36,
+						0,
+						43,
+						0,
+						50,
+						0,
+						57,
+						0,
+						65,
+						0,
+						72,
+						0,
+						79,
+						1,
+						86,
+						4,
+						92,
+						9,
+						96,
+						15,
+						99,
+						22,
+						100,
+						29,
+						100,
+						36,
+						100,
+						43,
+						100,
+						50,
+						100,
+						57,
+						100,
+						65,
+						100,
+						72,
+						99,
+						79,
+						96,
+						86,
+						91,
+						92,
+						85,
+						96,
+						78,
+						99,
+						71,
+						100,
+						64,
+						100,
+						57,
+						100,
+						50,
+						100,
+						43,
+						100,
+						35,
+						100,
+						28,
+						100,
+						21,
+						99,
+						14,
+						96,
+						8,
+						91,
+						4,
+						85,
+						1,
+						78,
+						0,
+						71,
+						0,
+						64,
+						0,
+						57,
+						0,
+						50,
+						0,
+						43,
+						0,
+						35,
+						0,
+						28,
+						1,
+						21,
+						4,
+						14,
+						9,
+						8,
+						15,
+						4,
+						22,
+						1,
+						29,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"1\" y=\"1\" width=\"14\" height=\"14\" rx=\"4\"/></svg>"
+				},
+				{
+					"id": "e8",
+					"box": {
+						"x": 22,
+						"y": 70,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						40,
+						8,
+						34,
+						15,
+						28,
+						23,
+						23,
+						30,
+						17,
+						38,
+						11,
+						45,
+						6,
+						53,
+						4,
+						60,
+						10,
+						68,
+						15,
+						75,
+						21,
+						83,
+						27,
+						90,
+						32,
+						98,
+						38,
+						100,
+						46,
+						100,
+						56,
+						100,
+						65,
+						100,
+						74,
+						100,
+						84,
+						99,
+						93,
+						91,
+						96,
+						81,
+						96,
+						72,
+						96,
+						69,
+						90,
+						69,
+						80,
+						69,
+						71,
+						66,
+						65,
+						56,
+						65,
+						47,
+						65,
+						37,
+						65,
+						31,
+						68,
+						31,
+						77,
+						31,
+						87,
+						31,
+						96,
+						22,
+						96,
+						12,
+						96,
+						3,
+						95,
+						0,
+						87,
+						0,
+						77,
+						0,
+						68,
+						0,
+						58,
+						0,
+						49,
+						0,
+						40
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Home Home"
+				},
+				{
+					"id": "e11",
+					"box": {
+						"x": 22,
+						"y": 108,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						6,
+						6,
+						16,
+						6,
+						25,
+						10,
+						25,
+						20,
+						25,
+						29,
+						25,
+						39,
+						25,
+						49,
+						25,
+						58,
+						25,
+						68,
+						25,
+						77,
+						25,
+						87,
+						19,
+						94,
+						9,
+						94,
+						0,
+						90,
+						0,
+						80,
+						0,
+						71,
+						0,
+						61,
+						0,
+						51,
+						0,
+						42,
+						0,
+						32,
+						0,
+						23,
+						0,
+						13,
+						6,
+						6,
+						44,
+						6,
+						53,
+						6,
+						62,
+						10,
+						63,
+						19,
+						63,
+						28,
+						63,
+						37,
+						63,
+						47,
+						63,
+						56,
+						56,
+						63,
+						47,
+						63,
+						38,
+						59,
+						38,
+						50,
+						38,
+						41,
+						38,
+						31,
+						38,
+						22,
+						38,
+						13,
+						44,
+						6,
+						81,
+						6,
+						91,
+						6,
+						100,
+						10,
+						100,
+						20,
+						100,
+						30,
+						100,
+						39,
+						100,
+						49,
+						100,
+						58,
+						100,
+						68,
+						94,
+						75,
+						84,
+						75,
+						75,
+						71,
+						75,
+						61,
+						75,
+						52,
+						75,
+						42,
+						75,
+						32,
+						75,
+						23,
+						75,
+						13,
+						81,
+						6
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"10\" y=\"5\" width=\"4\" height=\"9\" rx=\"1\"/><rect x=\"16\" y=\"5\" width=\"4\" height=\"11\" rx=\"1\"/></svg>",
+					"by": "Tasks Tasks"
+				},
+				{
+					"id": "e16",
+					"box": {
+						"x": 22,
+						"y": 146,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						12,
+						73,
+						12,
+						63,
+						12,
+						53,
+						12,
+						44,
+						12,
+						34,
+						15,
+						25,
+						20,
+						17,
+						27,
+						10,
+						35,
+						5,
+						44,
+						2,
+						53,
+						2,
+						63,
+						4,
+						71,
+						8,
+						79,
+						14,
+						84,
+						21,
+						88,
+						30,
+						89,
+						40,
+						89,
+						49,
+						89,
+						59,
+						89,
+						68,
+						93,
+						76,
+						100,
+						83,
+						96,
+						85,
+						86,
+						85,
+						77,
+						85,
+						67,
+						85,
+						57,
+						85,
+						48,
+						85,
+						38,
+						85,
+						29,
+						85,
+						19,
+						85,
+						10,
+						85,
+						0,
+						85,
+						5,
+						79,
+						12,
+						73,
+						38,
+						98,
+						46,
+						98,
+						55,
+						98,
+						64,
+						98
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 20h4\"/></svg>",
+					"by": "Reminders Reminders"
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 22,
+						"y": 184,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						21,
+						16,
+						32,
+						16,
+						43,
+						16,
+						53,
+						16,
+						64,
+						16,
+						74,
+						16,
+						85,
+						17,
+						94,
+						23,
+						99,
+						32,
+						100,
+						43,
+						100,
+						53,
+						100,
+						64,
+						100,
+						74,
+						97,
+						84,
+						89,
+						92,
+						79,
+						95,
+						68,
+						95,
+						57,
+						95,
+						47,
+						95,
+						36,
+						95,
+						26,
+						95,
+						15,
+						94,
+						6,
+						88,
+						1,
+						78,
+						0,
+						68,
+						0,
+						58,
+						0,
+						47,
+						0,
+						37,
+						3,
+						26,
+						11,
+						19,
+						21,
+						16,
+						50,
+						16,
+						50,
+						5,
+						72,
+						52
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"5\" y=\"8\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M12 8V5M9 13h.01M15 13h.01\"/></svg>",
+					"by": "Agents Agents"
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 22,
+						"y": 222,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						19,
+						6,
+						13,
+						15,
+						12,
+						25,
+						12,
+						33,
+						15,
+						40,
+						21,
+						48,
+						25,
+						58,
+						25,
+						67,
+						25,
+						77,
+						25,
+						86,
+						25,
+						96,
+						25,
+						100,
+						33,
+						100,
+						42,
+						100,
+						52,
+						100,
+						61,
+						100,
+						71,
+						100,
+						80,
+						95,
+						87,
+						86,
+						88,
+						76,
+						88,
+						67,
+						88,
+						57,
+						88,
+						48,
+						88,
+						38,
+						88,
+						29,
+						88,
+						19,
+						88,
+						10,
+						88,
+						1,
+						85,
+						0,
+						76,
+						0,
+						66,
+						0,
+						57,
+						0,
+						47,
+						0,
+						38,
+						0,
+						28,
+						0,
+						19
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Projects Projects"
+				},
+				{
+					"id": "e27",
+					"box": {
+						"x": 22,
+						"y": 260,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						9,
+						23,
+						9,
+						32,
+						9,
+						41,
+						9,
+						50,
+						9,
+						59,
+						9,
+						68,
+						9,
+						78,
+						9,
+						87,
+						9,
+						96,
+						13,
+						98,
+						23,
+						98,
+						32,
+						98,
+						41,
+						98,
+						50,
+						98,
+						59,
+						98,
+						68,
+						98,
+						78,
+						98,
+						87,
+						95,
+						96,
+						86,
+						100,
+						77,
+						100,
+						68,
+						100,
+						59,
+						100,
+						50,
+						100,
+						41,
+						100,
+						32,
+						100,
+						22,
+						100,
+						13,
+						100,
+						4,
+						96,
+						2,
+						86,
+						2,
+						77,
+						2,
+						68,
+						2,
+						59,
+						2,
+						50,
+						2,
+						41,
+						2,
+						31,
+						2,
+						22,
+						5,
+						13,
+						14,
+						9,
+						2,
+						39,
+						11,
+						39,
+						20,
+						39,
+						29,
+						39,
+						38,
+						39,
+						47,
+						39,
+						56,
+						39,
+						65,
+						39,
+						74,
+						39,
+						83,
+						39,
+						92,
+						39,
+						32,
+						0,
+						32,
+						9,
+						32,
+						18,
+						68,
+						3,
+						68,
+						12,
+						68,
+						21
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/></svg>",
+					"by": "Scheduled Scheduled"
+				},
+				{
+					"id": "e31",
+					"box": {
+						"x": 22,
+						"y": 298,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						19,
+						0,
+						28,
+						0,
+						36,
+						0,
+						45,
+						0,
+						53,
+						0,
+						60,
+						2,
+						66,
+						8,
+						72,
+						14,
+						78,
+						20,
+						81,
+						27,
+						81,
+						35,
+						81,
+						44,
+						81,
+						52,
+						81,
+						61,
+						81,
+						69,
+						81,
+						77,
+						81,
+						86,
+						81,
+						94,
+						78,
+						100,
+						70,
+						100,
+						62,
+						100,
+						53,
+						100,
+						45,
+						100,
+						36,
+						100,
+						28,
+						100,
+						20,
+						100,
+						19,
+						92,
+						19,
+						84,
+						19,
+						75,
+						19,
+						67,
+						19,
+						58,
+						19,
+						50,
+						19,
+						42,
+						19,
+						33,
+						19,
+						25,
+						19,
+						17,
+						19,
+						8,
+						19,
+						0,
+						58,
+						0,
+						58,
+						9,
+						58,
+						17,
+						62,
+						22,
+						70,
+						22,
+						79,
+						22,
+						37,
+						50,
+						46,
+						50,
+						54,
+						50,
+						63,
+						50,
+						38,
+						72,
+						47,
+						72,
+						55,
+						72,
+						64,
+						72
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M14 3v4h4M9 12h6M9 16h6\"/></svg>",
+					"by": "Plans Plans"
+				},
+				{
+					"id": "e36",
+					"box": {
+						"x": 22,
+						"y": 594,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						19,
+						9,
+						19,
+						19,
+						19,
+						28,
+						19,
+						38,
+						19,
+						47,
+						19,
+						56,
+						19,
+						91,
+						19,
+						100,
+						19,
+						9,
+						81,
+						44,
+						81,
+						53,
+						81,
+						63,
+						81,
+						72,
+						81,
+						81,
+						81,
+						91,
+						81,
+						100,
+						81,
+						88,
+						19,
+						84,
+						28,
+						75,
+						31,
+						66,
+						28,
+						63,
+						19,
+						66,
+						10,
+						75,
+						6,
+						84,
+						10,
+						88,
+						19,
+						38,
+						81,
+						34,
+						90,
+						25,
+						94,
+						16,
+						90,
+						13,
+						81,
+						16,
+						72,
+						25,
+						69,
+						34,
+						72,
+						38,
+						81
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/></svg>",
+					"by": "Settings Settings"
+				}
+			],
+			"style": {
+				"id": "e2",
+				"width": 220,
+				"height": 640,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"right": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(212,218,227)"
+					}
+				},
+				"padding": [
+					20,
+					12,
+					20,
+					12
+				]
+			},
+			"picture": "layout-0.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 1068,
+				"y": 112,
+				"width": 340,
+				"height": 177
+			},
+			"rows": [
+				{
+					"id": "e107",
+					"box": {
+						"x": 1087,
+						"y": 179,
+						"width": 302,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "Open Harness on your iPhone or the web and sign in with the same Google account.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 1087,
+						"y": 233,
+						"width": 129,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Linked devices",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 128,
+							"height": 36,
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 1087,
+						"y": 233,
+						"width": 129,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Linked devices",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 128,
+							"height": 36
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e104",
+					"box": {
+						"x": 1096,
+						"y": 140,
+						"width": 18,
+						"height": 19
+					},
+					"points": [
+						33,
+						0,
+						42,
+						0,
+						50,
+						0,
+						58,
+						0,
+						67,
+						0,
+						75,
+						4,
+						78,
+						12,
+						78,
+						21,
+						78,
+						29,
+						78,
+						38,
+						78,
+						46,
+						78,
+						54,
+						78,
+						63,
+						78,
+						71,
+						78,
+						79,
+						78,
+						88,
+						75,
+						96,
+						67,
+						100,
+						58,
+						100,
+						50,
+						100,
+						42,
+						100,
+						33,
+						100,
+						25,
+						96,
+						22,
+						88,
+						22,
+						79,
+						22,
+						71,
+						22,
+						62,
+						22,
+						54,
+						22,
+						46,
+						22,
+						37,
+						22,
+						29,
+						22,
+						21,
+						22,
+						12,
+						25,
+						4,
+						33,
+						0,
+						44,
+						83,
+						50,
+						83,
+						56,
+						83
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"7\" y=\"3\" width=\"10\" height=\"18\" rx=\"2\"/><path d=\"M11 18h2\"/></svg>"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Linked devices card",
+			"box": {
+				"x": 1087,
+				"y": 179,
+				"width": 302,
+				"height": 91
+			},
+			"rows": [
+				{
+					"id": "e107",
+					"box": {
+						"x": 1087,
+						"y": 179,
+						"width": 302,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "Open Harness on your iPhone or the web and sign in with the same Google account.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 1087,
+						"y": 233,
+						"width": 129,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Linked devices",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 128,
+							"height": 36,
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 1087,
+						"y": 233,
+						"width": 129,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Linked devices",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 128,
+							"height": 36
+						}
+					}
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Recent projects heading",
+			"box": {
+				"x": 271,
+				"y": 129,
+				"width": 116,
+				"height": 22
+			},
+			"rows": [
+				{
+					"id": "e57",
+					"box": {
+						"x": 271,
+						"y": 129,
+						"width": 116,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Recent projects",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e57",
+				"colour": "rgb(13,26,38)",
+				"fontSize": 15,
+				"fontWeight": 700
+			},
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Project Overview button",
+			"box": {
+				"x": 926,
+				"y": 130,
+				"width": 103,
+				"height": 19
+			},
+			"rows": [
+				{
+					"id": "e58",
+					"box": {
+						"x": 926,
+						"y": 130,
+						"width": 103,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Project Overview",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 926,
+						"y": 130,
+						"width": 103,
+						"height": 19
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Project Overview",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"style": {
+				"id": "e58",
+				"colour": "rgb(27,90,153)",
+				"fontSize": 13,
+				"fontWeight": 400
+			},
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Project list",
+			"box": {
+				"x": 253,
+				"y": 166,
+				"width": 794,
+				"height": 288
+			},
+			"rows": [
+				{
+					"id": "e61",
+					"box": {
+						"x": 271,
+						"y": 181,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Harness",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 271,
+						"y": 204,
+						"width": 390,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "~/projects/harness",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 831,
+						"y": 192,
+						"width": 120,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "opened 23:40",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 271,
+						"y": 252,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Fluora",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 677,
+						"y": 251,
+						"width": 102,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "On this device",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-success-soft"
+						],
+						"style": {
+							"width": 102,
+							"height": 23,
+							"background": "rgb(210,239,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e73",
+					"box": {
+						"x": 831,
+						"y": 253,
+						"width": 120,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "opened yesterday",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 271,
+						"y": 304,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "BuildFlexity",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 677,
+						"y": 303,
+						"width": 102,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "On this device",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-success-soft"
+						],
+						"style": {
+							"width": 102,
+							"height": 23,
+							"background": "rgb(210,239,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 831,
+						"y": 305,
+						"width": 120,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "opened 1 Dec",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 271,
+						"y": 358,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Elan",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 677,
+						"y": 361,
+						"width": 110,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Not on this device",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 970,
+						"y": 354,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Clone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 58,
+							"height": 28,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 970,
+						"y": 354,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Clone",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 58,
+							"height": 28
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 271,
+						"y": 415,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Nudge",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 677,
+						"y": 418,
+						"width": 110,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Not on this device",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 970,
+						"y": 411,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Clone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 58,
+							"height": 28,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								10,
+								0,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 970,
+						"y": 411,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Clone",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 58,
+							"height": 28
+						}
+					}
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Project row",
+			"box": {
+				"x": 253,
+				"y": 166,
+				"width": 794,
+				"height": 71
+			},
+			"rows": [
+				{
+					"id": "e61",
+					"box": {
+						"x": 271,
+						"y": 181,
+						"width": 390,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Harness",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 271,
+						"y": 204,
+						"width": 390,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "~/projects/harness",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 831,
+						"y": 192,
+						"width": 120,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "opened 23:40",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e59",
+				"width": 794,
+				"height": 70,
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(212,218,227)"
+					}
+				},
+				"padding": [
+					14,
+					18,
+					14,
+					18
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Device status badge",
+			"box": {
+				"x": 677,
+				"y": 251,
+				"width": 102,
+				"height": 24
+			},
+			"rows": [
+				{
+					"id": "e72",
+					"box": {
+						"x": 677,
+						"y": 251,
+						"width": 102,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "On this device",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-success-soft"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e72",
+				"width": 102,
+				"height": 23,
+				"background": "rgb(210,239,225)",
+				"radius": "pill",
+				"padding": [
+					3,
+					9,
+					3,
+					9
+				],
+				"colour": "rgb(12,102,69)",
+				"fontSize": 12,
+				"fontWeight": 600
+			},
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Clone button",
+			"box": {
+				"x": 970,
+				"y": 354,
+				"width": 59,
+				"height": 29
+			},
+			"rows": [
+				{
+					"id": "e91",
+					"box": {
+						"x": 970,
+						"y": 354,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Clone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 970,
+						"y": 354,
+						"width": 59,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Clone",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 58,
+							"height": 28
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e91",
+				"width": 58,
+				"height": 28,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(183,193,207)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					10,
+					0,
+					10
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Open project button",
+			"box": {
+				"x": 1121,
+				"y": 42,
+				"width": 142,
+				"height": 37
+			},
+			"rows": [
+				{
+					"id": "e48",
+					"box": {
+						"x": 1121,
+						"y": 42,
+						"width": 142,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Open project",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e48",
+					"box": {
+						"x": 1121,
+						"y": 42,
+						"width": 142,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open project",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 142,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e49",
+					"box": {
+						"x": 1136,
+						"y": 52,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						0,
+						19,
+						6,
+						13,
+						15,
+						13,
+						25,
+						13,
+						33,
+						15,
+						40,
+						21,
+						48,
+						25,
+						58,
+						25,
+						67,
+						25,
+						77,
+						25,
+						86,
+						25,
+						96,
+						25,
+						100,
+						33,
+						100,
+						42,
+						100,
+						52,
+						100,
+						61,
+						100,
+						71,
+						100,
+						80,
+						95,
+						87,
+						86,
+						87,
+						76,
+						87,
+						67,
+						87,
+						57,
+						87,
+						48,
+						87,
+						38,
+						87,
+						29,
+						87,
+						19,
+						87,
+						10,
+						87,
+						1,
+						85,
+						0,
+						76,
+						0,
+						66,
+						0,
+						57,
+						0,
+						47,
+						0,
+						38,
+						0,
+						28,
+						0,
+						19
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z\"/></svg>"
+				}
+			],
+			"paints": [
+				{
+					"id": "e48",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 1121,
+						"y": 42,
+						"width": 142,
+						"height": 37
+					}
+				}
+			],
+			"style": {
+				"id": "e48",
+				"width": 142,
+				"height": 36,
+				"background": "rgb(243,195,59)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(226,194,98)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					14,
+					0,
+					14
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"picture": "shared-8.png"
+		},
+		{
+			"part": "New project button",
+			"box": {
+				"x": 1272,
+				"y": 42,
+				"width": 136,
+				"height": 37
+			},
+			"rows": [
+				{
+					"id": "e51",
+					"box": {
+						"x": 1272,
+						"y": 42,
+						"width": 136,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "New project",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e51",
+					"box": {
+						"x": 1272,
+						"y": 42,
+						"width": 136,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "New project",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 135,
+							"height": 36
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e52",
+					"box": {
+						"x": 1287,
+						"y": 52,
+						"width": 17,
+						"height": 17
+					},
+					"points": [
+						47,
+						0,
+						47,
+						11,
+						47,
+						22,
+						47,
+						33,
+						47,
+						44,
+						47,
+						56,
+						47,
+						67,
+						47,
+						78,
+						47,
+						89,
+						47,
+						100,
+						0,
+						53,
+						11,
+						53,
+						22,
+						53,
+						33,
+						53,
+						44,
+						53,
+						56,
+						53,
+						67,
+						53,
+						78,
+						53,
+						89,
+						53,
+						100,
+						53
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e51",
+				"width": 135,
+				"height": 36,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(183,193,207)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					14,
+					0,
+					14
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"picture": "shared-9.png"
+		},
+		{
+			"part": "Linked devices button",
+			"box": {
+				"x": 1087,
+				"y": 233,
+				"width": 129,
+				"height": 37
+			},
+			"rows": [
+				{
+					"id": "e108",
+					"box": {
+						"x": 1087,
+						"y": 233,
+						"width": 129,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Linked devices",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 1087,
+						"y": 233,
+						"width": 129,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Linked devices",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 128,
+							"height": 36
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e108",
+				"width": 128,
+				"height": 36,
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(212,218,227)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					14,
+					0,
+					14
+				],
+				"colour": "rgb(51,65,79)",
+				"fontSize": 14,
+				"fontWeight": 500,
+				"background": "rgb(242,245,250)"
+			},
+			"picture": "shared-10.png"
+		},
+		{
+			"part": "Connect shared projects button",
+			"box": {
+				"x": 252,
+				"y": 474,
+				"width": 178,
+				"height": 29
+			},
+			"rows": [
+				{
+					"id": "e110",
+					"box": {
+						"x": 252,
+						"y": 474,
+						"width": 178,
+						"height": 29
+					},
+					"kind": "text",
+					"value": "Connect shared projects",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e110",
+					"box": {
+						"x": 252,
+						"y": 474,
+						"width": 178,
+						"height": 29
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Connect shared projects",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 177,
+							"height": 28
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e110",
+				"width": 177,
+				"height": 28,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(183,193,207)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					10,
+					0,
+					10
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"picture": "shared-11.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Recent projects store / API",
+			"description": "Reads the signed-in account's recent projects from the personal workspace endpoint and keeps their scope and last-opened state for the gate list.",
+			"usedBy": [
+				"Recent projects list",
+				"Project row open control",
+				"Clone controls"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Linked computers data source",
+			"description": "Reads the Home view of online computers linked to the account, used to decide whether each recent project is on this device and to list linked devices.",
+			"usedBy": [
+				"Recent projects list device status",
+				"Linked devices control"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Project open, create and clone actions",
+			"description": "Calls the project endpoints to open an existing project, create a new one, and clone a project that is not on this device.",
+			"usedBy": [
+				"Open project control",
+				"New project control",
+				"Project overview control",
+				"Clone controls"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Shared project connection action",
+			"description": "Submits the invitation and connection calls that attach shared projects to the signed-in account from the connect shared projects control.",
+			"usedBy": [
+				"Connect shared projects control"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Recent project list helper",
+			"description": "Pure helper that sorts recent projects by last opened time, derives on-this-device availability, and formats opened-at and path text for each row.",
+			"usedBy": [
+				"Recent projects list"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Gate dialog open/close controller",
+			"description": "Tracks which gate dialog or linked devices panel is open and closes it after an action completes.",
+			"usedBy": [
+				"New project control",
+				"Open project control",
+				"Linked devices control",
+				"Connect shared projects control"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Signed-in account session",
+			"description": "Provides the browser session and signed-in account state that gates project actions and scopes the recent projects read.",
+			"usedBy": [
+				"Recent projects store / API",
+				"Project open, create and clone actions"
+			],
+			"status": "exists"
+		}
+	],
+	"read": {
+		"blob": "290d691a8c39df76ea83c096cd7d6b599559ff41",
+		"viewport": {
+			"width": 1440,
+			"height": 640
+		},
+		"elements": 110,
+		"scheme": "body-document-order"
+	},
+	"pageName": "ProjectGatePage",
+	"viewport": {
+		"width": 1440,
+		"height": 640
+	}
+}
