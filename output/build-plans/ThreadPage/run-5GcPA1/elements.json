@@ -1,0 +1,444 @@
+[
+  {
+    "id": "e55",
+    "parent": "-",
+    "tag": "aside",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x904",
+    "rect": {
+      "x": 920,
+      "y": 0,
+      "width": 520,
+      "height": 900
+    }
+  },
+  {
+    "id": "e56",
+    "parent": "e55",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x72",
+    "rect": {
+      "x": 921,
+      "y": 0,
+      "width": 519,
+      "height": 75
+    }
+  },
+  {
+    "id": "e57",
+    "parent": "e56",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "200x40",
+    "rect": {
+      "x": 941,
+      "y": 16,
+      "width": 201,
+      "height": 42
+    }
+  },
+  {
+    "id": "e58",
+    "parent": "e57",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Order activity · Thread #3",
+    "painted": false,
+    "trimmed": false,
+    "size": "200x24",
+    "rect": {
+      "x": 941,
+      "y": 16,
+      "width": 201,
+      "height": 21
+    }
+  },
+  {
+    "id": "e59",
+    "parent": "e57",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Desktop · v3 · selected region",
+    "painted": false,
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 941,
+      "y": 40,
+      "width": 201,
+      "height": 18
+    }
+  },
+  {
+    "id": "e60",
+    "parent": "e56",
+    "tag": "button",
+    "role": "",
+    "label": "Close conversation",
+    "text": "×",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1388,
+      "y": 16,
+      "width": 32,
+      "height": 32
+    }
+  },
+  {
+    "id": "e61",
+    "parent": "e55",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x592",
+    "rect": {
+      "x": 921,
+      "y": 74,
+      "width": 519,
+      "height": 592
+    }
+  },
+  {
+    "id": "e62",
+    "parent": "e61",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Conversation",
+    "painted": false,
+    "trimmed": false,
+    "size": "480x16",
+    "rect": {
+      "x": 941,
+      "y": 90,
+      "width": 479,
+      "height": 17
+    }
+  },
+  {
+    "id": "e63",
+    "parent": "e61",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "480x32",
+    "rect": {
+      "x": 941,
+      "y": 118,
+      "width": 479,
+      "height": 29
+    }
+  },
+  {
+    "id": "e64",
+    "parent": "e63",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Thread #1",
+    "painted": true,
+    "trimmed": false,
+    "size": "80x32",
+    "rect": {
+      "x": 941,
+      "y": 118,
+      "width": 83,
+      "height": 29
+    }
+  },
+  {
+    "id": "e65",
+    "parent": "e63",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Thread #3",
+    "painted": true,
+    "trimmed": false,
+    "size": "88x32",
+    "rect": {
+      "x": 1031,
+      "y": 118,
+      "width": 87,
+      "height": 29
+    }
+  },
+  {
+    "id": "e66",
+    "parent": "e61",
+    "tag": "ol",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "480x96",
+    "rect": {
+      "x": 941,
+      "y": 158,
+      "width": 479,
+      "height": 94
+    }
+  },
+  {
+    "id": "e67",
+    "parent": "e66",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "Move the search box above the results table.",
+    "painted": true,
+    "trimmed": false,
+    "size": "304x40",
+    "rect": {
+      "x": 1118,
+      "y": 158,
+      "width": 302,
+      "height": 43
+    }
+  },
+  {
+    "id": "e68",
+    "parent": "e66",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "Version 3 places the search box above the results table.",
+    "painted": true,
+    "trimmed": false,
+    "size": "368x40",
+    "rect": {
+      "x": 941,
+      "y": 210,
+      "width": 370,
+      "height": 42
+    }
+  },
+  {
+    "id": "e69",
+    "parent": "e55",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x56",
+    "rect": {
+      "x": 921,
+      "y": 665,
+      "width": 519,
+      "height": 52
+    }
+  },
+  {
+    "id": "e70",
+    "parent": "e69",
+    "tag": "span",
+    "role": "status",
+    "label": "",
+    "text": "Ready",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x24",
+    "rect": {
+      "x": 941,
+      "y": 678,
+      "width": 73,
+      "height": 27
+    }
+  },
+  {
+    "parent": "e70",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Ready",
+    "trimmed": false,
+    "id": "t16",
+    "size": "72x24",
+    "rect": {
+      "x": 941,
+      "y": 678,
+      "width": 73,
+      "height": 27
+    }
+  },
+  {
+    "id": "e71",
+    "parent": "e70",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 951,
+      "y": 687,
+      "width": 8,
+      "height": 9
+    }
+  },
+  {
+    "id": "e73",
+    "parent": "e55",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x184",
+    "rect": {
+      "x": 921,
+      "y": 716,
+      "width": 519,
+      "height": 184
+    }
+  },
+  {
+    "id": "e74",
+    "parent": "e73",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Visual plan · 3 design options",
+    "painted": false,
+    "trimmed": false,
+    "size": "480x16",
+    "rect": {
+      "x": 941,
+      "y": 735,
+      "width": 479,
+      "height": 17
+    }
+  },
+  {
+    "id": "e75",
+    "parent": "e73",
+    "tag": "textarea",
+    "role": "",
+    "label": "Ask a question, plan a design, or request a code change. Ask a question, plan a design, or request a code change.",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "480x80",
+    "rect": {
+      "x": 941,
+      "y": 762,
+      "width": 479,
+      "height": 76
+    }
+  },
+  {
+    "id": "e76",
+    "parent": "e73",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "480x32",
+    "rect": {
+      "x": 941,
+      "y": 848,
+      "width": 479,
+      "height": 34
+    }
+  },
+  {
+    "id": "e77",
+    "parent": "e76",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Comment",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x32",
+    "rect": {
+      "x": 941,
+      "y": 848,
+      "width": 114,
+      "height": 34
+    }
+  },
+  {
+    "id": "e78",
+    "parent": "e76",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Ask",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x32",
+    "rect": {
+      "x": 1062,
+      "y": 848,
+      "width": 115,
+      "height": 34
+    }
+  },
+  {
+    "id": "e79",
+    "parent": "e76",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Plan",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x32",
+    "rect": {
+      "x": 1184,
+      "y": 848,
+      "width": 115,
+      "height": 34
+    }
+  },
+  {
+    "id": "e80",
+    "parent": "e76",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Change",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x32",
+    "rect": {
+      "x": 1306,
+      "y": 848,
+      "width": 114,
+      "height": 34
+    }
+  }
+]

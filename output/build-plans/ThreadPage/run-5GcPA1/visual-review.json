@@ -1,0 +1,304 @@
+[
+  {
+    "name": "ThreadPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole page: sidebar, header, cards, the open thread drawer with its composer and Comment, Ask, Plan and Change buttons. Cards under the drawer are cut by the overlay as drawn.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e09e24f6c8784a014a3eedbcc4532602e84816fad3806d606db169e5e58d2d46",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e55"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e55.",
+    "sha256": "ff3cb2eb4edd12d07ad15a0bb6e29fab3fddacfa2f40d3757268b271103e4f6f"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e56"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e56.",
+    "sha256": "35ad80390377b9cb394ba930712f8746f967d113afd3aacb1122fee196095ee3"
+  },
+  {
+    "name": "Thread tabs",
+    "image": "main-0.png",
+    "elementIds": [
+      "e63"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Both Thread #1 and Thread #3 buttons are fully visible in the crop, with nothing else beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5323d9c0ade3cb933dd586853764d0209370bddae1bbcb2701b6cea2955d0735",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Conversation list",
+    "image": "main-1.png",
+    "elementIds": [
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Both entries, Move the search box above the results table and Version 3 places the search box above the results table, are fully visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b74edc6e1d3a40ae8ab404ccac8759261fd6cdd0612fa41d3364185a9de11618",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status line",
+    "image": "main-2.png",
+    "elementIds": [
+      "e70"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete Ready pill with its status dot and text, with no clipping.",
+    "model": "claude-haiku-5-5",
+    "sha256": "bcbe85ca24affd5e567062f4f652e226ca5c15e53539cd80b6789a2a215542cf",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Visual plan summary",
+    "image": "main-3.png",
+    "elementIds": [
+      "e74"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full one-line summary Visual plan · 3 design options is visible, with nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "276c7c92ba72722af0c46a3652b3fefa42f07b49f11c83fc1d98659142727fac",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Composer",
+    "image": "main-4.png",
+    "elementIds": [
+      "e75"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole multi-line textarea with its full placeholder text and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "efae6c6d3b04712007163dec5c973258d95dbb764652501db580ff78834789ca",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Mode buttons",
+    "image": "main-5.png",
+    "elementIds": [
+      "e76"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all four mode buttons, Comment, Ask, Plan and Change, with no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4c74870b8237142b681ea5c79927606d16d4b39715d2916479ea29251a6978c8",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e73"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop is an intact rounded card surface holding the visual plan line, textarea and mode buttons, which suffices as a representative frame.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b8797334ad1364de4ea06aaf5a2c8b8e0012ceb4009a60aed6c3af7528e086cb",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Conversation card",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e62",
+      "e63",
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "Crop shows the Conversation heading, both thread tabs and the full message list with no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "17fb7d980a77c8bed695f859bbdedfb0f4668fdc6f042e42b0e28839fda70912",
+    "priorFailures": [
+      "clipped: The crop shows only the Conversation heading; the card's thread tab buttons and message list are missing."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Composer card",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e74",
+      "e75",
+      "e76"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "Crop shows the visual plan line, the request textarea and all four mode buttons, with nothing beside the card.",
+    "model": "claude-haiku-5-5",
+    "sha256": "63708db88566ed7b9ed6e1414aa2a8c879540eeb244b4eea78f5159d6aa90084",
+    "priorFailures": [
+      "unrelated: Composer card has the same picture as Card frame: each part must picture its own element."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full bold heading text Conversation and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "404830bb7b57671cde56f304a7a934df6dc7c92c1bebce255503d0bbe1b507e2",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Thread tab button",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e64"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "One intact Thread #1 button is shown, and the row does not mark it as a section, so one representative instance suffices.",
+    "model": "claude-haiku-5-5",
+    "sha256": "153fa8e48c154ec92e1758b7eacda43cf4c18e3051ede9a34459c1ace79b2e6b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Message list",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop holds both stacked message bubbles of the thread, complete, with no neighbouring heading, tab or footer.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b74edc6e1d3a40ae8ab404ccac8759261fd6cdd0612fa41d3364185a9de11618",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Message row",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e67"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "A single complete message bubble with its full sentence and no other message or label beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "761b3cb5c4bee86c809937edbe4e359fdf7f313fe61cfea298cddbadac01a970",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e70"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The pill shows its dot icon and the full text Ready, intact with nothing else in the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "bcbe85ca24affd5e567062f4f652e226ca5c15e53539cd80b6789a2a215542cf",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Request text input",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e75"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Textarea shows the full bordered field with the placeholder prompt; nothing is cut off or extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "efae6c6d3b04712007163dec5c973258d95dbb764652501db580ff78834789ca",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Mode option button",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e77"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Enlarged crop shows one complete rounded button labelled Comment with its full border; no neighbouring buttons.",
+    "model": "claude-haiku-5-5",
+    "sha256": "54a2a69bf2aedf28ee56cda545558919ef2ff347e6f8d59aa17d2982d523f9c5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Close icon button",
+    "image": "shared-10.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Enlarged crop shows one complete rounded icon button with the cross mark centred; no header text or neighbours.",
+    "model": "claude-haiku-5-5",
+    "sha256": "442f196869d29adfb89f14ce98aadca016826d61eea5dceb6760623c0612a5d3",
+    "priorFailures": [],
+    "retries": []
+  }
+]
