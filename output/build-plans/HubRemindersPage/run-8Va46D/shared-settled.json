@@ -1,0 +1,61 @@
+{
+  "components": [
+    {
+      "name": "Status chip",
+      "description": "Small labelled element, 32px tall, holding a leading icon or dot and a short text label. Four appear in the top bar: 'Laptop overloaded' (160px wide, with a 16px icon), '3 need you' (112px wide, with an 8px dot), '2 reminders due' (144px wide, with a 16px icon) and '1 login needed' (136px wide, with a 16px icon).",
+      "usedBy": [
+        "Top bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Group heading",
+      "description": "Heading element of a reminder group holding a bold group name and a plain count text. The Work group shows bold 'Work' with '7 · 2 due now'; the Personal group shows bold 'Personal' with '4'.",
+      "usedBy": [
+        "Work reminder group",
+        "Personal reminder group"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Reminder list",
+      "description": "The set of reminder item entries that follows the group heading inside a reminder group, all sharing the group's 568px width. The Work group holds seven entries and the Personal group holds four.",
+      "usedBy": [
+        "Work reminder group",
+        "Personal reminder group"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Reminder item",
+      "description": "A single reminder entry, 568px wide and 64px tall. Shows a title text (for example 'Run the weekly approvals'), a meta text line with a timing label (such as 'Due now' or 'Today 18:00') and a second label (such as 'Atlas · Weekly' or 'Car'), plus two icon action buttons.",
+      "usedBy": [
+        "Reminder list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon action button",
+      "description": "Square icon-only action, 32px by 32px, showing a 16px icon with no text label. Each reminder item contains two of these, each as a separate action.",
+      "usedBy": [
+        "Reminder item"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "New reminder button",
+      "description": "Labelled button, 136px by 40px, reading 'New reminder'. It sits in the summary and new reminder bar next to the summary text '11 in the next 14 days · 2 due now'. Per the ordering note, it opens the Chief of Staff chat.",
+      "usedBy": [
+        "Summary and new reminder bar"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

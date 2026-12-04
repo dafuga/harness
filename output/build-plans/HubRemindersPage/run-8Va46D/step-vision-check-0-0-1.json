@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubRemindersPage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Harness Hub\",\"span: Home\",\"span: Tasks\",\"span: 3\",\"span: Reminders\",\"span: 2\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h1: Reminders\",\"span: Laptop overloaded\"],\"holdsWhole\":[]},{\"name\":\"Top bar\",\"description\":\"Page header strip with the Reminders title on the left and a row of four attention chips: laptop overload, 3 need you, 2 reminders due, and 1 login needed. Each chip has a small icon.\",\"contains\":[\"h1: Reminders\",\"svg\",\"span: Laptop overloaded\",\"span: 3 need you\",\"span: 2 reminders due\",\"span: 1 login needed\"],\"holdsWhole\":[\"header\"],\"section\":true},{\"name\":\"Summary and new reminder bar\",\"description\":\"Single row with the summary line '11 in the next 14 days · 2 due now' and the New reminder button, which sits in the same row.\",\"contains\":[\"div: 11 in the next 14 days · 2 due now\",\"span: New reminder\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Work reminder group\",\"description\":\"Group section with a Work label and total count '7 · 2 due now', followed by seven stacked reminder rows: Run the weekly approvals, Check the Birch payment balance, Renew the Cedar test build, Review the Delta store listing, Send the Atlas invoice, Rotate the Birch signing key, and Plan the Cedar January release.\",\"contains\":[\"b: Work\",\"span: 7 · 2 due now\",\"div: Run the weekly approvals\",\"span: Due now\",\"span: Atlas · Weekly\",\"svg\",\"div: Check the Birch payment balance\",\"span: Birch · Daily\",\"div: Renew the Cedar test build\",\"span: Today 18:00\",\"span: Cedar\",\"div: Review the Delta store listing\",\"span: Tomorrow 09:00\",\"span: Delta\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Personal reminder group\",\"description\":\"Group section with a Personal label and count 4, followed by four stacked reminder rows: Call the garage about the service, Pay the home insurance, Book the dentist, and Order a birthday present.\",\"contains\":[\"b: Personal\",\"span: 4\",\"div: Call the garage about the service\",\"span: Today 17:30\",\"span: Car\",\"svg\",\"div: Pay the home insurance\",\"span: Tomorrow\",\"span: Due Thu 3 Dec\",\"div: Book the dentist\",\"span: Wed 2 Dec\",\"span: Health\",\"div: Order a birthday present\",\"span: Mon 7 Dec\"],\"holdsWhole\":[\"section\"],\"section\":true}]",
+    "images": [
+      "a36075c59f1250770b025349164f4f0de99a1e4b24f72c75b7026b452517e940",
+      "d3d8a0ae97af8d892c0f2cf5a8b8a31d3ef9314308f52c5c1cfb64b65adfddf9",
+      "9563eb68af5ffc62e4a99709dc948ea7bb5012f310bdeb5ecc54b67b6701b5c6",
+      "bb2d1480c28f0fc34e1678d010a1637bdb459bc344335bed38e2d425e011b798",
+      "6e319a3ad5b1aef22757797656a5dfa520cbb1def588362d6dce82aac9eac199"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010857,
+    "minutes": 0.18218252815000013,
+    "usage": {
+      "input_tokens": 4712,
+      "output_tokens": 1229,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubRemindersPage",
+        "problem": "none",
+        "reason": "The full screenshot shows the sidebar with all nav items, the Reminders header, both groups, the New reminder button, and the footer note. Nothing of the page is cut off."
+      },
+      {
+        "name": "Top bar",
+        "problem": "none",
+        "reason": "The crop shows the Reminders title and all four attention chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed) with their icons. No neighbouring content is included."
+      },
+      {
+        "name": "Summary and new reminder bar",
+        "problem": "none",
+        "reason": "The crop shows the summary line '11 in the next 14 days · 2 due now' and the New reminder button in one row. Nothing else is included."
+      },
+      {
+        "name": "Work reminder group",
+        "problem": "none",
+        "reason": "The crop shows the Work header with '7 · 2 due now' and all seven reminder rows, from Run the weekly approvals to Plan the Cedar January release, inside the card border."
+      },
+      {
+        "name": "Personal reminder group",
+        "problem": "none",
+        "reason": "The crop shows the Personal header with count 4 and all four reminder rows, from Call the garage about the service to Order a birthday present, inside the card border."
+      }
+    ]
+  },
+  "validation": "passed"
+}

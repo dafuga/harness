@@ -1,0 +1,227 @@
+[
+  {
+    "name": "HubRemindersPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full screenshot shows the sidebar with all nav items, the Reminders header, both groups, the New reminder button, and the footer note. Nothing of the page is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b296a9ad411371c2f8cfb8786f0941588a49372a08ae0d723b768a2c7197df40",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "356ede202253b66609035fb48ec7811d410b797893b2ddbf3af15e7c4b1f7773"
+  },
+  {
+    "name": "Phone tab bar",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e119"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e119.",
+    "sha256": "1e5a6d2fba1f4b329a5b972bad7bb1ab3317ddaab143768fd089925dd64b11f0"
+  },
+  {
+    "name": "Top bar",
+    "image": "main-0.png",
+    "elementIds": [
+      "e49"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the Reminders title and all four attention chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed) with their icons. No neighbouring content is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "95c3566daad12755c02c746760851588932a9cf3370868f58302c0538d8412e0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Summary and new reminder bar",
+    "image": "main-1.png",
+    "elementIds": [
+      "e70"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the summary line '11 in the next 14 days · 2 due now' and the New reminder button in one row. Nothing else is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a7fbaa5c4b0231d08224cdd0ed25f8cd31dc497e7cc9c426373ab788cef17dbb",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work reminder group",
+    "image": "main-2.png",
+    "elementIds": [
+      "e74"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the Work header with '7 · 2 due now' and all seven reminder rows, from Run the weekly approvals to Plan the Cedar January release, inside the card border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5bd23b134e0a81f84e9e5ddb1e26b7059b9cd9713528a63294cf979685efa556",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Personal reminder group",
+    "image": "main-3.png",
+    "elementIds": [
+      "e176"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the Personal header with count 4 and all four reminder rows, from Call the garage about the service to Order a birthday present, inside the card border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "eb32d516d7a2c6b7cff21f78b1f68cb889edb4908a7e6a9e490c46314dfe7374",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Reminder row",
+    "image": "main-4.png",
+    "elementIds": [
+      "e78"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one whole reminder row: title, Due now chip, Atlas · Weekly meta, and both icon actions, with no cut-off edges.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5cee3897a9857109954029a06f4dc7eeacac04fa4005ea5da1a45ed8aa36d25e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Ordering note",
+    "image": "main-5.png",
+    "elementIds": [
+      "e236"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full helper paragraph with its left accent bar, and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1bfb3915eca2ceccf3f1428007f61fd0df9d4c29b9033ba3bb0464076804a78e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status chip",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e52"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole pill with its monitor icon and the 'Laptop overloaded' label, with only margin around it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6c850ce8cb8ab27af57983234a876bf07200e0423b5e2e08ff98ba278bc77767",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Group heading",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e75"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole Work heading with bold 'Work' and '7 · 2 due now', with rounded edges intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "70df9bddaa43ebe8ca166d8d70fc886174b4919efe0c7d45c8ede1f94a0e82cc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Reminder list",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e78",
+      "e92",
+      "e106",
+      "e120",
+      "e134",
+      "e148",
+      "e162"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all seven Work entries, from Run the weekly approvals to Plan the Cedar January release, with no group heading or other extra content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f65affcc0ec4ab97f60c54dbbd7650b6fbf8322992ed7485d8c48b4e6b625338",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Reminder item",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e78"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full row: title 'Run the weekly approvals', 'Due now' chip, 'Atlas · Weekly' label and both icon buttons, with no clipping or neighbouring parts.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5cee3897a9857109954029a06f4dc7eeacac04fa4005ea5da1a45ed8aa36d25e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Icon action button",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e85"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole circular icon button with its checkmark icon intact and no other parts beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "884972fc255d21af53b350e0c4e71df59f0d0ccf4d38c396daf830583f6fadb0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "New reminder button",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e72"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete 'New reminder' button with its border and label, with no summary text or other parts beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a5fe32f0ad04970a86b9ea47ef338ccc1ea1e504bc0c2c6cf02b687b6ec8ed7c",
+    "priorFailures": [],
+    "retries": []
+  }
+]

@@ -1,0 +1,1175 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubRemindersPage",
+    "designRevision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+    "approvalItem": "ex5yh1g1nn",
+    "imageFolder": "output/build-plans/HubRemindersPage/run-8Va46D",
+    "pictures": [
+      {
+        "name": "HubRemindersPage",
+        "file": "artboard-0.png",
+        "sha256": "b296a9ad411371c2f8cfb8786f0941588a49372a08ae0d723b768a2c7197df40",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "356ede202253b66609035fb48ec7811d410b797893b2ddbf3af15e7c4b1f7773",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-1.png",
+        "sha256": "1e5a6d2fba1f4b329a5b972bad7bb1ab3317ddaab143768fd089925dd64b11f0",
+        "width": 390,
+        "height": 81,
+        "x": 0,
+        "y": 763
+      },
+      {
+        "name": "Top bar",
+        "file": "main-0.png",
+        "sha256": "95c3566daad12755c02c746760851588932a9cf3370868f58302c0538d8412e0",
+        "width": 1220,
+        "height": 67,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Summary and new reminder bar",
+        "file": "main-1.png",
+        "sha256": "a7fbaa5c4b0231d08224cdd0ed25f8cd31dc497e7cc9c426373ab788cef17dbb",
+        "width": 1163,
+        "height": 50,
+        "x": 249,
+        "y": 84
+      },
+      {
+        "name": "Work reminder group",
+        "file": "main-2.png",
+        "sha256": "5bd23b134e0a81f84e9e5ddb1e26b7059b9cd9713528a63294cf979685efa556",
+        "width": 579,
+        "height": 477,
+        "x": 249,
+        "y": 152
+      },
+      {
+        "name": "Personal reminder group",
+        "file": "main-3.png",
+        "sha256": "eb32d516d7a2c6b7cff21f78b1f68cb889edb4908a7e6a9e490c46314dfe7374",
+        "width": 579,
+        "height": 477,
+        "x": 833,
+        "y": 152
+      },
+      {
+        "name": "Reminder row",
+        "file": "main-4.png",
+        "sha256": "5cee3897a9857109954029a06f4dc7eeacac04fa4005ea5da1a45ed8aa36d25e",
+        "width": 569,
+        "height": 69,
+        "x": 254,
+        "y": 193
+      },
+      {
+        "name": "Ordering note",
+        "file": "main-5.png",
+        "sha256": "1bfb3915eca2ceccf3f1428007f61fd0df9d4c29b9033ba3bb0464076804a78e",
+        "width": 1163,
+        "height": 46,
+        "x": 249,
+        "y": 642
+      },
+      {
+        "name": "Status chip",
+        "file": "shared-0.png",
+        "sha256": "6c850ce8cb8ab27af57983234a876bf07200e0423b5e2e08ff98ba278bc77767",
+        "width": 169,
+        "height": 40,
+        "x": 829,
+        "y": 11
+      },
+      {
+        "name": "Group heading",
+        "file": "shared-1.png",
+        "sha256": "70df9bddaa43ebe8ca166d8d70fc886174b4919efe0c7d45c8ede1f94a0e82cc",
+        "width": 569,
+        "height": 44,
+        "x": 254,
+        "y": 157
+      },
+      {
+        "name": "Reminder list",
+        "file": "shared-2.png",
+        "sha256": "f65affcc0ec4ab97f60c54dbbd7650b6fbf8322992ed7485d8c48b4e6b625338",
+        "width": 569,
+        "height": 431,
+        "x": 254,
+        "y": 193
+      },
+      {
+        "name": "Reminder item",
+        "file": "shared-3.png",
+        "sha256": "5cee3897a9857109954029a06f4dc7eeacac04fa4005ea5da1a45ed8aa36d25e",
+        "width": 569,
+        "height": 69,
+        "x": 254,
+        "y": 193
+      },
+      {
+        "name": "Icon action button",
+        "file": "shared-4.png",
+        "sha256": "884972fc255d21af53b350e0c4e71df59f0d0ccf4d38c396daf830583f6fadb0",
+        "width": 37,
+        "height": 36,
+        "x": 731,
+        "y": 209
+      },
+      {
+        "name": "New reminder button",
+        "file": "shared-5.png",
+        "sha256": "a5fe32f0ad04970a86b9ea47ef338ccc1ea1e504bc0c2c6cf02b687b6ec8ed7c",
+        "width": 142,
+        "height": 50,
+        "x": 1270,
+        "y": 84
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0031812,
+          "minutes": 0.48073987271666674,
+          "usage": {
+            "input_tokens": 9462,
+            "output_tokens": 4470,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0026659,
+          "minutes": 0.33038355808333336,
+          "usage": {
+            "input_tokens": 6584,
+            "output_tokens": 4015,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0059832,
+          "minutes": 0.7968548115,
+          "usage": {
+            "input_tokens": 6717,
+            "output_tokens": 10623,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020799,
+          "minutes": 0.23158980701666684,
+          "usage": {
+            "input_tokens": 5959,
+            "output_tokens": 2968,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005659,
+          "minutes": 0.14200115481666678,
+          "usage": {
+            "input_tokens": 2754,
+            "output_tokens": 581,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010857,
+          "minutes": 0.18218252815000013,
+          "usage": {
+            "input_tokens": 4712,
+            "output_tokens": 1229,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001265,
+          "minutes": 0.32219035076666674,
+          "usage": {
+            "input_tokens": 3645,
+            "output_tokens": 1801,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 2.4859420830500008,
+      "costUsd": 0.0168268,
+      "artboard": "designs/hub-drawn-pages/RemindersDesktop.html",
+      "artboardBlob": "82e43d4a72dcccf70bb9fe94a16443c52ae15d26"
+    },
+    "main": [
+      {
+        "name": "HubRemindersPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Top bar",
+        "description": "Page header strip with the Reminders title on the left and a row of four attention chips: laptop overload, 3 need you, 2 reminders due, and 1 login needed. Each chip has a small icon.",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Summary and new reminder bar",
+        "description": "Single row with the summary line '11 in the next 14 days · 2 due now' and the New reminder button, which sits in the same row.",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Work reminder group",
+        "description": "Group section with a Work label and total count '7 · 2 due now', followed by seven stacked reminder rows: Run the weekly approvals, Check the Birch payment balance, Renew the Cedar test build, Review the Delta store listing, Send the Atlas invoice, Rotate the Birch signing key, and Plan the Cedar January release.",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Personal reminder group",
+        "description": "Group section with a Personal label and count 4, followed by four stacked reminder rows: Call the garage about the service, Pay the home insurance, Book the dentist, and Order a birthday present.",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Reminder row",
+        "description": "Reusable row control. Left side has a title and a meta line with a due label (such as Due now, Today 18:00, Tomorrow, or a weekday date) plus a tag or owner label. Right side has two small icon actions. The title is clickable.",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Ordering note",
+        "description": "Helper paragraph below the groups that explains the order (due items first, then by time), that a title opens the detail dialog, and that New reminder opens the Chief of Staff chat.",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Status chip",
+        "description": "Small labelled element, 32px tall, holding a leading icon or dot and a short text label. Four appear in the top bar: 'Laptop overloaded' (160px wide, with a 16px icon), '3 need you' (112px wide, with an 8px dot), '2 reminders due' (144px wide, with a 16px icon) and '1 login needed' (136px wide, with a 16px icon).",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Group heading",
+        "description": "Heading element of a reminder group holding a bold group name and a plain count text. The Work group shows bold 'Work' with '7 · 2 due now'; the Personal group shows bold 'Personal' with '4'.",
+        "usedBy": [
+          "Work reminder group",
+          "Personal reminder group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Reminder list",
+        "description": "The set of reminder item entries that follows the group heading inside a reminder group, all sharing the group's 568px width. The Work group holds seven entries and the Personal group holds four.",
+        "usedBy": [
+          "Work reminder group",
+          "Personal reminder group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Reminder item",
+        "description": "A single reminder entry, 568px wide and 64px tall. Shows a title text (for example 'Run the weekly approvals'), a meta text line with a timing label (such as 'Due now' or 'Today 18:00') and a second label (such as 'Atlas · Weekly' or 'Car'), plus two icon action buttons.",
+        "usedBy": [
+          "Reminder list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Icon action button",
+        "description": "Square icon-only action, 32px by 32px, showing a 16px icon with no text label. Each reminder item contains two of these, each as a separate action.",
+        "usedBy": [
+          "Reminder item"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "New reminder button",
+        "description": "Labelled button, 136px by 40px, reading 'New reminder'. It sits in the summary and new reminder bar next to the summary text '11 in the next 14 days · 2 due now'. Per the ordering note, it opens the Chief of Staff chat.",
+        "usedBy": [
+          "Summary and new reminder bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Reminders store / API",
+        "description": "Loads the signed-in account's reminders from the hub and holds them in a reactive store that refreshes after each change.",
+        "usedBy": [
+          "HubRemindersPage",
+          "Work reminder section",
+          "Personal reminder section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Reminder grouping and ordering helper",
+        "description": "Splits reminders into Work and Personal groups, orders each group with due-now items first and then by time, and computes each group's total and due-now counts.",
+        "usedBy": [
+          "HubRemindersPage",
+          "Work reminder section",
+          "Personal reminder section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Due-time and summary formatting helper",
+        "description": "Turns each reminder's due time into labels such as Due now, Today, Tomorrow, or a weekday and date, and builds the page summary line for the next 14 days and the due-now count.",
+        "usedBy": [
+          "HubRemindersPage",
+          "Reminder row",
+          "Reminder summary line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Mark done and snooze action",
+        "description": "Marks a reminder done or snoozes it to a chosen time, then sends the change through the reminders API and updates the store.",
+        "usedBy": [
+          "Reminder row",
+          "Reminder detail dialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Reminder detail dialog controller",
+        "description": "Opens and closes the reminder detail dialog for a clicked title, holds the edited full text and snooze-until value, and passes them to the done and snooze action.",
+        "usedBy": [
+          "Reminder row",
+          "Reminder detail dialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "New reminder chat handoff action",
+        "description": "Opens the Chief of Staff chat with a prefilled reminder request when the New reminder button is pressed.",
+        "usedBy": [
+          "HubRemindersPage",
+          "New reminder button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Attention status source",
+        "description": "Reads the shared Hub Home reading to supply the header attention counts for laptop overload, items needing you, reminders due, and logins needed.",
+        "usedBy": [
+          "HubRemindersPage",
+          "Header attention chips"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-drawn-pages/RemindersDesktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 900
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "HubRemindersPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e119",
+        "rect": {
+          "x": 0,
+          "y": 763,
+          "width": 390,
+          "height": 81
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/hub-drawn-pages/RemindersPhone.html",
+        "artboardIndex": 1,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubRemindersPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full screenshot shows the sidebar with all nav items, the Reminders header, both groups, the New reminder button, and the footer note. Nothing of the page is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b296a9ad411371c2f8cfb8786f0941588a49372a08ae0d723b768a2c7197df40",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "356ede202253b66609035fb48ec7811d410b797893b2ddbf3af15e7c4b1f7773"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e119"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e119.",
+        "sha256": "1e5a6d2fba1f4b329a5b972bad7bb1ab3317ddaab143768fd089925dd64b11f0"
+      },
+      {
+        "name": "Top bar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Reminders title and all four attention chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed) with their icons. No neighbouring content is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "95c3566daad12755c02c746760851588932a9cf3370868f58302c0538d8412e0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Summary and new reminder bar",
+        "image": "main-1.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the summary line '11 in the next 14 days · 2 due now' and the New reminder button in one row. Nothing else is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a7fbaa5c4b0231d08224cdd0ed25f8cd31dc497e7cc9c426373ab788cef17dbb",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Work reminder group",
+        "image": "main-2.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Work header with '7 · 2 due now' and all seven reminder rows, from Run the weekly approvals to Plan the Cedar January release, inside the card border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5bd23b134e0a81f84e9e5ddb1e26b7059b9cd9713528a63294cf979685efa556",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Personal reminder group",
+        "image": "main-3.png",
+        "elementIds": [
+          "e176"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Personal header with count 4 and all four reminder rows, from Call the garage about the service to Order a birthday present, inside the card border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "eb32d516d7a2c6b7cff21f78b1f68cb889edb4908a7e6a9e490c46314dfe7374",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Reminder row",
+        "image": "main-4.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one whole reminder row: title, Due now chip, Atlas · Weekly meta, and both icon actions, with no cut-off edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5cee3897a9857109954029a06f4dc7eeacac04fa4005ea5da1a45ed8aa36d25e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Ordering note",
+        "image": "main-5.png",
+        "elementIds": [
+          "e236"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full helper paragraph with its left accent bar, and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1bfb3915eca2ceccf3f1428007f61fd0df9d4c29b9033ba3bb0464076804a78e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status chip",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole pill with its monitor icon and the 'Laptop overloaded' label, with only margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6c850ce8cb8ab27af57983234a876bf07200e0423b5e2e08ff98ba278bc77767",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Group heading",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole Work heading with bold 'Work' and '7 · 2 due now', with rounded edges intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "70df9bddaa43ebe8ca166d8d70fc886174b4919efe0c7d45c8ede1f94a0e82cc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Reminder list",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e78",
+          "e92",
+          "e106",
+          "e120",
+          "e134",
+          "e148",
+          "e162"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all seven Work entries, from Run the weekly approvals to Plan the Cedar January release, with no group heading or other extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f65affcc0ec4ab97f60c54dbbd7650b6fbf8322992ed7485d8c48b4e6b625338",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Reminder item",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full row: title 'Run the weekly approvals', 'Due now' chip, 'Atlas · Weekly' label and both icon buttons, with no clipping or neighbouring parts.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5cee3897a9857109954029a06f4dc7eeacac04fa4005ea5da1a45ed8aa36d25e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon action button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e85"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole circular icon button with its checkmark icon intact and no other parts beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "884972fc255d21af53b350e0c4e71df59f0d0ccf4d38c396daf830583f6fadb0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "New reminder button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete 'New reminder' button with its border and label, with no summary text or other parts beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a5fe32f0ad04970a86b9ea47ef338ccc1ea1e504bc0c2c6cf02b687b6ec8ed7c",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 15,
+    "layout": 2,
+    "main": 7,
+    "shared": 6,
+    "behaviors": 7,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubRemindersPage.json",
+    "artboards": [
+      {
+        "name": "Reminders: desktop",
+        "path": "designs/hub-drawn-pages/RemindersDesktop.html",
+        "blob": "82e43d4a72dcccf70bb9fe94a16443c52ae15d26"
+      },
+      {
+        "name": "Reminders: phone",
+        "path": "designs/hub-drawn-pages/RemindersPhone.html",
+        "blob": "1ff4bdae236c615988a95a99ded989cb0bb8b7ab"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Reminders store / API",
+          "description": "Loads the signed-in account's reminders from the hub and holds them in a reactive store that refreshes after each change.",
+          "usedBy": [
+            "HubRemindersPage",
+            "Work reminder section",
+            "Personal reminder section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Reminder grouping and ordering helper",
+          "description": "Splits reminders into Work and Personal groups, orders each group with due-now items first and then by time, and computes each group's total and due-now counts.",
+          "usedBy": [
+            "HubRemindersPage",
+            "Work reminder section",
+            "Personal reminder section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Due-time and summary formatting helper",
+          "description": "Turns each reminder's due time into labels such as Due now, Today, Tomorrow, or a weekday and date, and builds the page summary line for the next 14 days and the due-now count.",
+          "usedBy": [
+            "HubRemindersPage",
+            "Reminder row",
+            "Reminder summary line"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Mark done and snooze action",
+          "description": "Marks a reminder done or snoozes it to a chosen time, then sends the change through the reminders API and updates the store.",
+          "usedBy": [
+            "Reminder row",
+            "Reminder detail dialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Reminder detail dialog controller",
+          "description": "Opens and closes the reminder detail dialog for a clicked title, holds the edited full text and snooze-until value, and passes them to the done and snooze action.",
+          "usedBy": [
+            "Reminder row",
+            "Reminder detail dialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "New reminder chat handoff action",
+          "description": "Opens the Chief of Staff chat with a prefilled reminder request when the New reminder button is pressed.",
+          "usedBy": [
+            "HubRemindersPage",
+            "New reminder button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Attention status source",
+          "description": "Reads the shared Hub Home reading to supply the header attention counts for laptop overload, items needing you, reminders due, and logins needed.",
+          "usedBy": [
+            "HubRemindersPage",
+            "Header attention chips"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Top bar",
+          "description": "Page header strip with the Reminders title on the left and a row of four attention chips: laptop overload, 3 need you, 2 reminders due, and 1 login needed. Each chip has a small icon."
+        },
+        {
+          "name": "Summary and new reminder bar",
+          "description": "Single row with the summary line '11 in the next 14 days · 2 due now' and the New reminder button, which sits in the same row."
+        },
+        {
+          "name": "Work reminder group",
+          "description": "Group section with a Work label and total count '7 · 2 due now', followed by seven stacked reminder rows: Run the weekly approvals, Check the Birch payment balance, Renew the Cedar test build, Review the Delta store listing, Send the Atlas invoice, Rotate the Birch signing key, and Plan the Cedar January release."
+        },
+        {
+          "name": "Personal reminder group",
+          "description": "Group section with a Personal label and count 4, followed by four stacked reminder rows: Call the garage about the service, Pay the home insurance, Book the dentist, and Order a birthday present."
+        },
+        {
+          "name": "Reminder row",
+          "description": "Reusable row control. Left side has a title and a meta line with a due label (such as Due now, Today 18:00, Tomorrow, or a weekday date) plus a tag or owner label. Right side has two small icon actions. The title is clickable."
+        },
+        {
+          "name": "Ordering note",
+          "description": "Helper paragraph below the groups that explains the order (due items first, then by time), that a title opens the detail dialog, and that New reminder opens the Chief of Staff chat."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Status chip",
+          "description": "Small labelled element, 32px tall, holding a leading icon or dot and a short text label. Four appear in the top bar: 'Laptop overloaded' (160px wide, with a 16px icon), '3 need you' (112px wide, with an 8px dot), '2 reminders due' (144px wide, with a 16px icon) and '1 login needed' (136px wide, with a 16px icon).",
+          "usedBy": [
+            "Top bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Group heading",
+          "description": "Heading element of a reminder group holding a bold group name and a plain count text. The Work group shows bold 'Work' with '7 · 2 due now'; the Personal group shows bold 'Personal' with '4'.",
+          "usedBy": [
+            "Work reminder group",
+            "Personal reminder group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Reminder list",
+          "description": "The set of reminder item entries that follows the group heading inside a reminder group, all sharing the group's 568px width. The Work group holds seven entries and the Personal group holds four.",
+          "usedBy": [
+            "Work reminder group",
+            "Personal reminder group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Reminder item",
+          "description": "A single reminder entry, 568px wide and 64px tall. Shows a title text (for example 'Run the weekly approvals'), a meta text line with a timing label (such as 'Due now' or 'Today 18:00') and a second label (such as 'Atlas · Weekly' or 'Car'), plus two icon action buttons.",
+          "usedBy": [
+            "Reminder list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Icon action button",
+          "description": "Square icon-only action, 32px by 32px, showing a 16px icon with no text label. Each reminder item contains two of these, each as a separate action.",
+          "usedBy": [
+            "Reminder item"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "New reminder button",
+          "description": "Labelled button, 136px by 40px, reading 'New reminder'. It sits in the summary and new reminder bar next to the summary text '11 in the next 14 days · 2 due now'. Per the ordering note, it opens the Chief of Staff chat.",
+          "usedBy": [
+            "Summary and new reminder bar"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubRemindersPage",
+      "file": "artboard-0.png",
+      "sha256": "b296a9ad411371c2f8cfb8786f0941588a49372a08ae0d723b768a2c7197df40",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "356ede202253b66609035fb48ec7811d410b797893b2ddbf3af15e7c4b1f7773",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-1.png",
+      "sha256": "1e5a6d2fba1f4b329a5b972bad7bb1ab3317ddaab143768fd089925dd64b11f0",
+      "width": 390,
+      "height": 81,
+      "x": 0,
+      "y": 763
+    },
+    {
+      "name": "Top bar",
+      "file": "main-0.png",
+      "sha256": "95c3566daad12755c02c746760851588932a9cf3370868f58302c0538d8412e0",
+      "width": 1220,
+      "height": 67,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Summary and new reminder bar",
+      "file": "main-1.png",
+      "sha256": "a7fbaa5c4b0231d08224cdd0ed25f8cd31dc497e7cc9c426373ab788cef17dbb",
+      "width": 1163,
+      "height": 50,
+      "x": 249,
+      "y": 84
+    },
+    {
+      "name": "Work reminder group",
+      "file": "main-2.png",
+      "sha256": "5bd23b134e0a81f84e9e5ddb1e26b7059b9cd9713528a63294cf979685efa556",
+      "width": 579,
+      "height": 477,
+      "x": 249,
+      "y": 152
+    },
+    {
+      "name": "Personal reminder group",
+      "file": "main-3.png",
+      "sha256": "eb32d516d7a2c6b7cff21f78b1f68cb889edb4908a7e6a9e490c46314dfe7374",
+      "width": 579,
+      "height": 477,
+      "x": 833,
+      "y": 152
+    },
+    {
+      "name": "Reminder row",
+      "file": "main-4.png",
+      "sha256": "5cee3897a9857109954029a06f4dc7eeacac04fa4005ea5da1a45ed8aa36d25e",
+      "width": 569,
+      "height": 69,
+      "x": 254,
+      "y": 193
+    },
+    {
+      "name": "Ordering note",
+      "file": "main-5.png",
+      "sha256": "1bfb3915eca2ceccf3f1428007f61fd0df9d4c29b9033ba3bb0464076804a78e",
+      "width": 1163,
+      "height": 46,
+      "x": 249,
+      "y": 642
+    },
+    {
+      "name": "Status chip",
+      "file": "shared-0.png",
+      "sha256": "6c850ce8cb8ab27af57983234a876bf07200e0423b5e2e08ff98ba278bc77767",
+      "width": 169,
+      "height": 40,
+      "x": 829,
+      "y": 11
+    },
+    {
+      "name": "Group heading",
+      "file": "shared-1.png",
+      "sha256": "70df9bddaa43ebe8ca166d8d70fc886174b4919efe0c7d45c8ede1f94a0e82cc",
+      "width": 569,
+      "height": 44,
+      "x": 254,
+      "y": 157
+    },
+    {
+      "name": "Reminder list",
+      "file": "shared-2.png",
+      "sha256": "f65affcc0ec4ab97f60c54dbbd7650b6fbf8322992ed7485d8c48b4e6b625338",
+      "width": 569,
+      "height": 431,
+      "x": 254,
+      "y": 193
+    },
+    {
+      "name": "Reminder item",
+      "file": "shared-3.png",
+      "sha256": "5cee3897a9857109954029a06f4dc7eeacac04fa4005ea5da1a45ed8aa36d25e",
+      "width": 569,
+      "height": 69,
+      "x": 254,
+      "y": 193
+    },
+    {
+      "name": "Icon action button",
+      "file": "shared-4.png",
+      "sha256": "884972fc255d21af53b350e0c4e71df59f0d0ccf4d38c396daf830583f6fadb0",
+      "width": 37,
+      "height": 36,
+      "x": 731,
+      "y": 209
+    },
+    {
+      "name": "New reminder button",
+      "file": "shared-5.png",
+      "sha256": "a5fe32f0ad04970a86b9ea47ef338ccc1ea1e504bc0c2c6cf02b687b6ec8ed7c",
+      "width": 142,
+      "height": 50,
+      "x": 1270,
+      "y": 84
+    }
+  ]
+}
