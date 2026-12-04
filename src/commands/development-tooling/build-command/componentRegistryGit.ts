@@ -85,6 +85,17 @@ class GitRegistry implements RegistryPort {
 		if (held.free) await this.write(entry, held.oid);
 	};
 
+	release = async (seen: RegistryRow) => {
+		if (seen.from !== 'ref' || !seen.oid) return false;
+		const ref = this.ref(seen.target);
+		const push = ['push', '--quiet', `--force-with-lease=${ref}:${seen.oid}`];
+		const pushed = await this.git.exec([...push, this.config.remote, `:${ref}`]);
+		if (pushed.code === 0) return true;
+		const refused = pushed.stderr.toString().trim();
+		if (lost.test(refused) || /does not exist|unable to delete/i.test(refused)) return false;
+		throw new ExpectedCliError(`The shared-component list refused ${ref}: ${refused}`);
+	};
+
 	private at = () => new Date(this.now()).toISOString();
 	private ref = (target: string) => registryRef(this.config.refs, target);
 	private has = async (commit: string) =>

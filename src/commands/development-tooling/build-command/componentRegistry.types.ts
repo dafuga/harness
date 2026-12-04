@@ -92,6 +92,8 @@ export interface RegistryPort {
 	/** Flip a component this build passed to EXISTING, with its pin. */
 	passed(claim: RegistryClaim): Promise<RegistryShared>;
 	failed(claim: RegistryClaim): Promise<void>;
+	/** Remove a PLANNED or failed component's ref if it is still the object that was read. */
+	release(seen: RegistryRow): Promise<boolean>;
 }
 
 /** What a plan says of one part against the list. */

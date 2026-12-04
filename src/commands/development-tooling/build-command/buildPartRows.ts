@@ -19,6 +19,12 @@ const controls = new Set([
 ]);
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 
+/** The placeholder a field of the design tree holds, kept apart from its name. */
+function heldBy({ placeholder }: DesignElement): { placeholder?: string } {
+	const held = tidy(placeholder ?? '');
+	return held ? { placeholder: held } : {};
+}
+
 /**
  * The rows one design element asks for: the text a person reads at it, and itself as a control
  * when it has a name. Its text is its own; with elements drawn in its lines (`read`), theirs too.
@@ -31,9 +37,12 @@ function elementRows(element: DesignElement, read?: ReadText): ContractRow[] {
 	const name = tidy(element.label) || own;
 	const row = { id: element.id, box: element.rect };
 	const runs = read ? { runs: read.runs } : {};
+	const field = heldBy(element);
 	return [
 		...(text ? [{ ...row, kind: 'text' as const, value: text, ...runs }] : []),
-		...(controls.has(role) && name ? [{ ...row, kind: 'control' as const, role, value: name }] : [])
+		...(controls.has(role) && name
+			? [{ ...row, kind: 'control' as const, role, value: name, ...field }]
+			: [])
 	];
 }
 

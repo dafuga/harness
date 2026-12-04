@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { fieldStyle } from './partField';
 import { declaredTokens, tokenColour } from './partIcon';
 import { closeBoxes, colourParts, shownBox, textHolder } from './partLook';
 import { ownText } from './partShape';
@@ -20,7 +21,7 @@ const tenth = (value: string) => Math.round(parseFloat(value) * 10) / 10 || 0;
 const tidy = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
 
 /** A colour as a person sees it once it lies on white. */
-const onWhite = ([red, green, blue, alpha]: number[]) =>
+export const onWhite = ([red, green, blue, alpha]: number[]) =>
 	`rgb(${[red, green, blue].map((part) => Math.round(part * alpha + 255 * (1 - alpha))).join(',')})`;
 
 /** The sides of a border a person sees, as one edge when all four are drawn alike. */
@@ -50,7 +51,7 @@ function radiusOf(style: CSSStyleDeclaration, width: number, height: number) {
 }
 
 /** The box an element paints: its size, background, border, corners and padding; none when it paints none. */
-function boxFacts(el: Element): StyleFacts {
+export function boxFacts(el: Element): StyleFacts {
 	const style = getComputedStyle(el);
 	const { width, height } = el.getBoundingClientRect();
 	const fill = colourParts(style.backgroundColor);
@@ -97,7 +98,7 @@ export function textType(el: Element): StyleFacts {
 
 /** What one element of the approved artboard draws: its box, and its own text; nothing when neither. */
 export function styleFacts(el: Element): StyleFacts | null {
-	const facts = { ...boxFacts(el), ...(ownText(el) ? textFacts(el) : {}) };
+	const facts = { ...boxFacts(el), ...fieldStyle(el), ...(ownText(el) ? textFacts(el) : {}) };
 	return Object.keys(facts).length ? facts : null;
 }
 
@@ -123,7 +124,8 @@ export function rootStyle(part: Element): StyleFacts | null {
 	const words = tidy(part.textContent);
 	const painted = shown.find((el) => boxFacts(el).width && tidy(el.textContent) === words);
 	const root = painted ?? shown[0];
-	return root ? { ...boxFacts(root), ...(ownText(root) ? textFacts(root) : {}) } : null;
+	if (!root) return null;
+	return { ...boxFacts(root), ...fieldStyle(root), ...(ownText(root) ? textFacts(root) : {}) };
 }
 
 /**
@@ -157,7 +159,7 @@ export function controlStyle(control: Element, root: Element, value: string): St
 	const holder = textHolder(control, value) ?? control;
 	const named = tidy(control.textContent) ? textFacts(holder) : {};
 	const { around, close } = closeBoxes(control, root);
-	return { ...firstBox([control, ...close, ...around]), ...named };
+	return { ...firstBox([control, ...close, ...around]), ...fieldStyle(control), ...named };
 }
 
 /**

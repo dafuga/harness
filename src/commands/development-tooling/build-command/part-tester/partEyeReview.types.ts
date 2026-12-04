@@ -53,6 +53,8 @@ export interface EyeBy extends EyeModel {
 	cached?: boolean;
 	/** The slot that was covered in both pictures before they were shown, when the part has one. */
 	slot?: string;
+	/** The key of the answer on the phone pair, when rows at the phone size were judged on it. */
+	phone?: string;
 	costUsd?: number;
 	/** The hash of both pictures, the failed rows and the model: what the answer belongs to. */
 	key: string;
@@ -72,6 +74,11 @@ export interface EyePorts {
 	cache?: string;
 	/** The picture pair when it is not the report's own: the copies of an evidence bundle. */
 	pictures?: { design: string; built: string };
+	/**
+	 * The phone design crop and the phone built picture: rows measured at the phone size are
+	 * judged on them. Without them such rows are not in any picture and are never excused.
+	 */
+	phone?: { design: string; built: string };
 }
 
 /**

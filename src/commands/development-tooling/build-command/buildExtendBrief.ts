@@ -29,6 +29,15 @@ export const pageProps = (page: string, source: string | undefined) =>
 const variantRule =
 	"Variant: what this page draws differently from the pages before it comes from props, never from a changed default. Its content (title, subtitle, actions, items) goes through the props the part has; add an optional prop where it has none. Its own size, padding, border, corners or fills are one new value of an optional `variant` prop (add the prop when the part has none), which this page's example sets; without that value the part draws exactly what it draws today. A width, height, border or radius the file fixes for an earlier page stays that page's: this page gets its own under the new value, as its contract rows and crop give them.";
 
+/** Pure: where a page's example and variant go once the shared file would pass its line limit. */
+function companionRule({ target, extended }: BuildPart) {
+	const stem = target
+		.split('/')
+		.at(-1)!
+		.replace(/\.[^.]+$/, '');
+	return `Size: keep ${target} under 220 lines. When this page would pass that, give its example a file of its own, ${stem}.examples/${extended}.ts exporting \`const ${extended}\`, named in \`export const examples\` of ${stem}.examples.ts, which the part re-exports with \`export { example, examples } from './${stem}.examples'\`; move the entries already there unchanged. Markup of this page's variant may go in ${stem}.${extended}.svelte. Files beside the part whose names start with ${stem}. are checked and landed with it; no other new file is.`;
+}
+
 const propsRule =
 	"Keep every existing prop with its name, type and default; a new prop must be optional and default to today's behaviour.";
 
@@ -43,6 +52,7 @@ export function extendRules(part: BuildPart): string[] {
 			: []),
 		'Start from the file as it is: read it first and add only what this page needs. Keep its other props, markup, imports and behaviour.',
 		variantRule,
+		companionRule(part),
 		propsRule,
 		frozen.length
 			? `Existing tests are read-only. They must pass unchanged after your edit, and the task refuses a change to any of them:\n${frozen.map((file) => `- ${file}`).join('\n')}`

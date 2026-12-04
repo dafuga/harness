@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox } from '../buildPartRows.types';
 import { gap, lab } from './pictureColour';
-import { contentGap, pictureFacts } from './pictureFacts';
+import { contentGap, pictureFacts, wedgeCut } from './pictureFacts';
 import type {
 	Lab,
 	PartPicture,
@@ -16,8 +16,11 @@ export const matchReach = 2;
 /** Two pixels are of a like colour when they are nearer than this: mixed edge pixels vary. */
 export const matchGap = 20;
 
+/** The pixels of a picture that are no part of what it draws: outside its round corners. */
+type Cut = (x: number, y: number) => boolean;
+
 /** The part's own pixels in Lab, and which of them draw something on its background. */
-function shades({ data, width, box }: PartPicture, background: Rgb): Shades {
+function shades({ data, width, box }: PartPicture, background: Rgb, cut?: Cut): Shades {
 	const known = new Map<number, Lab>();
 	const back = lab(background);
 	const seen = new Float32Array(box.width * box.height * 3);
@@ -29,7 +32,8 @@ function shades({ data, width, box }: PartPicture, background: Rgb): Shades {
 			const colour = known.get(key) ?? lab([data[i], data[i + 1], data[i + 2]]);
 			known.set(key, colour);
 			seen.set(colour, (y * box.width + x) * 3);
-			drawn[y * box.width + x] = gap(colour, back) > contentGap ? 1 : 0;
+			const left = cut?.(box.x + x, box.y + y);
+			drawn[y * box.width + x] = !left && gap(colour, back) > contentGap ? 1 : 0;
 		}
 	return { width: box.width, height: box.height, lab: seen, drawn };
 }
@@ -75,14 +79,17 @@ function unmatched(one: Shades, other: Shades) {
  * lines, fills), the share that has no pixel of a like colour within two pixels in the other
  * picture. Text that sits a pixel or two off still matches; another weight, size, icon or
  * colour does not. `where` is the box around the unmatched pixels of the design crop, inside
- * the part, or of the built picture when the design has none.
+ * the part, or of the built picture when the design has none. What a picture shows of the page
+ * behind its part, outside its round corners, is left out of what that picture draws.
  */
 export function pictureDifference(
 	design: PartPicture,
 	built: PartPicture,
-	grounds: { design: Rgb; built: Rgb }
+	grounds: { design: Rgb; built: Rgb },
+	cuts: { design?: Cut; built?: Cut } = {}
 ): PictureGap {
-	const [wanted, seen] = [shades(design, grounds.design), shades(built, grounds.built)];
+	const wanted = shades(design, grounds.design, cuts.design);
+	const seen = shades(built, grounds.built, cuts.built);
 	const [missing, extra] = [unmatched(wanted, seen), unmatched(seen, wanted)];
 	const drawn = missing.drawn + extra.drawn;
 	const share = drawn ? (missing.lost + extra.lost) / drawn : 0;
@@ -97,5 +104,6 @@ export function comparePictures(
 ): Omit<PictureMeasure, 'crop' | 'built'> {
 	const [design, seen] = [pictureFacts(wanted), pictureFacts(built)];
 	const grounds = { design: design.background, built: seen.background };
-	return { design, seen, ...pictureDifference(wanted, built, grounds) };
+	const cuts = { design: wedgeCut(wanted, design), built: wedgeCut(built, seen) };
+	return { design, seen, ...pictureDifference(wanted, built, grounds, cuts) };
 }

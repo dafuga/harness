@@ -1,4 +1,6 @@
 import { spawnSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { taskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 import {
@@ -23,6 +25,8 @@ let built: LiveReceipt;
  * queued for that part, in the task's working folder, and report whether it passed.
  */
 function fixturePorts(root: string): TaskBuildPorts {
+	// The real hand-over writes a failed part's evidence; without this it is the person's state folder.
+	vi.stubEnv('HARNESS_BUILD_EVIDENCE_DIR', join(root, evidenceFolder));
 	const checks = new Map<string, string[]>();
 	const ran = new Map<string, boolean>();
 	return {
@@ -74,6 +78,11 @@ function receipt(): LiveReceipt {
 	};
 }
 
+/** Ignored by the workspace's Git, and removed with it. */
+const evidenceFolder = '.cache/harness/build-failures';
+const handedOver = (receipt: LiveReceipt) =>
+	receipt.taskBuild!.parts.flatMap((part) => part.handoff?.evidence ?? []);
+
 const tester = (name: string) =>
 	built
 		.taskBuild!.parts.find((part) => part.name === name)!
@@ -87,7 +96,7 @@ describe('the tester stage of a part, on the real Item row of build 9b01f29ba', 
 		const ports = fixturePorts(workspace.root);
 		built = await runTaskBuild(receipt(), itemRowPlan(), ports, async () => undefined);
 	}, 480_000);
-	afterAll(() => workspace?.remove());
+	afterAll(() => (vi.unstubAllEnvs(), workspace?.remove()));
 
 	test('fails the row whose item name no person can see, on both attempts', () => {
 		// Its own test passes: it strips the tags from server markup and calls the rest visible.
@@ -122,6 +131,12 @@ describe('the tester stage of a part, on the real Item row of build 9b01f29ba', 
 		});
 		expect(built.status).toBe('build-blocked');
 	});
+
+	test('the evidence of the failed rows is written inside the workspace, never the real state folder', () => {
+		// No hand-over completes here: the fixture's commits are no revisions to take a diff of.
+		expect(handedOver(built)).toEqual([]);
+		expect(readdirSync(join(workspace.root, evidenceFolder, 'sbk6zejn71'))).not.toEqual([]);
+	});
 });
 
 describe('a build whose design look cannot be read', () => {
@@ -153,6 +168,8 @@ describe('a build whose design look cannot be read', () => {
 				const row = { stage: 'contracts', actor: 'harness build prepare', result: 'fail' };
 				expect(stages).toMatchObject([{ ...row, cause: 'contract' }]);
 				expect(stages[0].detail).toMatch(refusal);
+				const inside = join(bare.root, evidenceFolder, 'sbk6zejn71');
+				expect(handedOver(blocked).map((folder) => folder.startsWith(inside))).toEqual([true]);
 			}
 		} finally {
 			bare.remove();
