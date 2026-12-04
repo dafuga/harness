@@ -19,7 +19,8 @@ export type PageHeaderVariant =
 	| 'new-project-dialog'
 	| 'confirm-answer-dialog'
 	| 'other-answer-dialog'
-	| 'view-spec-dialog';
+	| 'view-spec-dialog'
+	| 'work-dialog';
 
 export interface PageHeaderProps {
 	title: string;

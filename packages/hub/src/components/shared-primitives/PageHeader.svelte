@@ -97,6 +97,12 @@
 			subtitle: 'Notes app · notification-service.md · PR 12',
 			variant: 'view-spec-dialog',
 			closeLabel: 'Close'
+		},
+		HubWorkDialog: {
+			title: 'Work in progress',
+			subtitle: '12 tasks across 6 projects',
+			variant: 'work-dialog',
+			closeLabel: '×'
 		}
 	} satisfies Record<string, PageHeaderProps>;
 </script>
@@ -108,6 +114,7 @@
 	import PageHeaderPageStyles from './PageHeaderPageStyles.svelte';
 	import PageHeaderPlansDialogStyles from './PageHeaderPlansDialogStyles.svelte';
 	import PageHeaderViewSpecStyles from './PageHeaderViewSpecStyles.svelte';
+	import PageHeaderWorkDialogStyles from './PageHeaderWorkDialogStyles.svelte';
 	import PageHeaderDetailStyles from './PageHeaderDetailStyles.svelte';
 	import PageHeaderAnswerStyles from './PageHeaderAnswerStyles.svelte';
 	import PageHeaderMark from './PageHeaderMark.svelte';
@@ -159,12 +166,13 @@
 	<PageHeaderPageStyles />
 	<PageHeaderPlansDialogStyles />
 	<PageHeaderViewSpecStyles />
+	<PageHeaderWorkDialogStyles />
 	<PageHeaderDetailStyles />
 	<PageHeaderAnswerStyles />
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
 		<PageHeaderMark {variant} />
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog' || variant === 'work-dialog'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>
@@ -185,7 +193,7 @@
 			<hx-div class="page-header-actions">
 				{@render actions()}
 			</hx-div>
-		{:else if variant === 'plans-page' || variant === 'plans-dialog' || variant === 'agents-dialog' || variant === 'view-spec-dialog'}
+		{:else if variant === 'plans-page' || variant === 'plans-dialog' || variant === 'agents-dialog' || variant === 'view-spec-dialog' || variant === 'work-dialog'}
 			<hx-div class="page-header-actions">
 				<PageHeaderActions {variant} {primaryLabel} {closeLabel} />
 			</hx-div>

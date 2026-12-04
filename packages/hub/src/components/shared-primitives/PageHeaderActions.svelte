@@ -147,4 +147,18 @@
 	</hx-button>
 {:else if variant === 'view-spec-dialog'}
 	<hx-button type="button" class="view-spec-close" aria-label={closeLabel}>×</hx-button>
+{:else if variant === 'work-dialog'}
+	<hx-button type="button" class="work-dialog-close" aria-label={closeLabel}>
+		<hx-svg
+			width="14"
+			height="14"
+			viewBox="0 0 14 14"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.8"
+			stroke-linecap="round"
+			aria-hidden="true"
+			focusable="false"><hx-svg-path d="M2 2l10 10M12 2L2 12" /></hx-svg
+		>
+	</hx-button>
 {/if}
