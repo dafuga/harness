@@ -4,8 +4,14 @@ import { slotPlace } from './buildLayoutRows';
 import type { PartRows } from './buildPartRows.types';
 import type { TaskBuild } from './buildTask.types';
 
-/** Pure: the fact of a layout part's slot: where it is, and whether the plan gave it. */
-export const shellFacts = ({ shell }: Pick<PartRows, 'shell'>) =>
+const boardFacts = ({ board }: Pick<PartRows, 'board'>) =>
+	board
+		? [
+				`Drawn on another artboard than the desktop one: judged at ${board.viewport.width}x${board.viewport.height}, against ${board.html}.`
+			]
+		: [];
+
+const slotFacts = ({ shell }: Pick<PartRows, 'shell'>) =>
 	shell
 		? [
 				`Content slot ${shell.name}: ${slotPlace(shell)}, ${shell.from === 'plan' ? 'given by the plan' : "derived from the plan's element tree"}.`
@@ -19,6 +25,12 @@ function insideLine(build: TaskBuild, { layout, slot }: PartInside) {
 	const tag = build.parts.find((part) => part.name === layout)?.component ?? layout;
 	return `Layout: this part is rendered inside the shared ${tag} layout. Import it and render everything else this part shows between its <${tag}> and </${tag}> tags: it shows there, in its ${slot} slot. Never draw the layout again.`;
 }
+
+/** Pure: the facts of a layout part: its slot and where that came from, and its own artboard. */
+export const shellFacts = (rows: Pick<PartRows, 'shell' | 'board'>) => [
+	...slotFacts(rows),
+	...boardFacts(rows)
+];
 
 /** Pure: what a shell is told of its slot, and what a part rendered inside a shell is told. */
 export const shellBrief = (build: TaskBuild, rows: PartRows): string[] => [

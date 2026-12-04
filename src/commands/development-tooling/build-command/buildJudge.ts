@@ -11,6 +11,7 @@ import { contractGate } from './buildGateScope';
 import type { JudgeScope } from './buildLookGate.types';
 import { partFactFiles } from './buildPartFacts';
 import { withCrops } from './buildPartCrops';
+import { readLayoutBoards, saveLayoutBoards } from './buildLayoutBoards';
 import { judgedPlan } from './buildLayoutPlan';
 import { withDesignLooks } from './buildPartLooks';
 import { buildPartRows } from './buildPartRows';
@@ -77,7 +78,9 @@ export async function fixBuildJudge(
 	const tree = await planJson(root, plan, 'elements.json', elements);
 	if (!crops || !tree) return undefined;
 	const { main, shared, data } = plan;
-	const read = { main, shared, data, visual: crops.visual, elements: tree };
+	// A layout part of another artboard (a phone tab bar) is read from that artboard, at its size.
+	const boards = await readLayoutBoards(root, plan);
+	const read = { main, shared, data, visual: crops.visual, elements: tree, boards };
 	const base = withUnshownUses(buildPartRows(read), read);
 	// The plan holds rectangles only: how each element looks is read again from the artboard.
 	const design = await readDesignLooks(root, plan.name, tree, plan.folder);
@@ -114,7 +117,8 @@ export async function fixBuildJudge(
 	const facts = partFactFiles(plan, fixed);
 	await mkdir(join(root, plan.folder, 'part-facts'), { recursive: true });
 	await Promise.all(facts.map((file) => writeFile(join(root, file.path), file.text)));
-	const paths = [rows, ...facts.map((file) => file.path)];
+	const kept = await saveLayoutBoards(root, plan.folder, boards);
+	const paths = [rows, ...facts.map((file) => file.path), ...kept];
 	await commitPaths(new GitAdapter(root), `chore: fix the part rows of ${plan.name}`, paths);
 	const out = join(root, '.cache/harness/part-tester', plan.name, basename(plan.folder));
 	await mkdir(out, { recursive: true });

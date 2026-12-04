@@ -11,6 +11,7 @@ import type {
 	PartPaint,
 	PartRows
 } from './buildPartRows.types';
+import { withBoards } from './buildLayoutBoardRows';
 import { partRegions } from './buildPartSlots';
 import { partStyles } from './buildPartStyles';
 import type { PartUsesInput } from './buildPartUses.types';
@@ -193,8 +194,10 @@ export function withDesignLooks<Rows extends BuildRows>(
 	if ('reason' in design) return { ...rows, look: design.reason };
 	const named = design.moved.length ? { ...rows, moved: design.moved } : rows;
 	// The record of the reading goes with the rows: the tester passes no part of rows without it.
-	return {
+	const looked = {
 		...withLooks(named, input, design.looks),
 		...(design.read ? { read: design.read } : {})
 	};
+	// A layout part of another artboard is read from that artboard's own tree and looks.
+	return withBoards(looked, input, withLooks);
 }

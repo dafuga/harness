@@ -36,7 +36,10 @@ export const layoutPlanPart = z.object({
 		.object({ name: z.string(), ...box })
 		.nullable()
 		.optional(),
-	viewport: z.object({ width: z.number(), height: z.number() }).optional()
+	viewport: z.object({ width: z.number(), height: z.number() }).optional(),
+	rect: z.object(box).optional(),
+	artboard: z.string().optional(),
+	artboardIndex: z.number().optional()
 });
 
 /**

@@ -14,6 +14,7 @@ import {
 	frameProps,
 	planProofShell,
 	proofFrame,
+	proofPlainTabBar,
 	proofSidebar,
 	proofSideShell,
 	proofTabBar,
@@ -54,7 +55,8 @@ describe('a shared layout part in the tester', () => {
 		expect(side.shots).toEqual([
 			'proof-sidebar.example-800x600.png',
 			'proof-sidebar.swap-800x600.png',
-			'proof-sidebar.built-204x600.png'
+			'proof-sidebar.built-204x600.png',
+			'proof-sidebar.design-204x600.png'
 		]);
 		expect(side.report.picture).toMatchObject({
 			design: { width: 200, height: 600, background: [250, 252, 254] },
@@ -96,7 +98,8 @@ describe('a shared layout part with a content slot', () => {
 		expect(shell.shots).toEqual([
 			'proof-side-shell.example-800x600.png',
 			'proof-side-shell.swap-800x600.png',
-			'proof-side-shell.built-204x600.png'
+			'proof-side-shell.built-204x600.png',
+			'proof-side-shell.design-204x600.png'
 		]);
 		expect(shell.report.picture).toMatchObject({
 			design: { width: 200, height: 600, background: [250, 252, 254] },
@@ -142,13 +145,20 @@ describe('a layout part whose slot lies in its own crop, or on the phone', () =>
 	test('a phone tab bar is judged at the size its rows give, not at the desktop size', async () => {
 		const bar = await judged(proofTabBar, 'proof-tabbar', tabProps);
 		expect(bar).toMatchObject({ exit: 0, failures: [] });
-		expect(bar.shots).toEqual([
+		expect(bar.shots.slice(0, 2)).toEqual([
 			'proof-tabbar.example-390x600.png',
-			'proof-tabbar.swap-390x600.png',
-			'proof-tabbar.built-390x60.png'
+			'proof-tabbar.swap-390x600.png'
 		]);
 		const above = { x: 0, y: 0, width: 390, height: 544 };
 		expect(bar.report.shell).toMatchObject({ name: 'page-content', box: above, seen: above });
+		// Its crop was cut from the phone artboard: it is held against that render, not the desktop's.
+		expect(bar.shots).toContain('proof-tabbar.design-390x60.png');
+		// A bar without a slot, as today's plans have it, is a plain part at the phone size.
+		const plain = await judged(proofPlainTabBar, 'proof-plain-tabbar', tabProps);
+		expect(plain).toMatchObject({ exit: 0, failures: [] });
+		expect(plain.shots[0]).toBe('proof-plain-tabbar.example-390x600.png');
+		expect(plain.report.shell).toBeUndefined();
+		expect(plain.report.picture).toMatchObject({ seen: { width: 390, height: 56 } });
 	}, 180_000);
 });
 

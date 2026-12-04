@@ -41,8 +41,13 @@ export interface PlanLayout {
 	slot?: LayoutSlot | null;
 	/** Whether the slot is the plan's own or derived from its design tree; set when the plan is read. */
 	slotFrom?: 'plan' | 'derived';
-	/** The size its artboard is measured at, when not the desktop one: a phone tab bar's. */
+	/** The size its artboard is measured at: the desktop's, or a phone's for a phone tab bar. */
 	viewport?: LayoutView;
+	/** Its element's box on that artboard, in the artboard's own pixels. */
+	rect?: DesignBox;
+	/** The artboard it is drawn on, and its place among the design's: 0 is the desktop one. */
+	artboard?: string;
+	artboardIndex?: number;
 }
 
 /** A plan's own list of shared layout parts; absent in a plan from before layout parts. */

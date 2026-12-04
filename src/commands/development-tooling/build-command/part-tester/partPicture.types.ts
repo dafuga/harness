@@ -143,6 +143,8 @@ export interface DesignProof {
 	seen?: DesignBox;
 	/** A layout with a slot beside it: its own region inside the shell it is rendered as. */
 	own?: DesignBox;
+	/** The part's own artboard, when not the plan's saved render: its markup file and size. */
+	board?: { html: string; viewport: { width: number; height: number } };
 	/** A layout with a slot inside it: that slot in its own box, left out of the comparison. */
 	mask?: DesignBox;
 }
