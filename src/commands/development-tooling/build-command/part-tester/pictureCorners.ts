@@ -2,6 +2,9 @@
 import { gap, lab, rgbGap } from './pictureColour';
 import type { CornerShape, PartPicture, Rgb } from './partPicture.types';
 
+/** A corner pixel this close to the part's fill or border is the part's own. */
+const cornerGap = 5;
+
 /** The share of a square corner's area a round corner of radius 1 leaves open: 1 - pi/4. */
 const openShare = 1 - Math.PI / 4;
 
@@ -49,7 +52,35 @@ export function cornerShape(radius: number, width: number, height: number): Corn
  * middle two of the four corners count, so one corner something else covers does not decide.
  */
 export function cornerRadius(picture: PartPicture, outside: Rgb, edge: Rgb): number {
-	const open = [0, 1, 2, 3].map((corner) => cornerOpen(picture, corner, outside, edge));
+	return radiusOf([0, 1, 2, 3].map((corner) => cornerOpen(picture, corner, outside, edge)));
+}
+
+/** The radius the middle two of four open corner areas give. */
+function radiusOf(open: number[]): number {
 	const middle = open.sort((one, other) => one - other).slice(1, 3);
 	return Math.round(Math.sqrt((middle[0] + middle[1]) / 2 / openShare) * 10) / 10;
+}
+
+/** The colour of one corner pixel of the part's box. */
+function cornerPixel({ box, data, width }: PartPicture, corner: number): Rgb {
+	const x = corner % 2 ? box.x + box.width - 1 : box.x;
+	const y = corner > 1 ? box.y + box.height - 1 : box.y;
+	const i = (y * width + x) * 4;
+	return [data[i], data[i + 1], data[i + 2]];
+}
+
+/**
+ * Pure: the radius of a bordered part whose picture shows nothing around its box, as the crop of
+ * a centred modal does. A corner pixel that is neither the part's fill nor its border shows what
+ * lies behind it, and that corner is measured against its colour; what lies behind may differ
+ * from corner to corner. Square corners show only the part.
+ */
+export function tightRadius(picture: PartPicture, inside: Rgb, edge: Rgb): number {
+	const own = (colour: Rgb) => [inside, edge].some((part) => rgbGap(colour, part) <= cornerGap);
+	return radiusOf(
+		[0, 1, 2, 3].map((corner) => {
+			const behind = cornerPixel(picture, corner);
+			return own(behind) ? 0 : cornerOpen(picture, corner, behind, edge);
+		})
+	);
 }
