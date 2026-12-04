@@ -13,6 +13,7 @@
 	}: { label: string; variant?: 'outlined' | 'plain'; onclick?: () => void } = $props();
 </script>
 
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (The atom renders a native button.) -->
 <hx-button
 	type="button"
 	class="close-icon-button"
@@ -32,7 +33,7 @@
 			stroke="currentColor"
 			stroke-width={variant === 'plain' ? '2' : '1.6'}
 			stroke-linecap="round"
-		/>
+		></hx-svg-path>
 	</hx-svg>
 </hx-button>
 
