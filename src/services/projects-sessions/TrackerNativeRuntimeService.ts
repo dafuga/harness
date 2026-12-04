@@ -45,7 +45,6 @@ import { configuredTrackerReminderHost } from './tracker-native-runtime-service/
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
 import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
 
-/** Composes the Tracker node's API, delivery and link workers over one SQLite journal. */
 export class TrackerNativeRuntimeService {
 	readonly outgoingDrafts: ReturnType<typeof composeOutgoingDrafts>;
 	readonly role: 'hub' | 'spoke';
@@ -184,7 +183,6 @@ function validateLinks({
 	const kinds = new Set(links.map((link) => link.link ?? 'hub'));
 	if (kinds.size !== links.length) throw new TypeError('Duplicate Tracker spoke link');
 }
-/** What the node sends out: its notification outbox and Daniel's browser notifications. */
 function composeOutbound(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
 	return [composeNotifications(store, options), composeTrackerWebPush(store, options)] as const;
 }

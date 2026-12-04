@@ -58,7 +58,7 @@
 			},
 			{
 				"name": "trackerAntigravityRemaining.pool",
-				"type": "AntigravityPool",
+				"type": "typeof antigravityClaudePool | 'gemini'",
 				"required": true
 			},
 			{
@@ -172,7 +172,7 @@
 					},
 					{
 						"name": "trackerAntigravityRemaining.pool",
-						"type": "AntigravityPool",
+						"type": "typeof antigravityClaudePool | 'gemini'",
 						"required": true
 					},
 					{

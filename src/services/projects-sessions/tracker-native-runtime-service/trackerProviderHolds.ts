@@ -19,7 +19,6 @@ import type { TrackerHostSession } from './trackerHostLaunch.types';
 
 export const trackerProviders = ['codex', 'claude', 'gemini'] as const;
 export const trackerQuotaPools = [...trackerProviders, antigravityClaudePool] as const;
-type TrackerQuotaPool = (typeof trackerQuotaPools)[number];
 
 export function trackerRunQuotaPool<Cli extends string>(
 	cli: Cli,
@@ -191,7 +190,12 @@ function recordExhaustion(
 		cli,
 		notice,
 		now
-	}: { run: TrackerRunReceipt; cli: TrackerQuotaPool; notice: string; now: number }
+	}: {
+		run: TrackerRunReceipt;
+		cli: (typeof trackerQuotaPools)[number];
+		notice: string;
+		now: number;
+	}
 ) {
 	// Remember each run's notice, even during a hold, so clearing is not undone by old screen text.
 	const evidenceKey = `autolaunch_quota_evidence_${cli}:${run.id}`;

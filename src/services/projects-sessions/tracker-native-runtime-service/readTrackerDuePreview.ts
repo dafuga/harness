@@ -27,7 +27,7 @@ export function readTrackerDuePreview(runtime: TrackerNativeRuntimeService) {
 		.map((row) => {
 			const entry = { id: row.id, title: row.title, due: row.due };
 			const plan = duePreview.preview?.(row.id);
-			if (!plan?.pick)
+			if (!plan || !('pick' in plan))
 				return { ...entry, reason: plan?.reason ?? holdWithoutRunner(row, paused, now) };
 			return {
 				...entry,
@@ -69,7 +69,7 @@ export function trackerDueItemPreview(
 	)
 		return null;
 	const plan = duePreview.preview?.(item.id);
-	if (plan?.pick) {
+	if (plan && 'pick' in plan) {
 		const { model, effort } = plan.pick.rung;
 		return `would launch on ${plan.target} (${[model, effort].filter(Boolean).join(':')})`;
 	}

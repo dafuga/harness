@@ -11,7 +11,6 @@ const freshness = 10 * 60_000;
 const reading = z.tuple([z.int().nonnegative(), z.number().min(0).max(100)]);
 export const antigravityClaudePool = 'antigravity-claude-gpt';
 const agyQuotaMeta = 'tracker_antigravity_quota';
-type AntigravityPool = typeof antigravityClaudePool | 'gemini';
 const agyReading = z.object({
 	at: z.int().nonnegative(),
 	sonnet: z.boolean(),
@@ -66,7 +65,7 @@ export function antigravityUsageRemaining(output: string, group: string): number
 /** The Hub's precise reading is preferred on a Mac. Headless hosts read the same provider windows. */
 export function trackerAntigravityRemaining(
 	store: Pick<TrackerPersistenceService, 'getMeta'>,
-	pool: AntigravityPool,
+	pool: typeof antigravityClaudePool | 'gemini',
 	now: number
 ): number | null {
 	const published = trackerQuotaRemaining(pool, now);

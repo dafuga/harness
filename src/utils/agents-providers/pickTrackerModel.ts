@@ -41,7 +41,6 @@ import { trackerTaskType } from './trackerTaskType';
 
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
 
-/** Everything a route depends on, read once for a pick, a retry or a redirect. */
 export function trackerSelectionContext(
 	item: TrackerModelItem,
 	options: TrackerModelSelectionOptions
@@ -84,7 +83,6 @@ export function pickTrackerModel(
 	return { ...selection, taskType };
 }
 
-// A model saved on the item before --model choices were recorded.
 function pinnedSelection(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
@@ -192,7 +190,6 @@ function raisedPinReason(
 	return null;
 }
 
-// Automatic selection starts at its eligibility floor. Learning can only move up.
 function adjustByHistory(
 	ladder: readonly TrackerModelRung[],
 	history?: TrackerModelHistory,
@@ -212,7 +209,6 @@ function adjustByHistory(
 	return { index, why };
 }
 
-/** The success rate that is low enough to move up, if there are enough samples to say so. */
 function poorSuccess(
 	counts: TrackerModelHistory[string],
 	{ minSamples = 3, upBelow = 0.5 }: TrackerLearningConfig = {}
