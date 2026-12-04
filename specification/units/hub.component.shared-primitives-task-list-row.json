@@ -9,28 +9,46 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-scheduled-task-card",
+			"reports.component.shared-primitives-atoms-html-li"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/TaskListRow.svelte"],
-		"symbols": ["TaskListRow"]
+		"symbols": ["TaskListRow", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "TaskListRow.label",
+				"name": "TaskListRow.time",
 				"type": "string",
-				"required": false,
-				"default": "TaskListRow"
+				"required": true
+			},
+			{
+				"name": "TaskListRow.title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TaskListRow.subtitle",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TaskListRow.frequency",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "TaskListRow",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +58,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-scheduled-task-card",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-li",
 			"via": "import",
 			"origin": "derived"
 		}
