@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"GameSettingsPage\",\"description\":\"The entire primary page\",\"contains\":[\"h2: View settings\",\"svg\",\"div: View title\",\"div: The courtyard\",\"div: Dimension\",\"span: 2D\",\"div: Art direction\",\"div: Lush illustrated garden, warm stone, soft sunlig\"],\"holdsWhole\":[]},{\"name\":\"View title field\",\"description\":\"Labeled row showing the view title 'View title' with its current value 'The courtyard' in the primary design (512x64). Shows the title as a single-line text field in the phone alternate.\",\"contains\":[\"div: View title\",\"div: The courtyard\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Dimension selector\",\"description\":\"Labeled row for the dimension choice, with the 'Dimension' label and the current value '2D' followed by a chevron icon (512x64). Acts as a combobox-style selector in the phone alternate. Reusable control for choosing the dimension.\",\"contains\":[\"div: Dimension\",\"span: 2D\",\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Art direction field\",\"description\":\"Labeled multi-line text area with the 'Art direction' label and the description text 'Lush illustrated garden, warm stone, soft sunlight. Preserve the player, key and door positions.' (512x136). Shown as a text box in the phone alternate.\",\"contains\":[\"div: Art direction\",\"div: Lush illustrated garden, warm stone, soft sunlig\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"View settings heading\",\"description\":\"Heading text 'View settings' (h2) at the top of the view, identifying the settings view. Shows only the title text.\",\"contains\":[\"h2: View settings\"],\"holdsWhole\":[\"h2\"],\"enlarged\":4}]",
+    "images": [
+      "dec224f58fdee1fa844f8b81635cfcb64363e4b7ccedb6a11b3ba271720646cd",
+      "c2ad3c31ad1713ef0d4d38e7364d92e0eb7affc24913349f50e2a83bf8ed40eb",
+      "2076e9c9a527ab56e6b12e12b474c7bbf0e943e6bf51cf67f2f579853eec7c9f",
+      "349a3e7d6285cffe58bba1c83b71c464a71b62c14d08c984d3f51b40a1212ece",
+      "9130ed010d2ba693a74fb7fe9f23012e39e7464f64b12d083d1a85ffe942c03e"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008412000000000001,
+    "minutes": 0.4995364882000002,
+    "usage": {
+      "input_tokens": 3817,
+      "output_tokens": 919,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "GameSettingsPage",
+        "problem": "none",
+        "reason": "Full screenshot shows the sidebar, the 'Game Views' header with 'Back to project', the card grid, and the View settings dialog with title, dimension and art direction fields. Nothing of the page is cut off."
+      },
+      {
+        "name": "View title field",
+        "problem": "none",
+        "reason": "Crop shows the 'View title' label and the single-line field with 'The courtyard'. The field is complete with only small margin."
+      },
+      {
+        "name": "Dimension selector",
+        "problem": "none",
+        "reason": "Crop shows the 'Dimension' label, the '2D' value and the chevron icon inside the selector box. Complete."
+      },
+      {
+        "name": "Art direction field",
+        "problem": "none",
+        "reason": "Crop shows the 'Art direction' label and the full multi-line text box with the two-line description. Complete."
+      },
+      {
+        "name": "View settings heading",
+        "problem": "none",
+        "reason": "Enlarged crop shows only the 'View settings' heading text, fully visible with no other content beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}
