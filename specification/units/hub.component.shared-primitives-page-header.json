@@ -29,6 +29,7 @@
 			"PageHeader.exampleActions",
 			"PageHeader.inviteActions",
 			"PageHeader.reviewActions",
+			"PageHeader.planDetailActions",
 			"PageHeader.viewerActions"
 		]
 	},
@@ -136,6 +137,18 @@
 				"outputs": [
 					{
 						"name": "PageHeader.reviewActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.planDetailActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.planDetailActions",
 						"type": "markup"
 					}
 				],
