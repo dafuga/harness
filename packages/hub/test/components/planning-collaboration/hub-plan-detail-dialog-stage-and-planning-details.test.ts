@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubPlanDetailDialogStageAndPlanningDetails shows its design', () => {
-	const { body } = render(HubPlanDetailDialogStageAndPlanningDetails, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubPlanDetailDialogStageAndPlanningDetails shows its stage and planning details', () => {
+	const first = render(HubPlanDetailDialogStageAndPlanningDetails, {
+		props: { text: 'Stage 2 of 4 · Planning opens 12 Dec' }
+	});
+	expect(visibleText(first.body)).toBe('Stage 2 of 4 · Planning opens 12 Dec');
+
+	const second = render(HubPlanDetailDialogStageAndPlanningDetails, {
+		props: { text: 'Stage 1 of 3 · Planning not started' }
+	});
+	expect(visibleText(second.body)).toBe('Stage 1 of 3 · Planning not started');
 });
