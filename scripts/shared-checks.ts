@@ -2,19 +2,12 @@
 import { ExpectedCliError } from '../src/core/errors';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { getPriority, homedir, setPriority } from 'node:os';
-import { join } from 'node:path';
+import { getPriority, setPriority } from 'node:os';
 import { parseArgs } from 'node:util';
-import {
-	checkCommit,
-	checkGit,
-	checkRepository,
-	pinCandidate,
-	unpinCandidate
-} from './shared-checks/checkGit';
+import { checkCommit, checkGit, checkRepository } from './shared-checks/checkGit';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
-import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
+import { reportCompleted } from './shared-checks/checkWorker';
+import { queueCheckRequest, waitForCheck, trackerNote } from './shared-checks/checkSubmission';
 import type { CheckCliDependencies, CheckRequest } from './shared-checks/sharedCheck.types';
 
 const usage =
@@ -47,22 +40,13 @@ export async function runSharedChecks(
 		process.on('SIGTERM', stop);
 		process.on('SIGINT', stop);
 		const request = values.serve ? undefined : submit(queue, values);
-		const { executeCandidate } = await import('./shared-checks/checkExecution');
 		if (getPriority() < 10) setPriority(10);
-		while (!abort.signal.aborted) {
-			await workCheckQueue(queue, {
-				run: (candidate, release, signal) => executeCandidate(queue, candidate, release, signal),
-				note: deps.note,
-				signal: abort.signal
-			});
-			const result = request && queue.result(request.id);
-			if (result) {
-				if (values.json)
-					console.log(JSON.stringify({ schemaVersion: 1, ...result, commit: request!.commit }));
-				else console.log(JSON.stringify(result, null, 2));
-				return result.status === 'passed' ? 0 : 1;
-			}
-			await Bun.sleep(500);
+		const result = await waitForCheck(queue, deps.note, abort.signal, request?.id);
+		if (request && result) {
+			if (values.json)
+				console.log(JSON.stringify({ schemaVersion: 1, ...result, commit: request.commit }));
+			else console.log(JSON.stringify(result, null, 2));
+			return result.status === 'passed' ? 0 : 1;
 		}
 		return 130;
 	} finally {
@@ -104,30 +88,21 @@ function checkArguments(args: string[]) {
 }
 
 function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): CheckRequest {
-	const request = buildCheckRequest(values);
-	pinCandidate(request);
-	let id: string;
-	try {
-		id = queue.add(request, values.supersede);
-	} catch (error) {
-		unpinCandidate(request);
-		throw error;
-	}
-	if (id !== request.id) unpinCandidate(request);
+	const request = { ...buildCheckRequest(values), id: randomUUID() };
+	const id = queueCheckRequest(queue, request, values.supersede);
 	console.error(
 		`${id === request.id ? 'Queued' : 'Resuming'} shared check ${id} for ${request.commit}.`
 	);
 	return { ...request, id };
 }
 
-function buildCheckRequest(values: ReturnType<typeof checkArguments>): CheckRequest {
+function buildCheckRequest(values: ReturnType<typeof checkArguments>): Omit<CheckRequest, 'id'> {
 	const repo = checkRepository(process.cwd());
 	const item = values.item ?? process.env.TRACKER_ITEM_ID;
 	if (item && !/^[a-z0-9]{6,12}$/.test(item))
 		throw new ExpectedCliError('Expected a Tracker item ID.');
 	if (!values.commit) requireCleanCandidate();
 	return {
-		id: randomUUID(),
 		repo,
 		commit: checkCommit(process.cwd(), values.commit ?? 'HEAD'),
 		item,
@@ -148,21 +123,6 @@ function requireCleanCandidate(): void {
 		throw new ExpectedCliError(
 			'Commit the changes before submitting, or use --commit to select a committed snapshot.'
 		);
-}
-
-async function trackerNote(item: string, text: string): Promise<void> {
-	const local = join(homedir(), '.local', 'bin', 'tracker');
-	const child = Bun.spawn([existsSync(local) ? local : 'tracker', 'note', item, text], {
-		stdin: 'ignore',
-		stdout: 'ignore',
-		stderr: 'ignore'
-	});
-	const timeout = setTimeout(() => child.kill(), 10_000);
-	try {
-		if ((await child.exited) !== 0) throw new ExpectedCliError('Tracker note failed.');
-	} finally {
-		clearTimeout(timeout);
-	}
 }
 
 function runCiPart(args: string[]): number {
