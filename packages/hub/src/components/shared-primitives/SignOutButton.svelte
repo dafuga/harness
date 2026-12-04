@@ -5,19 +5,43 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		variant = 'compact',
+		disabled = false,
+		onclick
+	}: {
+		label: string;
+		variant?: 'compact' | 'wide';
+		disabled?: boolean;
+		onclick?: (event: MouseEvent) => void;
+	} = $props();
+
+	const wide = $derived(variant === 'wide');
 </script>
 
-<hx-button class="sign-out-button" type="button" data-harness-component="sign-out-button">
-	<hx-svg class="sign-out-icon" viewBox="0 0 16 16" aria-hidden="true">
-		<hx-svg-path
-			d="M9.5 3H13v10H9.5M6.5 5.5 4 8l2.5 2.5M4 8h6"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="1.5"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-		/>
+<hx-button
+	class={wide ? 'sign-out-button sign-out-wide' : 'sign-out-button'}
+	type="button"
+	data-harness-component="sign-out-button"
+	{disabled}
+	{onclick}
+>
+	<hx-svg
+		class="sign-out-icon"
+		viewBox={wide ? '0 0 24 24' : '0 0 16 16'}
+		fill="none"
+		stroke="currentColor"
+		stroke-width={wide ? 2 : 1.5}
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		{#if wide}
+			<hx-svg-path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+		{:else}
+			<hx-svg-path d="M9.5 3H13v10H9.5M6.5 5.5 4 8l2.5 2.5M4 8h6" />
+		{/if}
 	</hx-svg>
 	<hx-span class="sign-out-label">{label}</hx-span>
 </hx-button>
@@ -54,5 +78,29 @@
 
 	.sign-out-label {
 		white-space: nowrap;
+	}
+
+	.sign-out-wide {
+		justify-content: center;
+		gap: 8px;
+		width: 100%;
+		height: auto;
+		min-height: 48px;
+		padding: 12px 16px;
+		border-color: var(--hx-color-border-strong);
+		border-radius: 12px;
+		font-size: 16px;
+		line-height: 22px;
+	}
+
+	.sign-out-wide .sign-out-icon {
+		width: 20px;
+		height: 20px;
+		flex: 0 0 20px;
+	}
+
+	.sign-out-button:disabled {
+		cursor: default;
+		opacity: 0.6;
 	}
 </style>
