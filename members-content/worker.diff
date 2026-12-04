@@ -1,0 +1,167 @@
+diff --git a/packages/hub/src/components/planning-collaboration/HubMembersContent.svelte b/packages/hub/src/components/planning-collaboration/HubMembersContent.svelte
+index 566f6a2f06..f462f34f81 100644
+--- a/packages/hub/src/components/planning-collaboration/HubMembersContent.svelte
++++ b/packages/hub/src/components/planning-collaboration/HubMembersContent.svelte
+@@ -1,9 +1,120 @@
+ <!-- @harness-tier organism -->
+ <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
++<script module lang="ts">
++	export const example = {
++		title: 'Members of Harness',
++		inviteLabel: 'Invite someone',
++		peopleLabel: 'People',
++		scopeLabel: 'All projects',
++		scopeHref: '/projects',
++		isOwner: true,
++		emptyLabel: 'No members yet.',
++		members: [
++			{ name: 'Daniel Fugere', detail: 'Signed in with Google', role: 'Owner' },
++			{ name: 'Maya Chen', detail: 'Joined 12 Nov', role: 'Maintainer' },
++			{
++				name: 'Luis Ortega',
++				detail: 'Invited 2 days ago',
++				role: 'Viewer',
++				invite: { status: 'Pending', invitedAt: '2026-12-02T09:00:00Z' }
++			}
++		]
++	};
++</script>
++
+ <script lang="ts">
+-	let { label = 'HubMembersContent' }: { label?: string } = $props();
++	import PageHeader from '../shared-primitives/PageHeader.svelte';
++	import Notice from '$shared/explorer-ui/explorer-kit/Notice.svelte';
++	import EmptyState from '$shared/explorer-ui/explorer-kit/EmptyState.svelte';
++	import HubMembersInviteSomeoneButton from './HubMembersInviteSomeoneButton.svelte';
++	import HubMembersPeopleList from './HubMembersPeopleList.svelte';
++
++	let {
++		title,
++		inviteLabel,
++		peopleLabel,
++		scopeLabel,
++		scopeHref,
++		isOwner,
++		emptyLabel,
++		error,
++		members,
++		onInvite
++	}: {
++		title: string;
++		inviteLabel: string;
++		peopleLabel: string;
++		scopeLabel: string;
++		scopeHref: string;
++		isOwner: boolean;
++		emptyLabel: string;
++		error?: string;
++		members: {
++			name: string;
++			detail: string;
++			role: string;
++			invite?: { status: string; invitedAt: string };
++		}[];
++		onInvite?: (event: MouseEvent) => void;
++	} = $props();
++
++	const rows = $derived(
++		members.map((member) => ({
++			name: member.name,
++			detail: member.detail,
++			role: member.role,
++			status: member.invite?.status
++		}))
++	);
+ </script>
+ 
+-<hx-section data-harness-component="hub-members-content">
+-	<hx-h2>{label}</hx-h2>
++{#snippet inviteAction()}
++	<HubMembersInviteSomeoneButton label={inviteLabel} onActivate={onInvite} />
++{/snippet}
++
++<hx-section class="members-content" data-harness-component="hub-members-content">
++	<hx-div class="members-head">
++		<PageHeader {title} variant="page" actions={isOwner ? inviteAction : undefined} />
++	</hx-div>
++	{#if error}
++		<Notice role="alert">{error}</Notice>
++	{/if}
++	{#if rows.length > 0}
++		<HubMembersPeopleList heading={peopleLabel} {scopeHref} {scopeLabel} members={rows} />
++	{:else}
++		<EmptyState>{emptyLabel}</EmptyState>
++	{/if}
+ </hx-section>
++
++<style>
++	.members-content {
++		box-sizing: border-box;
++		display: flex;
++		flex-direction: column;
++		gap: var(--hx-space-28);
++		width: 100%;
++		min-height: 100vh;
++		max-width: 100%;
++		padding: var(--hx-space-32) var(--hx-space-48);
++		background: var(--hx-color-background);
++		overflow-x: hidden;
++	}
++
++	.members-head :global(.page-header) {
++		flex-wrap: wrap;
++		padding: 0;
++		border-bottom: 0;
++		background: transparent;
++	}
++
++	.members-head :global(.page-header-title) {
++		font-size: var(--hx-type-size-stat);
++	}
++
++	@media (max-width: 600px) {
++		.members-content {
++			gap: var(--hx-space-16);
++			padding: var(--hx-space-20) var(--hx-space-16);
++		}
++	}
++</style>
+diff --git a/packages/hub/test/components/planning-collaboration/hub-members-content.test.ts b/packages/hub/test/components/planning-collaboration/hub-members-content.test.ts
+index e4e744d7b7..3cff6da35f 100644
+--- a/packages/hub/test/components/planning-collaboration/hub-members-content.test.ts
++++ b/packages/hub/test/components/planning-collaboration/hub-members-content.test.ts
+@@ -1,6 +1,8 @@
+ import { render } from 'svelte/server';
+ import { expect, test } from 'vitest';
+-import HubMembersContent from '../../../src/components/planning-collaboration/HubMembersContent.svelte';
++import HubMembersContent, {
++	example
++} from '../../../src/components/planning-collaboration/HubMembersContent.svelte';
+ 
+ /** The text a person reads in the rendered markup. */
+ const visibleText = (body: string) =>
+@@ -11,6 +13,22 @@ const visibleText = (body: string) =>
+ 		.trim();
+ 
+ test('HubMembersContent shows its design', () => {
+-	const { body } = render(HubMembersContent, { props: {} as never });
+-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
++	const { body } = render(HubMembersContent, { props: example });
++	expect(visibleText(body)).toBe(
++		'Members of Harness Invite someone People All projects Daniel Fugere Signed in with Google Owner Maya Chen Joined 12 Nov Maintainer Luis Ortega Pending Invited 2 days ago Viewer'
++	);
++});
++
++test('HubMembersContent hides the invite action from non-owners and shows its error', () => {
++	const { body } = render(HubMembersContent, {
++		props: {
++			...example,
++			isOwner: false,
++			error: 'Members could not be loaded.',
++			members: [{ name: 'Maya Chen', detail: 'Joined 12 Nov', role: 'Maintainer' }]
++		}
++	});
++	expect(visibleText(body)).toBe(
++		'Members of Harness Members could not be loaded. People All projects Maya Chen Joined 12 Nov Maintainer'
++	);
+ });

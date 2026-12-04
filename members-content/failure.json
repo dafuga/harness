@@ -1,0 +1,44 @@
+{
+  "item": "ga2bg0ctzt",
+  "plan": "HubMembersPage",
+  "folder": "output/build-plans/HubMembersPage/run-yksjqL",
+  "name": "Content",
+  "component": "HubMembersContent",
+  "kind": "section",
+  "target": "packages/hub/src/components/planning-collaboration/HubMembersContent.svelte",
+  "test": "packages/hub/test/components/planning-collaboration/hub-members-content.test.ts",
+  "model": "claude-haiku-5-5",
+  "turns": 2,
+  "judge": "a46a74f89195ccbfef8a9f7f659ccdbda636ffeb1250696811ec59ad045de6b0",
+  "registered": "10119a529acecac8bb7cf588c19037c06dd13dbb",
+  "checkpoint": "34ba7d05e767df8f8f0ac9c4723970e841efebd1",
+  "stages": [
+    {
+      "stage": "contracts",
+      "actor": "harness task add",
+      "detail": "task build-ga2bg0ctzt-hub-members-content for hub.component.planning-collaboration-hub-members-content at 10119a529acecac8bb7cf588c19037c06dd13dbb",
+      "costUsd": 0,
+      "result": "pass",
+      "minutes": 0.03963641179999995
+    },
+    {
+      "stage": "code",
+      "actor": "claude-haiku-5-5",
+      "detail": "worker failed: Declared task check failed after 2 rounds.",
+      "costUsd": 0.07927954,
+      "turns": 2,
+      "result": "fail",
+      "cause": "code",
+      "minutes": 3.1579128493166664
+    },
+    {
+      "stage": "tester",
+      "actor": "harness part tester",
+      "result": "fail",
+      "detail": "judge a46a74f89195ccbfef8a9f7f659ccdbda636ffeb1250696811ec59ad045de6b0: content.png expected what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen 41% without one, mostly within 1111x327 px at 49,32 of the part: another shape, size, weight, colour or place",
+      "costUsd": 0,
+      "cause": "contract",
+      "minutes": 5.3483333613257856e-8
+    }
+  ]
+}

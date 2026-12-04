@@ -1,0 +1,155 @@
+{
+  "responsibility": "Content: Compose the approved Members main content bounded by e40. Reuse PageHeader and pass the existing Invite action to its actions slot, then reuse HubMembersPeopleList for the card. The containing page provides its shared Sidebar; no sidebar or top bar belongs in this content part. Use the approved mobile block heading, action and card spacing as well as desktop. Accept project title, People and scope labels, scope href, ownership, member rows and an optional invite action callback. A member has name, display detail, role and optional invite with status pending and invitedAt. Render Pending only for that state via the verified Members row. Export plain fixture data reproducing all three approved rows, use real routes for actual members, preserve empty and error states, keep the invite action hidden from non-owners, and do not fetch or fabricate data inside this component.",
+  "inputs": [
+    {
+      "name": "props",
+      "type": "unknown",
+      "required": true,
+      "description": "Every text, count and state the design crop shows, passed in by the part that composes it.",
+      "unknownReason": "The published plan lists page data by element, not by part."
+    },
+    {
+      "name": "row e42 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Members of Harness"
+      ]
+    },
+    {
+      "name": "row e43 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Invite someone"
+      ]
+    },
+    {
+      "name": "row e43 control",
+      "type": "button control",
+      "required": true,
+      "description": "A person reaches this control by its role and accessible name.",
+      "examples": [
+        "Invite someone"
+      ]
+    },
+    {
+      "name": "row e48 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "People"
+      ]
+    },
+    {
+      "name": "row e49 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "All projects"
+      ]
+    },
+    {
+      "name": "row e59 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Daniel Fugere"
+      ]
+    },
+    {
+      "name": "row e60 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Signed in with Google"
+      ]
+    },
+    {
+      "name": "row e61 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Owner"
+      ]
+    },
+    {
+      "name": "row e69 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Maya Chen"
+      ]
+    },
+    {
+      "name": "row e70 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Joined 12 Nov"
+      ]
+    },
+    {
+      "name": "row e71 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Maintainer"
+      ]
+    },
+    {
+      "name": "row e79 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Luis Ortega"
+      ]
+    },
+    {
+      "name": "row e80 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Pending"
+      ]
+    },
+    {
+      "name": "row e81 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Invited 2 days ago"
+      ]
+    },
+    {
+      "name": "row e82 text",
+      "type": "visible text",
+      "required": true,
+      "description": "A person sees this text in the rendered part.",
+      "examples": [
+        "Viewer"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "markup",
+      "type": "Svelte component",
+      "description": "The Content markup."
+    }
+  ],
+  "errors": []
+}

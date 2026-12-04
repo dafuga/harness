@@ -1,0 +1,127 @@
+{
+	"part": "Content",
+	"kind": "section",
+	"target": "packages/hub/src/components/planning-collaboration/HubMembersContent.svelte",
+	"verdict": "fail",
+	"rows": 15,
+	"failures": [
+		{
+			"row": "content.png",
+			"check": "picture",
+			"viewport": "1440x640",
+			"expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",
+			"seen": "41% without one, mostly within 1111x327 px at 49,32 of the part: another shape, size, weight, colour or place"
+		}
+	],
+	"notes": [
+		"At 390x620 the 16 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there."
+	],
+	"screenshots": [
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/members-placement-worktree/.cache/harness/part-tester/HubMembersPage/run-yksjqL/content.example-1440x640.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/members-placement-worktree/.cache/harness/part-tester/HubMembersPage/run-yksjqL/content.example-390x620.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/members-placement-worktree/.cache/harness/part-tester/HubMembersPage/run-yksjqL/content.phone-390x620.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/members-placement-worktree/.cache/harness/part-tester/HubMembersPage/run-yksjqL/content.swap-1440x640.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/members-placement-worktree/.cache/harness/part-tester/HubMembersPage/run-yksjqL/content.built-1208x640.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 232,
+			"y": 0,
+			"width": 1208,
+			"height": 640
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 1208,
+			"height": 640
+		}
+	},
+	"picture": {
+		"crop": "/Users/danielfugere/projects/harness/.cache/harness/task-worktrees/cd6453a6-3fa9-4451-9923-be129bc153ee/output/build-plans/HubMembersPage/run-yksjqL/content.png",
+		"built": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/c51f154a1e2e6517ac7276ce11566a6b6efb6404cf485685d901c874a3c11274/members-placement-worktree/.cache/harness/part-tester/HubMembersPage/run-yksjqL/content.built-1208x640.png",
+		"design": {
+			"width": 1208,
+			"height": 640,
+			"background": [
+				242,
+				239,
+				227
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						242,
+						239,
+						227
+					],
+					"share": 0.591
+				},
+				{
+					"rgb": [
+						242,
+						245,
+						250
+					],
+					"share": 0.382
+				}
+			],
+			"frame": {
+				"sides": []
+			},
+			"content": {
+				"x": 48,
+				"y": 32,
+				"width": 1112,
+				"height": 345
+			},
+			"ink": 36540
+		},
+		"seen": {
+			"width": 1208,
+			"height": 640,
+			"background": [
+				242,
+				239,
+				227
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						242,
+						239,
+						227
+					],
+					"share": 0.591
+				},
+				{
+					"rgb": [
+						242,
+						245,
+						250
+					],
+					"share": 0.382
+				}
+			],
+			"frame": {
+				"sides": []
+			},
+			"content": {
+				"x": 48,
+				"y": 44,
+				"width": 1112,
+				"height": 357
+			},
+			"ink": 36891
+		},
+		"difference": 0.41,
+		"where": {
+			"x": 49,
+			"y": 32,
+			"width": 1111,
+			"height": 327
+		}
+	}
+}
