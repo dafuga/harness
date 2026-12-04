@@ -10,7 +10,28 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('TaskListRow shows its design', () => {
-	const { body } = render(TaskListRow, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('TaskListRow shows the visible text of each design row', () => {
+	const first = render(TaskListRow, {
+		props: {
+			time: '07:30',
+			title: 'Morning brief for Daniel',
+			subtitle: 'Chief of Staff · primary Mac',
+			frequency: 'Every day'
+		}
+	});
+	expect(visibleText(first.body)).toBe(
+		'07:30 Morning brief for Daniel Chief of Staff · primary Mac Every day'
+	);
+
+	const second = render(TaskListRow, {
+		props: {
+			time: '23:00',
+			title: 'Nightly tracker backup',
+			subtitle: 'Tracker keeper · the box',
+			frequency: 'Daily'
+		}
+	});
+	expect(visibleText(second.body)).toBe(
+		'23:00 Nightly tracker backup Tracker keeper · the box Daily'
+	);
 });
