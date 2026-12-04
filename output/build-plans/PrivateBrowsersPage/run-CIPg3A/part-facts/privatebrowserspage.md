@@ -97,7 +97,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-warning-soft) = #fdf3e4
 - border: var(--hx-color-warning-line) = #fadeb3
 - text: var(--hx-color-warning-ink) = #6e4c12
-- background #d9373f: no theme token has this value
+- background: var(--hx-color-error-fill) = #d9373f
 - text: var(--hx-color-primary-contrast) = #ffffff
 - background: var(--hx-color-primary-fill) = #f3c33b
 

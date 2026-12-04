@@ -50,7 +50,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-surface) = #f2f5fa
 - border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
 - text: var(--hx-color-text) = #0d1a26
-- background #d9373f: no theme token has this value
+- background: var(--hx-color-error-fill) = #d9373f
 - text: var(--hx-color-primary-contrast) = #ffffff
 - background: var(--hx-color-primary-fill) = #f3c33b
 

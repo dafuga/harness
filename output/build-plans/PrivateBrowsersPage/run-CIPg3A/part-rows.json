@@ -3171,10 +3171,7 @@
 				{
 					"use": "background",
 					"colour": "rgb(217,55,63)",
-					"nearest": {
-						"token": "--hx-color-error-ink",
-						"colour": "rgb(161,24,31)"
-					}
+					"token": "--hx-color-error-fill"
 				},
 				{
 					"use": "text",
@@ -8152,10 +8149,7 @@
 				{
 					"use": "background",
 					"colour": "rgb(217,55,63)",
-					"nearest": {
-						"token": "--hx-color-error-ink",
-						"colour": "rgb(161,24,31)"
-					}
+					"token": "--hx-color-error-fill"
 				},
 				{
 					"use": "text",
