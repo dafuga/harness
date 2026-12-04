@@ -15,13 +15,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/FlowStepChip.svelte"
-		],
-		"symbols": [
-			"FlowStepChip",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/FlowStepChip.svelte"],
+		"symbols": ["FlowStepChip", "example"]
 	},
 	"contract": {
 		"origin": "declared",
