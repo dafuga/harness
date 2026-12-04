@@ -2,7 +2,7 @@
 	"name": "sbk6ze-phone-page-background",
 	"goal": "The whole-page check fails a page whose phone-size background or surface colours differ from the approved phone artboard (Daniel, 4 Dec, HubHomePage).",
 	"createdAt": "2026-12-04T12:49:37.881Z",
-	"updatedAt": "2026-12-04T13:00:13.068Z",
+	"updatedAt": "2026-12-04T13:06:35.157Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T13:06:35.157Z",
+			"evidence": "siblings-90e4164a-9f3d-4c96-9b29-e30814d167bc.json"
 		},
 		{
 			"id": "verify",
