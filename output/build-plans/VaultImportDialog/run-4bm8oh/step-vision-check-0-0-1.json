@@ -1,0 +1,51 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Decide whether the image shows the entire named part and nothing beside it. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"VaultImportDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: Password import request\",\"svg\",\"h2: Import\",\"span: Broker\",\"span: Studio Mac\",\"span: Source\",\"span: Grok Bot\",\"span: Entries\",\"span: 1\",\"span: Time left\",\"span: 42s\",\"h2: Services\",\"span: Service name\",\"span: example.com\"]},{\"name\":\"Request header\",\"description\":\"Password import request title and dismiss control. Use the existing dialog header and close control where applicable.\",\"contains\":[\"h1: Password import request\",\"svg\"]},{\"name\":\"Import summary\",\"description\":\"Read-only section with Broker, Source, Entries and Time left label–value rows in one group.\",\"contains\":[\"h2: Import\",\"span: Broker\",\"span: Studio Mac\",\"span: Source\",\"span: Grok Bot\",\"span: Entries\",\"span: 1\",\"span: Time left\",\"span: 42s\"]},{\"name\":\"Services\",\"description\":\"Read-only Services section with a service name row.\",\"contains\":[\"h2: Services\",\"span: Service name\",\"span: example.com\"]},{\"name\":\"Request actions\",\"description\":\"Import with Face ID and Deny actions, using shared primary and destructive buttons. Fixtures simulate both choices without a live action.\",\"contains\":[\"button: Import with Face ID\",\"button: Deny\"]}]",
+    "images": [
+      "0f33830cd6eb9c7effb34e3a065190d5a7a4d2de829a6db2cc625fd8a7e479b0",
+      "928b8fe3c6d96328b4ec6ab8dee6317b94ddde60cce71918022490a488df3929",
+      "90e5645284de674bfd104377d796a5cf9809999dab4646a8ebab0908d5482425",
+      "6fc5557d6e528f52a5cf7cbce7e818375d8202e5fb694fcc356aee5c8e43ccbf",
+      "9cf4fdc09bd390e30d75a79afb105a3a8cc293f9be4ad3716068347f9c886a50"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "Codex outer subscription session",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.6083477041833333
+  },
+  "output": {
+    "items": [
+      {
+        "name": "VaultImportDialog",
+        "problem": "none",
+        "reason": "The whole desktop viewport shows the complete right-hand dialog and its approved background."
+      },
+      {
+        "name": "Request header",
+        "problem": "none",
+        "reason": "The full title and Close icon button are visible in their header strip."
+      },
+      {
+        "name": "Import summary",
+        "problem": "none",
+        "reason": "The Import heading and all four label and value rows are visible."
+      },
+      {
+        "name": "Services",
+        "problem": "none",
+        "reason": "The Services heading and complete service name row are visible."
+      },
+      {
+        "name": "Request actions",
+        "problem": "none",
+        "reason": "Both full action buttons and their labels are visible."
+      }
+    ]
+  },
+  "validation": "passed"
+}

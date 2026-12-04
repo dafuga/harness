@@ -1,0 +1,546 @@
+[
+  {
+    "id": "e1",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "224x800",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 220,
+      "height": 800
+    }
+  },
+  {
+    "id": "e2",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "704x800",
+    "rect": {
+      "x": 220,
+      "y": 0,
+      "width": 700,
+      "height": 800
+    }
+  },
+  {
+    "id": "e3",
+    "parent": "-",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x800",
+    "rect": {
+      "x": 920,
+      "y": 0,
+      "width": 520,
+      "height": 800
+    }
+  },
+  {
+    "id": "e4",
+    "parent": "e3",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x72",
+    "rect": {
+      "x": 921,
+      "y": 0,
+      "width": 519,
+      "height": 69
+    }
+  },
+  {
+    "id": "e5",
+    "parent": "e4",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Password import request",
+    "painted": false,
+    "trimmed": false,
+    "size": "224x24",
+    "rect": {
+      "x": 945,
+      "y": 22,
+      "width": 226,
+      "height": 24
+    }
+  },
+  {
+    "id": "e6",
+    "parent": "e4",
+    "tag": "button",
+    "role": "",
+    "label": "Close",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1384,
+      "y": 18,
+      "width": 32,
+      "height": 32
+    }
+  },
+  {
+    "id": "e7",
+    "parent": "e6",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1393,
+      "y": 27,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e9",
+    "parent": "e3",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x464",
+    "rect": {
+      "x": 921,
+      "y": 69,
+      "width": 519,
+      "height": 462
+    }
+  },
+  {
+    "id": "e10",
+    "parent": "e9",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x200",
+    "rect": {
+      "x": 945,
+      "y": 93,
+      "width": 471,
+      "height": 202
+    }
+  },
+  {
+    "id": "e11",
+    "parent": "e10",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Import",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 945,
+      "y": 93,
+      "width": 471,
+      "height": 17
+    }
+  },
+  {
+    "id": "e12",
+    "parent": "e10",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x176",
+    "rect": {
+      "x": 945,
+      "y": 118,
+      "width": 471,
+      "height": 177
+    }
+  },
+  {
+    "id": "e13",
+    "parent": "e12",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 946,
+      "y": 119,
+      "width": 469,
+      "height": 44
+    }
+  },
+  {
+    "id": "e14",
+    "parent": "e13",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Broker",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 962,
+      "y": 131,
+      "width": 45,
+      "height": 19
+    }
+  },
+  {
+    "id": "e15",
+    "parent": "e13",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Studio Mac",
+    "painted": false,
+    "trimmed": false,
+    "size": "80x16",
+    "rect": {
+      "x": 1321,
+      "y": 131,
+      "width": 78,
+      "height": 19
+    }
+  },
+  {
+    "id": "e16",
+    "parent": "e12",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 946,
+      "y": 163,
+      "width": 469,
+      "height": 44
+    }
+  },
+  {
+    "id": "e17",
+    "parent": "e16",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Source",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 962,
+      "y": 175,
+      "width": 45,
+      "height": 19
+    }
+  },
+  {
+    "id": "e18",
+    "parent": "e16",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Grok Bot",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x16",
+    "rect": {
+      "x": 1337,
+      "y": 175,
+      "width": 62,
+      "height": 19
+    }
+  },
+  {
+    "id": "e19",
+    "parent": "e12",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 946,
+      "y": 207,
+      "width": 469,
+      "height": 44
+    }
+  },
+  {
+    "id": "e20",
+    "parent": "e19",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Entries",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 962,
+      "y": 219,
+      "width": 46,
+      "height": 19
+    }
+  },
+  {
+    "id": "e21",
+    "parent": "e19",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "1",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x16",
+    "rect": {
+      "x": 1390,
+      "y": 219,
+      "width": 9,
+      "height": 19
+    }
+  },
+  {
+    "id": "e22",
+    "parent": "e12",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 946,
+      "y": 251,
+      "width": 469,
+      "height": 43
+    }
+  },
+  {
+    "id": "e23",
+    "parent": "e22",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Time left",
+    "painted": false,
+    "trimmed": false,
+    "size": "56x16",
+    "rect": {
+      "x": 962,
+      "y": 263,
+      "width": 58,
+      "height": 19
+    }
+  },
+  {
+    "id": "e24",
+    "parent": "e22",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "42s",
+    "painted": false,
+    "trimmed": false,
+    "size": "24x16",
+    "rect": {
+      "x": 1376,
+      "y": 263,
+      "width": 23,
+      "height": 19
+    }
+  },
+  {
+    "id": "e25",
+    "parent": "e9",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x72",
+    "rect": {
+      "x": 945,
+      "y": 315,
+      "width": 471,
+      "height": 70
+    }
+  },
+  {
+    "id": "e26",
+    "parent": "e25",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Services",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 945,
+      "y": 315,
+      "width": 471,
+      "height": 17
+    }
+  },
+  {
+    "id": "e27",
+    "parent": "e25",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 945,
+      "y": 340,
+      "width": 471,
+      "height": 45
+    }
+  },
+  {
+    "id": "e28",
+    "parent": "e27",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 945,
+      "y": 340,
+      "width": 471,
+      "height": 45
+    }
+  },
+  {
+    "id": "e29",
+    "parent": "e28",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Service name",
+    "painted": false,
+    "trimmed": false,
+    "size": "88x16",
+    "rect": {
+      "x": 962,
+      "y": 353,
+      "width": 88,
+      "height": 19
+    }
+  },
+  {
+    "id": "e30",
+    "parent": "e28",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "example.com",
+    "painted": false,
+    "trimmed": false,
+    "size": "96x16",
+    "rect": {
+      "x": 1305,
+      "y": 353,
+      "width": 94,
+      "height": 19
+    }
+  },
+  {
+    "id": "e31",
+    "parent": "e9",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x104",
+    "rect": {
+      "x": 945,
+      "y": 405,
+      "width": 471,
+      "height": 102
+    }
+  },
+  {
+    "id": "e32",
+    "parent": "e31",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Import with Face ID",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 945,
+      "y": 405,
+      "width": 471,
+      "height": 46
+    }
+  },
+  {
+    "id": "e33",
+    "parent": "e31",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Deny",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 945,
+      "y": 461,
+      "width": 471,
+      "height": 46
+    }
+  }
+]

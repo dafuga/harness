@@ -1,0 +1,80 @@
+{
+  "components": [
+    {
+      "name": "Dialog panel frame",
+      "description": "The bordered dialog panel that holds the request and its actions. Implementation should reuse shared DialogFrame.",
+      "usedBy": [
+        "VaultImportDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Dialog title heading",
+      "description": "Password import request heading within the dialog header. Use the existing PageHeader treatment where applicable.",
+      "usedBy": [
+        "Request header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "An accessible Close icon action within the dialog header. Reuse an existing icon button.",
+      "usedBy": [
+        "Request header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Detail section heading",
+      "description": "The small Import and Services headings that identify their read-only groups.",
+      "usedBy": [
+        "Import summary",
+        "Services"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Detail group frame",
+      "description": "The bordered surface enclosing a group of label and value rows.",
+      "usedBy": [
+        "Import summary",
+        "Services"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Detail label and value row",
+      "description": "A read-only label paired with the broker, source, entry count, time left, or service name.",
+      "usedBy": [
+        "Import summary",
+        "Services"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Face ID import button",
+      "description": "Primary Import with Face ID action. Reuse a primary button and simulate the decision in the fixture.",
+      "usedBy": [
+        "Request actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Deny button",
+      "description": "Destructive Deny action. Reuse a destructive button and simulate the decision in the fixture.",
+      "usedBy": [
+        "Request actions"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

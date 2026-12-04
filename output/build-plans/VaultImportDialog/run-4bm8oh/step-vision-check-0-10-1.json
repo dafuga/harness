@@ -1,0 +1,39 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Decide whether the image shows the entire named part and nothing beside it. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Detail label and value row\",\"description\":\"A read-only label paired with the broker, source, entry count, time left, or service name.\",\"contains\":[\"span: Broker\",\"span: Studio Mac\"]},{\"name\":\"Face ID import button\",\"description\":\"Primary Import with Face ID action. Reuse a primary button and simulate the decision in the fixture.\",\"contains\":[\"button: Import with Face ID\"]},{\"name\":\"Deny button\",\"description\":\"Destructive Deny action. Reuse a destructive button and simulate the decision in the fixture.\",\"contains\":[\"button: Deny\"]}]",
+    "images": [
+      "243848804417b269952a8186e1e6728c3919114f93ef08deca793c0f8c99147e",
+      "7c88d86b49a73e2e1b1eb51f4638f1e87dd5463388e8cfbfb46bbd1155ed534a",
+      "cef19bebbf2e6e1940b9364559e371a1c50124d5e9fbc5500f2b3ad205e2bcdf"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "Codex outer subscription session",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.6090505905166667
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Detail label and value row",
+        "problem": "none",
+        "reason": "The complete Broker and Studio Mac row is visible."
+      },
+      {
+        "name": "Face ID import button",
+        "problem": "none",
+        "reason": "The full primary button and its label are visible."
+      },
+      {
+        "name": "Deny button",
+        "problem": "none",
+        "reason": "The full outlined Deny button and its label are visible."
+      }
+    ]
+  },
+  "validation": "passed"
+}

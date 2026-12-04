@@ -1,0 +1,402 @@
+{
+  "mode": "plan",
+  "workflow": [
+    {
+      "step": 0,
+      "operation": "Load approved design",
+      "executor": "code"
+    },
+    {
+      "step": 1,
+      "operation": "Infer non-visual needs",
+      "executor": "model"
+    },
+    {
+      "step": 2,
+      "operation": "Identify page sections",
+      "executor": "model"
+    },
+    {
+      "step": 3,
+      "operation": "Compare shared designs",
+      "executor": "model"
+    },
+    {
+      "step": 4,
+      "operation": "Select design elements and crop their exact union",
+      "executor": "text model and code"
+    },
+    {
+      "step": 5,
+      "operation": "Render tables",
+      "executor": "code"
+    },
+    {
+      "step": 6,
+      "operation": "Check picture content and final tables",
+      "executor": "code and vision model"
+    }
+  ],
+  "basis": "approved design",
+  "name": "VaultImportDialog",
+  "designRevision": "3d71a605622755b385380191585e42c52c68ab42",
+  "approvalItem": "1w6mzysa5q",
+  "imageFolder": "output/build-plans/VaultImportDialog/run-4bm8oh",
+  "pictures": [
+    {
+      "name": "VaultImportDialog",
+      "file": "artboard-0.png",
+      "sha256": "85fe50326adeb1bb3cce0ef962cc78a7170757ab11efca22bae9b8d2b4671b9b",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Request header",
+      "file": "main-0.png",
+      "sha256": "d00d7aac418de7592e05ff2a72a08b153725788a154a491d13c3c8552ade7752",
+      "width": 519,
+      "height": 69,
+      "x": 921,
+      "y": 0
+    },
+    {
+      "name": "Import summary",
+      "file": "main-1.png",
+      "sha256": "bed9d5bd760c0db7a78e34d25df08e26e926359b08ba67425fc9f84d003c20ec",
+      "width": 471,
+      "height": 202,
+      "x": 945,
+      "y": 93
+    },
+    {
+      "name": "Services",
+      "file": "main-2.png",
+      "sha256": "a8cb9bbb185cbad3d0498e75dac3d0e2400a3bd61cb91a9a996abd1eeb099707",
+      "width": 471,
+      "height": 70,
+      "x": 945,
+      "y": 315
+    },
+    {
+      "name": "Request actions",
+      "file": "main-3.png",
+      "sha256": "dd3506bed9d59c1c7b1e664602a28031774822af4e08720cdd44deb01b70b810",
+      "width": 471,
+      "height": 102,
+      "x": 945,
+      "y": 405
+    },
+    {
+      "name": "Dialog panel frame",
+      "file": "shared-0.png",
+      "sha256": "fa61f48ab6ea7ab2eb4d529bef507269d995f6aa60e285ffe879c0ee7445d638",
+      "width": 520,
+      "height": 800,
+      "x": 920,
+      "y": 0
+    },
+    {
+      "name": "Dialog title heading",
+      "file": "shared-1.png",
+      "sha256": "970c2b09c76471ba237cb3a7b7fba6639cdd454e5bff75f7d6c38947913cdb23",
+      "width": 226,
+      "height": 24,
+      "x": 945,
+      "y": 22
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-2.png",
+      "sha256": "ab96296318926197162be06c9e3ed03ccc4351f24031024173bed9e1adf5c396",
+      "width": 32,
+      "height": 32,
+      "x": 1384,
+      "y": 18
+    },
+    {
+      "name": "Detail section heading",
+      "file": "shared-3.png",
+      "sha256": "305c5181df8cc4e1d9b1987280e548fc05cec672e8895e3a912c150559b95a78",
+      "width": 471,
+      "height": 17,
+      "x": 945,
+      "y": 93
+    },
+    {
+      "name": "Detail group frame",
+      "file": "shared-4.png",
+      "sha256": "6cf763a0da29f9e579a4aef9c6efc39e2b32fef3521843f0cd09da9f6983e88a",
+      "width": 471,
+      "height": 177,
+      "x": 945,
+      "y": 118
+    },
+    {
+      "name": "Detail label and value row",
+      "file": "shared-5.png",
+      "sha256": "94d0462c024189fdc378a26ff1178b6a44b85005b41896612a27d44c331fd634",
+      "width": 469,
+      "height": 44,
+      "x": 946,
+      "y": 119
+    },
+    {
+      "name": "Face ID import button",
+      "file": "shared-6.png",
+      "sha256": "06987d000a4bb44c2396b49b7cb433477e7e8e37c764629215c2fb71eff8926e",
+      "width": 471,
+      "height": 46,
+      "x": 945,
+      "y": 405
+    },
+    {
+      "name": "Deny button",
+      "file": "shared-7.png",
+      "sha256": "e85a746aa1e578695f476ae155787fd5dfb345e2a817754c3f474e69d56bb594",
+      "width": 471,
+      "height": 46,
+      "x": 945,
+      "y": 461
+    }
+  ],
+  "generation": {
+    "steps": [
+      {
+        "stage": "data",
+        "attempt": 1,
+        "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+        "model": "Codex outer subscription session",
+        "effort": "high",
+        "costUsd": 0,
+        "minutes": 0.44211975861666664
+      },
+      {
+        "stage": "main",
+        "attempt": 1,
+        "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+        "model": "Codex outer subscription session",
+        "effort": "high",
+        "costUsd": 0,
+        "minutes": 0.17668639545
+      },
+      {
+        "stage": "shared",
+        "attempt": 1,
+        "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+        "model": "Codex outer subscription session",
+        "effort": "high",
+        "costUsd": 0,
+        "minutes": 0.2760730281666667
+      },
+      {
+        "stage": "elements-0",
+        "attempt": 1,
+        "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+        "model": "Codex outer subscription session",
+        "effort": "high",
+        "costUsd": 0,
+        "minutes": 0.2697772196833334
+      },
+      {
+        "stage": "vision-check-0-0",
+        "attempt": 1,
+        "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+        "model": "Codex outer subscription session",
+        "effort": "high",
+        "costUsd": 0,
+        "minutes": 0.6083477041833333
+      },
+      {
+        "stage": "vision-check-0-5",
+        "attempt": 1,
+        "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+        "model": "Codex outer subscription session",
+        "effort": "high",
+        "costUsd": 0,
+        "minutes": 0.6082718529333334
+      },
+      {
+        "stage": "vision-check-0-10",
+        "attempt": 1,
+        "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+        "model": "Codex outer subscription session",
+        "effort": "high",
+        "costUsd": 0,
+        "minutes": 0.6090505905166667
+      }
+    ],
+    "minutes": 2.99032654955,
+    "costUsd": 0,
+    "artboard": "designs/vault-import-dialog/Desktop.html",
+    "artboardBlob": "57f8dce9adca03b64192d78c479c5f99983dbd99"
+  },
+  "main": [
+    {
+      "name": "VaultImportDialog",
+      "description": "The complete approved page.",
+      "usedBy": [],
+      "image": "artboard-0.png"
+    },
+    {
+      "name": "Request header",
+      "description": "Password import request title and dismiss control. Use the existing dialog header and close control where applicable.",
+      "usedBy": [
+        "VaultImportDialog"
+      ],
+      "image": "main-0.png"
+    },
+    {
+      "name": "Import summary",
+      "description": "Read-only section with Broker, Source, Entries and Time left label–value rows in one group.",
+      "usedBy": [
+        "VaultImportDialog"
+      ],
+      "image": "main-1.png"
+    },
+    {
+      "name": "Services",
+      "description": "Read-only Services section with a service name row.",
+      "usedBy": [
+        "VaultImportDialog"
+      ],
+      "image": "main-2.png"
+    },
+    {
+      "name": "Request actions",
+      "description": "Import with Face ID and Deny actions, using shared primary and destructive buttons. Fixtures simulate both choices without a live action.",
+      "usedBy": [
+        "VaultImportDialog"
+      ],
+      "image": "main-3.png"
+    }
+  ],
+  "shared": [
+    {
+      "name": "Dialog panel frame",
+      "description": "The bordered dialog panel that holds the request and its actions. Implementation should reuse shared DialogFrame.",
+      "usedBy": [
+        "VaultImportDialog"
+      ],
+      "decision": "new",
+      "designMatch": null,
+      "image": "shared-0.png"
+    },
+    {
+      "name": "Dialog title heading",
+      "description": "Password import request heading within the dialog header. Use the existing PageHeader treatment where applicable.",
+      "usedBy": [
+        "Request header"
+      ],
+      "decision": "new",
+      "designMatch": null,
+      "image": "shared-1.png"
+    },
+    {
+      "name": "Close icon button",
+      "description": "An accessible Close icon action within the dialog header. Reuse an existing icon button.",
+      "usedBy": [
+        "Request header"
+      ],
+      "decision": "new",
+      "designMatch": null,
+      "image": "shared-2.png"
+    },
+    {
+      "name": "Detail section heading",
+      "description": "The small Import and Services headings that identify their read-only groups.",
+      "usedBy": [
+        "Import summary",
+        "Services"
+      ],
+      "decision": "new",
+      "designMatch": null,
+      "image": "shared-3.png"
+    },
+    {
+      "name": "Detail group frame",
+      "description": "The bordered surface enclosing a group of label and value rows.",
+      "usedBy": [
+        "Import summary",
+        "Services"
+      ],
+      "decision": "new",
+      "designMatch": null,
+      "image": "shared-4.png"
+    },
+    {
+      "name": "Detail label and value row",
+      "description": "A read-only label paired with the broker, source, entry count, time left, or service name.",
+      "usedBy": [
+        "Import summary",
+        "Services"
+      ],
+      "decision": "new",
+      "designMatch": null,
+      "image": "shared-5.png"
+    },
+    {
+      "name": "Face ID import button",
+      "description": "Primary Import with Face ID action. Reuse a primary button and simulate the decision in the fixture.",
+      "usedBy": [
+        "Request actions"
+      ],
+      "decision": "new",
+      "designMatch": null,
+      "image": "shared-6.png"
+    },
+    {
+      "name": "Deny button",
+      "description": "Destructive Deny action. Reuse a destructive button and simulate the decision in the fixture.",
+      "usedBy": [
+        "Request actions"
+      ],
+      "decision": "new",
+      "designMatch": null,
+      "image": "shared-7.png"
+    }
+  ],
+  "data": [
+    {
+      "name": "Import request summary",
+      "description": "Read-only broker, source, entry count and time remaining. Use only synthetic request metadata in the mock fixture.",
+      "usedBy": [
+        "Import summary"
+      ],
+      "status": "Implied by design"
+    },
+    {
+      "name": "Services in the request",
+      "description": "Read-only service names or domains included in the mock request. No account data or credentials are displayed.",
+      "usedBy": [
+        "Services"
+      ],
+      "status": "Implied by design"
+    },
+    {
+      "name": "Dismiss dialog",
+      "description": "The close control dismisses the mock dialog without a decision.",
+      "usedBy": [
+        "Request header"
+      ],
+      "status": "Implied by design"
+    },
+    {
+      "name": "Mock import decision",
+      "description": "Import with Face ID records a simulated choice only. It never invokes biometrics, imports credentials, or contacts a Vault account.",
+      "usedBy": [
+        "Request actions"
+      ],
+      "status": "Implied by design"
+    },
+    {
+      "name": "Mock denial decision",
+      "description": "Deny records a synthetic rejection without a live action.",
+      "usedBy": [
+        "Request actions"
+      ],
+      "status": "Implied by design"
+    }
+  ]
+}

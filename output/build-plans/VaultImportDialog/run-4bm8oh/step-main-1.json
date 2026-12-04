@@ -1,0 +1,36 @@
+{
+  "inputs": {
+    "prompt": "Step 2. Identify the main page-specific sections, including distinct sidebar sections. One section per contiguous group. Group repeated instances. Exclude the root and shared controls.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for VaultImportDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||224x800\ne2|-|div||||704x800\ne3|-|section||||520x800\ne4|e3|div||||520x72\ne5|e4|h1|||Password import request|224x24\ne6|e4|button||Close||32x32\ne7|e6|svg||||16x16\ne9|e3|div||||520x464\ne10|e9|div||||472x200\ne11|e10|h2|||Import|472x16\ne12|e10|div||||472x176\ne13|e12|div||||472x48\ne14|e13|span|||Broker|48x16\ne15|e13|span|||Studio Mac|80x16\ne16|e12|div||||472x48\ne17|e16|span|||Source|48x16\ne18|e16|span|||Grok Bot|64x16\ne19|e12|div||||472x48\ne20|e19|span|||Entries|48x16\ne21|e19|span|||1|8x16\ne22|e12|div||||472x40\ne23|e22|span|||Time left|56x16\ne24|e22|span|||42s|24x16\ne25|e9|div||||472x72\ne26|e25|h2|||Services|472x16\ne27|e25|div||||472x48\ne28|e27|div||||472x48\ne29|e28|span|||Service name|88x16\ne30|e28|span|||example.com|96x16\ne31|e9|div||||472x104\ne32|e31|button|||Import with Face ID|472x48\ne33|e31|button|||Deny|472x48\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"VaultImportDialog: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x680\\ne2|e1|div||||40x8\\ne3|e1|div||||360x56\\ne4|e3|button||Close||48x48\\ne5|e4|svg||||24x24\\ne7|e3|h1|||Password import request|216x24\\ne8|e1|h2|||Import|352x16\\ne9|e1|div||||360x192\\ne10|e9|div||||352x48\\ne11|e10|span|||Broker|48x24\\ne12|e10|span|||Studio Mac|80x24\\ne13|e9|div||||352x48\\ne14|e13|span|||Source|48x16\\ne15|e13|span|||Grok Bot on the box|144x16\\ne16|e9|div||||352x48\\ne17|e16|span|||Entries|48x16\\ne18|e16|span|||1|8x16\\ne19|e9|div||||352x48\\ne20|e19|span|||Time left|56x16\\ne21|e19|span|||42s|24x16\\ne22|e1|h2|||Services|352x16\\ne23|e1|div||||360x48\\ne24|e23|div||||360x48\\ne25|e24|span|||Service name|88x24\\ne26|e24|span|||github.com|80x24\\ne27|e1|div||||360x104\\ne28|e27|button|||Import with Face ID|360x48\\nt27|e28|text|||Import with Face ID|360x48\\ne29|e28|svg||||24x24\\ne31|e27|button|||Deny|360x48\"}]\n[{\"name\":\"Import request summary\",\"description\":\"Read-only broker, source, entry count and time remaining. Use only synthetic request metadata in the mock fixture.\",\"usedBy\":[\"Import summary\"]},{\"name\":\"Services in the request\",\"description\":\"Read-only service names or domains included in the mock request. No account data or credentials are displayed.\",\"usedBy\":[\"Services\"]},{\"name\":\"Dismiss dialog\",\"description\":\"The close control dismisses the mock dialog without a decision.\",\"usedBy\":[\"Request header\"]},{\"name\":\"Mock import decision\",\"description\":\"Import with Face ID records a simulated choice only. It never invokes biometrics, imports credentials, or contacts a Vault account.\",\"usedBy\":[\"Request actions\"]},{\"name\":\"Mock denial decision\",\"description\":\"Deny records a synthetic rejection without a live action.\",\"usedBy\":[\"Request actions\"]}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "main",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "Codex outer subscription session",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.17668639545
+  },
+  "output": {
+    "sections": [
+      {
+        "name": "Request header",
+        "description": "Password import request title and dismiss control. Use the existing dialog header and close control where applicable."
+      },
+      {
+        "name": "Import summary",
+        "description": "Read-only section with Broker, Source, Entries and Time left label–value rows in one group."
+      },
+      {
+        "name": "Services",
+        "description": "Read-only Services section with a service name row."
+      },
+      {
+        "name": "Request actions",
+        "description": "Import with Face ID and Deny actions, using shared primary and destructive buttons. Fixtures simulate both choices without a live action."
+      }
+    ]
+  },
+  "validation": "passed"
+}

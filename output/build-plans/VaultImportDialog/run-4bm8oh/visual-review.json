@@ -1,0 +1,169 @@
+[
+  {
+    "name": "VaultImportDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole desktop viewport shows the complete right-hand dialog and its approved background.",
+    "model": "Codex outer subscription session",
+    "sha256": "85fe50326adeb1bb3cce0ef962cc78a7170757ab11efca22bae9b8d2b4671b9b",
+    "priorFailures": []
+  },
+  {
+    "name": "Request header",
+    "image": "main-0.png",
+    "elementIds": [
+      "e4"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full title and Close icon button are visible in their header strip.",
+    "model": "Codex outer subscription session",
+    "sha256": "d00d7aac418de7592e05ff2a72a08b153725788a154a491d13c3c8552ade7752",
+    "priorFailures": []
+  },
+  {
+    "name": "Import summary",
+    "image": "main-1.png",
+    "elementIds": [
+      "e10"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The Import heading and all four label and value rows are visible.",
+    "model": "Codex outer subscription session",
+    "sha256": "bed9d5bd760c0db7a78e34d25df08e26e926359b08ba67425fc9f84d003c20ec",
+    "priorFailures": []
+  },
+  {
+    "name": "Services",
+    "image": "main-2.png",
+    "elementIds": [
+      "e25"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The Services heading and complete service name row are visible.",
+    "model": "Codex outer subscription session",
+    "sha256": "a8cb9bbb185cbad3d0498e75dac3d0e2400a3bd61cb91a9a996abd1eeb099707",
+    "priorFailures": []
+  },
+  {
+    "name": "Request actions",
+    "image": "main-3.png",
+    "elementIds": [
+      "e31"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Both full action buttons and their labels are visible.",
+    "model": "Codex outer subscription session",
+    "sha256": "dd3506bed9d59c1c7b1e664602a28031774822af4e08720cdd44deb01b70b810",
+    "priorFailures": []
+  },
+  {
+    "name": "Dialog panel frame",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full right-hand panel encloses the request header, summary, services and buttons.",
+    "model": "Codex outer subscription session",
+    "sha256": "fa61f48ab6ea7ab2eb4d529bef507269d995f6aa60e285ffe879c0ee7445d638",
+    "priorFailures": []
+  },
+  {
+    "name": "Dialog title heading",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e5"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Only the complete Password import request heading is visible.",
+    "model": "Codex outer subscription session",
+    "sha256": "970c2b09c76471ba237cb3a7b7fba6639cdd454e5bff75f7d6c38947913cdb23",
+    "priorFailures": []
+  },
+  {
+    "name": "Close icon button",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e6"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The complete rounded Close control and X icon are visible.",
+    "model": "Codex outer subscription session",
+    "sha256": "ab96296318926197162be06c9e3ed03ccc4351f24031024173bed9e1adf5c396",
+    "priorFailures": []
+  },
+  {
+    "name": "Detail section heading",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e11"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The intact Import heading is visible without the detail rows.",
+    "model": "Codex outer subscription session",
+    "sha256": "305c5181df8cc4e1d9b1987280e548fc05cec672e8895e3a912c150559b95a78",
+    "priorFailures": []
+  },
+  {
+    "name": "Detail group frame",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e12"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The entire bordered four-row summary group is visible.",
+    "model": "Codex outer subscription session",
+    "sha256": "6cf763a0da29f9e579a4aef9c6efc39e2b32fef3521843f0cd09da9f6983e88a",
+    "priorFailures": []
+  },
+  {
+    "name": "Detail label and value row",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e13"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The complete Broker and Studio Mac row is visible.",
+    "model": "Codex outer subscription session",
+    "sha256": "94d0462c024189fdc378a26ff1178b6a44b85005b41896612a27d44c331fd634",
+    "priorFailures": []
+  },
+  {
+    "name": "Face ID import button",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e32"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full primary button and its label are visible.",
+    "model": "Codex outer subscription session",
+    "sha256": "06987d000a4bb44c2396b49b7cb433477e7e8e37c764629215c2fb71eff8926e",
+    "priorFailures": []
+  },
+  {
+    "name": "Deny button",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e33"
+    ],
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full outlined Deny button and its label are visible.",
+    "model": "Codex outer subscription session",
+    "sha256": "e85a746aa1e578695f476ae155787fd5dfb345e2a817754c3f474e69d56bb594",
+    "priorFailures": []
+  }
+]
