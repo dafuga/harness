@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('SectionHeading shows its design', () => {
-	const { body } = render(SectionHeading, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('SectionHeading shows the day group it is given', () => {
+	const today = render(SectionHeading, { props: { label: 'TODAY' } });
+	expect(visibleText(today.body)).toBe('TODAY');
+
+	const later = render(SectionHeading, { props: { label: 'TUE 1 DEC' } });
+	expect(visibleText(later.body)).toBe('TUE 1 DEC');
 });
