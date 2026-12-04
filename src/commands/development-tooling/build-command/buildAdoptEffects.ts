@@ -6,6 +6,7 @@ import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import type { AdoptEffects } from './buildAdopt.types';
 import { checkEnvironment } from './buildCheckEnvironment';
 import { partStem } from './buildTaskInput';
+import { partCompanions } from './landBuiltParts';
 import type { PartReport } from './part-tester/partTester.types';
 
 const commitName = /^[0-9a-f]{7,64}$/;
@@ -50,6 +51,7 @@ export function adoptEffects(
 			const found = new Set([...listed(differs), ...listed(fresh)]);
 			return files.filter((file) => found.has(file));
 		},
+		companions: (commit, target) => partCompanions(git, commit, target),
 		restore: (source, files) => restore(git, root, source, files),
 		// The check's eye reviewer signs in by the user name, which the session may not name.
 		check: (argv, timeoutMs) =>
