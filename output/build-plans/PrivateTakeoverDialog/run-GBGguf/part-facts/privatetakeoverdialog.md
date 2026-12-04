@@ -12,14 +12,15 @@ Look, read from the approved design by script and judged by the shared tester:
 - text "Take over with Touch ID" (e218): background var(--hx-color-primary)
 - one box (e190) around the 7 rows from text "The agent needs you to enter a password" (e192) to text "Take over with Touch ID" (e218)
 - one box (e195) around the 2 rows from text "Rotate OpenAI key" (e196) to text "Password for Personal account" (e203)
-- icon beside "Password for Personal account" (e198): <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M17 6l3 3"/><path d="M14 9l2 2"/></svg>
-- icon beside "Nothing you type is recorded or logged; the a..." (e205): <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+- icon beside "Password for Personal account" (e198): <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M17 6l3 3"/><path d="M14 9l2 2"/></svg>; 18x18px; colour var(--hx-color-primary-ink) = #6b4a00
+- icon beside "Nothing you type is recorded or logged; the a..." (e205): <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>; 15x15px; colour var(--hx-color-text-muted) = #56606a
+- icon beside "Take over with Touch ID" (e212): 18x18px; colour var(--hx-color-primary-contrast) = #ffffff
 - 20px text: "The agent needs you to enter ..."
 - 15px text: "for openai.com on daniel-prim...", "Password for Personal account"
 - 14px text: "Not now", "Take over with Touch ID"
 - 13px text: "Rotate OpenAI key", "Nothing you type is recorded ..."
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - text "Not now" (e210): 90x39px, background rgb(250,252,254), border 1px solid rgb(178,184,191), radius 10px, padding 10px 16px 10px 16px, text rgb(13,26,38) 14px bold
@@ -41,6 +42,9 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-gold) = #755200
 - border: var(--hx-gold) = #755200
 - text: var(--hx-color-primary-contrast) = #ffffff
+- icon: var(--hx-color-primary-ink) = #6b4a00
+- icon: var(--hx-color-text-muted) = #56606a (board #6f7683)
+- icon: var(--hx-color-primary-contrast) = #ffffff
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x620: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "The agent needs you to enter a password" (p1) at 66,34, 289x48px
