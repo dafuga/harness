@@ -375,7 +375,7 @@
       },
       {
         "name": "Member row",
-        "description": "Repeated row for each member in the list (three instances on the primary design). Each row has a circular avatar icon, the member's name with a detail line (such as 'Signed in with Google', 'Joined 12 Nov', or 'Invited 2 days ago'), and a role label on the right (Owner, Maintainer, or Viewer). A pending invitation also shows a 'Pending' status tag next to the name. Covers e52, e62, and e72 with their children.",
+        "description": "Render every provided member using PersonListItem, preserving order and distinct data for each. The example shows the three approved rows with one pending status. PersonListItem owns Avatar and RoleAndStatusBadge; never draw those again here.",
         "usedBy": [
           "HubMembersPage"
         ],
@@ -425,7 +425,7 @@
       },
       {
         "name": "Person list item",
-        "description": "Repeated member row, rough size 1112x72. Shows an avatar, a name with a secondary line (sign-in method, join date, or invite time), and one or more role or status badges.",
+        "description": "One member row using the shared Avatar and RoleAndStatusBadge components. Take the display name, secondary line, and role or pending status as props. Match the approved desktop row at e52 and keep the details and role readable on phone.",
         "usedBy": [
           "Member row"
         ],
@@ -437,7 +437,7 @@
         "name": "Avatar",
         "description": "40x40 container holding a 24x24 icon, shown in each member row.",
         "usedBy": [
-          "Member row"
+          "Person list item"
         ],
         "decision": "new",
         "designMatch": null,
@@ -447,7 +447,7 @@
         "name": "Role and status badge",
         "description": "Small labeled tag, 24 high, showing text such as Owner, Maintainer, Viewer, or Pending.",
         "usedBy": [
-          "Member row"
+          "Person list item"
         ],
         "decision": "new",
         "designMatch": null,
