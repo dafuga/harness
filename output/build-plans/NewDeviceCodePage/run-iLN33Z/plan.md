@@ -21,10 +21,6 @@ Shared components
 Non-visual modules
 | Module | What it does | Used by | Repo path | Status |
 | --- | --- | --- | --- | --- |
-| Device pairing session store | Holds the current pairing code, its expiry deadline, the waiting state, and the requesting device name, and exposes the reissue action that replaces the code. | NewDeviceCodePage code display, NewDeviceCodePage status line, NewDeviceCodePage expiry line, NewDeviceCodePage device row, NewDeviceCodePage get-new-code action | NEW | new |
-| Pairing API client | Calls the pairing endpoints to issue a new code, read the current pairing record, and reissue an expired code for the signed-in account. | Device pairing session store | NEW | new |
-| Approval wait and expiry controller | Polls the pending pairing for approval, moves the store to approved or expired, and stops polling when the page leaves or the code expires. | Device pairing session store | NEW | new |
-| Code and countdown formatting helper | Pure helpers that group the digits of the pairing code into two halves, format the remaining time as minutes and seconds, and report when the code has expired. | NewDeviceCodePage code display, NewDeviceCodePage expiry line, Approval wait and expiry controller | NEW | new |
-| Pairing code issuance | Generates the human-entered pairing code that the other device types into Harness. | Pairing API client | packages/hub/src/services/native-handoff-service/authSecrets.ts | exists |
-| Native handoff one-time store | Provides the conditional database operations that create and read the pending native handoff record used to match the approval. | Pairing API client, Approval wait and expiry controller | packages/hub/src/utils/networking-security/d1OneTimeStores.ts | exists |
-| Signed-in account context | Supplies the signed-in personal account so the page can show which account the code belongs to. | NewDeviceCodePage account label | packages/hub/src/lib/stores/projects-sessions/session.svelte.ts | exists |
+| Request display inputs | Receive the six-digit code as a string, accountLabel, deviceName, expiresAt, approval status and busy/error state from the host. Format the display without logging or persisting the code. | NewDeviceCodePage | NEW | new |
+| Clock and refresh | Render remaining time using a clock that visual tests can fix. Call onRequestNewCode when the refresh control is activated. The host owns issuance, polling and approval. | NewDeviceCodePage | NEW | new |
+| Synthetic visual fixture | Use deterministic local data and an in-memory refresh callback. Exercise waiting, expired and failed states in the existing visual fixture. No network, credentials or provider calls. Keep the fixture out of production entry points. | NewDeviceCodePage | NEW | new |
