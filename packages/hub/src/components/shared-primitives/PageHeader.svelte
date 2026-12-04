@@ -84,7 +84,14 @@
 			}
 		},
 		HubConfirmAnswerDialog: { title: 'Confirm answer', variant: 'confirm-answer-dialog' },
-		HubOtherAnswerDialog: { title: 'Other answer', variant: 'other-answer-dialog' }
+		HubOtherAnswerDialog: { title: 'Other answer', variant: 'other-answer-dialog' },
+		HubPlansDialog: {
+			title: 'Plans',
+			subtitle: '4 open · 1 done',
+			variant: 'plans-dialog',
+			primaryLabel: 'New plan',
+			closeLabel: 'Close'
+		}
 	} satisfies Record<string, PageHeaderProps>;
 </script>
 
@@ -93,6 +100,7 @@
 	import PageHeaderBaseStyles from './PageHeaderBaseStyles.svelte';
 	import PageHeaderDialogStyles from './PageHeaderDialogStyles.svelte';
 	import PageHeaderPageStyles from './PageHeaderPageStyles.svelte';
+	import PageHeaderPlansDialogStyles from './PageHeaderPlansDialogStyles.svelte';
 	import PageHeaderDetailStyles from './PageHeaderDetailStyles.svelte';
 	import PageHeaderAnswerStyles from './PageHeaderAnswerStyles.svelte';
 	import PageHeaderMark from './PageHeaderMark.svelte';
@@ -142,6 +150,7 @@
 	<PageHeaderBaseStyles />
 	<PageHeaderDialogStyles />
 	<PageHeaderPageStyles />
+	<PageHeaderPlansDialogStyles />
 	<PageHeaderDetailStyles />
 	<PageHeaderAnswerStyles />
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
@@ -168,7 +177,7 @@
 			<hx-div class="page-header-actions">
 				{@render actions()}
 			</hx-div>
-		{:else if variant === 'plans-page' || variant === 'agents-dialog'}
+		{:else if variant === 'plans-page' || variant === 'plans-dialog' || variant === 'agents-dialog'}
 			<hx-div class="page-header-actions">
 				<PageHeaderActions {variant} {primaryLabel} {closeLabel} />
 			</hx-div>

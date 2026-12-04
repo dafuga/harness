@@ -51,6 +51,23 @@
 			></hx-svg-path></hx-svg
 		>
 	</hx-button>
+{:else if variant === 'plans-dialog'}
+	{#if primaryLabel}
+		<hx-button type="button" class="plans-dialog-new">{primaryLabel}</hx-button>
+	{/if}
+	<hx-button type="button" class="plans-dialog-close" aria-label={closeLabel}>
+		<hx-svg
+			width="14"
+			height="14"
+			viewBox="0 0 14 14"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.6"
+			stroke-linecap="round"
+			aria-hidden="true"
+			focusable="false"><hx-svg-path d="M3 3l8 8M11 3l-8 8" /></hx-svg
+		>
+	</hx-button>
 {:else if variant === 'agents-dialog'}
 	<hx-button type="button" class="agents-close" aria-label={closeLabel}>
 		<hx-svg

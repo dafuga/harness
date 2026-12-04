@@ -13,6 +13,7 @@ export type PageHeaderVariant =
 	| 'heading'
 	| 'agents-dialog'
 	| 'plans-page'
+	| 'plans-dialog'
 	| 'plan-detail'
 	| 'computer-detail'
 	| 'new-project-dialog'
