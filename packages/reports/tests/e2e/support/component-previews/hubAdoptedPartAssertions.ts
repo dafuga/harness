@@ -1,11 +1,7 @@
 import type { Locator } from '@playwright/test';
 import { expect } from '../../../../../../test/support/browserTest';
 import type { CatalogCheckContext } from './catalogChecks.types';
-
-const addButtonUnits = new Set([
-	'hub.component.planning-collaboration-hub-tasks-new-task-button',
-	'hub.component.shared-primitives-add-button'
-]);
+import { hubAddButtonIsOmitted, hubAddButtonUnits } from './hubWorkCases';
 const labels: Record<string, { text: string; token: string }> = {
 	'hub.component.shared-primitives-done-filter-toggle': {
 		text: 'Show done',
@@ -21,14 +17,10 @@ const labels: Record<string, { text: string; token: string }> = {
 	}
 };
 
-export function hubAddButtonIsOmitted(id: string, width: number | undefined) {
-	return addButtonUnits.has(id) && width !== undefined && width <= 600;
-}
-
 export async function assertHubAdoptedParts({ component, unit, viewport }: CatalogCheckContext) {
 	const label = labels[unit.id];
 	if (label) await assertHubFill(component.getByText(label.text, { exact: true }), label.token);
-	if (!addButtonUnits.has(unit.id)) return;
+	if (!hubAddButtonUnits.has(unit.id)) return;
 
 	const button = component.locator('[data-harness-component="add-button"]');
 	await expect(button).toHaveText('New task');
