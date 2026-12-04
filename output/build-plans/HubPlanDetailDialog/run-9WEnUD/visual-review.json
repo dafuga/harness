@@ -1,0 +1,144 @@
+[
+  {
+    "name": "HubPlanDetailDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full page screenshot shows the sidebar, top bar, dashboard tiles, dialog and footer note, with no visible cut-off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "739c7cd515c6a798d6daee2404620d6a0ff08db0ca988edf6f5ee935beb8448d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e190"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+    "sha256": "d68b6cef7e74778eb2b720e789b9cc90d0dc1f5fb8dbb516a82e919a8852499b"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e191.",
+    "sha256": "fea019359e22bec625665b06da8240f17b5967646a34a0789aff6fd256f5ecb8"
+  },
+  {
+    "name": "Stage and planning details",
+    "image": "main-0.png",
+    "elementIds": [
+      "e199"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole beige block with its border and the complete single line of stage and planning text.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d08cae690620d81d44a7c312a2e506921abebf27f781d8d348a90c73e62bf704",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Steps",
+    "image": "main-1.png",
+    "elementIds": [
+      "e201"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop includes the heading and all four step rows with their status icons and titles, and the list is not clipped.",
+    "model": "claude-haiku-5-5",
+    "sha256": "55384b1de6e9ecd8de3f8e61977e82290d998d92145f2dd8c4f697cc476e3d1b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Close icon button",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e195"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the full rounded button border and the centred X glyph, with no visible clipping.",
+    "model": "claude-haiku-5-5",
+    "sha256": "42b8db2a700be91139c90ace88106821adedeb5744bebd06ad0bf28a85a5bd71",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Steps heading",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e202"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop holds only the complete bold heading text 'Steps · [done] of [total] complete' with no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "596444c3872684ffb89b0bb30f8c5c3a140b41f1ebc73d5c47a8055593bb4d0c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Step list",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e203"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows all four step entries, each with its icon and [step title] span, and no other content beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "121249da2f811a78134cf75019707acec57fec6edb63ecab65dc3b3623ccd3ab",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Step row",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e204"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows one complete step entry with its 16x16 check icon followed by the [step title] span, within its bordered row.",
+    "model": "claude-haiku-5-5",
+    "sha256": "24226bfcf154704e016f7911f139709306c84f18479392219cbc7fada4ab401e",
+    "priorFailures": [],
+    "retries": []
+  }
+]
