@@ -6,24 +6,34 @@
 </script>
 
 <script lang="ts">
-	// The design draws no visible text; the accessible name of the control comes from the composing part.
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		variant = 'outlined',
+		onclick
+	}: { label: string; variant?: 'outlined' | 'plain'; onclick?: () => void } = $props();
 </script>
 
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (The atom renders a native button.) -->
 <hx-button
 	type="button"
 	class="close-icon-button"
 	aria-label={label}
+	data-variant={variant}
+	{onclick}
 	data-harness-component="close-icon-button"
 >
-	<hx-svg viewBox="0 0 14 14" width="16" height="16" aria-hidden="true" focusable="false">
+	<hx-svg
+		viewBox={variant === 'plain' ? '0 0 24 24' : '0 0 14 14'}
+		aria-hidden="true"
+		focusable="false"
+	>
 		<hx-svg-path
-			d="M3 3l8 8M11 3l-8 8"
+			d={variant === 'plain' ? 'M6 6l12 12M18 6L6 18' : 'M3 3l8 8M11 3l-8 8'}
 			fill="none"
 			stroke="currentColor"
-			stroke-width="1.25"
+			stroke-width={variant === 'plain' ? '2' : '1.6'}
 			stroke-linecap="round"
-		/>
+		></hx-svg-path>
 	</hx-svg>
 </hx-button>
 
@@ -44,5 +54,43 @@
 		border: 1px solid var(--hx-color-surface-card-line);
 		border-radius: 8px;
 		cursor: pointer;
+	}
+	.close-icon-button[data-variant='plain'] {
+		width: var(--hx-space-32);
+		height: var(--hx-space-32);
+		border-color: transparent;
+		background: transparent;
+	}
+	.close-icon-button :global(svg) {
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
+	}
+	.close-icon-button[data-variant='plain'] :global(svg) {
+		width: var(--hx-space-18);
+		height: var(--hx-space-18);
+	}
+	@media (max-width: 600px) {
+		.close-icon-button,
+		.close-icon-button[data-variant='plain'] {
+			width: var(--hx-space-44);
+			height: var(--hx-space-44);
+		}
+		.close-icon-button {
+			background: var(--hx-color-surface);
+			border-color: var(--hx-color-border);
+			border-radius: var(--hx-radius-large);
+			color: var(--hx-color-text);
+		}
+		.close-icon-button[data-variant='plain'] {
+			color: var(--hx-color-text-supporting);
+		}
+		.close-icon-button :global(svg) {
+			width: var(--hx-space-18);
+			height: var(--hx-space-18);
+		}
+		.close-icon-button[data-variant='plain'] :global(svg) {
+			width: var(--hx-space-22);
+			height: var(--hx-space-22);
+		}
 	}
 </style>

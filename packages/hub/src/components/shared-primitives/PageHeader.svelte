@@ -2,6 +2,10 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_laftdpmrbz -->
 <script module lang="ts">
+	import CloseIconButton from './CloseIconButton.svelte';
+	import ScheduleButton from './ScheduleButton.svelte';
+	import PageHeaderToolbar, { example as toolbarExample } from './PageHeaderToolbar.svelte';
+
 	export const example = {
 		title: 'Scheduled tasks',
 		subtitle: '6 upcoming · 5 routines',
@@ -9,136 +13,193 @@
 			return exampleActions;
 		}
 	};
+	export const examples = {
+		HubAgentsPage: { title: 'Agents', variant: 'title' },
+		get VaultRequestsPage() {
+			return { ...toolbarExample, variant: 'toolbar' };
+		},
+		HubInviteDialog: {
+			title: 'Invite someone',
+			variant: 'dialog',
+			get actions() {
+				return inviteActions;
+			}
+		},
+		HubSettingsHomePage: { title: 'Settings', variant: 'page' }
+	};
 </script>
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	let { title, subtitle, actions }: { title: string; subtitle?: string; actions?: Snippet } =
-		$props();
+	let {
+		title,
+		subtitle,
+		actions,
+		leading,
+		variant = 'panel'
+	}: {
+		title: string;
+		subtitle?: string;
+		actions?: Snippet;
+		leading?: Snippet;
+		variant?: 'panel' | 'dialog' | 'page' | 'title' | 'toolbar';
+	} = $props();
 </script>
 
 {#snippet exampleActions()}
-	<hx-button type="button" class="page-header-schedule">Schedule</hx-button>
-	<hx-button type="button" class="page-header-close" aria-label="Close">
-		<hx-svg class="page-header-close-icon" viewBox="0 0 14 14" aria-hidden="true">
-			<hx-svg-path
-				d="M3 3l8 8M11 3l-8 8"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.6"
-				stroke-linecap="round"
-			/>
-		</hx-svg>
-	</hx-button>
+	<ScheduleButton label="Schedule" />
+	<CloseIconButton label="Close" />
 {/snippet}
 
-<hx-section data-harness-component="page-header" class="page-header">
-	<hx-div class="page-header-copy">
-		<hx-h2 class="page-header-title">{title}</hx-h2>
-		{#if subtitle}
-			<hx-p class="page-header-subtitle">{subtitle}</hx-p>
-		{/if}
-	</hx-div>
-	{#if actions}
-		<hx-div class="page-header-actions">
-			{@render actions()}
+{#snippet inviteActions()}
+	<CloseIconButton label="Close" variant="plain" />
+{/snippet}
+
+{#if variant === 'toolbar'}
+	<PageHeaderToolbar {title} {leading} {actions} />
+{:else}
+	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
+		<hx-div class="page-header-copy">
+			{#if variant === 'page' || variant === 'title'}
+				<hx-h1 class="page-header-title">{title}</hx-h1>
+			{:else}
+				<hx-h2 class="page-header-title">{title}</hx-h2>
+			{/if}
+			{#if subtitle}
+				<hx-p class="page-header-subtitle">{subtitle}</hx-p>
+			{/if}
 		</hx-div>
-	{/if}
-</hx-section>
+		{#if actions}
+			<hx-div class="page-header-actions">
+				{@render actions()}
+			</hx-div>
+		{/if}
+	</hx-section>
+{/if}
 
 <style>
 	.page-header {
+		position: relative;
 		box-sizing: border-box;
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 16px;
+		gap: var(--hx-space-16);
 		width: 100%;
-		margin: 0;
-		padding: 22px 24px 18px 24px;
+		padding: var(--hx-space-22) var(--hx-space-24) var(--hx-space-18);
 		background: var(--hx-color-surface);
-		border-bottom: 1px solid var(--hx-color-border);
-		border-radius: 0;
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
 		color: var(--hx-color-text);
 	}
-
 	.page-header-copy {
-		display: flex;
 		flex: 1 1 auto;
-		flex-direction: column;
 		min-width: 0;
 	}
-
 	.page-header-title {
 		margin: 0;
-		font-size: 18px;
-		font-weight: 700;
-		line-height: 25px;
-		color: var(--hx-color-text);
-		white-space: nowrap;
+		font-size: var(--hx-type-size-lg);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: var(--hx-style-leading-snug);
+		overflow-wrap: anywhere;
 	}
-
 	.page-header-subtitle {
-		margin: 4px 0 0 0;
-		font-size: 13px;
-		font-weight: 400;
-		line-height: 18px;
+		margin: var(--hx-space-4) 0 0;
+		font-size: var(--hx-type-size-compact);
+		line-height: var(--hx-space-18);
 		color: var(--hx-color-text-muted);
-		white-space: nowrap;
 	}
-
 	.page-header-actions {
 		display: flex;
 		flex: 0 0 auto;
 		align-items: center;
-		gap: 8px;
+		gap: var(--hx-space-8);
 	}
-
-	.page-header-schedule {
-		box-sizing: border-box;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 102px;
-		height: 34px;
-		min-width: 0;
-		min-height: 0;
-		margin: 0;
-		padding: 0 14px;
-		background: var(--hx-color-primary-soft);
-		border: 1px solid var(--hx-color-primary-line);
-		border-radius: 8px;
-		color: var(--hx-color-primary-ink);
-		font-family: inherit;
-		font-size: 14px;
-		font-weight: 700;
-		line-height: 1;
-		white-space: nowrap;
-		cursor: pointer;
+	.page-header[data-variant='panel'] .page-header-title {
+		line-height: calc(var(--hx-space-24) + var(--hx-border-thin));
 	}
-
-	.page-header-close {
-		box-sizing: border-box;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 34px;
-		height: 34px;
-		min-width: 0;
-		min-height: 0;
-		margin: 0;
+	.page-header[data-variant='title'] {
 		padding: 0;
-		background: var(--hx-color-surface-card);
-		border: 1px solid var(--hx-color-surface-card-line);
-		border-radius: 8px;
-		color: var(--hx-color-text-muted);
-		cursor: pointer;
+		border: 0;
+		background: var(--hx-color-background);
 	}
+	.page-header[data-variant='title'] .page-header-title {
+		white-space: nowrap;
+		font-weight: var(--hx-style-weight-semibold);
+		line-height: var(--hx-style-leading-none);
+		letter-spacing: var(--hx-style-tracking-tight);
+	}
+	.page-header[data-variant='page'] {
+		min-height: var(--hx-space-64);
+		align-items: center;
+		padding: 0 var(--hx-space-32);
+		background: var(--hx-color-background);
+	}
+	.page-header[data-variant='dialog'] {
+		align-items: center;
+		padding: var(--hx-space-18) var(--hx-space-18) var(--hx-space-16) var(--hx-space-24);
+		border-color: var(--hx-color-option-line);
+		color: var(--hx-color-text-dialog);
+	}
+	.page-header[data-variant='dialog'] .page-header-title {
+		font-size: calc((var(--hx-type-size-lg) + var(--hx-type-size-xl)) / 2);
+		font-weight: calc((var(--hx-style-weight-semibold) + var(--hx-style-weight-bold)) / 2);
+		line-height: normal;
+	}
+	@media (max-width: 600px) {
+		.page-header[data-variant='title'] .page-header-title {
+			font-size: var(--hx-type-size-xl);
+			font-weight: var(--hx-style-weight-bold);
+			line-height: var(--hx-space-22);
+			letter-spacing: normal;
+		}
 
-	.page-header-close-icon {
-		display: block;
-		width: 14px;
-		height: 14px;
+		.page-header {
+			border-bottom: 0;
+		}
+		.page-header[data-variant='page'] {
+			min-height: 0;
+			padding: var(--hx-space-20) var(--hx-space-16) var(--hx-space-14);
+			border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+		}
+		.page-header[data-variant='page'] .page-header-title,
+		.page-header[data-variant='dialog'] .page-header-title {
+			font-size: var(--hx-space-26);
+			line-height: var(--hx-space-32);
+			letter-spacing: -0.01em;
+		}
+		.page-header[data-variant='dialog'] {
+			gap: var(--hx-space-12);
+			padding: var(--hx-space-8) var(--hx-space-8) 0 var(--hx-space-20);
+			color: var(--hx-color-text);
+		}
+		.page-header[data-variant='dialog'] .page-header-title {
+			font-size: var(--hx-space-22);
+			line-height: var(--hx-space-28);
+			font-weight: var(--hx-style-weight-bold);
+			letter-spacing: normal;
+		}
+		.page-header[data-variant='panel'] {
+			align-items: center;
+			gap: var(--hx-space-8);
+			padding: var(--hx-space-22) var(--hx-space-16) var(--hx-space-12);
+		}
+		.page-header[data-variant='panel']::before {
+			content: '';
+			position: absolute;
+			inset: var(--hx-space-8) 0 auto;
+			width: var(--hx-space-36);
+			height: var(--hx-space-4);
+			margin-inline: auto;
+			border-radius: var(--hx-radius-pill);
+			background: var(--hx-color-border-strong);
+		}
+		.page-header[data-variant='panel'] .page-header-title {
+			font-size: var(--hx-type-size-xl);
+			line-height: var(--hx-space-26);
+		}
+		.page-header-subtitle {
+			margin-top: var(--hx-space-2);
+		}
 	}
 </style>
