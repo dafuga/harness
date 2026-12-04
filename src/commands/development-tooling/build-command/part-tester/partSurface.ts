@@ -1,20 +1,18 @@
 // @harness-uid u_kw7hf3onif
 import type { PartRows } from '../buildPartRows.types';
+import { boxFailures, holds } from './partBoxChecks';
 import { placedRows, rowLabel } from './partOrder';
 import type { RowFailure } from './partTester.types';
-import type { Edges, PageSight } from './partVisibility.types';
+import type { PageSight } from './partVisibility.types';
 
 const most = 12;
-
-/** A built box holds a row when the row lies inside it, give or take a pixel. */
-const holds = (box: Edges, row: Edges) =>
-	box[0] <= row[0] + 1 && box[1] <= row[1] + 1 && box[2] >= row[2] - 1 && box[3] >= row[3] - 1;
 
 /**
  * Pure: the boxes the design draws around rows. For each one, the first of its rows the page
  * shows exactly once is the anchor: some built box (a border, a shadow or a background) must
  * hold the anchor and none of the part's rows the design draws outside. Every other row of the
  * design's box must then lie in such a built box too. Rows shown twice or not at all take no part.
+ * A box the contract gives a style, and a band, is then judged on what it paints (`boxFailures`).
  */
 export function surfaceFailures(wanted: PartRows, sight: PageSight, viewport: string) {
 	const placed = placedRows(wanted.rows, sight.rows);
@@ -44,5 +42,5 @@ export function surfaceFailures(wanted: PartRows, sight: PageSight, viewport: st
 					'drawn outside that box'
 				);
 	}
-	return [...failures.values()].slice(0, most);
+	return [...failures.values(), ...boxFailures(wanted, sight, placed, viewport)].slice(0, most);
 }

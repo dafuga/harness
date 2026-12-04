@@ -21,7 +21,7 @@ const tenth = (value: string) => Math.round(parseFloat(value) * 10) / 10 || 0;
 const tidy = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
 
 /** A colour as a person sees it once it lies on white. */
-const onWhite = ([red, green, blue, alpha]: number[]) =>
+export const onWhite = ([red, green, blue, alpha]: number[]) =>
 	`rgb(${[red, green, blue].map((part) => Math.round(part * alpha + 255 * (1 - alpha))).join(',')})`;
 
 /** The sides of a border a person sees, as one edge when all four are drawn alike. */
@@ -51,7 +51,7 @@ function radiusOf(style: CSSStyleDeclaration, width: number, height: number) {
 }
 
 /** The box an element paints: its size, background, border, corners and padding; none when it paints none. */
-function boxFacts(el: Element): StyleFacts {
+export function boxFacts(el: Element): StyleFacts {
 	const style = getComputedStyle(el);
 	const { width, height } = el.getBoundingClientRect();
 	const fill = colourParts(style.backgroundColor);
