@@ -153,14 +153,8 @@ async function googleNativeAuthorization(
 	return authorization;
 }
 
-test('Google sign-in lists the current browser and native device with account-scoped removal', async () => {
-	const hub = await hubFixture();
-	const browser = hub.browser();
-	const other = hub.browser();
-	const devices = '/api/auth/native/devices';
-	const account = '/api/account/devices';
+async function assertInvalidEnrollmentProofs() {
 	const rejected = await hubFixture();
-	const authorization = await googleNativeAuthorization(hub, browser);
 	await googleNativeAuthorization(rejected, rejected.browser(), ({ signature, ...proof }) => ({
 		...proof,
 		signature: (signature[0] === 'A' ? 'B' : 'A') + signature.slice(1)
@@ -169,6 +163,16 @@ test('Google sign-in lists the current browser and native device with account-sc
 		...proof,
 		kemPublic: proof.signingPublic
 	}));
+}
+
+test('Google sign-in lists the current browser and native device with account-scoped removal', async () => {
+	const hub = await hubFixture();
+	const browser = hub.browser();
+	const other = hub.browser();
+	const devices = '/api/auth/native/devices';
+	const account = '/api/account/devices';
+	const authorization = await googleNativeAuthorization(hub, browser);
+	await assertInvalidEnrollmentProofs();
 	await hub.signIn(other, { sub: 'another-google-subject' });
 	const bearer = { authorization: `Bearer ${authorization}` };
 	hub.advance(10 * 60 * 1000);
