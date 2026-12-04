@@ -1,0 +1,90 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/utils/networking-security/hub-catalog/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/networking-security/hub-designs/design.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/verification-evidence/authConfig.ts: Validate supplied authentication settings and disable unavailable integrations without fallback credentials.\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceRevision.ts: Build evidence detail and judgment for an exact commit from pinned records and notes.\n- packages/hub/src/adapters/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubDesignCanvasRead.ts: hub Design Canvas Read\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts: hub Design Canvases\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPngChunks.ts: Validate PNG headers, chunk checksums and ordering and collect compressed image data.\n- packages/hub/src/routes/api/[...path]/hubCache.ts: Provide disposable projection caching in R2 or an in-memory fallback.\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/hub-home/homeDesignPolicy.ts: home Design Policy\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/routes/tracker-overview/overviewClient.ts: Owns the /tracker-overview route page.\n- packages/hub/src/services/installation-token-service/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubEvidenceFile.ts: Read one declared evidence file, verify its stored identity and content, and release memoized source bytes aft\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\nApproved primary design for CatalogPage\nid|parent|tag|role|accessible label|visible text|rough size\ne78|-|div|dialog|Filters||464x416\ne79|e78|div||||408x24\ne80|e79|span|||Changed only|88x16\ne81|e79|span|switch|||40x24\ne82|e78|div||||408x96\ne83|e82|span|||Verification|408x16\ne84|e82|div||||408x40\ne85|e84|span|||All verification|408x40\ne86|e84|svg||||16x16\ne88|e82|ul|listbox|||408x32\ne89|e88|li|option||All verification|136x32\ne90|e88|li|option||Verified|136x32\ne91|e88|li|option||Not verified|136x32\ne92|e78|div||||408x96\ne93|e92|span|||Planning|408x16\ne94|e92|div||||408x40\ne95|e94|span|||All planning|408x40\ne96|e94|svg||||16x16\ne98|e92|ul|listbox|||408x32\ne99|e98|li|option||All planning|136x32\ne100|e98|li|option||Planned|136x32\ne101|e98|li|option||Implemented|136x32\ne102|e78|div||||408x96\ne103|e102|span|||Order|408x16\ne104|e102|div||||408x40\ne105|e104|span|||Name|408x40\ne106|e104|svg||||16x16\ne108|e102|ul|listbox|||408x32\ne109|e108|li|option||Name|200x32\ne110|e108|li|option||Design version|200x32\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Components catalog: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne35|-|section|dialog|||392x728\\ne36|e35|div||||40x8\\ne37|e35|div||||360x48\\ne38|e37|span|||Changed only|96x16\\ne39|e37|span|switch|Changed only||48x24\\ne40|e39|span||||48x24\\ne41|e35|div||||360x8\\ne42|e35|div||||360x208\\ne43|e42|div|||Verification|360x16\\ne44|e42|div|combobox|||360x48\\ne45|e44|span|||All verification|360x48\\ne46|e44|svg||||16x16\\ne48|e42|div|listbox|||360x136\\ne49|e48|div|option|||360x48\\ne50|e49|span|||All verification|360x48\\ne51|e49|svg||||16x16\\ne53|e48|div|option|||360x48\\ne54|e53|span|||Verified|360x48\\ne55|e48|div|option|||360x48\\ne56|e55|span|||Not verified|360x48\\ne57|e35|div||||360x208\\ne58|e57|div|||Planning|360x16\\ne59|e57|div|combobox|||360x48\\ne60|e59|span|||All planning|360x48\\ne61|e59|svg||||16x16\\ne63|e57|div|listbox|||360x136\\ne64|e63|div|option|||360x48\\ne65|e64|span|||All planning|360x48\\ne66|e64|svg||||16x16\\ne68|e63|div|option|||360x48\\ne69|e68|span|||Planned|360x48\\ne70|e63|div|option|||360x48\\ne71|e70|span|||Implemented|360x48\\ne72|e35|div||||360x168\\ne73|e72|div|||Order|360x16\\ne74|e72|div|combobox|||360x48\\ne75|e74|span|||Name|360x48\\ne76|e74|svg||||16x16\\ne78|e72|div|listbox|||360x88\\ne79|e78|div|option|||360x48\\ne80|e79|span|||Name|360x48\\ne81|e79|svg||||16x16\\ne83|e78|div|option|||360x48\\ne84|e83|span|||Design version|360x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0025412,
+    "minutes": 0.30977144375,
+    "usage": {
+      "input_tokens": 6082,
+      "output_tokens": 3866,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Catalog snapshot source",
+        "description": "Resolves the selected branch and commit and supplies the validated read-only catalog snapshot that the page loads.",
+        "usedBy": [
+          "Catalog page data load"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Catalog entries source",
+        "description": "Provides the catalog entries the page lists, carrying the verification, planning, changed and design-version values that the filters and sort order need.",
+        "usedBy": [
+          "Catalog list",
+          "Catalog filter and sort helper"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Verification status source",
+        "description": "Supplies the latest approval that binds a design version so each entry can be classed as verified or not verified for the verification filter.",
+        "usedBy": [
+          "Verification filter options",
+          "Catalog filter and sort helper"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Planning status source",
+        "description": "Turns committed plans into catalog planning records so each entry can be classed as planned or implemented for the planning filter.",
+        "usedBy": [
+          "Planning filter options",
+          "Catalog filter and sort helper"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Catalog filter and sort helper",
+        "description": "Pure helper that applies the changed-only, verification and planning filters and the name or design-version ordering to catalog entries.",
+        "usedBy": [
+          "Catalog list",
+          "Filter dialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Filter dialog state controller",
+        "description": "Owns the filters dialog open and close state and the selected changed-only, verification, planning and order values, applying them to the catalog list.",
+        "usedBy": [
+          "Filters dialog",
+          "Catalog page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}
