@@ -4,6 +4,7 @@ import { besideFailures } from './partBeside';
 import { iconFailures } from './partIconChecks';
 import { orderFailures, rowLabel } from './partOrder';
 import { groundFailures } from './partPhoneGround';
+import { phoneTypeFailures } from './partPhoneType';
 import type { PartReport, PhoneLooks, RowFailure, Viewport } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
 
@@ -28,7 +29,8 @@ export function sidewaysFailures(target: string, sight: PageSight, view: Viewpor
 /**
  * Pure: the page at the phone size against the approved phone artboard. Every row of that
  * artboard is shown, a desktop row it leaves out is not, and its rows keep its order from top to
- * bottom and side by side. `stacked` is the sight of the desktop rows at the phone size.
+ * bottom and side by side; a text is set as that artboard sets it (`phoneTypeFailures`).
+ * `stacked` is the sight of the desktop rows at the phone size.
  */
 export function phoneFailures(
 	wanted: PartRows,
@@ -67,6 +69,7 @@ export function phoneFailures(
 	return [
 		...missing.slice(0, most),
 		...fewer.slice(0, most),
+		...phoneTypeFailures(rows, shown.rows, viewport),
 		...iconFailures(wanted.phone.icons, shown.icons, { check, viewport }),
 		...extra.slice(0, most),
 		...orderFailures(rows, shown.rows, viewport),

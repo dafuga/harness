@@ -133,12 +133,14 @@ describe('the style facts of a build, read from the approved artboard', () => {
 			...{ id: 'e1', ...sized, width: 426 },
 			...{ border: { width: 1, line: 'solid', colour: line }, padding: [12, 12, 12, 12] }
 		});
-		const link = { colour: 'rgb(0,0,238)', fontSize: 14, fontWeight: 400 };
+		// Typography is held as numbers: the artboard sets every text on 20px lines, untracked.
+		const type = { letterSpacing: 0, lineHeight: 20 };
+		const link = { colour: 'rgb(0,0,238)', fontSize: 14, fontWeight: 400, ...type };
 		const chip = { border: { width: 1, line: 'dashed', colour: line }, padding: [4, 8, 4, 8] };
 		// Each design element is told once: its box where it paints one, its own text where it has any.
 		expect(card.rows.map(({ id, kind, look }) => [id, kind, look?.style])).toEqual([
-			['e2', 'text', { colour: 'rgb(0,0,0)', fontSize: 16.4, fontWeight: 700 }],
-			['e5', 'text', { colour: 'rgb(0,0,0)', fontSize: 14, fontWeight: 700 }],
+			['e2', 'text', { colour: 'rgb(0,0,0)', fontSize: 16.4, fontWeight: 700, ...type }],
+			['e5', 'text', { colour: 'rgb(0,0,0)', fontSize: 14, fontWeight: 700, ...type }],
 			['e6', 'text', { ...sized, height: 30, ...chip, ...link }],
 			['e6', 'control', undefined],
 			['e7', 'control', { width: 44, height: 24, background: 'rgb(52,211,153)', radius: 'pill' }],
@@ -160,7 +162,9 @@ describe('the style facts of a build, read from the approved artboard', () => {
 		expect(facts).toContain(
 			'- switch "Show on Home" (e7): 44x24px, background rgb(52,211,153), radius pill\n'
 		);
-		expect(facts).toContain('- text "Done" (e2): text rgb(0,0,0) 16.4px bold\n');
+		expect(facts).toContain(
+			'- text "Done" (e2): text rgb(0,0,0) 16.4px, font-weight 700, letter-spacing normal, line-height 20px (1.22)\n'
+		);
 		expect(facts).toContain(
 			'Use the --hx-* design token specified for each colour; never write a literal colour.'
 		);
