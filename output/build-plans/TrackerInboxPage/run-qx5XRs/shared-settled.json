@@ -1,0 +1,105 @@
+{
+  "components": [
+    {
+      "name": "Status badge",
+      "description": "Small label span showing a state word. In the title row it reads \"Live\" with an 8x8 dot beside it; on an ask card it reads \"Blocked\".",
+      "usedBy": [
+        "Inbox title row",
+        "Ask card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading text (h2) that titles a group of content, shown as \"Blocked - needs you\" at about 160x24.",
+      "usedBy": [
+        "Blocked group heading"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter button",
+      "description": "Button in the filter group showing a label and a count. Three instances are visible: \"Needs you\", \"Reminders\" and \"All items\", each about 120-136px wide and 40px tall.",
+      "usedBy": [
+        "Filter bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Count badge",
+      "description": "Small numeric span (24x24) placed inside a filter button, showing the item count: 3, 2 and 14.",
+      "usedBy": [
+        "Filter button"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Search input",
+      "description": "Text input about 320x40 with the placeholder \"Search by ID or title\" and an accessible label \"Search items by ID or title\".",
+      "usedBy": [
+        "Search field"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Ask list",
+      "description": "Vertical list (ul, about 1136x272) that stacks the blocked ask items.",
+      "usedBy": [
+        "Blocked asks list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Ask row",
+      "description": "Repeated list item (li) in the ask list. Each row holds one blocked ask card and, on some rows, a pair of option buttons. Three rows are visible, about 80-112px tall.",
+      "usedBy": [
+        "Ask list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Bordered or filled box that wraps grouped content. It is the base container used by the ask card.",
+      "usedBy": [
+        "Ask card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Ask card",
+      "description": "Card built from the card frame. It is a link region holding a status badge, an ask title (h3), a question line and meta tags such as \"Field Notes\", \"FN-214\" and \"Shaping\".",
+      "usedBy": [
+        "Ask row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Meta tag",
+      "description": "Short inline tag span (about 56-88px wide, 16px tall) showing an ask's project, ID or stage, such as \"Field Notes\", \"FN-214\" or \"Shaping\".",
+      "usedBy": [
+        "Ask card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Ask option button",
+      "description": "Button in an ask row that offers one answer to the ask, about 200x40. Visible labels include \"Keep archived\", \"Drop archived\", \"Round to whole units\" and \"Keep two decimals\".",
+      "usedBy": [
+        "Ask row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
