@@ -60,7 +60,7 @@ describe('the fill a layout paints itself, read on its example render', () => {
 		// Pictured alone the header looks right; on the app's page the page shows through it.
 		const failures = await judged(frame(tones.page, body), frame(page, body));
 		expect(failures).toEqual([
-			'background rgb(242,245,250) (light grey) behind the content, as the design crop draws it | no background of its own: rgb(242,239,227) (light grey tinted yellow) shows from behind the part'
+			'background rgb(242,245,250) (light grey) behind the content, as the design crop draws it | no background of its own: rgb(242,239,227) (light yellow) shows from behind the part'
 		]);
 	});
 
