@@ -9,28 +9,47 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
+			"hub.component.shared-primitives-item-list",
+			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/planning-collaboration/HubHomeWorkLists.svelte"],
-		"symbols": ["HubHomeWorkLists"]
+		"symbols": ["HubHomeWorkLists", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubHomeWorkLists.label",
-				"type": "string",
-				"required": false,
-				"default": "HubHomeWorkLists"
+				"name": "HubHomeWorkLists.needs",
+				"type": "WorkListPanel",
+				"required": true
+			},
+			{
+				"name": "HubHomeWorkLists.blocked",
+				"type": "WorkListPanel",
+				"required": true
+			},
+			{
+				"name": "HubHomeWorkLists.reminders",
+				"type": "WorkListPanel",
+				"required": true
+			},
+			{
+				"name": "HubHomeWorkLists.computers",
+				"type": "WorkListPanel",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeWorkLists",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,7 +59,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-item-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
