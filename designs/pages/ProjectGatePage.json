@@ -2,18 +2,18 @@
   "version": 1,
   "page": "ProjectGatePage",
   "decision": "approved",
-  "approvalItem": "81cf54j1gs",
-  "revision": "006c8ab78a9171d6c808a440b153886dd20ae4c2",
+  "approvalItem": "7cr1qc2h41",
+  "revision": "247c0cdd38e48ab648b5e9a1141d644d5b0c7793",
   "artboards": [
     {
-      "name": "Project gate: desktop",
-      "path": "designs/project-gate-page/Desktop.html",
-      "blob": "3e7c09c11d57138b6ecd33c418cbf14bd96a3b4d"
+      "name": "Project gate with session counts: desktop",
+      "path": "designs/project-gate-session-tiles/Desktop.html",
+      "blob": "17bd9adead4f6f34130f43eb19a09ba9ad5d56ff"
     },
     {
-      "name": "Project gate: phone",
-      "path": "designs/project-gate-page/Phone.html",
-      "blob": "05ad8bff5ad2e0ef4f36178e600fa41e92e0e6db"
+      "name": "Project gate with session counts: phone",
+      "path": "designs/project-gate-session-tiles/Phone.html",
+      "blob": "8d499c229ffe29ea55dc714024777860caa1fdfa"
     }
   ],
   "library": []

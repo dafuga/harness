@@ -12,47 +12,39 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:390px;background:var(--hx-color-background)}
 body{min-height:960px;font-family:var(--hx-font-family-body);color:var(--hx-color-text);font-size:15px;line-height:22px;-webkit-font-smoothing:antialiased}
-.screen{width:390px;height:960px;padding:20px 16px 16px;display:flex;flex-direction:column;background:var(--hx-color-background)}
+.screen{width:390px;height:960px;padding:28px 16px;display:flex;flex-direction:column;background:var(--hx-color-background)}
 button{font:inherit;color:inherit;cursor:pointer}
 .brand{display:flex;align-items:center;gap:10px}
-.brand-mark{width:32px;height:32px;flex:none}
+.mark{width:32px;height:32px;flex:none}
 .mark-bg{fill:var(--hx-color-primary)}
 .mark-ink{fill:var(--hx-color-primary-contrast)}
 h1{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.01em}
 .tagline{margin-top:6px;color:var(--hx-color-text-supporting)}
-.actions{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:52px;padding:0 12px;border-radius:14px;border:1px solid transparent;font-size:16px;font-weight:600;line-height:22px;white-space:nowrap}
+.actions{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid transparent;font-size:16px;font-weight:600;line-height:22px}
 .btn-primary{background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);border-color:var(--hx-color-primary-line)}
 .btn-secondary{background:var(--hx-color-surface);color:var(--hx-color-text);border-color:var(--hx-color-border-strong)}
 .ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-.recent{margin-top:20px}
-.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:16px;overflow:hidden}
+.recent{margin-top:24px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 4px 0 16px;border-bottom:1px solid var(--hx-color-border)}
 h2{font-size:17px;line-height:22px;font-weight:600}
-.link-btn{min-height:44px;padding:0 0 0 12px;background:transparent;border:0;font-size:14px;font-weight:600;color:var(--hx-color-text-supporting);text-decoration:underline}
-.grid{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-
-/* Recent projects: square tiles, as on the approved Projects overview */
-.tile{aspect-ratio:1/1;align-self:start;min-width:0;display:flex;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px}
-.tile-hit{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:12px;background:none;border:0;border-radius:inherit;font:inherit;color:inherit;text-align:left}
-button.tile-hit{cursor:pointer}
-.tile-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:44px}
-.mark{width:32px;height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:15px;font-weight:700;background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink)}
-.info{display:flex;flex-direction:column;gap:2px;min-width:0}
-.name{font-size:15px;line-height:20px;font-weight:600;color:var(--hx-color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.status{display:flex;align-items:center;font-size:12px;line-height:17px;font-weight:500;color:var(--hx-color-success-ink);white-space:nowrap}
-.dot{width:7px;height:7px;flex:0 0 7px;margin-right:8px;border-radius:50%;background:var(--hx-color-success)}
-.meta{font-size:12px;line-height:17px;color:var(--hx-color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile.quiet .mark{background:var(--hx-color-selected);color:var(--hx-color-text-muted)}
-.tile.quiet .name{color:var(--hx-color-text-supporting);font-weight:500}
+.link-btn{min-height:44px;padding:0 12px;background:transparent;border:0;font-size:14px;font-weight:600;color:var(--hx-color-text-supporting);text-decoration:underline}
+.rows{list-style:none}
+.row{display:flex;align-items:center;gap:8px;min-height:70px;padding:0 12px 0 16px}
+.row+.row{border-top:1px solid var(--hx-color-border)}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 0;background:transparent;border:0;text-align:left}
+.row-name{font-size:16px;line-height:22px;font-weight:600}
+.row-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.state{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;line-height:18px;font-weight:600}
+.state-ok{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
+.state-muted{background:var(--hx-color-selected);color:var(--hx-color-text-muted)}
+.chev{width:16px;height:16px;color:var(--hx-color-text-muted)}
 .clone{flex:none;min-height:44px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);font-size:14px;font-weight:600;color:var(--hx-color-text)}
-
-.device{margin-top:16px;padding:14px 16px 6px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px}
-.device-text{color:var(--hx-color-text-supporting)}
-.device-foot{margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.linked{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 0;background:transparent;border:0;font-size:15px;font-weight:600;color:var(--hx-color-text)}
-.acct{font-size:13px;line-height:18px;color:var(--hx-color-text-muted);white-space:nowrap}
-.more{margin-top:12px;display:flex;flex-direction:column;align-items:flex-start}
+.phone{margin-top:24px;padding:16px}
+.phone-text{color:var(--hx-color-text-supporting)}
+.quiet{margin-top:8px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 0;background:transparent;border:0;font-size:15px;font-weight:600;color:var(--hx-color-text)}
+.more{margin-top:16px;display:flex;flex-direction:column;align-items:flex-start}
 .small-btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);font-size:14px;font-weight:600;color:var(--hx-color-text)}
 </style>
 </head>
@@ -61,7 +53,7 @@ button.tile-hit{cursor:pointer}
 
   <header>
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
         <rect class="mark-bg" x="0" y="0" width="32" height="32" rx="9"/>
         <rect class="mark-ink" x="7" y="9" width="4" height="14" rx="1"/>
         <rect class="mark-ink" x="14" y="9" width="4" height="14" rx="1"/>
@@ -83,54 +75,69 @@ button.tile-hit{cursor:pointer}
     </button>
   </div>
 
-  <section class="recent" aria-labelledby="recent-heading">
-    <div class="sec-head">
+  <section class="card recent" aria-labelledby="recent-heading">
+    <div class="card-head">
       <h2 id="recent-heading">Recent projects</h2>
       <button class="link-btn" type="button">Project Overview</button>
     </div>
-    <ul class="grid">
-      <li class="tile">
-        <button class="tile-hit" type="button">
-          <span class="tile-top"><span class="mark">H</span></span>
-          <span class="info"><span class="name">Harness</span><span class="meta">~/projects/harness</span><span class="meta">opened 23:40</span></span>
+    <ul class="rows">
+      <li class="row">
+        <button class="row-main" type="button">
+          <span class="row-name">Harness</span>
+          <span class="row-meta">
+            <span>~/projects/harness</span>
+            <span>opened 23:40</span>
+          </span>
         </button>
+        <svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </li>
-      <li class="tile">
-        <button class="tile-hit" type="button">
-          <span class="tile-top"><span class="mark">F</span></span>
-          <span class="info"><span class="name">Fluora</span><span class="status"><i class="dot"></i>On this device</span><span class="meta">opened yesterday</span></span>
+      <li class="row">
+        <button class="row-main" type="button">
+          <span class="row-name">Fluora</span>
+          <span class="row-meta">
+            <span class="state state-ok">On this device</span>
+            <span>opened yesterday</span>
+          </span>
         </button>
+        <svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </li>
-      <li class="tile">
-        <button class="tile-hit" type="button">
-          <span class="tile-top"><span class="mark">B</span></span>
-          <span class="info"><span class="name">BuildFlexity</span><span class="status"><i class="dot"></i>On this device</span><span class="meta">opened 1 Dec</span></span>
+      <li class="row">
+        <button class="row-main" type="button">
+          <span class="row-name">BuildFlexity</span>
+          <span class="row-meta">
+            <span class="state state-ok">On this device</span>
+            <span>opened 1 Dec</span>
+          </span>
         </button>
+        <svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </li>
-      <li class="tile quiet">
-        <div class="tile-hit">
-          <span class="tile-top"><span class="mark">E</span><button class="clone" type="button">Clone</button></span>
-          <span class="info"><span class="name">Elan</span><span class="meta" role="status">Not on this device</span></span>
+      <li class="row">
+        <div class="row-main">
+          <span class="row-name">Elan</span>
+          <span class="row-meta">
+            <span class="state state-muted" role="status">Not on this device</span>
+          </span>
         </div>
+        <button class="clone" type="button">Clone</button>
       </li>
-      <li class="tile quiet">
-        <div class="tile-hit">
-          <span class="tile-top"><span class="mark">N</span><button class="clone" type="button">Clone</button></span>
-          <span class="info"><span class="name">Nudge</span><span class="meta" role="status">Not on this device</span></span>
+      <li class="row">
+        <div class="row-main">
+          <span class="row-name">Nudge</span>
+          <span class="row-meta">
+            <span class="state state-muted" role="status">Not on this device</span>
+          </span>
         </div>
+        <button class="clone" type="button">Clone</button>
       </li>
     </ul>
   </section>
 
-  <section class="device" aria-label="Linked devices">
-    <p class="device-text">Open Harness on your iPhone or the web and sign in with the same Google account.</p>
-    <div class="device-foot">
-      <button class="linked" type="button">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
-        Linked devices
-      </button>
-      <span class="acct">Personal account</span>
-    </div>
+  <section class="card phone">
+    <p class="phone-text">Open Harness on your iPhone or the web and sign in with the same Google account.</p>
+    <button class="quiet" type="button">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
+      Linked devices
+    </button>
   </section>
 
   <div class="more">

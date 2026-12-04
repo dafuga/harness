@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "ProjectGatePage: live session count on project tiles",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Project gate with session counts: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Project gate with session counts: phone"
+		}
+	]
+}
