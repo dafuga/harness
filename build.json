@@ -3263,7 +3263,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.0348494125,
   "taskBuild": {
@@ -3397,7 +3397,10 @@
         "task": "build-rx2vpcbn5r-touch-idconfirm-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-touch-idconfirm-button",
+        "registered": "ad0af47ed15c9e11880f199c0494db47cc7b211b",
+        "scaffold": "atomic"
       },
       {
         "name": "Request details",
@@ -3463,6 +3466,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
