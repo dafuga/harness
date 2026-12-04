@@ -3254,7 +3254,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.061001029999999984,
   "inventoryMinutes": 0.031098825700000002,
   "taskBuild": {
     "plan": "output/build-plans/HubNotificationSettingsDialog/run-uYNK9c",
@@ -3359,11 +3359,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.05028842916666666
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 8f0908eac23d1d8d27f82d7e37c35b4254f88114",
+            "result": "pass",
+            "costUsd": 0.061001029999999984,
+            "minutes": 5.3640260652833325
           }
         ],
         "module": "hub.component.shared-primitives-settings-row",
         "registered": "09697b137b0aa20022a74c8c13f7aaa5ab509b7f",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "8f0908eac23d1d8d27f82d7e37c35b4254f88114"
       },
       {
         "name": "Quiet hours settings list",
