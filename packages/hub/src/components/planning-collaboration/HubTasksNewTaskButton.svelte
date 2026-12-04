@@ -1,9 +1,28 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
-<script lang="ts">
-	let { label = 'HubTasksNewTaskButton' }: { label?: string } = $props();
+<script module lang="ts">
+	export const example = { label: 'New task' };
 </script>
 
-<hx-section data-harness-component="hub-tasks-new-task-button">
-	<hx-h2>{label}</hx-h2>
-</hx-section>
+<script lang="ts">
+	import AddButton from '../shared-primitives/AddButton.svelte';
+
+	let { label }: { label: string } = $props();
+</script>
+
+<hx-div class="new-task-button" data-harness-component="hub-tasks-new-task-button">
+	<AddButton {label} />
+</hx-div>
+
+<style>
+	.new-task-button {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	@media (max-width: 600px) {
+		.new-task-button {
+			display: none;
+		}
+	}
+</style>
