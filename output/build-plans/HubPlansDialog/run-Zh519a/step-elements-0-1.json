@@ -1,0 +1,120 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Plan status filter\",\"description\":\"A grouped row labelled \\\"Plan status\\\" with six toggle buttons: All (count 5), Draft (1), In review (1), Approved (1), In progress (1), and Done (1). Each button shows its status label and a count badge, and the row sits above the plan list.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Plan card list\",\"description\":\"A vertical list of five plan articles, each with a title, status badge, \\\"Harness · updated …\\\" meta line, a progress bar with a \\\"done of total\\\" fraction, a checklist of up to three steps with icons, and an Open plan and a Discuss button. The cards are, in order: Hub home redesign (In review, 2/5), Tracker hub failover (In progress, 5/7), Signed desktop releases (Approved, 4/9), Nudge billing v2 (Draft, 0/6), and iOS pairing polish (Done, 6/6).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"h2 heading reading Plans at the top of the dialog (64x32).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"New plan button\",\"description\":\"Text button labeled New plan in the dialog header (96x32).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Close icon button\",\"description\":\"Icon-only button in the dialog header with an accessible label of Close, containing a 16x16 svg (32x32).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status filter chip\",\"description\":\"Button in the plan status group showing a status label (All, Draft, In review, Approved, In progress, Done) followed by a count span.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Article container (392x232) that groups one plan's header, meta line, progress, step list and actions into a single box.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Plan card\",\"description\":\"Specific plan card built on the card frame: a title heading, status badge, meta line, progress bar with its count, a step list, and Open plan and Discuss buttons.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small span showing a plan's status word (In review, In progress, Approved, Draft or Done) in the top row of a plan card.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Progress bar\",\"description\":\"Track element with role progressbar (312x8) and an inner fill element of the same size; the step count caption beside it is separate text.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Plan step list\",\"description\":\"Unordered list of step items shown under a plan card's progress bar.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Plan step row\",\"description\":\"Repeated list item showing one step's name (for example Agree the five sections) with a small 8x8 svg icon.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Open plan button\",\"description\":\"Button labeled Open plan at the bottom of each plan card (176x32).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Discuss button\",\"description\":\"Button labeled Discuss beside Open plan at the bottom of each plan card (176x32).\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne191|-|section|dialog|||1240x632\ne192|e191|header||||1192x56\ne193|e192|div||||176x32\ne194|e193|h2|||Plans|64x32\ne195|e193|p|||4 open · 1 done|104x16\ne196|e192|div||||144x32\ne197|e196|button|||New plan|96x32\ne198|e196|button||Close||32x32\ne199|e198|svg||||16x16\ne201|e191|div|group|Plan status||1192x64\ne202|e201|button|||All|64x32\nt11|e202|text|||All|24x16\ne203|e202|span|||5|8x16\ne204|e201|button|||Draft|80x32\nt14|e204|text|||Draft|40x16\ne205|e204|span|||1|8x16\ne206|e201|button|||In review|104x32\nt17|e206|text|||In review|64x16\ne207|e206|span|||1|8x16\ne208|e201|button|||Approved|104x32\nt20|e208|text|||Approved|64x16\ne209|e208|span|||1|8x16\ne210|e201|button|||In progress|112x32\nt23|e210|text|||In progress|80x16\ne211|e210|span|||1|8x16\ne212|e201|button|||Done|80x32\nt26|e212|text|||Done|40x16\ne213|e212|span|||1|8x16\ne214|e191|div||||1192x472\ne215|e214|article||||392x232\ne216|e215|div||||352x24\ne217|e216|h3|||Hub home redesign|168x24\ne218|e216|span|||In review|80x24\ne219|e215|p|||Harness · updated 20m|352x16\ne220|e215|div||||352x16\ne221|e220|div|progressbar|2 of 5 steps done||312x8\ne222|e221|i||||312x8\ne223|e220|span|||2/5|32x16\ne224|e215|ul||||352x64\ne225|e224|li|||Agree the five sections|352x16\nt40|e225|text|||Agree the five sections|152x16\ne226|e225|svg||||8x8\ne228|e224|li|||Mockups at four widths|352x16\nt43|e228|text|||Mockups at four widths|152x16\ne229|e228|svg||||8x8\ne231|e224|li|||Design review|352x16\nt46|e231|text|||Design review|96x16\ne232|e231|svg||||8x8\ne234|e215|div||||352x48\ne235|e234|button|||Open plan|176x32\ne236|e234|button|||Discuss|176x32\ne237|e214|article||||392x232\ne238|e237|div||||352x24\ne239|e238|h3|||Tracker hub failover|168x24\ne240|e238|span|||In progress|96x24\ne241|e237|p|||Tracker · updated 1h|352x16\ne242|e237|div||||352x16\ne243|e242|div|progressbar|5 of 7 steps done||312x8\ne244|e243|i||||312x8\ne245|e242|span|||5/7|32x16\ne246|e237|ul||||352x64\ne247|e246|li|||Standby hub on the box|352x16\nt62|e247|text|||Standby hub on the box|160x16\ne248|e247|svg||||8x8\ne250|e246|li|||Queue replay test|352x16\nt65|e250|text|||Queue replay test|120x16\ne251|e250|svg||||8x8\ne253|e246|li|||Promote drill|352x16\nt68|e253|text|||Promote drill|88x16\ne254|e253|svg||||8x8\ne256|e237|div||||352x48\ne257|e256|button|||Open plan|176x32\ne258|e256|button|||Discuss|176x32\ne259|e214|article||||392x232\ne260|e259|div||||352x24\ne261|e260|h3|||Signed desktop releases|208x24\ne262|e260|span|||Approved|88x24\ne263|e259|p|||Harness · updated 3h|352x16\ne264|e259|div||||352x16\ne265|e264|div|progressbar|4 of 9 steps done||312x8\ne266|e265|i||||312x8\ne267|e264|span|||4/9|32x16\ne268|e259|ul||||352x64\ne269|e268|li|||Apple notarisation|352x16\nt84|e269|text|||Apple notarisation|120x16\ne270|e269|svg||||8x8\ne272|e268|li|||Update feed|352x16\nt87|e272|text|||Update feed|80x16\ne273|e272|svg||||8x8\ne275|e268|li|||Release checklist|352x16\nt90|e275|text|||Release checklist|112x16\ne276|e275|svg||||8x8\ne278|e259|div||||352x48\ne279|e278|button|||Open plan|176x32\ne280|e278|button|||Discuss|176x32\ne281|e214|article||||392x232\ne282|e281|div||||352x24\ne283|e282|h3|||Nudge billing v2|136x24\ne284|e282|span|||Draft|56x24\ne285|e281|p|||Nudge · updated yesterday|352x16\ne286|e281|div||||352x16\ne287|e286|div|progressbar|0 of 6 steps done||312x8\ne288|e287|i||||312x8\ne289|e286|span|||0/6|32x16\ne290|e281|ul||||352x64\ne291|e290|li|||Price table|352x16\nt106|e291|text|||Price table|72x16\ne292|e291|svg||||8x8\ne294|e290|li|||Stripe test mode|352x16\nt109|e294|text|||Stripe test mode|112x16\ne295|e294|svg||||8x8\ne297|e290|li|||Sign-up checks|352x16\nt112|e297|text|||Sign-up checks|96x16\ne298|e297|svg||||8x8\ne300|e281|div||||352x48\ne301|e300|button|||Open plan|176x32\ne302|e300|button|||Discuss|176x32\ne303|e214|article||||392x232\ne304|e303|div||||352x24\ne305|e304|h3|||iOS pairing polish|152x24\ne306|e304|span|||Done|56x24\ne307|e303|p|||Harness · updated Tue|352x16\ne308|e303|div||||352x16\ne309|e308|div|progressbar|6 of 6 steps done||312x8\ne310|e309|i||||312x8\ne311|e308|span|||6/6|32x16\ne312|e303|ul||||352x64\ne313|e312|li|||QR pairing|352x16\nt128|e313|text|||QR pairing|72x16\ne314|e313|svg||||8x8\ne316|e312|li|||Retry on hub restart|352x16\nt131|e316|text|||Retry on hub restart|136x16\ne317|e316|svg||||8x8\ne319|e312|li|||Paired acceptance|352x16\nt134|e319|text|||Paired acceptance|120x16\ne320|e319|svg||||8x8\ne322|e303|div||||352x48\ne323|e322|button|||Open plan|176x32\ne324|e322|button|||Discuss|176x32",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.001611,
+    "minutes": 3.3531194595333345,
+    "usage": {
+      "input_tokens": 5280,
+      "output_tokens": 2166,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Plan status filter",
+        "ids": [
+          "e201"
+        ]
+      },
+      {
+        "name": "Plan card list",
+        "ids": [
+          "e214"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e194"
+        ]
+      },
+      {
+        "name": "New plan button",
+        "ids": [
+          "e197"
+        ]
+      },
+      {
+        "name": "Close icon button",
+        "ids": [
+          "e198"
+        ]
+      },
+      {
+        "name": "Status filter chip",
+        "ids": [
+          "e202"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e215"
+        ]
+      },
+      {
+        "name": "Plan card",
+        "ids": [
+          "e216",
+          "e219",
+          "e220",
+          "e224",
+          "e234"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e218"
+        ]
+      },
+      {
+        "name": "Progress bar",
+        "ids": [
+          "e221",
+          "e222"
+        ]
+      },
+      {
+        "name": "Plan step list",
+        "ids": [
+          "e224"
+        ]
+      },
+      {
+        "name": "Plan step row",
+        "ids": [
+          "e225"
+        ]
+      },
+      {
+        "name": "Open plan button",
+        "ids": [
+          "e235"
+        ]
+      },
+      {
+        "name": "Discuss button",
+        "ids": [
+          "e236"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
