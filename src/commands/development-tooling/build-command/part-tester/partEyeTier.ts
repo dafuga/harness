@@ -6,6 +6,7 @@ import { isVisualRow, offPictureRows } from './partEyeKinds';
 import { eyeNotRunNote, toleratedNote } from './partEyeLines';
 import { readEyeAnswer } from './partEyePrompt';
 import { coverSlot } from './partEyeSlot';
+import { unpicturedWhy } from './partEyeWhy';
 import type {
 	EyeAnswer,
 	EyeBy,
@@ -20,20 +21,23 @@ const firstLine = (error: unknown) =>
 	(error instanceof Error ? error.message : String(error)).split('\n')[0].slice(0, 300);
 
 /** One picture of the pair, or the reason there is no pair to show a reviewer. */
-async function pictureBytes(path: string | undefined, what: string): Promise<Buffer> {
-	const bytes = path === undefined ? undefined : await readFile(path).catch(() => undefined);
+async function pictureBytes(path: string, what: string): Promise<Buffer> {
+	const bytes = await readFile(path).catch(() => undefined);
 	if (bytes?.length) return bytes;
-	const why = path === undefined ? 'was not pictured' : `${basename(path)} cannot be read`;
-	throw new Error(`no picture pair: the ${what} ${why}`);
+	throw new Error(`no picture pair: the ${what} ${basename(path)} cannot be read`);
 }
 
 /**
  * The design crop and the built picture of a tier-1 fail, as a reviewer is shown them: the
- * report's own, or a bundle's, and a layout's slot covered alike in both.
+ * report's own, or a bundle's, and a layout's slot covered alike in both. A fail the tester
+ * left without a pair says why it took none.
  */
 async function picturePair(report: PartReport, given: EyePorts['pictures']): Promise<EyePair> {
-	const design = await pictureBytes(given?.design ?? report.picture?.crop, 'design crop');
-	const built = await pictureBytes(given?.built ?? report.picture?.built, 'built picture');
+	const own = report.picture && { design: report.picture.crop, built: report.picture.built };
+	const from = given ?? own;
+	if (!from) throw new Error(`no picture pair: ${unpicturedWhy(report)}`);
+	const design = await pictureBytes(from.design, 'design crop');
+	const built = await pictureBytes(from.built, 'built picture');
 	return coverSlot(report, { design, built, rows: report.failures });
 }
 

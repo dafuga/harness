@@ -4,8 +4,8 @@ import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import type { AdoptEffects } from './buildAdopt.types';
+import { checkEnvironment } from './buildCheckEnvironment';
 import { partStem } from './buildTaskInput';
-import { eyeMockSwitch } from './part-tester/partEyeMock';
 import type { PartReport } from './part-tester/partTester.types';
 
 const commitName = /^[0-9a-f]{7,64}$/;
@@ -18,15 +18,6 @@ async function restore(git: GitAdapter, root: string, source: string, files: str
 		if (held === undefined) await rm(join(root, file), { force: true });
 		else await git.run(['restore', '--source', source, '--worktree', '--', file]);
 	}
-}
-
-/**
- * What the check is given of the environment: what a task check has, the user name (on a Mac
- * the eye reviewer's Claude CLI finds its sign-in by it) and the eye review's mock switch.
- */
-function given(env: Record<string, string | undefined>) {
-	const kept = ['PATH', 'HOME', 'TMPDIR', 'USER', 'LOGNAME', eyeMockSwitch];
-	return Object.fromEntries(kept.flatMap((name) => (env[name] ? [[name, env[name]]] : [])));
 }
 
 /**
@@ -60,7 +51,9 @@ export function adoptEffects(
 			return files.filter((file) => found.has(file));
 		},
 		restore: (source, files) => restore(git, root, source, files),
-		check: (argv, timeoutMs) => ran(argv, { cwd: root, env: given(env), timeout: timeoutMs }),
+		// The check's eye reviewer signs in by the user name, which the session may not name.
+		check: (argv, timeoutMs) =>
+			ran(argv, { cwd: root, env: checkEnvironment(env), timeout: timeoutMs }),
 		report: async (judge, part) => {
 			const file = join(judge.out, `${partStem(part)}.json`);
 			const text = await readFile(file, 'utf8').catch(() => undefined);
