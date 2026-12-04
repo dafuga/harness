@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import type { ChangeCause, ChangeGroup, ChangeRan, ChangeVerdict } from '../buildChange.types';
 import type { ChangeFlags as Flags, Runner } from './changeCheckEntry.types';
 import { exampleBreaks, hasPageExample } from './exampleCompat';
+import { examplesSource } from './exampleSources';
 import { propBreaks } from './propCompat';
 
 const text = { type: 'string' } as const;
@@ -51,11 +52,27 @@ function altered(repo: string, base: string, frozen: string[]) {
 	return diff.status === 0 ? diff.stdout.split('\n').filter(Boolean) : frozen;
 }
 
-/** A shared unit as the build started on it and as the worker left it. */
+/** A file as the commit the build started on holds it; a folder is no file. */
+const atBase = (repo: string, base: string) => async (path: string) => {
+	const blob = ['cat-file', 'blob', `${base}:${path}`];
+	const shown = spawnSync('git', blob, { cwd: repo, encoding: 'utf8' });
+	return shown.status === 0 ? shown.stdout : undefined;
+};
+const inTree = (repo: string) => (path: string) =>
+	readFile(resolve(repo, path), 'utf8').catch(() => undefined);
+
+/**
+ * A shared unit as the build started on it and as the worker left it, and each as its examples
+ * read, followed into the companion modules that may hold them.
+ */
 async function sides(repo: string, { base, target }: Flags) {
-	const before = spawnSync('git', ['show', `${base}:${target}`], { cwd: repo, encoding: 'utf8' });
-	const after = await readFile(resolve(repo, target), 'utf8').catch(() => '');
-	return { before: before.status === 0 ? before.stdout : undefined, after };
+	const [read, readAfter] = [atBase(repo, base), inTree(repo)];
+	const [before, after] = [await read(target), (await readAfter(target)) ?? ''];
+	const examples = {
+		before: await examplesSource(target, read),
+		after: (await examplesSource(target, readAfter)) ?? ''
+	};
+	return { before, after, examples };
 }
 
 /**
@@ -67,8 +84,9 @@ async function sharedRefusal(
 	repo: string
 ): Promise<[ChangeCause, string] | undefined> {
 	const { target, page } = flags;
-	const { before, after } = await sides(repo, flags);
-	const fixtures = page && before !== undefined ? exampleBreaks(before, after) : [];
+	const { before, after, examples } = await sides(repo, flags);
+	const fixtures =
+		page && examples.before !== undefined ? exampleBreaks(examples.before, examples.after) : [];
 	if (fixtures.length)
 		return [
 			'frozen',
@@ -76,7 +94,7 @@ async function sharedRefusal(
 		];
 	const breaks = before === undefined ? [] : propBreaks(before, after);
 	if (breaks.length) return ['compat', `${target}: ${breaks.join('; ')}`];
-	if (!page || hasPageExample(after, page)) return undefined;
+	if (!page || hasPageExample(examples.after, page)) return undefined;
 	return [
 		'rows',
 		`${target} exports no examples.${page}: add ${page} to \`export const examples\`, the props that reproduce this page's crop`

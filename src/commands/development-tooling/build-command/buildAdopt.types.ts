@@ -19,6 +19,8 @@ export interface AdoptEffects {
 	has(commit: string): Promise<boolean>;
 	/** Those of the files that differ from HEAD in the working tree, or are untracked. */
 	changed(files: string[]): Promise<string[]>;
+	/** The companion files beside `target` that the commit changed: what the part's check ran with. */
+	companions(commit: string, target: string): Promise<string[]>;
 	/** Write the files in the working tree as `source` has them; one it lacks is removed. */
 	restore(source: string, files: string[]): Promise<void>;
 	/** Run the part's declared check in the tree; true when it exits 0. */
