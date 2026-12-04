@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { withPhone } from '../../../src/commands/development-tooling/build-command/designPhone';
 import { judgePart } from '../../../src/commands/development-tooling/build-command/part-tester/judgePart';
+import { askedLayouts } from '../../../src/commands/development-tooling/build-command/part-tester/partLayoutUse';
 import type { PartTools } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 
 const at = (x: number, y: number, width = 60, height = 20) => ({ x, y, width, height });
@@ -243,5 +244,87 @@ describe('phone layout boxes excluded from section phone row counts', () => {
 		const whole = out.parts.find((part) => part.part === 'HubHomePage')!;
 		expect(lists.phone?.rows.map((row) => row.value)).toEqual([]);
 		expect(whole.phone?.rows.map((row) => row.value)).toEqual(['2']);
+	});
+
+	test('phone-only layouts are checked for stray copies on phone, not on desktop', async () => {
+		const fixed = {
+			page: [],
+			parts: [
+				{ part: 'Sidebar', view: { width: 1440, height: 960 }, rows: [text('e1', 'Home')] },
+				{ part: 'Phone tab bar', view: { width: 390, height: 844 }, rows: [text('e2', 'Home')] }
+			]
+		};
+		const layouts = askedLayouts(
+			JSON.stringify([
+				['Sidebar', 'Sidebar.svelte'],
+				['Phone tab bar', 'PhoneTabBar.svelte']
+			]),
+			fixed as never
+		);
+		expect(layouts.map((l) => [l.name, Boolean(l.phoneOnly)])).toEqual([
+			['Sidebar', false],
+			['Phone tab bar', true]
+		]);
+		const asked: [number, string[]][] = [];
+		const renderer = {
+			project: { root: '.', styles: [], html: '' },
+			part: async () => ({ html: () => ({ head: '', body: '' }) }),
+			styles: async () => ''
+		};
+		const page = {
+			look: async (call: { viewport: { width: number }; layouts?: { name: string }[] }) => {
+				if (call.layouts) asked.push([call.viewport.width, call.layouts.map((l) => l.name)]);
+				return { rows: [], values: [], built: [0, 0, 100, 100], texts: [] };
+			}
+		};
+		await judgePart(
+			{
+				repo: '.',
+				kind: 'page',
+				target: 'Page.svelte',
+				rows: { part: 'Page', rows: [], phone: { width: 390, height: 844, rows: [], absent: [] } },
+				layouts,
+				out: '.',
+				stem: 'page'
+			} as never,
+			{ renderer, page } as unknown as PartTools
+		);
+		expect(asked).toEqual([
+			[1440, ['Sidebar']],
+			[390, ['Phone tab bar']]
+		]);
+	});
+
+	test('phone-only props shown at phone size pass swap when hidden at desktop', async () => {
+		const renderer = {
+			project: { root: '.', styles: [], html: '' },
+			part: async () => ({
+				example: { title: 'Home', tabLabel: 'Home' },
+				html: () => ({ head: '', body: '' })
+			}),
+			styles: async () => ''
+		};
+		const page = {
+			look: async (call: { viewport: { width: number }; values: string[] }) => ({
+				rows: [],
+				values: call.values.map((v, i) =>
+					call.viewport.width <= 480 ? 'text' : i === 0 || v === 'Home' ? 'text' : ''
+				),
+				built: [0, 0, 100, 100],
+				texts: []
+			})
+		};
+		const report = await judgePart(
+			{
+				repo: '.',
+				kind: 'page',
+				target: 'Page.svelte',
+				rows: { part: 'Page', rows: [], phone: { width: 390, height: 844, rows: [], absent: [] } },
+				out: '.',
+				stem: 'page'
+			} as never,
+			{ renderer, page } as unknown as PartTools
+		);
+		expect(report.failures.filter((f) => f.check === 'swap')).toEqual([]);
 	});
 });

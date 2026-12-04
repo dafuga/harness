@@ -14,8 +14,10 @@ const told = 3;
 export function askedLayouts(given: string | undefined, fixed: BuildRows): LayoutMark[] {
 	const pairs = given ? (JSON.parse(given) as [string, string][]) : [];
 	return pairs.map(([name, target]) => {
-		const rows = fixed.parts.find((part) => part.part === name)?.rows ?? [];
-		return { name, target, marks: [], rows };
+		const found = fixed.parts.find((part) => part.part === name);
+		const rows = found?.rows ?? [];
+		const phoneOnly = Boolean(found?.phoneOnly ?? (found?.view && found.view.width <= 480));
+		return { name, target, marks: [], rows, ...(phoneOnly ? { phoneOnly } : {}) };
 	});
 }
 
@@ -35,6 +37,19 @@ export async function layoutMarks(layouts: LayoutMark[] = [], renderer: PartRend
 		}
 	});
 	return Promise.all(marked);
+}
+
+/** Shared layout parts checked at this viewport: phone-only layouts on phone, desktop on desktop. */
+export function layoutsAt(
+	layouts: LayoutMark[] | undefined,
+	viewportWidth: number,
+	name: string
+): LayoutMark[] | undefined {
+	if (name !== 'example' || !layouts?.length) return undefined;
+	const kept = layouts.filter((layout) =>
+		viewportWidth <= 480 ? layout.phoneOnly : !layout.phoneOnly
+	);
+	return kept.length ? kept : undefined;
 }
 
 /**

@@ -14,6 +14,8 @@ export interface UsedLayout {
 export interface LayoutMark extends UsedLayout {
 	marks: string[];
 	rows: WantedRow[];
+	/** Checked at the phone viewport rather than desktop (e.g. PhoneTabBar). */
+	phoneOnly?: boolean;
 }
 
 /** One row of a layout part that the page draws outside the shared component. */

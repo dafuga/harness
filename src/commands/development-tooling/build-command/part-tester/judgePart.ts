@@ -6,7 +6,7 @@ import { lookFailures } from './partLookChecks';
 import { orderFailures } from './partOrder';
 import { noTextFailures } from './partOwnText';
 import { containerStyle } from './partContainer';
-import { copyFailures, layoutMarks } from './partLayoutUse';
+import { copyFailures, layoutMarks, layoutsAt } from './partLayoutUse';
 import { judgePhone } from './partPhone';
 import { judgePicture, proofShot, readDesignProof } from './partPicture';
 import { shellFailures, shellHtml, shellOf } from './partShell';
@@ -116,7 +116,10 @@ async function judgeRenders(
 		report.failures.push(...orderFailures(rows, shown.rows, size(desktop)));
 		await judgePhone(input, report, { example: example ?? {}, at, desk: shown, wide: desktop });
 	}
-	const again = { look, desktop };
+	const phone = wanted.phone
+		? { width: wanted.phone.width, height: wanted.phone.height }
+		: undefined;
+	const again = { look, desktop, phone };
 	if (example) report.failures.push(...(await swapFailures(rows, example, shown, again)));
 	else report.notes.push('No example props: the swap render was not run.');
 }
@@ -126,15 +129,17 @@ async function swapFailures(
 	rows: ContractRow[],
 	example: PartProps,
 	shown: PageSight,
-	{ look, desktop }: { look: LookAt; desktop: Viewport }
+	{ look, desktop, phone }: { look: LookAt; desktop: Viewport; phone?: Viewport }
 ) {
 	const leaves = propLeaves(example).filter((_, index) => shown.values[index]);
 	const swap = swapProps(example, new Set(leaves.map((leaf) => leaf.path)));
 	const markers = swap.markers.map((row) => row.marker);
 	const after = await look(swap.props, desktop, 'swap', markers);
+	const missingAtDesk = swap.markers.some((_, index) => !after.values[index]);
+	const onPhone = missingAtDesk && phone ? await look(swap.props, phone, 'swap', markers) : null;
 	const failed = { check: 'swap' as const, viewport: size(desktop) };
 	const unseen = swap.markers.flatMap(({ path, value }, index) =>
-		after.values[index]
+		after.values[index] || onPhone?.values[index]
 			? []
 			: [
 					{
@@ -201,9 +206,9 @@ function looker(
 		const loose = (rows.struck ?? []).map((text) => text.value);
 		const first = full && name === 'example';
 		const proof = draw.proof && first ? proofShot(draw.proof) : undefined;
-		const layouts = first ? draw.layouts : undefined;
+		const layouts = layoutsAt(draw.layouts, viewport.width, name);
 		const seen = { html: document, viewport, rows: rows.rows, values, shot, whole, loose };
-		const look = { ...seen, proof, layouts };
+		const look = { ...seen, proof, ...(layouts ? { layouts } : {}) };
 		const sight = await page.look(look);
 		if (draw.proof && proof) {
 			draw.proof.seen = sight.pictured;
