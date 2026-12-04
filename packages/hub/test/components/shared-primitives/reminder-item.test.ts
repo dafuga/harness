@@ -10,7 +10,24 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('ReminderItem shows its design', () => {
-	const { body } = render(ReminderItem, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('ReminderItem shows its title, timing and source from caller props', () => {
+	const design = {
+		title: 'Run the weekly approvals',
+		href: '/reminders/weekly-approvals',
+		timing: 'Due now',
+		source: 'Atlas · Weekly'
+	};
+	const { body } = render(ReminderItem, { props: design });
+	expect(visibleText(body)).toBe('Run the weekly approvals Due now Atlas · Weekly');
+});
+
+test('ReminderItem renders a different reminder from different caller props', () => {
+	const other = {
+		title: 'Pay the car tax',
+		href: '/reminders/car-tax',
+		timing: 'Today 18:00',
+		source: 'Car'
+	};
+	const { body } = render(ReminderItem, { props: other });
+	expect(visibleText(body)).toBe('Pay the car tax Today 18:00 Car');
 });
