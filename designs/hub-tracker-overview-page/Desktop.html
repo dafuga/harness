@@ -14,14 +14,14 @@ html,body{margin:0;width:1440px;height:600px;overflow:hidden}
 body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);-webkit-font-smoothing:antialiased}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .app{width:1440px;height:600px;display:flex}
-.sidebar{width:220px;flex:0 0 220px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:20px 12px;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px;font-size:15px;font-weight:700;color:var(--hx-color-text)}
-.brand-mark{width:10px;height:10px;border-radius:3px;background:var(--hx-color-primary);flex:0 0 10px}
-.nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.nav-bottom{margin-top:auto}
-.nav-item{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--hx-color-text-supporting)}
-.nav-item svg{width:16px;height:16px;flex:0 0 16px}
-.nav-item.on{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+
+
+
+
+
+
+
+
 .main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--hx-color-background)}
 .page-head{height:72px;padding:0 32px;display:flex;align-items:center;justify-content:space-between;flex:0 0 72px}
 h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.01em;color:var(--hx-color-text)}
@@ -41,24 +41,74 @@ h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.01em;color:var(--hx
 .tile.quiet .mark{background:var(--hx-color-selected);color:var(--hx-color-text-muted)}
 .tile.quiet .name{color:var(--hx-color-text-supporting);font-weight:500}
 </style>
+<style data-shared="Sidebar">
+/* Shared Sidebar layout: copied from the approved HubHomePage board. */
+.sidebar { --hx-color-border: #d4dae3; --hx-color-error: #d9373f; --hx-color-on-error: #ffffff; --hx-color-primary: #f3c33b; --hx-color-primary-contrast: #0d1a26; --hx-color-selected: #e0e6ef; --hx-color-surface: #f2f5fa; --hx-color-text: #0d1a26; color: var(--hx-color-text); font-family: var(--hx-font-family-body); font-size: 13px; line-height: 1.4; }
+:root[data-theme="dark"] .sidebar { --hx-color-border: #1f3144; --hx-color-error: #f2545b; --hx-color-on-error: #0d1a26; --hx-color-primary: #f3c33b; --hx-color-primary-contrast: #0d1a26; --hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent); --hx-color-surface: #101f2d; --hx-color-text: #f2f5fa; }
+.sidebar, .sidebar * { box-sizing: border-box; }
+.sidebar svg { color: inherit; stroke: none; }
+.sidebar { width: 220px; flex: 0 0 220px; background: var(--hx-color-surface); border-right: 1px solid var(--hx-color-border); display: flex; flex-direction: column; padding: 18px 12px 20px 12px; }
+.sidebar .brand { display: flex; align-items: center; gap: 14px; height: 24px; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--hx-color-text); white-space: nowrap; }
+.sidebar .logo { width: 14px; height: 14px; flex: none; fill: var(--hx-color-primary); }
+.sidebar .ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar .knob { fill: var(--hx-color-surface); stroke: none; }
+.sidebar .nav { display: flex; flex-direction: column; gap: 11px; margin-top: 20px; }
+.sidebar .nav-item { display: flex; align-items: center; gap: 14px; height: 37px; padding: 0 12px 0 13px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--hx-color-text); white-space: nowrap; }
+.sidebar .nav-item.is-active { background: var(--hx-color-selected); }
+.sidebar .nav-count { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.sidebar .nav-count--error { background: var(--hx-color-error); color: var(--hx-color-on-error); }
+.sidebar .nav-count--primary { background: var(--hx-color-primary); color: var(--hx-color-primary-contrast); }
+.sidebar .sidebar-foot { margin-top: auto; }
+</style>
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><span class="brand-mark"></span>Harness Hub</div>
-    <ul class="nav">
-      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</li>
-      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>Tasks</li>
-      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Reminders</li>
-      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Agents</li>
-      <li class="nav-item on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</li>
-      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Scheduled</li>
-      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>Plans</li>
-    </ul>
-    <ul class="nav nav-bottom">
-      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</li>
-    </ul>
-  </aside>
+		<div class="brand">
+			<svg class="logo" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="4"/></svg>
+			<span>Harness Hub</span>
+		</div>
+
+		<nav class="nav">
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z"/></svg>
+				<span>Home</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="3" height="10" rx=".6"/><rect x="6.5" y="3" width="3" height="6.5" rx=".6"/><rect x="10.5" y="3" width="3" height="8" rx=".6"/></svg>
+				<span>Tasks</span>
+				<span class="nav-count nav-count--error">3</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z"/><path d="M6.5 14h3"/></svg>
+				<span>Reminders</span>
+				<span class="nav-count nav-count--primary">2</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01"/></svg>
+				<span>Agents</span>
+			</div>
+			<div class="nav-item is-active" aria-current="page">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+				<span>Projects</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>
+				<span>Scheduled</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5.2L12.5 5.8v7.7H4z"/><path d="M6.5 8.5h3.5M6.5 11h3.5"/></svg>
+				<span>Plans</span>
+			</div>
+		</nav>
+
+		<div class="sidebar-foot">
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5h11M2.5 11h11"/><circle class="knob" cx="6" cy="5" r="1.6"/><circle class="knob" cx="10.5" cy="11" r="1.6"/></svg>
+				<span>Settings</span>
+			</div>
+		</div>
+	</aside>
 
   <main class="main">
     <header class="page-head">

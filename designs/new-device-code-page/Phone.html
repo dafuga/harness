@@ -6,78 +6,62 @@
 :root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
 </style>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="artboard-size" content="390x700">
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x760">
 <title>NewDeviceCodePage: phone</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html{width:390px;height:700px;background:var(--hx-color-background)}
-body{width:390px;height:700px;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased}
-.screen{display:flex;flex-direction:column;width:390px;height:700px;background:var(--hx-color-background)}
-.top{padding:20px 16px 16px;border-bottom:1px solid var(--hx-color-border)}
-.title{font-size:22px;font-weight:700;line-height:1.25;letter-spacing:-0.01em;color:var(--hx-color-text)}
-.account{margin-top:6px;font-size:14px;line-height:1.4;color:var(--hx-color-text-muted);overflow-wrap:anywhere}
-.main{display:flex;flex-direction:column;gap:12px;padding:16px}
-.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;padding:16px}
-.code-card{padding:28px 16px;text-align:center}
-.code{font-size:48px;font-weight:800;letter-spacing:0.06em;line-height:1.1;color:var(--hx-color-text);font-variant-numeric:tabular-nums;white-space:nowrap}
-.waiting{display:flex;flex-direction:column;gap:8px}
-.wait-row{display:flex;align-items:flex-start;gap:10px}
-.wait-text{font-size:16px;font-weight:600;line-height:1.4;color:var(--hx-color-text)}
-.spinner{width:20px;height:20px;flex:none;margin-top:1px;animation:spin 0.9s linear infinite}
-.spinner .track{fill:none;stroke:var(--hx-color-border-strong);stroke-width:3}
-.spinner .arc{fill:none;stroke:var(--hx-color-info);stroke-width:3;stroke-linecap:round;stroke-dasharray:40 16}
+html,body{width:390px;height:760px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);-webkit-font-smoothing:antialiased}
+.screen{width:390px;height:760px;display:flex;flex-direction:column;padding:72px 20px 40px;background:var(--hx-color-background)}
+.heading-group h1{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-0.01em;color:var(--hx-color-text)}
+.account{margin-top:8px;font-size:15px;line-height:1.4;color:var(--hx-color-text-muted)}
+.code-card{margin-top:28px;padding:28px 16px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:16px;text-align:center}
+.code{display:block;font-size:52px;line-height:1.1;font-weight:700;letter-spacing:0.04em;font-variant-numeric:tabular-nums;color:var(--hx-color-text)}
+.waiting{margin-top:20px}
+.wait-line{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.4;color:var(--hx-color-text-supporting)}
+.spin{flex:0 0 18px;width:18px;height:18px;animation:spin 1s linear infinite}
+.spin .track{fill:none;stroke:var(--hx-color-border-strong);stroke-width:2.5}
+.spin .arc{fill:none;stroke:var(--hx-color-info-ink);stroke-width:2.5;stroke-linecap:round}
 @keyframes spin{to{transform:rotate(360deg)}}
-.expiry{padding-left:30px;font-size:14px;line-height:1.4;color:var(--hx-color-text-supporting);font-variant-numeric:tabular-nums}
-.btn{display:block;width:100%;min-height:48px;padding:12px 16px;border-radius:12px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;text-align:center;cursor:pointer}
-.foot{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding:0 16px 24px}
-.muted{font-size:14px;line-height:1.45;color:var(--hx-color-text-muted)}
-.device{display:flex;align-items:center;gap:12px;padding:14px 16px}
-.dev-icon{width:22px;height:22px;flex:none;fill:none;stroke:var(--hx-color-text-muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dev-text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.dev-label{font-size:12px;line-height:1.3;font-weight:500;color:var(--hx-color-text-muted)}
-.dev-name{font-size:15px;font-weight:600;line-height:1.3;color:var(--hx-color-text);overflow-wrap:anywhere}
+.expiry{margin-top:6px;padding-left:28px;font-size:14px;line-height:1.4;color:var(--hx-color-text-muted)}
+.btn{margin-top:24px;width:100%;min-height:48px;padding:12px 16px;border-radius:12px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.help{margin-top:24px;font-size:14px;line-height:1.5;color:var(--hx-color-text-muted)}
+.device{margin-top:auto;padding:14px 16px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px}
+.device-label{font-size:13px;line-height:1.4;color:var(--hx-color-text-muted)}
+.device-name{margin-top:4px;font-size:15px;line-height:1.4;font-weight:600;color:var(--hx-color-text-muted)}
 </style>
 </head>
 <body>
 <div class="screen">
-  <header class="top">
-    <h1 class="title">Enter this code on your iPhone or Mac</h1>
-    <p class="account">daniel.fugere@gmail.com</p>
+  <header class="heading-group">
+    <h1>Enter this code on your iPhone or Mac</h1>
+    <p class="account">Personal account</p>
   </header>
 
-  <main class="main">
-    <section class="card code-card">
-      <p class="code">K7Q-4MP</p>
-    </section>
+  <section class="code-card">
+    <data class="code" value="482913">482 913</data>
+  </section>
 
-    <section class="card waiting">
-      <div class="wait-row">
-        <svg class="spinner" viewBox="0 0 24 24" aria-hidden="true">
-          <circle class="track" cx="12" cy="12" r="9"></circle>
-          <circle class="arc" cx="12" cy="12" r="9"></circle>
-        </svg>
-        <p class="wait-text">Waiting for approval from a trusted device…</p>
-      </div>
-      <p class="expiry">Code expires in 4:32</p>
-    </section>
-
-    <button type="button" class="btn">Get a new code</button>
-  </main>
-
-  <footer class="foot">
-    <p class="muted">Open Harness on a device you already use; it will ask you to type this code.</p>
-    <div class="card device">
-      <svg class="dev-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="4" y="5" width="16" height="11" rx="1.5"></rect>
-        <path d="M2 19h20"></path>
+  <div class="waiting" role="status">
+    <div class="wait-line">
+      <svg class="spin" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+        <circle class="track" cx="9" cy="9" r="7"/>
+        <path class="arc" d="M9 2a7 7 0 0 1 7 7"/>
       </svg>
-      <div class="dev-text">
-        <span class="dev-label">This device</span>
-        <span class="dev-name">harbor-mbp-2 (MacBook Pro, macOS)</span>
-      </div>
+      <span>Waiting for approval from a trusted device…</span>
     </div>
-  </footer>
+    <p class="expiry">Code expires in 4:32</p>
+  </div>
+
+  <button class="btn" type="button">Get a new code</button>
+
+  <p class="help">Open Harness on a device you already use; it will ask you to type this code.</p>
+
+  <section class="device">
+    <p class="device-label">This device</p>
+    <p class="device-name">harbor-mbp-2 (MacBook Pro, macOS)</p>
+  </section>
 </div>
 </body>
 </html>
