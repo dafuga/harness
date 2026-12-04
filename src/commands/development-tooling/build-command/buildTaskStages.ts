@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { requeueBlamedChildren } from './buildChildRequeue';
+import { settleExisting } from './buildExistingExtend';
 import { codePart, contracts, failure, refuse } from './buildTaskPart';
 import { buildBudget, pooled } from './buildTaskPool';
 import { activeParts } from './buildTaskSelect';
@@ -162,8 +163,12 @@ async function buildWave(run: TaskRun, ready: BuildPart[], label: string) {
 	const started = ports.now();
 	const before = new Map(ready.map((part) => [part, part.stages.length]));
 	const queued: BuildPart[] = [];
+	// An existing layout part is judged as it is first; only one that differs gets a task.
 	for (const part of ready)
-		if (part.existing || passed(part, 'contracts') || (await contracts(run, part)))
+		if (
+			(await settleExisting(run, part)) &&
+			(passed(part, 'contracts') || (await contracts(run, part)))
+		)
 			queued.push(part);
 	await pooled(queued, build.concurrency!, (part) => codePart(run, part));
 	await land(run, ready.filter(built));

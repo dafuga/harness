@@ -10,11 +10,12 @@ const named = (part: BuildPart) =>
 	part.existing?.match ? `${part.target} (the ${part.existing.match} layout)` : part.target;
 
 /**
- * An existing component is not built: no task is queued and no worker is paid. The build wires
- * it by script, as the file its users import, and the shared tester judges that file against
- * the part's fixed rows and design crop. A component that differs from the design is its own
- * outcome, with the unit and every measured difference: it is never retried, for no worker of
- * this build may change it. Without a judge it cannot be shown to match, so it does not pass.
+ * An existing component is first judged as it is: no task is queued and no worker is paid. The
+ * build wires it by script, as the file its users import, and the shared tester judges that
+ * file against the part's fixed rows and design crop. A component that differs from the design
+ * is its own outcome, with the unit and every measured difference; the build then extends it
+ * for this page by an additive edit (`settleExisting`). Without a judge it cannot be shown to
+ * match, so it does not pass.
  */
 export async function judgeExistingPart(run: TaskRun, part: BuildPart): Promise<boolean> {
 	const { build, ports } = run;

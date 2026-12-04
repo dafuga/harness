@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { posix } from 'node:path';
 import { editIntro, editRules, variantRules } from './buildChangeBrief';
+import { pageExampleRule, pageProps } from './buildExtendBrief';
 import { briefFactsLimit, partFacts, partFactsPath } from './buildPartFacts';
 import type { PartRows } from './buildPartRows.types';
 import { reuseBrief, scaffoldBrief, sourcesRule } from './buildScaffoldBrief';
@@ -23,14 +24,22 @@ const noTextRule =
 	'The crop shows no text: draw none. A label, count or caption near it belongs to the part that composes this one; an accessible name (aria-label) is not visible text. The shared tester fails this part if it shows any text of its own.';
 
 /**
+ * Pure: the example props the tester renders a part with. A part built from scratch exports its
+ * one example; a shared layout part extended to draw one more page keeps it and adds the page's.
+ */
+function exampleRule(part: BuildPart) {
+	if (part.extended) return pageExampleRule(part);
+	return part.kind === 'page'
+		? 'If the page takes props, export example props the same way a part does (<script module> export const example); a page without props needs none.'
+		: `Example props: export the props that reproduce the design crop from ${part.target} itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.`;
+}
+
+/**
  * What the build fixed for a part and how its shared tester judges it. The facts stand in the
  * brief, or, for a brief they would make too long for the task queue, in the file it names.
  */
 function rowsBrief(plan: PublishedPlan, part: BuildPart, rows: PartRows, filed: boolean) {
-	const example =
-		part.kind === 'page'
-			? 'If the page takes props, export example props the same way a part does (<script module> export const example); a page without props needs none.'
-			: `Example props: export the props that reproduce the design crop from ${part.target} itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.`;
+	const example = exampleRule(part);
 	const [list, ...facts] = partFacts(part.kind, rows);
 	const file = `The contract rows and the look and phone facts the build fixed for this ${part.kind} before you started: ${partFactsPath(plan.folder, part.name)}\nRead that whole file before you write anything: the shared tester judges every row and fact in it. ${cropRule}`;
 	return [
@@ -72,7 +81,7 @@ export function buildTaskBrief(
 			...(part.decision ? [`Plan decision: ${part.decision}`] : []),
 			...(part.image ? [`Design crop: ${plan.folder}/${part.image}\n${cropRule}`] : []),
 			...layoutTargets(plan, part),
-			`Composes: ${composes(build, part, landed)}`,
+			`Composes: ${composes(build, part, landed, plan.name)}`,
 			...(rows ? [...slotBrief(build, rows), ...shellBrief(build, rows)] : []),
 			page ? `Data it shows:\n${list(plan.data)}` : propsRule,
 			...(edit ? editRules(plan, part) : newRules(build, part, listed)),
@@ -96,10 +105,15 @@ function fitted(brief: (filed: boolean, listed: boolean) => string, facts: boole
 	return fits ?? (facts ? brief(true, false) : inline[1]);
 }
 
-function composes(build: TaskBuild, part: BuildPart, landed: Record<string, string | undefined>) {
+function composes(
+	build: TaskBuild,
+	part: BuildPart,
+	landed: Record<string, string | undefined>,
+	page: string
+) {
 	const used = build.parts.filter((child) => part.uses.includes(child.name));
 	const line = (child: BuildPart) =>
-		`- ${child.component}: ${child.target}\n  Props: ${declaredProps(landed[child.target])}`;
+		`- ${child.component}: ${child.target}\n  Props: ${declaredProps(landed[child.target])}${pageProps(page, landed[child.target])}`;
 	const rule =
 		'Import each of these files and render it where the design draws it; do not draw one again inline.';
 	return used.length ? [rule, ...used.map(line)].join('\n') : 'none';

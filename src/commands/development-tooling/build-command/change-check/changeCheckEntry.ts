@@ -5,12 +5,13 @@ import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { ChangeCause, ChangeGroup, ChangeRan, ChangeVerdict } from '../buildChange.types';
 import type { ChangeFlags as Flags, Runner } from './changeCheckEntry.types';
+import { exampleBreaks, hasPageExample } from './exampleCompat';
 import { propBreaks } from './propCompat';
 
 const text = { type: 'string' } as const;
 const options = {
 	...{ base: text, target: text, added: text, existing: text, users: text },
-	...{ report: text, then: text },
+	...{ report: text, then: text, page: text },
 	shared: { type: 'boolean' }
 } as const;
 const files = (list?: string) => (list ?? '').split(',').filter(Boolean);
@@ -50,19 +51,44 @@ function altered(repo: string, base: string, frozen: string[]) {
 	return diff.status === 0 ? diff.stdout.split('\n').filter(Boolean) : frozen;
 }
 
-async function sharedBreaks(repo: string, base: string, target: string) {
+/** A shared unit as the build started on it and as the worker left it. */
+async function sides(repo: string, { base, target }: Flags) {
 	const before = spawnSync('git', ['show', `${base}:${target}`], { cwd: repo, encoding: 'utf8' });
 	const after = await readFile(resolve(repo, target), 'utf8').catch(() => '');
-	return before.status === 0 ? propBreaks(before.stdout, after) : [];
+	return { before: before.status === 0 ? before.stdout : undefined, after };
 }
 
-/** Before any test runs: an existing test that changed, or a shared unit that lost a prop. */
+/**
+ * What an edit of a shared unit may not do: change the example an earlier page is judged with,
+ * lose a prop, or, extending the unit for a page, leave that page without an example of its own.
+ */
+async function sharedRefusal(
+	flags: Flags,
+	repo: string
+): Promise<[ChangeCause, string] | undefined> {
+	const { target, page } = flags;
+	const { before, after } = await sides(repo, flags);
+	const fixtures = page && before !== undefined ? exampleBreaks(before, after) : [];
+	if (fixtures.length)
+		return [
+			'frozen',
+			`the examples of the pages built before are read-only, but these changed: ${fixtures.join(', ')}`
+		];
+	const breaks = before === undefined ? [] : propBreaks(before, after);
+	if (breaks.length) return ['compat', `${target}: ${breaks.join('; ')}`];
+	if (!page || hasPageExample(after, page)) return undefined;
+	return [
+		'rows',
+		`${target} exports no examples.${page}: add ${page} to \`export const examples\`, the props that reproduce this page's crop`
+	];
+}
+
+/** Before any test runs: an existing test or example that changed, or a shared unit that lost a prop. */
 async function refused(flags: Flags, repo: string): Promise<[ChangeCause, string] | undefined> {
 	const changed = altered(repo, flags.base, [...flags.existing, ...flags.users]);
 	if (changed.length)
 		return ['frozen', `existing tests are read-only, but these changed: ${changed.join(', ')}`];
-	const breaks = flags.shared ? await sharedBreaks(repo, flags.base, flags.target) : [];
-	return breaks.length ? ['compat', `${flags.target}: ${breaks.join('; ')}`] : undefined;
+	return flags.shared ? sharedRefusal(flags, repo) : undefined;
 }
 
 /** Run every test file, then the shared tester; the first failing group names the cause. */
@@ -90,7 +116,9 @@ function tested(
 /**
  * The check of one edit task, run in the task's working folder at the worker's files. Existing
  * tests must be byte-unchanged and pass, a shared unit must keep its props, every user's tests
- * must pass, and then the shared tester (--then, its argv as JSON) judges the new rows.
+ * must pass, and then the shared tester (--then, its argv as JSON) judges the new rows. With
+ * --page the edit extends a shared layout part for that page: the example of every earlier page
+ * must stay as written, and the page must get one of its own.
  */
 export async function changeCheck(
 	argv: string[],
@@ -98,10 +126,10 @@ export async function changeCheck(
 	run: Runner = passes
 ): Promise<number> {
 	const { values } = parseArgs({ args: argv, options });
-	const { base, target, shared, then } = values;
+	const { base, target, shared, then, page } = values;
 	if (!base || !target) return (console.log('CHANGE CHECK: give --base and --target.'), 2);
 	const [existing, users, added] = [values.existing, values.users, values.added].map(files);
-	const flags: Flags = { base, target, shared, then, existing, users, added };
+	const flags: Flags = { base, target, shared, then, page, existing, users, added };
 	const report = values.report ? resolve(repo, values.report) : undefined;
 	// A report left by an earlier round must not be read as this round's.
 	await clearReport(report);

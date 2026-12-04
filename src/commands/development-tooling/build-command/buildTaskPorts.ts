@@ -7,7 +7,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import { ModuleTaskService } from '../../../services/agents-providers/ModuleTaskService';
 import { ModuleTaskWorkerService } from '../../../services/agents-providers/ModuleTaskWorkerService';
 import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
-import { changeVerdict } from './buildChangeLookup';
+import { changeVerdict, testsNaming } from './buildChangeLookup';
 import { judgeExistingFile } from './buildExistingJudge';
 import { fixBuildJudge, judgeVerdict } from './buildJudge';
 import { buildSheetRequest, writeBuildSheet } from './buildSheet';
@@ -44,6 +44,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		judge: (plan, scope) => fixBuildJudge(root, plan, process.env, scope),
 		verdict: judgeVerdict,
 		judgeExisting: (build, part) => judgeExistingFile(root, build, part),
+		testsOf: (source) => testsNaming(root, source),
 		change: changeVerdict,
 		sheet: (build, plan) => writeBuildSheet(buildSheetRequest(root, build, plan)),
 		source: async (path) =>

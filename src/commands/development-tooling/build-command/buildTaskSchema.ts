@@ -36,6 +36,7 @@ const part = z.object({
 	name: z.string(),
 	kind: z.enum(['layout', 'component', 'section', 'page']),
 	existing: z.object({ match: z.string().optional() }).optional(),
+	extended: z.string().optional(),
 	component: z.string(),
 	description: z.string(),
 	image: z.string().nullable().optional(),

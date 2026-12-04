@@ -11,6 +11,9 @@ export const changeCheckEntry =
 const fallbackOut = '.cache/harness/build-change';
 const list = (flag: string, files: string[]) => (files.length ? [flag, files.join(',')] : []);
 
+/** A layout part extended to draw one more page: a shared unit, checked with that page named. */
+const pageFlags = (part: BuildPart) => (part.extended ? ['--shared', '--page', part.extended] : []);
+
 /** Where the change check leaves its report on a part, outside every task folder. */
 export const changeReportFile = (build: Pick<TaskBuild, 'changeOut'>, component: string) =>
 	join(build.changeOut ?? fallbackOut, `${component}.change.json`);
@@ -18,6 +21,7 @@ export const changeReportFile = (build: Pick<TaskBuild, 'changeOut'>, component:
 /**
  * Pure: the check of an edit task. It proves the existing tests are byte-unchanged, runs them,
  * the new test and every user's tests, and then the shared tester (`then`) when rows are fixed.
+ * A shared layout part extended for a page is a shared unit, checked for that page (`--page`).
  * Lists travel as one argument each: the task queue takes at most 32.
  */
 export function changeCheckArgv(build: TaskBuild, part: BuildPart, then?: string[]) {
@@ -28,7 +32,7 @@ export function changeCheckArgv(build: TaskBuild, part: BuildPart, then?: string
 		...list('--existing', tests.existing),
 		...list('--users', tests.users),
 		...['--report', changeReportFile(build, part.component)],
-		...(part.kind === 'component' ? ['--shared'] : []),
+		...(part.kind === 'component' ? ['--shared'] : pageFlags(part)),
 		...(then ? ['--then', JSON.stringify(then)] : [])
 	];
 }

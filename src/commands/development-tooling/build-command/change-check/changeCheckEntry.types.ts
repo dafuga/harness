@@ -9,6 +9,8 @@ export interface ChangeFlags {
 	target: string;
 	/** The target is a shared unit: its props must stay compatible. */
 	shared?: boolean;
+	/** The page a shared layout part is extended for: it gains an example, every other stays. */
+	page?: string;
 	existing: string[];
 	users: string[];
 	added: string[];
