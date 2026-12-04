@@ -4,8 +4,8 @@
 	"uid": "u_laftdpmrbz",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Owns the PageHeader Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a full-width heading, optional subtitle, and caller-supplied actions for pages, dialogs, or panels.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,7 +20,9 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/PageHeader.svelte"],
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.svelte"
+		],
 		"symbols": [
 			"PageHeader",
 			"example",
@@ -30,44 +32,51 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageHeader.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The primary visible heading."
 			},
 			{
 				"name": "PageHeader.subtitle",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "A second line of supporting text. Empty values omit the line."
 			},
 			{
 				"name": "PageHeader.actions",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "A Svelte snippet with the actions supplied by the caller."
 			},
 			{
 				"name": "PageHeader.variant",
 				"type": "'panel' | 'dialog' | 'page'",
 				"required": false,
-				"default": "panel"
+				"default": "panel",
+				"description": "Page heading, dialog heading, or panel heading with mobile chrome. Defaults to panel."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageHeader",
-				"type": "markup"
+				"type": "markup",
+				"description": "The heading and any supplied subtitle and actions, fitted to the containing slot."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default Scheduled panel fixture for a plan without a matching page example."
 			},
 			{
 				"name": "examples",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Page-specific fixture props keyed by the approved page name."
 			}
 		],
 		"errors": [],
@@ -81,7 +90,8 @@
 				"outputs": [
 					{
 						"name": "PageHeader.exampleActions",
-						"type": "markup"
+						"type": "markup",
+						"description": "Schedule and Close controls shown by the default panel fixture."
 					}
 				],
 				"errors": [],
@@ -93,7 +103,8 @@
 				"outputs": [
 					{
 						"name": "PageHeader.inviteActions",
-						"type": "markup"
+						"type": "markup",
+						"description": "The plain Close control shown by the approved Invite fixture."
 					}
 				],
 				"errors": [],
