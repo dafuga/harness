@@ -27,6 +27,7 @@ export interface PlanInput {
 	scenarios: ScenarioManifest[];
 	config: VerifyConfig;
 	unitsConfig: UnitsConfig;
+	focused?: boolean;
 	testTimeoutMs?: number;
 }
 

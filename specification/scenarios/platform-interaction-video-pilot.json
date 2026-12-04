@@ -41,6 +41,7 @@
 			"kind": "e2e",
 			"runner": "command",
 			"target": "bun packages/reports/tests/e2e/record-video-pilot.ts platform-interaction-video-pilot",
+			"focusedTarget": "packages/reports/test/entity-preview-platforms.spec.ts",
 			"timeoutMs": 600000
 		}
 	],

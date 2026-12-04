@@ -65,8 +65,13 @@ async function focusAndHover(page: Page): Promise<void> {
 	await page.keyboard.press('Shift+Tab');
 	await expect(search(page)).toBeFocused();
 	const web = page.getByRole('link', { name: 'View Web configuration', exact: true });
-	await web.hover();
-	expect(await web.evaluate((node) => node.matches(':hover'))).toBe(true);
+	const card = page.locator('.pf-card').filter({ has: web });
+	const border = () => card.evaluate((node) => getComputedStyle(node).borderTopColor);
+	const before = await border();
+	await card.hover();
+	await expect.poll(border).not.toBe(before);
+	await page.mouse.move(1, 1);
+	await expect.poll(border).toBe(before);
 	await expect(search(page)).toBeFocused();
 	await expectPlatforms(page, platforms);
 }
