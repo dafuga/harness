@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "GameSettingsPage",
+  "decision": "approved",
+  "approvalItem": "r01n1xsm1q",
+  "revision": "839a9ffcb0a959320059dface3325686aa136be8",
+  "artboards": [
+    {
+      "name": "Game settings: View settings dialog, desktop",
+      "path": "designs/game-settings-page/Desktop.html",
+      "blob": "99aca24fca75ba42056fdfb537299c81d1c7c108"
+    },
+    {
+      "name": "Game settings: View settings sheet (phone)",
+      "path": "designs/game-settings-page/Phone.html",
+      "blob": "0c1334c226427a4a6e16b1e7403744b772b4e01a"
+    }
+  ],
+  "library": []
+}
