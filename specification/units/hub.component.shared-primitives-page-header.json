@@ -21,7 +21,9 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/PageHeader.svelte"],
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.svelte"
+		],
 		"symbols": [
 			"PageHeader",
 			"example",
@@ -67,7 +69,7 @@
 				"type": "| 'panel'\n\t\t\t| 'dialog'\n\t\t\t| 'page'\n\t\t\t| 'title'\n\t\t\t| 'toolbar'\n\t\t\t| 'takeover'\n\t\t\t| 'docked'\n\t\t\t| 'notification-settings'\n\t\t\t| 'vault-approval'",
 				"required": false,
 				"default": "panel",
-				"description": "Page, dialog, panel, title-only crop, or a toolbar with leading and trailing controls. Defaults to panel."
+				"description": "Selects the header layout, including toolbar and page-specific dialog variants. Defaults to the panel layout."
 			}
 		],
 		"outputs": [
@@ -84,7 +86,7 @@
 			{
 				"name": "examples",
 				"type": "unknown",
-				"description": "Page-specific test props for the Agents, Invite, Settings and Requests crops."
+				"description": "Props and slots for approved page-specific header examples, including browser, notification and Vault review headers."
 			}
 		],
 		"errors": [],

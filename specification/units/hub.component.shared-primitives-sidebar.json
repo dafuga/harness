@@ -61,7 +61,8 @@
 				"name": "Sidebar.variant",
 				"type": "SidebarVariant",
 				"required": false,
-				"default": "default"
+				"default": "default",
+				"description": "Selects the Vault Requests layout and icons. Defaults to the standard Hub navigation."
 			},
 			{
 				"name": "Sidebar.children",

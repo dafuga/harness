@@ -4,8 +4,8 @@
 	"uid": "u_adnylrvfra",
 	"kind": "component",
 	"title": "PhoneTabBar",
-	"responsibility": "Owns the PhoneTabBar Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders phone navigation tabs with caller-provided labels and active state, including optional count badges.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,36 +20,48 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"],
-		"symbols": ["PhoneTabBar", "example", "examples", "PhoneTabBar.tabIcon"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+		],
+		"symbols": [
+			"PhoneTabBar",
+			"example",
+			"examples",
+			"PhoneTabBar.tabIcon"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PhoneTabBar.items",
 				"type": "{ label: string; count?: string; tone?: 'error' | 'primary'; active?: boolean }[]",
-				"required": true
+				"required": true,
+				"description": "Tabs in display order, with their labels, optional count badges and the page-selected active state."
 			},
 			{
 				"name": "PhoneTabBar.variant",
 				"type": "'default' | 'private-browsers'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Selects the Private Browsers tab styles and icons. Omit for the standard tab bar."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PhoneTabBar",
-				"type": "markup"
+				"type": "markup",
+				"description": "A phone-width tab bar with each item’s label, icon, active state and optional count badge."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Sample default phone navigation with Home selected."
 			},
 			{
 				"name": "examples",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Sample Private Browsers phone navigation with More selected."
 			}
 		],
 		"errors": [],
