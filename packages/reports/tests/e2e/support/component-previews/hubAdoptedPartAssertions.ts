@@ -5,6 +5,13 @@ import { hubAddButtonIsOmitted, hubAddButtonUnits } from './hubWorkCases';
 
 const showDoneSection = 'hub.component.planning-collaboration-hub-work-dialog-show-done-toggle';
 const workItemRow = 'hub.component.shared-primitives-work-item-row';
+const cardFrame = 'hub.component.shared-primitives-card-frame';
+
+const expectedText: Record<string, string[]> = {
+	[workItemRow]: ['Nudge real-call tests on staging', 'Nudge · Grok Bot · In progress'],
+	[cardFrame]: ['Child content'],
+	'hub.component.shared-primitives-project-header-card': ['Harness', '8 open', '1 needs you']
+};
 const labels: Record<string, { text: string; token: string }> = {
 	[showDoneSection]: { text: 'Show done', token: '--hx-color-surface-card' },
 	[workItemRow]: { text: 'in 25m', token: '--hx-color-primary-soft' },
@@ -27,14 +34,10 @@ export async function assertHubAdoptedParts({ component, unit, viewport }: Catal
 	if (label) await assertHubFill(component.getByText(label.text, { exact: true }), label.token);
 	if (unit.id === showDoneSection)
 		await expect(component.getByRole('button', { name: 'Show done', exact: true })).toBeVisible();
-	if (unit.id === workItemRow) {
-		await expect(
-			component.getByText('Nudge real-call tests on staging', { exact: true })
-		).toBeVisible();
-		await expect(
-			component.getByText('Nudge · Grok Bot · In progress', { exact: true })
-		).toBeVisible();
-	}
+	for (const text of expectedText[unit.id] ?? [])
+		await expect(component.getByText(text, { exact: true })).toBeVisible();
+	if (unit.id === cardFrame)
+		await assertHubFill(component.locator('.card-frame'), '--hx-color-surface');
 	if (!hubAddButtonUnits.has(unit.id)) return;
 
 	const button = component.locator('[data-harness-component="add-button"]');
