@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "PrivateBrowsersPage",
+  "decision": "approved",
+  "approvalItem": "k63xw9qfv8",
+  "revision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+  "artboards": [
+    {
+      "name": "Private browsers: desktop",
+      "path": "designs/private-browsers-page/Desktop.html",
+      "blob": "0dd531558f9c54308ad54770dcaa9c39c8a350b0"
+    },
+    {
+      "name": "Private browsers: phone",
+      "path": "designs/private-browsers-page/Phone.html",
+      "blob": "696c2f4eda2280e0304927d7bf8a10bec21c0082"
+    }
+  ],
+  "library": []
+}
