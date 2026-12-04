@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { userInfo } from 'node:os';
 import { join } from 'node:path';
@@ -62,6 +63,16 @@ describe('the sign-in a reviewer process is given', () => {
 			USER: 'kim',
 			LOGNAME: 'lee'
 		});
+	});
+
+	test('under Bun, which runs every part check and calls a nameless user "unknown": still the system\'s name', () => {
+		const module = join(
+			process.cwd(),
+			'src/commands/development-tooling/build-command/part-tester/partEyeSignIn.ts'
+		);
+		const asks = `const { reviewerSignIn } = await import(${JSON.stringify(module)}); console.log(JSON.stringify(reviewerSignIn({})));`;
+		const said = execFileSync('bun', ['-e', asks], { env: nameless, encoding: 'utf8' });
+		expect(JSON.parse(said)).toEqual(signedIn);
 	});
 
 	test('no account to name: nothing is made up', () => {
