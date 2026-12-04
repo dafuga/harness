@@ -411,74 +411,31 @@
     ],
     "data": [
       {
-        "name": "Device pairing session store",
-        "description": "Holds the current pairing code, its expiry deadline, the waiting state, and the requesting device name, and exposes the reissue action that replaces the code.",
+        "name": "Request display inputs",
+        "description": "Receive the six-digit code as a string, accountLabel, deviceName, expiresAt, approval status and busy/error state from the host. Format the display without logging or persisting the code.",
         "usedBy": [
-          "NewDeviceCodePage code display",
-          "NewDeviceCodePage status line",
-          "NewDeviceCodePage expiry line",
-          "NewDeviceCodePage device row",
-          "NewDeviceCodePage get-new-code action"
+          "NewDeviceCodePage"
         ],
         "repoPath": "NEW",
         "status": "new"
       },
       {
-        "name": "Pairing API client",
-        "description": "Calls the pairing endpoints to issue a new code, read the current pairing record, and reissue an expired code for the signed-in account.",
+        "name": "Clock and refresh",
+        "description": "Render remaining time using a clock that visual tests can fix. Call onRequestNewCode when the refresh control is activated. The host owns issuance, polling and approval.",
         "usedBy": [
-          "Device pairing session store"
+          "NewDeviceCodePage"
         ],
         "repoPath": "NEW",
         "status": "new"
       },
       {
-        "name": "Approval wait and expiry controller",
-        "description": "Polls the pending pairing for approval, moves the store to approved or expired, and stops polling when the page leaves or the code expires.",
+        "name": "Synthetic visual fixture",
+        "description": "Use deterministic local data and an in-memory refresh callback. Exercise waiting, expired and failed states in the existing visual fixture. No network, credentials or provider calls. Keep the fixture out of production entry points.",
         "usedBy": [
-          "Device pairing session store"
+          "NewDeviceCodePage"
         ],
         "repoPath": "NEW",
         "status": "new"
-      },
-      {
-        "name": "Code and countdown formatting helper",
-        "description": "Pure helpers that group the digits of the pairing code into two halves, format the remaining time as minutes and seconds, and report when the code has expired.",
-        "usedBy": [
-          "NewDeviceCodePage code display",
-          "NewDeviceCodePage expiry line",
-          "Approval wait and expiry controller"
-        ],
-        "repoPath": "NEW",
-        "status": "new"
-      },
-      {
-        "name": "Pairing code issuance",
-        "description": "Generates the human-entered pairing code that the other device types into Harness.",
-        "usedBy": [
-          "Pairing API client"
-        ],
-        "repoPath": "packages/hub/src/services/native-handoff-service/authSecrets.ts",
-        "status": "exists"
-      },
-      {
-        "name": "Native handoff one-time store",
-        "description": "Provides the conditional database operations that create and read the pending native handoff record used to match the approval.",
-        "usedBy": [
-          "Pairing API client",
-          "Approval wait and expiry controller"
-        ],
-        "repoPath": "packages/hub/src/utils/networking-security/d1OneTimeStores.ts",
-        "status": "exists"
-      },
-      {
-        "name": "Signed-in account context",
-        "description": "Supplies the signed-in personal account so the page can show which account the code belongs to.",
-        "usedBy": [
-          "NewDeviceCodePage account label"
-        ],
-        "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
-        "status": "exists"
       }
     ],
     "layout": []
