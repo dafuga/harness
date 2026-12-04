@@ -1,0 +1,83 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/verification-evidence/composeHubAuth.ts: Wire configured session, sign-in, email proof, native handoff and optional GitHub services.\n- packages/hub/src/utils/verification-evidence/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceRevision.ts: Build evidence detail and judgment for an exact commit from pinned records and notes.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/services/installation-token-service/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browser-bridge/commentEntries.ts: Converts shared comments, local pending drafts and newly submitted agent requests into display entries.\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/[...path]/hubRateLimit.ts: Count selected POST requests in a per-address, per-route one-minute database window.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/homeDesignPolicy.ts: home Design Policy\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/tracker-overview/overviewClient.ts: Owns the /tracker-overview route page.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/utils/git-source-history/hubHistory.ts: Read one page of source history and expose commit events with completeness metadata.\n- packages/hub/src/utils/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/networking-security/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\nApproved primary design for VaultRequestsPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||232x640\ne3|e2|div||||208x32\ne4|e3|svg||||8x8\ne6|e2|nav||||208x248\ne7|e6|span|||Home|208x32\nt6|e7|text|||Home|40x16\ne8|e7|svg||||16x16\ne10|e6|span|||Tasks|208x32\nt9|e10|text|||Tasks|40x16\ne11|e10|svg||||16x16\ne15|e6|span|||Reminders|208x32\nt12|e15|text|||Reminders|64x16\ne16|e15|svg||||16x16\ne19|e6|span|||Agents|208x32\nt15|e19|text|||Agents|48x16\ne20|e19|svg||||16x16\ne24|e6|span|||Projects|208x32\nt18|e24|text|||Projects|48x16\ne25|e24|svg||||16x16\ne27|e6|span|||Scheduled|208x32\nt21|e27|text|||Scheduled|64x16\ne28|e27|svg||||16x16\ne31|e6|span|||Plans|208x32\nt24|e31|text|||Plans|32x16\ne32|e31|svg||||16x16\ne35|e2|div||||208x32\ne36|e35|span|||Settings|208x32\nt28|e36|text|||Settings|56x16\ne37|e36|svg||||16x16\ne41|e1|main||||1208x640\ne42|e41|header||||1208x56\ne43|e42|button|||Done|56x32\ne44|e42|h1|||Requests|72x24\ne45|e42|span||||960x8\ne46|e42|button||Refresh requests||32x32\ne47|e46|svg||||16x16\ne50|e41|div||||1208x584\ne51|e50|section||||360x136\ne52|e51|div||||360x48\ne53|e52|h2|||Brokers|48x16\ne54|e51|div||||360x48\ne55|e54|span|||Atlas-Mac|64x16\ne56|e54|span|||Online, checked 12s ago|160x24\nt44|e56|text|||Online, checked 12s ago|160x24\ne57|e56|svg||||8x8\ne59|e51|div||||360x48\ne60|e59|span|||dcnuc3|48x16\ne61|e59|span|||Online, checked 40s ago|168x24\nt49|e61|text|||Online, checked 40s ago|168x24\ne62|e61|svg||||8x8\ne64|e50|section||||784x240\ne65|e64|div||||784x48\ne66|e65|h2|||Pending requests|112x16\ne67|e64|button||||784x64\ne68|e67|span||||712x40\ne69|e68|span|||Sign in to github.com|712x16\ne70|e68|span|||Atlas-Mac, tracker item TRK-2041, needs a verification code|712x16\ne71|e67|span|||42s|24x16\ne72|e64|button||||784x64\ne73|e72|span||||712x40\ne74|e73|span|||Open AWS console|712x16\ne75|e73|span|||dcnuc3, approval only|712x16\ne76|e72|span|||180s|32x16\ne77|e64|button||||784x64\ne78|e77|span||||712x40\ne79|e78|span|||Import 14 passwords from Chrome|712x16\ne80|e78|span|||Waiting for confirmation|712x16\ne81|e77|span|||95s|24x16\ne82|e50|section||||360x88\ne83|e82|div||||360x48\ne84|e83|h2|||Latest login · Atlas-Mac|152x24\ne85|e82|p|||Latest login: github.com via Atlas-Mac, 2 min ago|360x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Vault Requests: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x704\\ne2|e1|header||||392x56\\ne3|e2|div||||56x48\\ne4|e3|button|||Done|56x48\\ne5|e2|h1|||Requests|80x24\\ne6|e2|div||||48x48\\ne7|e6|button||Refresh requests||48x48\\ne8|e7|svg||||24x24\\ne11|e1|main||||392x640\\ne12|e11|section||||360x152\\ne13|e12|h2|||Brokers|360x48\\ne14|e12|ul||||360x96\\ne15|e14|li||||360x48\\ne16|e15|span|||Atlas-Mac|72x24\\ne17|e15|span|||Online, checked 12s ago|160x16\\nt15|e17|text|||Online, checked 12s ago|152x16\\ne18|e17|span||||8x8\\ne19|e14|li||||360x48\\ne20|e19|span|||dcnuc3|56x24\\ne21|e19|span|||Online, checked 40s ago|168x16\\nt20|e21|text|||Online, checked 40s ago|152x16\\ne22|e21|span||||8x8\\ne23|e11|section||||360x272\\ne24|e23|h2|||Pending requests|360x48\\ne25|e23|ul||||360x216\\ne26|e25|li||||360x88\\ne27|e26|button||||360x88\\ne28|e27|span||||288x64\\ne29|e28|span|||Sign in to github.com|288x24\\ne30|e28|span|||Atlas-Mac, tracker item TRK-2041, needs a verification code|288x40\\ne31|e27|span|||42s|24x16\\ne32|e25|li||||360x64\\ne33|e32|button||||360x64\\ne34|e33|span||||280x40\\ne35|e34|span|||Open AWS console|280x24\\ne36|e34|span|||dcnuc3, approval only|280x16\\ne37|e33|span|||180s|32x16\\ne38|e25|li||||360x64\\ne39|e38|button||||360x64\\ne40|e39|span||||288x40\\ne41|e40|span|||Import 14 passwords from Chrome|288x24\\ne42|e40|span|||Waiting for confirmation|288x16\\ne43|e39|span|||95s|24x16\\ne44|e11|section||||360x96\\ne45|e44|h2|||Latest login · Atlas-Mac|360x48\\ne46|e44|p|||Latest login: github.com via Atlas-Mac, 2 min ago|360x40\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0023971,
+    "minutes": 3.2587711409833338,
+    "usage": {
+      "input_tokens": 6976,
+      "output_tokens": 3399,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Vault requests store / API",
+        "description": "Holds the broker list, pending vault requests and latest login for the page, keeps the last complete snapshot, and fetches or submits them through the vault requests endpoint.",
+        "usedBy": [
+          "Brokers section",
+          "Pending requests section",
+          "Latest login section",
+          "Page content"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Linked broker status reader",
+        "description": "Reads the Home view of online computers linked to the signed-in account so each broker's online state and last check time can be shown.",
+        "usedBy": [
+          "Brokers section"
+        ],
+        "repoPath": "packages/hub/src/services/networking-security/LinkedHomeService.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Pending request actions",
+        "description": "Mutation actions for a pending request: approve, deny, and submit a verification code for a sign-in request, each refreshing the store on completion.",
+        "usedBy": [
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Request timing helper",
+        "description": "Pure helpers that format relative check times and remaining request seconds, and order pending requests by how soon they expire.",
+        "usedBy": [
+          "Brokers section",
+          "Pending requests section",
+          "Latest login section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Refresh requests controller",
+        "description": "Controls the manual refresh action and periodic re-reads, tracking in-flight state so repeated refresh taps do not start overlapping reads.",
+        "usedBy": [
+          "Page header refresh button",
+          "Brokers section",
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

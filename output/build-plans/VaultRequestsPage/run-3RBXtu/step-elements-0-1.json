@@ -1,0 +1,110 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Brokers\",\"description\":\"A heading with a list of linked broker computers (Atlas-Mac and dcnuc3). Each row shows the computer name and its online state with the time since its last check.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Pending requests\",\"description\":\"A heading with a stack of three tappable pending request items. Each item shows a request title, a detail line, and the seconds remaining: a github.com sign-in needing a verification code (42s), an AWS console approval for dcnuc3 (180s), and a Chrome password import waiting for confirmation (95s).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Latest login\",\"description\":\"A card with the heading 'Latest login · Atlas-Mac' and a summary line saying the latest github.com login came through Atlas-Mac 2 minutes ago.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Heading text that titles a content block. Shows h2 labels 'Brokers', 'Pending requests', and 'Latest login · Atlas-Mac'. The top-bar h1 'Requests' is also a heading of this kind.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Broker list\",\"description\":\"Group of two broker status rows that sits beneath the 'Brokers' heading.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Broker row\",\"description\":\"One broker entry showing a broker name ('Atlas-Mac' or 'dcnuc3') and that broker's online status with a checked-time.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label and value pair\",\"description\":\"A broker name text paired with its status text inside a broker row.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small status indicator with a dot and text, reading 'Online, checked 12s ago' or 'Online, checked 40s ago'.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Pending request list\",\"description\":\"Group of three pending request rows listed beneath the 'Pending requests' heading.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Pending request row\",\"description\":\"Full-width button row showing a request title ('Sign in to github.com', 'Open AWS console', 'Import 14 passwords from Chrome'), a detail line beneath it, and a countdown value ('42s', '180s', '95s').\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Done button\",\"description\":\"Text button labeled 'Done' in the top bar.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Refresh icon button\",\"description\":\"Icon-only button with the accessible label 'Refresh requests' and a 16x16 refresh icon, in the top bar.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||232x640\ne3|e2|div||||208x32\ne4|e3|svg||||8x8\ne6|e2|nav||||208x248\ne7|e6|span|||Home|208x32\nt6|e7|text|||Home|40x16\ne8|e7|svg||||16x16\ne10|e6|span|||Tasks|208x32\nt9|e10|text|||Tasks|40x16\ne11|e10|svg||||16x16\ne15|e6|span|||Reminders|208x32\nt12|e15|text|||Reminders|64x16\ne16|e15|svg||||16x16\ne19|e6|span|||Agents|208x32\nt15|e19|text|||Agents|48x16\ne20|e19|svg||||16x16\ne24|e6|span|||Projects|208x32\nt18|e24|text|||Projects|48x16\ne25|e24|svg||||16x16\ne27|e6|span|||Scheduled|208x32\nt21|e27|text|||Scheduled|64x16\ne28|e27|svg||||16x16\ne31|e6|span|||Plans|208x32\nt24|e31|text|||Plans|32x16\ne32|e31|svg||||16x16\ne35|e2|div||||208x32\ne36|e35|span|||Settings|208x32\nt28|e36|text|||Settings|56x16\ne37|e36|svg||||16x16\ne41|e1|main||||1208x640\ne42|e41|header||||1208x56\ne43|e42|button|||Done|56x32\ne44|e42|h1|||Requests|72x24\ne45|e42|span||||960x8\ne46|e42|button||Refresh requests||32x32\ne47|e46|svg||||16x16\ne50|e41|div||||1208x584\ne51|e50|section||||360x136\ne52|e51|div||||360x48\ne53|e52|h2|||Brokers|48x16\ne54|e51|div||||360x48\ne55|e54|span|||Atlas-Mac|64x16\ne56|e54|span|||Online, checked 12s ago|160x24\nt44|e56|text|||Online, checked 12s ago|160x24\ne57|e56|svg||||8x8\ne59|e51|div||||360x48\ne60|e59|span|||dcnuc3|48x16\ne61|e59|span|||Online, checked 40s ago|168x24\nt49|e61|text|||Online, checked 40s ago|168x24\ne62|e61|svg||||8x8\ne64|e50|section||||784x240\ne65|e64|div||||784x48\ne66|e65|h2|||Pending requests|112x16\ne67|e64|button||||784x64\ne68|e67|span||||712x40\ne69|e68|span|||Sign in to github.com|712x16\ne70|e68|span|||Atlas-Mac, tracker item TRK-2041, needs a verification code|712x16\ne71|e67|span|||42s|24x16\ne72|e64|button||||784x64\ne73|e72|span||||712x40\ne74|e73|span|||Open AWS console|712x16\ne75|e73|span|||dcnuc3, approval only|712x16\ne76|e72|span|||180s|32x16\ne77|e64|button||||784x64\ne78|e77|span||||712x40\ne79|e78|span|||Import 14 passwords from Chrome|712x16\ne80|e78|span|||Waiting for confirmation|712x16\ne81|e77|span|||95s|24x16\ne82|e50|section||||360x88\ne83|e82|div||||360x48\ne84|e83|h2|||Latest login · Atlas-Mac|152x24\ne85|e82|p|||Latest login: github.com via Atlas-Mac, 2 min ago|360x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0018884000000000001,
+    "minutes": 0.6206280222333327,
+    "usage": {
+      "input_tokens": 3994,
+      "output_tokens": 2978,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Brokers",
+        "ids": [
+          "e51"
+        ]
+      },
+      {
+        "name": "Pending requests",
+        "ids": [
+          "e64"
+        ]
+      },
+      {
+        "name": "Latest login",
+        "ids": [
+          "e82"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e53",
+          "e66",
+          "e84",
+          "e44"
+        ]
+      },
+      {
+        "name": "Broker list",
+        "ids": [
+          "e54",
+          "e59"
+        ]
+      },
+      {
+        "name": "Broker row",
+        "ids": [
+          "e54"
+        ]
+      },
+      {
+        "name": "Label and value pair",
+        "ids": [
+          "e55",
+          "e56"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e56"
+        ]
+      },
+      {
+        "name": "Pending request list",
+        "ids": [
+          "e67",
+          "e72",
+          "e77"
+        ]
+      },
+      {
+        "name": "Pending request row",
+        "ids": [
+          "e67"
+        ]
+      },
+      {
+        "name": "Done button",
+        "ids": [
+          "e43"
+        ]
+      },
+      {
+        "name": "Refresh icon button",
+        "ids": [
+          "e46"
+        ]
+      }
+    ]
+  },
+  "validation": "Correct the measured validation failure: Section heading slices through: Done; Import 14 passwords from Chrome. Hold each whole. Shared part Section heading is cut from 4 elements lying apart that cover 3% of its picture: show one instance of it."
+}

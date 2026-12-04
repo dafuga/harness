@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x640">
+<title>Requests</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:1440px;height:640px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:13px;line-height:1.4}
+.app{display:flex;width:1440px;height:640px;overflow:hidden}
+
+/* sidebar */
+.side{flex:0 0 232px;width:232px;display:flex;flex-direction:column;padding:18px 12px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border)}
+.brand{display:flex;align-items:center;height:32px;padding:0 10px;margin-bottom:12px}
+.brand svg{width:10px;height:10px;display:block}
+.brand-dot{fill:var(--hx-color-primary)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-foot{margin-top:auto}
+.nav-item{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:var(--hx-color-text-supporting);font-weight:500;white-space:nowrap}
+.nav-item svg{width:16px;height:16px;flex:0 0 16px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* main frame */
+.main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;background:var(--hx-color-background)}
+.bar{flex:0 0 56px;height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--hx-color-border)}
+.bar h1{margin:0;font-size:16px;font-weight:700;color:var(--hx-color-text);white-space:nowrap}
+.bar .spacer{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border:1px solid var(--hx-color-border);border-radius:8px;background:var(--hx-color-surface);color:var(--hx-color-text);font:inherit;font-weight:600;white-space:nowrap}
+.icon-btn{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--hx-color-border);border-radius:8px;background:var(--hx-color-surface);color:var(--hx-color-text-supporting)}
+.icon-btn svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* content grid */
+.content{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"pending brokers" "pending latest";grid-template-rows:auto auto;align-content:start;gap:14px;padding:20px 24px}
+.card{min-width:0;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:10px;overflow:hidden}
+.card.pending{grid-area:pending;display:flex;flex-direction:column}
+.card.brokers{grid-area:brokers}
+.card.latest{grid-area:latest}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hx-color-border)}
+.card-head h2{margin:0;font-size:13px;font-weight:700;color:var(--hx-color-text)}
+
+/* broker rows */
+.broker{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hx-color-border)}
+.broker:last-child{border-bottom:0}
+.broker-name{font-weight:600;color:var(--hx-color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.chip svg{width:6px;height:6px;display:block;fill:currentColor}
+.chip.ok{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
+
+/* pending request rows (whole row is one button) */
+.req{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:12px 16px;margin:0;background:transparent;border:0;border-bottom:1px solid var(--hx-color-border);color:var(--hx-color-text);font:inherit;text-align:left;cursor:pointer}
+.req:last-child{border-bottom:0}
+.req-text{flex:1 1 auto;min-width:0}
+.req-title{display:block;font-size:13px;font-weight:600;color:var(--hx-color-text)}
+.req-sub{display:block;margin-top:2px;font-size:11px;color:var(--hx-color-text-muted)}
+.req-sec{flex:0 0 auto;font-size:12px;color:var(--hx-color-text-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* latest login */
+.quiet{margin:0;padding:12px 16px;font-size:12px;color:var(--hx-color-text-muted)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle class="brand-dot" cx="5" cy="5" r="5"/></svg>
+    </div>
+    <nav class="nav">
+      <span class="nav-item">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>
+        Home
+      </span>
+      <span class="nav-item">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="3" width="3" height="10" rx=".6"/><rect x="6.5" y="3" width="3" height="10" rx=".6"/><path d="M11.2 3.4l2.3.6-1.9 9.2-2.3-.6z"/></svg>
+        Tasks
+      </span>
+      <span class="nav-item">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.3H3z"/><path d="M6.5 13.5h3"/></svg>
+        Reminders
+      </span>
+      <span class="nav-item">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V3"/><path d="M6 9h.01M10 9h.01"/></svg>
+        Agents
+      </span>
+      <span class="nav-item">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 4.5a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+        Projects
+      </span>
+      <span class="nav-item">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5"/></svg>
+        Scheduled
+      </span>
+      <span class="nav-item">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2.5h5l3 3v8H4z"/><path d="M6.5 9h3M6.5 11.5h3"/></svg>
+        Plans
+      </span>
+    </nav>
+    <div class="nav nav-foot">
+      <span class="nav-item">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5h10M3 11h10"/><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/></svg>
+        Settings
+      </span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="bar">
+      <button class="btn" type="button">Done</button>
+      <h1>Requests</h1>
+      <span class="spacer"></span>
+      <button class="icon-btn" type="button" aria-label="Refresh requests">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5v3h-3"/></svg>
+      </button>
+    </header>
+
+    <div class="content">
+
+      <section class="card brokers" aria-labelledby="h-brokers">
+        <div class="card-head"><h2 id="h-brokers">Brokers</h2></div>
+        <div class="broker">
+          <span class="broker-name">Atlas-Mac</span>
+          <span class="chip ok"><svg viewBox="0 0 6 6" aria-hidden="true" focusable="false"><circle cx="3" cy="3" r="3"/></svg>Online, checked 12s ago</span>
+        </div>
+        <div class="broker">
+          <span class="broker-name">dcnuc3</span>
+          <span class="chip ok"><svg viewBox="0 0 6 6" aria-hidden="true" focusable="false"><circle cx="3" cy="3" r="3"/></svg>Online, checked 40s ago</span>
+        </div>
+      </section>
+
+      <section class="card pending" aria-labelledby="h-pending">
+        <div class="card-head"><h2 id="h-pending">Pending requests</h2></div>
+        <button class="req" type="button">
+          <span class="req-text">
+            <span class="req-title">Sign in to github.com</span>
+            <span class="req-sub">Atlas-Mac, tracker item TRK-2041, needs a verification code</span>
+          </span>
+          <span class="req-sec">42s</span>
+        </button>
+        <button class="req" type="button">
+          <span class="req-text">
+            <span class="req-title">Open AWS console</span>
+            <span class="req-sub">dcnuc3, approval only</span>
+          </span>
+          <span class="req-sec">180s</span>
+        </button>
+        <button class="req" type="button">
+          <span class="req-text">
+            <span class="req-title">Import 14 passwords from Chrome</span>
+            <span class="req-sub">Waiting for confirmation</span>
+          </span>
+          <span class="req-sec">95s</span>
+        </button>
+      </section>
+
+      <section class="card latest" aria-labelledby="h-latest">
+        <div class="card-head"><h2 id="h-latest">Latest login · Atlas-Mac</h2></div>
+        <p class="quiet">Latest login: github.com via Atlas-Mac, 2 min ago</p>
+      </section>
+
+    </div>
+  </main>
+
+</div>
+</body>
+</html>

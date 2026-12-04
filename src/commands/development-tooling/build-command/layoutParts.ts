@@ -43,7 +43,8 @@ function collectLayoutCandidates() {
 	const doc = globalThis.document;
 	const [vw, vh] = [globalThis.innerWidth, globalThis.innerHeight];
 	const all = Array.from(doc.body.querySelectorAll('*'));
-	const dlgSel = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],.psheet';
+	const dlgSel =
+		'[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],.psheet,[data-harness-landmark="dialog"]';
 	const openDialog = Array.from(doc.body.querySelectorAll(dlgSel))
 		.filter((el) => el.checkVisibility({ checkOpacity: true }))
 		.at(-1);
@@ -51,13 +52,12 @@ function collectLayoutCandidates() {
 	const layoutCls =
 		/\b(?:page-?head(?:er)?|tab-?bar|tabs|bottom-?nav|nav|app-?shell|hub-?frame)\b/i;
 	const isInteresting = (el: Element, tag: string, cls: string) => {
-		const role = el.getAttribute('role') ?? '';
 		const named = Boolean(el.getAttribute('data-layout')) || layoutCls.test(cls);
 		return (
 			el === openDialog ||
 			dlgKids.has(el) ||
 			['aside', 'nav', 'header'].includes(tag) ||
-			['tablist'].includes(role) ||
+			el.getAttribute('role') === 'tablist' ||
 			named
 		);
 	};
@@ -68,10 +68,12 @@ function collectLayoutCandidates() {
 		const height = Math.min(vh, Math.ceil(b.bottom)) - y;
 		return width > 0 && height > 0 ? { x, y, width, height } : null;
 	};
+	const landmarkTag = (el: Element) =>
+		el.matches('[data-harness-landmark="dialog-header"]') ? 'header' : el.tagName.toLowerCase();
 	const items: RawLandmark[] = [];
 	all.forEach((el, i) => {
 		if (!el.checkVisibility({ checkOpacity: true })) return;
-		const [tag, cls] = [el.tagName.toLowerCase(), el.getAttribute('class') ?? ''];
+		const [tag, cls] = [landmarkTag(el), el.getAttribute('class') ?? ''];
 		const rect = isInteresting(el, tag, cls) ? toRect(el) : null;
 		if (!rect) return;
 		items.push({

@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-vault-request-review-dialog-time-left",
+	"kind": "component",
+	"title": "VaultRequestReviewDialogTimeLeft",
+	"responsibility": "Owns the VaultRequestReviewDialogTimeLeft Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-label-value-pair",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogTimeLeft.svelte"
+		],
+		"symbols": ["VaultRequestReviewDialogTimeLeft", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "VaultRequestReviewDialogTimeLeft.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "VaultRequestReviewDialogTimeLeft.value",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultRequestReviewDialogTimeLeft",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-label-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogTimeLeft.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogTimeLeft.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

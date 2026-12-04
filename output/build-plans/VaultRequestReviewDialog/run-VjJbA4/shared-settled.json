@@ -1,0 +1,99 @@
+{
+  "components": [
+    {
+      "name": "Close icon button",
+      "description": "Icon-only 40x40 button labeled Close in the dialog top bar, showing a 16x16 svg glyph and no visible text.",
+      "usedBy": [
+        "VaultRequestReviewDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Level-2 heading that opens a content group: Request, Session key fingerprint, or Required verification code. Each is a single line of text at about 632x16.",
+      "usedBy": [
+        "Request details",
+        "Session key fingerprint",
+        "Required verification code"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Detail list",
+      "description": "Settings-style list of label and value rows stacked inside the Request details area, 632x144, showing Broker, Service, Action, Account, Tracker item, and Session.",
+      "usedBy": [
+        "Request details"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Detail list row",
+      "description": "Repeated 304-wide row in the Detail list that pairs one label with its value. Some rows add a helper caption under the value, such as the Account row's note about the GitHub vault item.",
+      "usedBy": [
+        "Detail list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label-value pair",
+      "description": "Two-part unit with a small label above or beside a value, such as Broker and Atlas-Mac, Time left and 42s, or Directory and /home/harness/projects/harness.",
+      "usedBy": [
+        "Detail list row",
+        "Time left",
+        "Command details"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Command panel button",
+      "description": "Button labeled Command details at 632x40 with a 16x16 svg icon. It sits under the session fingerprint and opens the command panel.",
+      "usedBy": [
+        "Session key fingerprint"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Command line list",
+      "description": "Stacked list of four command text lines (git, push, origin, design/j8xn9q-missing-screens) at 608 wide, shown in the Command details area.",
+      "usedBy": [
+        "Command details"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Verification code input",
+      "description": "Single-line text input at 632x48 with the placeholder One-time code, placed under the Required verification code heading.",
+      "usedBy": [
+        "Required verification code"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Approve button",
+      "description": "Primary full-width button at 544x48 labeled Approve with Touch ID, with a 16x16 svg icon before the text.",
+      "usedBy": [
+        "Approval actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Deny button",
+      "description": "Secondary button at 80x48 labeled Deny, placed beside the Approve button in the approval row.",
+      "usedBy": [
+        "Approval actions"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

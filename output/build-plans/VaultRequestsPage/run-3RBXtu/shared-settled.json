@@ -1,0 +1,89 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Heading text that titles a content block. Shows h2 labels 'Brokers', 'Pending requests', and 'Latest login · Atlas-Mac'. The top-bar h1 'Requests' is also a heading of this kind.",
+      "usedBy": [
+        "VaultRequestsPage",
+        "Brokers",
+        "Pending requests",
+        "Latest login"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Broker list",
+      "description": "Group of two broker status rows that sits beneath the 'Brokers' heading.",
+      "usedBy": [
+        "Brokers"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Broker row",
+      "description": "One broker entry showing a broker name ('Atlas-Mac' or 'dcnuc3') and that broker's online status with a checked-time.",
+      "usedBy": [
+        "Broker list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label and value pair",
+      "description": "A broker name text paired with its status text inside a broker row.",
+      "usedBy": [
+        "Broker row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small status indicator with a dot and text, reading 'Online, checked 12s ago' or 'Online, checked 40s ago'.",
+      "usedBy": [
+        "Broker row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Pending request list",
+      "description": "Group of three pending request rows listed beneath the 'Pending requests' heading.",
+      "usedBy": [
+        "Pending requests"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Pending request row",
+      "description": "Full-width button row showing a request title ('Sign in to github.com', 'Open AWS console', 'Import 14 passwords from Chrome'), a detail line beneath it, and a countdown value ('42s', '180s', '95s').",
+      "usedBy": [
+        "Pending request list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Done button",
+      "description": "Text button labeled 'Done' in the top bar.",
+      "usedBy": [
+        "VaultRequestsPage"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Refresh icon button",
+      "description": "Icon-only button with the accessible label 'Refresh requests' and a 16x16 refresh icon, in the top bar.",
+      "usedBy": [
+        "VaultRequestsPage"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

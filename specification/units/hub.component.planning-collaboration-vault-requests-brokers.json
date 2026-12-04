@@ -1,0 +1,89 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-vault-requests-brokers",
+	"kind": "component",
+	"title": "VaultRequestsBrokers",
+	"responsibility": "Owns the VaultRequestsBrokers Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-broker-status-list",
+			"hub.component.shared-primitives-section-heading",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/planning-collaboration/VaultRequestsBrokers.svelte"],
+		"symbols": ["VaultRequestsBrokers", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "VaultRequestsBrokers.heading",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "VaultRequestsBrokers.rows",
+				"type": "{ name: string; status: string }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultRequestsBrokers",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-broker-status-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-section-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/VaultRequestsBrokers.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/VaultRequestsBrokers.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

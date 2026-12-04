@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"VaultRequestReviewDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: Review request\",\"svg\",\"h2: Request\",\"div: Broker\",\"div: Atlas-Mac\",\"div: Service\",\"div: github.com\",\"div: Action\",\"div: Sign in\",\"div: Account\",\"div: daniel@github\",\"div: Comes from the vault item 'GitHub'.\",\"div: Tracker item\",\"div: TRK-2041\"],\"holdsWhole\":[]},{\"name\":\"Request details\",\"description\":\"The 'Request' heading (e41) and the request's label-value rows in e42: Broker Atlas-Mac, Service github.com, Action Sign in, Account daniel@github with the note 'Comes from the vault item GitHub.', Tracker item TRK-2041, and Session s-7f3a. Below the rows are the request description 'Push the design branch for Harness UI Work' (e62) and the note 'Verification code only · No password is sent' (e63).\",\"contains\":[\"h2: Request\",\"div: Broker\",\"div: Atlas-Mac\",\"div: Service\",\"div: github.com\",\"div: Action\",\"div: Sign in\",\"div: Account\",\"div: daniel@github\",\"div: Comes from the vault item 'GitHub'.\",\"div: Tracker item\",\"div: TRK-2041\",\"div: Session\",\"div: s-7f3a\"],\"holdsWhole\":[\"h2\",\"div\",\"div\",\"div\"],\"section\":true},{\"name\":\"Time left\",\"description\":\"Bottom row of the request block (e64) with the 'Time left' label (e65) and the countdown value '42s' (e66).\",\"contains\":[\"span: Time left\",\"span: 42s\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Session key fingerprint\",\"description\":\"The 'Session key fingerprint' heading (e68) and its fingerprint value 'SHA256:4f:9a:1c:7e:22:b0' (e69).\",\"contains\":[\"h2: Session key fingerprint\",\"span: SHA256:4f:9a:1c:7e:22:b0\"],\"holdsWhole\":[\"h2\",\"span\"],\"section\":true},{\"name\":\"Command details\",\"description\":\"The 'Command details' disclosure button (e70, with chevron icon e71) and the expanded command list (e73). The list shows git, push, origin, and design/j8xn9q-missing-screens, plus the Directory /home/harness/projects/harness and Linux UID 1001 (e78-e84).\",\"contains\":[\"button: Command details\",\"svg\",\"div: git\",\"div: push\",\"div: origin\",\"div: design/j8xn9q-missing-screens\",\"div: Directory\",\"div: /home/harness/projects/harness\",\"div: Linux UID\",\"div: 1001\"],\"holdsWhole\":[\"button\",\"div\"],\"section\":true}]",
+    "images": [
+      "ceecc872e3017113e970ad217b9afae2601f70bfcdd88a0be555ffc8fb059049",
+      "59b4b7d0c8135dc952dad2bd9cdd7f65f5f2b646e09e08eb659cfbd8445e6b93",
+      "33f5d84b9adbebb0cfb7765ce952c8b50a08d58f6a5d1fc3d6a198401d7453cc",
+      "d307a67c8794ffe752d071917d85e6befa27edc08d6aa1f0b987fcc927ccbc0c",
+      "80fb4b9f3e0d71cb26c6e4f266ac3297235960a90fbc26a3009fb1576e257c5f"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009423,
+    "minutes": 1.120755441666666,
+    "usage": {
+      "input_tokens": 4223,
+      "output_tokens": 1040,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "VaultRequestReviewDialog",
+        "problem": "none",
+        "reason": "The full-page screenshot shows the sidebar, Vault header, the complete dialog with title, request block, sections, verification field, and both action buttons, with nothing cut off."
+      },
+      {
+        "name": "Request details",
+        "problem": "none",
+        "reason": "The crop shows the Request heading, all six label-value rows including the Account note, the description, and the verification note, with no neighbouring sections included."
+      },
+      {
+        "name": "Time left",
+        "problem": "none",
+        "reason": "The crop shows the 'Time left' label and the '42s' countdown value together, with only a thin divider above as margin."
+      },
+      {
+        "name": "Session key fingerprint",
+        "problem": "none",
+        "reason": "The crop shows the 'Session key fingerprint' heading and the full SHA256 fingerprint value in its field, with nothing beside them."
+      },
+      {
+        "name": "Command details",
+        "problem": "none",
+        "reason": "The crop shows the disclosure button with its chevron, the expanded command list (git, push, origin, branch name), and the Directory and Linux UID fields, all complete."
+      }
+    ]
+  },
+  "validation": "passed"
+}

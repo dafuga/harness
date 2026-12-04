@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-vault-request-review-dialog-required-verification-code",
+	"kind": "component",
+	"title": "VaultRequestReviewDialogRequiredVerificationCode",
+	"responsibility": "Owns the VaultRequestReviewDialogRequiredVerificationCode Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogRequiredVerificationCode.svelte"
+		],
+		"symbols": ["VaultRequestReviewDialogRequiredVerificationCode"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "VaultRequestReviewDialogRequiredVerificationCode.label",
+				"type": "string",
+				"required": false,
+				"default": "VaultRequestReviewDialogRequiredVerificationCode"
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultRequestReviewDialogRequiredVerificationCode",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogRequiredVerificationCode.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogRequiredVerificationCode.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
