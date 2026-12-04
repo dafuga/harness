@@ -2,6 +2,20 @@
 	"schemaVersion": 1,
 	"components": [
 		{
+			"component": "AddDesignButton",
+			"target": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+				"packages/hub/test/components/shared-primitives/add-design-button.test.ts"
+			],
+			"owner": "HubDesignsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "2fee7c9888f651e10d54ff5c3c825752aa28da75",
+			"receipt": "3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac",
+			"at": "2026-12-04T19:14:58.576Z"
+		},
+		{
 			"component": "CardFrame",
 			"target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
 			"files": [
@@ -61,6 +75,20 @@
 			"at": "2026-12-04T19:02:18.517Z"
 		},
 		{
+			"component": "DestinationsMenu",
+			"target": "packages/hub/src/components/shared-primitives/DestinationsMenu.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DestinationsMenu.svelte",
+				"packages/hub/test/components/shared-primitives/destinations-menu.test.ts"
+			],
+			"owner": "HubSettingsHomePage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "ca04bc351bf9ea5c2cc55c79d0b83f49e901a655",
+			"receipt": "eae30a94bd4495e6cf33a4a2ffcb7d9c755f1166e2ba418652ae8abf5d17a586",
+			"at": "2026-12-04T19:17:50.138Z"
+		},
+		{
 			"component": "DialogFrame",
 			"target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
 			"files": [
@@ -87,6 +115,34 @@
 			"commit": "0f2fe97b73d9de8f86b3385974f068a79b683d77",
 			"at": "2026-12-04T16:15:00.000Z",
 			"note": "Batch 15 REGISTRY note 16:15Z"
+		},
+		{
+			"component": "ExclusionList",
+			"target": "packages/hub/src/components/shared-primitives/ExclusionList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/ExclusionList.svelte",
+				"packages/hub/test/components/shared-primitives/exclusion-list.test.ts"
+			],
+			"owner": "HubViewSpecDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "171359dc88ef665ebd8c24b1ac53a62735040cd0",
+			"receipt": "cd9b9d19cbdc6b1f594fa00f35279f33380589a6c8435fa027765d973be54b5f",
+			"at": "2026-12-04T19:16:19.204Z"
+		},
+		{
+			"component": "IconTile",
+			"target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/IconTile.svelte",
+				"packages/hub/test/components/shared-primitives/icon-tile.test.ts"
+			],
+			"owner": "HubDesignsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "1af1db960ae621828b24f240ad597c32fb78c984",
+			"receipt": "3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac",
+			"at": "2026-12-04T19:15:03.272Z"
 		},
 		{
 			"component": "LabeledIconButton",
@@ -135,6 +191,20 @@
 			"at": "2026-12-04T18:57:38.497Z"
 		},
 		{
+			"component": "MilestoneItem",
+			"target": "packages/hub/src/components/shared-primitives/MilestoneItem.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MilestoneItem.svelte",
+				"packages/hub/test/components/shared-primitives/milestone-item.test.ts"
+			],
+			"owner": "HubPlansPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "26ea2c13ba11585752c0e5d62ec90d19f146fbe5",
+			"receipt": "972d9f80fe7ec092dda64c770fb7c907e3b662a16be55e48723423d7ee99092c",
+			"at": "2026-12-04T19:14:38.088Z"
+		},
+		{
 			"component": "PageHeader",
 			"target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
 			"files": [
@@ -147,6 +217,20 @@
 			"commit": "e3c543c8a25957e744b0f86d64839595eeb411db",
 			"at": "2026-12-04T16:15:00.000Z",
 			"note": "REGISTRY v1 layout"
+		},
+		{
+			"component": "PageTitleHeading",
+			"target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+				"packages/hub/test/components/shared-primitives/page-title-heading.test.ts"
+			],
+			"owner": "HubDesignsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa",
+			"receipt": "3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac",
+			"at": "2026-12-04T19:14:53.851Z"
 		},
 		{
 			"component": "PhoneTabBar",
