@@ -8,6 +8,7 @@ import {
 	componentFiles,
 	fileOf,
 	listOnShared,
+	onMain,
 	onShared,
 	pairAside,
 	pinnedEntry,
@@ -99,6 +100,29 @@ describe('an import the shared branch already holds', { timeout: 60_000 }, () =>
 		expect(shared.published).toBe(true);
 		const since = sharedSince(repos.origin, before);
 		expect(since.map((made) => made.subject)).toEqual([...shares, ...lists]);
+	});
+});
+
+describe('an import only another shared branch holds, such as main', { timeout: 60_000 }, () => {
+	test('is brought from that branch’s tip as a file, and the list gains no entry for it', async () => {
+		const modal = 'packages/reports/src/components/Modal.svelte';
+		const main = onMain(repos.b, { [modal]: '<div></div>\n' });
+		const before = repos.tip();
+		const also = gitRegistry(
+			repos.a,
+			{ ...repoConfig, also: ['main'] },
+			'HubSettingsHomePage',
+			four
+		);
+		const source = builtRow(repos.a, ['$shared/Modal.svelte'], {});
+		await also.passed(claimOf('DestinationRow', source));
+		const [brought, ...rest] = sharedSince(repos.origin, before);
+		expect(brought).toMatchObject({
+			...{ subject: `feat: bring the shared Modal from main@${main.slice(0, 7)}`, files: [modal] }
+		});
+		expect(blob(brought.commit, modal)).toBe(blob(main, modal));
+		expect(rest.map((made) => made.subject)).toEqual([...shares, ...lists]);
+		expect(entryOf('Modal')).toBeUndefined();
 	});
 });
 

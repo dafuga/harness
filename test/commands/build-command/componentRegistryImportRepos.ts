@@ -68,6 +68,19 @@ export function onShared(root: string, files: Record<string, string>, subject = 
 	return made;
 }
 
+/** A commit of these files on main, pushed after the shared branch was cut from it. */
+export function onMain(root: string, files: Record<string, string>) {
+	const back = current(root);
+	git(root, 'fetch', '-q', 'origin', 'main');
+	git(root, 'checkout', '-q', '--detach', 'FETCH_HEAD');
+	write(root, files);
+	git(root, 'commit', '-q', '-m', 'feat: land on main');
+	git(root, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
+	const made = git(root, 'rev-parse', 'HEAD');
+	git(root, 'checkout', '-q', back);
+	return made;
+}
+
 /** An entry of the list for a component a build passed on another branch, at `pin`. */
 export const pinnedEntry = (name: string, branch: string, pin: string): RegistryEntry => ({
 	...{ component: name, target: fileOf(name), files: [fileOf(name), testOf(name)] },
