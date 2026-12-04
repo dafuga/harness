@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_hfjbd7lkr5 -->
 <script module lang="ts">
-	import type { SidebarItem } from './Sidebar.types';
+	import type { SidebarItem, SidebarVariant } from './Sidebar.types';
 
 	export const example: { brand: string; items: SidebarItem[]; settings: SidebarItem } = {
 		brand: 'Harness Hub',
@@ -17,6 +17,31 @@
 		],
 		settings: { label: 'Settings', href: '/settings' }
 	};
+
+	/** The VaultRequestsPage design: a 232x640 sidebar with a 10px dot logo and no brand text. */
+	export const examples = {
+		VaultRequestsPage: {
+			brand: '',
+			items: [
+				{ label: 'Home', href: '/' },
+				{ label: 'Tasks', href: '/tracker-overview' },
+				{ label: 'Reminders', href: '/tracker-overview' },
+				{ label: 'Agents', href: '/devices' },
+				{ label: 'Projects', href: '/projects' },
+				{ label: 'Scheduled', href: '/tracker-overview' },
+				{ label: 'Plans', href: '/projects' }
+			],
+			settings: { label: 'Settings', href: '/settings' },
+			variant: 'vault-requests'
+		}
+	} satisfies {
+		VaultRequestsPage: {
+			brand: string;
+			items: SidebarItem[];
+			settings: SidebarItem;
+			variant: SidebarVariant;
+		};
+	};
 </script>
 
 <script lang="ts">
@@ -26,13 +51,20 @@
 		brand,
 		items,
 		settings,
+		variant = 'default',
 		children
-	}: { brand: string; items: SidebarItem[]; settings: SidebarItem | string; children?: Snippet } =
-		$props();
+	}: {
+		brand: string;
+		items: SidebarItem[];
+		settings: SidebarItem | string;
+		variant?: SidebarVariant;
+		children?: Snippet;
+	} = $props();
 
 	const settingsLink = $derived(
 		typeof settings === 'string' ? { label: settings, href: '/settings' } : settings
 	);
+	const vault = $derived(variant === 'vault-requests');
 </script>
 
 <!-- Nav icons are fixed design markup chosen by nav position (0-6 in order, 7 for Settings). -->
@@ -95,6 +127,61 @@
 	{/if}
 {/snippet}
 
+<!-- The VaultRequestsPage design icons, drawn for the `vault-requests` variant only. -->
+{#snippet vaultNavIcon(index: number | undefined)}
+	{#if index === 0}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-path
+				d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"
+			/></hx-svg
+		>
+	{:else if index === 1}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-rect x="2.5" y="3" width="3" height="10" rx=".6" /><hx-svg-rect
+				x="6.5"
+				y="3"
+				width="3"
+				height="10"
+				rx=".6"
+			/><hx-svg-path d="M11.2 3.4l2.3.6-1.9 9.2-2.3-.6z" /></hx-svg
+		>
+	{:else if index === 2}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.3H3z" /><hx-svg-path d="M6.5 13.5h3" /></hx-svg
+		>
+	{:else if index === 3}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-rect x="3" y="5" width="10" height="8" rx="2" /><hx-svg-path
+				d="M8 5V3"
+			/><hx-svg-path d="M6 9h.01M10 9h.01" /></hx-svg
+		>
+	{:else if index === 4}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-path
+				d="M2.5 4.5a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"
+			/></hx-svg
+		>
+	{:else if index === 5}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-rect x="2.5" y="3.5" width="11" height="10" rx="1.5" /><hx-svg-path
+				d="M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5"
+			/></hx-svg
+		>
+	{:else if index === 6}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-path d="M4 2.5h5l3 3v8H4z" /><hx-svg-path d="M6.5 9h3M6.5 11.5h3" /></hx-svg
+		>
+	{:else}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-path d="M3 5h10M3 11h10" /><hx-svg-circle cx="6" cy="5" r="1.5" /><hx-svg-circle
+				cx="10"
+				cy="11"
+				r="1.5"
+			/></hx-svg
+		>
+	{/if}
+{/snippet}
+
 {#snippet navLink(item: SidebarItem, index: number | undefined)}
 	<hx-a
 		class={item.active ? 'sidebar-item sidebar-item-current' : 'sidebar-item'}
@@ -102,7 +189,11 @@
 		aria-current={item.active ? 'page' : undefined}
 		onclick={item.onclick}
 	>
-		{@render navIcon(index)}
+		{#if vault}
+			{@render vaultNavIcon(index)}
+		{:else}
+			{@render navIcon(index)}
+		{/if}
 		<hx-span>{item.label}</hx-span>
 		{#if item.count}
 			<hx-span class="sidebar-count sidebar-count-{item.tone ?? 'primary'}">{item.count}</hx-span>
@@ -110,11 +201,17 @@
 	</hx-a>
 {/snippet}
 
-<hx-aside class="sidebar" data-harness-component="sidebar">
+<hx-aside class={vault ? 'sidebar sidebar-vault' : 'sidebar'} data-harness-component="sidebar">
 	<hx-div class="sidebar-brand">
-		<hx-svg class="sidebar-logo" viewBox="0 0 14 14" aria-hidden="true"
-			><hx-svg-rect width="14" height="14" rx="4" /></hx-svg
-		>
+		{#if vault}
+			<hx-svg class="sidebar-logo" viewBox="0 0 10 10" aria-hidden="true"
+				><hx-svg-circle cx="5" cy="5" r="5" /></hx-svg
+			>
+		{:else}
+			<hx-svg class="sidebar-logo" viewBox="0 0 14 14" aria-hidden="true"
+				><hx-svg-rect width="14" height="14" rx="4" /></hx-svg
+			>
+		{/if}
 		<hx-span>{brand}</hx-span>
 	</hx-div>
 
@@ -233,9 +330,49 @@
 		overflow: auto;
 	}
 
+	/* The VaultRequestsPage variant: 232x640 with the design's spacing, colours and 13px labels. */
+	.sidebar-vault {
+		flex: 0 0 232px;
+		width: 232px;
+		height: 640px;
+		padding: 18px 12px;
+		border-right: 1px solid var(--hx-color-surface-card-line);
+	}
+	.sidebar-vault .sidebar-brand {
+		gap: 0;
+		height: 32px;
+		margin-bottom: 12px;
+		padding: 0 10px;
+	}
+	.sidebar-vault .sidebar-logo {
+		width: 10px;
+		height: 10px;
+		fill: var(--hx-color-primary-fill);
+	}
+	.sidebar-vault .sidebar-nav {
+		gap: 2px;
+		margin-top: 0;
+	}
+	.sidebar-vault .sidebar-item {
+		gap: 10px;
+		height: 34px;
+		padding: 0 10px;
+		font-size: 13px;
+		color: var(--hx-color-chip-grey-text);
+	}
+	.sidebar-vault .sidebar-icon {
+		color: var(--hx-color-chip-grey-text);
+	}
+	.sidebar-vault .sidebar-slot {
+		left: 232px;
+		width: 1208px;
+		height: 640px;
+	}
+
 	/* Phones use their own layout and the tab bar instead of this sidebar: the page takes the full width. */
 	@media (max-width: 600px) {
-		.sidebar {
+		.sidebar,
+		.sidebar-vault {
 			display: block;
 			width: 100%;
 			height: auto;
@@ -248,7 +385,8 @@
 		.sidebar-foot {
 			display: none;
 		}
-		.sidebar-slot {
+		.sidebar-slot,
+		.sidebar-vault .sidebar-slot {
 			position: static;
 			width: 100%;
 			height: auto;
