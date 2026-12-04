@@ -5,7 +5,7 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let { label, value = $bindable('') }: { label: string; value?: string } = $props();
 </script>
 
 <hx-div class="search-input" role="search" data-harness-component="search-input">
@@ -22,7 +22,13 @@
 		<hx-svg-circle cx="7" cy="7" r="4.5" />
 		<hx-svg-path d="M10.5 10.5 14 14" stroke-linecap="round" />
 	</hx-svg>
-	<hx-span class="search-input-text">{label}</hx-span>
+	<hx-input
+		type="search"
+		class="search-input-field"
+		placeholder={label}
+		aria-label={label}
+		bind:value
+	/>
 </hx-div>
 
 <style>
@@ -46,16 +52,37 @@
 		font-weight: 400;
 		line-height: 1;
 	}
+	.search-input:focus-within {
+		outline: var(--hx-border-thick) solid var(--hx-color-tertiary);
+		outline-offset: var(--hx-border-thin);
+	}
 	.search-input-icon {
 		flex: 0 0 auto;
 		width: 16px;
 		height: 16px;
 	}
-	.search-input-text {
+	.search-input-field {
+		flex: 1 1 auto;
+		box-sizing: border-box;
 		display: block;
-		overflow: hidden;
+		width: 100%;
 		min-width: 0;
-		white-space: nowrap;
-		text-overflow: ellipsis;
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		line-height: inherit;
+		outline: none;
+	}
+	.search-input-field::placeholder {
+		color: inherit;
+		opacity: 1;
+	}
+	.search-input-field::-webkit-search-cancel-button {
+		-webkit-appearance: none;
+		appearance: none;
 	}
 </style>
