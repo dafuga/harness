@@ -1,0 +1,1544 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubAboutPage",
+    "designRevision": "22d3280a664900ee78d936529cc3b0df091925bd",
+    "approvalItem": "861g6c3p19",
+    "imageFolder": "output/build-plans/HubAboutPage/run-XqhrQL",
+    "pictures": [
+      {
+        "name": "HubAboutPage",
+        "file": "artboard-0.png",
+        "sha256": "8d36ed77129e9a1dfbc85cf39730736dd0e0b98e4cfc28ffbdccbf3196b1cabe",
+        "width": 1440,
+        "height": 2000,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "1d1b5eccfd4d9e6d1ef434c77dd8fddaf8953af5eb88f77b85f7d704036d8127",
+        "width": 1440,
+        "height": 2000,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Top bar",
+        "file": "main-0.png",
+        "sha256": "1c33a0a1bb65c956dbeb8e450e8cd653c16c7533e0e7a17416ad4975a92e7922",
+        "width": 1220,
+        "height": 64,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Hero",
+        "file": "main-1.png",
+        "sha256": "923ba56c908a4575f97cddfb7e7e97602cf6abb98a9c52f8692123553158689f",
+        "width": 550,
+        "height": 370,
+        "x": 256,
+        "y": 112
+      },
+      {
+        "name": "Loop preview",
+        "file": "main-2.png",
+        "sha256": "ed5daf36d63ab933f7d9446bc612c396128ebe2fa7f82ff6eb919debf6eb47ec",
+        "width": 550,
+        "height": 319,
+        "x": 854,
+        "y": 137
+      },
+      {
+        "name": "How it works",
+        "file": "main-3.png",
+        "sha256": "3c9ba7dfea492fdd734e029ac3e43bfff72d48298ade1b252c27174c36a065d7",
+        "width": 1220,
+        "height": 380,
+        "x": 220,
+        "y": 521
+      },
+      {
+        "name": "Why Harness",
+        "file": "main-4.png",
+        "sha256": "8fecf5a232cd5ba6889f64bcd988e072a63e932dda33760283e252d946b5e7c3",
+        "width": 1220,
+        "height": 459,
+        "x": 220,
+        "y": 892
+      },
+      {
+        "name": "Download",
+        "file": "main-5.png",
+        "sha256": "b17d500b495b9836b95700306869d76b78a4561dca61ff60521ab258d6f0ef4f",
+        "width": 1220,
+        "height": 399,
+        "x": 220,
+        "y": 1342
+      },
+      {
+        "name": "Footer",
+        "file": "main-6.png",
+        "sha256": "ae27139d83519c520fa3a52ec3acca94a26e619bfdd620a98f03ba721af69684",
+        "width": 1220,
+        "height": 111,
+        "x": 220,
+        "y": 1889
+      },
+      {
+        "name": "Log in link",
+        "file": "main-7.png",
+        "sha256": "80fb783f7a6ecd185ed527bca13113ecccc324b31f6f9e993c22ef802987b8bb",
+        "width": 1148,
+        "height": 1963,
+        "x": 256,
+        "y": 7
+      },
+      {
+        "name": "Mac app download button",
+        "file": "main-8.png",
+        "sha256": "886f46add17ebeeecbb4684d684614535c17a43f493d166b1abe5ecd5b9b7471",
+        "width": 240,
+        "height": 1220,
+        "x": 289,
+        "y": 401
+      },
+      {
+        "name": "Link list",
+        "file": "shared-0.png",
+        "sha256": "2cd28eade13f33b86d50aec4d9de7197af86034d65b74d12885579a5994eb850",
+        "width": 278,
+        "height": 45,
+        "x": 1126,
+        "y": 7
+      },
+      {
+        "name": "Text link",
+        "file": "shared-1.png",
+        "sha256": "fff9d5702b5837c3bca7c24d70379345eb7c44e46a151ef09413120494236bb3",
+        "width": 92,
+        "height": 29,
+        "x": 1126,
+        "y": 15
+      },
+      {
+        "name": "Coming-soon button",
+        "file": "shared-2.png",
+        "sha256": "4f6fbbd97858e551dbd6d73be171e400f855c2a46f604711ed19a2b8723db760",
+        "width": 187,
+        "height": 45,
+        "x": 342,
+        "y": 401
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-3.png",
+        "sha256": "a5448d459a143d54083f9080ae2b3a8bb87fdce2f5bf3b5a29ce86fb730e18d0",
+        "width": 570,
+        "height": 132,
+        "x": 256,
+        "y": 1032
+      },
+      {
+        "name": "Loop trace card",
+        "file": "shared-4.png",
+        "sha256": "ed5daf36d63ab933f7d9446bc612c396128ebe2fa7f82ff6eb919debf6eb47ec",
+        "width": 550,
+        "height": 319,
+        "x": 854,
+        "y": 137
+      },
+      {
+        "name": "Loop step list",
+        "file": "shared-5.png",
+        "sha256": "418fea21558776b6da00712660b6789b35ba664ce740f3cf82f1873fc4cc2fdb",
+        "width": 540,
+        "height": 209,
+        "x": 859,
+        "y": 192
+      },
+      {
+        "name": "Loop step row",
+        "file": "shared-6.png",
+        "sha256": "9cfffb668af09a4150f6cd8b0f0cf0fec27f3252171d9f6fa77cd5308eeafe31",
+        "width": 540,
+        "height": 60,
+        "x": 859,
+        "y": 192
+      },
+      {
+        "name": "Status chip",
+        "file": "shared-7.png",
+        "sha256": "5d349cf81470a592de1ebd25cb34d60aaa4d991f4f707d772ebe576aa91b07df",
+        "width": 55,
+        "height": 31,
+        "x": 1330,
+        "y": 206
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-8.png",
+        "sha256": "caf76d8fe00d8150ea7ad8c48d00f1a58c8c9b2340a9abcdaae1284b3dc67496",
+        "width": 1148,
+        "height": 45,
+        "x": 256,
+        "y": 597
+      },
+      {
+        "name": "Step card",
+        "file": "shared-9.png",
+        "sha256": "f5aad198d707c9704cf0f46bdb79ab19f9391e3c93cc435035ec0a3fc373c2fa",
+        "width": 378,
+        "height": 192,
+        "x": 256,
+        "y": 661
+      },
+      {
+        "name": "Feature card",
+        "file": "shared-10.png",
+        "sha256": "a5448d459a143d54083f9080ae2b3a8bb87fdce2f5bf3b5a29ce86fb730e18d0",
+        "width": 570,
+        "height": 132,
+        "x": 256,
+        "y": 1032
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0023833,
+          "minutes": 0.2688120007,
+          "usage": {
+            "input_tokens": 9408,
+            "output_tokens": 2885,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0028076999999999998,
+          "minutes": 0.3229864326333334,
+          "usage": {
+            "input_tokens": 9472,
+            "output_tokens": 3721,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0025849,
+          "minutes": 0.3064790868,
+          "usage": {
+            "input_tokens": 5999,
+            "output_tokens": 3970,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0081035,
+          "minutes": 1.0772076479166666,
+          "usage": {
+            "input_tokens": 6435,
+            "output_tokens": 14920,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020041,
+          "minutes": 0.2289287444499998,
+          "usage": {
+            "input_tokens": 6016,
+            "output_tokens": 2805,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.000839,
+          "minutes": 0.09959734513333339,
+          "usage": {
+            "input_tokens": 3350,
+            "output_tokens": 1008,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012247,
+          "minutes": 0.13471141804999984,
+          "usage": {
+            "input_tokens": 5137,
+            "output_tokens": 1422,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0014753000000000001,
+          "minutes": 0.16810145695000003,
+          "usage": {
+            "input_tokens": 5673,
+            "output_tokens": 1816,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008554,
+          "minutes": 0.20887201249999973,
+          "usage": {
+            "input_tokens": 3149,
+            "output_tokens": 1081,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-20",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0003865,
+          "minutes": 0.05821606528333359,
+          "usage": {
+            "input_tokens": 2230,
+            "output_tokens": 327,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 2.873912210416666,
+      "costUsd": 0.022664399999999994,
+      "artboard": "designs/hub-about-page/Desktop.html",
+      "artboardBlob": "d208393321f52ee9ffdc5529efa9539112971a35"
+    },
+    "main": [
+      {
+        "name": "HubAboutPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Top bar",
+        "description": "Page-level top bar (e52) with the Harness logo link (e53: icon e54, wordmark e57) and the Page nav (e58) containing the How it works (e59), Download (e60) and Log in (e61) links. Planned as ordinary page content, not as the shared page header.",
+        "usedBy": [
+          "HubAboutPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Hero",
+        "description": "Hero text block (e63): eyebrow line (e64), main heading (e65 with 'Build with agents.' and the 'Ship what you can prove.' span e66), intro paragraph (e67), action row (e68 with the Log in link e69 and the Mac app coming soon button e70), and the availability meta line (e71).",
+        "usedBy": [
+          "HubAboutPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Loop preview",
+        "description": "Loop preview panel (e72) with a header label (e73, 'Harness loop · checkout-flow'), four ordered loop rows (e75 spec, e78 red, e81 green, e84 proof) each pairing a text label with a status tag, and a closing caption (e87). Rows are grouped as one repeated list.",
+        "usedBy": [
+          "HubAboutPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "How it works",
+        "description": "Three-step section (e88): eyebrow (e89), heading (e90), and a row of three step articles (e92, e96, e100) each with a numbered marker (e93, e97, e101), a title (h3) and a description paragraph.",
+        "usedBy": [
+          "HubAboutPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Why Harness",
+        "description": "Value-proposition section (e104): eyebrow (e105), heading (e106), and a two-column grid (e107) of four feature cards (e108, e111, e114, e117) each with a title (h3) and a description paragraph.",
+        "usedBy": [
+          "HubAboutPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Download",
+        "description": "Download call-to-action section (e120): eyebrow (e122), heading (e123), intro paragraph (e124), action block (e125 with the Mac app coming soon button e126 and the iPhone app coming soon status line e127), and the closing note (e128).",
+        "usedBy": [
+          "HubAboutPage"
+        ],
+        "image": "main-5.png"
+      },
+      {
+        "name": "Footer",
+        "description": "Page footer (e129) with the brand block (e130: logo icon e132 and wordmark e135, plus tagline e136) and the Footer nav (e137) containing How it works (e138), Download (e139) and Log in (e140) links.",
+        "usedBy": [
+          "HubAboutPage"
+        ],
+        "image": "main-6.png"
+      },
+      {
+        "name": "Log in link",
+        "description": "Reusable text-link control to the login entry point, appearing in the top bar (e61), hero actions (e69) and footer nav (e140). Visibility is driven by the browser session.",
+        "usedBy": [
+          "HubAboutPage"
+        ],
+        "image": "main-7.png"
+      },
+      {
+        "name": "Mac app download button",
+        "description": "Reusable button control labeled 'Mac app coming soon', appearing in the hero actions (e70) and the download section (e126). Its state comes from the download availability helper.",
+        "usedBy": [
+          "HubAboutPage"
+        ],
+        "image": "main-8.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Link list",
+        "description": "Navigation element holding three text links (How it works, Download, Log in). It appears in the top bar and in the footer.",
+        "usedBy": [
+          "Top bar",
+          "Footer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Text link",
+        "description": "Anchor showing plain visible text: How it works, Download, or Log in. It is the repeated row of the link list and also the Log in control.",
+        "usedBy": [
+          "Link list",
+          "Log in link"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Coming-soon button",
+        "description": "Button, 176x40, labeled 'Mac app coming soon'. It appears in the hero and in the download section.",
+        "usedBy": [
+          "Hero",
+          "Download",
+          "Mac app download button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Generic bordered or filled box that wraps grouped content such as a heading, paragraph or rows. The specific cards below are built from it.",
+        "usedBy": [
+          "Loop trace card",
+          "Step card",
+          "Feature card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Loop trace card",
+        "description": "Card built from Card frame, sized 544x312. It shows a title line 'Harness loop · checkout-flow', the loop step list, and a closing caption 'Every change carries its own evidence.'",
+        "usedBy": [
+          "Loop preview"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Loop step list",
+        "description": "Group of four repeated step rows inside the loop trace card: spec, failing test, repair and audit.",
+        "usedBy": [
+          "Loop trace card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Loop step row",
+        "description": "Repeated row that pairs a step label, such as 'Failing test recorded first', with a status chip value, such as 'red'. It is a label and value pair.",
+        "usedBy": [
+          "Loop step list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Status chip",
+        "description": "Small tag, 24 px tall, showing one short word: spec, red, green or proof.",
+        "usedBy": [
+          "Loop step row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Second-level heading (h2) that opens a page section's content, such as 'From an idea to a proven change in three steps', 'Built for people and agents working together' or 'Get Harness on your Mac'.",
+        "usedBy": [
+          "How it works",
+          "Why Harness",
+          "Download"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Step card",
+        "description": "Card built from Card frame, sized 368x184. It shows a 32x32 numbered marker (1, 2 or 3), a heading and a paragraph.",
+        "usedBy": [
+          "How it works"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      },
+      {
+        "name": "Feature card",
+        "description": "Card built from Card frame, sized 560x128. It shows a heading and a paragraph describing one Harness capability.",
+        "usedBy": [
+          "Why Harness"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-10.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Browser session for login entry points",
+        "description": "Supplies the browser session the page reads to decide whether the Log in entry points are shown in the top bar, hero and footer.",
+        "usedBy": [
+          "Top bar login and navigation",
+          "Hero actions",
+          "Footer login link"
+        ],
+        "repoPath": "packages/hub/src/routes/+layout.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Landing content source",
+        "description": "Holds the typed copy records for the hero, the three how-it-works steps, the why-Harness cards, the loop preview rows and the download block, and supplies them to the page sections. Static, with no fetching.",
+        "usedBy": [
+          "Hero section",
+          "How it works section",
+          "Why Harness section",
+          "Loop preview",
+          "Download section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Download availability helper",
+        "description": "Decides whether the Mac app action is shown as coming soon and whether the iPhone app is marked coming soon, so every download control reads from one state.",
+        "usedBy": [
+          "Hero download control",
+          "Download section button",
+          "Download section status line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Section anchor navigation controller",
+        "description": "Routes the How it works and Download links in the top bar and footer to their matching in-page sections.",
+        "usedBy": [
+          "Top bar page navigation",
+          "Footer page navigation"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Loop preview step helper",
+        "description": "Maps each loop preview row kind (spec, red, green, proof) to its status tone and groups the rows into the preview's ordered loop.",
+        "usedBy": [
+          "Loop preview"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubAboutPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 2000
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 2000
+        },
+        "artboard": "designs/hub-about-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 2000
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubAboutPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full-page image shows the sidebar, top bar, hero, loop preview, how-it-works, why-harness, download and footer with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8d36ed77129e9a1dfbc85cf39730736dd0e0b98e4cfc28ffbdccbf3196b1cabe",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "1d1b5eccfd4d9e6d1ef434c77dd8fddaf8953af5eb88f77b85f7d704036d8127"
+      },
+      {
+        "name": "Top bar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Harness logo icon and wordmark plus the How it works, Download and Log in links, with nothing missing or extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1c33a0a1bb65c956dbeb8e450e8cd653c16c7533e0e7a17416ad4975a92e7922",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Hero",
+        "image": "main-1.png",
+        "elementIds": [
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop holds the eyebrow, the two-line heading with the highlighted span, the intro paragraph, the Log in and Mac app coming soon actions, and the meta line.",
+        "model": "claude-haiku-5-5",
+        "sha256": "923ba56c908a4575f97cddfb7e7e97602cf6abb98a9c52f8692123553158689f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Loop preview",
+        "image": "main-2.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the header label, all four loop rows with their tags, and the closing caption inside the panel.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ed5daf36d63ab933f7d9446bc612c396128ebe2fa7f82ff6eb919debf6eb47ec",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "How it works",
+        "image": "main-3.png",
+        "elementIds": [
+          "e88"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the eyebrow, heading and all three numbered step cards. The neighbouring Why Harness section is outside the crop and not named by this section's description, so it is not a fault.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3c9ba7dfea492fdd734e029ac3e43bfff72d48298ade1b252c27174c36a065d7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Why Harness",
+        "image": "main-4.png",
+        "elementIds": [
+          "e104"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the eyebrow, the heading, and all four feature cards with their titles and description paragraphs, with nothing beside the section.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8fecf5a232cd5ba6889f64bcd988e072a63e932dda33760283e252d946b5e7c3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Download",
+        "image": "main-5.png",
+        "elementIds": [
+          "e120"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the eyebrow, heading, intro paragraph, the Mac app button with the iPhone status chip, and the closing note, all within the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b17d500b495b9836b95700306869d76b78a4561dca61ff60521ab258d6f0ef4f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Footer",
+        "image": "main-6.png",
+        "elementIds": [
+          "e129"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the brand block with logo icon, wordmark and tagline, plus the nav with How it works, Download and Log in, and nothing beyond the footer.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ae27139d83519c520fa3a52ec3acca94a26e619bfdd620a98f03ba721af69684",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Log in link",
+        "image": "main-7.png",
+        "elementIds": [
+          "e61",
+          "e69",
+          "e140"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows three intact Log in link instances, matching the top bar, hero actions and footer nav the description names, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "80fb783f7a6ecd185ed527bca13113ecccc324b31f6f9e993c22ef802987b8bb",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Mac app download button",
+        "image": "main-8.png",
+        "elementIds": [
+          "e70",
+          "e126"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows two intact Mac app coming soon buttons, one in the hero and one in the download section, with only the surrounding background margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "886f46add17ebeeecbb4684d684614535c17a43f493d166b1abe5ecd5b9b7471",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Link list",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all three links (How it works, Download, Log in) inside the nav, with no cut-off and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2cd28eade13f33b86d50aec4d9de7197af86034d65b74d12885579a5994eb850",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text link",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete 'How it works' text link with no clipping and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fff9d5702b5837c3bca7c24d70379345eb7c44e46a151ef09413120494236bb3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Coming-soon button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full bordered button labeled 'Mac app coming soon' with its edges visible and no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4f6fbbd97858e551dbd6d73be171e400f855c2a46f604711ed19a2b8723db760",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e108"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole bordered card with its heading and paragraph, with rounded corners and bottom edge intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a5448d459a143d54083f9080ae2b3a8bb87fdce2f5bf3b5a29ce86fb730e18d0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Loop trace card",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole card: title line, four step rows with chips, and the closing caption, with the card border visible on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ed5daf36d63ab933f7d9446bc612c396128ebe2fa7f82ff6eb919debf6eb47ec",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Loop step list",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e75",
+          "e78",
+          "e81",
+          "e84"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all four step rows (spec, red, green, proof) with their labels and chips, and nothing beside the list.",
+        "model": "claude-haiku-5-5",
+        "sha256": "418fea21558776b6da00712660b6789b35ba664ce740f3cf82f1873fc4cc2fdb",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Loop step row",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete label and value pair, 'Spec: customers can check out' with the 'spec' chip, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9cfffb668af09a4150f6cd8b0f0cf0fec27f3252171d9f6fa77cd5308eeafe31",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status chip",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole 'spec' pill at 5x enlargement, with its rounded edges and text intact and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5d349cf81470a592de1ebd25cb34d60aaa4d991f4f707d772ebe576aa91b07df",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e90"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete h2 'From an idea to a proven change in three steps' with no clipping and no other text.",
+        "model": "claude-haiku-5-5",
+        "sha256": "caf76d8fe00d8150ea7ad8c48d00f1a58c8c9b2340a9abcdaae1284b3dc67496",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Step card",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e92"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole card with its border on all sides, the yellow '1' marker, the heading 'Describe the change' and the full paragraph.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f5aad198d707c9704cf0f46bdb79ab19f9391e3c93cc435035ec0a3fc373c2fa",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Feature card",
+        "image": "shared-10.png",
+        "elementIds": [
+          "e108"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole card frame with its rounded border on all sides, including the heading 'One structure agents can follow' and both lines of the paragraph. No neighbouring content appears beside the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a5448d459a143d54083f9080ae2b3a8bb87fdce2f5bf3b5a29ce86fb730e18d0",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 22,
+    "layout": 1,
+    "main": 10,
+    "shared": 11,
+    "behaviors": 5,
+    "chargedAttempts": 10
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubAboutPage.json",
+    "artboards": [
+      {
+        "name": "Harness front page: desktop",
+        "path": "designs/hub-about-page/Desktop.html",
+        "blob": "d208393321f52ee9ffdc5529efa9539112971a35"
+      },
+      {
+        "name": "HubAboutPage: phone",
+        "path": "designs/hub-about-page/Phone.html",
+        "blob": "5e2cb102f4a613caa6882b791a1d254fe105400b"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Browser session for login entry points",
+          "description": "Supplies the browser session the page reads to decide whether the Log in entry points are shown in the top bar, hero and footer.",
+          "usedBy": [
+            "Top bar login and navigation",
+            "Hero actions",
+            "Footer login link"
+          ],
+          "repoPath": "packages/hub/src/routes/+layout.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Landing content source",
+          "description": "Holds the typed copy records for the hero, the three how-it-works steps, the why-Harness cards, the loop preview rows and the download block, and supplies them to the page sections. Static, with no fetching.",
+          "usedBy": [
+            "Hero section",
+            "How it works section",
+            "Why Harness section",
+            "Loop preview",
+            "Download section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Download availability helper",
+          "description": "Decides whether the Mac app action is shown as coming soon and whether the iPhone app is marked coming soon, so every download control reads from one state.",
+          "usedBy": [
+            "Hero download control",
+            "Download section button",
+            "Download section status line"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Section anchor navigation controller",
+          "description": "Routes the How it works and Download links in the top bar and footer to their matching in-page sections.",
+          "usedBy": [
+            "Top bar page navigation",
+            "Footer page navigation"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Loop preview step helper",
+          "description": "Maps each loop preview row kind (spec, red, green, proof) to its status tone and groups the rows into the preview's ordered loop.",
+          "usedBy": [
+            "Loop preview"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Top bar",
+          "description": "Page-level top bar (e52) with the Harness logo link (e53: icon e54, wordmark e57) and the Page nav (e58) containing the How it works (e59), Download (e60) and Log in (e61) links. Planned as ordinary page content, not as the shared page header."
+        },
+        {
+          "name": "Hero",
+          "description": "Hero text block (e63): eyebrow line (e64), main heading (e65 with 'Build with agents.' and the 'Ship what you can prove.' span e66), intro paragraph (e67), action row (e68 with the Log in link e69 and the Mac app coming soon button e70), and the availability meta line (e71)."
+        },
+        {
+          "name": "Loop preview",
+          "description": "Loop preview panel (e72) with a header label (e73, 'Harness loop · checkout-flow'), four ordered loop rows (e75 spec, e78 red, e81 green, e84 proof) each pairing a text label with a status tag, and a closing caption (e87). Rows are grouped as one repeated list."
+        },
+        {
+          "name": "How it works",
+          "description": "Three-step section (e88): eyebrow (e89), heading (e90), and a row of three step articles (e92, e96, e100) each with a numbered marker (e93, e97, e101), a title (h3) and a description paragraph."
+        },
+        {
+          "name": "Why Harness",
+          "description": "Value-proposition section (e104): eyebrow (e105), heading (e106), and a two-column grid (e107) of four feature cards (e108, e111, e114, e117) each with a title (h3) and a description paragraph."
+        },
+        {
+          "name": "Download",
+          "description": "Download call-to-action section (e120): eyebrow (e122), heading (e123), intro paragraph (e124), action block (e125 with the Mac app coming soon button e126 and the iPhone app coming soon status line e127), and the closing note (e128)."
+        },
+        {
+          "name": "Footer",
+          "description": "Page footer (e129) with the brand block (e130: logo icon e132 and wordmark e135, plus tagline e136) and the Footer nav (e137) containing How it works (e138), Download (e139) and Log in (e140) links."
+        },
+        {
+          "name": "Log in link",
+          "description": "Reusable text-link control to the login entry point, appearing in the top bar (e61), hero actions (e69) and footer nav (e140). Visibility is driven by the browser session."
+        },
+        {
+          "name": "Mac app download button",
+          "description": "Reusable button control labeled 'Mac app coming soon', appearing in the hero actions (e70) and the download section (e126). Its state comes from the download availability helper."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Link list",
+          "description": "Navigation element holding three text links (How it works, Download, Log in). It appears in the top bar and in the footer.",
+          "usedBy": [
+            "Top bar",
+            "Footer"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Text link",
+          "description": "Anchor showing plain visible text: How it works, Download, or Log in. It is the repeated row of the link list and also the Log in control.",
+          "usedBy": [
+            "Link list",
+            "Log in link"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Coming-soon button",
+          "description": "Button, 176x40, labeled 'Mac app coming soon'. It appears in the hero and in the download section.",
+          "usedBy": [
+            "Hero",
+            "Download",
+            "Mac app download button"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Generic bordered or filled box that wraps grouped content such as a heading, paragraph or rows. The specific cards below are built from it.",
+          "usedBy": [
+            "Loop trace card",
+            "Step card",
+            "Feature card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Loop trace card",
+          "description": "Card built from Card frame, sized 544x312. It shows a title line 'Harness loop · checkout-flow', the loop step list, and a closing caption 'Every change carries its own evidence.'",
+          "usedBy": [
+            "Loop preview"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Loop step list",
+          "description": "Group of four repeated step rows inside the loop trace card: spec, failing test, repair and audit.",
+          "usedBy": [
+            "Loop trace card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Loop step row",
+          "description": "Repeated row that pairs a step label, such as 'Failing test recorded first', with a status chip value, such as 'red'. It is a label and value pair.",
+          "usedBy": [
+            "Loop step list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status chip",
+          "description": "Small tag, 24 px tall, showing one short word: spec, red, green or proof.",
+          "usedBy": [
+            "Loop step row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Second-level heading (h2) that opens a page section's content, such as 'From an idea to a proven change in three steps', 'Built for people and agents working together' or 'Get Harness on your Mac'.",
+          "usedBy": [
+            "How it works",
+            "Why Harness",
+            "Download"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Step card",
+          "description": "Card built from Card frame, sized 368x184. It shows a 32x32 numbered marker (1, 2 or 3), a heading and a paragraph.",
+          "usedBy": [
+            "How it works"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Feature card",
+          "description": "Card built from Card frame, sized 560x128. It shows a heading and a paragraph describing one Harness capability.",
+          "usedBy": [
+            "Why Harness"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubAboutPage",
+      "file": "artboard-0.png",
+      "sha256": "8d36ed77129e9a1dfbc85cf39730736dd0e0b98e4cfc28ffbdccbf3196b1cabe",
+      "width": 1440,
+      "height": 2000,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "1d1b5eccfd4d9e6d1ef434c77dd8fddaf8953af5eb88f77b85f7d704036d8127",
+      "width": 1440,
+      "height": 2000,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Top bar",
+      "file": "main-0.png",
+      "sha256": "1c33a0a1bb65c956dbeb8e450e8cd653c16c7533e0e7a17416ad4975a92e7922",
+      "width": 1220,
+      "height": 64,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Hero",
+      "file": "main-1.png",
+      "sha256": "923ba56c908a4575f97cddfb7e7e97602cf6abb98a9c52f8692123553158689f",
+      "width": 550,
+      "height": 370,
+      "x": 256,
+      "y": 112
+    },
+    {
+      "name": "Loop preview",
+      "file": "main-2.png",
+      "sha256": "ed5daf36d63ab933f7d9446bc612c396128ebe2fa7f82ff6eb919debf6eb47ec",
+      "width": 550,
+      "height": 319,
+      "x": 854,
+      "y": 137
+    },
+    {
+      "name": "How it works",
+      "file": "main-3.png",
+      "sha256": "3c9ba7dfea492fdd734e029ac3e43bfff72d48298ade1b252c27174c36a065d7",
+      "width": 1220,
+      "height": 380,
+      "x": 220,
+      "y": 521
+    },
+    {
+      "name": "Why Harness",
+      "file": "main-4.png",
+      "sha256": "8fecf5a232cd5ba6889f64bcd988e072a63e932dda33760283e252d946b5e7c3",
+      "width": 1220,
+      "height": 459,
+      "x": 220,
+      "y": 892
+    },
+    {
+      "name": "Download",
+      "file": "main-5.png",
+      "sha256": "b17d500b495b9836b95700306869d76b78a4561dca61ff60521ab258d6f0ef4f",
+      "width": 1220,
+      "height": 399,
+      "x": 220,
+      "y": 1342
+    },
+    {
+      "name": "Footer",
+      "file": "main-6.png",
+      "sha256": "ae27139d83519c520fa3a52ec3acca94a26e619bfdd620a98f03ba721af69684",
+      "width": 1220,
+      "height": 111,
+      "x": 220,
+      "y": 1889
+    },
+    {
+      "name": "Log in link",
+      "file": "main-7.png",
+      "sha256": "80fb783f7a6ecd185ed527bca13113ecccc324b31f6f9e993c22ef802987b8bb",
+      "width": 1148,
+      "height": 1963,
+      "x": 256,
+      "y": 7
+    },
+    {
+      "name": "Mac app download button",
+      "file": "main-8.png",
+      "sha256": "886f46add17ebeeecbb4684d684614535c17a43f493d166b1abe5ecd5b9b7471",
+      "width": 240,
+      "height": 1220,
+      "x": 289,
+      "y": 401
+    },
+    {
+      "name": "Link list",
+      "file": "shared-0.png",
+      "sha256": "2cd28eade13f33b86d50aec4d9de7197af86034d65b74d12885579a5994eb850",
+      "width": 278,
+      "height": 45,
+      "x": 1126,
+      "y": 7
+    },
+    {
+      "name": "Text link",
+      "file": "shared-1.png",
+      "sha256": "fff9d5702b5837c3bca7c24d70379345eb7c44e46a151ef09413120494236bb3",
+      "width": 92,
+      "height": 29,
+      "x": 1126,
+      "y": 15
+    },
+    {
+      "name": "Coming-soon button",
+      "file": "shared-2.png",
+      "sha256": "4f6fbbd97858e551dbd6d73be171e400f855c2a46f604711ed19a2b8723db760",
+      "width": 187,
+      "height": 45,
+      "x": 342,
+      "y": 401
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-3.png",
+      "sha256": "a5448d459a143d54083f9080ae2b3a8bb87fdce2f5bf3b5a29ce86fb730e18d0",
+      "width": 570,
+      "height": 132,
+      "x": 256,
+      "y": 1032
+    },
+    {
+      "name": "Loop trace card",
+      "file": "shared-4.png",
+      "sha256": "ed5daf36d63ab933f7d9446bc612c396128ebe2fa7f82ff6eb919debf6eb47ec",
+      "width": 550,
+      "height": 319,
+      "x": 854,
+      "y": 137
+    },
+    {
+      "name": "Loop step list",
+      "file": "shared-5.png",
+      "sha256": "418fea21558776b6da00712660b6789b35ba664ce740f3cf82f1873fc4cc2fdb",
+      "width": 540,
+      "height": 209,
+      "x": 859,
+      "y": 192
+    },
+    {
+      "name": "Loop step row",
+      "file": "shared-6.png",
+      "sha256": "9cfffb668af09a4150f6cd8b0f0cf0fec27f3252171d9f6fa77cd5308eeafe31",
+      "width": 540,
+      "height": 60,
+      "x": 859,
+      "y": 192
+    },
+    {
+      "name": "Status chip",
+      "file": "shared-7.png",
+      "sha256": "5d349cf81470a592de1ebd25cb34d60aaa4d991f4f707d772ebe576aa91b07df",
+      "width": 55,
+      "height": 31,
+      "x": 1330,
+      "y": 206
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-8.png",
+      "sha256": "caf76d8fe00d8150ea7ad8c48d00f1a58c8c9b2340a9abcdaae1284b3dc67496",
+      "width": 1148,
+      "height": 45,
+      "x": 256,
+      "y": 597
+    },
+    {
+      "name": "Step card",
+      "file": "shared-9.png",
+      "sha256": "f5aad198d707c9704cf0f46bdb79ab19f9391e3c93cc435035ec0a3fc373c2fa",
+      "width": 378,
+      "height": 192,
+      "x": 256,
+      "y": 661
+    },
+    {
+      "name": "Feature card",
+      "file": "shared-10.png",
+      "sha256": "a5448d459a143d54083f9080ae2b3a8bb87fdce2f5bf3b5a29ce86fb730e18d0",
+      "width": 570,
+      "height": 132,
+      "x": 256,
+      "y": 1032
+    }
+  ]
+}

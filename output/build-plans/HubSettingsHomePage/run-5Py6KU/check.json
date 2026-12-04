@@ -1,0 +1,172 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubSettingsHomePage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full page is shown: sidebar with all nav links, Settings header, account card, and the destinations list, matching every listed element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a1a92918592e57ff2cedab12e1c7d0d435f7e23904926c8c9438de36fbd96441",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "fa3e8ee6530db9a33105f305666ddc39790e60ea37c16bd6351f94c302249b61"
+    },
+    {
+      "name": "Account card",
+      "image": "main-0.png",
+      "elementIds": [
+        "e42"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole account card with name, Signed in with Google text, Sign out button, and icon, with its border intact and no header included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Settings destinations list",
+      "image": "main-1.png",
+      "elementIds": [
+        "e50"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows all eight rows in order (Projects through Download apps) with their counts and chevrons, and the list border is complete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f2eff15359b59a9e0c30c0cb05f938f04e21d9066fd03408ba534ae9bcc7be2d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Content card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e42"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full rounded 696x72-sized card with name, status line, and Sign out button inside, with no outside content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Signed-in account panel",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e42"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete account panel with user name, sign-in status, and Sign out button, with its border fully visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Signed-in status badge",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e43"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full name Daniel Fugere, the dot between name and status, and Signed in with Google, with no clipping or extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "795d81814ce6b020cf5bb605b86f766dd1e9afdfb7a50a7999aafaa98e4d7fcc",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sign out button",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e47"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole button outline with the arrow icon and the Sign out label, fully inside the crop.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1a43315bc0de07857d1c510b2a23190040ec1f6d86d6b5decfd23aa285ac68ad",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Destinations menu",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e50"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full list container with all eight rows: seven links with chevrons and the plain Design options block, with no missing rows.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f2eff15359b59a9e0c30c0cb05f938f04e21d9066fd03408ba534ae9bcc7be2d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Destination row",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e56"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete Devices row with its label, 3 paired caption, and chevron icon, with only small margin around it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "05654c5ea3967a9b593a770cfa8781423c4eebad10d803472c54e22744295d08",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label and value pair",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e57"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the Devices label with the 3 paired caption beneath it and nothing else beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d5f7a426fd628030757f0a343810ef828482b6543bdcf25c9248a403edb57f48",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 11,
+  "layout": 1,
+  "main": 3,
+  "shared": 7,
+  "behaviors": 6,
+  "chargedAttempts": 6
+}
