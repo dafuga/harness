@@ -20,7 +20,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -41,7 +43,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 14,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -77,7 +81,8 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 13,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0
 						}
 					}
 				},
@@ -118,7 +123,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -139,7 +146,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -160,7 +169,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				},
@@ -181,7 +192,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -202,7 +215,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				},
@@ -238,7 +253,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -274,7 +291,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -310,7 +329,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -331,7 +352,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -352,7 +375,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				},
@@ -388,7 +413,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -409,7 +436,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 700
+							"fontWeight": 700,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -430,7 +459,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -467,7 +498,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -504,7 +537,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -541,7 +576,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -578,7 +615,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -615,7 +654,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -652,7 +693,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -699,7 +742,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 13,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -1977,7 +2022,24 @@
 						"e44",
 						"e46",
 						"e47"
-					]
+					],
+					"style": {
+						"width": 696,
+						"height": 68,
+						"background": "rgb(242,245,250)",
+						"border": {
+							"width": 1,
+							"line": "solid",
+							"colour": "rgb(207,214,224)"
+						},
+						"radius": 12,
+						"padding": [
+							16,
+							20,
+							16,
+							20
+						]
+					}
 				},
 				{
 					"id": "e50",
@@ -1999,7 +2061,151 @@
 						"e85",
 						"e86",
 						"e89"
-					]
+					],
+					"style": {
+						"width": 696,
+						"height": 446,
+						"background": "rgb(242,245,250)",
+						"border": {
+							"width": 1,
+							"line": "solid",
+							"colour": "rgb(207,214,224)"
+						},
+						"radius": 12
+					}
+				}
+			],
+			"bands": [
+				{
+					"id": "e2",
+					"box": {
+						"x": 0,
+						"y": 0,
+						"width": 220,
+						"height": 800
+					},
+					"rows": [
+						"e5",
+						"e7",
+						"e10",
+						"e13",
+						"e17",
+						"e21",
+						"e24",
+						"e28",
+						"e33"
+					],
+					"style": {
+						"width": 220,
+						"height": 800,
+						"background": "rgb(242,245,250)",
+						"border": {
+							"right": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							}
+						},
+						"padding": [
+							20,
+							12,
+							20,
+							12
+						]
+					}
+				},
+				{
+					"id": "e56",
+					"box": {
+						"x": 253,
+						"y": 232,
+						"width": 694,
+						"height": 68
+					},
+					"rows": [
+						"e58",
+						"e59"
+					],
+					"style": {
+						"width": 694,
+						"height": 67,
+						"border": {
+							"top": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							}
+						},
+						"padding": [
+							14,
+							20,
+							14,
+							20
+						]
+					},
+					"ground": "rgb(242,245,250)"
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 253,
+						"y": 299,
+						"width": 694,
+						"height": 69
+					},
+					"rows": [
+						"e64",
+						"e65"
+					],
+					"style": {
+						"width": 694,
+						"height": 67,
+						"border": {
+							"top": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							}
+						},
+						"padding": [
+							14,
+							20,
+							14,
+							20
+						]
+					},
+					"ground": "rgb(242,245,250)"
+				},
+				{
+					"id": "e83",
+					"box": {
+						"x": 253,
+						"y": 513,
+						"width": 694,
+						"height": 68
+					},
+					"rows": [
+						"e85",
+						"e86"
+					],
+					"style": {
+						"width": 694,
+						"height": 67,
+						"border": {
+							"top": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							}
+						},
+						"padding": [
+							14,
+							20,
+							14,
+							20
+						]
+					},
+					"ground": "rgb(242,245,250)"
 				}
 			],
 			"colours": [
@@ -2079,6 +2285,14 @@
 							"y": 21,
 							"width": 100,
 							"height": 30
+						},
+						"look": {
+							"style": {
+								"fontSize": 26,
+								"fontWeight": 700,
+								"letterSpacing": -0.26,
+								"lineHeight": 32
+							}
 						}
 					},
 					{
@@ -2090,6 +2304,14 @@
 							"y": 98,
 							"width": 104,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -2101,6 +2323,14 @@
 							"y": 121,
 							"width": 132,
 							"height": 16
+						},
+						"look": {
+							"style": {
+								"fontSize": 13,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 18
+							}
 						}
 					},
 					{
@@ -2112,6 +2342,14 @@
 							"y": 187,
 							"width": 63,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -2123,6 +2361,14 @@
 							"y": 237,
 							"width": 60,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -2134,6 +2380,14 @@
 							"y": 260,
 							"width": 50,
 							"height": 16
+						},
+						"look": {
+							"style": {
+								"fontSize": 13,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 18
+							}
 						}
 					},
 					{
@@ -2145,6 +2399,14 @@
 							"y": 300,
 							"width": 39,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -2156,6 +2418,14 @@
 							"y": 323,
 							"width": 111,
 							"height": 16
+						},
+						"look": {
+							"style": {
+								"fontSize": 13,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 18
+							}
 						}
 					},
 					{
@@ -2167,6 +2437,14 @@
 							"y": 370,
 							"width": 125,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -2178,6 +2456,14 @@
 							"y": 426,
 							"width": 146,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -2189,6 +2475,14 @@
 							"y": 482,
 							"width": 111,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -2200,6 +2494,14 @@
 							"y": 531,
 							"width": 113,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -2211,6 +2513,14 @@
 							"y": 554,
 							"width": 59,
 							"height": 16
+						},
+						"look": {
+							"style": {
+								"fontSize": 13,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 18
+							}
 						}
 					},
 					{
@@ -2222,6 +2532,14 @@
 							"y": 601,
 							"width": 117,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -2233,6 +2551,14 @@
 							"y": 677,
 							"width": 62,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -2877,7 +3203,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -2898,7 +3226,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 14,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -2934,7 +3264,8 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 13,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0
 						}
 					}
 				},
@@ -3123,6 +3454,14 @@
 							"y": 98,
 							"width": 104,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -3134,6 +3473,14 @@
 							"y": 121,
 							"width": 132,
 							"height": 16
+						},
+						"look": {
+							"style": {
+								"fontSize": 13,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 18
+							}
 						}
 					},
 					{
@@ -3145,6 +3492,14 @@
 							"y": 677,
 							"width": 62,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -3189,7 +3544,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -3210,7 +3567,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -3231,7 +3590,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				},
@@ -3252,7 +3613,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -3273,7 +3636,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				},
@@ -3309,7 +3674,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -3345,7 +3712,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -3381,7 +3750,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -3402,7 +3773,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -3423,7 +3796,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				},
@@ -3459,7 +3834,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				}
@@ -3812,6 +4189,101 @@
 					]
 				}
 			],
+			"bands": [
+				{
+					"id": "e56",
+					"box": {
+						"x": 253,
+						"y": 232,
+						"width": 694,
+						"height": 68
+					},
+					"rows": [
+						"e58",
+						"e59"
+					],
+					"style": {
+						"width": 694,
+						"height": 67,
+						"border": {
+							"top": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							}
+						},
+						"padding": [
+							14,
+							20,
+							14,
+							20
+						]
+					},
+					"ground": "rgb(242,245,250)"
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 253,
+						"y": 299,
+						"width": 694,
+						"height": 69
+					},
+					"rows": [
+						"e64",
+						"e65"
+					],
+					"style": {
+						"width": 694,
+						"height": 67,
+						"border": {
+							"top": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							}
+						},
+						"padding": [
+							14,
+							20,
+							14,
+							20
+						]
+					},
+					"ground": "rgb(242,245,250)"
+				},
+				{
+					"id": "e83",
+					"box": {
+						"x": 253,
+						"y": 513,
+						"width": 694,
+						"height": 68
+					},
+					"rows": [
+						"e85",
+						"e86"
+					],
+					"style": {
+						"width": 694,
+						"height": 67,
+						"border": {
+							"top": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							}
+						},
+						"padding": [
+							14,
+							20,
+							14,
+							20
+						]
+					},
+					"ground": "rgb(242,245,250)"
+				}
+			],
 			"style": {
 				"id": "e50",
 				"width": 696,
@@ -3868,6 +4340,14 @@
 							"y": 187,
 							"width": 63,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -3879,6 +4359,14 @@
 							"y": 237,
 							"width": 60,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -3890,6 +4378,14 @@
 							"y": 260,
 							"width": 50,
 							"height": 16
+						},
+						"look": {
+							"style": {
+								"fontSize": 13,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 18
+							}
 						}
 					},
 					{
@@ -3901,6 +4397,14 @@
 							"y": 300,
 							"width": 39,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -3912,6 +4416,14 @@
 							"y": 323,
 							"width": 111,
 							"height": 16
+						},
+						"look": {
+							"style": {
+								"fontSize": 13,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 18
+							}
 						}
 					},
 					{
@@ -3923,6 +4435,14 @@
 							"y": 370,
 							"width": 125,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -3934,6 +4454,14 @@
 							"y": 426,
 							"width": 146,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -3945,6 +4473,14 @@
 							"y": 482,
 							"width": 111,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -3956,6 +4492,14 @@
 							"y": 531,
 							"width": 113,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -3967,6 +4511,14 @@
 							"y": 554,
 							"width": 59,
 							"height": 16
+						},
+						"look": {
+							"style": {
+								"fontSize": 13,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 18
+							}
 						}
 					},
 					{
@@ -3978,6 +4530,14 @@
 							"y": 601,
 							"width": 117,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
 						}
 					},
 					{
@@ -4094,7 +4654,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 700
+							"fontWeight": 700,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -4115,7 +4677,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -4152,7 +4716,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -4189,7 +4755,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -4226,7 +4794,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -4263,7 +4833,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -4300,7 +4872,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -4337,7 +4911,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -4384,7 +4960,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 13,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 18.2
 						}
 					}
 				},
@@ -5359,7 +5937,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -5380,7 +5960,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 14,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -5416,7 +5998,8 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 13,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0
 						}
 					}
 				},
@@ -5619,7 +6202,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -5640,7 +6225,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 14,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -5676,7 +6263,8 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 13,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0
 						}
 					}
 				},
@@ -5879,7 +6467,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -5900,7 +6490,9 @@
 						"style": {
 							"colour": "rgb(51,65,79)",
 							"fontSize": 14,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				}
@@ -6065,7 +6657,8 @@
 				],
 				"colour": "rgb(13,26,38)",
 				"fontSize": 13,
-				"fontWeight": 600
+				"fontWeight": 600,
+				"letterSpacing": 0
 			},
 			"colours": [
 				{
@@ -6118,7 +6711,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -6139,7 +6734,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -6160,7 +6757,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				},
@@ -6181,7 +6780,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -6202,7 +6803,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				},
@@ -6238,7 +6841,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -6274,7 +6879,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -6310,7 +6917,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -6331,7 +6940,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -6352,7 +6963,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				},
@@ -6388,7 +7001,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				}
@@ -6741,6 +7356,101 @@
 					]
 				}
 			],
+			"bands": [
+				{
+					"id": "e56",
+					"box": {
+						"x": 253,
+						"y": 232,
+						"width": 694,
+						"height": 68
+					},
+					"rows": [
+						"e58",
+						"e59"
+					],
+					"style": {
+						"width": 694,
+						"height": 67,
+						"border": {
+							"top": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							}
+						},
+						"padding": [
+							14,
+							20,
+							14,
+							20
+						]
+					},
+					"ground": "rgb(242,245,250)"
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 253,
+						"y": 299,
+						"width": 694,
+						"height": 69
+					},
+					"rows": [
+						"e64",
+						"e65"
+					],
+					"style": {
+						"width": 694,
+						"height": 67,
+						"border": {
+							"top": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							}
+						},
+						"padding": [
+							14,
+							20,
+							14,
+							20
+						]
+					},
+					"ground": "rgb(242,245,250)"
+				},
+				{
+					"id": "e83",
+					"box": {
+						"x": 253,
+						"y": 513,
+						"width": 694,
+						"height": 68
+					},
+					"rows": [
+						"e85",
+						"e86"
+					],
+					"style": {
+						"width": 694,
+						"height": 67,
+						"border": {
+							"top": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							}
+						},
+						"padding": [
+							14,
+							20,
+							14,
+							20
+						]
+					},
+					"ground": "rgb(242,245,250)"
+				}
+			],
 			"style": {
 				"id": "e50",
 				"width": 696,
@@ -6811,7 +7521,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -6832,7 +7544,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				}
@@ -6961,7 +7675,9 @@
 						"style": {
 							"colour": "rgb(13,26,38)",
 							"fontSize": 14,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 19.6
 						}
 					}
 				},
@@ -6982,7 +7698,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 12,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 16.8
 						}
 					}
 				}

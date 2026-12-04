@@ -14,10 +14,10 @@ The tester fails a mismatch both ways: nothing else is struck or dashed, and a c
 
 Style, read from the approved design by script and judged by the shared tester:
 - this part (e42): 696x68px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 12px, padding 16px 20px 16px 20px
-- text "Sign out" (e47): 104x34px, background rgb(242,245,250), border 1px solid rgb(182,200,219), radius 8px, padding 0px 14px 0px 14px, text rgb(13,26,38) 13px bold
-- text "Daniel Fugere" (e44): text rgb(13,26,38) 14px bold
-- text "Signed in with Google" (e46): text rgb(51,65,79) 14px regular
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+- text "Sign out" (e47): 104x34px, background rgb(242,245,250), border 1px solid rgb(182,200,219), radius 8px, padding 0px 14px 0px 14px, text rgb(13,26,38) 13px, font-weight 600, letter-spacing normal, line-height normal
+- text "Daniel Fugere" (e44): text rgb(13,26,38) 14px, font-weight 600, letter-spacing normal, line-height 19.6px (1.4)
+- text "Signed in with Google" (e46): text rgb(51,65,79) 14px, font-weight 400, letter-spacing normal, line-height 19.6px (1.4)
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-surface) = #f2f5fa
