@@ -192,8 +192,21 @@ async function proveFirstExposure(scanner: TranscriptScanner) {
 	});
 	const meta = JSON.stringify({ type: 'session_meta', instructions: 'x'.repeat(180_000) });
 	const brief = `Read your brief at /fixture/brief.md and do that work. Your tracker item is ${itemId}.`;
-	writeFileSync(scanner.log, `${meta}\n${JSON.stringify({ prompt: brief })}\n`);
+	const header = `${meta}\n${JSON.stringify({ prompt: brief })}\n`;
+	const reasoningStart =
+		'{"type":"response_item","payload":{"type":"reasoning","encrypted_content":"';
+	// Put the key-shaped fragment at the start of the third read's overlap.
+	const fragmentStart = 2 * (128 * 1024 - 1024);
+	const blobPrefix = 'A'.repeat(fragmentStart - Buffer.byteLength(header + reasoningStart) - 1);
+	const fragment = 'sk-' + 'B'.repeat(24);
+	writeFileSync(scanner.log, `${header}${reasoningStart}${blobPrefix}-${fragment}"}}\n`);
+	scanner.write('x'.repeat(2048));
 	await scanner.tick();
+	await scanner.tick();
+	expect(scanner.alerts()).toHaveLength(0);
+	await scanner.tick();
+	expect(scanner.alerts()).toHaveLength(0);
+	expect(await scanner.items()).toHaveLength(1);
 	appendFileSync(scanner.log, JSON.stringify({ type: 'tool_output', text: secret }) + '\n');
 	scanner.restart();
 	await scanner.tick();
