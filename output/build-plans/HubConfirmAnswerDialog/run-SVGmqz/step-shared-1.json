@@ -1,0 +1,58 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubConfirmAnswerDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||480x232\ne191|e190|div||||480x56\ne192|e191|span||||32x32\ne193|e192|svg||||16x16\ne196|e191|h2|||Confirm answer|128x24\ne197|e190|div||||480x112\ne198|e197|p|||This is a decision. Answer ?|432x24\nt7|e198|text|||This is a|56x16\nt8|e198|text|||decision. Answer|120x16\nt9|e198|text|||?|8x16\ne199|e198|span|||{decision kind}|104x16\ne200|e198|span|||{option label}|88x16\ne201|e197|div||||432x40\ne202|e201|svg||||16x16\ne206|e201|span|||{option effect}|432x40\ne207|e190|div||||480x64\ne208|e207|button|||Cancel|80x32\ne209|e207|button|||Confirm answer|136x32\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Confirm answer: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x600\\ne2|e1|div||||40x8\\ne3|e1|h1|||Confirm answer|360x24\\nt3|e3|text|||Confirm answer|152x24\\ne4|e3|svg||||24x24\\ne7|e1|div||||360x136\\ne8|e7|p|||This is a {decision kind} decision. Answer {option label}?|328x48\\ne9|e7|div||||328x48\\ne10|e9|svg||||16x16\\ne12|e9|p|||{option effect}|328x48\\ne13|e1|div||||360x104\\ne14|e13|button|||Confirm answer|360x48\\ne15|e13|button|||Cancel|360x48\"}]\nPage sections [\"HubConfirmAnswerDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Decision summary\",\"Answer actions\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0019028,
+    "minutes": 1.3762426319500003,
+    "usage": {
+      "input_tokens": 2573,
+      "output_tokens": 3291,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "SectionHeading",
+        "description": "Heading text element (h2) reading \"Confirm answer\" at the top of the dialog, rendered as a 128x24 text line with no visible border or fill.",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "CancelButton",
+        "description": "Secondary button labeled \"Cancel\" in the bottom action row, 80x32, placed before the confirm button in the row.",
+        "usedBy": [
+          "Answer actions"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "ConfirmAnswerButton",
+        "description": "Button labeled \"Confirm answer\" in the bottom action row, 136x32, placed after the Cancel button in the row.",
+        "usedBy": [
+          "Answer actions"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

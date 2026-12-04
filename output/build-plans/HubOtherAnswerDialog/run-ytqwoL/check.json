@@ -1,0 +1,153 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubOtherAnswerDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full page is visible: sidebar, background, and the whole Other answer dialog with heading, question, label, textarea, and both buttons.",
+      "model": "claude-haiku-5-5",
+      "sha256": "508dbb190cd3e971da867fccd0b44521b3c44709eb909c0e107e5747e4216e53",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e3.",
+      "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e190"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+      "sha256": "cac9bf2e0497fbc3de7a397963d81227a687b94b899b98a440e52d4adced9884"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e191"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e191.",
+      "sha256": "a088bafecb9936c89fc9d9aaab2c511ae2dbfe871e143c47a910af8497c61a19"
+    },
+    {
+      "name": "Agent question",
+      "image": "main-0.png",
+      "elementIds": [
+        "e194"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete beige question block with its border and the full text 'The agent's question', with no neighbouring elements.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1edf0a13b047739cd063fda7511f7226a5973b9fb9278aeee5832c67439c3ec7",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Answer input",
+      "image": "main-1.png",
+      "elementIds": [
+        "e196"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the 'Your answer' label and the complete textarea with its border, placeholder, and resize handle, with no buttons or other parts.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4dd9ab165cb8899ce724ed0205f962ff4116affe6d2ce0e9126fcd013c79dd60",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Dialog actions",
+      "image": "main-2.png",
+      "elementIds": [
+        "e199"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the footer strip with both Cancel and Send answer buttons aligned right, full footer height and width, and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d32dda778dd9a557944df18e1986aed38e884b810c14298733d4279c623ee153",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Answer textarea",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e198"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole textarea with rounded border, 'Write your answer…' placeholder, and resize handle, with no label beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8cc89adc7e044316a59e871538ceacc36dde5022a0d2b73b04cf2b6f98090d2e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Cancel button",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e200"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole outlined button with its rounded border on all sides and the visible text \"Cancel\"; nothing is cut off or extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9e35e8bea25cd503bd43c84023386710a9334b6600a8fd9fdd3c7b5762f99774",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Send answer button",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e201"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole filled button with its rounded edges on all sides and the visible text \"Send answer\"; nothing is cut off or extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f76abb96be95a3126360120529c5d3fc0d9d6c113a1c21c48654f0cfbb61d3d0",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 10,
+  "layout": 3,
+  "main": 4,
+  "shared": 3,
+  "behaviors": 5,
+  "chargedAttempts": 6
+}

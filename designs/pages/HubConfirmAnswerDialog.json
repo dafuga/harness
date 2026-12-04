@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubConfirmAnswerDialog",
+  "decision": "approved",
+  "approvalItem": "zmjzvn8k31",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "Confirm answer dialog: desktop",
+      "path": "designs/hub-confirm-answer-dialog/Desktop.html",
+      "blob": "5a9499c0477a18c9476c51d0b6526c89c5738790"
+    },
+    {
+      "name": "Confirm answer: phone",
+      "path": "designs/hub-confirm-answer-dialog/Phone.html",
+      "blob": "b8f2fdeffe58c8846be511eaa762869f6b966163"
+    }
+  ],
+  "library": []
+}

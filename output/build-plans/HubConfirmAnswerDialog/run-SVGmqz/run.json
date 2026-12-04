@@ -1,0 +1,819 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubConfirmAnswerDialog",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "zmjzvn8k31",
+    "imageFolder": "output/build-plans/HubConfirmAnswerDialog/run-SVGmqz",
+    "pictures": [
+      {
+        "name": "HubConfirmAnswerDialog",
+        "file": "artboard-0.png",
+        "sha256": "f74853a78f5203f752ad425a6182f07460e9f5383fdb4338a59142c66b39cdd8",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "30c6094d8eb0aacc8bea5cd8c2c21fcd54b79e726dac780e340292752ec35fe7",
+        "width": 480,
+        "height": 228,
+        "x": 480,
+        "y": 366
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "40a68bca192d4974d8a09b481ec0c0ea94b4f6fa72868dffa50b7728016af55e",
+        "width": 478,
+        "height": 61,
+        "x": 481,
+        "y": 367
+      },
+      {
+        "name": "Decision summary",
+        "file": "main-0.png",
+        "sha256": "386f4d22183cc9ff0ad3aa2dc4e43d9f10f5bd155a3f965c382c2a7913967227",
+        "width": 478,
+        "height": 111,
+        "x": 481,
+        "y": 420
+      },
+      {
+        "name": "Answer actions",
+        "file": "main-1.png",
+        "sha256": "46e658fd445f7343f8db26d0639e2a77fee28d244589750def0c0a14e690823e",
+        "width": 478,
+        "height": 67,
+        "x": 481,
+        "y": 526
+      },
+      {
+        "name": "SectionHeading",
+        "file": "shared-0.png",
+        "sha256": "0823ab6ca5a99e470a862060feb2bf849393c19a42ab82b8fbc42dec050c9cb9",
+        "width": 138,
+        "height": 31,
+        "x": 543,
+        "y": 388
+      },
+      {
+        "name": "CancelButton",
+        "file": "shared-1.png",
+        "sha256": "05ec8214bfd5f000f86cbf74ce3e3af97a6a032316a030efbda1b1619dee184f",
+        "width": 87,
+        "height": 42,
+        "x": 709,
+        "y": 541
+      },
+      {
+        "name": "ConfirmAnswerButton",
+        "file": "shared-2.png",
+        "sha256": "5ceb2e6813e41fc0d6cea65a754aa5c7cde4fb7df38626a803c5fe14c3b114b4",
+        "width": 142,
+        "height": 42,
+        "x": 797,
+        "y": 541
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018205,
+          "minutes": 0.34775300695,
+          "usage": {
+            "input_tokens": 5445,
+            "output_tokens": 2552,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010615,
+          "minutes": 0.8609741479166666,
+          "usage": {
+            "input_tokens": 2635,
+            "output_tokens": 1596,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0019028,
+          "minutes": 1.3762426319500003,
+          "usage": {
+            "input_tokens": 2573,
+            "output_tokens": 3291,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0006561,
+          "minutes": 1.1076380013833331,
+          "usage": {
+            "input_tokens": 2636,
+            "output_tokens": 785,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0003733,
+          "minutes": 1.2079983048500003,
+          "usage": {
+            "input_tokens": 2363,
+            "output_tokens": 274,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011239000000000002,
+          "minutes": 1.3571000249999998,
+          "usage": {
+            "input_tokens": 3969,
+            "output_tokens": 1454,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 6.257706118050001,
+      "costUsd": 0.006938100000000001,
+      "artboard": "designs/hub-confirm-answer-dialog/Desktop.html",
+      "artboardBlob": "5a9499c0477a18c9476c51d0b6526c89c5738790"
+    },
+    "main": [
+      {
+        "name": "HubConfirmAnswerDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Decision summary",
+        "description": "Message block at the top of the dialog body. Shows the question 'This is a {decision kind} decision. Answer {option label}?' as a paragraph with inline kind and option-label placeholders, followed by a row with an icon (e202) and the {option effect} text describing what the answer does. Phone alternate uses the same content (e7 with e8 and e9).",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Answer actions",
+        "description": "Action row at the bottom of the dialog body with two buttons: a Cancel button (80x32 on desktop) that dismisses without answering, and a Confirm answer button (136x32 on desktop) that submits the chosen option. On phone, the same two actions stack as full-width buttons (360x48 each), with Confirm answer above Cancel.",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "SectionHeading",
+        "description": "Heading text element (h2) reading \"Confirm answer\" at the top of the dialog, rendered as a 128x24 text line with no visible border or fill.",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "CancelButton",
+        "description": "Secondary button labeled \"Cancel\" in the bottom action row, 80x32, placed before the confirm button in the row.",
+        "usedBy": [
+          "Answer actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "ConfirmAnswerButton",
+        "description": "Button labeled \"Confirm answer\" in the bottom action row, 136x32, placed after the Cancel button in the row.",
+        "usedBy": [
+          "Answer actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Pending decision source",
+        "description": "Reads the decision ask (its kind and options) from the shared Hub Home snapshot so the dialog shows the ask the user chose.",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Decision wording helper",
+        "description": "Pure formatter that builds the confirmation sentence and the option effect text from the decision kind and the selected option label.",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Ask answer API client",
+        "description": "Calls the endpoint that records the chosen option as the answer to a decision ask.",
+        "usedBy": [
+          "Confirm answer action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Confirm answer action",
+        "description": "Mutation that submits the selected answer, refreshes the Hub Home snapshot on success, and reports failure without closing the dialog.",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Answer dialog controller",
+        "description": "Open and close state for the confirmation dialog, with a submitting guard so repeated clicks on Confirm answer send one request and Cancel dismisses without answering.",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-confirm-answer-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 480,
+          "y": 366,
+          "width": 480,
+          "height": 228
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-confirm-answer-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 480,
+          "y": 424,
+          "width": 480,
+          "height": 170
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubConfirmAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 481,
+          "y": 367,
+          "width": 478,
+          "height": 57
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-confirm-answer-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubConfirmAnswerDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop is the full screenshot of the page, including the dialog, sidebar, and dashboard behind the overlay. Nothing appears cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f74853a78f5203f752ad425a6182f07460e9f5383fdb4338a59142c66b39cdd8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "30c6094d8eb0aacc8bea5cd8c2c21fcd54b79e726dac780e340292752ec35fe7"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "40a68bca192d4974d8a09b481ec0c0ea94b4f6fa72868dffa50b7728016af55e"
+      },
+      {
+        "name": "Decision summary",
+        "image": "main-0.png",
+        "elementIds": [
+          "e197"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full question paragraph with the kind and option-label placeholders, plus the info icon row with the option effect text. Nothing is missing or cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "386f4d22183cc9ff0ad3aa2dc4e43d9f10f5bd155a3f965c382c2a7913967227",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Answer actions",
+        "image": "main-1.png",
+        "elementIds": [
+          "e207"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows both the Cancel and Confirm answer buttons in the action row with their footer background. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "46e658fd445f7343f8db26d0639e2a77fee28d244589750def0c0a14e690823e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "SectionHeading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e196"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete 'Confirm answer' heading text, enlarged, with no extra content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0823ab6ca5a99e470a862060feb2bf849393c19a42ab82b8fbc42dec050c9cb9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "CancelButton",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e208"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole Cancel button with its rounded border and label, with no neighbouring confirm button included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "05ec8214bfd5f000f86cbf74ce3e3af97a6a032316a030efbda1b1619dee184f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "ConfirmAnswerButton",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e209"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole button labeled \"Confirm answer\" with its rounded border intact on all sides and only a small margin of background around it. No neighbouring Cancel button or other content is visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5ceb2e6813e41fc0d6cea65a754aa5c7cde4fb7df38626a803c5fe14c3b114b4",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 9,
+    "layout": 3,
+    "main": 3,
+    "shared": 3,
+    "behaviors": 5,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubConfirmAnswerDialog.json",
+    "artboards": [
+      {
+        "name": "Confirm answer dialog: desktop",
+        "path": "designs/hub-confirm-answer-dialog/Desktop.html",
+        "blob": "5a9499c0477a18c9476c51d0b6526c89c5738790"
+      },
+      {
+        "name": "Confirm answer: phone",
+        "path": "designs/hub-confirm-answer-dialog/Phone.html",
+        "blob": "b8f2fdeffe58c8846be511eaa762869f6b966163"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Pending decision source",
+          "description": "Reads the decision ask (its kind and options) from the shared Hub Home snapshot so the dialog shows the ask the user chose.",
+          "usedBy": [
+            "HubConfirmAnswerDialog"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Decision wording helper",
+          "description": "Pure formatter that builds the confirmation sentence and the option effect text from the decision kind and the selected option label.",
+          "usedBy": [
+            "HubConfirmAnswerDialog"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Ask answer API client",
+          "description": "Calls the endpoint that records the chosen option as the answer to a decision ask.",
+          "usedBy": [
+            "Confirm answer action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Confirm answer action",
+          "description": "Mutation that submits the selected answer, refreshes the Hub Home snapshot on success, and reports failure without closing the dialog.",
+          "usedBy": [
+            "HubConfirmAnswerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Answer dialog controller",
+          "description": "Open and close state for the confirmation dialog, with a submitting guard so repeated clicks on Confirm answer send one request and Cancel dismisses without answering.",
+          "usedBy": [
+            "HubConfirmAnswerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Decision summary",
+          "description": "Message block at the top of the dialog body. Shows the question 'This is a {decision kind} decision. Answer {option label}?' as a paragraph with inline kind and option-label placeholders, followed by a row with an icon (e202) and the {option effect} text describing what the answer does. Phone alternate uses the same content (e7 with e8 and e9)."
+        },
+        {
+          "name": "Answer actions",
+          "description": "Action row at the bottom of the dialog body with two buttons: a Cancel button (80x32 on desktop) that dismisses without answering, and a Confirm answer button (136x32 on desktop) that submits the chosen option. On phone, the same two actions stack as full-width buttons (360x48 each), with Confirm answer above Cancel."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "SectionHeading",
+          "description": "Heading text element (h2) reading \"Confirm answer\" at the top of the dialog, rendered as a 128x24 text line with no visible border or fill.",
+          "usedBy": [
+            "HubConfirmAnswerDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "CancelButton",
+          "description": "Secondary button labeled \"Cancel\" in the bottom action row, 80x32, placed before the confirm button in the row.",
+          "usedBy": [
+            "Answer actions"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "ConfirmAnswerButton",
+          "description": "Button labeled \"Confirm answer\" in the bottom action row, 136x32, placed after the Cancel button in the row.",
+          "usedBy": [
+            "Answer actions"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubConfirmAnswerDialog",
+      "file": "artboard-0.png",
+      "sha256": "f74853a78f5203f752ad425a6182f07460e9f5383fdb4338a59142c66b39cdd8",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "30c6094d8eb0aacc8bea5cd8c2c21fcd54b79e726dac780e340292752ec35fe7",
+      "width": 480,
+      "height": 228,
+      "x": 480,
+      "y": 366
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "40a68bca192d4974d8a09b481ec0c0ea94b4f6fa72868dffa50b7728016af55e",
+      "width": 478,
+      "height": 61,
+      "x": 481,
+      "y": 367
+    },
+    {
+      "name": "Decision summary",
+      "file": "main-0.png",
+      "sha256": "386f4d22183cc9ff0ad3aa2dc4e43d9f10f5bd155a3f965c382c2a7913967227",
+      "width": 478,
+      "height": 111,
+      "x": 481,
+      "y": 420
+    },
+    {
+      "name": "Answer actions",
+      "file": "main-1.png",
+      "sha256": "46e658fd445f7343f8db26d0639e2a77fee28d244589750def0c0a14e690823e",
+      "width": 478,
+      "height": 67,
+      "x": 481,
+      "y": 526
+    },
+    {
+      "name": "SectionHeading",
+      "file": "shared-0.png",
+      "sha256": "0823ab6ca5a99e470a862060feb2bf849393c19a42ab82b8fbc42dec050c9cb9",
+      "width": 138,
+      "height": 31,
+      "x": 543,
+      "y": 388
+    },
+    {
+      "name": "CancelButton",
+      "file": "shared-1.png",
+      "sha256": "05ec8214bfd5f000f86cbf74ce3e3af97a6a032316a030efbda1b1619dee184f",
+      "width": 87,
+      "height": 42,
+      "x": 709,
+      "y": 541
+    },
+    {
+      "name": "ConfirmAnswerButton",
+      "file": "shared-2.png",
+      "sha256": "5ceb2e6813e41fc0d6cea65a754aa5c7cde4fb7df38626a803c5fe14c3b114b4",
+      "width": 142,
+      "height": 42,
+      "x": 797,
+      "y": 541
+    }
+  ]
+}

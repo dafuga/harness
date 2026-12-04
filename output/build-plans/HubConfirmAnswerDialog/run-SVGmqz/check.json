@@ -1,0 +1,138 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubConfirmAnswerDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop is the full screenshot of the page, including the dialog, sidebar, and dashboard behind the overlay. Nothing appears cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f74853a78f5203f752ad425a6182f07460e9f5383fdb4338a59142c66b39cdd8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e3.",
+      "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e190"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+      "sha256": "30c6094d8eb0aacc8bea5cd8c2c21fcd54b79e726dac780e340292752ec35fe7"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e191"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e191.",
+      "sha256": "40a68bca192d4974d8a09b481ec0c0ea94b4f6fa72868dffa50b7728016af55e"
+    },
+    {
+      "name": "Decision summary",
+      "image": "main-0.png",
+      "elementIds": [
+        "e197"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full question paragraph with the kind and option-label placeholders, plus the info icon row with the option effect text. Nothing is missing or cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "386f4d22183cc9ff0ad3aa2dc4e43d9f10f5bd155a3f965c382c2a7913967227",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Answer actions",
+      "image": "main-1.png",
+      "elementIds": [
+        "e207"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows both the Cancel and Confirm answer buttons in the action row with their footer background. Nothing is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "46e658fd445f7343f8db26d0639e2a77fee28d244589750def0c0a14e690823e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "SectionHeading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e196"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete 'Confirm answer' heading text, enlarged, with no extra content beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0823ab6ca5a99e470a862060feb2bf849393c19a42ab82b8fbc42dec050c9cb9",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "CancelButton",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e208"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole Cancel button with its rounded border and label, with no neighbouring confirm button included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "05ec8214bfd5f000f86cbf74ce3e3af97a6a032316a030efbda1b1619dee184f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "ConfirmAnswerButton",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e209"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole button labeled \"Confirm answer\" with its rounded border intact on all sides and only a small margin of background around it. No neighbouring Cancel button or other content is visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5ceb2e6813e41fc0d6cea65a754aa5c7cde4fb7df38626a803c5fe14c3b114b4",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 9,
+  "layout": 3,
+  "main": 3,
+  "shared": 3,
+  "behaviors": 5,
+  "chargedAttempts": 6
+}

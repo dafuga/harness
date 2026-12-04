@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubOtherAnswerDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: Other answer\",\"p: The agent's question\",\"label: Your answer\",\"textarea\",\"button: Cancel\",\"button: Send answer\"],\"holdsWhole\":[]},{\"name\":\"Agent question\",\"description\":\"Question block at the top of the dialog body (e194 and its paragraph e195, 472x56) showing the agent's pending question text, \\\"The agent's question\\\".\",\"contains\":[\"p: The agent's question\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Answer input\",\"description\":\"Answer field group (e196, 472x304) containing the \\\"Your answer\\\" label (e197) and a multi-line textarea (e198, placeholder \\\"Write your answer…\\\", 472x280) where the user types the reply.\",\"contains\":[\"label: Your answer\",\"textarea\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Dialog actions\",\"description\":\"Footer (e199, 520x72) with two buttons: a \\\"Cancel\\\" button (e200, 88x40) and a \\\"Send answer\\\" button (e201, 128x40).\",\"contains\":[\"button: Cancel\",\"button: Send answer\"],\"holdsWhole\":[\"footer\"],\"section\":true},{\"name\":\"Answer textarea\",\"description\":\"Multi-line text input for writing the answer. Shows the placeholder \\\"Write your answer…\\\" and is labeled \\\"Your answer\\\". Rough size 472x280.\",\"contains\":[\"textarea\"],\"holdsWhole\":[\"textarea\"]}]",
+    "images": [
+      "6eae50309ebcda3b8ff354f4a71836d76d43ec2724dfbc4bb2592193c05912db",
+      "4facda705c4eea5273d6338495c9ac767992940cdc2c6f931a5e8e6f06bc3826",
+      "8cf504545115334558494c3f57e31a7e155c6bf6e46d14fc65627f862dfd337f",
+      "988691d24b95a4260f7a4fe818277e3641959a00bfb5e5237dd537a0ee828211",
+      "b3448f2452785f695b453cbb05543a98e27e81ce73210f658a92eb420eab7370"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.00128,
+    "minutes": 0.9472594763999999,
+    "usage": {
+      "input_tokens": 3845,
+      "output_tokens": 1791,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubOtherAnswerDialog",
+        "problem": "none",
+        "reason": "Full page is visible: sidebar, background, and the whole Other answer dialog with heading, question, label, textarea, and both buttons."
+      },
+      {
+        "name": "Agent question",
+        "problem": "none",
+        "reason": "Crop shows the complete beige question block with its border and the full text 'The agent's question', with no neighbouring elements."
+      },
+      {
+        "name": "Answer input",
+        "problem": "none",
+        "reason": "Crop shows the 'Your answer' label and the complete textarea with its border, placeholder, and resize handle, with no buttons or other parts."
+      },
+      {
+        "name": "Dialog actions",
+        "problem": "none",
+        "reason": "Crop shows the footer strip with both Cancel and Send answer buttons aligned right, full footer height and width, and no other content."
+      },
+      {
+        "name": "Answer textarea",
+        "problem": "none",
+        "reason": "Crop shows the whole textarea with rounded border, 'Write your answer…' placeholder, and resize handle, with no label beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

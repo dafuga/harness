@@ -1,0 +1,206 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "section",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x960",
+    "rect": {
+      "x": 920,
+      "y": 0,
+      "width": 520,
+      "height": 960
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x64",
+    "rect": {
+      "x": 921,
+      "y": 0,
+      "width": 519,
+      "height": 67
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Other answer",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x24",
+    "rect": {
+      "x": 945,
+      "y": 22,
+      "width": 471,
+      "height": 26
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x824",
+    "rect": {
+      "x": 921,
+      "y": 67,
+      "width": 519,
+      "height": 820
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e193",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x56",
+    "rect": {
+      "x": 945,
+      "y": 87,
+      "width": 471,
+      "height": 58
+    }
+  },
+  {
+    "id": "e195",
+    "parent": "e194",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "The agent's question",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x56",
+    "rect": {
+      "x": 945,
+      "y": 87,
+      "width": 471,
+      "height": 58
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e193",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x304",
+    "rect": {
+      "x": 945,
+      "y": 163,
+      "width": 471,
+      "height": 305
+    }
+  },
+  {
+    "id": "e197",
+    "parent": "e196",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "Your answer",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 945,
+      "y": 163,
+      "width": 471,
+      "height": 17
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e196",
+    "tag": "textarea",
+    "role": "",
+    "label": "Write your answer…",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x280",
+    "rect": {
+      "x": 945,
+      "y": 188,
+      "width": 471,
+      "height": 280
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e190",
+    "tag": "footer",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x72",
+    "rect": {
+      "x": 921,
+      "y": 887,
+      "width": 519,
+      "height": 73
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e199",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Cancel",
+    "painted": true,
+    "trimmed": false,
+    "size": "88x40",
+    "rect": {
+      "x": 1197,
+      "y": 904,
+      "width": 85,
+      "height": 40
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e199",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Send answer",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x40",
+    "rect": {
+      "x": 1291,
+      "y": 904,
+      "width": 125,
+      "height": 40
+    }
+  }
+]
