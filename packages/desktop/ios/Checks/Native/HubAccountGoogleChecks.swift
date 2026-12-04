@@ -36,6 +36,8 @@ func accountGoogleChecks() {
     verifyLoginComparison(bench)
     verifyDeniedEnrollment()
     macEnrollmentChecks()
+    verifyFirstGoogleDevice(.iphone)
+    verifyFirstGoogleDevice(.mac)
     approvedDeviceReply(bench, path: devicePath, signer: signer)
     wait { (try? bench.status()?.get())?["state"] as? String == "signed-in" }
     check(bench.hub.asked(devicePath).contains { $0.httpMethod == "POST" } &&

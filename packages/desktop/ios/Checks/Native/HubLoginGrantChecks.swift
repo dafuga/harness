@@ -77,6 +77,55 @@ private func verifyRetainedAdmission(_ bench: AccountBench, admin: SealedDevice,
     check(refused != nil && discarded, "grants: a signed fork of the admitted head clears access on relaunch")
 }
 
+func verifyFirstGoogleDevice(_ platform: HubEnrollmentPlatform) {
+    let bench = AccountBench()
+    bench.session.enrollmentPlatform = platform
+    let actor: [String: Any] = ["id": "google-fixture", "name": "Fixture", "email": "fixture@example.invalid", "emailVerified": true]
+    _ = bench.waiting(["actor": actor], google: true)
+    bench.hub.routes["GET /api/auth/status"] = { _ in hubJSON(200, ["actor": actor]) }
+    let path = "/api/sync/v1/bootstrap"
+    var pending: Data?
+    var committed = false
+    bench.hub.routes["GET /api/sync/v1/device-session"] = { _ in
+        hubJSON(200, ["state": committed ? "approved" : "first-device"])
+    }
+    bench.hub.routes["POST " + path] = { request in
+        guard let body = request.httpBody else { return hubJSON(400, [:]) }
+        guard let prior = pending else { pending = body; return hubJSON(503, [:]) }
+        guard prior == body, let saved = try? installFirstDeviceReply(bench, body: body)
+        else { return hubJSON(400, [:]) }
+        committed = true
+        return hubJSON(201, ["seq": 0, "hash": saved])
+    }
+    let handoff = bench.opened.first?.lastPathComponent ?? ""
+    let code = String(repeating: "b", count: 43)
+    bench.session.browserReturned(URL(string: "harness-account://callback/sign-in?state=\(handoff)&code=\(code)")!, state: handoff)
+    wait { bench.vault.credential != nil }
+    _ = bench.status()
+    let status = try? bench.status()?.get()
+    check(committed && status?["state"] as? String == "signed-in" &&
+        bench.hub.asked(path).count == 2 && bench.hub.asked("/api/sync/v1/enroll").isEmpty,
+        "first device MOCK \(platform.rawValue): Google bootstraps without peer approval and retries the same enrollment")
+}
+
+private func installFirstDeviceReply(_ bench: AccountBench, body: Data) throws -> String {
+    let json = try SealedJson.parse(body)
+    guard let signed = json["entry"], let grants = json["grants"]?.items, grants.count == 2,
+          let recovery = json["recovery"]?.text, !recovery.isEmpty,
+          let credential = bench.vault.credential else { throw HubAccountFailure.failed }
+    let entry = try SealedChainEntry(json: signed)
+    _ = try SealedChain.verify([entry], account: credential.subject)
+    let chain = SealedJson.object(["entries": .array([signed]), "more": .bool(false)])
+    let wrapped = SealedJson.object(["grants": .array(grants.filter { $0["device"]?.text == entry.by })])
+    bench.hub.routes["GET /api/sync/v1/chain"] = { _ in
+        HubAccountReply(status: 200, contentType: "application/json", data: Data(chain.canonical.utf8))
+    }
+    bench.hub.routes["GET /api/sync/v1/grants"] = { _ in
+        HubAccountReply(status: 200, contentType: "application/json", data: Data(wrapped.canonical.utf8))
+    }
+    return entry.hash
+}
+
 /// Existing account checks exercise an already admitted first installation, including cold starts.
 func installGenesisReplies(_ hub: FakeHub, vault: MemoryAccountVault) {
     for name in ["chain", "grants"] {

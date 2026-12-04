@@ -108,15 +108,10 @@ async function verifyCommittedReceipt(
 	const expected = { n: 3, by: body.entries[0].by, body: JSON.stringify({ entryHash }) };
 	await expect(saved.json()).resolves.toEqual(expected);
 	const reply = await fixture.call(requester, 'GET', request.path, { headers: request.headers });
-	const { steps, publication } = (await reply.json()) as {
-		steps: unknown[];
-		publication: unknown;
-	};
+	const { steps, publication } = (await reply.json()) as { steps: unknown[]; publication: unknown };
 	expect(steps.at(-1)).toEqual(expected);
-	expect(
-		JSON.stringify(publication) ===
-			JSON.stringify({ signature: body.signature, grants: body.grants })
-	).toBe(true);
+	const signed = JSON.stringify({ signature: body.signature, grants: body.grants });
+	expect(JSON.stringify(publication) === signed).toBe(true);
 }
 
 async function verifyRollback(
@@ -185,8 +180,7 @@ async function requestEnrollment(candidate: Awaited<ReturnType<typeof bootstrapC
 	expect(claimed.status).toBe(201);
 	const other = 'session-a-secondary';
 	expect((await fixture.call(other, 'GET', path, { headers })).status).toBe(404);
-	const nonceFields = { nonce: toBase64Url(nonce) };
-	const reveal = { headers, body: nonceFields };
+	const reveal = { headers, body: { nonce: toBase64Url(nonce) } };
 	expect((await fixture.call(other, 'POST', path, reveal)).status).toBe(409);
 	expect((await fixture.call(requester, 'POST', path, reveal)).status).toBe(201);
 	const device = sealedDevicePublic(pending, 'admin', [toBase64Url(key.scopeId)]);

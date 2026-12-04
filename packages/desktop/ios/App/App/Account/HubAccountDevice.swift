@@ -57,7 +57,8 @@ extension HubAccountSession {
         return HubAccountProof(enrollment: HubEnrollmentKeyProof(device: device))
     }
 
-    func checkDevice(_ credential: HubAccountCredential, _ origin: URL, _ done: @escaping Status) {
+    func checkDevice(_ credential: HubAccountCredential, _ origin: URL, _ done: @escaping Status,
+                     allowBootstrap: Bool = true) {
         deviceCheck += 1
         deviceStage = .checking
         enrolledDevice = nil
@@ -82,13 +83,38 @@ extension HubAccountSession {
                 self.deviceStage = .checking
                 return done(result.map { _ in self.snapshot })
             }
+            guard reply.status == 200 else { return self.finishDevice(reply, device: device, done) }
             let body = RemoteCoding.object(reply.data)
-            if reply.status == 200, body?["state"] as? String == "proof-required" {
+            switch body?["state"] as? String {
+            case "proof-required":
                 self.proveDevice(device, challenge: body?["challenge"], credential: credential, done)
-            } else if reply.status == 200, body?["state"] as? String == "waiting-for-approval" {
+            case "waiting-for-approval":
                 self.waitForApproval(device, attempt: attempt, done)
-            } else { self.finishDevice(reply, device: device, done) }
+            case "first-device" where allowBootstrap && credential.subject.hasPrefix("google-"):
+                self.bootstrapDevice(device, credential: credential, origin: origin, done)
+            default:
+                self.finishDevice(reply, device: device, done)
+            }
         }
+    }
+
+    private func bootstrapDevice(_ device: SealedDevice, credential: HubAccountCredential, origin: URL,
+                                 _ done: @escaping Status) {
+        guard #available(iOS 17.0, macOS 14.0, *) else { return done(.failure(.refused)) }
+        let attempt = deviceCheck
+        do {
+            let pins = try HubLoginDeviceStore(credential, base: loginPins)
+            guard pins.load(HubLoginAdmission.pinName) == nil else { return done(.failure(.refused)) }
+            let store = try HubLoginDeviceStore(credential, base: loginKeys)
+            let ledger = HubLoginLedger(session: self, credential: credential, device: device)
+            try HubLoginBootstrap.prepare(ledger, store: store).publish(ledger) { result in
+                guard self.deviceCheck == attempt, self.live() == credential else { return done(.failure(.superseded)) }
+                switch result {
+                case .success: self.checkDevice(credential, origin, done, allowBootstrap: false)
+                case .failure(let failure): done(.failure(failure))
+                }
+            }
+        } catch { done(.failure(error as? HubAccountFailure ?? .unkept)) }
     }
 
     private func waitForApproval(_ device: SealedDevice, attempt: Int, _ done: @escaping Status) {

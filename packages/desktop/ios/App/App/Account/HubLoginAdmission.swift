@@ -63,8 +63,13 @@ struct HubLoginAdmission {
 
     private func approval(_ entries: [SealedChainEntry]) throws -> HubLoginApproval? {
         let device = ledger.device
-        if entries.first?.by == device.deviceId && store.load(LoginClaimPin.name) == nil &&
-            store.load(LoginEnrollmentNonce.name) == nil { return nil }
+        if let genesis = entries.first, genesis.by == device.deviceId,
+            store.load(LoginClaimPin.name) == nil, store.load(LoginEnrollmentNonce.name) == nil {
+            if let local = try HubLoginBootstrap.saved(store), local.hash != genesis.hash {
+                throw HubAccountFailure.refused
+            }
+            return nil
+        }
         guard let claimData = store.load(LoginClaimPin.name), let openingData = store.load(LoginEnrollmentNonce.name)
         else { throw HubAccountFailure.refused }
         let claim = try JSONDecoder().decode(LoginClaimPin.self, from: claimData)
