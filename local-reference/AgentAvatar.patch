@@ -1,0 +1,62 @@
+diff --git a/packages/hub/src/components/shared-primitives/AgentAvatar.svelte b/packages/hub/src/components/shared-primitives/AgentAvatar.svelte
+index 47f6d0f7f..8e9d53b7c 100644
+--- a/packages/hub/src/components/shared-primitives/AgentAvatar.svelte
++++ b/packages/hub/src/components/shared-primitives/AgentAvatar.svelte
+@@ -1,9 +1,33 @@
+ <!-- @harness-tier molecule -->
+ <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
++<script module lang="ts">
++	export const example = { initials: 'CS' };
++</script>
++
+ <script lang="ts">
+-	let { label = 'AgentAvatar' }: { label?: string } = $props();
++	let { initials }: { initials: string } = $props();
+ </script>
+ 
+-<hx-section data-harness-component="agent-avatar">
+-	<hx-h2>{label}</hx-h2>
+-</hx-section>
++<hx-span data-harness-component="agent-avatar" class="agent-avatar">{initials}</hx-span>
++
++<style>
++	.agent-avatar {
++		display: flex;
++		box-sizing: border-box;
++		width: 36px;
++		height: 36px;
++		padding: 0;
++		align-items: center;
++		justify-content: center;
++		flex-shrink: 0;
++		border: 1px solid var(--hx-color-success-line);
++		border-radius: var(--hx-radius-pill);
++		background: var(--hx-color-selected);
++		color: var(--hx-color-success-ink);
++		font-family: var(--hx-font-family-body);
++		font-size: 12px;
++		font-weight: 600;
++		line-height: 1;
++		white-space: nowrap;
++	}
++</style>
+diff --git a/packages/hub/test/components/shared-primitives/agent-avatar.test.ts b/packages/hub/test/components/shared-primitives/agent-avatar.test.ts
+index f6b0b95d1..720a1dc18 100644
+--- a/packages/hub/test/components/shared-primitives/agent-avatar.test.ts
++++ b/packages/hub/test/components/shared-primitives/agent-avatar.test.ts
+@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
+ 		.replace(/\s+/g, ' ')
+ 		.trim();
+ 
+-test('AgentAvatar shows its design', () => {
+-	const { body } = render(AgentAvatar, { props: {} as never });
+-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
++test('AgentAvatar shows its initials', () => {
++	const { body } = render(AgentAvatar, { props: { initials: 'CS' } });
++	expect(visibleText(body)).toBe('CS');
++});
++
++test('AgentAvatar shows other initials passed as props', () => {
++	const { body } = render(AgentAvatar, { props: { initials: 'AB' } });
++	expect(visibleText(body)).toBe('AB');
+ });

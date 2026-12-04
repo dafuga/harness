@@ -1,0 +1,68 @@
+diff --git a/packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte b/packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte
+index 4ad193074..156498e2c 100644
+--- a/packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte
++++ b/packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte
+@@ -1,9 +1,40 @@
+ <!-- @harness-tier organism -->
+ <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
++<script module lang="ts">
++	export const example = {
++		note: 'Chief of Staff first, then agents that need you, working, idle, offline. Open chat opens the chat dock in the bottom-right corner; Add agent opens the existing dialog for adding or removing a session.'
++	};
++</script>
++
+ <script lang="ts">
+-	let { label = 'HubAgentsRosterFootnote' }: { label?: string } = $props();
++	let { note }: { note: string } = $props();
+ </script>
+ 
+-<hx-section data-harness-component="hub-agents-roster-footnote">
+-	<hx-h2>{label}</hx-h2>
++<hx-section data-harness-component="hub-agents-roster-footnote" class="roster-footnote">
++	<hx-p class="roster-footnote-note">{note}</hx-p>
+ </hx-section>
++
++<style>
++	.roster-footnote {
++		margin: 0;
++		padding: 0;
++	}
++
++	.roster-footnote-note {
++		margin: 0;
++		padding: 0 0 0 9px;
++		border-left: 1px solid var(--hx-color-border-strong);
++		color: var(--hx-color-text-muted);
++		font-size: 12px;
++		font-weight: 400;
++		line-height: 16px;
++		white-space: nowrap;
++	}
++
++	@media (max-width: 600px) {
++		.roster-footnote,
++		.roster-footnote-note {
++			display: none !important;
++		}
++	}
++</style>
+diff --git a/packages/hub/test/components/planning-collaboration/hub-agents-roster-footnote.test.ts b/packages/hub/test/components/planning-collaboration/hub-agents-roster-footnote.test.ts
+index c607d91e0..f1383f413 100644
+--- a/packages/hub/test/components/planning-collaboration/hub-agents-roster-footnote.test.ts
++++ b/packages/hub/test/components/planning-collaboration/hub-agents-roster-footnote.test.ts
+@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
+ 		.replace(/\s+/g, ' ')
+ 		.trim();
+ 
+-test('HubAgentsRosterFootnote shows its design', () => {
+-	const { body } = render(HubAgentsRosterFootnote, { props: {} as never });
+-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
++test('HubAgentsRosterFootnote shows the note it is given', () => {
++	const first =
++		'Chief of Staff first, then agents that need you, working, idle, offline. Open chat opens the chat dock in the bottom-right corner; Add agent opens the existing dialog for adding or removing a session.';
++	const second = 'Reviewers first, then agents waiting on a decision. Add agent opens the dialog.';
++	expect(visibleText(render(HubAgentsRosterFootnote, { props: { note: first } }).body)).toBe(first);
++	expect(visibleText(render(HubAgentsRosterFootnote, { props: { note: second } }).body)).toBe(
++		second
++	);
+ });

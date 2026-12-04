@@ -1,0 +1,3 @@
+PART TESTER FAIL: Agent avatar (1 failed check on 1 rows)
+- shared-5.png [picture 1440x960] expected: background rgb(209,224,224) (light grey tinted teal) behind the content, as the design crop draws it; seen: background rgb(224,227,233) (light grey)
+The rows and the tester were fixed before this task started and cannot be changed: change the part.

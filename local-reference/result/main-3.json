@@ -1,0 +1,233 @@
+{
+	"part": "Roster footnote",
+	"kind": "section",
+	"target": "packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte",
+	"verdict": "pass",
+	"rows": 1,
+	"failures": [],
+	"notes": [
+		"At 390x844 the 0 rows of the approved phone artboard were judged; 1 desktop elements it leaves out must not be shown there."
+	],
+	"screenshots": [
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/result-inter/main-3.example-1440x960.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/result-inter/main-3.example-390x844.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/result-inter/main-3.phone-390x844.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/result-inter/main-3.swap-1440x960.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/result-inter/main-3.built-1164x24.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 252,
+			"y": 452,
+			"width": 1156,
+			"height": 16
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 1156,
+			"height": 16
+		}
+	},
+	"picture": {
+		"crop": "/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/reference/main-3.png",
+		"built": "/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/result-inter/main-3.built-1164x24.png",
+		"design": {
+			"width": 1156,
+			"height": 16,
+			"outside": [
+				242,
+				239,
+				227
+			],
+			"background": [
+				242,
+				239,
+				227
+			],
+			"filled": false,
+			"palette": [
+				{
+					"rgb": [
+						242,
+						239,
+						227
+					],
+					"share": 0.69
+				},
+				{
+					"rgb": [
+						242,
+						229,
+						201
+					],
+					"share": 0.031
+				},
+				{
+					"rgb": [
+						187,
+						225,
+						227
+					],
+					"share": 0.029
+				},
+				{
+					"rgb": [
+						105,
+						138,
+						180
+					],
+					"share": 0.027
+				},
+				{
+					"rgb": [
+						140,
+						197,
+						219
+					],
+					"share": 0.025
+				},
+				{
+					"rgb": [
+						219,
+						182,
+						141
+					],
+					"share": 0.024
+				},
+				{
+					"rgb": [
+						196,
+						147,
+						124
+					],
+					"share": 0.022
+				},
+				{
+					"rgb": [
+						148,
+						119,
+						124
+					],
+					"share": 0.021
+				}
+			],
+			"frame": {
+				"sides": [
+					"left"
+				],
+				"colour": [
+					178,
+					184,
+					191
+				]
+			},
+			"content": {
+				"x": 10,
+				"y": 4,
+				"width": 1115,
+				"height": 8
+			},
+			"ink": 1905.9
+		},
+		"seen": {
+			"width": 1156,
+			"height": 16,
+			"outside": [
+				242,
+				239,
+				227
+			],
+			"background": [
+				242,
+				239,
+				227
+			],
+			"filled": false,
+			"palette": [
+				{
+					"rgb": [
+						242,
+						239,
+						227
+					],
+					"share": 0.692
+				},
+				{
+					"rgb": [
+						196,
+						225,
+						227
+					],
+					"share": 0.032
+				},
+				{
+					"rgb": [
+						242,
+						230,
+						201
+					],
+					"share": 0.029
+				},
+				{
+					"rgb": [
+						109,
+						139,
+						180
+					],
+					"share": 0.029
+				},
+				{
+					"rgb": [
+						155,
+						122,
+						123
+					],
+					"share": 0.024
+				},
+				{
+					"rgb": [
+						145,
+						198,
+						219
+					],
+					"share": 0.023
+				},
+				{
+					"rgb": [
+						196,
+						148,
+						124
+					],
+					"share": 0.022
+				},
+				{
+					"rgb": [
+						124,
+						117,
+						141
+					],
+					"share": 0.02
+				}
+			],
+			"frame": {
+				"sides": [
+					"left"
+				],
+				"colour": [
+					178,
+					184,
+					191
+				]
+			},
+			"content": {
+				"x": 10,
+				"y": 4,
+				"width": 1115,
+				"height": 8
+			},
+			"ink": 1858.6
+		},
+		"difference": 0
+	}
+}

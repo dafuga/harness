@@ -1,0 +1,191 @@
+{
+	"part": "Agent avatar",
+	"kind": "component",
+	"target": "packages/hub/src/components/shared-primitives/AgentAvatar.svelte",
+	"verdict": "fail",
+	"rows": 1,
+	"failures": [
+		{
+			"row": "shared-5.png",
+			"check": "picture",
+			"viewport": "1440x960",
+			"expected": "background rgb(209,224,224) (light grey tinted teal) behind the content, as the design crop draws it",
+			"seen": "background rgb(224,227,233) (light grey)"
+		}
+	],
+	"notes": [],
+	"screenshots": [
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/result-inter/shared-5.example-1440x960.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/result-inter/shared-5.swap-1440x960.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/result-inter/shared-5.built-44x44.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 269,
+			"y": 173,
+			"width": 36,
+			"height": 37
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 36,
+			"height": 36
+		}
+	},
+	"picture": {
+		"crop": "/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/reference/shared-5.png",
+		"built": "/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/evidence/dcnuc3-local-reference/result-inter/shared-5.built-44x44.png",
+		"design": {
+			"width": 36,
+			"height": 37,
+			"outside": [
+				242,
+				245,
+				250
+			],
+			"background": [
+				209,
+				224,
+				224
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						209,
+						224,
+						224
+					],
+					"share": 0.626
+				},
+				{
+					"rgb": [
+						242,
+						245,
+						250
+					],
+					"share": 0.204
+				},
+				{
+					"rgb": [
+						149,
+						187,
+						177
+					],
+					"share": 0.083
+				},
+				{
+					"rgb": [
+						12,
+						102,
+						74
+					],
+					"share": 0.015
+				},
+				{
+					"rgb": [
+						176,
+						204,
+						199
+					],
+					"share": 0.011
+				}
+			],
+			"frame": {
+				"sides": [
+					"top",
+					"right",
+					"bottom",
+					"left"
+				],
+				"colour": [
+					154,
+					191,
+					182
+				],
+				"radius": 17.5,
+				"corners": "pill"
+			},
+			"content": {
+				"x": 10,
+				"y": 14,
+				"width": 16,
+				"height": 9
+			},
+			"ink": 42.1
+		},
+		"seen": {
+			"width": 36,
+			"height": 36,
+			"outside": [
+				242,
+				245,
+				250
+			],
+			"background": [
+				224,
+				227,
+				233
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						224,
+						227,
+						233
+					],
+					"share": 0.819
+				},
+				{
+					"rgb": [
+						163,
+						196,
+						190
+					],
+					"share": 0.091
+				},
+				{
+					"rgb": [
+						12,
+						102,
+						75
+					],
+					"share": 0.015
+				},
+				{
+					"rgb": [
+						195,
+						212,
+						213
+					],
+					"share": 0.014
+				}
+			],
+			"frame": {
+				"sides": [
+					"top",
+					"right",
+					"bottom",
+					"left"
+				],
+				"colour": [
+					151,
+					189,
+					182
+				],
+				"radius": 17.7,
+				"corners": "pill"
+			},
+			"content": {
+				"x": 10,
+				"y": 13,
+				"width": 16,
+				"height": 9
+			},
+			"ink": 45.1
+		},
+		"difference": 0
+	}
+}
