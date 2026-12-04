@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "NewDeviceCodePage",
+  "decision": "approved",
+  "approvalItem": "k60mr3m5xj",
+  "revision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+  "artboards": [
+    {
+      "name": "NewDeviceCodePage: desktop",
+      "path": "designs/new-device-code-page/Desktop.html",
+      "blob": "be52d8f2e0a1514dcce424a0f160be4cd16aba7a"
+    },
+    {
+      "name": "NewDeviceCodePage: phone",
+      "path": "designs/new-device-code-page/Phone.html",
+      "blob": "692ca0135cb6df5d0df9f02cf8d487d59733e162"
+    }
+  ],
+  "library": []
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "PrivateTakeoverDialog",
+  "decision": "approved",
+  "approvalItem": "8e5e69rcrs",
+  "revision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+  "artboards": [
+    {
+      "name": "Private takeover dialog: desktop",
+      "path": "designs/private-takeover-dialog/Desktop.html",
+      "blob": "9f12fb243533447d213baf368519126cff0a5c3e"
+    },
+    {
+      "name": "PrivateTakeoverDialog: phone",
+      "path": "designs/private-takeover-dialog/Phone.html",
+      "blob": "282bcc3cb85b9fe6e0a8c80d038c057b74f08b5d"
+    }
+  ],
+  "library": []
+}
