@@ -178,6 +178,24 @@
         "height": 50,
         "x": 265,
         "y": 223
+      },
+      {
+        "name": "Attention status chips",
+        "file": "main-status-chips.png",
+        "sha256": "6e04595af3f00691dd35e3d4d19562928833b3b8e329f62e0f8729c946753e5d",
+        "width": 559,
+        "height": 34,
+        "x": 849,
+        "y": 14
+      },
+      {
+        "name": "Status chip",
+        "file": "shared-1.png",
+        "sha256": "b5cf3b1413bbd2840f7125e7cee83b65ab894435b029b707827eeabd3f8f2532",
+        "width": 165,
+        "height": 42,
+        "x": 845,
+        "y": 10
       }
     ],
     "generation": {
@@ -336,6 +354,14 @@
         "image": "artboard-0.png"
       },
       {
+        "name": "Attention status chips",
+        "description": "Page content displaying Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed in order, each using the shared StatusChip.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "image": "main-status-chips.png"
+      },
+      {
         "name": "Roster toolbar",
         "description": "Row above the agent list with the summary line '6 · 1 needs you · 3 working' on the left and an Add agent button on the right.",
         "usedBy": [
@@ -361,6 +387,16 @@
       }
     ],
     "shared": [
+      {
+        "name": "Status chip",
+        "description": "Reuse the shared chip for the shown short status labels. Preserve each label, leading icon or dot, and semantic tone.",
+        "usedBy": [
+          "Attention status chips"
+        ],
+        "decision": "reuse",
+        "designMatch": "HubAboutPage/StatusChip",
+        "image": "shared-1.png"
+      },
       {
         "name": "Status badge",
         "description": "Compact text label showing an agent's state inside its card, such as \"Working\", \"Needs you\", \"Idle\", or \"Offline\".",
@@ -448,7 +484,8 @@
         "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot for the agents roster.",
         "usedBy": [
           "Agents page data load",
-          "Agent cards list"
+          "Agent cards list",
+          "Attention status chips"
         ],
         "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
         "status": "exists"
@@ -487,7 +524,8 @@
         "name": "Needs-you link target",
         "description": "Resolves an agent alert to the matching ask's chat or the needs-you list.",
         "usedBy": [
-          "Agent card needs-you alert"
+          "Agent card needs-you alert",
+          "Attention status chips"
         ],
         "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
         "status": "exists"
@@ -607,7 +645,7 @@
         "layoutRole": "top-bar",
         "kind": "layout",
         "name": "Alert top bar",
-        "description": "Omit the attention chips drawn in the older top bar.",
+        "description": "The legacy top-bar layout is dropped. Its heading and chips belong to PageHeader and page content.",
         "usedBy": [],
         "decision": "drop",
         "elementId": "e48",
