@@ -15,7 +15,8 @@ async function installFakePs(directory: string, rows: FixtureRow[]): Promise<str
 	const bin = join(directory, 'bin');
 	await mkdir(bin);
 	const output = rows.map(
-		({ pid, parent, group, started }) => `${pid} ${parent} ${group} ${started}`
+		({ pid, parent, group, started, state = 'S' }) =>
+			`${pid} ${parent} ${group} ${state} ${started}`
 	);
 	const executable = join(bin, 'ps');
 	await writeFile(executable, `#!/bin/sh\nprintf '%s\\n' '${output.join("' '")}'\n`);
@@ -77,7 +78,7 @@ function recordTableExample(output: unknown): void {
 		[
 			{
 				name: 'reads process identity columns from ps',
-				input: { args: ['-A', '-o', 'pid=,ppid=,pgid=,lstart='] },
+				input: { args: ['-A', '-o', 'pid=,ppid=,pgid=,stat=,lstart='] },
 				output
 			}
 		]
@@ -90,9 +91,11 @@ test('Parses bounded ps rows', () =>
 test('Tracks survivors and marks group strangers', async () => {
 	const root = { pid: 4242, started: 'Fri Nov 13 09:32:10 2026' };
 	const child = { pid: 4243, parent: root.pid, group: 777, started: 'Fri Nov 13 09:32:11 2026' };
-	const firstTable = [{ ...root, parent: 1, group: root.pid }, child];
+	const esbuild = { ...child, pid: 4244, parent: child.pid, state: 'S' };
+	const firstTable = [{ ...root, parent: 1, group: root.pid }, child, esbuild];
 	const afterRootExit = [
 		{ ...child, parent: 1 },
+		{ ...esbuild, parent: 1, state: 'Z' },
 		{ pid: 5000, parent: 1, group: root.pid, started: 'Fri Nov 13 09:32:12 2026' }
 	];
 	let reads = 0;
@@ -119,7 +122,7 @@ test('Tracks survivors and marks group strangers', async () => {
 		},
 		[
 			{
-				name: 'retains a parent-linked survivor and marks an unproven group member',
+				name: 'retains a live survivor, excludes a zombie and marks an unproven group member',
 				input: { root: 4242, tables: [firstTable, afterRootExit, afterRootExit] },
 				output: { survivors, alive: aliveSummary }
 			}
