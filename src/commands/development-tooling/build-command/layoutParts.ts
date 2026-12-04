@@ -43,7 +43,7 @@ function collectLayoutCandidates() {
 	const doc = globalThis.document;
 	const [vw, vh] = [globalThis.innerWidth, globalThis.innerHeight];
 	const all = Array.from(doc.body.querySelectorAll('*'));
-	const dlgSel = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"]';
+	const dlgSel = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],.psheet';
 	const openDialog = Array.from(doc.body.querySelectorAll(dlgSel))
 		.filter((el) => el.checkVisibility({ checkOpacity: true }))
 		.at(-1);

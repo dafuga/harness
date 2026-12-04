@@ -57,7 +57,7 @@ async function backdropBoard(page: Page, board: CapturedBoard): Promise<DesignPi
 	await showArtboard(page, board.html);
 	await page.evaluate(() => {
 		const sel =
-			'[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],[class*="scrim"],[class*="backdrop"],[class*="overlay"]';
+			'[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],.psheet,[class*="scrim"],[class*="backdrop"],[class*="overlay"]';
 		for (const el of globalThis.document.body.querySelectorAll(sel)) {
 			const h = el as unknown as { style: { visibility: string }; dataset: Record<string, string> };
 			h.dataset.harnessPrevVis = h.style.visibility;
