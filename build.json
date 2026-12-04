@@ -3253,7 +3253,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "parts-built",
   "costUsd": 0.11217147999999999,
   "inventoryMinutes": 0.025698274999999996,
   "taskBuild": {
@@ -3623,6 +3623,9 @@
           "props": "{ brand, items, settings, children }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/e9af268849bc40614285592846d5e114cc69aa5aa32ed03392c127f8e3feacd4/batch9-signin-build/.cache/harness/part-tester/HubSignInPage/run-2ez9ot/sheet.png"
     }
   }
 }
