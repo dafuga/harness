@@ -3406,7 +3406,8 @@
         "module": "hub.component.shared-primitives-coming-soon-button",
         "registered": "505a7e7332cad95a5925271df316faf93020c54e",
         "scaffold": "atomic",
-        "checkpoint": "db3bc36e7bbaf3a2dc8fd9ed310acf6afff5cd04"
+        "checkpoint": "db3bc36e7bbaf3a2dc8fd9ed310acf6afff5cd04",
+        "landed": "9c6c20e598301f72cbcc2b9751596d37534b01ce"
       },
       {
         "name": "Card frame",
