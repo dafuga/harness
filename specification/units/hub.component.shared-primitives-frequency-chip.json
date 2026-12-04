@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-frequency-chip",
+	"uid": "u_mnq7qcf63f",
 	"kind": "component",
 	"title": "FrequencyChip",
-	"responsibility": "Owns the FrequencyChip Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the recurrence label of a scheduled task with an optional repeat icon.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -19,27 +20,31 @@
 		"symbols": ["FrequencyChip", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "FrequencyChip.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible text describing how often the task recurs."
 			},
 			{
 				"name": "FrequencyChip.leadingIcon",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Shows the decorative repeat icon when true."
 			}
 		],
 		"outputs": [
 			{
 				"name": "FrequencyChip",
-				"type": "markup"
+				"type": "markup",
+				"description": "An inline badge with the supplied recurrence label and an optional repeat icon hidden from assistive technology."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Displays Daily with the repeat icon."
 			}
 		],
 		"errors": [],
