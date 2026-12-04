@@ -38,47 +38,46 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 
 Look, read from the approved design by script and judged by the shared tester:
 - text "CS" (e72): background var(--hx-color-selected)
-- text "Working" (e76): background var(--hx-color-selected)
 - text "AT" (e81): background var(--hx-color-background)
-- text "Needs you" (e85): background var(--hx-color-background)
 - text "BI" (e90): background var(--hx-color-selected)
 - text "Working" (e94): background var(--hx-color-selected)
 - text "CE" (e99): background var(--hx-color-selected)
-- text "Working" (e103): background var(--hx-color-selected)
 - one box (e70) around the 5 rows from text "CS" (e72) to button "Open chat" (e78)
 - one box (e79) around the 5 rows from text "AT" (e81) to button "Open chat" (e87)
 - one box (e88) around the 5 rows from text "BI" (e90) to button "Open chat" (e96)
 - one box (e97) around the 5 rows from text "CE" (e99) to button "Open chat" (e105)
 - one box (e106) around the 5 rows from text "DE" (e108) to button "Open chat" (e114)
 - one box (e115) around the 5 rows from text "RE" (e117) to button "Open chat" (e123)
-- 13px text: "Chief of Staff", "Open chat", "Atlas", "Birch", "Cedar", "Delta" and 6 more
+- 13px text: "Open chat", "Atlas", "Birch", "Cedar", "Research" and 4 more
 - 12px text: "CS", "Watching 9 sessions · Studio Mac", "AT", "Asked: approve the release ca...", "BI", "Writing the onboarding · Laptop" and 6 more
-- 11px text: "Working", "Needs you", "Idle", "Offline"
+- 11px text: "Working"
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
+Look not read by script: look was not read by script for e75, e76, e85, e103, e111, e112, e121 (e75 is at 317,173 85x18 in the plan and at 317,173 84x18 in the approved artboard as it renders now). The shared tester fails this part until the page is planned again: a plan defect, not something you can fix in the part.
+
 Style, read from the approved design by script and judged by the shared tester:
-- text "Idle" (e112): 44x18px, background rgb(228,232,237), radius pill, padding 0px 7px 0px 7px, text rgb(86,96,106) 11px regular
-- text "Offline" (e121): 60x18px, background rgb(228,232,237), radius pill, padding 0px 7px 0px 7px, text rgb(86,96,106) 11px regular
-- text "Working" (e76): 68x18px, background rgb(236,237,238), radius pill, padding 0px 7px 0px 7px, text rgb(12,102,69) 11px regular
 - text "Working" (e94): 68x18px, background rgb(236,237,238), radius pill, padding 0px 7px 0px 7px, text rgb(12,102,69) 11px regular
-- text "Working" (e103): 68x18px, background rgb(236,237,238), radius pill, padding 0px 7px 0px 7px, text rgb(12,102,69) 11px regular
 - text "CS" (e72): 36x36px, background rgb(236,237,238), border 1px solid rgb(167,204,193), radius pill, text rgb(12,102,69) 12px bold
 - text "AT" (e81): 36x36px, background rgb(242,239,227), border 1px solid rgb(190,184,161), radius pill, text rgb(143,67,0) 12px bold
 - text "BI" (e90): 36x36px, background rgb(236,237,238), border 1px solid rgb(167,204,193), radius pill, text rgb(12,102,69) 12px bold
 - text "CE" (e99): 36x36px, background rgb(236,237,238), border 1px solid rgb(167,204,193), radius pill, text rgb(12,102,69) 12px bold
 - text "DE" (e108): 36x36px, background rgb(228,232,237), border 1px solid rgb(210,214,220), radius pill, text rgb(51,65,79) 12px bold
-- and 20 more elements, judged the same way
+- text "RE" (e117): 36x36px, background rgb(228,232,237), border 1px solid rgb(210,214,220), radius pill, text rgb(51,65,79) 12px bold
+- text "Open chat" (e78): 342x42px, background rgb(242,245,250), border 1px solid rgb(178,184,191), radius 8px, padding 0px 16px 0px 16px, text rgb(13,26,38) 13px regular
+- text "Open chat" (e87): 342x42px, background rgb(242,245,250), border 1px solid rgb(178,184,191), radius 8px, padding 0px 16px 0px 16px, text rgb(13,26,38) 13px regular
+- text "Open chat" (e96): 342x42px, background rgb(242,245,250), border 1px solid rgb(178,184,191), radius 8px, padding 0px 16px 0px 16px, text rgb(13,26,38) 13px regular
+- and 13 more elements, judged the same way
 The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-selected) = #ecedee (board #dde9e5)
 - border: var(--hx-color-success-line) = #a7ccc1 (board #9ec2b5)
 - text: var(--hx-color-success-ink) = #0c6645
-- text: var(--hx-color-text) = #0d1a26
 - text: var(--hx-color-text-muted) = #56606a (board #505c69)
 - background: var(--hx-color-surface) = #f2f5fa
 - border: var(--hx-color-border-strong) = #b2b8bf (board #a9b1bb)
+- text: var(--hx-color-text) = #0d1a26
 - background: var(--hx-color-background) = #f2efe3 (board #efe4db)
 - border: var(--hx-color-primary-line) = #beb8a1 (board #d2b499)
 - text: var(--hx-color-warning) = #8f4300

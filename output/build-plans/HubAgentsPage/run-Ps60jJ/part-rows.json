@@ -12,35 +12,7 @@
 						"height": 34
 					},
 					"kind": "text",
-					"value": "Laptop overloaded",
-					"look": {
-						"struck": false,
-						"size": 12,
-						"lines": 1,
-						"paint": [
-							"--hx-color-primary-soft"
-						],
-						"style": {
-							"width": 156,
-							"height": 34,
-							"background": "rgb(252,242,212)",
-							"border": {
-								"width": 1,
-								"line": "solid",
-								"colour": "rgb(250,222,179)"
-							},
-							"radius": "pill",
-							"padding": [
-								0,
-								13,
-								0,
-								13
-							],
-							"colour": "rgb(13,26,38)",
-							"fontSize": 12,
-							"fontWeight": 500
-						}
-					}
+					"value": "Laptop overloaded"
 				},
 				{
 					"id": "e55",
@@ -51,35 +23,7 @@
 						"height": 34
 					},
 					"kind": "text",
-					"value": "3 need you",
-					"look": {
-						"struck": false,
-						"size": 12,
-						"lines": 1,
-						"paint": [
-							"--hx-color-chip-need"
-						],
-						"style": {
-							"width": 105,
-							"height": 34,
-							"background": "rgb(243,221,225)",
-							"border": {
-								"width": 1,
-								"line": "solid",
-								"colour": "rgb(222,180,183)"
-							},
-							"radius": "pill",
-							"padding": [
-								0,
-								13,
-								0,
-								13
-							],
-							"colour": "rgb(13,26,38)",
-							"fontSize": 12,
-							"fontWeight": 500
-						}
-					}
+					"value": "3 need you"
 				},
 				{
 					"id": "e57",
@@ -90,35 +34,7 @@
 						"height": 34
 					},
 					"kind": "text",
-					"value": "2 reminders due",
-					"look": {
-						"struck": false,
-						"size": 12,
-						"lines": 1,
-						"paint": [
-							"--hx-color-primary-soft"
-						],
-						"style": {
-							"width": 142,
-							"height": 34,
-							"background": "rgb(252,242,212)",
-							"border": {
-								"width": 1,
-								"line": "solid",
-								"colour": "rgb(250,222,179)"
-							},
-							"radius": "pill",
-							"padding": [
-								0,
-								13,
-								0,
-								13
-							],
-							"colour": "rgb(13,26,38)",
-							"fontSize": 12,
-							"fontWeight": 500
-						}
-					}
+					"value": "2 reminders due"
 				},
 				{
 					"id": "e61",
@@ -129,35 +45,7 @@
 						"height": 34
 					},
 					"kind": "text",
-					"value": "1 login needed",
-					"look": {
-						"struck": false,
-						"size": 12,
-						"lines": 1,
-						"paint": [
-							"--hx-color-surface-raised"
-						],
-						"style": {
-							"width": 132,
-							"height": 34,
-							"background": "rgb(228,232,237)",
-							"border": {
-								"width": 1,
-								"line": "solid",
-								"colour": "rgb(182,200,219)"
-							},
-							"radius": "pill",
-							"padding": [
-								0,
-								13,
-								0,
-								13
-							],
-							"colour": "rgb(13,26,38)",
-							"fontSize": 12,
-							"fontWeight": 500
-						}
-					}
+					"value": "1 login needed"
 				},
 				{
 					"id": "e67",
@@ -168,17 +56,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "6 · 1 needs you · 3 working",
-					"look": {
-						"struck": false,
-						"size": 13,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(86,96,106)",
-							"fontSize": 13,
-							"fontWeight": 400
-						}
-					}
+					"value": "6 · 1 needs you · 3 working"
 				},
 				{
 					"id": "e68",
@@ -278,17 +156,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Chief of Staff",
-					"look": {
-						"struck": false,
-						"size": 13,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 13,
-							"fontWeight": 600
-						}
-					}
+					"value": "Chief of Staff"
 				},
 				{
 					"id": "e76",
@@ -299,30 +167,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Working",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-selected"
-						],
-						"style": {
-							"width": 68,
-							"height": 18,
-							"background": "rgb(236,237,238)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(12,102,69)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Working"
 				},
 				{
 					"id": "e77",
@@ -464,30 +309,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Needs you",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-background"
-						],
-						"style": {
-							"width": 81,
-							"height": 18,
-							"background": "rgb(242,239,227)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(143,67,0)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Needs you"
 				},
 				{
 					"id": "e86",
@@ -794,30 +616,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Working",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-selected"
-						],
-						"style": {
-							"width": 68,
-							"height": 18,
-							"background": "rgb(236,237,238)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(12,102,69)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Working"
 				},
 				{
 					"id": "e104",
@@ -935,17 +734,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Delta",
-					"look": {
-						"struck": false,
-						"size": 13,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 13,
-							"fontWeight": 600
-						}
-					}
+					"value": "Delta"
 				},
 				{
 					"id": "e112",
@@ -956,27 +745,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Idle",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"style": {
-							"width": 44,
-							"height": 18,
-							"background": "rgb(228,232,237)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(86,96,106)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Idle"
 				},
 				{
 					"id": "e113",
@@ -1115,27 +884,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Offline",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"style": {
-							"width": 60,
-							"height": 18,
-							"background": "rgb(228,232,237)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(86,96,106)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Offline"
 				},
 				{
 					"id": "e122",
@@ -1526,17 +1275,7 @@
 						"height": 21
 					},
 					"kind": "text",
-					"value": "Agents",
-					"look": {
-						"struck": false,
-						"size": 18,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 18,
-							"fontWeight": 600
-						}
-					}
+					"value": "Agents"
 				}
 			],
 			"inside": [
@@ -1546,285 +1285,6 @@
 				}
 			],
 			"icons": [
-				{
-					"id": "e52",
-					"box": {
-						"x": 863,
-						"y": 24,
-						"width": 14,
-						"height": 14
-					},
-					"points": [
-						8,
-						4,
-						17,
-						4,
-						25,
-						4,
-						33,
-						4,
-						41,
-						4,
-						50,
-						4,
-						58,
-						4,
-						66,
-						4,
-						74,
-						4,
-						83,
-						4,
-						91,
-						4,
-						99,
-						8,
-						100,
-						16,
-						100,
-						25,
-						100,
-						33,
-						100,
-						41,
-						100,
-						50,
-						100,
-						58,
-						99,
-						66,
-						92,
-						71,
-						83,
-						71,
-						75,
-						71,
-						67,
-						71,
-						59,
-						71,
-						50,
-						71,
-						42,
-						71,
-						34,
-						71,
-						26,
-						71,
-						17,
-						71,
-						9,
-						71,
-						1,
-						67,
-						0,
-						59,
-						0,
-						50,
-						0,
-						42,
-						0,
-						34,
-						0,
-						25,
-						0,
-						17,
-						1,
-						9,
-						8,
-						4,
-						33,
-						96,
-						42,
-						96,
-						50,
-						96,
-						58,
-						96,
-						67,
-						96,
-						50,
-						79,
-						50,
-						88,
-						50,
-						96
-					],
-					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"8\" rx=\"1\"/><path d=\"M6 14h4M8 11v3\"/></svg>",
-					"by": "Laptop overloaded Laptop overloaded"
-				},
-				{
-					"id": "e58",
-					"box": {
-						"x": 1140,
-						"y": 24,
-						"width": 14,
-						"height": 14
-					},
-					"points": [
-						16,
-						64,
-						16,
-						55,
-						16,
-						47,
-						16,
-						38,
-						16,
-						30,
-						18,
-						21,
-						22,
-						14,
-						28,
-						8,
-						35,
-						3,
-						43,
-						0,
-						52,
-						0,
-						60,
-						2,
-						68,
-						5,
-						75,
-						11,
-						80,
-						18,
-						83,
-						26,
-						84,
-						34,
-						84,
-						43,
-						84,
-						51,
-						84,
-						60,
-						86,
-						68,
-						91,
-						75,
-						86,
-						77,
-						77,
-						77,
-						69,
-						77,
-						60,
-						77,
-						52,
-						77,
-						43,
-						77,
-						35,
-						77,
-						26,
-						77,
-						17,
-						77,
-						9,
-						77,
-						11,
-						71,
-						16,
-						64,
-						37,
-						91,
-						42,
-						98,
-						50,
-						100,
-						58,
-						98,
-						63,
-						91
-					],
-					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z\"/><path d=\"M6.5 14.2a1.6 1.6 0 0 0 3 0\"/></svg>",
-					"by": "2 reminders due 2 reminders due"
-				},
-				{
-					"id": "e62",
-					"box": {
-						"x": 1290,
-						"y": 24,
-						"width": 14,
-						"height": 14
-					},
-					"points": [
-						62,
-						2,
-						71,
-						2,
-						80,
-						2,
-						90,
-						2,
-						99,
-						4,
-						100,
-						13,
-						100,
-						22,
-						100,
-						31,
-						100,
-						41,
-						100,
-						50,
-						100,
-						59,
-						100,
-						69,
-						100,
-						78,
-						100,
-						87,
-						99,
-						96,
-						90,
-						98,
-						80,
-						98,
-						71,
-						98,
-						62,
-						98,
-						0,
-						50,
-						10,
-						50,
-						19,
-						50,
-						29,
-						50,
-						38,
-						50,
-						48,
-						50,
-						57,
-						50,
-						43,
-						26,
-						50,
-						33,
-						57,
-						40,
-						63,
-						47,
-						63,
-						54,
-						56,
-						60,
-						50,
-						67,
-						43,
-						74
-					],
-					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M9 3h3.5a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5H9\"/><path d=\"M2.5 8h7M7 5.5 9.5 8 7 10.5\"/></svg>",
-					"by": "1 login needed 1 login needed"
-				},
 				{
 					"id": "e7",
 					"box": {
@@ -2744,53 +2204,34 @@
 					]
 				}
 			],
+			"unread": {
+				"ids": [
+					"e49",
+					"e50",
+					"e51",
+					"t36",
+					"e52",
+					"e55",
+					"t39",
+					"e56",
+					"e57",
+					"t42",
+					"e58",
+					"e61",
+					"t45",
+					"e62",
+					"e67",
+					"e75",
+					"e76",
+					"e85",
+					"e103",
+					"e111",
+					"e112",
+					"e121"
+				],
+				"why": "e49 is at 252,20 58x21 in the plan and at 252,20 60x21 in the approved artboard as it renders now"
+			},
 			"colours": [
-				{
-					"use": "background",
-					"colour": "rgb(252,242,212)",
-					"token": "--hx-color-primary-soft"
-				},
-				{
-					"use": "border",
-					"colour": "rgb(250,228,167)",
-					"token": "--hx-color-warning-line",
-					"replacement": "rgb(250,222,179)"
-				},
-				{
-					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
-				},
-				{
-					"use": "background",
-					"colour": "rgb(243,223,225)",
-					"token": "--hx-color-chip-need",
-					"replacement": "rgb(243,221,225)"
-				},
-				{
-					"use": "border",
-					"colour": "rgb(222,165,169)",
-					"token": "--hx-color-error-line",
-					"replacement": "rgb(222,180,183)"
-				},
-				{
-					"use": "background",
-					"colour": "rgb(223,232,241)",
-					"token": "--hx-color-surface-raised",
-					"replacement": "rgb(228,232,237)"
-				},
-				{
-					"use": "border",
-					"colour": "rgb(164,189,214)",
-					"token": "--hx-color-info-line",
-					"replacement": "rgb(182,200,219)"
-				},
-				{
-					"use": "text",
-					"colour": "rgb(80,92,105)",
-					"token": "--hx-color-text-muted",
-					"replacement": "rgb(86,96,106)"
-				},
 				{
 					"use": "background",
 					"colour": "rgb(242,245,250)",
@@ -2801,6 +2242,11 @@
 					"colour": "rgb(169,177,187)",
 					"token": "--hx-color-border-strong",
 					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				},
 				{
 					"use": "background",
@@ -2818,6 +2264,12 @@
 					"use": "text",
 					"colour": "rgb(12,102,69)",
 					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(80,92,105)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
 				},
 				{
 					"use": "background",
@@ -2887,8 +2339,8 @@
 						"box": {
 							"x": 16,
 							"y": 14,
-							"width": 67,
-							"height": 23
+							"width": 70,
+							"height": 24
 						},
 						"times": 2
 					},
@@ -2897,10 +2349,10 @@
 						"kind": "text",
 						"value": "1",
 						"box": {
-							"x": 237,
+							"x": 238,
 							"y": 11,
-							"width": 6,
-							"height": 13
+							"width": 4,
+							"height": 14
 						},
 						"times": 2
 					},
@@ -2912,7 +2364,7 @@
 							"x": 280,
 							"y": 10,
 							"width": 8,
-							"height": 13
+							"height": 14
 						},
 						"times": 2
 					},
@@ -2921,10 +2373,10 @@
 						"kind": "text",
 						"value": "2",
 						"box": {
-							"x": 324,
+							"x": 325,
 							"y": 11,
-							"width": 8,
-							"height": 13
+							"width": 6,
+							"height": 14
 						},
 						"times": 2
 					},
@@ -2935,7 +2387,7 @@
 						"box": {
 							"x": 16,
 							"y": 86,
-							"width": 161,
+							"width": 164,
 							"height": 16
 						}
 					},
@@ -2944,10 +2396,10 @@
 						"kind": "text",
 						"value": "Add agent",
 						"box": {
-							"x": 288,
+							"x": 287,
 							"y": 85,
-							"width": 75,
-							"height": 18
+							"width": 76,
+							"height": 19
 						}
 					},
 					{
@@ -2967,9 +2419,9 @@
 						"value": "Chief of Staff",
 						"box": {
 							"x": 81,
-							"y": 149,
+							"y": 148,
 							"width": 97,
-							"height": 18
+							"height": 19
 						}
 					},
 					{
@@ -2991,7 +2443,7 @@
 						"box": {
 							"x": 81,
 							"y": 173,
-							"width": 204,
+							"width": 207,
 							"height": 16
 						}
 					},
@@ -3003,7 +2455,7 @@
 							"x": 157,
 							"y": 214,
 							"width": 76,
-							"height": 18
+							"height": 19
 						},
 						"times": 4
 					},
@@ -3012,9 +2464,9 @@
 						"kind": "text",
 						"value": "AT",
 						"box": {
-							"x": 43,
+							"x": 42,
 							"y": 304,
-							"width": 16,
+							"width": 18,
 							"height": 16
 						}
 					},
@@ -3024,9 +2476,9 @@
 						"value": "Atlas",
 						"box": {
 							"x": 81,
-							"y": 292,
-							"width": 37,
-							"height": 18
+							"y": 291,
+							"width": 38,
+							"height": 19
 						}
 					},
 					{
@@ -3034,9 +2486,9 @@
 						"kind": "text",
 						"value": "Needs you",
 						"box": {
-							"x": 146,
+							"x": 147,
 							"y": 293,
-							"width": 63,
+							"width": 61,
 							"height": 15
 						}
 					},
@@ -3047,7 +2499,7 @@
 						"box": {
 							"x": 81,
 							"y": 316,
-							"width": 234,
+							"width": 238,
 							"height": 16
 						}
 					},
@@ -3058,7 +2510,7 @@
 						"box": {
 							"x": 45,
 							"y": 446,
-							"width": 13,
+							"width": 12,
 							"height": 16
 						}
 					},
@@ -3068,9 +2520,9 @@
 						"value": "Birch",
 						"box": {
 							"x": 81,
-							"y": 434,
+							"y": 433,
 							"width": 38,
-							"height": 18
+							"height": 19
 						}
 					},
 					{
@@ -3080,7 +2532,7 @@
 						"box": {
 							"x": 81,
 							"y": 458,
-							"width": 192,
+							"width": 194,
 							"height": 16
 						}
 					},
@@ -3101,9 +2553,9 @@
 						"value": "Cedar",
 						"box": {
 							"x": 81,
-							"y": 577,
+							"y": 576,
 							"width": 44,
-							"height": 18
+							"height": 19
 						}
 					},
 					{
@@ -3113,7 +2565,7 @@
 						"box": {
 							"x": 81,
 							"y": 601,
-							"width": 174,
+							"width": 178,
 							"height": 16
 						}
 					},
@@ -3125,7 +2577,7 @@
 							"x": 28,
 							"y": 797,
 							"width": 32,
-							"height": 13
+							"height": 14
 						}
 					},
 					{
@@ -3136,7 +2588,7 @@
 							"x": 107,
 							"y": 797,
 							"width": 32,
-							"height": 13
+							"height": 14
 						}
 					},
 					{
@@ -3144,10 +2596,10 @@
 						"kind": "text",
 						"value": "Reminders",
 						"box": {
-							"x": 166,
+							"x": 167,
 							"y": 797,
-							"width": 60,
-							"height": 13
+							"width": 58,
+							"height": 14
 						}
 					},
 					{
@@ -3158,7 +2610,7 @@
 							"x": 330,
 							"y": 797,
 							"width": 28,
-							"height": 13
+							"height": 14
 						}
 					}
 				],
@@ -4258,35 +3710,7 @@
 						"height": 34
 					},
 					"kind": "text",
-					"value": "Laptop overloaded",
-					"look": {
-						"struck": false,
-						"size": 12,
-						"lines": 1,
-						"paint": [
-							"--hx-color-primary-soft"
-						],
-						"style": {
-							"width": 156,
-							"height": 34,
-							"background": "rgb(252,242,212)",
-							"border": {
-								"width": 1,
-								"line": "solid",
-								"colour": "rgb(250,222,179)"
-							},
-							"radius": "pill",
-							"padding": [
-								0,
-								13,
-								0,
-								13
-							],
-							"colour": "rgb(13,26,38)",
-							"fontSize": 12,
-							"fontWeight": 500
-						}
-					}
+					"value": "Laptop overloaded"
 				},
 				{
 					"id": "e55",
@@ -4297,35 +3721,7 @@
 						"height": 34
 					},
 					"kind": "text",
-					"value": "3 need you",
-					"look": {
-						"struck": false,
-						"size": 12,
-						"lines": 1,
-						"paint": [
-							"--hx-color-chip-need"
-						],
-						"style": {
-							"width": 105,
-							"height": 34,
-							"background": "rgb(243,221,225)",
-							"border": {
-								"width": 1,
-								"line": "solid",
-								"colour": "rgb(222,180,183)"
-							},
-							"radius": "pill",
-							"padding": [
-								0,
-								13,
-								0,
-								13
-							],
-							"colour": "rgb(13,26,38)",
-							"fontSize": 12,
-							"fontWeight": 500
-						}
-					}
+					"value": "3 need you"
 				},
 				{
 					"id": "e57",
@@ -4336,35 +3732,7 @@
 						"height": 34
 					},
 					"kind": "text",
-					"value": "2 reminders due",
-					"look": {
-						"struck": false,
-						"size": 12,
-						"lines": 1,
-						"paint": [
-							"--hx-color-primary-soft"
-						],
-						"style": {
-							"width": 142,
-							"height": 34,
-							"background": "rgb(252,242,212)",
-							"border": {
-								"width": 1,
-								"line": "solid",
-								"colour": "rgb(250,222,179)"
-							},
-							"radius": "pill",
-							"padding": [
-								0,
-								13,
-								0,
-								13
-							],
-							"colour": "rgb(13,26,38)",
-							"fontSize": 12,
-							"fontWeight": 500
-						}
-					}
+					"value": "2 reminders due"
 				},
 				{
 					"id": "e61",
@@ -4375,379 +3743,28 @@
 						"height": 34
 					},
 					"kind": "text",
-					"value": "1 login needed",
-					"look": {
-						"struck": false,
-						"size": 12,
-						"lines": 1,
-						"paint": [
-							"--hx-color-surface-raised"
-						],
-						"style": {
-							"width": 132,
-							"height": 34,
-							"background": "rgb(228,232,237)",
-							"border": {
-								"width": 1,
-								"line": "solid",
-								"colour": "rgb(182,200,219)"
-							},
-							"radius": "pill",
-							"padding": [
-								0,
-								13,
-								0,
-								13
-							],
-							"colour": "rgb(13,26,38)",
-							"fontSize": 12,
-							"fontWeight": 500
-						}
-					}
+					"value": "1 login needed"
 				}
 			],
-			"icons": [
-				{
-					"id": "e52",
-					"box": {
-						"x": 863,
-						"y": 24,
-						"width": 14,
-						"height": 14
-					},
-					"points": [
-						8,
-						4,
-						17,
-						4,
-						25,
-						4,
-						33,
-						4,
-						41,
-						4,
-						50,
-						4,
-						58,
-						4,
-						66,
-						4,
-						74,
-						4,
-						83,
-						4,
-						91,
-						4,
-						99,
-						8,
-						100,
-						16,
-						100,
-						25,
-						100,
-						33,
-						100,
-						41,
-						100,
-						50,
-						100,
-						58,
-						99,
-						66,
-						92,
-						71,
-						83,
-						71,
-						75,
-						71,
-						67,
-						71,
-						59,
-						71,
-						50,
-						71,
-						42,
-						71,
-						34,
-						71,
-						26,
-						71,
-						17,
-						71,
-						9,
-						71,
-						1,
-						67,
-						0,
-						59,
-						0,
-						50,
-						0,
-						42,
-						0,
-						34,
-						0,
-						25,
-						0,
-						17,
-						1,
-						9,
-						8,
-						4,
-						33,
-						96,
-						42,
-						96,
-						50,
-						96,
-						58,
-						96,
-						67,
-						96,
-						50,
-						79,
-						50,
-						88,
-						50,
-						96
-					],
-					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"8\" rx=\"1\"/><path d=\"M6 14h4M8 11v3\"/></svg>",
-					"by": "Laptop overloaded Laptop overloaded"
-				},
-				{
-					"id": "e58",
-					"box": {
-						"x": 1140,
-						"y": 24,
-						"width": 14,
-						"height": 14
-					},
-					"points": [
-						16,
-						64,
-						16,
-						55,
-						16,
-						47,
-						16,
-						38,
-						16,
-						30,
-						18,
-						21,
-						22,
-						14,
-						28,
-						8,
-						35,
-						3,
-						43,
-						0,
-						52,
-						0,
-						60,
-						2,
-						68,
-						5,
-						75,
-						11,
-						80,
-						18,
-						83,
-						26,
-						84,
-						34,
-						84,
-						43,
-						84,
-						51,
-						84,
-						60,
-						86,
-						68,
-						91,
-						75,
-						86,
-						77,
-						77,
-						77,
-						69,
-						77,
-						60,
-						77,
-						52,
-						77,
-						43,
-						77,
-						35,
-						77,
-						26,
-						77,
-						17,
-						77,
-						9,
-						77,
-						11,
-						71,
-						16,
-						64,
-						37,
-						91,
-						42,
-						98,
-						50,
-						100,
-						58,
-						98,
-						63,
-						91
-					],
-					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z\"/><path d=\"M6.5 14.2a1.6 1.6 0 0 0 3 0\"/></svg>",
-					"by": "2 reminders due 2 reminders due"
-				},
-				{
-					"id": "e62",
-					"box": {
-						"x": 1290,
-						"y": 24,
-						"width": 14,
-						"height": 14
-					},
-					"points": [
-						62,
-						2,
-						71,
-						2,
-						80,
-						2,
-						90,
-						2,
-						99,
-						4,
-						100,
-						13,
-						100,
-						22,
-						100,
-						31,
-						100,
-						41,
-						100,
-						50,
-						100,
-						59,
-						100,
-						69,
-						100,
-						78,
-						100,
-						87,
-						99,
-						96,
-						90,
-						98,
-						80,
-						98,
-						71,
-						98,
-						62,
-						98,
-						0,
-						50,
-						10,
-						50,
-						19,
-						50,
-						29,
-						50,
-						38,
-						50,
-						48,
-						50,
-						57,
-						50,
-						43,
-						26,
-						50,
-						33,
-						57,
-						40,
-						63,
-						47,
-						63,
-						54,
-						56,
-						60,
-						50,
-						67,
-						43,
-						74
-					],
-					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M9 3h3.5a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5H9\"/><path d=\"M2.5 8h7M7 5.5 9.5 8 7 10.5\"/></svg>",
-					"by": "1 login needed 1 login needed"
-				}
-			],
-			"paints": [
-				{
-					"id": "e56",
-					"hue": 356,
-					"colour": "rgb(217,55,63)",
-					"box": {
-						"x": 1027,
-						"y": 28,
-						"width": 7,
-						"height": 6
-					}
-				}
-			],
-			"colours": [
-				{
-					"use": "background",
-					"colour": "rgb(252,242,212)",
-					"token": "--hx-color-primary-soft"
-				},
-				{
-					"use": "border",
-					"colour": "rgb(250,228,167)",
-					"token": "--hx-color-warning-line",
-					"replacement": "rgb(250,222,179)"
-				},
-				{
-					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
-				},
-				{
-					"use": "background",
-					"colour": "rgb(243,223,225)",
-					"token": "--hx-color-chip-need",
-					"replacement": "rgb(243,221,225)"
-				},
-				{
-					"use": "border",
-					"colour": "rgb(222,165,169)",
-					"token": "--hx-color-error-line",
-					"replacement": "rgb(222,180,183)"
-				},
-				{
-					"use": "background",
-					"colour": "rgb(223,232,241)",
-					"token": "--hx-color-surface-raised",
-					"replacement": "rgb(228,232,237)"
-				},
-				{
-					"use": "border",
-					"colour": "rgb(164,189,214)",
-					"token": "--hx-color-info-line",
-					"replacement": "rgb(182,200,219)"
-				},
-				{
-					"use": "background",
-					"colour": "rgb(173,31,40)",
-					"token": "--hx-color-error-fill",
-					"replacement": "rgb(217,55,63)"
-				}
-			],
+			"unread": {
+				"ids": [
+					"e50",
+					"e51",
+					"t36",
+					"e52",
+					"e55",
+					"t39",
+					"e56",
+					"e57",
+					"t42",
+					"e58",
+					"e61",
+					"t45",
+					"e62"
+				],
+				"crop": true,
+				"why": "e50 is at 849,14 559x34 in the plan and at 851,14 557x34 in the approved artboard as it renders now"
+			},
 			"picture": "main-status-chips.png",
 			"phone": {
 				"width": 390,
@@ -4779,17 +3796,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "6 · 1 needs you · 3 working",
-					"look": {
-						"struck": false,
-						"size": 13,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(86,96,106)",
-							"fontSize": 13,
-							"fontWeight": 400
-						}
-					}
+					"value": "6 · 1 needs you · 3 working"
 				},
 				{
 					"id": "e68",
@@ -4848,13 +3855,13 @@
 					}
 				}
 			],
+			"unread": {
+				"ids": [
+					"e67"
+				],
+				"why": "e67 is at 252,101 162x18 in the plan and at 252,101 164x18 in the approved artboard as it renders now"
+			},
 			"colours": [
-				{
-					"use": "text",
-					"colour": "rgb(80,92,105)",
-					"token": "--hx-color-text-muted",
-					"replacement": "rgb(86,96,106)"
-				},
 				{
 					"use": "background",
 					"colour": "rgb(242,245,250)",
@@ -4884,7 +3891,7 @@
 						"box": {
 							"x": 16,
 							"y": 86,
-							"width": 161,
+							"width": 164,
 							"height": 16
 						}
 					},
@@ -4893,10 +3900,10 @@
 						"kind": "text",
 						"value": "Add agent",
 						"box": {
-							"x": 288,
+							"x": 287,
 							"y": 85,
-							"width": 75,
-							"height": 18
+							"width": 76,
+							"height": 19
 						}
 					}
 				],
@@ -4954,17 +3961,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Chief of Staff",
-					"look": {
-						"struck": false,
-						"size": 13,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 13,
-							"fontWeight": 600
-						}
-					}
+					"value": "Chief of Staff"
 				},
 				{
 					"id": "e76",
@@ -4975,30 +3972,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Working",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-selected"
-						],
-						"style": {
-							"width": 68,
-							"height": 18,
-							"background": "rgb(236,237,238)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(12,102,69)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Working"
 				},
 				{
 					"id": "e77",
@@ -5140,30 +4114,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Needs you",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-background"
-						],
-						"style": {
-							"width": 81,
-							"height": 18,
-							"background": "rgb(242,239,227)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(143,67,0)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Needs you"
 				},
 				{
 					"id": "e86",
@@ -5470,30 +4421,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Working",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-selected"
-						],
-						"style": {
-							"width": 68,
-							"height": 18,
-							"background": "rgb(236,237,238)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(12,102,69)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Working"
 				},
 				{
 					"id": "e104",
@@ -5611,17 +4539,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Delta",
-					"look": {
-						"struck": false,
-						"size": 13,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 13,
-							"fontWeight": 600
-						}
-					}
+					"value": "Delta"
 				},
 				{
 					"id": "e112",
@@ -5632,27 +4550,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Idle",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"style": {
-							"width": 44,
-							"height": 18,
-							"background": "rgb(228,232,237)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(86,96,106)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Idle"
 				},
 				{
 					"id": "e113",
@@ -5791,27 +4689,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Offline",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"style": {
-							"width": 60,
-							"height": 18,
-							"background": "rgb(228,232,237)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(86,96,106)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Offline"
 				},
 				{
 					"id": "e122",
@@ -5989,6 +4867,18 @@
 					]
 				}
 			],
+			"unread": {
+				"ids": [
+					"e75",
+					"e76",
+					"e85",
+					"e103",
+					"e111",
+					"e112",
+					"e121"
+				],
+				"why": "e75 is at 317,173 85x18 in the plan and at 317,173 84x18 in the approved artboard as it renders now"
+			},
 			"colours": [
 				{
 					"use": "background",
@@ -6009,11 +4899,6 @@
 				},
 				{
 					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
-				},
-				{
-					"use": "text",
 					"colour": "rgb(80,92,105)",
 					"token": "--hx-color-text-muted",
 					"replacement": "rgb(86,96,106)"
@@ -6028,6 +4913,11 @@
 					"colour": "rgb(169,177,187)",
 					"token": "--hx-color-border-strong",
 					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				},
 				{
 					"use": "background",
@@ -6086,9 +4976,9 @@
 						"value": "Chief of Staff",
 						"box": {
 							"x": 81,
-							"y": 149,
+							"y": 148,
 							"width": 97,
-							"height": 18
+							"height": 19
 						}
 					},
 					{
@@ -6110,7 +5000,7 @@
 						"box": {
 							"x": 81,
 							"y": 173,
-							"width": 204,
+							"width": 207,
 							"height": 16
 						}
 					},
@@ -6122,7 +5012,7 @@
 							"x": 157,
 							"y": 214,
 							"width": 76,
-							"height": 18
+							"height": 19
 						},
 						"times": 4
 					},
@@ -6131,9 +5021,9 @@
 						"kind": "text",
 						"value": "AT",
 						"box": {
-							"x": 43,
+							"x": 42,
 							"y": 304,
-							"width": 16,
+							"width": 18,
 							"height": 16
 						}
 					},
@@ -6143,9 +5033,9 @@
 						"value": "Atlas",
 						"box": {
 							"x": 81,
-							"y": 292,
-							"width": 37,
-							"height": 18
+							"y": 291,
+							"width": 38,
+							"height": 19
 						}
 					},
 					{
@@ -6153,9 +5043,9 @@
 						"kind": "text",
 						"value": "Needs you",
 						"box": {
-							"x": 146,
+							"x": 147,
 							"y": 293,
-							"width": 63,
+							"width": 61,
 							"height": 15
 						}
 					},
@@ -6166,7 +5056,7 @@
 						"box": {
 							"x": 81,
 							"y": 316,
-							"width": 234,
+							"width": 238,
 							"height": 16
 						}
 					},
@@ -6177,7 +5067,7 @@
 						"box": {
 							"x": 45,
 							"y": 446,
-							"width": 13,
+							"width": 12,
 							"height": 16
 						}
 					},
@@ -6187,9 +5077,9 @@
 						"value": "Birch",
 						"box": {
 							"x": 81,
-							"y": 434,
+							"y": 433,
 							"width": 38,
-							"height": 18
+							"height": 19
 						}
 					},
 					{
@@ -6199,7 +5089,7 @@
 						"box": {
 							"x": 81,
 							"y": 458,
-							"width": 192,
+							"width": 194,
 							"height": 16
 						}
 					},
@@ -6220,9 +5110,9 @@
 						"value": "Cedar",
 						"box": {
 							"x": 81,
-							"y": 577,
+							"y": 576,
 							"width": 44,
-							"height": 18
+							"height": 19
 						}
 					},
 					{
@@ -6232,7 +5122,7 @@
 						"box": {
 							"x": 81,
 							"y": 601,
-							"width": 174,
+							"width": 178,
 							"height": 16
 						}
 					}
@@ -8331,31 +7221,20 @@
 						"height": 21
 					},
 					"kind": "text",
-					"value": "Agents",
-					"look": {
-						"struck": false,
-						"size": 18,
-						"lines": 1
-					}
+					"value": "Agents"
 				}
 			],
 			"view": {
 				"width": 1440,
 				"height": 960
 			},
-			"style": {
-				"id": "e49",
-				"colour": "rgb(13,26,38)",
-				"fontSize": 18,
-				"fontWeight": 600
+			"unread": {
+				"ids": [
+					"e49"
+				],
+				"crop": true,
+				"why": "e49 is at 252,20 58x21 in the plan and at 252,20 60x21 in the approved artboard as it renders now"
 			},
-			"colours": [
-				{
-					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
-				}
-			],
 			"picture": "shared-0.png"
 		},
 		{
@@ -8376,164 +7255,18 @@
 						"height": 34
 					},
 					"kind": "text",
-					"value": "Laptop overloaded",
-					"look": {
-						"struck": false,
-						"size": 12,
-						"lines": 1,
-						"paint": [
-							"--hx-color-primary-soft"
-						]
-					}
+					"value": "Laptop overloaded"
 				}
 			],
-			"icons": [
-				{
-					"id": "e52",
-					"box": {
-						"x": 863,
-						"y": 24,
-						"width": 14,
-						"height": 14
-					},
-					"points": [
-						8,
-						4,
-						17,
-						4,
-						25,
-						4,
-						33,
-						4,
-						41,
-						4,
-						50,
-						4,
-						58,
-						4,
-						66,
-						4,
-						74,
-						4,
-						83,
-						4,
-						91,
-						4,
-						99,
-						8,
-						100,
-						16,
-						100,
-						25,
-						100,
-						33,
-						100,
-						41,
-						100,
-						50,
-						100,
-						58,
-						99,
-						66,
-						92,
-						71,
-						83,
-						71,
-						75,
-						71,
-						67,
-						71,
-						59,
-						71,
-						50,
-						71,
-						42,
-						71,
-						34,
-						71,
-						26,
-						71,
-						17,
-						71,
-						9,
-						71,
-						1,
-						67,
-						0,
-						59,
-						0,
-						50,
-						0,
-						42,
-						0,
-						34,
-						0,
-						25,
-						0,
-						17,
-						1,
-						9,
-						8,
-						4,
-						33,
-						96,
-						42,
-						96,
-						50,
-						96,
-						58,
-						96,
-						67,
-						96,
-						50,
-						79,
-						50,
-						88,
-						50,
-						96
-					],
-					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"8\" rx=\"1\"/><path d=\"M6 14h4M8 11v3\"/></svg>"
-				}
-			],
-			"style": {
-				"id": "e51",
-				"width": 156,
-				"height": 34,
-				"background": "rgb(252,242,212)",
-				"border": {
-					"width": 1,
-					"line": "solid",
-					"colour": "rgb(250,222,179)"
-				},
-				"radius": "pill",
-				"padding": [
-					0,
-					13,
-					0,
-					13
+			"unread": {
+				"ids": [
+					"e51",
+					"t36",
+					"e52"
 				],
-				"colour": "rgb(13,26,38)",
-				"fontSize": 12,
-				"fontWeight": 500
+				"crop": true,
+				"why": "e51 is at 849,14 157x34 in the plan and at 851,14 157x34 in the approved artboard as it renders now"
 			},
-			"colours": [
-				{
-					"use": "background",
-					"colour": "rgb(252,242,212)",
-					"token": "--hx-color-primary-soft"
-				},
-				{
-					"use": "border",
-					"colour": "rgb(250,228,167)",
-					"token": "--hx-color-warning-line",
-					"replacement": "rgb(250,222,179)"
-				},
-				{
-					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
-				}
-			],
 			"picture": "shared-1.png"
 		},
 		{
@@ -8554,46 +7287,16 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Working",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-selected"
-						]
-					}
+					"value": "Working"
 				}
 			],
-			"style": {
-				"id": "e76",
-				"width": 68,
-				"height": 18,
-				"background": "rgb(236,237,238)",
-				"radius": "pill",
-				"padding": [
-					0,
-					7,
-					0,
-					7
+			"unread": {
+				"ids": [
+					"e76"
 				],
-				"colour": "rgb(12,102,69)",
-				"fontSize": 11,
-				"fontWeight": 500
+				"crop": true,
+				"why": "e76 is at 409,173 69x18 in the plan and at 408,173 69x18 in the approved artboard as it renders now"
 			},
-			"colours": [
-				{
-					"use": "background",
-					"colour": "rgb(221,233,229)",
-					"token": "--hx-color-selected",
-					"replacement": "rgb(236,237,238)"
-				},
-				{
-					"use": "text",
-					"colour": "rgb(12,102,69)",
-					"token": "--hx-color-success-ink"
-				}
-			],
 			"picture": "shared-2.png"
 		},
 		{
@@ -8647,17 +7350,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Chief of Staff",
-					"look": {
-						"struck": false,
-						"size": 13,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 13,
-							"fontWeight": 600
-						}
-					}
+					"value": "Chief of Staff"
 				},
 				{
 					"id": "e76",
@@ -8668,30 +7361,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Working",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-selected"
-						],
-						"style": {
-							"width": 68,
-							"height": 18,
-							"background": "rgb(236,237,238)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(12,102,69)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Working"
 				},
 				{
 					"id": "e77",
@@ -8789,6 +7459,13 @@
 					]
 				}
 			],
+			"unread": {
+				"ids": [
+					"e75",
+					"e76"
+				],
+				"why": "e75 is at 317,173 85x18 in the plan and at 317,173 84x18 in the approved artboard as it renders now"
+			},
 			"style": {
 				"id": "e70",
 				"width": 376,
@@ -8838,11 +7515,6 @@
 				},
 				{
 					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
-				},
-				{
-					"use": "text",
 					"colour": "rgb(80,92,105)",
 					"token": "--hx-color-text-muted",
 					"replacement": "rgb(86,96,106)"
@@ -8852,6 +7524,11 @@
 					"colour": "rgb(169,177,187)",
 					"token": "--hx-color-border-strong",
 					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				}
 			],
 			"picture": "shared-3.png"
@@ -8907,17 +7584,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Chief of Staff",
-					"look": {
-						"struck": false,
-						"size": 13,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 13,
-							"fontWeight": 600
-						}
-					}
+					"value": "Chief of Staff"
 				},
 				{
 					"id": "e76",
@@ -8928,30 +7595,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Working",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-selected"
-						],
-						"style": {
-							"width": 68,
-							"height": 18,
-							"background": "rgb(236,237,238)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(12,102,69)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Working"
 				},
 				{
 					"id": "e77",
@@ -9049,6 +7693,13 @@
 					]
 				}
 			],
+			"unread": {
+				"ids": [
+					"e75",
+					"e76"
+				],
+				"why": "e75 is at 317,173 85x18 in the plan and at 317,173 84x18 in the approved artboard as it renders now"
+			},
 			"style": {
 				"id": "e70",
 				"width": 376,
@@ -9098,11 +7749,6 @@
 				},
 				{
 					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
-				},
-				{
-					"use": "text",
 					"colour": "rgb(80,92,105)",
 					"token": "--hx-color-text-muted",
 					"replacement": "rgb(86,96,106)"
@@ -9112,6 +7758,11 @@
 					"colour": "rgb(169,177,187)",
 					"token": "--hx-color-border-strong",
 					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				}
 			],
 			"picture": "shared-4.png"
@@ -9232,17 +7883,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Chief of Staff",
-					"look": {
-						"struck": false,
-						"size": 13,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 13,
-							"fontWeight": 600
-						}
-					}
+					"value": "Chief of Staff"
 				},
 				{
 					"id": "e76",
@@ -9253,30 +7894,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Working",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-selected"
-						],
-						"style": {
-							"width": 68,
-							"height": 18,
-							"background": "rgb(236,237,238)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(12,102,69)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Working"
 				},
 				{
 					"id": "e77",
@@ -9418,30 +8036,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Needs you",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-background"
-						],
-						"style": {
-							"width": 81,
-							"height": 18,
-							"background": "rgb(242,239,227)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(143,67,0)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Needs you"
 				},
 				{
 					"id": "e86",
@@ -9748,30 +8343,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Working",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"paint": [
-							"--hx-color-selected"
-						],
-						"style": {
-							"width": 68,
-							"height": 18,
-							"background": "rgb(236,237,238)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(12,102,69)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Working"
 				},
 				{
 					"id": "e104",
@@ -9889,17 +8461,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Delta",
-					"look": {
-						"struck": false,
-						"size": 13,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 13,
-							"fontWeight": 600
-						}
-					}
+					"value": "Delta"
 				},
 				{
 					"id": "e112",
@@ -9910,27 +8472,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Idle",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"style": {
-							"width": 44,
-							"height": 18,
-							"background": "rgb(228,232,237)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(86,96,106)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Idle"
 				},
 				{
 					"id": "e113",
@@ -10069,27 +8611,7 @@
 						"height": 18
 					},
 					"kind": "text",
-					"value": "Offline",
-					"look": {
-						"struck": false,
-						"size": 11,
-						"lines": 1,
-						"style": {
-							"width": 60,
-							"height": 18,
-							"background": "rgb(228,232,237)",
-							"radius": "pill",
-							"padding": [
-								0,
-								7,
-								0,
-								7
-							],
-							"colour": "rgb(86,96,106)",
-							"fontSize": 11,
-							"fontWeight": 500
-						}
-					}
+					"value": "Offline"
 				},
 				{
 					"id": "e122",
@@ -10267,6 +8789,18 @@
 					]
 				}
 			],
+			"unread": {
+				"ids": [
+					"e75",
+					"e76",
+					"e85",
+					"e103",
+					"e111",
+					"e112",
+					"e121"
+				],
+				"why": "e75 is at 317,173 85x18 in the plan and at 317,173 84x18 in the approved artboard as it renders now"
+			},
 			"colours": [
 				{
 					"use": "background",
@@ -10287,11 +8821,6 @@
 				},
 				{
 					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
-				},
-				{
-					"use": "text",
 					"colour": "rgb(80,92,105)",
 					"token": "--hx-color-text-muted",
 					"replacement": "rgb(86,96,106)"
@@ -10306,6 +8835,11 @@
 					"colour": "rgb(169,177,187)",
 					"token": "--hx-color-border-strong",
 					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				},
 				{
 					"use": "background",
@@ -10590,6 +9124,338 @@
 				"Add agent button in roster toolbar"
 			],
 			"status": "exists"
+		}
+	],
+	"moved": [
+		{
+			"id": "e49",
+			"plan": {
+				"x": 252,
+				"y": 20,
+				"width": 58,
+				"height": 21
+			},
+			"now": {
+				"x": 252,
+				"y": 20,
+				"width": 60,
+				"height": 21
+			}
+		},
+		{
+			"id": "e50",
+			"plan": {
+				"x": 849,
+				"y": 14,
+				"width": 559,
+				"height": 34
+			},
+			"now": {
+				"x": 851,
+				"y": 14,
+				"width": 557,
+				"height": 34
+			}
+		},
+		{
+			"id": "e51",
+			"plan": {
+				"x": 849,
+				"y": 14,
+				"width": 157,
+				"height": 34
+			},
+			"now": {
+				"x": 851,
+				"y": 14,
+				"width": 157,
+				"height": 34
+			}
+		},
+		{
+			"id": "t36",
+			"plan": {
+				"x": 849,
+				"y": 14,
+				"width": 157,
+				"height": 34
+			},
+			"now": {
+				"x": 851,
+				"y": 14,
+				"width": 157,
+				"height": 34
+			}
+		},
+		{
+			"id": "e52",
+			"plan": {
+				"x": 863,
+				"y": 24,
+				"width": 14,
+				"height": 14
+			},
+			"now": {
+				"x": 865,
+				"y": 24,
+				"width": 14,
+				"height": 14
+			}
+		},
+		{
+			"id": "e55",
+			"plan": {
+				"x": 1013,
+				"y": 14,
+				"width": 106,
+				"height": 34
+			},
+			"now": {
+				"x": 1015,
+				"y": 14,
+				"width": 106,
+				"height": 34
+			}
+		},
+		{
+			"id": "t39",
+			"plan": {
+				"x": 1013,
+				"y": 14,
+				"width": 106,
+				"height": 34
+			},
+			"now": {
+				"x": 1015,
+				"y": 14,
+				"width": 106,
+				"height": 34
+			}
+		},
+		{
+			"id": "e56",
+			"plan": {
+				"x": 1027,
+				"y": 28,
+				"width": 7,
+				"height": 6
+			},
+			"now": {
+				"x": 1029,
+				"y": 28,
+				"width": 7,
+				"height": 6
+			}
+		},
+		{
+			"id": "e57",
+			"plan": {
+				"x": 1126,
+				"y": 14,
+				"width": 143,
+				"height": 34
+			},
+			"now": {
+				"x": 1128,
+				"y": 14,
+				"width": 142,
+				"height": 34
+			}
+		},
+		{
+			"id": "t42",
+			"plan": {
+				"x": 1126,
+				"y": 14,
+				"width": 143,
+				"height": 34
+			},
+			"now": {
+				"x": 1128,
+				"y": 14,
+				"width": 142,
+				"height": 34
+			}
+		},
+		{
+			"id": "e58",
+			"plan": {
+				"x": 1140,
+				"y": 24,
+				"width": 14,
+				"height": 14
+			},
+			"now": {
+				"x": 1142,
+				"y": 24,
+				"width": 14,
+				"height": 14
+			}
+		},
+		{
+			"id": "e61",
+			"plan": {
+				"x": 1276,
+				"y": 14,
+				"width": 132,
+				"height": 34
+			},
+			"now": {
+				"x": 1277,
+				"y": 14,
+				"width": 131,
+				"height": 34
+			}
+		},
+		{
+			"id": "t45",
+			"plan": {
+				"x": 1276,
+				"y": 14,
+				"width": 132,
+				"height": 34
+			},
+			"now": {
+				"x": 1277,
+				"y": 14,
+				"width": 131,
+				"height": 34
+			}
+		},
+		{
+			"id": "e62",
+			"plan": {
+				"x": 1290,
+				"y": 24,
+				"width": 14,
+				"height": 14
+			},
+			"now": {
+				"x": 1291,
+				"y": 24,
+				"width": 14,
+				"height": 14
+			}
+		},
+		{
+			"id": "e67",
+			"plan": {
+				"x": 252,
+				"y": 101,
+				"width": 162,
+				"height": 18
+			},
+			"now": {
+				"x": 252,
+				"y": 101,
+				"width": 164,
+				"height": 18
+			}
+		},
+		{
+			"id": "e75",
+			"plan": {
+				"x": 317,
+				"y": 173,
+				"width": 85,
+				"height": 18
+			},
+			"now": {
+				"x": 317,
+				"y": 173,
+				"width": 84,
+				"height": 18
+			}
+		},
+		{
+			"id": "e76",
+			"plan": {
+				"x": 409,
+				"y": 173,
+				"width": 69,
+				"height": 18
+			},
+			"now": {
+				"x": 408,
+				"y": 173,
+				"width": 69,
+				"height": 18
+			}
+		},
+		{
+			"id": "e85",
+			"plan": {
+				"x": 747,
+				"y": 173,
+				"width": 81,
+				"height": 18
+			},
+			"now": {
+				"x": 746,
+				"y": 173,
+				"width": 82,
+				"height": 18
+			}
+		},
+		{
+			"id": "e103",
+			"plan": {
+				"x": 363,
+				"y": 315,
+				"width": 69,
+				"height": 18
+			},
+			"now": {
+				"x": 363,
+				"y": 315,
+				"width": 68,
+				"height": 18
+			}
+		},
+		{
+			"id": "e111",
+			"plan": {
+				"x": 707,
+				"y": 315,
+				"width": 34,
+				"height": 18
+			},
+			"now": {
+				"x": 707,
+				"y": 315,
+				"width": 33,
+				"height": 18
+			}
+		},
+		{
+			"id": "e112",
+			"plan": {
+				"x": 748,
+				"y": 315,
+				"width": 44,
+				"height": 18
+			},
+			"now": {
+				"x": 747,
+				"y": 315,
+				"width": 44,
+				"height": 18
+			}
+		},
+		{
+			"id": "e121",
+			"plan": {
+				"x": 1163,
+				"y": 315,
+				"width": 61,
+				"height": 18
+			},
+			"now": {
+				"x": 1163,
+				"y": 315,
+				"width": 60,
+				"height": 18
+			}
 		}
 	],
 	"read": {
