@@ -12,6 +12,13 @@ import type { RegistryPort } from './componentRegistry.types';
 import { registryConfig } from './componentRegistryConfig';
 import { gitRegistry } from './componentRegistryGit';
 import { markSharedParts, writePlanMarks, type MarkablePlan } from './componentRegistryPlan';
+import {
+	aliasRefusal,
+	aliasRows,
+	aliasTargets,
+	giveBack,
+	releaseReserved
+} from './componentRegistryRelease';
 import { marksTable, registryTable } from './componentRegistryTable';
 import { indexBuiltUnits, landBuiltParts } from './landBuiltParts';
 
@@ -85,11 +92,19 @@ function fileClaim(file: string, options: ListOptions) {
 
 /** Add a component a commit already holds to the list as EXISTING, pinned to that commit. */
 async function addExisting(root: string, list: ProjectList, file: string, options: ListOptions) {
+	const claim = fileClaim(file, options);
+	const names = claim.aliases ?? [];
+	// A name a plan reserved is given back only by its own page, and only while it is empty.
+	const seen = names.length ? await list.port.view(aliasTargets(file, names)) : [];
+	const reserved = aliasRows(seen, file, names);
+	const refusal = reserved.map((row) => aliasRefusal(row, options.page)).find(Boolean);
+	if (refusal) throw new ExpectedCliError(refusal);
 	const commit = options.commit ?? (await new GitAdapter(root).run(['rev-parse', 'HEAD']));
-	const shared = await list.port.passed({ ...fileClaim(file, options), commit });
+	const shared = await list.port.passed({ ...claim, commit });
 	const where = `${shared.branch}@${shortCommit(shared.commit)}`;
 	const rest = shared.published ? '' : ' (not on the shared branch yet: push that branch)';
-	return `${fileClaim(file, options).component} is EXISTING at ${where}${rest}`;
+	const back = await giveBack(list.port, reserved);
+	return [`${claim.component} is EXISTING at ${where}${rest}`, ...back].join('; ');
 }
 
 /** Hand a planned or failed component to another page, by compare-and-swap on the row seen. */
@@ -106,11 +121,16 @@ async function takePlanned(list: ProjectList, file: string, options: ListOptions
 		: `${component} changed while it was read. Run the command again.`;
 }
 
-const usage = 'Use: harness plan shared [list | add <file> | take <file> --page <Page>].';
+const usage =
+	'Use: harness plan shared [list | add <file> | take <file> --page <Page> | release <file> --page <Page>].';
 
-/** `harness plan shared`: show the list, add an existing component to it, or hand one to a page. */
-export async function sharedList(action = 'list', file: string | undefined, options: ListOptions) {
-	const root = process.cwd();
+/** `harness plan shared` in the checkout at `root`: list, add, take or release. */
+export async function sharedListIn(
+	root: string,
+	action = 'list',
+	file: string | undefined,
+	options: ListOptions
+) {
 	const list = projectList(root, options.page ?? 'manual');
 	if (!list) throw new ExpectedCliError('harness.build.json names no registry branch.');
 	if (action === 'list') {
@@ -120,18 +140,29 @@ export async function sharedList(action = 'list', file: string | undefined, opti
 	if (!file) throw new ExpectedCliError(usage);
 	if (action === 'add') return addExisting(root, list, file, options);
 	if (action === 'take' && options.page) return takePlanned(list, file, options);
+	if (action === 'release' && options.page) return releaseReserved(list.port, file, options.page);
 	throw new ExpectedCliError(usage);
 }
+
+/** `harness plan shared`: show the list, add an existing component, take or release a planned one. */
+export const sharedList = (
+	action: string | undefined,
+	file: string | undefined,
+	options: ListOptions
+) => sharedListIn(process.cwd(), action, file, options);
 
 /** Register `harness plan shared` under the plan command. */
 export function registerSharedList(plan: Command) {
 	plan
 		.command('shared [action] [file]')
 		.description(
-			'Show the shared-component list, add an existing component, or take a planned one.'
+			'Show the shared-component list, add an existing component, take or release a planned one.'
 		)
 		.option('--json', 'Print the list as JSON.')
-		.option('--page <name>', 'The page that takes a planned component, or adds an existing one.')
+		.option(
+			'--page <name>',
+			'The page that takes or releases a planned component, or adds an existing one.'
+		)
 		.option('--alias <names>', 'Other names plans give the component, comma-separated.')
 		.option('--commit <sha>', 'The commit that holds the component (default HEAD).')
 		.action(async (action: string | undefined, file: string | undefined, options: ListOptions) =>
