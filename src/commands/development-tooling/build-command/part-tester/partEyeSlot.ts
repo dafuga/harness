@@ -92,3 +92,38 @@ export function coverSlot(report: PartReport, pair: EyePair): EyePair {
 		...{ design: covered(design, wanted), built: covered(built, seen), slot: shell.name }
 	};
 }
+
+/** Pure: how far a box moved, in the words a person reads: "76px lower, 11px further left". */
+function moved(dx: number, dy: number): string {
+	const down = dy > 0 ? `${dy}px lower` : `${-dy}px higher`;
+	const across = dx > 0 ? `${dx}px further right` : `${-dx}px further left`;
+	return [...(dy ? [down] : []), ...(dx ? [across] : [])].join(', ');
+}
+
+/**
+ * Pure: why a layout's slot row is a real fault, from where the tester saw its placeholder:
+ * the slot sits elsewhere in the part, or has another size, than the design has it, so what a
+ * page puts in it moves; or the layout does not render it at all. Places are given from the
+ * top left corner of the part with its slot. None when the report cannot tell.
+ */
+export function slotPlaceWhy({
+	shell,
+	advisory
+}: Pick<PartReport, 'shell' | 'advisory'>): string | undefined {
+	if (!shell) return undefined;
+	if (!shell.seen) return `the layout does not render what it is given in the ${shell.name} slot`;
+	if (!advisory?.design) return undefined;
+	const around = boxAround(advisory.design, shell.box);
+	const [want, seen] = [shell.box, shell.seen];
+	const at = (box: DesignBox) => `${box.x - around.x},${box.y - around.y}`;
+	const [dx, dy] = [seen.x - want.x, seen.y - want.y];
+	const said: string[] = [];
+	if (dx || dy)
+		said.push(
+			`sits at ${at(seen)} in the built part, the design has it at ${at(want)} (${moved(dx, dy)})`
+		);
+	if (seen.width !== want.width || seen.height !== want.height)
+		said.push(`is ${sized(seen)} in the built part, the design has it ${sized(want)}`);
+	if (!said.length) return undefined;
+	return `the ${shell.name} slot ${said.join(' and ')}, so what a page puts in it moves`;
+}
