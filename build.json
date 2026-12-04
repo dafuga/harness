@@ -1,9 +1,439 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "rx2vpcbn5r",
   "kind": "page",
   "name": "NewDeviceAccessDialog",
   "goal": "Batch 5 device access dialog leaf wave s7weq1",
-  "item": "rx2vpcbn5r",
   "budgetUsd": 0.5,
+  "costUsd": 0,
+  "inventoryMinutes": 0.0348494125,
+  "status": "queued-task",
+  "taskBuild": {
+    "plan": "output/build-plans/NewDeviceAccessDialog/run-UYdINO",
+    "target": "packages/hub/src/components/accounts-access/NewDeviceAccessDialog.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "medium",
+    "feature": "build-rx2vpcbn5r",
+    "worker": "build-rx2vpcbn5r",
+    "featureAdded": true,
+    "base": "ec14d59afec18051ea5fe9892d6aead9ca121e84",
+    "changeOut": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/c2644fc5fc1f64a24e0b0bf00da010fbef646698170f16ef0e55d6c52c0c69f8/batch5-access-leaves/.cache/harness/build-change/rx2vpcbn5r",
+    "concurrency": 3,
+    "reserveUsd": 0.25,
+    "judge": {
+      "rows": "output/build-plans/NewDeviceAccessDialog/run-UYdINO/part-rows.json",
+      "hash": "25fd5aa558a5464729bb85cb34bd6a8d014037f930d166bfba90fcea021885ca",
+      "out": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/c2644fc5fc1f64a24e0b0bf00da010fbef646698170f16ef0e55d6c52c0c69f8/batch5-access-leaves/.cache/harness/part-tester/NewDeviceAccessDialog/run-UYdINO"
+    },
+    "reuse": {
+      "file": "output/build-plans/NewDeviceAccessDialog/run-UYdINO/reuse.md",
+      "units": [
+        {
+          "name": "Card",
+          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+          "kit": true,
+          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
+          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
+        },
+        {
+          "name": "Pill",
+          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+          "kit": true,
+          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
+          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
+        },
+        {
+          "name": "Notice",
+          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+          "kit": true,
+          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
+          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
+        },
+        {
+          "name": "EmptyState",
+          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+          "kit": true,
+          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
+          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
+        },
+        {
+          "name": "DataTable",
+          "import": "$shared/shared-primitives/DataTable.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
+          "kit": true,
+          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
+          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
+        },
+        {
+          "name": "DetailList",
+          "import": "$shared/shared-primitives/DetailList.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+          "kit": true,
+          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
+          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
+        },
+        {
+          "name": "CodeLine",
+          "import": "$shared/shared-primitives/CodeLine.svelte",
+          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
+          "kit": true,
+          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
+          "props": "{ text, mode = 'clip', action, className = '' }"
+        },
+        {
+          "name": "Select",
+          "import": "$shared/Select.svelte",
+          "source": "packages/reports/src/components/Select.svelte",
+          "kit": true,
+          "purpose": "Provides a labeled native selection control with shared report styling.",
+          "props": "{ value = $bindable(''), ...props }"
+        },
+        {
+          "name": "SegmentedChoice",
+          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
+          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
+          "kit": true,
+          "purpose": "Offers a labeled group of string-valued choices.",
+          "props": "{ value = $bindable(''), options, label }"
+        },
+        {
+          "name": "Status",
+          "import": "$shared/shared-primitives/status/Status.svelte",
+          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
+          "kit": true,
+          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
+          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
+        },
+        {
+          "name": "ComparePanes",
+          "import": "$shared/shared-primitives/ComparePanes.svelte",
+          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
+          "kit": true,
+          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
+          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
+        },
+        {
+          "name": "Modal",
+          "import": "$shared/Modal.svelte",
+          "source": "packages/reports/src/components/Modal.svelte",
+          "kit": true,
+          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrandMark",
+          "import": "$shared/BrandMark.svelte",
+          "source": "packages/reports/src/components/BrandMark.svelte",
+          "kit": true,
+          "purpose": "Draws the modular Harness H using the surrounding text color.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "CloseIconButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+          "kit": false,
+          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
+          "props": "{ label, variant = 'outlined', onclick }"
+        },
+        {
+          "name": "HubFrame",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/HubFrame.svelte",
+          "kit": false,
+          "purpose": "Provides the shared-project page frame around supplied content.",
+          "props": "{ children, section = 'Shared projects' }"
+        },
+        {
+          "name": "InviteAccept",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/InviteAccept.svelte",
+          "kit": false,
+          "purpose": "Accepts a project invitation using the signed-in account and the separately supplied code.",
+          "props": "{ projectId, invitationId }"
+        },
+        {
+          "name": "MembersPanel",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/MembersPanel.svelte",
+          "kit": false,
+          "purpose": "Lists project members and exposes invitations to owners.",
+          "props": "{ projectId }"
+        },
+        {
+          "name": "NativeApproval",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/native-approval/NativeApproval.svelte",
+          "kit": false,
+          "purpose": "Approves a sign-in request from a Harness device using a separately typed one-time code.",
+          "props": "{ handoffId }"
+        },
+        {
+          "name": "PageHeader",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+          "kit": false,
+          "purpose": "Renders a heading within its layout slot, with optional supporting text and caller-supplied controls …",
+          "props": "{ title, subtitle, actions, leading, variant = 'panel' }"
+        },
+        {
+          "name": "PageHeaderToolbar",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/PageHeaderToolbar.svelte",
+          "kit": false,
+          "purpose": "Positions a page heading between optional leading and trailing controls, with a centered phone layou …",
+          "props": "{ title, leading, actions }"
+        },
+        {
+          "name": "PhoneTabBar",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+          "kit": false,
+          "purpose": "Owns the PhoneTabBar Svelte component.",
+          "props": "{ items }"
+        },
+        {
+          "name": "ScheduleButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/ScheduleButton.svelte",
+          "kit": false,
+          "purpose": "Renders the caller-labelled Schedule button with responsive styling and forwards clicks to its calle …",
+          "props": "{ label, onclick }"
+        },
+        {
+          "name": "SignedInStatusBadge",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/SignedInStatusBadge.svelte",
+          "kit": false,
+          "purpose": "Owns the SignedInStatusBadge Svelte component.",
+          "props": "{ name, status }"
+        },
+        {
+          "name": "SignOutButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/SignOutButton.svelte",
+          "kit": false,
+          "purpose": "Owns the SignOutButton Svelte component.",
+          "props": "{ label }"
+        }
+      ]
+    },
+    "selected": [
+      "Touch ID confirm button"
+    ],
+    "parts": [
+      {
+        "name": "Sidebar",
+        "kind": "layout",
+        "component": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "image": "layout-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "task": "build-rx2vpcbn5r-sidebar",
+        "uses": [],
+        "reused": true,
+        "stages": []
+      },
+      {
+        "name": "Dialog frame",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+        },
+        "component": "DialogFrame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "image": "layout-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+        "task": "build-rx2vpcbn5r-dialog-frame",
+        "uses": [],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "Label value pair",
+        "kind": "component",
+        "component": "LabelValuePair",
+        "description": "A label followed by its value, such as \"Account\" with \"Personal account\" or \"Platform\" with \"macOS 26.1, MacBook Pro\".",
+        "image": "shared-2.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+        "test": "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
+        "task": "build-rx2vpcbn5r-label-value-pair",
+        "uses": [],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "Detail row",
+        "kind": "component",
+        "component": "DetailRow",
+        "description": "Repeated row inside the details list, one per item. Each row holds a single label and its value.",
+        "image": "shared-1.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
+        "test": "packages/hub/test/components/shared-primitives/detail-row.test.ts",
+        "task": "build-rx2vpcbn5r-detail-row",
+        "uses": [
+          "Label value pair"
+        ],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "Details list",
+        "kind": "component",
+        "component": "DetailsList",
+        "description": "Labeled list (accessible name \"Account and device details\") that groups the request's account, device name, platform, and requested time as label and value entries.",
+        "image": "shared-0.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/DetailsList.svelte",
+        "test": "packages/hub/test/components/shared-primitives/details-list.test.ts",
+        "task": "build-rx2vpcbn5r-details-list",
+        "uses": [
+          "Detail row"
+        ],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "Approval code input",
+        "kind": "component",
+        "component": "ApprovalCodeInput",
+        "description": "Text input for the approval code, with the placeholder \"Type the code shown on the new device\" and a fixed-height field.",
+        "image": "shared-3.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/ApprovalCodeInput.svelte",
+        "test": "packages/hub/test/components/shared-primitives/approval-code-input.test.ts",
+        "task": "build-rx2vpcbn5r-approval-code-input",
+        "uses": [],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "Deny button",
+        "kind": "component",
+        "component": "DenyButton",
+        "description": "Text button labeled \"Deny\" that declines the request.",
+        "image": "shared-4.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/DenyButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/deny-button.test.ts",
+        "task": "build-rx2vpcbn5r-deny-button",
+        "uses": [],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "Touch ID confirm button",
+        "kind": "component",
+        "component": "TouchIDConfirmButton",
+        "description": "Wide button showing a fingerprint icon and the label \"Confirm with Touch ID\" to approve the request.",
+        "image": "shared-5.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/TouchIDConfirmButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/touch-idconfirm-button.test.ts",
+        "task": "build-rx2vpcbn5r-touch-idconfirm-button",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-touch-idconfirm-button",
+        "registered": "ad0af47ed15c9e11880f199c0494db47cc7b211b",
+        "scaffold": "atomic",
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-rx2vpcbn5r-touch-idconfirm-button for hub.component.shared-primitives-touch-idconfirm-button at ad0af47ed15c9e11880f199c0494db47cc7b211b",
+            "minutes": 0.13530629445,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker idle: no result",
+            "costUsd": 0,
+            "turns": 0,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 0.026854225683333333
+          }
+        ]
+      },
+      {
+        "name": "Request details",
+        "kind": "section",
+        "component": "NewDeviceAccessDialogRequestDetails",
+        "description": "Definition list of the pending new-device request with four label-value rows: Account (Personal account), Name it gave itself (harbor-mbp-2), Platform (macOS 26.1, MacBook Pro), and Requested (23:58 from Lisbon, PT). Each row is a repeated dt/dd pair inside one list group.",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogRequestDetails.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/new-device-access-dialog-request-details.test.ts",
+        "task": "build-rx2vpcbn5r-new-device-access-dialog-request-details",
+        "uses": [
+          "Details list"
+        ],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "Approval code entry",
+        "kind": "section",
+        "component": "NewDeviceAccessDialogApprovalCodeEntry",
+        "description": "Section under the heading-free 'Code' label containing a text input for the code shown on the new device, with a helper line below it: 'Only approve if you just signed in on that device.'",
+        "image": "main-1.png",
+        "target": "packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogApprovalCodeEntry.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/new-device-access-dialog-approval-code-entry.test.ts",
+        "task": "build-rx2vpcbn5r-new-device-access-dialog-approval-code-entry",
+        "uses": [
+          "Approval code input"
+        ],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "Approval actions",
+        "kind": "section",
+        "component": "NewDeviceAccessDialogApprovalActions",
+        "description": "Contiguous footer button group with a Deny button on the left and a wide primary Confirm with Touch ID button on the right, which includes a leading icon and label.",
+        "image": "main-2.png",
+        "target": "packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogApprovalActions.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/new-device-access-dialog-approval-actions.test.ts",
+        "task": "build-rx2vpcbn5r-new-device-access-dialog-approval-actions",
+        "uses": [
+          "Deny button",
+          "Touch ID confirm button"
+        ],
+        "reused": false,
+        "stages": []
+      },
+      {
+        "name": "NewDeviceAccessDialog",
+        "kind": "page",
+        "component": "NewDeviceAccessDialog",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/components/accounts-access/NewDeviceAccessDialog.svelte",
+        "test": "packages/hub/test/routes/new-device-access-dialog.test.ts",
+        "task": "build-rx2vpcbn5r-new-device-access-dialog",
+        "uses": [
+          "Dialog frame",
+          "Request details",
+          "Approval code entry",
+          "Approval actions"
+        ],
+        "reused": false,
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3260,425 +3690,5 @@
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
       }
     ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "queued-task",
-  "costUsd": 0,
-  "inventoryMinutes": 0.0348494125,
-  "taskBuild": {
-    "plan": "output/build-plans/NewDeviceAccessDialog/run-UYdINO",
-    "target": "packages/hub/src/components/accounts-access/NewDeviceAccessDialog.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "medium",
-    "concurrency": 3,
-    "base": "ec14d59afec18051ea5fe9892d6aead9ca121e84",
-    "changeOut": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/c2644fc5fc1f64a24e0b0bf00da010fbef646698170f16ef0e55d6c52c0c69f8/batch5-access-leaves/.cache/harness/build-change/rx2vpcbn5r",
-    "selected": [
-      "Touch ID confirm button"
-    ],
-    "feature": "build-rx2vpcbn5r",
-    "worker": "build-rx2vpcbn5r",
-    "parts": [
-      {
-        "name": "Sidebar",
-        "kind": "layout",
-        "component": "Sidebar",
-        "description": "Shared sidebar navigation shell with a page-content slot.",
-        "image": "layout-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
-        "task": "build-rx2vpcbn5r-sidebar",
-        "uses": [],
-        "reused": true,
-        "stages": []
-      },
-      {
-        "name": "Dialog frame",
-        "kind": "layout",
-        "component": "DialogFrame",
-        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
-        "image": "layout-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
-        "task": "build-rx2vpcbn5r-dialog-frame",
-        "uses": [],
-        "reused": false,
-        "stages": [],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-        }
-      },
-      {
-        "name": "Label value pair",
-        "kind": "component",
-        "component": "LabelValuePair",
-        "description": "A label followed by its value, such as \"Account\" with \"Personal account\" or \"Platform\" with \"macOS 26.1, MacBook Pro\".",
-        "image": "shared-2.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-        "test": "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
-        "task": "build-rx2vpcbn5r-label-value-pair",
-        "uses": [],
-        "reused": false,
-        "stages": []
-      },
-      {
-        "name": "Detail row",
-        "kind": "component",
-        "component": "DetailRow",
-        "description": "Repeated row inside the details list, one per item. Each row holds a single label and its value.",
-        "image": "shared-1.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
-        "test": "packages/hub/test/components/shared-primitives/detail-row.test.ts",
-        "task": "build-rx2vpcbn5r-detail-row",
-        "uses": [
-          "Label value pair"
-        ],
-        "reused": false,
-        "stages": []
-      },
-      {
-        "name": "Details list",
-        "kind": "component",
-        "component": "DetailsList",
-        "description": "Labeled list (accessible name \"Account and device details\") that groups the request's account, device name, platform, and requested time as label and value entries.",
-        "image": "shared-0.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/DetailsList.svelte",
-        "test": "packages/hub/test/components/shared-primitives/details-list.test.ts",
-        "task": "build-rx2vpcbn5r-details-list",
-        "uses": [
-          "Detail row"
-        ],
-        "reused": false,
-        "stages": []
-      },
-      {
-        "name": "Approval code input",
-        "kind": "component",
-        "component": "ApprovalCodeInput",
-        "description": "Text input for the approval code, with the placeholder \"Type the code shown on the new device\" and a fixed-height field.",
-        "image": "shared-3.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/ApprovalCodeInput.svelte",
-        "test": "packages/hub/test/components/shared-primitives/approval-code-input.test.ts",
-        "task": "build-rx2vpcbn5r-approval-code-input",
-        "uses": [],
-        "reused": false,
-        "stages": []
-      },
-      {
-        "name": "Deny button",
-        "kind": "component",
-        "component": "DenyButton",
-        "description": "Text button labeled \"Deny\" that declines the request.",
-        "image": "shared-4.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/DenyButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/deny-button.test.ts",
-        "task": "build-rx2vpcbn5r-deny-button",
-        "uses": [],
-        "reused": false,
-        "stages": []
-      },
-      {
-        "name": "Touch ID confirm button",
-        "kind": "component",
-        "component": "TouchIDConfirmButton",
-        "description": "Wide button showing a fingerprint icon and the label \"Confirm with Touch ID\" to approve the request.",
-        "image": "shared-5.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/TouchIDConfirmButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/touch-idconfirm-button.test.ts",
-        "task": "build-rx2vpcbn5r-touch-idconfirm-button",
-        "uses": [],
-        "reused": false,
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-rx2vpcbn5r-touch-idconfirm-button for hub.component.shared-primitives-touch-idconfirm-button at ad0af47ed15c9e11880f199c0494db47cc7b211b",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.13530629445
-          }
-        ],
-        "module": "hub.component.shared-primitives-touch-idconfirm-button",
-        "registered": "ad0af47ed15c9e11880f199c0494db47cc7b211b",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Request details",
-        "kind": "section",
-        "component": "NewDeviceAccessDialogRequestDetails",
-        "description": "Definition list of the pending new-device request with four label-value rows: Account (Personal account), Name it gave itself (harbor-mbp-2), Platform (macOS 26.1, MacBook Pro), and Requested (23:58 from Lisbon, PT). Each row is a repeated dt/dd pair inside one list group.",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogRequestDetails.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/new-device-access-dialog-request-details.test.ts",
-        "task": "build-rx2vpcbn5r-new-device-access-dialog-request-details",
-        "uses": [
-          "Details list"
-        ],
-        "reused": false,
-        "stages": []
-      },
-      {
-        "name": "Approval code entry",
-        "kind": "section",
-        "component": "NewDeviceAccessDialogApprovalCodeEntry",
-        "description": "Section under the heading-free 'Code' label containing a text input for the code shown on the new device, with a helper line below it: 'Only approve if you just signed in on that device.'",
-        "image": "main-1.png",
-        "target": "packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogApprovalCodeEntry.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/new-device-access-dialog-approval-code-entry.test.ts",
-        "task": "build-rx2vpcbn5r-new-device-access-dialog-approval-code-entry",
-        "uses": [
-          "Approval code input"
-        ],
-        "reused": false,
-        "stages": []
-      },
-      {
-        "name": "Approval actions",
-        "kind": "section",
-        "component": "NewDeviceAccessDialogApprovalActions",
-        "description": "Contiguous footer button group with a Deny button on the left and a wide primary Confirm with Touch ID button on the right, which includes a leading icon and label.",
-        "image": "main-2.png",
-        "target": "packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogApprovalActions.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/new-device-access-dialog-approval-actions.test.ts",
-        "task": "build-rx2vpcbn5r-new-device-access-dialog-approval-actions",
-        "uses": [
-          "Deny button",
-          "Touch ID confirm button"
-        ],
-        "reused": false,
-        "stages": []
-      },
-      {
-        "name": "NewDeviceAccessDialog",
-        "kind": "page",
-        "component": "NewDeviceAccessDialog",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/components/accounts-access/NewDeviceAccessDialog.svelte",
-        "test": "packages/hub/test/routes/new-device-access-dialog.test.ts",
-        "task": "build-rx2vpcbn5r-new-device-access-dialog",
-        "uses": [
-          "Dialog frame",
-          "Request details",
-          "Approval code entry",
-          "Approval actions"
-        ],
-        "reused": false,
-        "stages": []
-      }
-    ],
-    "reserveUsd": 0.25,
-    "featureAdded": true,
-    "judge": {
-      "rows": "output/build-plans/NewDeviceAccessDialog/run-UYdINO/part-rows.json",
-      "hash": "25fd5aa558a5464729bb85cb34bd6a8d014037f930d166bfba90fcea021885ca",
-      "out": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/c2644fc5fc1f64a24e0b0bf00da010fbef646698170f16ef0e55d6c52c0c69f8/batch5-access-leaves/.cache/harness/part-tester/NewDeviceAccessDialog/run-UYdINO"
-    },
-    "reuse": {
-      "file": "output/build-plans/NewDeviceAccessDialog/run-UYdINO/reuse.md",
-      "units": [
-        {
-          "name": "Card",
-          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
-          "kit": true,
-          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
-          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
-        },
-        {
-          "name": "Pill",
-          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
-          "kit": true,
-          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
-          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
-        },
-        {
-          "name": "Notice",
-          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
-          "kit": true,
-          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
-          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
-        },
-        {
-          "name": "EmptyState",
-          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
-          "kit": true,
-          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
-          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
-        },
-        {
-          "name": "DataTable",
-          "import": "$shared/shared-primitives/DataTable.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
-          "kit": true,
-          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
-          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
-        },
-        {
-          "name": "DetailList",
-          "import": "$shared/shared-primitives/DetailList.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
-          "kit": true,
-          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
-          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
-        },
-        {
-          "name": "CodeLine",
-          "import": "$shared/shared-primitives/CodeLine.svelte",
-          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
-          "kit": true,
-          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
-          "props": "{ text, mode = 'clip', action, className = '' }"
-        },
-        {
-          "name": "Select",
-          "import": "$shared/Select.svelte",
-          "source": "packages/reports/src/components/Select.svelte",
-          "kit": true,
-          "purpose": "Provides a labeled native selection control with shared report styling.",
-          "props": "{ value = $bindable(''), ...props }"
-        },
-        {
-          "name": "SegmentedChoice",
-          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
-          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
-          "kit": true,
-          "purpose": "Offers a labeled group of string-valued choices.",
-          "props": "{ value = $bindable(''), options, label }"
-        },
-        {
-          "name": "Status",
-          "import": "$shared/shared-primitives/status/Status.svelte",
-          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
-          "kit": true,
-          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
-          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
-        },
-        {
-          "name": "ComparePanes",
-          "import": "$shared/shared-primitives/ComparePanes.svelte",
-          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
-          "kit": true,
-          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
-          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
-        },
-        {
-          "name": "Modal",
-          "import": "$shared/Modal.svelte",
-          "source": "packages/reports/src/components/Modal.svelte",
-          "kit": true,
-          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "BrandMark",
-          "import": "$shared/BrandMark.svelte",
-          "source": "packages/reports/src/components/BrandMark.svelte",
-          "kit": true,
-          "purpose": "Draws the modular Harness H using the surrounding text color.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "CloseIconButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
-          "kit": false,
-          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
-          "props": "{ label, variant = 'outlined', onclick }"
-        },
-        {
-          "name": "HubFrame",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/HubFrame.svelte",
-          "kit": false,
-          "purpose": "Provides the shared-project page frame around supplied content.",
-          "props": "{ children, section = 'Shared projects' }"
-        },
-        {
-          "name": "InviteAccept",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/InviteAccept.svelte",
-          "kit": false,
-          "purpose": "Accepts a project invitation using the signed-in account and the separately supplied code.",
-          "props": "{ projectId, invitationId }"
-        },
-        {
-          "name": "MembersPanel",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/MembersPanel.svelte",
-          "kit": false,
-          "purpose": "Lists project members and exposes invitations to owners.",
-          "props": "{ projectId }"
-        },
-        {
-          "name": "NativeApproval",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/native-approval/NativeApproval.svelte",
-          "kit": false,
-          "purpose": "Approves a sign-in request from a Harness device using a separately typed one-time code.",
-          "props": "{ handoffId }"
-        },
-        {
-          "name": "PageHeader",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-          "kit": false,
-          "purpose": "Renders a heading within its layout slot, with optional supporting text and caller-supplied controls …",
-          "props": "{ title, subtitle, actions, leading, variant = 'panel' }"
-        },
-        {
-          "name": "PageHeaderToolbar",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/PageHeaderToolbar.svelte",
-          "kit": false,
-          "purpose": "Positions a page heading between optional leading and trailing controls, with a centered phone layou …",
-          "props": "{ title, leading, actions }"
-        },
-        {
-          "name": "PhoneTabBar",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
-          "kit": false,
-          "purpose": "Owns the PhoneTabBar Svelte component.",
-          "props": "{ items }"
-        },
-        {
-          "name": "ScheduleButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/ScheduleButton.svelte",
-          "kit": false,
-          "purpose": "Renders the caller-labelled Schedule button with responsive styling and forwards clicks to its calle …",
-          "props": "{ label, onclick }"
-        },
-        {
-          "name": "SignedInStatusBadge",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/SignedInStatusBadge.svelte",
-          "kit": false,
-          "purpose": "Owns the SignedInStatusBadge Svelte component.",
-          "props": "{ name, status }"
-        },
-        {
-          "name": "SignOutButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/SignOutButton.svelte",
-          "kit": false,
-          "purpose": "Owns the SignOutButton Svelte component.",
-          "props": "{ label }"
-        }
-      ]
-    }
   }
 }
