@@ -90,8 +90,28 @@
 			],
 			settings: { label: 'Settings', href: '/settings' },
 			variant: 'private-browser-viewer-page'
+		},
+		HubBrowserViewerDialog: {
+			brand: 'Harness Hub',
+			items: [
+				{ label: 'Home', href: '/', active: true },
+				{ label: 'Tasks', href: '/tracker-overview', count: '3', tone: 'error' },
+				{ label: 'Reminders', href: '/tracker-overview', count: '2', tone: 'primary' },
+				{ label: 'Agents', href: '/devices' },
+				{ label: 'Projects', href: '/projects' },
+				{ label: 'Scheduled', href: '/tracker-overview' },
+				{ label: 'Plans', href: '/projects' }
+			],
+			settings: { label: 'Settings', href: '/settings' },
+			variant: 'hub-browser-viewer-dialog'
 		}
 	} satisfies {
+		HubBrowserViewerDialog: {
+			brand: string;
+			items: SidebarItem[];
+			settings: SidebarItem;
+			variant: SidebarVariant;
+		};
 		PrivateBrowserViewerPage: {
 			brand: string;
 			items: SidebarItem[];
@@ -150,6 +170,7 @@
 	const members = $derived(variant === 'hub-members-page');
 	const privateBrowsers = $derived(variant === 'private-browsers-page');
 	const viewer = $derived(variant === 'private-browser-viewer-page');
+	const hubBrowserViewerDialog = $derived(variant === 'hub-browser-viewer-dialog');
 </script>
 
 <!-- Nav icons are fixed design markup chosen by nav position (0-6 in order, 7 for Settings). -->
@@ -391,7 +412,9 @@
 					? 'sidebar sidebar-private'
 					: viewer
 						? 'sidebar sidebar-private sidebar-viewer'
-						: 'sidebar'}
+						: hubBrowserViewerDialog
+							? 'sidebar sidebar-private sidebar-hub-browser-viewer-dialog'
+							: 'sidebar'}
 	data-harness-component="sidebar"
 >
 	<hx-div class="sidebar-brand">
@@ -683,6 +706,13 @@
 	/* The PrivateBrowserViewerPage variant: the private rail at 220x800 with its page-content slot at the same height. */
 	.sidebar-viewer {
 		--sidebar-rail-height: 800px;
+	}
+	/* The HubBrowserViewerDialog variant: the private rail at 220x898 with Home as the only selected row, on a raised chip. */
+	.sidebar-hub-browser-viewer-dialog {
+		--sidebar-rail-height: 898px;
+	}
+	.sidebar-hub-browser-viewer-dialog .sidebar-item-current {
+		background: var(--hx-color-surface-raised);
 	}
 	@media (max-width: 600px) {
 		.sidebar-private {
