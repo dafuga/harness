@@ -25,7 +25,8 @@
 		| 'new-project-dialog'
 		| 'confirm-answer-dialog'
 		| 'other-answer-dialog'
-		| 'view-spec-dialog';
+		| 'view-spec-dialog'
+		| 'work-dialog';
 
 	export const example = {
 		title: 'Scheduled tasks',
@@ -117,6 +118,12 @@
 			subtitle: 'Notes app · notification-service.md · PR 12',
 			variant: 'view-spec-dialog',
 			closeLabel: 'Close'
+		},
+		HubWorkDialog: {
+			title: 'Work in progress',
+			subtitle: '12 tasks across 6 projects',
+			variant: 'work-dialog',
+			closeLabel: '×'
 		}
 	} satisfies Record<
 		string,
@@ -265,7 +272,7 @@
 			</hx-div>
 		{/if}
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog' || variant === 'work-dialog'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>
@@ -352,6 +359,22 @@
 		{:else if variant === 'view-spec-dialog'}
 			<hx-div class="page-header-actions">
 				<button type="button" class="view-spec-close" aria-label={closeLabel}>×</button>
+			</hx-div>
+		{:else if variant === 'work-dialog'}
+			<hx-div class="page-header-actions">
+				<button type="button" class="work-dialog-close" aria-label={closeLabel}>
+					<svg
+						width="14"
+						height="14"
+						viewBox="0 0 14 14"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linecap="round"
+						aria-hidden="true"
+						focusable="false"><path d="M2 2l10 10M12 2L2 12" /></svg
+					>
+				</button>
 			</hx-div>
 		{/if}
 	</hx-section>
@@ -1263,6 +1286,78 @@
 			grid-area: close;
 			width: var(--hx-space-44);
 			height: var(--hx-space-44);
+		}
+	}
+	.page-header[data-variant='work-dialog'] {
+		align-items: flex-start;
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-18) var(--hx-space-20) var(--hx-space-12);
+		border: 0;
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text-dialog);
+	}
+	.page-header[data-variant='work-dialog'] .page-header-title {
+		margin: 0;
+		font-size: var(--hx-type-size-lg);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: normal;
+		letter-spacing: var(--hx-style-tracking-normal);
+		white-space: nowrap;
+	}
+	.page-header[data-variant='work-dialog'] .page-header-subtitle {
+		margin: var(--hx-space-4) 0 0;
+		font-size: var(--hx-type-size-xs);
+		font-weight: var(--hx-style-weight-regular);
+		line-height: normal;
+		letter-spacing: var(--hx-style-tracking-normal);
+		white-space: nowrap;
+		color: var(--hx-color-text-muted);
+	}
+	.work-dialog-close {
+		box-sizing: border-box;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: var(--hx-space-32);
+		height: var(--hx-space-32);
+		min-width: 0;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		color: var(--hx-color-text-dialog);
+		background: var(--hx-color-surface-card);
+		border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		border-radius: var(--hx-radius-small);
+		cursor: pointer;
+	}
+	.work-dialog-close svg {
+		display: block;
+		flex: none;
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
+		color: var(--hx-color-text-dialog);
+	}
+	@media (max-width: 600px) {
+		.page-header[data-variant='work-dialog'] {
+			gap: var(--hx-space-12);
+			padding: var(--hx-space-16) var(--hx-space-16) 0;
+		}
+		.page-header[data-variant='work-dialog'] .page-header-title {
+			font-size: var(--hx-type-size-xl);
+		}
+		.page-header[data-variant='work-dialog'] .page-header-subtitle {
+			margin-top: var(--hx-space-2);
+			font-size: var(--hx-type-size-compact);
+		}
+		.work-dialog-close {
+			width: var(--hx-space-44);
+			height: var(--hx-space-44);
+			border-radius: var(--hx-radius-large);
+		}
+		.work-dialog-close svg {
+			width: var(--hx-space-18);
+			height: var(--hx-space-18);
 		}
 	}
 </style>
