@@ -3254,7 +3254,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.03985281,
   "inventoryMinutes": 0.025698274999999996,
   "taskBuild": {
     "plan": "output/build-plans/HubSignInPage/run-2ez9ot",
@@ -3305,11 +3305,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.06288776250000004
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 4575b9cf186995fc958c44d3f6b1ce1e928e1822",
+            "result": "pass",
+            "costUsd": 0.03985281,
+            "minutes": 6.909580304866667
           }
         ],
         "module": "hub.component.shared-primitives-social-sign-in-button",
         "registered": "11af310e114c09a30facee41f98f792010aadbc0",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "4575b9cf186995fc958c44d3f6b1ce1e928e1822"
       },
       {
         "name": "Harness logo",
