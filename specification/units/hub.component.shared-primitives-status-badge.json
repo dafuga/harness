@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-status-badge",
+	"uid": "u_pohjlbui32",
+	"kind": "component",
+	"title": "StatusBadge",
+	"responsibility": "Shows caller-supplied status text beside a green status dot.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-span"]
+	},
+	"lineage": {
+		"predecessors": ["reports.component.status-badge"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/StatusBadge.svelte"],
+		"symbols": ["StatusBadge", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "StatusBadge.text",
+				"type": "string",
+				"required": true,
+				"description": "Text shown beside the green status dot."
+			}
+		],
+		"outputs": [
+			{
+				"name": "StatusBadge",
+				"type": "markup",
+				"description": "A themed inline badge with visible status text and a decorative dot hidden from assistive technology."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Uses the status text live in the component preview."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/StatusBadge.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
