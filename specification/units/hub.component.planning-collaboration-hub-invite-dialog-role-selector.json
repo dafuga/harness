@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-invite-dialog-role-selector",
+	"kind": "component",
+	"title": "HubInviteDialogRoleSelector",
+	"responsibility": "Owns the HubInviteDialogRoleSelector Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-role-dropdown-trigger",
+			"hub.component.shared-primitives-role-option-list",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubInviteDialogRoleSelector.svelte"
+		],
+		"symbols": ["HubInviteDialogRoleSelector", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubInviteDialogRoleSelector.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubInviteDialogRoleSelector.roleText",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubInviteDialogRoleSelector.expanded",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "HubInviteDialogRoleSelector.listboxId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubInviteDialogRoleSelector.rows",
+				"type": "{ text: string; selected: boolean }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubInviteDialogRoleSelector",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-role-dropdown-trigger",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-role-option-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubInviteDialogRoleSelector.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubInviteDialogRoleSelector.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
