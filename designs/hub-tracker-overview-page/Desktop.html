@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <style data-design-tokens>
@@ -6,253 +6,86 @@
 :root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
 </style>
 <meta charset="utf-8">
-<meta name="artboard-size" content="1440x1080">
-<title>Hub Tracker overview: desktop</title>
+<meta name="artboard-size" content="1440x600">
+<title>Projects overview</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{width:1440px;font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:13px;line-height:1.4}
-.app{display:flex;width:1440px;height:1080px;background:var(--hx-color-background)}
-
-/* sidebar */
-.side{width:220px;flex:none;display:flex;flex-direction:column;padding:18px 12px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border)}
-.brand{display:flex;align-items:center;gap:8px;padding:6px 10px 18px;font-size:14px;font-weight:700}
-.brand svg{width:14px;height:14px;flex:none}
-.brand rect{fill:var(--hx-color-primary)}
-.nav{display:flex;flex-direction:column;gap:2px;flex:1}
-.item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--hx-color-text-supporting)}
-.item svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.item.on{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
-.item.end{margin-top:auto}
-
-/* header */
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 32px;border-bottom:1px solid var(--hx-color-border)}
-.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--hx-color-text-muted)}
-h1{font-size:22px;font-weight:700;margin-top:4px;line-height:1.2}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);font-size:12px;font-weight:600;color:var(--hx-color-text-supporting);white-space:nowrap}
-.chip.live{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink);border-color:var(--hx-color-success-soft)}
-.dotsvg{width:7px;height:7px;flex:none;fill:currentColor}
-
-/* layout */
-.content{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:24px 32px;align-items:start}
-.col{display:flex;flex-direction:column;gap:20px;min-width:0}
-.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px}
-
-/* filters */
-.filters{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
-.opt{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);color:var(--hx-color-text-supporting);font:inherit;cursor:pointer}
-.opt.on{background:var(--hx-color-selected);border-color:var(--hx-color-border-strong);color:var(--hx-color-text);font-weight:600}
-.n{min-width:22px;padding:1px 7px;border-radius:999px;background:var(--hx-color-background);color:var(--hx-color-text-muted);font-size:11px;font-weight:600;text-align:center}
-
-/* section headers */
-.sec{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.sec-t{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--hx-color-text-muted)}
-.count{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--hx-color-selected);color:var(--hx-color-text-supporting)}
-
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-
-/* project cards */
-.pc{display:flex;flex-direction:column;gap:10px;padding:14px 16px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px}
-.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-h3{font-size:15px;font-weight:700}
-.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:var(--hx-color-text-muted)}
-.it{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--hx-color-border)}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.title{font-size:13px;font-weight:600}
-.lbl{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--hx-color-text-muted)}
-.txt{font-size:12px;color:var(--hx-color-text-supporting)}
-.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;border:1px solid var(--hx-color-border);background:var(--hx-color-background);font-size:11px;font-weight:600;color:var(--hx-color-text-supporting);white-space:nowrap}
-
-/* status chips */
-.st{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
-.st.need{background:var(--hx-color-error-soft);color:var(--hx-color-error-ink)}
-.st.block{background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink)}
-.st.ok{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
-.st.info{background:var(--hx-color-info-soft);color:var(--hx-color-info-ink)}
-.st.idle{background:var(--hx-color-selected);color:var(--hx-color-text-supporting)}
-
-.btn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:0;border-radius:8px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
-.btn svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-
-/* devices */
-.devices{overflow:hidden}
-.dev{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-top:1px solid var(--hx-color-border)}
-.dev:first-child{border-top:0}
-.name{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}
-.name svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--hx-color-text-muted)}
+*{box-sizing:border-box}
+html,body{margin:0;width:1440px;height:600px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);-webkit-font-smoothing:antialiased}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.app{width:1440px;height:600px;display:flex}
+.sidebar{width:220px;flex:0 0 220px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:20px 12px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px;font-size:15px;font-weight:700;color:var(--hx-color-text)}
+.brand-mark{width:10px;height:10px;border-radius:3px;background:var(--hx-color-primary);flex:0 0 10px}
+.nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.nav-bottom{margin-top:auto}
+.nav-item{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--hx-color-text-supporting)}
+.nav-item svg{width:16px;height:16px;flex:0 0 16px}
+.nav-item.on{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--hx-color-background)}
+.page-head{height:72px;padding:0 32px;display:flex;align-items:center;justify-content:space-between;flex:0 0 72px}
+h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.01em;color:var(--hx-color-text)}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:8px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-family:var(--hx-font-family-body);font-size:14px;font-weight:600;cursor:pointer}
+.btn-primary svg{width:16px;height:16px;flex:0 0 16px}
+.toolbar{padding:4px 32px 0}
+.tabs{display:inline-flex;gap:2px;padding:3px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:10px}
+.tab{height:30px;padding:0 14px;display:flex;align-items:center;border-radius:7px;font-size:13px;font-weight:500;color:var(--hx-color-text-supporting)}
+.tab[aria-selected="true"]{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.grid{list-style:none;margin:0;padding:20px 32px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.tile{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mark{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink);flex:0 0 36px}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0}
+.name{font-size:15px;font-weight:600;color:var(--hx-color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:flex;align-items:center;font-size:12px;font-weight:500;color:var(--hx-color-success-ink)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--hx-color-success);margin-right:8px;flex:0 0 7px}
+.tile.quiet .mark{background:var(--hx-color-selected);color:var(--hx-color-text-muted)}
+.tile.quiet .name{color:var(--hx-color-text-supporting);font-weight:500}
 </style>
 </head>
 <body>
 <div class="app">
-
-  <aside class="side">
-    <div class="brand">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4"/></svg>
-      <span>Harness Hub</span>
-    </div>
-    <nav class="nav" aria-label="Main">
-      <div class="item">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
-        <span>Home</span>
-      </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="10" rx="1"/></svg>
-        <span>Tasks</span>
-      </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
-        <span>Reminders</span>
-      </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9.5" cy="13.5" r="1"/><circle cx="14.5" cy="13.5" r="1"/></svg>
-        <span>Agents</span>
-      </div>
-      <div class="item on" aria-current="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        <span>Projects</span>
-      </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-        <span>Scheduled</span>
-      </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>
-        <span>Plans</span>
-      </div>
-      <div class="item end">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-        <span>Settings</span>
-      </div>
-    </nav>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span>Harness Hub</div>
+    <ul class="nav">
+      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</li>
+      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>Tasks</li>
+      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Reminders</li>
+      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Agents</li>
+      <li class="nav-item on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</li>
+      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Scheduled</li>
+      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>Plans</li>
+    </ul>
+    <ul class="nav nav-bottom">
+      <li class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</li>
+    </ul>
   </aside>
 
   <main class="main">
-    <header class="top">
-      <div>
-        <p class="eyebrow">PROJECTS</p>
-        <h1>1 project is waiting on you</h1>
-      </div>
-      <div class="chips">
-        <span class="chip"><span>5 projects</span></span>
-        <span class="chip live"><svg class="dotsvg" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/></svg><span>1 live session</span></span>
-      </div>
+    <header class="page-head">
+      <h1>Projects</h1>
+      <button class="btn-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New project</button>
     </header>
 
-    <div class="content">
-      <div class="col">
-
-        <section class="card filters" role="radiogroup" aria-label="Filters">
-          <button class="opt on" type="button" role="radio" aria-checked="true">All <span class="n">5</span></button>
-          <button class="opt" type="button" role="radio" aria-checked="false">Needs you <span class="n">1</span></button>
-          <button class="opt" type="button" role="radio" aria-checked="false">Blocked <span class="n">1</span></button>
-          <button class="opt" type="button" role="radio" aria-checked="false">Active <span class="n">1</span></button>
-          <button class="opt" type="button" role="radio" aria-checked="false">Quiet <span class="n">1</span></button>
-          <button class="opt" type="button" role="radio" aria-checked="false">Done <span class="n">1</span></button>
-        </section>
-
-        <section>
-          <div class="sec"><span class="sec-t">NEEDS ATTENTION</span><span class="count">2</span></div>
-          <div class="grid2">
-            <article class="pc">
-              <div class="ph"><h3>BuildFlexity</h3><span class="st need">Needs you</span></div>
-              <div class="meta"><span>No live session</span></div>
-              <div class="it">
-                <div class="row">
-                  <span class="st need">NEEDS YOU</span>
-                  <span class="pill">updated 1 Dec, 22:06</span>
-                  <span class="pill" aria-label="BLD-14 — Item reference.">BLD-14</span>
-                </div>
-                <p class="title">Approve the staging deploy?</p>
-                <button class="btn" type="button"><span>Open item</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-              </div>
-              <div class="it">
-                <div class="row"><span class="lbl">IN PROGRESS</span></div>
-                <p class="title">Confirm the staging window</p>
-                <div class="row">
-                  <span class="st idle">No ETA</span>
-                  <span class="txt">In progress</span>
-                  <span class="pill">updated 1 Dec, 23:41</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="pc">
-              <div class="ph"><h3>Fluora</h3><span class="st block">Blocked</span></div>
-              <div class="meta"><span>No live session</span></div>
-              <div class="it">
-                <div class="row">
-                  <span class="st block">BLOCKED</span>
-                  <span class="pill">updated yesterday 16:54</span>
-                  <span class="pill" aria-label="FLU-3 — Item reference.">FLU-3</span>
-                </div>
-                <p class="title">Waiting on the checkout review</p>
-                <button class="btn" type="button"><span>Open item</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section>
-          <div class="sec"><span class="sec-t">ACTIVE</span><span class="count">1</span></div>
-          <article class="pc">
-            <div class="ph">
-              <h3>Harness</h3>
-              <span class="st info" aria-label="Active — A dot marks the project with a live session."><svg class="dotsvg" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3"/></svg><span>Active</span></span>
-              <span class="pill">1 live session</span>
-            </div>
-            <div class="it">
-              <div class="row"><span class="lbl">IN PROGRESS</span></div>
-              <p class="title">Harness UI Work: build the Harness UI</p>
-              <div class="row">
-                <span class="st idle">No ETA</span>
-                <span class="txt">In progress</span>
-                <span class="st ok">Live</span>
-                <span class="pill" aria-label="dcnuc3 — Computer running the item.">dcnuc3</span>
-                <span class="pill">updated 2 Dec, 18:12</span>
-              </div>
-            </div>
-            <div class="it">
-              <div class="row"><span class="lbl">LAST MILESTONE</span><span class="pill">30 Nov, 18:12</span></div>
-              <p class="txt">Drafted the UI outline</p>
-            </div>
-          </article>
-        </section>
-
-        <div class="pair">
-          <section>
-            <div class="sec"><span class="sec-t">QUIET</span><span class="count">1</span></div>
-            <article class="pc">
-              <div class="ph"><h3>Nudge</h3><span class="st idle">Quiet</span></div>
-              <div class="meta"><span>No live session</span><span class="pill">1 open</span></div>
-            </article>
-          </section>
-          <section>
-            <div class="sec"><span class="sec-t">DONE</span><span class="count">1</span></div>
-            <article class="pc">
-              <div class="ph"><h3>Elan</h3><span class="st ok">Done</span></div>
-              <div class="meta"><span>No live session</span><span class="pill">1 done</span></div>
-            </article>
-          </section>
-        </div>
-
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <div class="tab" role="tab" aria-selected="true">All</div>
+        <div class="tab" role="tab" aria-selected="false">Active</div>
       </div>
-
-      <aside class="card devices" aria-label="Devices">
-        <div class="dev">
-          <span class="name"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>daniel-primary-mbp</span></span>
-          <span class="st ok" aria-label="ok — Computer state.">ok</span>
-        </div>
-        <div class="dev">
-          <span class="name"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>harbor-mbp-2</span></span>
-          <span class="st block" aria-label="busy — Computer state.">busy</span>
-        </div>
-      </aside>
     </div>
-  </main>
 
+    <ul class="grid">
+      <li class="tile"><span class="mark">H</span><div class="info"><span class="name">Harness</span><span class="status"><i class="dot"></i>Active</span></div></li>
+      <li class="tile"><span class="mark">F</span><div class="info"><span class="name">Fluora</span><span class="status"><i class="dot"></i>Active</span></div></li>
+      <li class="tile"><span class="mark">B</span><div class="info"><span class="name">BuildFlexity</span><span class="status"><i class="dot"></i>Active</span></div></li>
+      <li class="tile quiet"><span class="mark">E</span><div class="info"><span class="name">Elan</span></div></li>
+      <li class="tile"><span class="mark">N</span><div class="info"><span class="name">Nudge</span><span class="status"><i class="dot"></i>Active</span></div></li>
+      <li class="tile quiet"><span class="mark">H</span><div class="info"><span class="name">Harbor</span></div></li>
+      <li class="tile quiet"><span class="mark">S</span><div class="info"><span class="name">Stepwise</span></div></li>
+      <li class="tile quiet"><span class="mark">N</span><div class="info"><span class="name">Novaylo</span></div></li>
+      <li class="tile quiet"><span class="mark">E</span><div class="info"><span class="name">Entrywise</span></div></li>
+      <li class="tile quiet"><span class="mark">R</span><div class="info"><span class="name">RNG</span></div></li>
+    </ul>
+  </main>
 </div>
 </body>
 </html>
