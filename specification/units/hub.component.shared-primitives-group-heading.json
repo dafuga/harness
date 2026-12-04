@@ -9,13 +9,14 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-text-action",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/GroupHeading.svelte"],
-		"symbols": ["GroupHeading"]
+		"symbols": ["GroupHeading", "example"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -23,14 +24,27 @@
 			{
 				"name": "GroupHeading.label",
 				"type": "string",
-				"required": false,
-				"default": "GroupHeading"
+				"required": true
+			},
+			{
+				"name": "GroupHeading.count",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "GroupHeading.actionLabel",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "GroupHeading",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +54,17 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-text-action",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
