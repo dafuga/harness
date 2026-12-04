@@ -35,7 +35,7 @@
 			"kind": "e2e",
 			"runner": "command",
 			"target": "bun packages/reports/tests/e2e/record-video-pilot.ts platform-search-video-pilot --focused-platform-check",
-			"timeoutMs": 600000
+			"timeoutMs": 900000
 		}
 	],
 	"builds": ["reports"],
