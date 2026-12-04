@@ -18,7 +18,8 @@
 		| 'vault-approval'
 		| 'heading'
 		| 'agents-dialog'
-		| 'plans-page';
+		| 'plans-page'
+		| 'plan-detail';
 
 	export const example = {
 		title: 'Scheduled tasks',
@@ -72,6 +73,14 @@
 			variant: 'plans-page',
 			primaryLabel: 'New plan',
 			closeLabel: 'Close'
+		},
+		HubPlanDetailDialog: {
+			title: '[plan title]',
+			subtitle: '[project name] · [state label]',
+			variant: 'plan-detail',
+			get actions() {
+				return planDetailActions;
+			}
 		}
 	} satisfies Record<
 		string,
@@ -132,6 +141,21 @@
 	</button>
 {/snippet}
 
+{#snippet planDetailActions()}
+	<button type="button" class="plan-detail-close" aria-label="Close">
+		<svg
+			width="14"
+			height="14"
+			viewBox="0 0 14 14"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.8"
+			stroke-linecap="round"
+			aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg
+		>
+	</button>
+{/snippet}
+
 {#snippet viewerActions()}
 	<button type="button" class="docked-close" aria-label="Close">
 		<svg
@@ -169,7 +193,7 @@
 			</hx-div>
 		{/if}
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>
@@ -700,6 +724,68 @@
 			border-radius: var(--hx-radius-large);
 			border-color: var(--hx-color-border);
 			background: var(--hx-color-option);
+		}
+	}
+	.page-header[data-variant='plan-detail'] {
+		align-items: flex-start;
+		padding: var(--hx-space-22) var(--hx-space-24) var(--hx-space-18);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text-dialog);
+	}
+	.page-header[data-variant='plan-detail'] .page-header-title {
+		margin: 0 0 var(--hx-space-6);
+		font-size: var(--hx-type-size-xl);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: var(--hx-space-26);
+		letter-spacing: var(--hx-style-tracking-normal);
+		white-space: nowrap;
+	}
+	.page-header[data-variant='plan-detail'] .page-header-subtitle {
+		margin: 0;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-regular);
+		line-height: normal;
+		letter-spacing: var(--hx-style-tracking-normal);
+		white-space: nowrap;
+		color: var(--hx-color-text-muted);
+	}
+	.plan-detail-close {
+		box-sizing: border-box;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: var(--hx-space-32);
+		height: var(--hx-space-32);
+		min-width: 0;
+		min-height: 0;
+		margin: 0;
+		padding: var(--hx-space-1) var(--hx-space-6);
+		background: var(--hx-color-surface-card);
+		border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		border-radius: var(--hx-radius-small);
+		color: var(--hx-color-text-dialog);
+		cursor: pointer;
+	}
+	.plan-detail-close svg {
+		display: block;
+		flex: none;
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
+		color: var(--hx-color-text-dialog);
+	}
+	@media (max-width: 600px) {
+		.page-header[data-variant='plan-detail'] {
+			padding: var(--hx-space-10) var(--hx-space-16) var(--hx-space-16);
+		}
+		.page-header[data-variant='plan-detail'] .page-header-title {
+			white-space: normal;
+		}
+		.page-header[data-variant='plan-detail'] .page-header-subtitle {
+			font-size: var(--hx-space-14);
+			line-height: var(--hx-space-20);
+			white-space: normal;
 		}
 	}
 </style>
