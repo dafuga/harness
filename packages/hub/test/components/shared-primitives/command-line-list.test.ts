@@ -10,7 +10,16 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('CommandLineList shows its design', () => {
-	const { body } = render(CommandLineList, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('CommandLineList shows each command line in order', () => {
+	const { body } = render(CommandLineList, {
+		props: { lines: ['git', 'push', 'origin', 'design/j8xn9q-missing-screens'] }
+	});
+	expect(visibleText(body)).toBe('git push origin design/j8xn9q-missing-screens');
+});
+
+test('CommandLineList renders whatever lines it is given', () => {
+	const { body } = render(CommandLineList, {
+		props: { lines: ['npm test', 'git status'] }
+	});
+	expect(visibleText(body)).toBe('npm test git status');
 });

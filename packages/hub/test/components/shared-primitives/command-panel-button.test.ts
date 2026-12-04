@@ -11,6 +11,9 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('CommandPanelButton shows its design', () => {
-	const { body } = render(CommandPanelButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const first = render(CommandPanelButton, { props: { label: 'Command details' } });
+	expect(visibleText(first.body)).toBe('Command details');
+
+	const second = render(CommandPanelButton, { props: { label: 'Session command log' } });
+	expect(visibleText(second.body)).toBe('Session command log');
 });

@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('DenyButton shows its design', () => {
-	const { body } = render(DenyButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('DenyButton shows the label it is given as its button text', () => {
+	const deny = render(DenyButton, { props: { label: 'Deny' } });
+	expect(visibleText(deny.body)).toBe('Deny');
+
+	const decline = render(DenyButton, { props: { label: 'Decline' } });
+	expect(visibleText(decline.body)).toBe('Decline');
 });
