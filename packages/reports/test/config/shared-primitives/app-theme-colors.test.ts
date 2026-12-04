@@ -5,6 +5,7 @@ import postcss from 'postcss';
 import { expect, test } from 'vitest';
 import { appStyleTokensConfig as config } from '../../../src/configs/shared-primitives/appStyleTokensConfig';
 import { appThemeCanvas, appThemeKey } from '../../../src/utils/shared-primitives/readAppTheme';
+import { darkForwards, sharedPalette } from './sharedPalette';
 
 const root = resolve(import.meta.dirname, '../../../../..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
@@ -27,6 +28,18 @@ function painted(theme: Map<string, string>, name: string): string {
 	return forwarded ? painted(theme, forwarded[1]) : value!;
 }
 
+/** A translucent color (eight digit hex) is read as it paints on the paper under it. */
+function over(color: string, paper: string): string {
+	if (color.length !== 9) return color;
+	const alpha = parseInt(color.slice(7), 16) / 255;
+	const mixed = [1, 3, 5].map((at) => {
+		const [top, under] = [color, paper].map((hex) => parseInt(hex.slice(at, at + 2), 16));
+		return Math.round(top * alpha + under * (1 - alpha))
+			.toString(16)
+			.padStart(2, '0');
+	});
+	return `#${mixed.join('')}`;
+}
 function luminance(hex: string): number {
 	expect(hex, 'a base color is a six digit hex').toMatch(/^#[\da-f]{6}$/);
 	const [r, g, b] = [1, 3, 5].map((at) => {
@@ -38,6 +51,18 @@ function luminance(hex: string): number {
 function contrast(first: string, second: string): number {
 	const [low, high] = [luminance(first), luminance(second)].sort((a, b) => a - b);
 	return (high + 0.05) / (low + 0.05);
+}
+const papers = ['background', 'surface', 'surface-raised', 'surface-card'];
+/** Text on a fill, on every paper the fill may lie on; a solid fill hides the paper. */
+function weakPairs(theme: Map<string, string>, pairs: string[][], least = 4.5) {
+	return pairs.flatMap(([ink, fill]) =>
+		papers
+			.map((paper) => {
+				const under = over(painted(theme, fill), painted(theme, paper));
+				return { ink, fill, paper, ratio: contrast(painted(theme, ink), under) };
+			})
+			.filter(({ ratio }) => ratio < least)
+	);
 }
 
 test('the light theme reassigns only catalog colors, only on a root switched to light', () => {
@@ -57,98 +82,87 @@ test('the light theme reassigns only catalog colors, only on a root switched to 
 	expect(rules).toEqual([":root[data-theme='light']"]);
 });
 
-const text = ['text', 'text-supporting', 'text-muted', 'primary', 'success', 'warning', 'error'];
-/* The text of a status chip, as the approved designs draw it on the soft fill of its status. */
-const inks = ['error-ink', 'warning-ink'];
+const text = ['text', 'text-supporting', 'text-muted', 'success', 'error', 'info'];
+/* Bright bases: text in dark. In the shared light palette they are fills, read by their -ink. */
+const bright = ['primary', 'warning'];
+/* Text in an accent color: of a status chip, a soft button, a list link, an ask heading. */
+const inks = ['primary-ink', 'error-ink', 'warning-ink', 'success-ink', 'info-ink'];
 test.each(Object.entries(themes))(
 	'%s theme text and accents read on pages, cards and raised layers',
 	(name, theme) => {
 		/* The dark error red measures 4.49 on raised layers, as it did before there were themes. */
 		const least = name === 'dark' ? 4.48 : 4.5;
-		const weak = [...text, 'info', ...inks].flatMap((ink) =>
-			['background', 'surface', 'surface-raised', 'surface-card']
-				.map((paper) => ({
-					ink,
-					paper,
-					ratio: contrast(painted(theme, ink), painted(theme, paper))
-				}))
-				.filter(({ ratio }) => ratio < least)
-		);
-		expect(weak).toEqual([]);
+		const read = [...text, ...(name === 'dark' ? bright : []), ...inks, 'accent', 'ask-head'];
+		expect(
+			weakPairs(
+				theme,
+				read.flatMap((ink) => papers.map((paper) => [ink, paper])),
+				least
+			).filter(({ fill, paper }) => fill === paper)
+		).toEqual([]);
 	}
 );
 
-/* What the approved page designs draw in light. A built part is matched to its design by exact
-   value, so each of these is one named choice of the shared theme. */
-const design = {
-	background: '#f2efe3',
-	surface: '#f2f5fa',
-	'surface-card': '#fafcfe',
-	'surface-card-line': '#cfd6e0',
-	selected: '#e0e6ef',
-	'primary-soft': '#f6e7b4',
-	'primary-line': '#e2c262',
-	'primary-ink': '#6b4a00',
-	'chip-grey': '#e3e6eb',
-	'chip-grey-text': '#33414f',
-	'text-dialog': '#1a2330',
-	'text-paused': '#444d58',
-	'error-ink': '#a1181f',
-	'warning-ink': '#6e4c12'
-};
-test('the light theme paints the values of the approved designs', () => {
+/* A built part is matched to its design by exact value, so each name paints one palette value.
+   The two dialog text names of the first designs stay beside it. */
+const design = { ...sharedPalette, 'text-dialog': '#1a2330', 'text-paused': '#444d58' };
+test('the light theme paints the one shared palette', () => {
 	const light = Object.keys(design).map((name) => [name, painted(themes.light, name)]);
 	expect(Object.fromEntries(light)).toEqual(design);
 });
 
-/* The dark theme was not redrawn: each new name forwards to the dark choice it sits beside. */
 test('names the designs added keep the dark palette', () => {
 	const dark = (name: string) => painted(themes.dark, name);
-	expect(dark('primary-ink')).toBe(dark('primary'));
-	expect(dark('surface-card')).toBe(dark('surface-raised'));
-	expect(dark('surface-card-line')).toBe(dark('border-strong'));
-	expect(dark('chip-grey')).toBe(dark('border'));
-	expect(dark('chip-grey-text')).toBe(dark('text-supporting'));
-	expect(dark('text-dialog')).toBe(dark('text'));
-	expect(dark('text-paused')).toBe(dark('text-supporting'));
-	expect(dark('error-ink')).toBe(dark('error'));
-	expect(dark('warning-ink')).toBe(dark('warning'));
+	const moved = Object.entries(darkForwards).filter(([name, to]) => dark(name) !== dark(to));
+	expect(moved).toEqual([]);
 });
 
-test.each(Object.entries(themes))(
-	'%s theme chips and soft buttons carry their text',
-	(_, theme) => {
-		const pairs = [
-			['chip-grey-text', 'chip-grey'],
-			['text', 'surface-card'],
-			['text-muted', 'surface-card'],
-			['text-dialog', 'surface'],
-			['text-dialog', 'surface-card'],
-			['text-paused', 'surface-card'],
-			['text-paused', 'chip-grey']
-		];
-		/* The dark soft fill is a translucent mix of primary, read on whatever lies under it. */
-		if (theme === themes.light)
-			pairs.push(
-				['primary-ink', 'primary-soft'],
-				['text', 'selected'],
-				['text-dialog', 'selected']
-			);
-		const weak = pairs
-			.map(([ink, fill]) => ({
-				ink,
-				fill,
-				ratio: contrast(painted(theme, ink), painted(theme, fill))
-			}))
-			.filter(({ ratio }) => ratio < 4.5);
-		expect(weak).toEqual([]);
-	}
-);
+test('Styles lists every palette name under a color role', () => {
+	const listed: string[] = config.roles.Colors.flatMap((role) => [
+		role.base,
+		...('tokens' in role ? role.tokens : [])
+	]);
+	const missing = Object.keys(design).filter((name) => !listed.includes(`--hx-color-${name}`));
+	expect(missing).toEqual([]);
+	expect(config.roles.Colors.filter(({ base }) => base.includes('primary'))).toHaveLength(1);
+});
 
-test('a filled primary control reads in the light theme', () => {
-	expect(
-		contrast(themes.light.get('primary-contrast')!, themes.light.get('primary')!)
-	).toBeGreaterThan(4.5);
+/* Fills that are solid in both themes, with the text each carries. */
+const filled = [
+	['chip-grey-text', 'chip-grey'],
+	['text', 'surface-card'],
+	['text-muted', 'surface-card'],
+	['text-dialog', 'surface'],
+	['text-dialog', 'surface-card'],
+	['text-paused', 'surface-card'],
+	['text-paused', 'chip-grey'],
+	['primary-contrast', 'primary'],
+	['on-accent', 'accent'],
+	['on-accent', 'badge-slate'],
+	['on-error', 'error'],
+	['text', 'control'],
+	['text', 'option'],
+	['text-muted', 'option'],
+	['text', 'ask'],
+	['ask-head', 'ask']
+];
+/* Solid or eight digit in light. The dark ones are mixes, read on whatever lies under them. */
+const lightFills = [
+	['primary-ink', 'primary-soft'],
+	['text', 'primary-soft'],
+	['text', 'selected'],
+	['text-dialog', 'selected'],
+	['text', 'hover'],
+	['chip-rec-text', 'chip-rec'],
+	['chip-run-text', 'chip-run'],
+	['chip-need-text', 'chip-need'],
+	['error-ink', 'error-soft'],
+	['warning-ink', 'warning-soft'],
+	['success-ink', 'success-soft'],
+	['info-ink', 'info-soft']
+];
+test.each(Object.entries(themes))('%s theme chips and fills carry their text', (name, theme) => {
+	expect(weakPairs(theme, name === 'light' ? [...filled, ...lightFills] : filled)).toEqual([]);
 });
 
 test('shells paint the same page color as each theme', () => {
