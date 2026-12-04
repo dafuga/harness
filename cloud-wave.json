@@ -1,0 +1,10 @@
+{
+	"name": "agents-list-1",
+	"page": "HubAgentsPage",
+	"target": "packages/hub/src/routes/agents/+page.svelte",
+	"parts": ["Agent list"],
+	"budgetUsd": 0.5,
+	"concurrency": 1,
+	"goal": "Build the approved HubAgentsPage design with synthetic data",
+	"owner": "xy6k6y"
+}
