@@ -10,7 +10,16 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('GroupHeading shows its design', () => {
-	const { body } = render(GroupHeading, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('GroupHeading shows its group name, count and text action', () => {
+	const { body } = render(GroupHeading, {
+		props: { label: 'Needs you', count: '3', actionLabel: 'Open Tasks' }
+	});
+	expect(visibleText(body)).toBe('Needs you 3 Open Tasks');
+});
+
+test('GroupHeading shows a different group, count and action from its props', () => {
+	const { body } = render(GroupHeading, {
+		props: { label: 'Blocked', count: '4', actionLabel: 'Open Reminders' }
+	});
+	expect(visibleText(body)).toBe('Blocked 4 Open Reminders');
 });
