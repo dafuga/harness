@@ -9,28 +9,53 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
+			"hub.component.shared-primitives-page-header",
+			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/DialogFrame.svelte"],
-		"symbols": ["DialogFrame"]
+		"symbols": ["DialogFrame", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "DialogFrame.label",
+				"name": "DialogFrame.title",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "DialogFrame.summary",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "DialogFrame.scheduleLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "DialogFrame.closeLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "DialogFrame.children",
+				"type": "Snippet",
 				"required": false,
-				"default": "DialogFrame"
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
 			{
 				"name": "DialogFrame",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,7 +65,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-page-header",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
