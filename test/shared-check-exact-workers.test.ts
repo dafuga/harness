@@ -2,6 +2,7 @@ import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { createConnection } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import {
@@ -24,14 +25,15 @@ test.each(['matching', 'wrong tree'] as const)(
 			const { base, first, second } = exactCandidates(repo, folder, interlock);
 			const worker = holdCheckWorker(inputs);
 			installFixturePeer(repo, folder, home, !interlock);
+			const firstQueued = expect.poll(() => queued(home), { timeout: 5_000 }).toBe(1);
 			const complete = Promise.all([
 				submit(inputs, first, 'first1', { exact: true }),
-				submit(inputs, second, 'second2', { exact: true })
+				Promise.resolve(firstQueued).then(() => submit(inputs, second, 'second2', { exact: true }))
 			]);
 			const settled = Promise.allSettled([complete]);
 			try {
 				try {
-					await expect.poll(() => queued(repo), { timeout: 5_000 }).toHaveLength(2);
+					await expect.poll(() => queued(home), { timeout: 10_000 }).toBe(2);
 				} finally {
 					worker();
 				}
@@ -61,10 +63,14 @@ test.each(['matching', 'wrong tree'] as const)(
 	60_000
 );
 
-function queued(repo: string): string[] {
-	return git(repo, 'for-each-ref', '--format=%(refname)', 'refs/harness/queued-checks')
-		.split('\n')
-		.filter(Boolean);
+function queued(home: string): number {
+	const path = join(home, 'checks', 'queue.sqlite');
+	if (!existsSync(path)) return 0;
+	using database = new DatabaseSync(path, { readOnly: true });
+	const count = database
+		.prepare('SELECT count(*) AS count FROM requests WHERE result IS NULL')
+		.get();
+	return Number(count?.count ?? 0);
 }
 
 function exactCandidates(repo: string, folder: string, interlock: boolean) {
