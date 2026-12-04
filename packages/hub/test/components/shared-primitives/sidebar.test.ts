@@ -36,6 +36,7 @@ test('Sidebar shows other items and marks its own active link', () => {
 		}
 	});
 	expect(visibleText(body)).toBe('Atlas Hub Inbox 12 Devices Preferences');
+	expect(body.slice(body.indexOf('href="/settings"'))).toContain('M2.5 5h11M2.5 11h11');
 	expect(anchorTag(body, '/projects')).toContain('aria-current="page"');
 	expect(anchorTag(body, '/devices')).not.toContain('aria-current');
 });

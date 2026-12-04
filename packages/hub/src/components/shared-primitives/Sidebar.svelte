@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_hfjbd7lkr5 -->
 <script module lang="ts">
 	import type { SidebarItem } from './Sidebar.types';
 
@@ -35,7 +36,7 @@
 </script>
 
 <!-- Nav icons are fixed design markup chosen by nav position (0-6 in order, 7 for Settings). -->
-{#snippet navIcon(index: number)}
+{#snippet navIcon(index: number | undefined)}
 	{#if index === 0}
 		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
 			><hx-svg-path
@@ -94,7 +95,7 @@
 	{/if}
 {/snippet}
 
-{#snippet navLink(item: SidebarItem, index: number)}
+{#snippet navLink(item: SidebarItem, index: number | undefined)}
 	<hx-a
 		class={item.active ? 'sidebar-item sidebar-item-current' : 'sidebar-item'}
 		href={item.href}
@@ -123,7 +124,7 @@
 		{/each}
 	</hx-nav>
 
-	<hx-div class="sidebar-foot">{@render navLink(settingsLink, items.length)}</hx-div>
+	<hx-div class="sidebar-foot">{@render navLink(settingsLink, undefined)}</hx-div>
 
 	<hx-div class="sidebar-slot">{@render children?.()}</hx-div>
 </hx-aside>
