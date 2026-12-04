@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"TrackerWorkPage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Harness Hub\",\"a: Home\",\"a: Tasks\",\"a: Reminders\",\"a: Lists\",\"a: Agents\",\"a: Projects\",\"a: Scheduled\",\"a: Plans\",\"a: Settings\",\"h1: Plans and schedule\",\"h2: Plans\",\"button: All\"],\"holdsWhole\":[]},{\"name\":\"Plans section\",\"description\":\"Main Plans area under the page header. Contains the Plans heading and the status filter bar above the plan card list. Spans the full content width (about 1144px) and sits above the Scheduled section.\",\"contains\":[\"h2: Plans\",\"button: All\",\"span: 2\",\"button: Draft\",\"span: 0\",\"button: Waiting for approval\",\"span: 1\",\"button: Approved\",\"button: In progress\",\"button: Done\",\"button: Hub Plans page build\",\"span: Waiting for approval\",\"span: Harness\",\"svg\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Plan status filter buttons\",\"description\":\"Row of six pill-style toggle buttons that filter plans by status: All (2), Draft (0), Waiting for approval (1), Approved (1), In progress (0), and Done (0). Each button shows its label and a count badge. Reusable control.\",\"contains\":[\"button: All\",\"span: 2\",\"button: Draft\",\"span: 0\",\"button: Waiting for approval\",\"span: 1\",\"button: Approved\",\"button: In progress\",\"button: Done\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Plan cards\",\"description\":\"Two repeated plan article cards side by side in a row. Each card shows a plan title link-button, a status badge, a Harness or BuildFlexity tag, an updated or start time, a progress bar with an x/y steps count, and a step list. The Hub Plans page build card has a Show 6 steps disclosure button. The Vault import flow card lists its three steps.\",\"contains\":[\"button: Hub Plans page build\",\"span: Waiting for approval\",\"span: Harness\",\"svg\",\"span: updated 3 Dec, 09:14\",\"b: 0/6\",\"li: Plan list with status filters\",\"li: Plan detail side panel\",\"li: Approve and start buttons\",\"button: Show 6 steps\",\"button: Vault import flow\",\"span: Approved\",\"span: BuildFlexity\",\"span: updated 2 Dec, 18:20\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Scheduled section\",\"description\":\"Scheduled area below the Plans section, headed Scheduled. Shows day groups as repeated columns: Today (Morning brief weekdays at 07:30 and Nightly release check at 02:00 for Tomorrow) and Mon 7 Dec (Weekly backup verify at 08:00). Each run entry is a clickable block showing time, name, machine tag, and a Repeats indicator.\",\"contains\":[\"h2: Scheduled\",\"h3: Today\",\"span: 07:30\",\"span: Morning brief weekdays\",\"span: daniel-primary-mbp\",\"svg\",\"span: Repeats\",\"h3: Tomorrow\",\"span: 02:00\",\"span: Nightly release check\",\"span: dcnuc3\",\"h3: Mon 7 Dec\",\"span: 08:00\",\"span: Weekly backup verify\"],\"holdsWhole\":[\"section\"],\"section\":true}]",
+    "images": [
+      "28d555fe51ca410220bca3d1dd272e971bc5d461f42df4742e0c99bb8856e071",
+      "c7a3d33128d69fe8da5ba358809aa9b9dbd37b422f33f82b9d31b3c6617e957f",
+      "41fb8a217ba0b0f86603c5bf85c081ba8dbdac57018f70c69e54dcf6fc372a4e",
+      "654148898aee44c57c84e580d1e0e05b272be4bf5424556a6a0092eee152369d",
+      "cf33793d2fefee5faadae1b0268da4680287a1b76dfc5e1a59f33b8ce35e8fd0"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.001248,
+    "minutes": 1.276107614583333,
+    "usage": {
+      "input_tokens": 5285,
+      "output_tokens": 1439,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "TrackerWorkPage",
+        "problem": "none",
+        "reason": "The full page is shown, with sidebar, header, Plans, Scheduled and Work in progress, and nothing is cut off."
+      },
+      {
+        "name": "Plans section",
+        "problem": "none",
+        "reason": "The crop shows the Plans heading, the status filter bar and both plan cards inside the section border, with no neighbouring content."
+      },
+      {
+        "name": "Plan status filter buttons",
+        "problem": "none",
+        "reason": "All six pill buttons, from All 2 to Done 0, are fully visible with their count badges and no other content."
+      },
+      {
+        "name": "Plan cards",
+        "problem": "none",
+        "reason": "Both plan cards are fully shown with titles, status badges, tags, progress bars, step lists and the Show 6 steps button, and no heading or filter bar is included."
+      },
+      {
+        "name": "Scheduled section",
+        "problem": "none",
+        "reason": "The Scheduled heading and all three day columns (Today, Tomorrow, Mon 7 Dec) with their run entries are fully visible inside the section."
+      }
+    ]
+  },
+  "validation": "passed"
+}

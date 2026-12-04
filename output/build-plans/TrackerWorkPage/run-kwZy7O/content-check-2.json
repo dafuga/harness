@@ -1,0 +1,24 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Schedule item list",
+      "image": "shared-13.png",
+      "elementIds": [
+        "e136"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+      "model": "claude-sonnet-5-5",
+      "sha256": "7e04a0c6a15639385da5bf96873007ec9aaec74aa358d9011777f40243296f71",
+      "priorFailures": [
+        "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+        "extra: The crop shows the whole item card, but it also includes the \"Today\" day group heading above it. That heading is a neighbouring heading, not part of the item list, so the crop holds more than the named part.",
+        "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}
