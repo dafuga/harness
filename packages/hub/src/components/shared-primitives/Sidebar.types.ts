@@ -4,7 +4,8 @@
  * `vault-request-review-dialog` draws the VaultRequestReviewDialog sidebar;
  * `hub-members-page` draws the HubMembersPage sidebar; `private-browsers-page` draws the
  * PrivateBrowsersPage sidebar (220x760 with a card-line border); `private-browser-viewer-page`
- * draws the PrivateBrowserViewerPage sidebar (220x800 on the same private rail).
+ * draws the PrivateBrowserViewerPage sidebar (220x800 on the same private rail);
+ * `hub-browser-viewer-dialog` draws the HubBrowserViewerDialog sidebar (220x898 on the private rail).
  */
 export type SidebarVariant =
 	| 'default'
@@ -12,7 +13,8 @@ export type SidebarVariant =
 	| 'vault-request-review-dialog'
 	| 'hub-members-page'
 	| 'private-browsers-page'
-	| 'private-browser-viewer-page';
+	| 'private-browser-viewer-page'
+	| 'hub-browser-viewer-dialog';
 
 export interface SidebarItem {
 	label: string;
