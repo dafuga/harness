@@ -3,7 +3,7 @@ import type { ShellFields } from './buildLayoutRows.types';
 import type { ReadRows } from './buildLookGate.types';
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
-import type { PictureFacts } from './part-tester/partPicture.types';
+import type { InnerContent, PictureFacts } from './part-tester/partPicture.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
 import type { DesignBox, DesignElement, PartRoots } from './designElement.types';
@@ -170,6 +170,8 @@ export interface PartRows extends PartFields, PartLookFacts, ShellFields {
 	colours?: ColourToken[];
 	/** Why the build fixed no design picture for the part: unproven, it never passes. */
 	unpictured?: string;
+	/** Where the crop draws the content of the part's one painted box; none when it has none. */
+	inner?: InnerContent;
 	/** A part without a box, the page: the box of the design element that holds all its rows. */
 	region?: DesignBox;
 	/**

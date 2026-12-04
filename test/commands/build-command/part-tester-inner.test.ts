@@ -119,7 +119,9 @@ describe('a built part whose content moved inside an unchanged painted box', () 
 		expect(near.failures).toEqual([]);
 		expect(near.picture.inner?.seen?.content).toEqual({ x: 154, y: 34, width: 92, height: 18 });
 	});
+});
 
+describe('a part the fact does not reach', () => {
 	test('a contract from before the fact is judged as before: the retry still passes it', async () => {
 		const { failures, picture } = await judged(drawFooter(shifted));
 		expect(failures).toEqual([]);
