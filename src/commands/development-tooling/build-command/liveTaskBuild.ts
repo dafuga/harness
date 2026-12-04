@@ -2,6 +2,7 @@
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { changeLookup } from './buildChangeLookup';
+import { buildEyeModel } from './part-tester/partEyeModel';
 import { publishedBuildPlan } from './publishedBuildPlan';
 import { taskBuildPorts } from './buildTaskPorts';
 import { newTaskBuild, runTaskBuild } from './buildTaskStages';
@@ -46,7 +47,17 @@ async function resolveBuildPlan(root: string, receipt: LiveReceipt, parts: strin
 	return plan;
 }
 
-function coderOptions(options: BuildOptions) {
+/** The reviewer of a build's failed parts, as its receipt keeps it; a model no runner calls is refused. */
+function eyeOption(asked?: string) {
+	try {
+		return buildEyeModel(asked);
+	} catch (error) {
+		throw new ExpectedCliError(`--eye-model: ${error instanceof Error ? error.message : error}.`);
+	}
+}
+
+/** The code model, the eye reviewer and the limits of a build, from its command line. */
+export function coderOptions(options: BuildOptions) {
 	const intelligence = (options.intelligence ?? 'medium') as TaskBuild['intelligence'];
 	if (!intelligences.includes(intelligence))
 		throw new ExpectedCliError('--intelligence must be one of ' + intelligences.join(', ') + '.');
@@ -55,6 +66,7 @@ function coderOptions(options: BuildOptions) {
 	return {
 		codeModel: options.model ?? 'claude-haiku-5-5',
 		intelligence,
+		eyeModel: eyeOption(options.eyeModel),
 		...(concurrency ? { concurrency } : {}),
 		...(reserveUsd ? { reserveUsd } : {}),
 		...(options.parts !== undefined ? { parts: options.parts } : {})

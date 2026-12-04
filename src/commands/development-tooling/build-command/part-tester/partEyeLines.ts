@@ -1,0 +1,49 @@
+// @harness-uid u_kw7hf3onif
+import type { EyeBy, EyeReview } from './partEyeReview.types';
+import type { PartReport, RowFailure } from './partTester.types';
+
+const words = { real: 'REAL', 'too-strict': 'TOO STRICT' } as const;
+
+/** Pure: the reviewer's verdict in capitals, led by MOCK when the fake decided. */
+export const eyeVerdictWord = ({ verdict, mock }: Pick<EyeReview, 'verdict' | 'mock'>) =>
+	`${mock ? 'MOCK ' : ''}${words[verdict]}`;
+
+/** Pure: who decided: the model and its effort, a kept answer said so, or the fake. */
+export const eyeByWords = ({ model, effort, mock, cached }: Omit<EyeBy, 'key'>) =>
+	mock ? 'fake reviewer, no model called' : `${model} ${effort}${cached ? ', kept answer' : ''}`;
+
+/** Pure: the one line of an eye review: verdict, who decided and the reason to act on. */
+export const eyeReviewLine = (review: EyeReview) =>
+	`eye review ${eyeVerdictWord(review)} (${eyeByWords(review)}): ${review.reason}`;
+
+/**
+ * Pure: the note of a tier-1 row the eye review tolerated, as the worker and the receipt read
+ * it. `passed` says the whole part passed by it; a row tolerated beside real ones did not.
+ */
+export const toleratedNote = (row: RowFailure, passed: boolean) =>
+	`${passed ? 'PASS, ' : ''}tolerated by eye review: ${row.row} [${row.check} ${row.viewport}] expected: ${row.expected}; seen: ${row.seen}`;
+
+/** How the note of a review that did not run starts: re-judges find and drop it by this. */
+export const eyeNotRunStart = 'eye review did not run: ';
+
+/** Pure: the note of a review that did not run, and what that means: nothing was excused. */
+export const eyeNotRunNote = (why: string) => `${eyeNotRunStart}${why}; the tier-1 fail stands.`;
+
+/** Pure: whether a note is one the eye review wrote: a re-judge starts again without them. */
+export const isEyeNote = (note: string) =>
+	note.startsWith(eyeNotRunStart) || /^(PASS, )?tolerated by eye review: /.test(note);
+
+const count = (rows: RowFailure[]) => `${rows.length} tier-1 row${rows.length === 1 ? '' : 's'}`;
+
+/** Pure: what the head of a passed verdict adds when the pass is the eye review's. */
+export const toleratedHead = ({ verdict, tolerated = [] }: PartReport) =>
+	verdict === 'pass' && tolerated.length ? `, ${count(tolerated)} tolerated by eye review` : '';
+
+/** Pure: what the receipt line adds: a tolerated pass with its reason, or why the fail is real. */
+export function eyeSummary({ verdict, eyeReview, tolerated = [] }: PartReport): string {
+	if (!eyeReview) return '';
+	const word = eyeVerdictWord(eyeReview);
+	return verdict === 'pass'
+		? `; ${eyeReview.mock ? 'MOCK ' : ''}PASS, tolerated by eye review: ${count(tolerated)} (${eyeReview.reason})`
+		: `; eye review ${word}: ${eyeReview.reason}`;
+}

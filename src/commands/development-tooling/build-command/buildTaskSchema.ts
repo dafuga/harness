@@ -86,6 +86,7 @@ export const taskBuildSchema = z.object({
 	target: z.string(),
 	codeModel: z.string(),
 	intelligence: z.enum(['low', 'medium', 'high', 'xhigh', 'max']),
+	eyeModel: z.string().optional(),
 	feature: z.string(),
 	worker: z.string(),
 	featureAdded: z.boolean().optional(),
