@@ -8,24 +8,6 @@ final class MemoryLoginDeviceKeys: SealedSecretStore {
     func remove(_ name: String) { values.removeValue(forKey: name) }
 }
 
-final class MemoryAccountVault: HubAccountVault {
-    let deviceKeys = MemoryLoginDeviceKeys()
-    var firstDeviceReplies: [String: [String: HubAccountReply]] = [:]
-    var credential: HubAccountCredential?
-    var wipes = 0
-    init(_ credential: HubAccountCredential? = nil) { self.credential = credential }
-    func load() -> HubAccountCredential? { credential }
-    func save(_ credential: HubAccountCredential) throws {
-        var kept = credential
-        if kept.installationBinding == nil { kept.installationBinding = UUID() }
-        self.credential = kept
-    }
-    func wipe() {
-        credential = nil
-        wipes += 1
-    }
-}
-
 func accountInstallationChecks(_ hubKept: HubAccountCredential) {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: directory) }
