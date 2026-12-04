@@ -8,7 +8,12 @@ export type DialogFrameVariant =
 	| 'hubBrowserViewerDialog'
 	| 'newDeviceAccessDialog'
 	| 'hubAgentsDialog'
-	| 'hubInviteDialog';
+	| 'hubInviteDialog'
+	| 'hubTaskDetailPage'
+	| 'hubScheduledPage'
+	| 'hubPlansPage'
+	| 'hubPlanDetailDialog'
+	| 'hubPlansDialog';
 
 export type DialogFrameProps = {
 	title: string;
@@ -17,6 +22,7 @@ export type DialogFrameProps = {
 	summary?: string;
 	scheduleLabel?: string;
 	closeLabel?: string;
+	primaryLabel?: string;
 	variant?: DialogFrameVariant;
 	children?: Snippet;
 };

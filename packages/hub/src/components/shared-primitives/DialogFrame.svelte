@@ -3,35 +3,23 @@
 <!-- @harness-uid u_qluzdorfdk -->
 <script module lang="ts">
 	import { examples as headerExamples } from './PageHeader.svelte';
+	import { example, fixtures } from './DialogFrame.dimensions';
 
-	export const example = {
-		title: 'Scheduled tasks',
-		summary: '6 upcoming · 5 routines',
-		scheduleLabel: 'Schedule',
-		closeLabel: 'Close'
-	};
+	export { example };
 	export const examples = {
-		HubNotificationSettingsDialog: {
-			title: 'Notifications',
-			variant: 'notification-settings' as const
-		},
-		VaultRequestReviewDialog: {
-			title: 'Review request',
-			closeLabel: 'Close',
-			variant: 'vault-approval' as const
-		},
-		HubNewReminderDialog: { title: '', variant: 'hubNewReminderDialog' as const },
-		PrivateTakeoverDialog: {
-			title: 'The agent needs you to enter a password',
-			variant: 'takeover' as const
-		},
+		...fixtures,
 		HubBrowserViewerDialog: {
 			...headerExamples.HubBrowserViewerDialog,
 			variant: 'hubBrowserViewerDialog' as const
 		},
-		NewDeviceAccessDialog: { title: '', variant: 'newDeviceAccessDialog' as const },
 		HubAgentsDialog: { ...headerExamples.HubAgentsDialog, variant: 'hubAgentsDialog' as const },
-		HubInviteDialog: { ...headerExamples.HubInviteDialog, variant: 'hubInviteDialog' as const }
+		HubInviteDialog: { ...headerExamples.HubInviteDialog, variant: 'hubInviteDialog' as const },
+		HubPlansPage: { ...headerExamples.HubPlansPage, variant: 'hubPlansPage' as const },
+		HubPlanDetailDialog: {
+			...headerExamples.HubPlanDetailDialog,
+			variant: 'hubPlanDetailDialog' as const
+		},
+		HubPlansDialog: { ...headerExamples.HubPlansPage, variant: 'hubPlansDialog' as const }
 	};
 </script>
 
@@ -40,7 +28,7 @@
 	import ScheduleButton from './ScheduleButton.svelte';
 	import CloseIconButton from './CloseIconButton.svelte';
 	import type { DialogFrameProps } from './DialogFrame.types';
-	import { frameStyle, headerVariantOf } from './DialogFrame.dimensions';
+	import { ownsTitle, frameStyle, headerVariantOf, ownActions } from './DialogFrame.dimensions';
 
 	let {
 		title,
@@ -49,20 +37,21 @@
 		summary,
 		scheduleLabel,
 		closeLabel,
+		primaryLabel,
 		variant,
 		children
 	}: DialogFrameProps = $props();
 
 	// Frames whose body owns the title draw no header unless they are given text or actions.
 	const hasHeader = $derived(
-		!(variant === 'hubNewReminderDialog' || variant === 'newDeviceAccessDialog') ||
+		!ownsTitle(variant) ||
 			Boolean(title || subtitle || summary || actions || scheduleLabel || closeLabel)
 	);
-	// The agents frame keeps PageHeader's own close button; other frames use the scheduled actions.
-	const showsScheduledActions = $derived(
-		variant !== 'hubAgentsDialog' && Boolean(scheduleLabel || closeLabel)
-	);
 	const headerVariant = $derived(headerVariantOf(variant));
+	// Headers that draw their own close control keep it; other frames use the scheduled actions.
+	const showsScheduledActions = $derived(
+		!ownActions.includes(headerVariant) && Boolean(scheduleLabel || closeLabel)
+	);
 </script>
 
 {#snippet scheduledActions()}
@@ -88,6 +77,7 @@
 		<PageHeader
 			{title}
 			{closeLabel}
+			{primaryLabel}
 			subtitle={subtitle ?? summary}
 			variant={headerVariant}
 			actions={actions ?? (showsScheduledActions ? scheduledActions : undefined)}
@@ -138,6 +128,20 @@
 	}
 	.dialog-frame[data-variant='newDeviceAccessDialog'] {
 		--frame-padding: var(--hx-space-24) var(--hx-space-24) var(--hx-space-22);
+	}
+	.dialog-frame[data-variant='hubTaskDetailPage'] {
+		--frame-body-margin: var(--hx-space-12) var(--hx-space-12) var(--hx-space-12)
+			calc(var(--hx-space-12) - 1px);
+	}
+	.dialog-frame[data-variant='hubScheduledPage'] {
+		--frame-body-margin: calc(var(--hx-space-12) - 1px);
+	}
+	.dialog-frame[data-variant='hubPlansDialog'] {
+		--frame-padding: var(--hx-space-20) var(--hx-space-24) var(--hx-space-24);
+	}
+	:global(.dialog-frame[data-variant='hubPlansDialog'] .page-header[data-variant='plans-page']) {
+		padding: 0 0 var(--hx-space-16);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-option-line);
 	}
 	:global(.dialog-frame[data-variant='vault-approval'] .page-header) {
 		flex: 0 0 auto;
@@ -201,8 +205,12 @@
 		}
 		.dialog-frame[data-variant='hubNewReminderDialog'] {
 			--frame-padding: var(--hx-space-20);
-			--frame-body-margin: 0;
+			--frame-body-margin: calc(var(--hx-space-12) - var(--hx-space-20));
 			--frame-body-background: none;
+		}
+		.dialog-frame[data-variant='hubTaskDetailPage'],
+		.dialog-frame[data-variant='hubScheduledPage'] {
+			--frame-body-margin: var(--hx-space-12);
 		}
 	}
 </style>
