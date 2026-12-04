@@ -26,7 +26,17 @@
 			}
 		},
 		HubSettingsHomePage: { title: 'Settings', variant: 'page' },
-		PrivateTakeoverDialog: { title: 'The agent needs you to enter a password', variant: 'takeover' }
+		PrivateTakeoverDialog: {
+			title: 'The agent needs you to enter a password',
+			variant: 'takeover'
+		},
+		HubBrowserViewerDialog: {
+			title: 'Browser viewer',
+			variant: 'docked',
+			get actions() {
+				return viewerActions;
+			}
+		}
 	};
 </script>
 
@@ -44,7 +54,7 @@
 		subtitle?: string;
 		actions?: Snippet;
 		leading?: Snippet;
-		variant?: 'panel' | 'dialog' | 'page' | 'title' | 'toolbar' | 'takeover';
+		variant?: 'panel' | 'dialog' | 'page' | 'title' | 'toolbar' | 'takeover' | 'docked';
 	} = $props();
 </script>
 
@@ -55,6 +65,21 @@
 
 {#snippet inviteActions()}
 	<CloseIconButton label="Close" variant="plain" />
+{/snippet}
+
+{#snippet viewerActions()}
+	<button type="button" class="docked-close" aria-label="Close">
+		<svg
+			width="14"
+			height="14"
+			viewBox="0 0 14 14"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg
+		>
+	</button>
 {/snippet}
 
 {#if variant === 'toolbar'}
@@ -147,6 +172,36 @@
 		font-weight: calc((var(--hx-style-weight-semibold) + var(--hx-style-weight-bold)) / 2);
 		line-height: normal;
 	}
+	.page-header[data-variant='docked'] {
+		align-items: center;
+		padding: var(--hx-space-20) var(--hx-space-24);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text-dialog);
+	}
+	.page-header[data-variant='docked'] .page-header-title {
+		font-size: var(--hx-type-size-lg);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: normal;
+		white-space: nowrap;
+	}
+	.docked-close {
+		box-sizing: border-box;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--hx-space-32);
+		height: var(--hx-space-32);
+		min-width: 0;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		color: var(--hx-color-text-dialog);
+		background: transparent;
+		border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		border-radius: var(--hx-radius-small);
+		cursor: pointer;
+	}
 	.page-header[data-variant='takeover'] {
 		padding: var(--hx-space-24) var(--hx-space-24) 0;
 		border-bottom: 0;
@@ -192,6 +247,19 @@
 			line-height: var(--hx-space-28);
 			font-weight: var(--hx-style-weight-bold);
 			letter-spacing: normal;
+		}
+		.page-header[data-variant='docked'] {
+			gap: var(--hx-space-12);
+			padding: var(--hx-space-12) var(--hx-space-16);
+			border-bottom: 0;
+		}
+		.page-header[data-variant='docked'] .page-header-title {
+			font-size: var(--hx-type-size-xl);
+		}
+		.docked-close {
+			width: var(--hx-space-44);
+			height: var(--hx-space-44);
+			border-radius: var(--hx-radius-large);
 		}
 		.page-header[data-variant='panel'] {
 			align-items: center;
