@@ -116,6 +116,7 @@
 	--hx-style-leading-tight: 1.2;
 	--hx-style-leading-snug: 1.4;
 	--hx-style-leading-normal: 1.5;
+	--hx-style-leading-body-small: calc(var(--hx-type-size-sm) * var(--hx-style-leading-normal));
 	--hx-style-leading-relaxed: 1.75;
 	--hx-style-leading-compact: 1.25;
 	--hx-style-leading-copy: 1.45;
@@ -259,6 +260,7 @@
 	--hx-breakpoint-width-360: 360px;
 	--hx-breakpoint-width-420: 420px;
 	--hx-breakpoint-width-520: 520px;
+	--hx-breakpoint-width-600: 600px;
 	--hx-breakpoint-width-640: 640px;
 	--hx-breakpoint-width-650: 650px;
 	--hx-breakpoint-width-680: 680px;
