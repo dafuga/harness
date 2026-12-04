@@ -11,6 +11,10 @@
 		"source": [
 			"src/commands/development-tooling/BuildCommand.ts",
 			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
+			"src/commands/development-tooling/build-command/buildAdopt.ts",
+			"src/commands/development-tooling/build-command/buildAdopt.types.ts",
+			"src/commands/development-tooling/build-command/buildAdoptCommand.ts",
+			"src/commands/development-tooling/build-command/buildAdoptEffects.ts",
 			"src/commands/development-tooling/build-command/buildChange.types.ts",
 			"src/commands/development-tooling/build-command/buildChangeBrief.ts",
 			"src/commands/development-tooling/build-command/buildChangeCheck.ts",
@@ -165,6 +169,14 @@
 			"BuildCommand.registerPlan",
 			"BuildCommand.registerMode",
 			"approvedBuildDesign",
+			"adoptKeptPart",
+			"AdoptRequest",
+			"AdoptEffects",
+			"AdoptRun",
+			"AdoptResult",
+			"adoptLive",
+			"registerAdopt",
+			"adoptEffects",
 			"PartAction",
 			"PlanUser",
 			"PlanChange",
@@ -314,6 +326,7 @@
 			"buildTaskBrief",
 			"checkArgv",
 			"partStem",
+			"taskCheck",
 			"buildTaskInput",
 			"newTaskBuild",
 			"failure",
@@ -667,6 +680,56 @@
 				"required": false,
 				"default": "process.cwd()",
 				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
+				"name": "adoptKeptPart.run",
+				"type": "AdoptRun",
+				"required": true,
+				"description": "The build receipt and its plan, the build's own ports, the effects on the tree and how the receipt is saved."
+			},
+			{
+				"name": "adoptKeptPart.request",
+				"type": "AdoptRequest",
+				"required": true,
+				"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+			},
+			{
+				"name": "adoptLive.item",
+				"type": "string",
+				"required": true,
+				"description": "The tracker item of the live build whose receipt keeps the candidate."
+			},
+			{
+				"name": "adoptLive.request",
+				"type": "AdoptRequest",
+				"required": true,
+				"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+			},
+			{
+				"name": "adoptLive.ports",
+				"type": "TaskBuildPorts",
+				"required": false,
+				"default": null,
+				"description": "The build's ports; given by a test to prove no coder is reached. Defaults to the live ports of the working folder."
+			},
+			{
+				"name": "registerAdopt.build",
+				"type": "Command",
+				"required": true,
+				"description": "The build command that receives the adopt subcommand."
+			},
+			{
+				"name": "adoptEffects.root",
+				"type": "string",
+				"required": true,
+				"description": "The build's own tree: where the candidate files are written and the check runs."
+			},
+			{
+				"name": "adoptEffects.env",
+				"type": "Record<string, string | undefined>",
+				"required": false,
+				"default": "process.env",
+				"description": "The environment the check is given PATH, HOME, TMPDIR and the eye review's mock switch from."
 			},
 			{
 				"name": "editIntro.plan",
@@ -1597,6 +1660,25 @@
 				"type": "Pick<BuildPart, 'image' | 'component'>",
 				"required": true,
 				"description": "Part with its crop image name and component name."
+			},
+			{
+				"name": "taskCheck.build",
+				"type": "TaskBuild",
+				"required": true,
+				"description": "The build: its base, its eye reviewer and where an edit's change check leaves its report."
+			},
+			{
+				"name": "taskCheck.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part to check, with the children the check is to ask for."
+			},
+			{
+				"name": "taskCheck.judge",
+				"type": "BuildJudge",
+				"required": false,
+				"default": null,
+				"description": "The fixed judge; without one the part's own test is the check."
 			},
 			{
 				"name": "buildTaskInput.plan",
@@ -4376,6 +4458,124 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "adoptKeptPart",
+				"inputs": [
+					{
+						"name": "adoptKeptPart.run",
+						"type": "AdoptRun",
+						"required": true,
+						"description": "The build receipt and its plan, the build's own ports, the effects on the tree and how the receipt is saved."
+					},
+					{
+						"name": "adoptKeptPart.request",
+						"type": "AdoptRequest",
+						"required": true,
+						"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adoptKeptPart",
+						"type": "Promise<AdoptResult>",
+						"description": "The verdict of the declared check on the kept candidate, recorded as a tester row in the saved receipt: a pass with the commit that landed the candidate's files, a fail with the tree put back. No task is queued, retried or worked."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The build has no parts or was cancelled; the part is unknown, already passed or kept no candidate; the checkpoint given is not the kept one or is not on this computer; a candidate file has uncommitted changes; the plan gives no judge; a part it composes is not built; or the eye reviewer is not one the build can call."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "adoptLive",
+				"inputs": [
+					{
+						"name": "adoptLive.item",
+						"type": "string",
+						"required": true,
+						"description": "The tracker item of the live build whose receipt keeps the candidate."
+					},
+					{
+						"name": "adoptLive.request",
+						"type": "AdoptRequest",
+						"required": true,
+						"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+					},
+					{
+						"name": "adoptLive.ports",
+						"type": "TaskBuildPorts",
+						"required": false,
+						"default": null,
+						"description": "The build's ports; given by a test to prove no coder is reached. Defaults to the live ports of the working folder."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adoptLive",
+						"type": "Promise<AdoptResult>",
+						"description": "What adoptKeptPart gives for the live build, run in the working folder and saved to the build branch receipt."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The build item is unknown, its published plan changed or is missing, or adoptKeptPart refused."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registerAdopt",
+				"inputs": [
+					{
+						"name": "registerAdopt.build",
+						"type": "Command",
+						"required": true,
+						"description": "The build command that receives the adopt subcommand."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerAdopt",
+						"type": "void",
+						"description": "Mounts harness build adopt <item> with --part (required), --checkpoint, --eye-model and --json; a failed adoption sets exit code 1."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "adoptEffects",
+				"inputs": [
+					{
+						"name": "adoptEffects.root",
+						"type": "string",
+						"required": true,
+						"description": "The build's own tree: where the candidate files are written and the check runs."
+					},
+					{
+						"name": "adoptEffects.env",
+						"type": "Record<string, string | undefined>",
+						"required": false,
+						"default": "process.env",
+						"description": "The environment the check is given PATH, HOME, TMPDIR and the eye review's mock switch from."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adoptEffects",
+						"type": "AdoptEffects",
+						"description": "The live effects: whether a commit is here, which files differ from HEAD, files written from a commit in the working tree only, the check run in the tree and the tester's report on a part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "editIntro",
 				"inputs": [
 					{
@@ -6464,6 +6664,39 @@
 						"name": "partStem",
 						"type": "unknown",
 						"description": "File stem shared by the part's tester report and screenshots: the crop's name without extension, else the component name."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "taskCheck",
+				"inputs": [
+					{
+						"name": "taskCheck.build",
+						"type": "TaskBuild",
+						"required": true,
+						"description": "The build: its base, its eye reviewer and where an edit's change check leaves its report."
+					},
+					{
+						"name": "taskCheck.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part to check, with the children the check is to ask for."
+					},
+					{
+						"name": "taskCheck.judge",
+						"type": "BuildJudge",
+						"required": false,
+						"default": null,
+						"description": "The fixed judge; without one the part's own test is the check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "taskCheck",
+						"type": "{ argv: string[]; timeoutMs: number }",
+						"description": "The check of a part's task: the shared tester on the fixed judge, behind the change check for an edit, or the part's own test when there is no judge; with its time limit."
 					}
 				],
 				"errors": [],
