@@ -1,6 +1,8 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import GroupHeading from '../../../src/components/shared-primitives/GroupHeading.svelte';
+import GroupHeading, {
+	example
+} from '../../../src/components/shared-primitives/GroupHeading.svelte';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
@@ -11,6 +13,11 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('GroupHeading shows its design', () => {
-	const { body } = render(GroupHeading, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const { body } = render(GroupHeading, { props: example });
+	expect(visibleText(body)).toBe('Work 7 · 2 due now');
+});
+
+test('GroupHeading shows a second group with its own name and count', () => {
+	const { body } = render(GroupHeading, { props: { name: 'Personal', count: '4' } });
+	expect(visibleText(body)).toBe('Personal 4');
 });

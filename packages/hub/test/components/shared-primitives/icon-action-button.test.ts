@@ -11,6 +11,10 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('IconActionButton shows its design', () => {
-	const { body } = render(IconActionButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const first = render(IconActionButton, { props: { label: 'Mark done' } });
+	const second = render(IconActionButton, { props: { label: 'Snooze reminder' } });
+	expect(visibleText(first.body)).toBe('');
+	expect(visibleText(second.body)).toBe('');
+	expect(first.body).toContain('aria-label="Mark done"');
+	expect(second.body).toContain('aria-label="Snooze reminder"');
 });
