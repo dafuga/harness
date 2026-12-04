@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { requeueBlamedChildren } from './buildChildRequeue';
+import { handOffFailures } from './buildFailureHandoff';
 import { codePart, contracts, failure, refuse } from './buildTaskPart';
 import { buildBudget, pooled } from './buildTaskPool';
 import { activeParts } from './buildTaskSelect';
@@ -26,6 +27,7 @@ export async function runTaskBuild(
 	const scope = activeParts(run.build);
 	const waves = taskWaves(scope);
 	if (await prepare(run, scope)) await runWavesWithRequeue(run, scope, waves);
+	await handOffFailures(run, scope);
 	receipt.status = buildOutcome(run.build.parts, scope);
 	const sheet = await buildSheet(run);
 	if (sheet) run.build.sheet = sheet;

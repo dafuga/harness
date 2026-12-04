@@ -172,7 +172,7 @@ async function acceptVerified(
 	return evidence;
 }
 
-test.each(['repaired', 'exhausted'] as const)(
+test.each(['repaired', 'exhausted', 'capped'] as const)(
 	'declared checks retain each round and resume the same provider session (%s)',
 	assertDeclaredTaskCheck,
 	30000
