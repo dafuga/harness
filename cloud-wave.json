@@ -1,0 +1,10 @@
+{
+	"name": "requests-shell-1",
+	"page": "VaultRequestsPage",
+	"target": "packages/hub/src/routes/(accounts-access)/vault/requests/+page.svelte",
+	"parts": ["Sidebar", "Page header", "Done button", "Refresh icon button"],
+	"budgetUsd": 1.5,
+	"concurrency": 3,
+	"goal": "Build the approved VaultRequestsPage design with synthetic data",
+	"owner": "tp8tf9"
+}
