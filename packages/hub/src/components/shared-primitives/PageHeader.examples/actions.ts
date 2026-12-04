@@ -1,5 +1,5 @@
 import type { Snippet } from 'svelte';
-import * as fixture from '../PageHeader.ExampleActions.svelte';
+import * as fixture from './ExampleActions.svelte';
 
 // Plain TypeScript sees only the default export of a Svelte module.
 export const {

@@ -1,10 +1,10 @@
 <!-- @harness-tier molecule -->
-<!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-atoms ../../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_5abwafs7gu -->
-<script module lang="ts">
-	import CloseIconButton from './CloseIconButton.svelte';
-	import PageHeaderActions from './PageHeaderActions.svelte';
-	import ScheduleButton from './ScheduleButton.svelte';
+<script lang="ts" module>
+	import CloseIconButton from '../CloseIconButton.svelte';
+	import PageHeaderActions from '../PageHeaderActions.svelte';
+	import ScheduleButton from '../ScheduleButton.svelte';
 
 	export {
 		exampleActions,
